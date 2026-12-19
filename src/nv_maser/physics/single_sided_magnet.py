@@ -136,6 +136,52 @@ def _annular_ring_on_axis_bz(
     return bz_outer - bz_inner
 
 
+def _loop_current_bz(
+    rho: NDArray[np.float64],
+    dz: NDArray[np.float64],
+    radius_m: float,
+    current_a: float,
+) -> NDArray[np.float64]:
+    """Bz from a single circular current loop radius a, current I, at (rho, dz) off-axis.
+
+    Uses the exact elliptic integral formula (Smythe/Jackson) with
+    ``scipy.special.ellipk / ellipe``. Handles rho→0 on-axis limit.
+    """
+    from scipy.special import ellipe, ellipk
+
+    mu0 = _MU0
+    a = float(radius_m)
+    rho_arr = np.asarray(rho, dtype=np.float64)
+    dz_arr = np.asarray(dz, dtype=np.float64)
+
+    # On-axis limit (rho < 1e-12): mu0 I a² / [2 (a²+dz²)^{3/2}]
+    small = rho_arr < 1e-12
+    bz = np.zeros_like(rho_arr + dz_arr, dtype=np.float64)
+
+    if np.any(small):
+        denom = (a * a + dz_arr[small] * dz_arr[small]) ** 1.5
+        bz[small] = mu0 * current_a * a * a / (2.0 * np.maximum(denom, 1e-30))
+
+    large = ~small
+    if np.any(large):
+        r = rho_arr[large]
+        z = dz_arr[large]
+        denom1 = (a + r) * (a + r) + z * z
+        denom2 = (a - r) * (a - r) + z * z
+        # Guard against zero denominators on the loop itself
+        denom1 = np.maximum(denom1, 1e-18)
+        denom2 = np.maximum(denom2, 1e-18)
+        k2 = 4.0 * a * r / denom1
+        k2 = np.clip(k2, 0.0, 0.9999999999)
+        K = ellipk(k2)
+        E = ellipe(k2)
+        factor = mu0 * current_a / (2.0 * math.pi * np.sqrt(denom1))
+        coeff = (a * a - r * r - z * z) / denom2
+        bz[large] = factor * (K + coeff * E)
+
+    return bz
+
+
 def _annular_ring_off_axis_bz(
     rho: NDArray[np.float64],
     z: NDArray[np.float64],
@@ -146,66 +192,49 @@ def _annular_ring_off_axis_bz(
     magnetisation: float,
     n_integration: int = 32,
 ) -> NDArray[np.float64]:
-    """Off-axis B_z from an annular ring, computed by numerical quadrature.
+    """Off-axis B_z from an annular ring via shielded-current-loop quadrature.
 
-    Uses Gauss–Legendre quadrature over the ring cross-section, treating
-    each differential element as a thin current loop (Biot–Savart).
-
-    For a thin current loop of radius a at height z₀, the axial field
-    component at (ρ, z) involves elliptic integrals.  We approximate with
-    a dipole expansion valid for |r| >> a.
-
-    For better accuracy at close range, we integrate over the ring volume
-    using a cylindrical quadrature grid.
+    Physically correct: uniformly magnetised axial magnet ≡ outer surface
+    current (+M) minus inner surface current (Ri) integrated over height,
+    using the exact off-axis current-loop formula — not the ``rho²+r_src²+dz²``
+    point-dipole approximation that collapses rings to the axis.
     """
+
     from numpy.polynomial.legendre import leggauss
 
-    # Quadrature points in radial and axial directions
-    n_r = max(n_integration // 2, 4)
-    n_z = max(n_integration // 2, 4)
+    rho_arr = np.asarray(rho, dtype=np.float64)
+    z_arr = np.asarray(z, dtype=np.float64)
 
-    xi_r, wi_r = leggauss(n_r)
+    # Axial quadrature over the magnet height (finite solenoid)
+    n_z = max(n_integration, 8)
     xi_z, wi_z = leggauss(n_z)
 
-    # Map to physical coordinates
-    r_mid = (r_outer_m + r_inner_m) / 2
-    r_half = (r_outer_m - r_inner_m) / 2
-    z_top = -z_centre + height_m / 2
-    z_bot = -z_centre - height_m / 2
-    z_mid = (z_top + z_bot) / 2
-    z_half = (z_top - z_bot) / 2
+    # Magnet faces: top closer to tissue is at -z_centre + h/2 in earlier on-axis
+    # convention, but for current-loop integration we integrate source loops
+    # from -z_centre - h/2 to -z_centre + h/2 (physical z positions).
+    z_top_phys = -z_centre + height_m / 2.0
+    z_bot_phys = -z_centre - height_m / 2.0
+    z_mid = (z_top_phys + z_bot_phys) * 0.5
+    z_half = (z_top_phys - z_bot_phys) * 0.5
 
-    bz_total = np.zeros_like(rho)
+    bz = np.zeros_like(rho_arr + z_arr, dtype=np.float64)
 
-    for i in range(n_r):
-        r_src = r_mid + r_half * xi_r[i]
-        for j in range(n_z):
-            z_src = z_mid + z_half * xi_z[j]
+    for j in range(n_z):
+        z_src = z_mid + z_half * xi_z[j]
+        d_weight = z_half * wi_z[j]
+        dz = z_arr - z_src
 
-            # Vector from source to field point
-            dz = z - z_src
-            # Distance in cylindrical symmetry (field point at rho, source at r_src)
-            # Use the on-axis formula for each ring element
-            # For a thin loop of radius r_src at z_src, the Bz at (rho, z) is:
-            # Bz = (µ₀ M / 2π) * area_element / ((rho² + r_src² + dz²)^(3/2)) ...
-            # Simplified: treat each volume element as a dipole
-            dist_sq = rho**2 + r_src**2 + dz**2
-            dist = np.sqrt(dist_sq)
+        # Outer cylindrical surface current +M
+        I_outer = float(magnetisation) * d_weight
+        if abs(r_outer_m) > 1e-12 and abs(I_outer) > 0:
+            bz += _loop_current_bz(rho_arr, dz, float(r_outer_m), I_outer)
 
-            # Volume element dV = r dr dz dφ → for one quadrature point:
-            dv = r_src * r_half * z_half * wi_r[i] * wi_z[j] * 2 * math.pi
+        # Inner cylindrical surface current -M (normal opposite)
+        I_inner = -float(magnetisation) * d_weight
+        if abs(r_inner_m) > 1e-12 and abs(I_inner) > 0:
+            bz += _loop_current_bz(rho_arr, dz, float(r_inner_m), I_inner)
 
-            # Dipole moment along z: m = M * dV
-            m = magnetisation * dv
-
-            # Bz from dipole: Bz = (µ₀/4π) * m * (3 cos²θ - 1) / r³
-            # where cos θ = dz/r
-            cos_theta = dz / (dist + 1e-30)
-            bz_contrib = (_MU0 / (4 * math.pi)) * m * (3 * cos_theta**2 - 1) / (dist**3 + 1e-30)
-
-            bz_total += bz_contrib
-
-    return bz_total
+    return bz
 
 
 class SingleSidedMagnet:

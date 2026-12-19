@@ -403,3 +403,114 @@ def friis_system_temperature_with_mixer(
         + lna_noise_temperature_k / (g_mixer_linear * g_maser_linear)
     )
     return t_sys
+
+
+# ╔══════════════════════════════════════════════════════════════════╗
+# ║  Manley-Rowe Varactor Parametric Up-Converter                    ║
+# ╚══════════════════════════════════════════════════════════════════╝
+
+
+@dataclass(frozen=True)
+class ParametricUpConverterSpec:
+    """Pumped varactor reactance upper-sideband up-converter (Manley-Rowe).
+
+    Converts low-frequency NMR (f_NMR ~ 1.92–2.13 MHz) to f_USB = f_maser
+    with parametric power gain G_MR <= f_USB / f_NMR (~28.8 dB) rather than
+    suffering passive double-balanced mixer conversion loss (~6.5 dB).
+
+    References:
+        Penfield & Rafuse, "Varactor Applications", MIT Press (1962), §7.
+        Manley & Rowe, Proc. IRE 44, 904 (1956).
+    """
+
+    diode_cutoff_ghz: float = 200.0
+    capacitance_modulation_gamma: float = 0.25
+    diode_temperature_k: float = 300.0
+    tank_insertion_loss_db: float = 0.25
+
+    def __post_init__(self) -> None:
+        if self.diode_cutoff_ghz <= 0:
+            raise ValueError("diode_cutoff_ghz must be > 0")
+        if not 0.0 < self.capacitance_modulation_gamma <= 0.5:
+            raise ValueError("capacitance_modulation_gamma must be in (0, 0.5]")
+        if self.diode_temperature_k <= 0:
+            raise ValueError("diode_temperature_k must be > 0")
+        if self.tank_insertion_loss_db < 0:
+            raise ValueError("tank_insertion_loss_db must be >= 0")
+
+
+DEFAULT_PARAMETRIC_UPCONVERTER = ParametricUpConverterSpec()
+
+
+@dataclass(frozen=True)
+class ParametricUpConverterResult:
+    """Penfield-Rafuse gain and noise characterization of varactor up-converter."""
+
+    nmr_frequency_hz: float
+    maser_frequency_ghz: float
+    lo_frequency_ghz: float
+    manley_rowe_limit_db: float
+    net_gain_linear: float
+    net_gain_db: float
+    noise_temperature_k: float
+    dynamic_alpha_factor: float
+
+
+def compute_parametric_upconverter(
+    nmr_frequency_hz: float,
+    maser_frequency_ghz: float = 1.47,
+    spec: ParametricUpConverterSpec | None = None,
+) -> ParametricUpConverterResult:
+    """Compute exchangeable gain and noise temperature of a varactor up-converter."""
+    import math
+
+    if nmr_frequency_hz <= 0 or maser_frequency_ghz <= 0:
+        raise ValueError("Frequencies must be positive")
+    if spec is None:
+        spec = DEFAULT_PARAMETRIC_UPCONVERTER
+
+    f1 = nmr_frequency_hz
+    f2 = maser_frequency_ghz * 1e9
+    fc = spec.diode_cutoff_ghz * 1e9
+
+    mr_ideal = f2 / f1
+    alpha_v = ((spec.capacitance_modulation_gamma * fc) ** 2) / (f1 * f2)
+    root = math.sqrt(1.0 + alpha_v)
+    g_diode = mr_ideal * (root - 1.0) / (root + 1.0)
+
+    l_tank_lin = 10.0 ** (-spec.tank_insertion_loss_db / 10.0)
+    g_net = g_diode * (l_tank_lin**2)
+
+    t_d = spec.diode_temperature_k
+    t_diode_noise = t_d * (2.0 / max(root - 1.0, 1e-12)) * (1.0 + f1 / f2)
+    t_tank_stage = t_d * (10.0 ** (spec.tank_insertion_loss_db / 10.0) - 1.0)
+    t_total = t_tank_stage + t_diode_noise / l_tank_lin + t_tank_stage / max(g_diode, 1e-12)
+
+    return ParametricUpConverterResult(
+        nmr_frequency_hz=f1,
+        maser_frequency_ghz=maser_frequency_ghz,
+        lo_frequency_ghz=maser_frequency_ghz - f1 / 1e9,
+        manley_rowe_limit_db=10.0 * math.log10(mr_ideal),
+        net_gain_linear=g_net,
+        net_gain_db=10.0 * math.log10(max(g_net, 1e-30)),
+        noise_temperature_k=t_total,
+        dynamic_alpha_factor=alpha_v,
+    )
+
+
+def friis_system_temperature_parametric(
+    coil_temperature_k: float,
+    upconverter: ParametricUpConverterResult,
+    maser_noise_temperature_k: float,
+    maser_gain_db: float,
+    lna_noise_temperature_k: float,
+) -> float:
+    """Friis noise temperature for coil -> varactor up-converter -> maser -> LNA."""
+    g_var = upconverter.net_gain_linear
+    g_maser = 10.0 ** (maser_gain_db / 10.0)
+    return (
+        coil_temperature_k
+        + upconverter.noise_temperature_k
+        + maser_noise_temperature_k / g_var
+        + lna_noise_temperature_k / (g_var * g_maser)
+    )

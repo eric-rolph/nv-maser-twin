@@ -138,6 +138,11 @@ def simulate_depth_profile(
     te_ms: float = 10.0,
     include_susceptibility: bool = False,
     use_vector_reciprocity: bool = False,
+    n_echoes: int = 1,
+    esp_ms: float = 1.0,
+    prepolarization_tesla: float | None = None,
+    prepol_duration_ms: float = 500.0,
+    prepol_transfer_efficiency: float = 0.90,
 ) -> DepthProfile:
     """Simulate a 1D NMR depth profile.
 
@@ -196,25 +201,36 @@ def simulate_depth_profile(
 
     tr_s = config.repetition_time_ms * 1e-3
     te_s = te_ms * 1e-3
+    esp_s = esp_ms * 1e-3
 
     for i, d in enumerate(depths):
         props = layer_props[i]
         labels.append(props["name"])
 
-        # Equilibrium magnetisation
-        m0 = _equilibrium_magnetisation(b0[i], props["proton_density"])
+        # Equilibrium magnetisation (with optional pulsed pre-polarisation)
+        b_pol = abs(b0[i])
+        if prepolarization_tesla is not None and props["t1_ms"] > 0:
+            buildup = 1.0 - math.exp(-prepol_duration_ms / props["t1_ms"])
+            b_pol = max(b_pol, prepolarization_tesla * prepol_transfer_efficiency * buildup)
+        m0 = _equilibrium_magnetisation(b_pol, props["proton_density"])
 
         # T1 saturation factor
         t1_s = props["t1_ms"] * 1e-3
         sat = 1.0 - math.exp(-tr_s / t1_s) if t1_s > 0 else 1.0
 
-        # T2 decay
+        # T2 decay (single echo or coherent N_echo CPMG matched filter)
         t2_s = props["t2_ms"] * 1e-3
         if sequence == "spin_echo":
             decay = math.exp(-te_s / t2_s) if t2_s > 0 else 0.0
         elif sequence == "cpmg":
-            # First echo of CPMG train
-            decay = math.exp(-te_s / t2_s) if t2_s > 0 else 0.0
+            if t2_s <= 0:
+                decay = 0.0
+            elif n_echoes <= 1:
+                decay = math.exp(-te_s / t2_s)
+            else:
+                decay = math.sqrt(
+                    sum(math.exp(-2.0 * (te_s + k * esp_s) / t2_s) for k in range(n_echoes))
+                )
         else:
             raise ValueError(f"Unknown sequence: {sequence}")
 

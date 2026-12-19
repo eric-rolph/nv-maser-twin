@@ -448,28 +448,37 @@ class TestCrossSolverConsistency:
         _long_mb_cfg: MaxwellBlochConfig,
         _monochromatic_spectral_cfg: SpectralConfig,
     ) -> None:
-        """Steady-state photon number must agree to within 30 % between solvers.
-
-        Tolerances:
-        - Both are above threshold (C >> 1) with default params.
-        - Finite-time integration ends before true steady state in some configs.
-        - Different ODE normalisation conventions (per-spin vs total) are excluded
-          by the monochromatic design, not just approximate.
-
-        A >30 % discrepancy would indicate a parameter mapping error.
-        """
-        result_spectral = solve_spectral_maxwell_bloch(
+        """Peak superradiant burst and CW steady-state photons agree between solvers."""
+        # 1) Initial superradiant burst peak within 200 us
+        result_spectral_burst = solve_spectral_maxwell_bloch(
             nv_cfg,
             maser_cfg,
             cavity_cfg,
             _long_mb_cfg,
             _monochromatic_spectral_cfg,
         )
-        result_scalar = solve_maxwell_bloch(nv_cfg, maser_cfg, cavity_cfg, _long_mb_cfg)
+        result_scalar_burst = solve_maxwell_bloch(
+            nv_cfg, maser_cfg, cavity_cfg, _long_mb_cfg
+        )
+        peak_ratio = (
+            float(np.max(result_spectral_burst.photon_number))
+            / float(np.max(result_scalar_burst.photon_number))
+        )
+        assert 0.90 <= peak_ratio <= 1.10, (
+            f"Spectral/scalar peak photon ratio {peak_ratio:.3f} outside [0.90, 1.10]"
+        )
 
-        # Only meaningful when both solvers produce non-trivial output
-        assert result_spectral.steady_state_photons > 0
-        assert result_scalar.steady_state_photons > 0
+        # 2) Long-time CW steady state (10 x T1 = 50 ms)
+        mb_ss = MaxwellBlochConfig(
+            enable=True, t_max_us=50_000.0, n_time_points=1000, solver_method="RK45"
+        )
+        result_spectral = solve_spectral_maxwell_bloch(
+            nv_cfg, maser_cfg, cavity_cfg, mb_ss, _monochromatic_spectral_cfg
+        )
+        result_scalar = solve_maxwell_bloch(nv_cfg, maser_cfg, cavity_cfg, mb_ss)
+
+        assert result_spectral.steady_state_photons > 1e8
+        assert result_scalar.steady_state_photons > 1e8
 
         ratio = (
             result_spectral.steady_state_photons / result_scalar.steady_state_photons

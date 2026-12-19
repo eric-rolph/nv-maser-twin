@@ -54,6 +54,36 @@ from .depth_limit_calculator import (  # noqa: F401
     compute_depth_limit,
     compute_depth_point,
 )
+from .direct_nv_readout import (  # noqa: F401
+    DirectNVNoiseFloor,
+    DirectNVReadoutConfig,
+    DirectReadoutSNRResult,
+    ReadoutCrossoverSweep,
+    compute_direct_nv_noise_floor,
+    compute_eddy_current_field_noise,
+    evaluate_direct_nv_vs_coil,
+    sweep_readout_field_crossover,
+)
+from .mri_forward_3d import (  # noqa: F401
+    FieldMaps3D,
+    ForwardAcquisitionResult,
+    MRI3DConfig,
+    TissuePhantom2D,
+    build_clinical_phantom,
+    build_physics_encoding_matrix,
+    evaluate_3d_mri_fields,
+    simulate_3d_mri_acquisition,
+)
+from .mri_recon_3d import (  # noqa: F401
+    ReconComparisonResult,
+    ReconMetrics,
+    UnrolledMoDLReconstructor,
+    compute_recon_metrics,
+    reconstruct_model_based_fista,
+    reconstruct_naive_fft,
+    reconstruct_with_modl,
+    train_unrolled_modl,
+)
 from .depth_profile import (  # noqa: F401
     FOREARM_LAYERS,
     HEMORRHAGE_LAYERS,
@@ -194,7 +224,9 @@ from .optical_pump import (  # noqa: F401
     compute_depth_resolved_pump,
     compute_pump_rate,
     compute_pump_state,
+    simulate_pulsed_pump,
 )
+from .optical_pump import PulsedPumpResult as OpticalPulsedPumpResult  # noqa: F401
 from .phase1_validator import (  # noqa: F401
     OscillationThresholdResult,
     Phase1Config,
@@ -419,12 +451,14 @@ from .spin_squeezing import (  # noqa: F401
     compute_wineland_squeezing,
 )
 from .squeezing_dynamics import (  # noqa: F401
+    CavityDispersiveSqueezingResult,
     OATDecoherenceTrajectory,
     OATIdealTrajectory,
     SqueezingFeasibility,
     TATDecoherenceTrajectory,
     TATIdealTrajectory,
     apply_decoherence,
+    compute_cavity_dispersive_squeezing,
     compute_oat_ideal_trajectory,
     compute_oat_with_decoherence,
     compute_squeezing_feasibility,
@@ -508,12 +542,17 @@ from .t1t2_estimator import (  # noqa: F401
 from .thermal import ThermalModel, ThermalState, compute_thermal_state  # noqa: F401
 from .up_conversion import (  # noqa: F401
     DEFAULT_MIXER,
+    DEFAULT_PARAMETRIC_UPCONVERTER,
     MixerSpec,
+    ParametricUpConverterResult,
+    ParametricUpConverterSpec,
     UpConversionNoiseContribution,
     UpConversionResult,
     compute_bandwidth_utilization,
     compute_lo_frequency_ghz,
     compute_mixer_noise_contribution,
+    compute_parametric_upconverter,
     compute_up_conversion,
+    friis_system_temperature_parametric,
     friis_system_temperature_with_mixer,
 )

@@ -194,9 +194,9 @@ def evaluate_multipole_field(
     """
     Evaluate the multipole expansion on a 2D spatial grid.
 
-    B(x,y) = B₀ + Σ_n [a_n·cos(nθ) + b_n·sin(nθ)] × (r/R_in)^(n-1)
-
-    Points outside the bore (r > R_in) are clamped to r = R_in.
+    Physically harmonic form inside the bore:
+        B(x,y) = B₀ + Σ_n [a_n·cos((n-1)θ) + b_n·sin((n-1)θ)] × (r/R_in)^(n-1)
+    which satisfies ∇²B=0. Points outside bore are clamped to R_in.
 
     Args:
         grid: 2D spatial grid with x, y coordinates in mm.
@@ -217,12 +217,13 @@ def evaluate_multipole_field(
     # Start with B₀
     field = np.full_like(r, coefficients.b0_tesla)
 
-    # Add multipole terms
+    # Add multipole terms with harmonic order m = n-1
     for idx, n in enumerate(range(2, coefficients.max_order + 1)):
+        m = n - 1
         radial = rho ** (n - 1)
         field += (
-            coefficients.a_n[idx] * np.cos(n * theta)
-            + coefficients.b_n[idx] * np.sin(n * theta)
+            coefficients.a_n[idx] * np.cos(m * theta)
+            + coefficients.b_n[idx] * np.sin(m * theta)
         ) * radial
 
     return field.astype(np.float32)

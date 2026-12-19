@@ -304,3 +304,24 @@ class TestFriisSystemTemperature:
         t_warm = friis_system_temperature_with_mixer(coil_temperature_k=300.0, **common)
         t_cool = friis_system_temperature_with_mixer(coil_temperature_k=200.0, **common)
         assert t_cool < t_warm
+
+
+class TestParametricUpConverter:
+    def test_varactor_achieves_positive_manley_rowe_gain(self):
+        from nv_maser.physics.up_conversion import (
+            ParametricUpConverterSpec,
+            compute_parametric_upconverter,
+            friis_system_temperature_parametric,
+        )
+
+        res = compute_parametric_upconverter(1.92e6, 1.47, ParametricUpConverterSpec())
+        assert 25.0 < res.net_gain_db < res.manley_rowe_limit_db
+        assert res.noise_temperature_k < 30.0
+        t_sys = friis_system_temperature_parametric(77.0, res, 1.0, 30.0, 75.0)
+        assert t_sys < 110.0
+
+    def test_invalid_spec_raises(self):
+        from nv_maser.physics.up_conversion import ParametricUpConverterSpec
+
+        with pytest.raises(ValueError):
+            ParametricUpConverterSpec(capacitance_modulation_gamma=0.8)

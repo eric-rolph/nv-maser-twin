@@ -137,19 +137,19 @@ def _spectral_mb_rhs(
     y: NDArray[np.float64],
     n_bins: int,
     delta_hz: NDArray[np.float64],
-    g_bin: NDArray[np.float64],
+    weights: NDArray[np.float64],
+    g_tot: float,
     kappa_c: float,
     kappa_s: float,
     gamma: float,
     p_eq: NDArray[np.float64],
 ) -> NDArray[np.float64]:
     r"""
-    RHS of the spectral Maxwell-Bloch ODE.
+    RHS of the collective-spin normalised spectral Maxwell-Bloch ODE.
 
-    State layout: y = [a_r, a_i, (s_r, s_i, p) × n_bins]
-    Dimension: 2 + 3 * n_bins
-
-    Uses per-bin collective coupling g_bin[j] = g₀ √(n_j) (rad/s).
+    State layout: y = [a_tilde_r, a_tilde_i, (s_r, s_i, sz) × n_bins]
+    where ``a_tilde = a_phys / sqrt(N_total)``, ``weights[j] = n_tot_j / N_total``,
+    ``g_tot = g₀ √N_total`` (rad/s), and ``sz`` is per-spin inversion ``∈ [-0.5, 0.5]``.
     """
     ar = y[0]
     ai = y[1]
@@ -158,25 +158,19 @@ def _spectral_mb_rhs(
     spin_block = y[2:].reshape(n_bins, 3)
     sr = spin_block[:, 0]  # Re[σ⁻]
     si = spin_block[:, 1]  # Im[σ⁻]
-    pj = spin_block[:, 2]  # inversion
+    pj = spin_block[:, 2]  # per-spin inversion Sz
 
-    # Cavity: ȧ = −(κ/2)a − i ∑ⱼ gⱼ σⱼ⁻
-    # Real:  ȧ_r = −(κ/2)a_r + ∑ⱼ gⱼ sⱼ_i
-    # Imag:  ȧ_i = −(κ/2)a_i − ∑ⱼ gⱼ sⱼ_r
-    dar = -(kappa_c / 2) * ar + np.dot(g_bin, si)
-    dai = -(kappa_c / 2) * ai - np.dot(g_bin, sr)
+    # Cavity: ȧ_tilde = −(κ/2)a_tilde − i g_tot ∑ⱼ wⱼ σⱼ⁻
+    dar = -(kappa_c / 2) * ar + g_tot * np.dot(weights, si)
+    dai = -(kappa_c / 2) * ai - g_tot * np.dot(weights, sr)
 
-    # Spin coherence: σ̇ⱼ⁻ = −(γ⊥/2 + iΔⱼ) σⱼ⁻ + i gⱼ a pⱼ
-    # Real:  ṡ_r = −(γ⊥/2)s_r + Δⱼ s_i − gⱼ a_i pⱼ
-    # Imag:  ṡ_i = −(γ⊥/2)s_i − Δⱼ s_r + gⱼ a_r pⱼ
+    # Spin coherence: σ̇ⱼ⁻ = −(γ⊥/2 + iΔⱼ) σⱼ⁻ + 2 i g_tot a_tilde Szⱼ
     delta_rad = 2 * math.pi * delta_hz
-    dsr = -(kappa_s / 2) * sr + delta_rad * si - g_bin * ai * pj
-    dsi = -(kappa_s / 2) * si - delta_rad * sr + g_bin * ar * pj
+    dsr = -(kappa_s / 2) * sr + delta_rad * si - 2.0 * g_tot * ai * pj
+    dsi = -(kappa_s / 2) * si - delta_rad * sr + 2.0 * g_tot * ar * pj
 
-    # Inversion: ṗⱼ = 2i gⱼ (a† σⱼ⁻ − a σⱼ⁺) − γ(pⱼ − p̄ⱼ)
-    # = −2 gⱼ Im(a† σⱼ⁻) − γ(pⱼ − p̄ⱼ)
-    # Im(a† σ⁻) = a_r s_i − a_i s_r
-    dpj = -2 * g_bin * (ar * si - ai * sr) - gamma * (pj - p_eq)
+    # Per-spin inversion: Ṡzⱼ = −γ(Szⱼ − Sz0ⱼ) − 2 g_tot Im(a_tilde† σⱼ⁻)
+    dpj = -gamma * (pj - p_eq) - 2.0 * g_tot * (ar * si - ai * sr)
 
     # Assemble output
     dydt = np.empty_like(y)
@@ -234,11 +228,17 @@ def solve_spectral_maxwell_bloch(
     g0 = 2 * math.pi * cavity_props.single_spin_coupling_hz  # rad/s
 
     n_eff = compute_n_effective(nv_config, cavity_config, gain_budget)
+    n_total = (
+        n_eff / nv_config.pump_efficiency if nv_config.pump_efficiency > 0 else 0.0
+    )
+    scale = math.sqrt(n_total) if n_total > 0 else 1.0
+    g_tot = g0 * scale if n_total > 0 else 0.0
 
     # Build detuning grid and per-bin spin counts
     delta_hz = build_detuning_grid(spectral_config)
     n_bins = len(delta_hz)
     n_per_bin = _compute_bin_weights(delta_hz, spectral_config, n_eff)
+    weights = n_per_bin / n_eff if n_eff > 0 else np.zeros(n_bins, dtype=np.float64)
 
     # Per-bin collective coupling: gⱼ = g₀ √nⱼ
     g_bin = g0 * np.sqrt(np.maximum(n_per_bin, 0.0))
@@ -252,7 +252,7 @@ def solve_spectral_maxwell_bloch(
 
     # ── Initial conditions ───────────────────────────────────────
     y0 = np.zeros(2 + 3 * n_bins)
-    y0[0] = 1e-6  # seed cavity photon (breaks symmetry)
+    y0[0] = 1e-6 / scale  # 1e-12 physical seed photons
     # Spin coherences start at zero; inversion starts at equilibrium
     y0[2:].reshape(n_bins, 3)[:, 2] = p_eq
 
@@ -307,15 +307,16 @@ def solve_spectral_maxwell_bloch(
             # Still need to integrate to evolve state
             t_eval_int = np.array([t_end_int])
 
+        atol_eff = min(mb_config.atol, 1e-9 / scale)
         sol = solve_ivp(
             _spectral_mb_rhs,
             [t_start, t_end_int],
             y_current,
             method=mb_config.solver_method,
             t_eval=t_eval_int,
-            args=(n_bins, delta_hz, g_bin, kappa_c, kappa_s, gamma, p_eq),
-            rtol=1e-8,
-            atol=1e-10,
+            args=(n_bins, delta_hz, weights, g_tot, kappa_c, kappa_s, gamma, p_eq),
+            rtol=mb_config.rtol,
+            atol=atol_eff,
         )
 
         if not sol.success:
@@ -360,9 +361,9 @@ def solve_spectral_maxwell_bloch(
     all_ai = all_ai[unique_idx]
     all_inv = all_inv[unique_idx]
 
-    # Interpolate onto the requested t_out grid
-    ar_out = np.interp(t_out, all_t, all_ar)
-    ai_out = np.interp(t_out, all_t, all_ai)
+    # Interpolate onto the requested t_out grid and rescale to physical photons
+    ar_out = np.interp(t_out, all_t, all_ar) * scale
+    ai_out = np.interp(t_out, all_t, all_ai) * scale
 
     # For the inversion profile, do per-bin interpolation
     inv_out = np.empty((n_pts, n_bins))
@@ -381,7 +382,8 @@ def solve_spectral_maxwell_bloch(
 
     sz_on_res_ss = float(np.mean(on_res_inv[-n_avg:]))
 
-    kappa_e = kappa_c * maser_config.coupling_beta
+    beta = maser_config.coupling_beta
+    kappa_e = kappa_c * beta / (1.0 + beta)
     p_out = _HBAR * omega * kappa_e * n_ss
 
     # Count superradiant bursts (peaks in photon number)

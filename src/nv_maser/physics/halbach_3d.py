@@ -104,10 +104,16 @@ class SplitHalbach3DConfig:
 
 @dataclass(frozen=True)
 class BiotSavartShimConfig:
-    """8 physical circular copper shim coils positioned around the bore liner."""
+    """8 physical circular copper shim coils positioned outside the copper cavity wall.
+
+    Audit P0: previous 15.5 mm collided with 15–16 mm OFHC copper cavity wall,
+    imposing unmodeled 0.565 ms eddy-current lag. Moved to 16.5 mm outside wall
+    (with optional slotted wall suppressing eddy currents) and eddy lag modeled
+    via FeedbackConfig.eddy_time_constant_us.
+    """
 
     num_coils: int = 8
-    coil_radius_mm: float = 15.5
+    coil_radius_mm: float = 16.5
     loop_diameter_mm: float = 10.0
     n_turns: int = 30
     wire_diameter_mm: float = 0.25

@@ -317,6 +317,54 @@ class TestMaserNoise:
         assert math.isfinite(b.maser_noise_temp_k)
         assert b.maser_noise_temp_k > 0
 
+    def test_breakthrough_varactor_cpmg_prepol_stack(self) -> None:
+        """Verify Track 1 SNR stack: passive DBM penalty vs varactor + CPMG + pre-pol + cryo."""
+        from nv_maser.physics.up_conversion import ParametricUpConverterSpec
+
+        mag = SingleSidedMagnet(SingleSidedMagnetConfig(magnet_type="marble"))
+        muscle = TissueLayer("muscle", 20.0, 1.0, 600.0, 35.0)
+        c300 = SurfaceCoil(SurfaceCoilConfig(coil_geometry="spiral", temperature_k=300.0))
+        c77 = SurfaceCoil(SurfaceCoilConfig(coil_geometry="spiral", temperature_k=77.0, copper_rrr=6.0))
+        c_hts = SurfaceCoil(
+            SurfaceCoilConfig(
+                coil_geometry="spiral",
+                temperature_k=77.0,
+                is_superconducting_hts=True,
+                hts_surface_resistance_ohm=0.002,
+            )
+        )
+
+        b_dbm = compute_snr_budget(
+            15.0, 3.0, coil=c300, magnet=mag, tissue=muscle,
+            n_averages=256, use_vector_reciprocity=True,
+        )
+        b_var = compute_snr_budget(
+            15.0, 3.0, coil=c300, magnet=mag, tissue=muscle,
+            sequence="cpmg", te_ms=1.0, esp_ms=1.0, n_echoes=64,
+            n_averages=256, use_vector_reciprocity=True,
+            parametric_upconverter=ParametricUpConverterSpec(),
+        )
+        b_stack = compute_snr_budget(
+            15.0, 3.0, coil=c77, magnet=mag, tissue=muscle,
+            sequence="cpmg", te_ms=1.0, esp_ms=1.0, n_echoes=64,
+            n_averages=256, use_vector_reciprocity=True,
+            parametric_upconverter=ParametricUpConverterSpec(diode_temperature_k=77.0),
+            prepolarization_tesla=0.35,
+        )
+        b_hts = compute_snr_budget(
+            15.0, 3.0, coil=c_hts, magnet=mag, tissue=muscle,
+            sequence="cpmg", te_ms=1.0, esp_ms=1.0, n_echoes=64,
+            n_averages=256, use_vector_reciprocity=True,
+            parametric_upconverter=ParametricUpConverterSpec(diode_temperature_k=77.0),
+            prepolarization_tesla=0.35,
+        )
+
+        assert b_dbm.true_chain_advantage_db < -5.0  # DBM loss penalizes SNR
+        assert b_var.true_chain_advantage_db > 0.0   # Varactor gives net positive gain
+        assert b_var.snr_after_averaging > 5.0
+        assert b_stack.snr_after_averaging > 80.0
+        assert b_hts.snr_after_averaging > b_stack.snr_after_averaging
+
 
 # ── compute_snr_budget — sequences ───────────────────────────────
 

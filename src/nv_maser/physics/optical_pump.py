@@ -239,3 +239,84 @@ def compute_depth_resolved_pump(
         thermal_load_w=p_heat,
         front_back_ratio=fb_ratio,
     )
+
+
+# ── Pulsed optical pumping (Long et al. 2025 / Kersten 2026) ──────
+
+
+@dataclass(frozen=True)
+class PulsedPumpResult:
+    """Time-resolved pulsed optical pumping characterisation."""
+
+    time_s: tuple[float, ...]
+    pump_efficiency_t: tuple[float, ...]
+    peak_pump_efficiency: float
+    steady_state_cw_efficiency: float
+    pulse_energy_j: float
+    average_thermal_load_w: float
+    peak_pump_rate_hz: float
+
+
+def simulate_pulsed_pump(
+    pump_config: OpticalPumpConfig,
+    nv_config: NVConfig,
+    *,
+    peak_power_w: float = 100.0,
+    pulse_duration_us: float = 200.0,
+    rep_rate_hz: float = 20.0,
+    n_steps: int = 200,
+) -> PulsedPumpResult:
+    """Simulate transient inversion under high-peak-power pulsed LED/laser pumping.
+
+    Integrates the optical rate equation over a single pulse plus recovery tail:
+
+        dη/dt = Γ_pump(t) · (2/3 − η) − η / T₁
+
+    Models high-peak-power pulsed pumping (e.g. Ce:YAG concentrator LEDs or
+    pulsed 532 nm diode lasers) that drives near-unity inversion (η → 2/3) for
+    superradiant bursts at low average thermal load.
+    """
+    if peak_power_w <= 0 or pulse_duration_us <= 0 or rep_rate_hz <= 0:
+        raise ValueError("peak_power_w, pulse_duration_us, and rep_rate_hz must be > 0")
+    if n_steps < 10:
+        raise ValueError("n_steps must be >= 10")
+
+    omega_laser = 2 * math.pi * _C / (pump_config.laser_wavelength_nm * 1e-9)
+    w0 = pump_config.beam_waist_mm * 1e-3
+    i0_peak = 2.0 * peak_power_w / (math.pi * w0**2)
+    gamma_peak = pump_config.absorption_cross_section_m2 * i0_peak / (_HBAR * omega_laser)
+    gamma_rel = 1.0 / (nv_config.t1_ms * 1e-3)
+
+    t_pulse = pulse_duration_us * 1e-6
+    t_total = t_pulse * 1.5
+    dt = t_total / n_steps
+
+    eta = 0.0
+    times: list[float] = [0.0]
+    etas: list[float] = [0.0]
+    for step in range(1, n_steps + 1):
+        t_cur = step * dt
+        gp = gamma_peak if t_cur <= t_pulse else 0.0
+        rate = gp + gamma_rel
+        target = (gp * (2.0 / 3.0)) / rate if rate > 0 else 0.0
+        eta = target + (eta - target) * math.exp(-rate * dt)
+        times.append(t_cur)
+        etas.append(eta)
+
+    n_nv_m3 = nv_config.nv_density_per_cm3 * 1e6
+    alpha = n_nv_m3 * pump_config.absorption_cross_section_m2
+    d = nv_config.diamond_thickness_mm * 1e-3
+    abs_frac = 1.0 - math.exp(-alpha * d)
+    pulse_energy_j = peak_power_w * t_pulse
+    avg_heat_w = pulse_energy_j * rep_rate_hz * abs_frac * pump_config.quantum_defect_fraction
+    cw_state = compute_pump_state(pump_config, nv_config)
+
+    return PulsedPumpResult(
+        time_s=tuple(times),
+        pump_efficiency_t=tuple(etas),
+        peak_pump_efficiency=max(etas),
+        steady_state_cw_efficiency=cw_state.effective_pump_efficiency,
+        pulse_energy_j=pulse_energy_j,
+        average_thermal_load_w=avg_heat_w,
+        peak_pump_rate_hz=gamma_peak,
+    )
