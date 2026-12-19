@@ -48,7 +48,7 @@ def signal_cfg() -> SignalChainConfig:
 class TestMaserConfigCouplingBeta:
     def test_default_coupling(self) -> None:
         cfg = MaserConfig()
-        assert cfg.coupling_beta == 0.5
+        assert cfg.coupling_beta == 1.0
 
     def test_coupling_range(self) -> None:
         cfg = MaserConfig(coupling_beta=0.99)

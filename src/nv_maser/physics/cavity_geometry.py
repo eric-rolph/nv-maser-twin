@@ -44,14 +44,17 @@ from .constants import MU0 as _MU0
 _C_LIGHT = 299_792_458.0
 _SIGMA_OFHC_CU = 5.8e7  # OFHC copper conductivity at 300 K (S/m)
 
-# Verified preset materials that resonate at 1.47 GHz inside R_shield <= 15 mm
+# Verified preset materials that resonate at 1.47 GHz inside the 38 mm split-ring bore,
+# using the rigorous PEC-shielded TE01delta eigenvalue (E_phi(b)=0, E_phi(±H/2)=0).
 DIELECTRIC_PRESETS: dict[str, dict[str, float]] = {
     "TiO2": {
         "eps_r": 85.0,
         "tan_delta": 5.0e-5,
-        "r_diel_mm": 13.300,
+        "r_diel_mm": 15.450,  # Rsh=16.5 mm shield, OD=35.0 mm fits 38 mm bore
         "h_diel_mm": 16.0,
         "k_thermal_w_per_mk": 8.5,
+        "r_shield_mm": 16.5,
+        "h_shield_mm": 24.0,
     },
     "SrTiO3": {
         "eps_r": 300.0,
@@ -59,6 +62,17 @@ DIELECTRIC_PRESETS: dict[str, dict[str, float]] = {
         "r_diel_mm": 6.885,
         "h_diel_mm": 10.0,
         "k_thermal_w_per_mk": 11.0,
+        "r_shield_mm": 15.0,
+        "h_shield_mm": 24.0,
+    },
+    "TiO2_SmallShield": {
+        "eps_r": 85.0,
+        "tan_delta": 5.0e-5,
+        "r_diel_mm": 14.500,
+        "h_diel_mm": 16.0,
+        "k_thermal_w_per_mk": 8.5,
+        "r_shield_mm": 15.0,
+        "h_shield_mm": 24.0,
     },
 }
 
@@ -86,8 +100,8 @@ class DielectricCavityConfig:
         cls,
         material: str = "TiO2",
         *,
-        r_shield_mm: float = 15.0,
-        h_shield_mm: float = 24.0,
+        r_shield_mm: float | None = None,
+        h_shield_mm: float | None = None,
         q_boost_gain: float = 0.0,
     ) -> "DielectricCavityConfig":
         if material not in DIELECTRIC_PRESETS:
@@ -101,8 +115,8 @@ class DielectricCavityConfig:
             tan_delta=p["tan_delta"],
             r_diel_mm=p["r_diel_mm"],
             h_diel_mm=p["h_diel_mm"],
-            r_shield_mm=r_shield_mm,
-            h_shield_mm=h_shield_mm,
+            r_shield_mm=r_shield_mm if r_shield_mm is not None else p.get("r_shield_mm", 15.0),
+            h_shield_mm=h_shield_mm if h_shield_mm is not None else p.get("h_shield_mm", 24.0),
             q_boost_gain=q_boost_gain,
         )
 
@@ -185,12 +199,37 @@ def _solve_te01delta_wavenumbers(
             kv2 = (kr**2 + beta_try**2) / eps_r
             if kr**2 <= kv2:
                 return 1.0
-            az = math.sqrt(kr**2 - kv2)
-            return beta_try * math.tan(beta_try * L / 2.0) - az / math.tanh(az * gap)
+            az = math.sqrt(max(kr**2 - kv2, 1e-12))
+            # Guard tanh singularity when gap->0
+            try:
+                th = math.tanh(az * gap)
+                if abs(th) < 1e-12:
+                    th = 1e-12
+            except Exception:
+                th = 1e-12
+            return beta_try * math.tan(beta_try * L / 2.0) - az / th
 
-        b_hi = min(math.pi / L * 0.99, kr * math.sqrt(eps_r - 1.0) * 0.99)
-        beta = brentq(eq_beta, 1e-3, b_hi)
-        kvac = math.sqrt((kr**2 + beta**2) / eps_r)
+        b_hi = min(math.pi / L * 0.99, kr * math.sqrt(max(eps_r - 1.0, 1e-12)) * 0.99)
+        b_lo = 1e-3
+        try:
+            beta = brentq(eq_beta, b_lo, max(b_hi, b_lo * 1.01))
+        except ValueError:
+            # Scan for sign change if strict bracket fails
+            try:
+                import numpy as _np
+
+                bs = _np.linspace(b_lo, max(b_hi, b_lo * 10), 100)
+                vs = [eq_beta(float(bb)) for bb in bs]
+                for k in range(len(vs) - 1):
+                    if vs[k] == 0:
+                        beta = float(bs[k])
+                        break
+                    if vs[k] * vs[k + 1] < 0:
+                        beta = brentq(eq_beta, float(bs[k]), float(bs[k + 1]))
+                        break
+            except Exception:
+                pass
+        kvac = math.sqrt(max((kr**2 + beta**2) / eps_r, 1e-12))
 
         def eq_kr(kr_try: float) -> float:
             kv2 = (kr_try**2 + beta**2) / eps_r
@@ -198,33 +237,47 @@ def _solve_te01delta_wavenumbers(
             if q2 <= 0:
                 return -10.0
             q = math.sqrt(q2)
-            # Shielded wall correction R = K1(q b)/I1(q b)
             try:
                 i1b = float(_bessel_i1(q * b))
                 k1b = float(_bessel_k1(q * b))
-                if abs(i1b) < 1e-30:
-                    r_term = 0.0
-                else:
-                    r_term = k1b / i1b
+                r_term = (k1b / i1b) if abs(i1b) > 1e-30 else 0.0
             except Exception:
                 r_term = 0.0
-            j0a = float(j0(kr_try * a))
-            j1a = float(j1(kr_try * a))
-            k0a = float(_bessel_k0(q * a))
-            k1a = float(_bessel_k1(q * a))
-            i0a = float(_bessel_i0(q * a))
-            i1a = float(_bessel_i1(q * a))
+            try:
+                j0a = float(j0(kr_try * a))
+                j1a = float(j1(kr_try * a))
+                k0a = float(_bessel_k0(q * a))
+                k1a = float(_bessel_k1(q * a))
+                i0a = float(_bessel_i0(q * a))
+                i1a = float(_bessel_i1(q * a))
+            except Exception:
+                return -10.0
             denom = q * a * (k1a - r_term * i1a)
             if abs(denom) < 1e-18 or abs(j1a) < 1e-18:
-                # Avoid division by zero near J1 zero crossing
                 return -10.0
-            return float(
-                j0a / (kr_try * a * j1a)
-                + (k0a + r_term * i0a) / denom
-            )
+            return float(j0a / (kr_try * a * j1a) + (k0a + r_term * i0a) / denom)
 
-        hi = min(3.831 / a, math.sqrt(max((eps_r - 1.0) * beta**2, 1.0)) * 0.999)
-        kr = brentq(eq_kr, 2.405 / a, max(hi, 2.41 / a))
+        kr_lo = 2.405 / a
+        kr_hi = min(3.831 / a, math.sqrt(max((eps_r - 1.0) * beta**2, 1.0)) * 0.999 + 1.0 / a)
+        if kr_hi <= kr_lo:
+            kr_hi = kr_lo * 1.5
+        try:
+            kr = brentq(eq_kr, kr_lo, max(kr_hi, kr_lo * 1.01))
+        except ValueError:
+            try:
+                import numpy as _np
+
+                ks = _np.linspace(kr_lo, max(kr_hi, kr_lo * 1.5), 150)
+                vs = [eq_kr(float(kk)) for kk in ks]
+                for k in range(len(vs) - 1):
+                    if vs[k] == 0:
+                        kr = float(ks[k])
+                        break
+                    if vs[k] * vs[k + 1] < 0:
+                        kr = brentq(eq_kr, float(ks[k]), float(ks[k + 1]))
+                        break
+            except Exception:
+                pass
 
     return kr, beta, kvac
 

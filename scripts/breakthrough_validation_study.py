@@ -32,7 +32,10 @@ from nv_maser.config import (
     SurfaceCoilConfig,
 )
 from nv_maser.physics.cavity import compute_cavity_properties, compute_n_effective
-from nv_maser.physics.cavity_geometry import tune_dielectric_radius
+from nv_maser.physics.cavity_geometry import (
+    DielectricCavityConfig,
+    solve_te01delta_cavity,
+)
 from nv_maser.physics.depth_profile import TissueLayer
 from nv_maser.physics.direct_nv_readout import (
     DirectNVReadoutConfig,
@@ -118,10 +121,11 @@ def run_track1_snr_stack() -> None:
 
 def run_track2_superradiant_squeezing() -> None:
     print("\n=== Track 2: Unified Collective Maxwell-Bloch, Superradiance & Squeezing (38 mm Bore TiO2, 10 ppm) ===")
-    cav = tune_dielectric_radius(1.47, material="TiO2", h_diel_mm=16.0)
+    cfg = DielectricCavityConfig.from_preset("TiO2")
+    cav_result = solve_te01delta_cavity(cfg)
     nv = NVConfig(nv_density_per_cm3=1.76e18)
-    mc = cav.to_maser_config()
-    cc = cav.to_cavity_config()
+    mc = cav_result.to_maser_config()
+    cc = cav_result.to_cavity_config()
     cp = compute_cavity_properties(mc, cc)
 
     mb_cw = solve_maxwell_bloch(
@@ -133,6 +137,10 @@ def run_track2_superradiant_squeezing() -> None:
 
     sc = compute_signal_chain_budget(nv, mc, SignalChainConfig(), gain_budget=0.575, maser_noise_result=qn)
     sens = compute_sensitivity(sc, qn, nv)
+    print(
+        f"  Cavity {cfg.material} (Rsh={cfg.r_shield_mm}mm): f0={cav_result.frequency_ghz:.4f} GHz, "
+        f"Vm={cav_result.mode_volume_cm3:.2f} cm3, Q0={cav_result.q_unloaded:.0f}"
+    )
     print(
         f"  Scalar MB (50ms) : N_ss={mb_cw.steady_state_photons:.3e}, P_out={mb_cw.output_power_w:.3e} W "
         f"(analytical={p_ana:.3e} W), C={mb_cw.cooperativity:.2f}"
