@@ -101,8 +101,12 @@ def build_magpylib_collection(
         )
 
         # Position: centre of ring below surface
-        # Ring stacks downward: centre at -(z_offset + h/2)
-        z_centre_m = -(z_offset_mm + h / 2) * 1e-3
+        z_top_mm = (
+            config.ring_z_offsets_mm[i]
+            if config.ring_z_offsets_mm is not None
+            else z_offset_mm
+        )
+        z_centre_m = -(z_top_mm + h / 2) * 1e-3
         ring.position = (0, 0, z_centre_m)
 
         sources.append(ring)

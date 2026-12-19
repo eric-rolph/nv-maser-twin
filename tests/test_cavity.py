@@ -280,6 +280,17 @@ class TestMagneticQ:
         q_quarter = compute_magnetic_q(nv_quarter, cavity_cfg).q_magnetic
         assert q_full < q_quarter  # more oriented spins → lower Q
 
+    def test_magnetic_q_matches_wang_scale_and_amplifier_module(
+        self, nv_cfg: NVConfig, cavity_cfg: CavityConfig
+    ) -> None:
+        """cavity.compute_magnetic_q must agree with amplifier.compute_magnetic_q (~7788)."""
+        from nv_maser.physics.amplifier import compute_magnetic_q as amp_compute_q
+
+        q_cav = compute_magnetic_q(nv_cfg, cavity_cfg).q_magnetic
+        q_amp = amp_compute_q(nv_cfg, cavity_cfg, MaserConfig())
+        assert 5_000.0 < q_cav < 12_000.0
+        assert q_cav == pytest.approx(q_amp, rel=1e-6)
+
 
 # ── Spectral overlap ratio ────────────────────────────────────────
 

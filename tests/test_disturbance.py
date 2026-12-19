@@ -185,6 +185,25 @@ def test_transient_disabled_by_default(grid: SpatialGrid) -> None:
     assert len(gen._active_transients) == 0
 
 
+def test_transient_pattern_is_spatially_smooth(grid: SpatialGrid) -> None:
+    """Spawned transient spatial patterns should be smooth, not white pixel noise."""
+    cfg = DisturbanceConfig(
+        seed=0,
+        transient_enabled=True,
+        transient_rate_hz=1000.0,
+        transient_amplitude_tesla=1e-3,
+    )
+    gen = DisturbanceGenerator(grid, cfg)
+    for step in range(1, 20):
+        gen.generate(t=step * 0.001)
+        if gen._active_transients:
+            break
+    assert gen._active_transients, "Expected a transient to spawn"
+    _, _, pattern = gen._active_transients[0]
+    diff_std = float(np.std(np.diff(pattern, axis=0)))
+    assert diff_std < 0.1 * float(np.std(pattern))
+
+
 # ═══════════════════════════════════════════════════════════════════════
 # Imaging-magnet stray field — §11.1 extension
 # ═══════════════════════════════════════════════════════════════════════

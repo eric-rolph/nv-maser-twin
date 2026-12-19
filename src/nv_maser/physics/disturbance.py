@@ -260,10 +260,17 @@ class DisturbanceGenerator:
         dt_approx = 1e-3
         p = cfg.transient_rate_hz * dt_approx
         if self.rng.random() < p:
-            pattern = self.rng.standard_normal(
+            from scipy.ndimage import gaussian_filter
+
+            raw = self.rng.standard_normal(
                 (self.grid.size, self.grid.size)
             ).astype(np.float32)
-            # Smooth the pattern spatially to make it physically plausible
+            # Smooth the pattern spatially (correlation length ~25% of grid)
+            # so external transients obey smooth magnetostatic field variation.
+            sigma = max(self.grid.size * 0.25, 2.0)
+            pattern = gaussian_filter(raw, sigma=sigma, mode="nearest").astype(
+                np.float32
+            )
             pattern = pattern / (np.abs(pattern).max() + 1e-20)
             self._active_transients.append(
                 (t, cfg.transient_amplitude_tesla, pattern)

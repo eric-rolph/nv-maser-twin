@@ -226,6 +226,10 @@ class SingleSidedMagnet:
                 raise ValueError(
                     f"All ring parameter lists must have length num_rings={n}"
                 )
+            if c.ring_z_offsets_mm is not None and len(c.ring_z_offsets_mm) != n:
+                raise ValueError(
+                    f"ring_z_offsets_mm must have length num_rings={n}"
+                )
             for i in range(n):
                 if c.ring_inner_radii_mm[i] >= c.ring_outer_radii_mm[i]:
                     raise ValueError(
@@ -257,7 +261,7 @@ class SingleSidedMagnet:
         c = self.config
         bz = np.zeros_like(z_m)
 
-        # Stack rings starting from surface downward
+        # Nested concentric rings (if ring_z_offsets_mm provided) or axial stack
         z_offset = 0.0  # cumulative depth below surface (m)
         for i in range(c.num_rings):
             r_in = c.ring_inner_radii_mm[i] * 1e-3
@@ -265,8 +269,13 @@ class SingleSidedMagnet:
             h = c.ring_heights_mm[i] * 1e-3
             pol = c.ring_polarities[i]
 
+            if c.ring_z_offsets_mm is not None:
+                z_top_depth = c.ring_z_offsets_mm[i] * 1e-3
+            else:
+                z_top_depth = z_offset
+
             # Centre of this ring below surface
-            z_centre = z_offset + h / 2
+            z_centre = z_top_depth + h / 2
             magnetisation = pol * c.remanence_tesla / _MU0
 
             bz += _annular_ring_on_axis_bz(
@@ -409,7 +418,12 @@ class SingleSidedMagnet:
                 r_out = c.ring_outer_radii_mm[i] * 1e-3
                 h = c.ring_heights_mm[i] * 1e-3
                 pol = c.ring_polarities[i]
-                z_centre = z_offset + h / 2
+                z_top_depth = (
+                    c.ring_z_offsets_mm[i] * 1e-3
+                    if c.ring_z_offsets_mm is not None
+                    else z_offset
+                )
+                z_centre = z_top_depth + h / 2
                 magnetisation = pol * c.remanence_tesla / _MU0
 
                 bz += _annular_ring_off_axis_bz(

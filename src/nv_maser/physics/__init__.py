@@ -111,6 +111,19 @@ from .halbach import (  # noqa: F401
     compute_halbach_field,
     compute_multipole_coefficients,
 )
+from .halbach_3d import (  # noqa: F401
+    MAGPYLIB_3D_AVAILABLE,
+    BiotSavartShimConfig,
+    MarbleMagnetConfig,
+    SplitHalbach3DConfig,
+    build_3d_shim_coils,
+    build_3d_split_halbach,
+    build_marble_single_sided_magnet,
+    compute_3d_coil_influence,
+    evaluate_3d_halbach_field,
+    evaluate_marble_sweet_spot,
+    halbach_3d_field_map,
+)
 from .magpylib_adapter import (  # noqa: F401
     MAGPYLIB_AVAILABLE,
     build_magpylib_collection,

@@ -283,3 +283,23 @@ class TestFieldMap2D:
                 atol=1e-10,
                 err_msg=f"Asymmetry at x={x_mm[i]:.1f} mm vs x={x_mm[n-1-i]:.1f} mm",
             )
+
+
+def test_nested_recessed_rings_agree_with_magpylib() -> None:
+    """When ring_z_offsets_mm is set, analytical and magpylib nested barrels agree."""
+    from nv_maser.physics.single_sided_magnet import SingleSidedMagnet
+
+    cfg = SingleSidedMagnetConfig(
+        num_rings=3,
+        ring_inner_radii_mm=[6.2, 20.9, 29.7],
+        ring_outer_radii_mm=[12.1, 23.6, 44.0],
+        ring_heights_mm=[29.7, 19.6, 38.0],
+        ring_polarities=[1.0, -1.0, 1.0],
+        ring_z_offsets_mm=[22.5, 1.1, 8.8],
+    )
+    depths = np.linspace(12.5, 17.5, 21)
+    bz_ana = SingleSidedMagnet(cfg).field_on_axis(depths)
+    bz_mag = field_on_axis_magpylib(cfg, depths)
+    np.testing.assert_allclose(bz_ana, bz_mag, rtol=1e-3, atol=1e-5)
+    assert 0.045 <= float(np.mean(bz_mag)) <= 0.055
+    assert float(np.ptp(bz_mag) / np.mean(bz_mag) * 1e6) < 2000.0

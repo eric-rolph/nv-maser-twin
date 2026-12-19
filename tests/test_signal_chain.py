@@ -365,3 +365,5 @@ class TestNewEnvironmentMetrics:
         env = FieldEnvironment(config)
         metrics = env.compute_uniformity_metric(env.distorted_field)
         assert "maser_noise_temperature_k" in metrics
+        assert metrics["maser_noise_temperature_k"] > 10.0
+        assert metrics["q_magnetic"] > 1_000.0

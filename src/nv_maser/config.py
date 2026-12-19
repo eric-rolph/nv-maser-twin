@@ -1126,6 +1126,14 @@ class SingleSidedMagnetConfig(StrictModel):
             "Alternating polarities create the sweet-spot saddle point."
         ),
     )
+    ring_z_offsets_mm: list[float] | None = Field(
+        None,
+        description=(
+            "Optional axial recess below z=0 (mm) for each concentric ring's top face. "
+            "When provided (e.g. Marble 2007 concentric barrel), rings sit nested radially "
+            "at these recesses instead of stacking axially end-to-end."
+        ),
+    )
 
     # ── Sweet spot targets ────────────────────────────────────────
     target_depth_mm: float = Field(

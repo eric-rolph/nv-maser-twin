@@ -33,6 +33,7 @@ from .constants import HBAR as _HBAR
 from .constants import MU0 as _MU0
 
 _C = 2.99792458e8  # m/s
+_SIGMA_2 = 0.5  # S=1 linearly polarised transition matrix element (Wang 2024)
 
 
 # ── Q-boosting (Wang 2024) ────────────────────────────────────────
@@ -259,13 +260,13 @@ def compute_magnetic_q(
     """
     Magnetic quality factor Q_m of the active spin medium.
 
-    Q_m⁻¹ = μ₀ γₑ² Δn η T₂* / 2
+    Q_m⁻¹ = μ₀ ℏ γₑ² σ₂ Δn η T₂* / 2
 
-    where Δn is the inverted spin density (per m³), η is the
-    fill factor, and T₂* is the ensemble dephasing time.
-    A negative Q_m (inverted medium) means net gain.
+    where Δn is the inverted spin density (per m³), σ₂ = 0.5 is the
+    S=1 transition matrix element, η is the fill factor, and T₂* is
+    the ensemble dephasing time.  Masing occurs when Q_m ≤ Q_L.
 
-    Source: Wang et al. 2024, Nature Electronics 7, 780 — Eq. 1.
+    Source: Wang et al., Advanced Science (2024), PMC11425272 — Eq. 1.
 
     Args:
         nv_config: NV centre parameters (density, pump, orientation).
@@ -284,7 +285,7 @@ def compute_magnetic_q(
     eta = cavity_config.fill_factor
     t2_s = nv_config.t2_star_us * 1e-6
 
-    q_inv = _MU0 * gamma_e_rad**2 * delta_n * eta * t2_s / 2.0
+    q_inv = _MU0 * _HBAR * gamma_e_rad**2 * _SIGMA_2 * delta_n * eta * t2_s / 2.0
     q_m = 1.0 / q_inv if q_inv > 0 else float("inf")
 
     return MagneticQResult(

@@ -1,6 +1,6 @@
 # NV Maser "Tricorder" Digital Twin
 
-`Python 3.10+` `PyTorch` `FastAPI` `Tests: 2723 passed`
+`Python 3.10+` `PyTorch` `FastAPI` `Tests: 2733 passed`
 
 Real-time digital twin of an active magnetic shimming system for a **Nitrogen-Vacancy (NV) center diamond maser** — simulates, trains, serves, and reinforcement-learns a shimming policy that keeps the B₀ field uniform to < 100 ppm.
 
@@ -106,7 +106,7 @@ benchmarks/
 docs/adr/                   Architecture Decision Records (ADR-001 – ADR-032)
 config/default.yaml         Default simulation parameters (YAML, deep-merge)
 experiments/                SQLite runs.db — auto-created on first train
-tests/                      2723 passed, 31 skipped (CUDA, MRzeroCore optional lib)
+tests/                      2733 passed, 31 skipped (CUDA, MRzeroCore optional lib)
 checkpoints/                Saved model weights + optional model.onnx (git-ignored)
 ```
 
@@ -196,7 +196,7 @@ print(summary)  # mean_variance, mean_gain_budget, masing_fraction, ...
 ### Tests and benchmarks
 
 ```bash
-make test                               # 2723 passed, 31 skipped
+make test                               # 2733 passed, 31 skipped
 make test-cov                           # HTML coverage report in htmlcov/
 make lint                               # ruff check
 make benchmark                          # multi-arch latency table
@@ -247,6 +247,14 @@ The physically real shimming problem — static Halbach manufacturing error, whi
 | Budget (2% / 1° / 0.10 mm) | 0% | 2.5% | 5.5% |
 
 **Design takeaway:** the default 8-segment array cannot be shimmed into masing range at any realistic tolerance; **16–24 grade-sorted segments plus a single static shim** is the minimum buildable configuration predicted by the twin.
+
+### 3D `magpylib` & Biot-Savart Physical Validation
+
+`scripts/real_3d_shimming_study.py` and `nv_maser.physics.halbach_3d` verify the full design in 3D without infinite-cylinder or abstract-polynomial idealizations:
+
+- **Split-ring 50 mT Halbach**: An unsplit `R_in = 7 mm, R_out = 15 mm` N52 ring yields `243–1040 mT` in 3D (far off `50 mT`), and a single finite 30 mm ring has `214 µT` axial saddle curvature. Splitting two 16-segment `3×3×15 mm` N52 rings at `r_mid = 20.51 mm` (`38 mm` bore) across an `axial_gap = 5.04 mm` yields **`49.96 mT`** at **`3.63 µT` ideal std** (`32.4 g` magnet mass).
+- **3D Biot-Savart shim coils (50 builds × 3 tiers)**: With 8 × 30-turn `10 mm` copper loops at `r = 15.5 mm` (`R = 0.32 Ω`, `L = 11.7 µH`, `0.354 mT/A`), precision tolerances (`0.5% / 0.5° / 0.02 mm`) hit **`98.0%` mase yield** (`6.80 µT` median std, `16 mW` typical coil power).
+- **Coupled 200 ms closed-loop stress test**: Under `61.2 dB` mu-metal shielding, `50 µT` far-field lab interference, `2 µT` 50 Hz mains hum, smooth `200 µT` transient spikes, laser pump thermal drift, and **16 noisy Hall sensors (`100 nT`)**, closed-loop shimming maintains **`97.0%` masing** (`8.46 µT` mean std vs `17.89 µT` / `0%` unshimmed, `Q_m = 6107 < Q_L`, `C = 1.23`, `T_a = 206.6 K`, `SNR = 75.9 dB`).
 
 ---
 

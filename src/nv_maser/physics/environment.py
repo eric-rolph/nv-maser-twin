@@ -359,9 +359,10 @@ class FieldEnvironment:
             cavity_props, gamma_eff_hz,
         )
 
+        unloaded_q = maser_config.cavity_q * (1.0 + maser_config.coupling_beta)
         result["maser_noise_temperature_k"] = compute_maser_noise_temperature(
             mag_q.q_magnetic,
-            maser_config.cavity_q,
+            unloaded_q,
             self.config.signal_chain.physical_temperature_k,
         )
 
