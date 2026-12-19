@@ -1,6 +1,6 @@
 # NV Maser "Tricorder" Digital Twin
 
-`Python 3.10+` `PyTorch` `FastAPI` `Tests: 2756 passed`
+`Python 3.10+` `PyTorch` `FastAPI` `Tests: 2757 passed`
 
 Real-time digital twin of an active magnetic shimming system for a **Nitrogen-Vacancy (NV) center diamond maser** — simulates, trains, serves, and reinforcement-learns a shimming policy that keeps the B₀ field uniform to < 100 ppm.
 
@@ -109,7 +109,7 @@ benchmarks/
 docs/adr/                   Architecture Decision Records (ADR-001 – ADR-034)
 config/default.yaml         Default simulation parameters (YAML, deep-merge)
 experiments/                SQLite runs.db — auto-created on first train
-tests/                      2756 passed, 31 skipped (CUDA, MRzeroCore optional lib)
+tests/                      2757 passed, 30 skipped (CUDA, MRzeroCore optional lib)
 checkpoints/                Saved model weights + optional model.onnx (git-ignored)
 ```
 
@@ -199,7 +199,7 @@ print(summary)  # mean_variance, mean_gain_budget, masing_fraction, ...
 ### Tests and benchmarks
 
 ```bash
-make test                               # 2756 passed, 31 skipped
+make test                               # 2757 passed, 30 skipped
 make test-cov                           # HTML coverage report in htmlcov/
 make lint                               # ruff check
 make benchmark                          # multi-arch latency table
