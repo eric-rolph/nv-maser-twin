@@ -112,6 +112,38 @@ def _maxwell_bloch_rhs(
     return [dar, dai, dsr, dsi, dsz]
 
 
+def _collective_maxwell_bloch_rhs(
+    t: float,
+    y: list[float],
+    kappa_c: float,
+    kappa_s: float,
+    g_tot: float,
+    gamma: float,
+    sz0: float,
+    drive_tilde: float,
+) -> list[float]:
+    r"""Collective-spin normalised Maxwell-Bloch ODE RHS.
+
+    Uses ``a_tilde = a_phys / sqrt(N_total)``, ``S^- = J^- / N_total``, and
+    ``S_z = J_z / N_total in [-0.5, 0.5]`` with ``g_tot = g_0 sqrt(N_total)``,
+    so that:
+    - Threshold is exact ``C = 4 g_0^2 N_eff / (kappa_c kappa_s) > 1``.
+    - One spin flip (``Delta(N_total S_z) = -1``) yields one cavity photon.
+    - ``N_photons = N_total |a_tilde|^2``.
+    """
+    ar, ai, sr, si, sz = y
+
+    dar = -(kappa_c / 2) * ar + g_tot * si
+    dai = -(kappa_c / 2) * ai - g_tot * sr - drive_tilde
+
+    dsr = -(kappa_s / 2) * sr - 2.0 * g_tot * ai * sz
+    dsi = -(kappa_s / 2) * si + 2.0 * g_tot * ar * sz
+
+    dsz = -gamma * (sz - sz0) - 2.0 * g_tot * (ar * si - ai * sr)
+
+    return [dar, dai, dsr, dsi, dsz]
+
+
 # ── Main solver ──────────────────────────────────────────────────
 
 
@@ -162,6 +194,11 @@ def solve_maxwell_bloch(
 
     n_eff = compute_n_effective(nv_config, cavity_config, gain_budget)
     g_ens = g0 * math.sqrt(n_eff) if n_eff > 0 else 0.0
+    n_total = (
+        n_eff / nv_config.pump_efficiency if nv_config.pump_efficiency > 0 else 0.0
+    )
+    scale = math.sqrt(n_total) if n_total > 0 else 1.0
+    g_tot = g0 * scale if n_total > 0 else 0.0
 
     sz0 = nv_config.pump_efficiency / 2.0  # equilibrium inversion (per spin)
 
@@ -169,31 +206,36 @@ def solve_maxwell_bloch(
     denom = kappa_c * kappa_s
     cooperativity = 4 * g_ens**2 / denom if denom > 0 else 0.0
 
-    # Drive amplitude (convert Hz → rad/s)
+    # Drive amplitude (convert Hz → rad/s, normalised by sqrt(N_total))
     drive = mb_config.drive_amplitude_hz * 2 * math.pi
+    drive_tilde = drive / scale
 
     # ── Integration setup ────────────────────────────────────────
     t_max = mb_config.t_max_us * 1e-6
     t_eval = np.linspace(0, t_max, mb_config.n_time_points)
 
-    # Initial conditions: pumped equilibrium, tiny seed photon to break symmetry
-    y0 = [1e-6, 0.0, 0.0, 0.0, sz0]
+    # Initial conditions: pumped equilibrium, 1e-12 physical seed photons
+    y0 = [1e-6 / scale, 0.0, 0.0, 0.0, sz0]
+
+    atol_eff = min(mb_config.atol, 1e-9 / scale)
 
     sol = solve_ivp(
-        _maxwell_bloch_rhs,
+        _collective_maxwell_bloch_rhs,
         [0, t_max],
         y0,
         method=mb_config.solver_method,
         t_eval=t_eval,
-        args=(kappa_c, kappa_s, g_ens, gamma, sz0, drive),
+        args=(kappa_c, kappa_s, g_tot, gamma, sz0, drive_tilde),
         rtol=mb_config.rtol,
-        atol=mb_config.atol,
+        atol=atol_eff,
     )
 
     if not sol.success:
         raise RuntimeError(f"Maxwell-Bloch solver failed: {sol.message}")
 
-    ar, ai, sr, si, sz = sol.y
+    ar_tilde, ai_tilde, sr, si, sz = sol.y
+    ar = ar_tilde * scale
+    ai = ai_tilde * scale
     photon_number = ar**2 + ai**2
 
     # ── Steady-state extraction (average last 10 %) ──────────────
@@ -201,8 +243,9 @@ def solve_maxwell_bloch(
     n_ss = float(np.mean(photon_number[-n_avg:]))
     sz_ss = float(np.mean(sz[-n_avg:]))
 
-    # Output power: P_out = ℏω · κ_e · ⟨n⟩_ss
-    kappa_e = kappa_c * maser_config.coupling_beta
+    # Output power: P_out = ℏω · κ_e · ⟨n⟩_ss where κ_e = κ_c β/(1+β)
+    beta = maser_config.coupling_beta
+    kappa_e = kappa_c * beta / (1.0 + beta)
     p_out = _HBAR * omega * kappa_e * n_ss
 
     # Gain (amplifier mode only)
@@ -243,14 +286,14 @@ def compute_steady_state_power(
     r"""
     Analytical steady-state output power for a free-running maser.
 
-    Above threshold (C · Sz₀ > 1):
+    Above threshold (C > 1):
 
-        n_ss = (γ / κ_c) · (Sz₀ − 1/C)
+        N_ss = (γ / 2κ_c) · N_eff · (1 − 1/C)
 
-        P_out = ℏω · κ_e · n_ss
+        P_out = ℏω · κ_e · N_ss = (ℏω / 2T₁) · N_eff · (1 − 1/C) · β/(1+β)
 
-    Derivation: at steady state the inversion clamps at Sz_ss = 1/C,
-    and the energy balance gives n_ss = γ (Sz₀ − Sz_ss) / κ_c.
+    Derivation: at steady state S_z clamps at S_z0 / C, and spin-cavity
+    energy balance gives N_ss = γ N_eff (1 − 1/C) / (2 κ_c).
 
     Below threshold the output is zero.
 
@@ -285,17 +328,16 @@ def compute_steady_state_power(
         return 0.0
 
     cooperativity = 4 * g_ens**2 / denom
-    sz0 = nv_config.pump_efficiency / 2.0
 
-    # Masing condition: C · sz0 > 1
-    if cooperativity * sz0 <= 1.0:
+    # Masing condition: C > 1
+    if cooperativity <= 1.0:
         return 0.0
 
-    # Intracavity photon number: n_ss = γ(sz0 − 1/C)/κ_c
-    sz_clamped = 1.0 / cooperativity
-    n_ss = (gamma / kappa_c) * (sz0 - sz_clamped)
+    # Intracavity photon number: N_ss = (γ / 2κ_c) N_eff (1 − 1/C)
+    n_ss = (gamma / (2.0 * kappa_c)) * n_eff * (1.0 - 1.0 / cooperativity)
     if n_ss < 0:
         return 0.0
 
-    kappa_e = kappa_c * maser_config.coupling_beta
+    beta = maser_config.coupling_beta
+    kappa_e = kappa_c * beta / (1.0 + beta)
     return _HBAR * omega * kappa_e * n_ss

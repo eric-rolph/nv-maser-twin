@@ -57,7 +57,7 @@ from .constants import KB as _KB
 
 # ── Physical constants ────────────────────────────────────────────
 from .depth_profile import TissueLayer
-from .pulse_sequence import simulate_gre, simulate_spin_echo
+from .pulse_sequence import simulate_cpmg, simulate_gre, simulate_spin_echo
 from .signal_chain import compute_maser_noise_temperature
 from .single_sided_magnet import SingleSidedMagnet
 from .surface_coil import (
@@ -67,7 +67,14 @@ from .surface_coil import (
     effective_b1_perp,
     sensitivity_on_axis,
 )
-from .up_conversion import DEFAULT_MIXER, MixerSpec, friis_system_temperature_with_mixer
+from .up_conversion import (
+    DEFAULT_MIXER,
+    MixerSpec,
+    ParametricUpConverterSpec,
+    compute_parametric_upconverter,
+    friis_system_temperature_parametric,
+    friis_system_temperature_with_mixer,
+)
 
 _GAMMA_P = 2.675e8                   # proton gyromagnetic ratio (rad/s/T)
 _N_PROTONS_WATER = 6.69e28           # proton number density in water (m⁻³)
@@ -166,6 +173,8 @@ class SNRBudget:
     system_noise_temp_k: float
     maser_noise_temp_k: float
     maser_advantage_db: float
+    upconverter_gain_db: float = -6.5
+    true_chain_advantage_db: float = 0.0
 
 
 # ╔══════════════════════════════════════════════════════════════════╗
@@ -191,6 +200,12 @@ def compute_snr_budget(
     cavity_q: float | None = None,
     q_magnetic: float | None = None,
     use_vector_reciprocity: bool = False,
+    parametric_upconverter: ParametricUpConverterSpec | None = None,
+    n_echoes: int = 1,
+    esp_ms: float = 1.0,
+    prepolarization_tesla: float | None = None,
+    prepol_duration_ms: float = 500.0,
+    prepol_transfer_efficiency: float = 0.90,
 ) -> SNRBudget:
     """Compute the end-to-end SNR budget for one voxel at depth ``depth_mm``.
 
@@ -250,8 +265,15 @@ def compute_snr_budget(
     _PROTON_LARMOR_HZ_PER_T = 42.577e6  # Hz/T
     larmor_hz = abs(b0) * _PROTON_LARMOR_HZ_PER_T
 
-    # ── Equilibrium magnetisation ─────────────────────────────────
-    m0 = _equilibrium_magnetisation(b0, tissue.proton_density, body_temperature_k)
+    # ── Equilibrium magnetisation (with optional pulsed pre-polarisation) ──
+    b_pol = abs(b0)
+    if prepolarization_tesla is not None:
+        if prepolarization_tesla < 0 or prepol_duration_ms <= 0:
+            raise ValueError("prepolarization_tesla >= 0 and prepol_duration_ms > 0 required")
+        t1_safe = max(tissue.t1_ms, 1e-3)
+        buildup = 1.0 - math.exp(-prepol_duration_ms / t1_safe)
+        b_pol = max(abs(b0), prepolarization_tesla * prepol_transfer_efficiency * buildup)
+    m0 = _equilibrium_magnetisation(b_pol, tissue.proton_density, body_temperature_k)
 
     # ── Coil sensitivity at depth ─────────────────────────────────
     depth_arr = np.array([depth_mm], dtype=np.float64)
@@ -277,6 +299,19 @@ def compute_snr_budget(
             te_ms=te_ms,
         )
         contrast = seq_result.signal_normalized
+    elif sequence == "cpmg":
+        if n_echoes < 1:
+            raise ValueError(f"n_echoes must be >= 1, got {n_echoes}")
+        cpmg_res = simulate_cpmg(
+            t1_ms=tissue.t1_ms,
+            t2_ms=tissue.t2_ms,
+            tr_ms=tr_ms,
+            esp_ms=esp_ms,
+            n_echoes=n_echoes,
+            te_first_ms=te_ms,
+        )
+        # Coherent T2-matched-filter amplitude gain over all N echoes
+        contrast = math.sqrt(sum(a * a for a in cpmg_res.echo_amplitudes))
     elif sequence == "gre":
         # For GRE use T2* = T2 / 2 (rough estimate if no T2* provided)
         t2_star = tissue.t2_ms / 2.0
@@ -288,7 +323,7 @@ def compute_snr_budget(
         )
         contrast = seq_result.signal_normalized
     else:
-        raise ValueError(f"Unknown sequence: {sequence!r}; choose 'spin_echo' or 'gre'")
+        raise ValueError(f"Unknown sequence: {sequence!r}; choose 'spin_echo', 'cpmg', or 'gre'")
 
     # ── Signal voltage at coil terminals ─────────────────────────
     # V_sig = ω₀ M₀ V_voxel (B₁/I) × C_seq
@@ -298,16 +333,6 @@ def compute_snr_budget(
     # ── Coil noise (thermal + body) ───────────────────────────────
     noise_comp = compute_noise(coil.config, larmor_hz, bandwidth_hz)
     noise_coil_v = noise_comp.total_noise_v
-
-    # ── Mixer noise referred to coil input ───────────────────────
-    # Mixer adds noise as if there were an extra thermal source at T_mixer
-    # V_n,mixer = sqrt(4 kB T_mixer R_coil Δf), referred to coil input
-    t_mixer_k = _T0 * (10.0 ** (mixer.effective_nf_db / 10.0) - 1.0)
-    # Mixer loss means it attenuates the signal but adds noise
-    # Referred-to-input mixer noise voltage across coil resistance
-    coil_props = coil.properties(larmor_hz)
-    r_coil = coil_props.ac_resistance_ohm
-    noise_mixer_v = math.sqrt(4 * _KB * t_mixer_k * r_coil * bandwidth_hz)
 
     # ── Maser amplifier noise temperature ────────────────────────
     if cavity_q is not None and q_magnetic is not None:
@@ -322,15 +347,35 @@ def compute_snr_budget(
         # Default: typical maser noise temp from Wang 2024 (T_n ~ 1–5 K)
         t_maser_k = 5.0
 
-    # Friis system noise temperature (coil input referred)
+    # ── Up-conversion stage noise & Friis cascade ─────────────────
+    coil_props = coil.properties(larmor_hz)
+    r_coil = coil_props.ac_resistance_ohm
     maser_gain_db = 30.0  # conservative typical maser gain
-    t_sys = friis_system_temperature_with_mixer(
-        coil_temperature_k=coil.config.temperature_k,
-        mixer=mixer,
-        maser_noise_temperature_k=t_maser_k,
-        maser_gain_db=maser_gain_db,
-        lna_noise_temperature_k=_T0 * (10.0 ** (lna_noise_figure_db / 10.0) - 1.0),
-    )
+    t_lna_conventional = _T0 * (10.0 ** (lna_noise_figure_db / 10.0) - 1.0)
+
+    if parametric_upconverter is not None:
+        p_up = compute_parametric_upconverter(larmor_hz, 1.47, parametric_upconverter)
+        t_upconv_eff = p_up.noise_temperature_k + t_maser_k / p_up.net_gain_linear
+        noise_mixer_v = math.sqrt(4 * _KB * t_upconv_eff * r_coil * bandwidth_hz)
+        upconv_gain_db = p_up.net_gain_db
+        t_sys = friis_system_temperature_parametric(
+            coil_temperature_k=coil.config.temperature_k,
+            upconverter=p_up,
+            maser_noise_temperature_k=t_maser_k,
+            maser_gain_db=maser_gain_db,
+            lna_noise_temperature_k=t_lna_conventional,
+        )
+    else:
+        t_mixer_k = _T0 * (10.0 ** (mixer.effective_nf_db / 10.0) - 1.0)
+        noise_mixer_v = math.sqrt(4 * _KB * t_mixer_k * r_coil * bandwidth_hz)
+        upconv_gain_db = -mixer.conversion_loss_db
+        t_sys = friis_system_temperature_with_mixer(
+            coil_temperature_k=coil.config.temperature_k,
+            mixer=mixer,
+            maser_noise_temperature_k=t_maser_k,
+            maser_gain_db=maser_gain_db,
+            lna_noise_temperature_k=t_lna_conventional,
+        )
 
     # ── Total noise voltage (RSS) ─────────────────────────────────
     noise_total_v = math.sqrt(noise_coil_v**2 + noise_mixer_v**2)
@@ -345,21 +390,23 @@ def compute_snr_budget(
     snr_averaged = snr_per_shot * math.sqrt(n_averages)
 
     # ── Maser advantage vs conventional LNA (NF=1 dB → T_amp ≈ 75 K) ──
-    # Without maser: conventional LNA (NF = 1 dB, T_amp ≈ 75 K)
-    # SNR_conv ∝ 1/sqrt(T_coil + T_lna) ; SNR_maser ∝ 1/sqrt(T_coil + T_maser)
-    t_lna_conventional = _T0 * (10.0 ** (lna_noise_figure_db / 10.0) - 1.0)
-    # Simplified: compare only LNA contribution
-    noise_conv_total2 = noise_coil_v**2 + math.sqrt(
+    noise_conv_total2 = noise_coil_v**2 + (
         4 * _KB * t_lna_conventional * r_coil * bandwidth_hz
-    ) ** 2
-    noise_maser_total2 = noise_coil_v**2 + math.sqrt(
+    )
+    noise_maser_total2 = noise_coil_v**2 + (
         4 * _KB * t_maser_k * r_coil * bandwidth_hz
-    ) ** 2
+    )
     if noise_maser_total2 > 0 and noise_conv_total2 > 0:
         snr_ratio = math.sqrt(noise_conv_total2 / noise_maser_total2)
         maser_advantage_db = 20.0 * math.log10(snr_ratio)
     else:
         maser_advantage_db = 0.0
+
+    # Honest full-chain SNR ratio vs direct LNA (including upconverter penalty/gain)
+    if noise_total_v > 0 and noise_conv_total2 > 0:
+        true_chain_advantage_db = 20.0 * math.log10(math.sqrt(noise_conv_total2) / noise_total_v)
+    else:
+        true_chain_advantage_db = 0.0
 
     # ── Scan time ─────────────────────────────────────────────────
     scan_time_s = n_averages * tr_ms * 1e-3
@@ -383,6 +430,8 @@ def compute_snr_budget(
         system_noise_temp_k=t_sys,
         maser_noise_temp_k=t_maser_k,
         maser_advantage_db=maser_advantage_db,
+        upconverter_gain_db=upconv_gain_db,
+        true_chain_advantage_db=true_chain_advantage_db,
     )
 
 

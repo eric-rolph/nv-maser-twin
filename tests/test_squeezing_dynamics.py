@@ -551,3 +551,21 @@ def test_feasibility_low_chi_t2_limits_squeezing():
     # χ·T₂* = 0.1 × 1e-9 = 1e-10 — negligible
     # Squeezing is essentially impossible
     assert result.achievable_xi2_r > result.ideal_xi2_r
+
+
+def test_cavity_dispersive_squeezing_honest_oat_vs_qnd():
+    """Macroscopic cm3 cavity cannot passive-OAT squeeze at 300K, but QND scales with C_coh."""
+    from nv_maser.physics.squeezing_dynamics import compute_cavity_dispersive_squeezing
+
+    res_t2star = compute_cavity_dispersive_squeezing(
+        n_effective=5.7e14, single_spin_coupling_hz=0.018,
+        cavity_linewidth_hz=195e3, spin_coherence_time_s=1e-6,
+    )
+    res_dd = compute_cavity_dispersive_squeezing(
+        n_effective=5.7e14, single_spin_coupling_hz=0.018,
+        cavity_linewidth_hz=195e3, spin_coherence_time_s=50e-6,
+    )
+    assert res_t2star.achievable_xi2_r == pytest.approx(1.0)
+    assert res_dd.collective_cooperativity_coh > 20.0 * res_t2star.collective_cooperativity_coh
+    assert res_dd.qnd_achievable_xi2_r < res_t2star.qnd_achievable_xi2_r
+    assert res_dd.qnd_gain_db > 15.0

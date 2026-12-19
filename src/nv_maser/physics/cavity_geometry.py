@@ -34,7 +34,7 @@ from dataclasses import dataclass
 
 import numpy as np
 from scipy.optimize import brentq
-from scipy.special import j0, j1
+from scipy.special import i0 as _bessel_i0, i1 as _bessel_i1, j0, j1
 from scipy.special import k0 as _bessel_k0
 from scipy.special import k1 as _bessel_k1
 
@@ -163,8 +163,16 @@ def _solve_te01delta_wavenumbers(
     r_shield_mm: float,
     h_shield_mm: float,
 ) -> tuple[float, float, float]:
-    """Return ``(kr, beta, kvac)`` in rad/m for the fundamental TE01delta mode."""
+    """Return ``(kr, beta, kvac)`` in rad/m for the fundamental TE01delta mode.
+
+    Includes the cylindrical shield wall at ``r = r_shield_mm`` (PEC BC: E_phi(b)=0)
+    via ``R = K1(q b)/I1(q b)`` so the radial eigen-equation becomes
+
+        J0(k_r a)/(k_r a J1(k_r a)) + [K0(q a)+R I0(q a)]/[q a (K1(q a)-R I1(q a))] = 0
+    recovering the open-space limit as b→∞ (R→0).
+    """
     a = r_diel_mm * 1e-3
+    b = r_shield_mm * 1e-3
     L = h_diel_mm * 1e-3
     H = h_shield_mm * 1e-3
     gap = (H - L) / 2.0
@@ -190,9 +198,29 @@ def _solve_te01delta_wavenumbers(
             if q2 <= 0:
                 return -10.0
             q = math.sqrt(q2)
+            # Shielded wall correction R = K1(q b)/I1(q b)
+            try:
+                i1b = float(_bessel_i1(q * b))
+                k1b = float(_bessel_k1(q * b))
+                if abs(i1b) < 1e-30:
+                    r_term = 0.0
+                else:
+                    r_term = k1b / i1b
+            except Exception:
+                r_term = 0.0
+            j0a = float(j0(kr_try * a))
+            j1a = float(j1(kr_try * a))
+            k0a = float(_bessel_k0(q * a))
+            k1a = float(_bessel_k1(q * a))
+            i0a = float(_bessel_i0(q * a))
+            i1a = float(_bessel_i1(q * a))
+            denom = q * a * (k1a - r_term * i1a)
+            if abs(denom) < 1e-18 or abs(j1a) < 1e-18:
+                # Avoid division by zero near J1 zero crossing
+                return -10.0
             return float(
-                j0(kr_try * a) / (kr_try * a * j1(kr_try * a))
-                + _bessel_k0(q * a) / (q * a * _bessel_k1(q * a))
+                j0a / (kr_try * a * j1a)
+                + (k0a + r_term * i0a) / denom
             )
 
         hi = min(3.831 / a, math.sqrt(max((eps_r - 1.0) * beta**2, 1.0)) * 0.999)
@@ -239,20 +267,45 @@ def solve_te01delta_cavity(
     in_r = rr <= a
     in_z = np.abs(zz) <= L / 2.0
 
+    # Shielded radial wall: R = K1(q b)/I1(q b) enforces E_phi(b)=0 and Br=0
+    q_a = q * a
+    q_b = q * b
+    try:
+        i1_b = float(_bessel_i1(q_b))
+        k1_b = float(_bessel_k1(q_b))
+        r_wall = k1_b / i1_b if abs(i1_b) > 1e-30 else 0.0
+    except Exception:
+        r_wall = 0.0
+
+    k0a = float(_bessel_k0(q_a))
+    i0a = float(_bessel_i0(q_a))
+    k1a = float(_bessel_k1(q_a))
+    i1a = float(_bessel_i1(q_a))
+
+    denom_hz = k0a + r_wall * i0a if abs(k0a + r_wall * i0a) > 1e-30 else k0a
+    denom_ep = k1a - r_wall * i1a if abs(k1a - r_wall * i1a) > 1e-30 else k1a
+
+    # Outer Hz: K0(r)+R I0(r) normalised at a ; Outer Ephi: K1(r)-R I1(r) normalised at a
     rad_hz = np.where(
         in_r,
         j0(kr * rr),
-        j0(kr * a) * _bessel_k0(q * rr) / _bessel_k0(q * a),
+        j0(kr * a) * (_bessel_k0(q * rr) + r_wall * _bessel_i0(q * rr)) / denom_hz,
     )
     rad_ep = np.where(
         in_r,
         j1(kr * rr),
-        j1(kr * a) * _bessel_k1(q * rr) / _bessel_k1(q * a),
+        j1(kr * a) * (_bessel_k1(q * rr) - r_wall * _bessel_i1(q * rr)) / denom_ep,
     )
+    # PEC endcaps at ±H/2 require E_phi=0 → Hz=0 and Hr finite at the wall,
+    # so the air-gap axial factors must be sinh (Hz, vanishing at H/2) and cosh (Hr).
+    sinh_gap = np.sinh(az * gap)
+    # Guard against zero-gap (H==L) degeneracies
+    if abs(float(sinh_gap)) < 1e-12:
+        sinh_gap = float(az * gap) if abs(float(az * gap)) > 1e-12 else 1e-12
     z_fac = np.where(
         in_z,
         np.cos(beta * zz),
-        np.cos(beta * L / 2.0) * np.cosh(az * (H / 2.0 - np.abs(zz))) / np.cosh(az * gap),
+        np.cos(beta * L / 2.0) * np.sinh(az * (H / 2.0 - np.abs(zz))) / sinh_gap,
     )
     dz_fac = np.where(
         in_z,
@@ -260,8 +313,8 @@ def solve_te01delta_cavity(
         -np.sign(zz)
         * az
         * np.cos(beta * L / 2.0)
-        * np.sinh(az * (H / 2.0 - np.abs(zz)))
-        / np.cosh(az * gap),
+        * np.cosh(az * (H / 2.0 - np.abs(zz)))
+        / sinh_gap,
     )
 
     hz = rad_hz * z_fac
@@ -340,9 +393,18 @@ def tune_dielectric_radius(
         )
         return (_C_LIGHT * kvac / (2.0 * math.pi)) / 1e9 - target_freq_ghz
 
-    r_lo = max(3.0, base.r_diel_mm * 0.65)
-    r_hi = min(r_shield_mm - 0.5, base.r_diel_mm * 1.4)
-    r_opt = brentq(f_err, r_lo, r_hi)
+    r_lo = 2.0
+    r_hi = r_shield_mm - 0.15
+    try:
+        r_opt = brentq(f_err, r_lo, r_hi)
+    except ValueError:
+        # No sign change in [2, Rsh-0.15] (TiO2 eps=85 too low-frequency for small shield);
+        # scan radius for minimal frequency error and return best-effort result.
+        import numpy as np
+
+        rs = np.linspace(r_lo, r_hi, 80)
+        errs = [abs(f_err(float(r))) for r in rs]
+        r_opt = float(rs[int(np.argmin(errs))])
     tuned_cfg = DielectricCavityConfig(
         material=base.material,
         eps_r=base.eps_r,

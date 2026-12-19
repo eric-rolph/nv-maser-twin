@@ -1,6 +1,6 @@
 # NV Maser "Tricorder" Digital Twin
 
-`Python 3.10+` `PyTorch` `FastAPI` `Tests: 2741 passed`
+`Python 3.10+` `PyTorch` `FastAPI` `Tests: 2756 passed`
 
 Real-time digital twin of an active magnetic shimming system for a **Nitrogen-Vacancy (NV) center diamond maser** — simulates, trains, serves, and reinforcement-learns a shimming policy that keeps the B₀ field uniform to < 100 ppm.
 
@@ -98,6 +98,7 @@ scripts/
 ├── eval_baseline.py        LSQ vs NN vs PPO comparison (open + closed loop)
 ├── halbach_tolerance_study.py  Buildability: tolerances × segments × shimming
 ├── real_3d_shimming_study.py   3D magpylib/Biot-Savart, cavity EM & vector B1 perp B0 audit
+├── breakthrough_validation_study.py  Tracks 1–4: Varactor+CPMG+Pre-Pol, Superradiant MB, 3D MoDL MRI, Direct NV
 ├── export_onnx.py          ONNX export CLI
 ├── build_dataset.py        Dataset pre-build CLI
 └── show_experiments.py     Inspect SQLite experiment history
@@ -105,10 +106,10 @@ scripts/
 benchmarks/
 └── benchmark_inference.py  Multi-arch latency benchmark (CNN, MLP, LSTM)
 
-docs/adr/                   Architecture Decision Records (ADR-001 – ADR-033)
+docs/adr/                   Architecture Decision Records (ADR-001 – ADR-034)
 config/default.yaml         Default simulation parameters (YAML, deep-merge)
 experiments/                SQLite runs.db — auto-created on first train
-tests/                      2741 passed, 31 skipped (CUDA, MRzeroCore optional lib)
+tests/                      2756 passed, 31 skipped (CUDA, MRzeroCore optional lib)
 checkpoints/                Saved model weights + optional model.onnx (git-ignored)
 ```
 
@@ -198,7 +199,7 @@ print(summary)  # mean_variance, mean_gain_budget, masing_fraction, ...
 ### Tests and benchmarks
 
 ```bash
-make test                               # 2741 passed, 31 skipped
+make test                               # 2756 passed, 31 skipped
 make test-cov                           # HTML coverage report in htmlcov/
 make lint                               # ruff check
 make benchmark                          # multi-arch latency table
@@ -259,6 +260,11 @@ The physically real shimming problem — static Halbach manufacturing error, whi
 - **Coupled 200 ms closed-loop stress test**: Under `61.2 dB` mu-metal shielding, `50 µT` far-field lab interference, `2 µT` 50 Hz mains hum, smooth `200 µT` transient spikes, laser pump thermal drift, and **16 noisy Hall sensors (`100 nT`)**, closed-loop shimming maintains **`97.0%` masing** (`8.46 µT` mean std vs `17.89 µT` / `0%` unshimmed, `Q_m = 6107 < Q_L`, `C = 1.23`, `T_a = 206.6 K`, `SNR = 75.9 dB`).
 - **Physical `1.47 GHz` dielectric TE₀₁δ cavity (`cavity_geometry.py`)**: Inside the `30 mm` ID copper shield (`38 mm` Halbach bore), `TiO₂` (`r = 13.30 mm, h = 16 mm`) yields `Q₀ = 11,281` / `V_m = 1.48 cm³` and `SrTiO₃` (`r = 6.89 mm, h = 10 mm`) yields `Q₀ = 3,302` / `V_m = 0.30 cm³` (`R_th = 3.1 °C/W`). Both fail threshold at `0.6 ppm` NV⁻ and mase cleanly at `3–10 ppm` NV⁻ (`C = 3.58–17.33`).
 - **Vector $\vec{B}_1 \perp \vec{B}_0$ reciprocity (`surface_coil.py`, `single_sided_magnet.py`)**: Coaxial `Barrel (B₀∥z) + Spiral (B₁∥z)` produces a `0.00 µT/A` on-axis dead zone; pairing the `947 g` transverse **Marble 3-block magnet (`B₀ ∥ x = 45.1 mT @ 15 mm`) + Spiral (`B₁ ∥ z`)** restores **`74.05 µT/A`** orthogonal coupling (`SNR_10mm = 3.55` at `200 K / 2 mm` slice).
+- **Breakthrough Tracks 1–4 (`scripts/breakthrough_validation_study.py`, [ADR-034](docs/adr/ADR-034-breakthrough-quantum-matched-mri-and-superradiant-twin.md))**:
+  1. **Quantum-Matched Parametric Inductive Stack (`up_conversion.py`, `snr_calculator.py`)**: Replaces the `-6.5 dB` (`1,862 K`) passive DBM penalty with a Manley-Rowe varactor up-converter (`+28.3 dB` gain, `19 K`), 64-echo CPMG matched filter, `77 K` Cu-RRR6 / YBCO HTS coil, and `0.35 T` pre-polarization — raising `15 mm` muscle SNR (`3 mm`, `256` avg) from **`0.54 → 7.80`** (`300 K` varactor + CPMG) → **`30.78`** (`+0.35 T` pre-pol at `300 K`) → **`429.9`** (`77 K` HTS + `0.35 T`).
+  2. **Unified Collective Maxwell-Bloch (`maxwell_bloch.py`, `spectral_maxwell_bloch.py`, `squeezing_dynamics.py`)**: Fixes $N_{\text{eff}}$ collective normalization (`4.25e10` CW photons matching analytical energy balance to `1e-6`, `6.55 µW` dipolar-refilled bursts), models `100 W` pulsed pumping, and quantifies passive OAT (`0 dB`) vs driven cavity QND squeezing (`20.8–28.4 dB` with $T_2$ decoupling).
+  3. **Full-Physics 3D MRI Forward & Unrolled MoDL Recon (`mri_forward_3d.py`, `mri_recon_3d.py`)**: Simulates Marble $B_0(\mathbf{r})$ off-resonance (`371.5 kHz` ptp), vector $B_{1,\perp}(\mathbf{r})$, and Maxwell-compensated `Gx`/`Gy` nonlinear gradients; model-based FISTA-TV (`20.17 dB`) and deep unrolled MoDL (`20.55 dB`, `2.1×` higher hemorrhage CNR) invert distortion over naive FFT (`13.74 dB`).
+  4. **Coil-Free Direct NV-Maser Readout (`direct_nv_readout.py`)**: With a `2 µm` Ag / slotted low-eddy shield (`20.9 fT/√Hz` vs `467 fT/√Hz` solid Cu) and Finemet concentrator, direct NV readout hits `1.4–2.1 fT/√Hz`, crossing `300 K` coils below `448 kHz` (baseband FM) and `2.13 MHz` (Floquet dressed).
 - **Sensor-aware CNN (`scripts/train_sensor_controller.py`)**: Training on 16-sensor RBF reconstructions lowers 16-Hall closed-loop error from `4547 µT → 4166 µT` (within `0.6%` of the `4142 µT` linear optimum), exported to `checkpoints/model.onnx`.
 
 ---
@@ -408,7 +414,7 @@ The map is validated (nominal B₀ must be within 5% of `field.b0_tesla`) and re
 
 ## Architecture Decision Records
 
-33 ADRs live in [docs/adr/](docs/adr/) covering controller design, API hardening, RL environment, physics models (quantum noise, superradiance, Q-boost, shielding, 3D magnetostatics, dielectric cavity EM, vector reciprocity, …), and milestone validators. Foundational ones:
+34 ADRs live in [docs/adr/](docs/adr/) covering controller design, API hardening, RL environment, physics models (quantum noise, superradiance, Q-boost, shielding, 3D magnetostatics, dielectric cavity EM, vector reciprocity, varactor parametric readout, 3D unrolled MRI recon, …), and milestone validators. Foundational ones:
 
 | ADR | Title | Decision |
 |---|---|---|
@@ -461,7 +467,7 @@ LOG_FORMAT=json python -m nv_maser serve
 
 ## Physics modules
 
-The digital twin includes a multi-physics simulation stack built across Phases 1–8:
+The digital twin includes a multi-physics simulation stack built across Phases 1–9+:
 
 | Phase | Module | Key outputs |
 |---|---|---|
@@ -474,9 +480,12 @@ The digital twin includes a multi-physics simulation stack built across Phases 1
 | 7 | **Physics-Informed ML** | Loss terms for gain budget + cooperativity; RL reward shaping |
 | 8 | **PPO RL + Disturbances** | PPO with GAE; mains hum, transient spikes, DC drift |
 | A | **Analytical Quick Wins** | Magnetic Q_m, noise temperature, orientation correction, spectral overlap (ADR-005) |
-| B | **Maxwell-Bloch Solver** | 5-variable mean-field ODE, steady-state power, driven amplifier mode |
-| C | **Spectral & Dipolar Physics** | q-Gaussian lineshape, hole burning, dipolar T₁ refill, spectral diffusion |
-| D | **Practical Enhancements** | Depth-resolved optical pump, pulsed pump dynamics, Q-boost cavity gain |
+| B | **Collective Maxwell-Bloch** | **Unified N_eff-normalised** 5-variable mean-field ODE, steady-state power matching amplifier.py to 1e-6 (ADR-034) |
+| C | **Spectral & Dipolar Physics** | q-Gaussian lineshape, hole burning, dipolar T₁ refill (Kersten 2026), spectral diffusion |
+| D | **Practical Enhancements** | Depth-resolved optical pump, `100 W` pulsed pump (Long 2025), Q-boost cavity gain (Wang 2024) |
+| E | **Varactor Parametric Stack** | Manley-Rowe `MA46H200` up-converter (`+28.3 dB`), `64`-echo CPMG matched filter, `77 K` Cu-RRR6 / YBCO HTS cold finger, `0.35 T` pre-polarization (SNR `0.54 → 429.9` at 15 mm) |
+| F | **3D MRI Forward + Recon** | 3D `magpylib` Marble $B_0(\mathbf{r})$, vector $B_{1,\perp}(\mathbf{r})$, compensated planar Golay gradients, FISTA-TV & GPU Unrolled MoDL (20.5 dB PSNR) |
+| G | **Direct NV Readout & Crossover** | `2 µm` Ag slotted low-eddy shield, Finemet flux concentration, baseband FM & Floquet dressed sensitivity (`1.4–2.1 fT/√Hz`, crossover `448 kHz – 2.13 MHz`) |
 
 All physics models feed into `FieldEnvironment.compute_uniformity_metric()` which returns a unified metrics dict (SNR, cooperativity, gain budget, thermal load, pump saturation, Maxwell-Bloch dynamics, spectral profiles, dipolar coupling).
 
@@ -494,8 +503,14 @@ The simulation is validated against published experimental values from the four 
 | `TestKersten2026DipolarRefilling` | Kersten et al. 2026 | α = 0.5 stretched-exponential (dipolar) vs α = 1 (exponential) |
 | `TestNVTransitionFrequency` | Long et al. 2025 | ν− = D − γₑB₀ matches default cavity at 50 mT |
 | `TestCooperativityScaling` | All | C ∝ Q, C ∝ T₂\*, gain-budget scaling |
+| `TestKersten2026BurstDynamics` | Kersten et al. 2026 | Spectral hole burning + dipolar-refilled `~µW` sustained masing |
 
-Additionally, `TestCrossSolverConsistency` in `test_spectral_maxwell_bloch.py` verifies that the frequency-resolved spectral solver reduces to the scalar Maxwell-Bloch solver in the monochromatic limit (cooperativity exact match, photon number within 30%).
+`tests/test_maxwell_bloch.py`, `tests/test_spectral_maxwell_bloch.py`, `tests/test_direct_nv_readout.py`, and `tests/test_mri_3d.py` additionally verify:
+- **Collective MB normalization**: `compute_steady_state_power()` matches ODE steady-state to `1e-6` (`4.25e10` photons / `-47.7 dBm`), and monochromatic limit spectral ↔ scalar photon ratio to within `30 %`.
+- **Manley-Rowe varactor forward chain**: `> +25 dB` net USB gain, `< 30 K` noise temp, `T_sys < 110 K` at `77 K`.
+- **CPMG + pre-pol + cryo SNR stack**: `0.54 → 7.80` (`300 K`) → `429.9` (`77 K` HTS + `0.35 T`) at `15 mm` muscle, `3 mm` voxel.
+- **Shield eddy Nyquist crossover**: thin-film `2 µm` Ag `~20 fT/√Hz` vs thick `1 mm` Cu `~467 fT/√Hz`; direct NV beats `300 K` coil below `448 kHz` (FM) / `2.13 MHz` (Floquet).
+- **3D MRI recon (24 mm FOV)**: Marble `371.5 kHz` ptp off-resonance; 77 K stack `20.17 dB` FISTA-TV / `20.55 dB` MoDL vs `13.74 dB` FFT.
 
 > **Note on physics penalties**: When `loss_type = "physics"`, `Trainer._forward_step` computes gain-budget and cooperativity penalties via NumPy and adds them as non-differentiable scalar offsets to the field-uniformity loss. No gradients flow through the physics terms — they act as adaptive loss weighting per batch.
 

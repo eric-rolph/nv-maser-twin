@@ -324,3 +324,19 @@ class TestDepthResolvedEnvironmentIntegration:
         env = FieldEnvironment(config)
         metrics = env.compute_uniformity_metric(env.distorted_field)
         assert "pump_front_back_ratio" not in metrics
+
+
+class TestPulsedOpticalPump:
+    def test_pulsed_pump_reaches_high_inversion_low_heat(self) -> None:
+        from nv_maser.physics.optical_pump import simulate_pulsed_pump
+
+        res = simulate_pulsed_pump(
+            OpticalPumpConfig(),
+            NVConfig(nv_density_per_cm3=1.76e18),
+            peak_power_w=100.0,
+            pulse_duration_us=200.0,
+            rep_rate_hz=20.0,
+        )
+        assert res.peak_pump_efficiency > 0.65
+        assert res.average_thermal_load_w < 0.5
+        assert len(res.time_s) == 201

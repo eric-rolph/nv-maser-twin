@@ -873,3 +873,100 @@ def compute_squeezing_feasibility(
         sql_sensitivity_t_per_sqrthz=sql_b,
         squeezed_sensitivity_t_per_sqrthz=squeezed_b,
     )
+
+
+@dataclass(frozen=True)
+class CavityDispersiveSqueezingResult:
+    """Dispersive cavity-QED One-Axis Twisting & QND squeezing feasibility."""
+
+    n_effective: float
+    single_spin_coupling_hz: float
+    cavity_linewidth_hz: float
+    detuning_hz: float
+    dispersive_chi_hz: float
+    collective_cooperativity_coh: float
+    cavity_purcell_decay_hz: float
+    spin_decoherence_hz: float
+    optimal_evolution_time_s: float
+    achievable_xi2_r: float
+    metrological_gain_db: float
+    feasible: bool
+    qnd_achievable_xi2_r: float
+    qnd_gain_db: float
+
+
+def compute_cavity_dispersive_squeezing(
+    n_effective: float,
+    single_spin_coupling_hz: float,
+    cavity_linewidth_hz: float,
+    spin_coherence_time_s: float,
+    *,
+    detuning_hz: float | None = None,
+    qnd_detection_efficiency: float = 0.5,
+) -> CavityDispersiveSqueezingResult:
+    """Evaluate dispersive cavity-mediated OAT & driven QND squeezing (Leroux / Lukin).
+
+    An off-resonant cavity (detuning Δ_c ≫ κ_c/2) mediates global OAT with
+    passive vacuum twisting strength χ_cav = g₀² / Δ_c (Hz) and cavity-induced
+    superradiant collective dephasing Γ_cav = N_eff g₀² κ_c / Δ_c².
+
+    We evaluate BOTH:
+      1. Passive undriven dispersive OAT over physical coherence timescale ``t ≤ 5 T_eff``
+         (showing honestly whether vacuum χ alone beats SQL in macroscopic cavities).
+      2. Coherent-driven cavity QND measurement squeezing bounded by collective
+         cooperativity ``C_coh = 4 N_eff g₀² / (κ γ_spin)``:
+         ``ξ²_QND ≈ 1 / (1 + η_det · C_coh)`` (Schleier-Smith / Leroux 2010).
+    """
+    if n_effective <= 1.0 or single_spin_coupling_hz <= 0.0 or cavity_linewidth_hz <= 0.0:
+        raise ValueError("n_effective (>1), g0 (>0), and kappa (>0) must be positive")
+    if spin_coherence_time_s <= 0.0:
+        raise ValueError("spin_coherence_time_s must be > 0")
+    if not 0.0 < qnd_detection_efficiency <= 1.0:
+        raise ValueError("qnd_detection_efficiency must be in (0, 1]")
+
+    g0_hz = single_spin_coupling_hz
+    kappa_hz = cavity_linewidth_hz
+    gamma_spin_hz = 1.0 / (math.pi * spin_coherence_time_s)
+    c_coh = (4.0 * n_effective * g0_hz**2) / (kappa_hz * gamma_spin_hz)
+
+    if detuning_hz is None:
+        detuning_hz = max(
+            5.0 * kappa_hz,
+            math.sqrt(max(n_effective * g0_hz**2 * kappa_hz / gamma_spin_hz, 1.0)),
+        )
+
+    chi_hz = (g0_hz**2) / detuning_hz
+    gamma_cav_hz = (n_effective * g0_hz**2 * kappa_hz) / (detuning_hz**2)
+    t_eff_s = 1.0 / (math.pi * (gamma_spin_hz + gamma_cav_hz))
+
+    # Sample physical coherence window [1e-4 * t_eff_s, 3 * t_eff_s], prepending t=0 (CSS = 1.0)
+    times = np.concatenate(([0.0], np.geomspace(1e-4 * t_eff_s, 3.0 * t_eff_s, 399)))
+    xi2_ideal = oat_xi2_ideal(times, n_effective, chi_hz)
+    xi2_deco = apply_decoherence(xi2_ideal, times, t_eff_s)
+    # Physical CSS ceiling is 1.0 when decoherence dominates passive OAT
+    xi2_deco = np.minimum(xi2_deco, 1.0)
+
+    idx_deco = int(np.argmin(xi2_deco))
+    opt_xi2 = float(xi2_deco[idx_deco])
+    opt_gain_db = -10.0 * math.log10(max(opt_xi2, 1e-300))
+
+    # Driven QND / cavity-feedback bound (at optimal probe photon number)
+    qnd_xi2 = max(1.0 / n_effective, 1.0 / (1.0 + qnd_detection_efficiency * c_coh))
+    qnd_gain = -10.0 * math.log10(qnd_xi2)
+
+    return CavityDispersiveSqueezingResult(
+        n_effective=n_effective,
+        single_spin_coupling_hz=g0_hz,
+        cavity_linewidth_hz=kappa_hz,
+        detuning_hz=detuning_hz,
+        dispersive_chi_hz=chi_hz,
+        collective_cooperativity_coh=c_coh,
+        cavity_purcell_decay_hz=gamma_cav_hz,
+        spin_decoherence_hz=gamma_spin_hz,
+        optimal_evolution_time_s=float(times[idx_deco]),
+        achievable_xi2_r=opt_xi2,
+        metrological_gain_db=opt_gain_db,
+        feasible=opt_xi2 < 1.0,
+        qnd_achievable_xi2_r=qnd_xi2,
+        qnd_gain_db=qnd_gain,
+    )

@@ -198,21 +198,33 @@ def compute_coil_properties(
     n = config.n_turns
     d_wire = config.wire_diameter_mm * 1e-3  # wire diameter (m)
 
+    # Temperature-dependent copper resistivity (or HTS pancake at <= 90 K)
+    is_hts = getattr(config, "is_superconducting_hts", False) and config.temperature_k <= 90.0
+    rrr = getattr(config, "copper_rrr", 1.0)
+    if rrr > 1.0 and config.temperature_k < 293.0:
+        t_frac = max(0.0, min(1.0, (293.0 - config.temperature_k) / (293.0 - 77.0)))
+        rho_cu = _RHO_CU / (1.0 + (rrr - 1.0) * t_frac)
+    else:
+        rho_cu = _RHO_CU
+
     # DC resistance: R_dc = ρ × L_wire / A_wire
     wire_length = 2 * math.pi * a * n
     wire_area = math.pi * (d_wire / 2) ** 2
-    r_dc = _RHO_CU * wire_length / wire_area
+    r_dc = 1e-6 if is_hts else rho_cu * wire_length / wire_area
 
     # Skin depth at operating frequency
     omega = 2 * math.pi * frequency_hz
-    skin_depth = math.sqrt(2 * _RHO_CU / (_MU0 * omega)) if omega > 0 else float("inf")
+    skin_depth = math.sqrt(2 * rho_cu / (_MU0 * omega)) if omega > 0 else float("inf")
 
-    # AC resistance: if skin_depth < wire_radius, current is confined
+    # AC resistance: HTS scales as f^2; normal conductor uses skin-depth annulus
     wire_radius = d_wire / 2
-    if skin_depth < wire_radius:
+    if is_hts:
+        r_ref = getattr(config, "hts_surface_resistance_ohm", 0.002)
+        r_ac = r_ref * max(frequency_hz / 2.0e6, 0.1) ** 2
+    elif skin_depth < wire_radius:
         # Effective area is annular: A_eff ≈ π d_wire × δ
         area_eff = math.pi * d_wire * skin_depth
-        r_ac = _RHO_CU * wire_length / area_eff
+        r_ac = rho_cu * wire_length / area_eff
     else:
         r_ac = r_dc
 

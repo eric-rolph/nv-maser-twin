@@ -60,7 +60,7 @@ maser:
   cavity_q: 10000
   cavity_frequency_ghz: 1.47   # D - γe·B₀ = 2.87 - 28.025×0.05 ≈ 1.47 GHz
   min_gain_budget: 0.5         # maser needs ≥50% of peak gain
-  coupling_beta: 0.5           # cavity coupling factor (0.5 = critical)
+  coupling_beta: 1.0           # cavity coupling factor β = Q₀/Q_ext (1.0 = critical)
   q_boost_gain: 0.0            # electronic Q-boost loop gain (0 = off, <1)
   maser_probe_power_dbm: -120.0  # small-signal probe reference (Wang 2024)
 

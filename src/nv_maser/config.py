@@ -66,7 +66,7 @@ class HalbachConfig(StrictModel):
     - Random multipole errors from manufacturing tolerances
 
     The multipole expansion in 2D:
-        B(x,y) = B₀ + Σ_n [a_n·cos(nθ) + b_n·sin(nθ)]·(r/r_in)^(n-1)
+        B(x,y) = B₀ + Σ_n [a_n·cos((n-1)θ) + b_n·sin((n-1)θ)]·(r/r_in)^(n-1)
 
     where (r,θ) are polar coordinates relative to the bore center.
     """
@@ -298,6 +298,15 @@ class NVConfig(StrictModel):
             "Good CVD diamond: 1-10 μs. Mediocre: 0.1-1 μs."
         ),
     )
+    t2_echo_us: float = Field(
+        5.0,
+        gt=0,
+        description=(
+            "Hahn-echo homogeneous spin coherence time T₂ (μs). "
+            "Used in the spectral Maxwell-Bloch solver where inhomogeneous broadening "
+            "is resolved explicitly across detuning bins (avoiding double-counting T₂*)."
+        ),
+    )
     nv_density_per_cm3: float = Field(
         1e17,
         description=(
@@ -369,13 +378,12 @@ class MaserConfig(StrictModel):
         ),
     )
     coupling_beta: float = Field(
-        0.5,
+        1.0,
         gt=0.0,
-        le=1.0,
         description=(
-            "Cavity coupling factor β = Q_ext / Q_loaded. "
-            "Fraction of intracavity power extracted at the coupling port. "
-            "Critical coupling β = 0.5. Over-coupled > 0.5."
+            "Cavity coupling factor β = Q₀ / Q_ext. "
+            "Output extraction fraction is β / (1 + β). "
+            "Critical coupling β = 1.0, over-coupled β > 1.0, under-coupled β < 1.0."
         ),
     )
     q_boost_gain: float = Field(
@@ -774,6 +782,15 @@ class FeedbackConfig(StrictModel):
             "CNN on MCU: ~100-500 μs. On FPGA: ~10 μs."
         ),
     )
+    eddy_time_constant_us: float = Field(
+        0.0,
+        ge=0.0,
+        description=(
+            "Eddy-current lag time constant τ_eddy (μs) from conductive copper "
+            "cavity/shield walls attenuating high-frequency shim fields. "
+            "0.0 = disabled (instant field transfer)."
+        ),
+    )
 
     @property
     def dac_lsb_amps(self) -> float:
@@ -823,7 +840,7 @@ class ThermalConfig(StrictModel):
         ),
     )
 
-    # ── Diamond NV T2* ────────────────────────────────────────────
+    # ── Diamond NV T2* & zero-field splitting ─────────────────────
     t2_star_tempco_exponent: float = Field(
         1.0,
         ge=0.0,
@@ -833,6 +850,13 @@ class ThermalConfig(StrictModel):
             "T2*(T) = T2*(T_ref) × (T_ref/T)^n. "
             "n=1 for single-phonon Raman, n≈2 for Orbach. "
             "Conservative default n=1."
+        ),
+    )
+    zfs_tempco_khz_per_c: float = Field(
+        -74.2,
+        description=(
+            "NV⁻ zero-field splitting temperature coefficient dD/dT (kHz/°C). "
+            "Acosta et al., PRL 104, 070801 (2010): -74.2 kHz/K."
         ),
     )
 
@@ -894,6 +918,28 @@ class ThermalConfig(StrictModel):
             "Thermal resistance from diamond to heat sink (°C/W). "
             "Determines steady-state temperature rise from pump heating: "
             "ΔT = P_heat × R_th. Typical 3-10 °C/W for diamond on Cu heat sink."
+        ),
+    )
+    diamond_heat_capacity_j_per_c: float = Field(
+        0.015,
+        gt=0.0,
+        description="Effective diamond + carrier thermal capacitance C_diamond (J/°C).",
+    )
+    housing_heat_capacity_j_per_c: float = Field(
+        50.0,
+        gt=0.0,
+        description="Cavity/magnet housing thermal capacitance C_housing (J/°C).",
+    )
+    housing_to_ambient_resistance_c_per_w: float = Field(
+        5.0,
+        gt=0.0,
+        description="Thermal resistance from housing to ambient R_housing (°C/W).",
+    )
+    use_two_node_ode: bool = Field(
+        False,
+        description=(
+            "When True, ThermalModel integrates the two-node (diamond + housing) "
+            "thermal capacitance ODE rather than instantaneous steady-state pump rise."
         ),
     )
 
@@ -1216,6 +1262,25 @@ class SurfaceCoilConfig(StrictModel):
             "Effective tissue conductivity (S/m) for body noise calculation. "
             "Muscle ~0.5 S/m, fat ~0.05 S/m at low MHz."
         ),
+    )
+
+    # ── Cryogenic copper RRR / HTS options (backward-compatible) ──
+    copper_rrr: float = Field(
+        1.0,
+        ge=1.0,
+        description=(
+            "Copper residual resistivity ratio for cryo-cooling (1.0 = fixed 20 C rho; "
+            "~6.0 for OFHC copper cooled to 77 K)."
+        ),
+    )
+    is_superconducting_hts: bool = Field(
+        False,
+        description="Model YBCO HTS surface coil (active when temperature_k <= 90 K).",
+    )
+    hts_surface_resistance_ohm: float = Field(
+        0.002,
+        gt=0,
+        description="Effective HTS AC resistance (Ohm) at 2 MHz reference.",
     )
 
 
