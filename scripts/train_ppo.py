@@ -13,7 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
-from nv_maser.config import SimConfig
+from nv_maser.config import ModelArchitecture, SimConfig
 from nv_maser.rl.ppo import PPOConfig, PPOTrainer
 from nv_maser.tracking.tracker import ExperimentTracker
 
@@ -24,8 +24,8 @@ def main() -> None:
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
     parser.add_argument("--timesteps", type=int, default=50_000)
-    parser.add_argument("--steps-per-rollout", type=int, default=2048, dest="steps_per_rollout")
-    parser.add_argument("--arch", choices=["cnn", "mlp", "lstm"], default="cnn")
+    parser.add_argument("--steps-per-rollout", type=int, default=1024, dest="steps_per_rollout")
+    parser.add_argument("--arch", choices=["cnn", "mlp", "lstm"], default="mlp")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--lr", type=float, default=3e-4)
     parser.add_argument("--clip-epsilon", type=float, default=0.2, dest="clip_epsilon")
@@ -34,7 +34,7 @@ def main() -> None:
     parser.add_argument("--no-tracker", action="store_true", dest="no_tracker")
     args = parser.parse_args()
 
-    sim_cfg = SimConfig()
+    sim_cfg = SimConfig(model={"architecture": ModelArchitecture(args.arch)})
     ppo_cfg = PPOConfig(
         total_timesteps=args.timesteps,
         steps_per_rollout=args.steps_per_rollout,

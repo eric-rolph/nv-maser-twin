@@ -245,3 +245,26 @@ def test_total_loop_latency() -> None:
     """Total latency = computation + DAC settling."""
     cfg = FeedbackConfig(computation_latency_us=100.0, dac_settling_time_us=10.0)
     assert cfg.total_loop_latency_us == pytest.approx(110.0)
+
+
+@pytest.mark.parametrize("n_sensors", [1, 2, 4, 9, 16])
+def test_reconstruct_field_constant_exact(grid: SpatialGrid, n_sensors: int) -> None:
+    """Constant field is preserved across any supported sensor count."""
+    cfg = FeedbackConfig(num_sensors=n_sensors, sensor_noise_tesla=0.0)
+    sensors = HallSensorArray(grid, cfg, seed=0)
+    readings = np.full(n_sensors, 0.05, dtype=np.float32)
+    recon = sensors.reconstruct_field(readings)
+    assert recon.shape == grid.shape
+    assert recon.dtype == np.float32
+    np.testing.assert_allclose(recon, 0.05, atol=1e-4)
+
+
+def test_reconstruct_field_linear_gradient(grid: SpatialGrid) -> None:
+    """16 Hall sensors reconstruct a smooth linear gradient in the active zone."""
+    cfg = FeedbackConfig(num_sensors=16, sensor_noise_tesla=0.0)
+    sensors = HallSensorArray(grid, cfg, seed=0)
+    field = (0.05 + 1e-4 * grid.x - 5e-5 * grid.y).astype(np.float32)
+    readings = sensors.measure_clean(field)
+    recon = sensors.reconstruct_field(readings)
+    mask = grid.active_zone_mask
+    np.testing.assert_allclose(recon[mask], field[mask], atol=5e-5)

@@ -129,7 +129,7 @@ def test_rollout_buffer_add_and_clear() -> None:
 # ═══════════════════════════════════════════════════════════════════════
 
 
-def test_ppo_trainer_short_run() -> None:
+def test_ppo_trainer_short_run(tmp_path) -> None:
     """PPOTrainer.train() completes and returns expected keys."""
     cfg = PPOConfig(
         total_timesteps=256,
@@ -137,6 +137,7 @@ def test_ppo_trainer_short_run() -> None:
         num_epochs_per_update=2,
         batch_size=32,
         eval_episodes=2,
+        checkpoint_dir=str(tmp_path / "rl"),
         log_interval=100,
     )
     trainer = PPOTrainer(ppo_config=cfg)
@@ -178,6 +179,7 @@ def test_ppo_with_tracker(tmp_path) -> None:
         num_epochs_per_update=1,
         batch_size=32,
         eval_episodes=1,
+        checkpoint_dir=str(tmp_path / "rl"),
         log_interval=100,
     )
     trainer = PPOTrainer(ppo_config=cfg, tracker=tracker)

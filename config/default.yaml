@@ -66,7 +66,8 @@ maser:
 
 feedback:
   sensor_noise_tesla: 1.0e-7   # 100 nT Hall sensor noise (conservative)
-  num_sensors: 4               # sparse 2×2 sensor grid in active zone
+  num_sensors: 4               # sparse 2×2 sensor grid in active zone (16 recommended for hardware)
+  use_sensor_feedback: false   # true = reconstruct controller input from noisy HallSensorArray readings
   sensor_bandwidth_hz: 1000.0  # 1 kHz measurement update rate
   dac_bits: 16                 # 16-bit → 30.5 μA step @ ±1A
   dac_settling_time_us: 10.0   # DAC output settling delay

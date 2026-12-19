@@ -216,3 +216,91 @@ def test_seed_reproducibility(sim_config: SimConfig) -> None:
     r2 = sim2.run(duration_us=3000.0)
     assert r1.mean_variance == pytest.approx(r2.mean_variance)
     assert r1.masing_fraction == r2.masing_fraction
+
+
+# ═══════════════════════════════════════════════════════════════════
+#  Controller modes & Hall sensor feedback
+# ═══════════════════════════════════════════════════════════════════
+
+
+def test_lsq_absolute_mode_no_oscillation(sim_config: SimConfig) -> None:
+    """Absolute-mode LSQ holds steady currents and outperforms raw-mode oscillation."""
+    from nv_maser.model.lstsq_baseline import LeastSquaresShimmer
+
+    probe_sim = ClosedLoopSimulator(sim_config, zero_controller, seed=42)
+    lsq = LeastSquaresShimmer.from_environment(probe_sim.env, ridge=0.0)
+
+    result = ClosedLoopSimulator(
+        sim_config, lsq, seed=42, controller_mode="absolute"
+    ).run(duration_us=5000.0)
+    raw_result = ClosedLoopSimulator(
+        sim_config, lsq, seed=42, controller_mode="raw"
+    ).run(duration_us=5000.0)
+    zero_result = ClosedLoopSimulator(sim_config, zero_controller, seed=42).run(
+        duration_us=5000.0
+    )
+
+    assert result.mean_variance < zero_result.mean_variance * 0.75
+    assert result.mean_variance < raw_result.mean_variance
+    # Currents on step 1 should closely match step 0 (no reset-to-zero oscillation)
+    diff = np.abs(
+        result.steps[1].commanded_currents - result.steps[0].commanded_currents
+    )
+    assert float(np.max(diff)) < 0.05
+
+
+def test_incremental_mode_accumulates_and_holds(sim_config: SimConfig) -> None:
+    """Incremental mode adds ΔI to current state and holds when ΔI = 0."""
+    call_count = 0
+
+    def pulse_then_hold(field: np.ndarray) -> np.ndarray:
+        nonlocal call_count
+        call_count += 1
+        if call_count == 1:
+            return np.full(8, 0.25, dtype=np.float32)
+        return np.zeros(8, dtype=np.float32)
+
+    pulse_then_hold.controller_mode = "incremental"  # type: ignore[attr-defined]
+    sim = ClosedLoopSimulator(sim_config, pulse_then_hold, seed=0)
+    assert sim.controller_mode == "incremental"
+    result = sim.run(duration_us=5000.0)
+    np.testing.assert_allclose(result.steps[-1].actual_currents, 0.25, atol=0.02)
+
+
+def test_sensor_feedback_16_sensors_shims_and_feels_noise(sim_config: SimConfig) -> None:
+    """When use_sensor_feedback=True, sparse Hall measurements drive the controller."""
+    from nv_maser.model.lstsq_baseline import LeastSquaresShimmer
+
+    cfg_clean = sim_config.model_copy(
+        update={
+            "feedback": sim_config.feedback.model_copy(
+                update={
+                    "num_sensors": 16,
+                    "use_sensor_feedback": True,
+                    "sensor_noise_tesla": 1e-7,
+                }
+            )
+        }
+    )
+    cfg_noisy = cfg_clean.model_copy(
+        update={
+            "feedback": cfg_clean.feedback.model_copy(
+                update={"sensor_noise_tesla": 5e-3}
+            )
+        }
+    )
+
+    env_tmp = ClosedLoopSimulator(cfg_clean, zero_controller, seed=42).env
+    lsq = LeastSquaresShimmer.from_environment(env_tmp, ridge=0.0)
+
+    r_zero = ClosedLoopSimulator(cfg_clean, zero_controller, seed=42).run(5000.0)
+    r_clean = ClosedLoopSimulator(cfg_clean, lsq, seed=42).run(5000.0)
+    r_noisy = ClosedLoopSimulator(cfg_noisy, lsq, seed=42).run(5000.0)
+
+    assert r_clean.mean_variance < r_zero.mean_variance * 0.80
+    assert r_noisy.mean_variance > r_clean.mean_variance
+
+
+def test_invalid_controller_mode_raises(sim_config: SimConfig) -> None:
+    with pytest.raises(ValueError, match="Unknown controller_mode"):
+        ClosedLoopSimulator(sim_config, zero_controller, controller_mode="bogus")  # type: ignore[arg-type]

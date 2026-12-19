@@ -72,6 +72,7 @@ def load_ppo_controller(
             action, _, _ = ac(obs)
             return action.squeeze(0).numpy()
 
+    controller_fn.controller_mode = "incremental"  # type: ignore[attr-defined]
     return controller_fn
 
 
@@ -100,6 +101,7 @@ def load_supervised_controller(
         currents = model(obs)
         return currents.squeeze(0).numpy()
 
+    controller_fn.controller_mode = "absolute"  # type: ignore[attr-defined]
     return controller_fn
 
 

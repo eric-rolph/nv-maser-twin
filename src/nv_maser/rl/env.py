@@ -50,7 +50,11 @@ class ShimmingEnv:
         }
 
         # Episode state (initialised on reset)
+        self._distorted_field: NDArray[np.float32] | None = None
         self._current_field: NDArray[np.float32] | None = None
+        self._coil_currents: NDArray[np.float32] = np.zeros(
+            self.num_coils, dtype=np.float32
+        )
         self._target_field: NDArray[np.float32] | None = None
         self._step_count: int = 0
         self._rng = np.random.default_rng()
@@ -80,7 +84,9 @@ class ShimmingEnv:
         # space used in supervised training and inference (C1 fix).
         disturbance = self._env.disturbance_gen.generate(t=0.0)
         self._env._current_disturbance = disturbance  # keep env state consistent
-        self._current_field = (self._env.base_field + disturbance).astype(np.float32)
+        self._distorted_field = (self._env.base_field + disturbance).astype(np.float32)
+        self._coil_currents = np.zeros(self.num_coils, dtype=np.float32)
+        self._current_field = self._distorted_field.copy()
         # Target is the undistorted base field (ideal B₀)
         self._target_field = self._env.base_field
         self._step_count = 0
@@ -94,25 +100,32 @@ class ShimmingEnv:
         self, action: NDArray[np.float32]
     ) -> tuple[NDArray[np.float32], float, bool, bool, dict]:
         """
-        Apply coil currents and advance by one step.
+        Apply incremental coil current ΔI (clamped so total currents stay in
+        ``[-max_current, +max_current]``) and advance by one step.
 
         Args:
-            action: (num_coils,) coil current array in Amps.
+            action: (num_coils,) incremental coil current vector in Amps.
 
         Returns:
             (obs, reward, terminated, truncated, info)
         """
-        if self._current_field is None:
+        if self._current_field is None or self._distorted_field is None:
             raise RuntimeError("Call reset() before step()")
 
-        action = np.clip(
+        delta = np.clip(
             np.asarray(action, dtype=np.float32),
             -self.max_current,
             self.max_current,
         )
+        new_currents = np.clip(
+            self._coil_currents + delta,
+            -self.max_current,
+            self.max_current,
+        ).astype(np.float32)
 
-        correction = self._env.coils.compute_field(action)
-        corrected = self._current_field + correction
+        correction = self._env.coils.compute_field(new_currents)
+        corrected = (self._distorted_field + correction).astype(np.float32)
+        self._coil_currents = new_currents
 
         mask = self._env.grid.active_zone_mask
         distorted_var = float(np.var(self._current_field[mask]))

@@ -25,7 +25,7 @@ import torch
 import torch.nn as nn
 from torch.distributions import Normal
 
-from ..config import CoilConfig, ModelConfig, SimConfig
+from ..config import CoilConfig, ModelArchitecture, ModelConfig, SimConfig
 from ..model.controller import build_controller
 from .env import ShimmingEnv
 
@@ -59,7 +59,20 @@ class ActorCritic(nn.Module):
 
         # Extract the shared feature encoder (everything before the final head)
         if hasattr(base, "conv_stack"):
-            self.encoder = base.conv_stack
+            # Replace BatchNorm2d with GroupNorm(1, C) so on-policy rollout
+            # (eval mode) and PPO mini-batch updates (train mode) share exact
+            # statistics without batch-size=1 or running-mean drift.
+            enc_layers: list[nn.Module] = []
+            for mod in base.conv_stack.children():
+                if isinstance(mod, nn.BatchNorm2d):
+                    enc_layers.append(nn.GroupNorm(1, mod.num_features))
+                elif isinstance(mod, nn.AdaptiveAvgPool2d):
+                    # Preserve 4x4 spatial layout so dipole/quadrupole polarity
+                    # (+x vs -x, +y vs -y) is not averaged away before the head.
+                    enc_layers.append(nn.AdaptiveAvgPool2d(4))
+                else:
+                    enc_layers.append(mod)
+            self.encoder = nn.Sequential(*enc_layers)
             self._is_mlp = False
             # Probe encoder output dim
             with torch.no_grad():
@@ -87,14 +100,16 @@ class ActorCritic(nn.Module):
             nn.ReLU(),
             nn.Linear(128, 1),
         )
-        # Learned log-std per coil
-        self.log_std = nn.Parameter(torch.zeros(num_coils))
+        # Learned log-std per coil (init std ≈ 0.37 A for controlled exploration)
+        self.log_std = nn.Parameter(torch.full((num_coils,), -1.0))
 
     def _encode(self, obs: torch.Tensor) -> torch.Tensor:
         """Shared encoder: obs (B, 1, H, W) → features (B, enc_dim)."""
+        # Remove per-sample DC carrier (e.g. B₀ = 0.05 T) and scale mT fluctuations to O(1)
+        centered = (obs - obs.mean(dim=(-2, -1), keepdim=True)) * 200.0
         if self._is_mlp:
-            return self.encoder(obs.view(obs.size(0), -1))
-        feat = self.encoder(obs)
+            return self.encoder(centered.view(centered.size(0), -1))
+        feat = self.encoder(centered)
         return feat.view(feat.size(0), -1)
 
     def forward(
@@ -218,18 +233,20 @@ class PPOConfig:
     """Hyperparameters for PPO training."""
 
     total_timesteps: int = 50_000
-    steps_per_rollout: int = 2048
+    steps_per_rollout: int = 1024
     num_epochs_per_update: int = 10
-    batch_size: int = 64
+    batch_size: int = 128
     gamma: float = 0.99
     gae_lambda: float = 0.95
     clip_epsilon: float = 0.2
     value_loss_coef: float = 0.5
-    entropy_coef: float = 0.01
+    entropy_coef: float = 0.002
     max_grad_norm: float = 0.5
     learning_rate: float = 3e-4
     seed: int = 42
     arch: str = "cnn"
+    reward_scale: float = 1e4
+    max_episode_steps: int | None = 8
     log_interval: int = 1
     checkpoint_dir: str = "checkpoints/rl"
     eval_episodes: int = 10
@@ -246,12 +263,22 @@ class PPOTrainer:
     ) -> None:
         self.sim_cfg = sim_config or SimConfig()
         self.ppo_cfg = ppo_config or PPOConfig()
+        if sim_config is None and self.ppo_cfg.arch != self.sim_cfg.model.architecture.value:
+            self.sim_cfg = self.sim_cfg.model_copy(
+                update={
+                    "model": self.sim_cfg.model.model_copy(
+                        update={"architecture": ModelArchitecture(self.ppo_cfg.arch)}
+                    )
+                }
+            )
         self.tracker = tracker
 
         torch.manual_seed(self.ppo_cfg.seed)
         np.random.seed(self.ppo_cfg.seed)
 
         self.env = ShimmingEnv(self.sim_cfg)
+        if self.ppo_cfg.max_episode_steps is not None:
+            self.env.max_steps = self.ppo_cfg.max_episode_steps
         self.ac = ActorCritic(
             self.env.grid_size,
             self.sim_cfg.model,
@@ -289,17 +316,18 @@ class PPOTrainer:
 
             action_np = action_t.squeeze(0).cpu().numpy()
             next_obs_np, reward, terminated, truncated, _info = self.env.step(action_np)
+            scaled_reward = reward * self.ppo_cfg.reward_scale
             done = terminated or truncated
 
             self.buffer.add(
                 obs=obs_np,
                 action=action_np,
                 log_prob=float(log_prob_t.item()),
-                reward=reward,
+                reward=scaled_reward,
                 value=float(value_t.item()),
                 done=done,
             )
-            ep_reward += reward
+            ep_reward += scaled_reward
 
             if done:
                 episode_returns.append(ep_reward)
@@ -437,10 +465,11 @@ class PPOTrainer:
             for _ in range(self.env.max_steps):
                 obs_t = torch.from_numpy(obs_np).unsqueeze(0)
                 with torch.no_grad():
-                    action_t, _, _ = self.ac(obs_t)
+                    features = self.ac._encode(obs_t)
+                    action_t = self.ac.policy_head(features) * self.ac.max_current
                 action_np = action_t.squeeze(0).cpu().numpy()
                 obs_np, reward, terminated, truncated, info = self.env.step(action_np)
-                ep_reward += reward
+                ep_reward += reward * self.ppo_cfg.reward_scale
                 if "variance" in info:
                     variances.append(info["variance"])
                 if "gain_budget" in info:

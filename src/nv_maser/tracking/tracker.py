@@ -51,7 +51,14 @@ class ExperimentTracker:
         self.db_path = Path(db_path)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         with sqlite3.connect(self.db_path) as conn:
-            conn.executescript(_DDL)
+            tables = {
+                row[0]
+                for row in conn.execute(
+                    "SELECT name FROM sqlite_master WHERE type='table'"
+                )
+            }
+            if "runs" not in tables or "metrics" not in tables:
+                conn.executescript(_DDL)
             # Migrate older databases that lack physics columns.
             existing = {row[1] for row in conn.execute("PRAGMA table_info(metrics)")}
             for col in _PHYSICS_COLUMNS:

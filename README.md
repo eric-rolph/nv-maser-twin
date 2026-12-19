@@ -1,6 +1,6 @@
 # NV Maser "Tricorder" Digital Twin
 
-`Python 3.10+` `PyTorch` `FastAPI` `Tests: 2629 passed`
+`Python 3.10+` `PyTorch` `FastAPI` `Tests: 2723 passed`
 
 Real-time digital twin of an active magnetic shimming system for a **Nitrogen-Vacancy (NV) center diamond maser** — simulates, trains, serves, and reinforcement-learns a shimming policy that keeps the B₀ field uniform to < 100 ppm.
 
@@ -106,7 +106,7 @@ benchmarks/
 docs/adr/                   Architecture Decision Records (ADR-001 – ADR-032)
 config/default.yaml         Default simulation parameters (YAML, deep-merge)
 experiments/                SQLite runs.db — auto-created on first train
-tests/                      2629 passed, 75 skipped (CUDA, onnxruntime, optional libs)
+tests/                      2723 passed, 31 skipped (CUDA, MRzeroCore optional lib)
 checkpoints/                Saved model weights + optional model.onnx (git-ignored)
 ```
 
@@ -196,7 +196,7 @@ print(summary)  # mean_variance, mean_gain_budget, masing_fraction, ...
 ### Tests and benchmarks
 
 ```bash
-make test                               # 2629 passed, 75 skipped
+make test                               # 2723 passed, 31 skipped
 make test-cov                           # HTML coverage report in htmlcov/
 make lint                               # ruff check
 make benchmark                          # multi-arch latency table
@@ -226,16 +226,16 @@ RL environment step latency: ~0.030 ms mean (100-step benchmark, `ShimmingEnv.st
 
 The coil field is **linear in the currents**, so ridge least-squares is the provably optimal open-loop correction — every learned controller is bounded by it. `scripts/eval_baseline.py` reports all controllers against that bound and against the absolute masing tolerance (field std ≤ 11.4 µT for the default design, from `max_tolerable_b_std`):
 
-| Method (open loop, 500 samples) | Mean residual std | Improvement | Reaches masing tolerance |
-|---|---|---|---|
-| No shimming | 4013 µT | 1.00× | 0% |
-| **Least-squares (optimal bound)** | 3176 µT | **1.26×** | 0% |
-| CNN (supervised, `best.pt`) | 3214 µT | 1.25× | 0% |
-| PPO (`best_ppo.pt`) | 4014 µT | 1.00× | 0% |
+| Method (open loop, 500 samples) | Mean residual std | Improvement | Closed-loop (full / 16 Hall) | Reaches masing tolerance |
+|---|---|---|---|---|
+| No shimming | 4119 µT | 1.00× | 4749 / 4749 µT | 0% |
+| **Least-squares (optimal bound)** | 3322 µT | **1.24×** | **4157 / 4142 µT** | 0% |
+| CNN (supervised, `best.pt`) | 3352 µT | 1.23× | 4180 / 4547 µT | 0% |
+| PPO (`best_ppo.pt`) | 3850 µT | 1.07× | 4615 / 4311 µT | 0% |
 
 Two honest readings of this table:
 
-1. **The CNN sits at the linear optimum** — it has learned the projection correctly, but a 30-line closed-form solver matches it at 100× lower latency. (PPO scores 1.00× here only because it was trained for sequential correction; see the closed-loop section of the script.)
+1. **The CNN sits at the linear optimum** — it has learned the projection correctly, but a 30-line closed-form solver matches it at ~50× lower latency and holds up cleanly under 16-sensor RBF Hall feedback (`4142 µT` vs `4547 µT` for CNN). Incremental PPO (`4311 µT`) degrades more gracefully than the one-shot supervised CNN under sparse sensor interpolation mismatch.
 2. **The default synthetic benchmark is unwinnable.** The 8-harmonic coil basis captures only ~⅓ of the band-limited disturbance energy, and the 4 mT disturbance scale is ~350× the masing tolerance. No controller of any kind reaches masing on this task — it measures basis projection quality, not maser viability.
 
 The physically real shimming problem — static Halbach manufacturing error, which *is* dominated by low-order multipoles the coils can cancel — looks very different. `scripts/halbach_tolerance_study.py` (200 realizations per cell, one static least-squares shim, currents ≤ 1 A):

@@ -712,6 +712,14 @@ class FeedbackConfig(StrictModel):
             "Sensors provide sparse field measurements for the controller."
         ),
     )
+    use_sensor_feedback: bool = Field(
+        False,
+        description=(
+            "When True, ClosedLoopSimulator reconstructs the field map seen by "
+            "the controller from noisy sparse HallSensorArray measurements "
+            "instead of passing the noiseless full-grid field."
+        ),
+    )
     sensor_bandwidth_hz: float = Field(
         1000.0,
         gt=0,

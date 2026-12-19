@@ -17,11 +17,13 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from dataclasses import field as dc_field
+from typing import Callable, Literal
 
 import numpy as np
 from numpy.typing import NDArray
 
 from ..config import SimConfig
+from .cavity import compute_effective_q
 from .environment import FieldEnvironment
 from .feedback import CoilDynamics, HallSensorArray, quantize_currents
 from .maser_gain import compute_maser_metrics
@@ -105,6 +107,9 @@ class ClosedLoopResult:
         }
 
 
+ControllerMode = Literal["auto", "absolute", "incremental", "raw"]
+
+
 class ClosedLoopSimulator:
     """
     Time-stepping closed-loop shimming simulation.
@@ -113,16 +118,38 @@ class ClosedLoopSimulator:
 
     The controller is provided as a callable: field_map → currents.
     This decouples the simulation from any specific NN architecture.
+
+    Controller modes:
+        - ``"absolute"`` (default for supervised NNs and LSQ): controller expects
+          the distorted base field (B₀ + disturbance) and returns total target
+          currents. The simulator reconstructs ``observed_field - B_coil(I_actual)``
+          so static/single-shot controllers do not oscillate on residuals.
+        - ``"incremental"`` (default for RL policies trained in ``ShimmingEnv``):
+          controller observes the residual ``observed_field`` and returns delta
+          currents ``ΔI``, applied as ``clip(I_actual + ΔI, ±max_current)``.
+        - ``"raw"``: legacy pass-through (controller observes residual directly
+          and outputs absolute target currents).
+        - ``"auto"``: reads ``getattr(controller_fn, "controller_mode", "absolute")``.
     """
 
     def __init__(
         self,
         config: SimConfig,
-        controller_fn: "Callable[[NDArray[np.float32]], NDArray[np.float32]]",  # noqa: F821
+        controller_fn: Callable[[NDArray[np.float32]], NDArray[np.float32]],
         seed: int | None = None,
+        controller_mode: ControllerMode = "auto",
     ) -> None:
         self.config = config
         self.controller_fn = controller_fn
+        if controller_mode == "auto":
+            resolved = getattr(controller_fn, "controller_mode", "absolute")
+            if resolved not in ("absolute", "incremental", "raw"):
+                raise ValueError(f"Invalid controller_mode attribute: {resolved!r}")
+            self.controller_mode: Literal["absolute", "incremental", "raw"] = resolved
+        else:
+            if controller_mode not in ("absolute", "incremental", "raw"):
+                raise ValueError(f"Unknown controller_mode: {controller_mode!r}")
+            self.controller_mode = controller_mode
 
         # Build physics components
         self.env = FieldEnvironment(config, thermal_seed=seed)
@@ -184,15 +211,40 @@ class ClosedLoopSimulator:
             self.coil_dynamics.tau_us = effective_tau
 
         # 2. Get current field (B₀ + thermal shift + disturbance + current coil correction)
-        if self.coil_dynamics.current_state is not None:
-            current_field = self.env.apply_correction(
-                self.coil_dynamics.current_state
+        actual_prev = (
+            self.coil_dynamics.current_state
+            if self.coil_dynamics.current_state is not None
+            else np.zeros(self.config.coils.num_coils, dtype=np.float32)
+        )
+        current_field = self.env.apply_correction(actual_prev)
+
+        # 2b. Observe via sparse Hall sensors or full field grid
+        if fb.use_sensor_feedback:
+            pre_readings = self.sensors.measure(current_field)
+            observed_field = self.sensors.reconstruct_field(pre_readings)
+        else:
+            observed_field = current_field
+
+        # 3. Compute target coil currents according to controller convention
+        max_curr = self.config.coils.max_current_amps
+        if self.controller_mode == "absolute":
+            # Single-shot / supervised / LSQ controllers expect B₀ + disturbance
+            # (without prior coil field) and return total target currents.
+            distorted_est = observed_field - self.env.coils.compute_field(actual_prev)
+            commanded = np.clip(
+                np.asarray(self.controller_fn(distorted_est), dtype=np.float32),
+                -max_curr,
+                max_curr,
+            )
+        elif self.controller_mode == "incremental":
+            # Incremental controllers (e.g. RL policies) observe residual field
+            # and output delta currents ΔI.
+            delta = np.asarray(self.controller_fn(observed_field), dtype=np.float32)
+            commanded = np.clip(actual_prev + delta, -max_curr, max_curr).astype(
+                np.float32
             )
         else:
-            current_field = self.env.distorted_field
-
-        # 3. Controller sees the full field map
-        commanded = self.controller_fn(current_field)
+            commanded = np.asarray(self.controller_fn(observed_field), dtype=np.float32)
 
         # 4. DAC quantization
         quantized = quantize_currents(
@@ -222,6 +274,10 @@ class ClosedLoopSimulator:
             )
             maser_config = maser_config.model_copy(
                 update={"cavity_q": thermal.effective_cavity_q}
+            )
+        if maser_config.q_boost_gain > 0:
+            maser_config = maser_config.model_copy(
+                update={"cavity_q": compute_effective_q(maser_config)}
             )
 
         maser = compute_maser_metrics(net_field, mask, nv_config, maser_config)

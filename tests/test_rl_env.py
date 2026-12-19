@@ -84,3 +84,15 @@ def test_observation_space_spec(env: ShimmingEnv) -> None:
     assert env.action_space["shape"] == (8,)
     assert env.action_space["low"] == pytest.approx(-1.0)
     assert env.action_space["high"] == pytest.approx(1.0)
+
+
+def test_cumulative_coil_currents_bounded_by_max_current(env: ShimmingEnv) -> None:
+    """Repeated positive steps must clamp cumulative coil currents to max_current."""
+    obs0, _ = env.reset(seed=7)
+    max_action = np.full(env.num_coils, env.max_current, dtype=np.float32)
+    obs1, *_ = env.step(max_action)
+    obs2, reward2, *_ = env.step(max_action)
+    # Second step cannot exceed max_current, so field and currents stay clamped
+    np.testing.assert_allclose(env._coil_currents, env.max_current)
+    np.testing.assert_allclose(obs2, obs1, atol=1e-7)
+    assert reward2 == pytest.approx(0.0, abs=1e-12)

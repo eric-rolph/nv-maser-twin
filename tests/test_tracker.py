@@ -167,3 +167,19 @@ def test_tracker_migrates_old_schema(tmp_path):
     tracker.log_epoch(run_id, 0, 0.5, 0.6, gain_budget=1.23)
     rows = tracker.get_run_metrics(run_id)
     assert rows[0]["gain_budget"] == pytest.approx(1.23)
+
+
+def test_reopening_existing_db_does_not_rewrite_bytes(tmp_path):
+    """Instantiating ExperimentTracker on an up-to-date DB must be read-only."""
+    import hashlib
+
+    db_path = tmp_path / "runs.db"
+    t1 = ExperimentTracker(db_path)
+    rid = t1.start_run(arch="cnn")
+    t1.finish_run(rid, best_val_loss=0.01)
+
+    before = hashlib.sha256(db_path.read_bytes()).hexdigest()
+    t2 = ExperimentTracker(db_path)
+    assert len(t2.list_runs()) == 1
+    after = hashlib.sha256(db_path.read_bytes()).hexdigest()
+    assert after == before

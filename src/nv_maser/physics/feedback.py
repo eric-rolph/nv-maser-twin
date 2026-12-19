@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import numpy as np
 from numpy.typing import NDArray
+from scipy.interpolate import RBFInterpolator
 
 from ..config import FeedbackConfig
 from .grid import SpatialGrid
@@ -57,6 +58,51 @@ class HallSensorArray:
 
         # Precompute nearest-grid-point indices for each sensor
         self._indices = self._compute_indices(grid)
+        # Precompute linear reconstruction weights (H, W, num_sensors)
+        self._recon_matrix = self._compute_recon_matrix(grid)
+
+    def _compute_recon_matrix(self, grid: SpatialGrid) -> NDArray[np.float32]:
+        """Precompute RBF weights mapping (num_sensors,) readings → (H, W) field."""
+        n = len(self.sensor_x)
+        if n == 1:
+            return np.ones((grid.size, grid.size, 1), dtype=np.float32)
+
+        pts_src = np.column_stack([self.sensor_x, self.sensor_y]).astype(np.float64)
+        pts_dst = np.column_stack([grid.x.ravel(), grid.y.ravel()]).astype(np.float64)
+        eye = np.eye(n, dtype=np.float64)
+
+        try:
+            if n >= 4:
+                rbf = RBFInterpolator(
+                    pts_src,
+                    eye,
+                    kernel="thin_plate_spline",
+                    degree=1,
+                    smoothing=1e-4,
+                )
+                weights = rbf(pts_dst)
+            else:
+                raise np.linalg.LinAlgError("Need >= 4 points for 2D degree-1 TPS")
+        except np.linalg.LinAlgError:
+            rbf = RBFInterpolator(
+                pts_src,
+                eye,
+                kernel="gaussian",
+                epsilon=max(float(grid.extent) / 2.0, 1.0),
+                degree=0,
+                smoothing=1e-4,
+            )
+            weights = rbf(pts_dst)
+
+        return weights.reshape(grid.size, grid.size, n).astype(np.float32)
+
+    def reconstruct_field(
+        self, readings: NDArray[np.float32]
+    ) -> NDArray[np.float32]:
+        """Reconstruct a full 2D field estimate from sparse sensor readings."""
+        return np.einsum(
+            "ijs,s->ij", self._recon_matrix, np.asarray(readings, dtype=np.float32)
+        ).astype(np.float32)
 
     def _compute_indices(self, grid: SpatialGrid) -> list[tuple[int, int]]:
         """Find nearest grid point for each sensor location."""

@@ -67,6 +67,10 @@ class TestLoadPPOController:
         c2 = fn(field)
         np.testing.assert_array_equal(c1, c2)
 
+    def test_tagged_incremental_mode(self, ppo_checkpoint) -> None:
+        fn = load_ppo_controller(ppo_checkpoint)
+        assert getattr(fn, "controller_mode", None) == "incremental"
+
 
 class TestLoadSupervisedController:
     def test_returns_callable(self, supervised_checkpoint) -> None:
@@ -80,6 +84,11 @@ class TestLoadSupervisedController:
         field = np.zeros((64, 64), dtype=np.float32)
         currents = fn(field)
         assert currents.shape == (8,)
+
+    def test_tagged_absolute_mode(self, supervised_checkpoint) -> None:
+        config = SimConfig()
+        fn = load_supervised_controller(supervised_checkpoint, config)
+        assert getattr(fn, "controller_mode", None) == "absolute"
 
 
 class TestValidatePolicyClosedLoop:

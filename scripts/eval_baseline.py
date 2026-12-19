@@ -69,8 +69,9 @@ def _load_controllers(config: SimConfig, args) -> dict:
 
     if Path(args.ppo_checkpoint).exists():
         try:
+            ppo_cfg = config if args.config else None
             controllers["PPO (RL)"] = (
-                load_ppo_controller(args.ppo_checkpoint, config),
+                load_ppo_controller(args.ppo_checkpoint, ppo_cfg),
                 args.ppo_checkpoint,
             )
         except Exception as exc:  # noqa: BLE001
@@ -121,18 +122,33 @@ def run_open_loop(config: SimConfig, controllers: dict, n_samples: int):
         )
 
 
-def run_closed_loop(config: SimConfig, controllers: dict, duration_us: float):
+def run_closed_loop(
+    config: SimConfig,
+    controllers: dict,
+    duration_us: float,
+    *,
+    sensor_feedback: bool = False,
+) -> None:
     # Same disturbance trajectory for every controller — otherwise each
     # simulator draws its own random sequence and the rows aren't comparable.
+    fb_update = (
+        {"use_sensor_feedback": True, "num_sensors": max(config.feedback.num_sensors, 16)}
+        if sensor_feedback
+        else {"use_sensor_feedback": False}
+    )
     config = config.model_copy(
         update={
-            "disturbance": config.disturbance.model_copy(
-                update={"seed": 42}
-            )
+            "disturbance": config.disturbance.model_copy(update={"seed": 42}),
+            "feedback": config.feedback.model_copy(update=fb_update),
         }
     )
-    print(f"\n=== Closed loop ({duration_us/1e3:.0f} ms simulated, "
-          "sensor noise + DAC + settling + latency) ===")
+    obs_label = (
+        f"{config.feedback.num_sensors} Hall sensors"
+        if sensor_feedback
+        else "full-field"
+    )
+    print(f"\n=== Closed loop ({duration_us/1e3:.0f} ms, {obs_label}, "
+          "DAC + settling + latency) ===")
     header = (
         f"{'method':<18} {'mean std (uT)':>14} {'gain budget':>12} "
         f"{'masing %':>9}"
@@ -184,7 +200,8 @@ def main() -> None:
 
     controllers = _load_controllers(config, args)
     run_open_loop(config, controllers, args.samples)
-    run_closed_loop(config, controllers, args.closed_loop_us)
+    run_closed_loop(config, controllers, args.closed_loop_us, sensor_feedback=False)
+    run_closed_loop(config, controllers, args.closed_loop_us, sensor_feedback=True)
 
     print(
         "\nNote: with linear coils, least-squares is the optimal open-loop"
