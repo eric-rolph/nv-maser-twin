@@ -659,3 +659,38 @@ class TestArchitectureValues:
         )
         # We don't require exactly SNR=7, but it should be > 1
         assert b.snr_after_averaging > 1.0
+
+
+class TestVectorReciprocityProbe:
+    """Verify B1 perp B0 across axial barrel vs Marble transverse magnet."""
+
+    def test_axial_barrel_plus_spiral_dead_zone_fixed_by_marble_or_butterfly(
+        self, tissue
+    ) -> None:
+        from nv_maser.config import SingleSidedMagnetConfig, SurfaceCoilConfig
+        from nv_maser.physics.single_sided_magnet import SingleSidedMagnet
+        from nv_maser.physics.surface_coil import SurfaceCoil
+
+        barrel = SingleSidedMagnet(SingleSidedMagnetConfig(magnet_type="barrel"))
+        marble = SingleSidedMagnet(SingleSidedMagnetConfig(magnet_type="marble"))
+        spiral = SurfaceCoil(SurfaceCoilConfig(coil_geometry="spiral"))
+        butterfly = SurfaceCoil(SurfaceCoilConfig(coil_geometry="butterfly"))
+
+        b_dead = compute_snr_budget(
+            15.0, 3.0, coil=spiral, magnet=barrel, tissue=tissue,
+            use_vector_reciprocity=True,
+        )
+        b_marble_spiral = compute_snr_budget(
+            15.0, 3.0, coil=spiral, magnet=marble, tissue=tissue,
+            use_vector_reciprocity=True,
+        )
+        b_barrel_butterfly = compute_snr_budget(
+            15.0, 3.0, coil=butterfly, magnet=barrel, tissue=tissue,
+            use_vector_reciprocity=True,
+        )
+
+        assert b_dead.signal_v == pytest.approx(0.0, abs=1e-22)
+        assert b_marble_spiral.signal_v > 0.0
+        assert b_marble_spiral.snr_per_shot > 0.0
+        assert b_barrel_butterfly.signal_v > 0.0
+        assert b_marble_spiral.signal_v > b_barrel_butterfly.signal_v

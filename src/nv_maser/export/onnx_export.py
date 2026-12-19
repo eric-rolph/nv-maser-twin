@@ -76,6 +76,7 @@ def export_model(
         },
         opset_version=opset_version,
         do_constant_folding=True,
+        dynamo=False,
     )
 
     return OnnxExportResult(

@@ -60,7 +60,13 @@ from .depth_profile import TissueLayer
 from .pulse_sequence import simulate_gre, simulate_spin_echo
 from .signal_chain import compute_maser_noise_temperature
 from .single_sided_magnet import SingleSidedMagnet
-from .surface_coil import SurfaceCoil, compute_noise, sensitivity_on_axis
+from .surface_coil import (
+    SurfaceCoil,
+    b1_vector_on_axis,
+    compute_noise,
+    effective_b1_perp,
+    sensitivity_on_axis,
+)
 from .up_conversion import DEFAULT_MIXER, MixerSpec, friis_system_temperature_with_mixer
 
 _GAMMA_P = 2.675e8                   # proton gyromagnetic ratio (rad/s/T)
@@ -184,6 +190,7 @@ def compute_snr_budget(
     mixer: MixerSpec | None = None,
     cavity_q: float | None = None,
     q_magnetic: float | None = None,
+    use_vector_reciprocity: bool = False,
 ) -> SNRBudget:
     """Compute the end-to-end SNR budget for one voxel at depth ``depth_mm``.
 
@@ -247,7 +254,16 @@ def compute_snr_budget(
     m0 = _equilibrium_magnetisation(b0, tissue.proton_density, body_temperature_k)
 
     # ── Coil sensitivity at depth ─────────────────────────────────
-    sens = float(sensitivity_on_axis(coil.config, np.array([depth_mm]))[0])
+    depth_arr = np.array([depth_mm], dtype=np.float64)
+    if use_vector_reciprocity:
+        sens = float(
+            effective_b1_perp(
+                b1_vector_on_axis(coil.config, depth_arr),
+                magnet.field_vector_on_axis(depth_arr),
+            )[0]
+        )
+    else:
+        sens = float(sensitivity_on_axis(coil.config, depth_arr)[0])
 
     # ── Voxel volume ──────────────────────────────────────────────
     v_voxel = (voxel_size_mm * 1e-3) ** 3  # m³

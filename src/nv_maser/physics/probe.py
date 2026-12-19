@@ -64,7 +64,12 @@ from .snr_calculator import (
     snr_vs_averages,
     snr_vs_depth,
 )
-from .surface_coil import SurfaceCoil, sensitivity_on_axis
+from .surface_coil import (
+    SurfaceCoil,
+    b1_vector_on_axis,
+    effective_b1_perp,
+    sensitivity_on_axis,
+)
 
 _GAMMA_P_HZ_PER_T = 42.577e6    # proton gyromagnetic ratio (Hz/T)
 
@@ -138,6 +143,7 @@ class ProbeConfig:
     target_depth_mm: float = 20.0
     maser_separation_mm: float = 50.0
     shield_attenuation_db: float = 50.0
+    use_vector_reciprocity: bool = False
 
 
 # ╔══════════════════════════════════════════════════════════════════╗
@@ -366,11 +372,16 @@ def compute_probe_performance(
     )
 
     # ── Coil sensitivity at target depth ─────────────────────────
-    sens = float(
-        sensitivity_on_axis(
-            coil.config, np.array([probe_config.target_depth_mm])
-        )[0]
-    )
+    depth_arr = np.array([probe_config.target_depth_mm], dtype=np.float64)
+    if probe_config.use_vector_reciprocity:
+        sens = float(
+            effective_b1_perp(
+                b1_vector_on_axis(coil.config, depth_arr),
+                magnet.field_vector_on_axis(depth_arr),
+            )[0]
+        )
+    else:
+        sens = float(sensitivity_on_axis(coil.config, depth_arr)[0])
 
     # ── SNR at target depth ───────────────────────────────────────
     budget = compute_snr_budget(
@@ -384,6 +395,7 @@ def compute_probe_performance(
         sequence=probe_config.pulse_sequence,
         bandwidth_hz=probe_config.bandwidth_hz,
         n_averages=probe_config.n_averages,
+        use_vector_reciprocity=probe_config.use_vector_reciprocity,
     )
 
     # ── Stray field on maser module ───────────────────────────────

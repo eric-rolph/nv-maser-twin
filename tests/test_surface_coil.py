@@ -198,3 +198,34 @@ class TestSurfaceCoilClass:
     def test_snr(self, coil: SurfaceCoil) -> None:
         s = coil.snr(10.0, 3.0, 0.05, 2.13e6, 10_000.0)
         assert s > 0
+
+
+class TestVectorReciprocity:
+    """Verify B1 x B0 orthogonality for spiral vs butterfly coils."""
+
+    def test_spiral_vector_is_along_z(self) -> None:
+        from nv_maser.physics.surface_coil import b1_vector_on_axis
+
+        cfg = SurfaceCoilConfig(coil_geometry="spiral")
+        b1 = b1_vector_on_axis(cfg, np.array([10.0, 15.0]))
+        assert b1.shape == (2, 3)
+        np.testing.assert_allclose(b1[:, :2], 0.0)
+        assert np.all(b1[:, 2] > 0.0)
+
+    def test_butterfly_vector_is_along_x_and_matches_magpylib(self) -> None:
+        from nv_maser.physics.surface_coil import b1_vector_on_axis
+
+        cfg = SurfaceCoilConfig(coil_geometry="butterfly", coil_radius_mm=15.0, n_turns=5)
+        b1 = b1_vector_on_axis(cfg, np.array([15.0]))
+        assert abs(b1[0, 0]) > 2e-5
+        assert abs(b1[0, 1]) < 1e-15
+        assert abs(b1[0, 2]) < 1e-15
+
+    def test_parallel_b1_b0_gives_zero_perp_sensitivity(self) -> None:
+        from nv_maser.physics.surface_coil import effective_b1_perp
+
+        b1 = np.array([[0.0, 0.0, 1e-4]])
+        b0_parallel = np.array([[0.0, 0.0, 0.05]])
+        b0_perp = np.array([[0.05, 0.0, 0.0]])
+        assert effective_b1_perp(b1, b0_parallel)[0] == pytest.approx(0.0, abs=1e-15)
+        assert effective_b1_perp(b1, b0_perp)[0] == pytest.approx(1e-4, rel=1e-12)

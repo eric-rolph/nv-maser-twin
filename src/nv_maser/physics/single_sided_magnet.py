@@ -49,6 +49,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 import numpy as np
 from numpy.typing import NDArray
@@ -57,6 +58,9 @@ from ..config import SingleSidedMagnetConfig
 
 # ── Physical constants ────────────────────────────────────────────
 from .constants import MU0 as _MU0
+
+if TYPE_CHECKING:
+    from .halbach_3d import MarbleMagnetConfig
 
 
 @dataclass(frozen=True)
@@ -211,8 +215,13 @@ class SingleSidedMagnet:
     The magnet surface is at z = 0; positive z is into tissue (depth).
     """
 
-    def __init__(self, config: SingleSidedMagnetConfig) -> None:
+    def __init__(
+        self,
+        config: SingleSidedMagnetConfig,
+        marble_config: "MarbleMagnetConfig | None" = None,
+    ) -> None:
         self.config = config
+        self._marble_config = marble_config
         self._validate_config()
 
     def _validate_config(self) -> None:
@@ -237,24 +246,46 @@ class SingleSidedMagnet:
                     )
 
     def field_on_axis(self, depths_mm: NDArray[np.float64]) -> NDArray[np.float64]:
-        """Compute B_z along the central axis at given depths.
+        """Compute primary B₀ component along the central axis at given depths.
 
-        Args:
-            depths_mm: array of depth values (mm) above magnet surface.
-                       0 = magnet surface, positive = into tissue.
-
-        Returns:
-            B_z in Tesla at each depth.
+        For ``barrel`` and ``u_shaped``, returns ``B_z(z)``.
+        For ``marble`` (transverse B₀ ∥ x), returns ``B_x(z)``.
         """
         c = self.config
-        z_m = depths_mm * 1e-3  # convert to metres
+        z_m = np.asarray(depths_mm, dtype=np.float64) * 1e-3
 
         if c.magnet_type == "barrel":
             return self._barrel_on_axis(z_m)
         elif c.magnet_type == "u_shaped":
             return self._u_shaped_on_axis(z_m)
+        elif c.magnet_type == "marble":
+            return self._marble_vector_on_axis(depths_mm)[:, 0]
         else:
             raise ValueError(f"Unsupported magnet type: {c.magnet_type}")
+
+    def field_vector_on_axis(
+        self, depths_mm: NDArray[np.float64]
+    ) -> NDArray[np.float64]:
+        """Compute 3D field vector ``(Bx, By, Bz)`` in Tesla on the central axis."""
+        d = np.asarray(depths_mm, dtype=np.float64)
+        if self.config.magnet_type == "marble":
+            return self._marble_vector_on_axis(d)
+        bz = self.field_on_axis(d)
+        zeros = np.zeros_like(bz)
+        return np.column_stack([zeros, zeros, bz])
+
+    def _marble_vector_on_axis(
+        self, depths_mm: NDArray[np.float64]
+    ) -> NDArray[np.float64]:
+        from .halbach_3d import MarbleMagnetConfig, build_marble_single_sided_magnet
+
+        mcfg = self._marble_config
+        if mcfg is None:
+            mcfg = MarbleMagnetConfig(remanence_tesla=self.config.remanence_tesla)
+        col = build_marble_single_sided_magnet(mcfg)
+        pts = np.zeros((len(depths_mm), 3), dtype=np.float64)
+        pts[:, 2] = np.asarray(depths_mm, dtype=np.float64) * 1e-3
+        return np.atleast_2d(col.getB(pts)).astype(np.float64)
 
     def _barrel_on_axis(self, z_m: NDArray[np.float64]) -> NDArray[np.float64]:
         """On-axis field from a barrel (concentric ring) array."""

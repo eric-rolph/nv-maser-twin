@@ -1161,16 +1161,20 @@ class SingleSidedMagnetConfig(StrictModel):
 
 
 class SurfaceCoilConfig(StrictModel):
-    """Flat spiral surface coil for single-sided NMR transmit/receive.
+    """Surface RF coil for single-sided NMR transmit/receive.
 
     Models a planar multi-turn coil placed on the tissue surface.
-    Determines B₁ sensitivity, impedance, and thermal noise as functions
-    of operating frequency and depth into tissue.
+    Supports ``"spiral"`` (axial ``B₁ ∥ z``, pairs with transverse ``B₀ ∥ x``)
+    and ``"butterfly"`` figure-8 (transverse ``B₁ ∥ x``, pairs with axial ``B₀ ∥ z``).
 
     Reference: Demas et al., "Electronic characterization of lithographically
     patterned microcoils for NMR", J. Magn. Reson. 200, 56 (2009).
     """
 
+    coil_geometry: str = Field(
+        "spiral",
+        description="Coil topology: 'spiral' (B1 || z) or 'butterfly' (figure-8, B1 || x).",
+    )
     coil_radius_mm: float = Field(
         15.0,
         gt=0,

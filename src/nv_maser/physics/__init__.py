@@ -39,6 +39,13 @@ from .cavity import (  # noqa: F401
     compute_n_effective,
     compute_spectral_overlap,
 )
+from .cavity_geometry import (  # noqa: F401
+    DIELECTRIC_PRESETS,
+    DielectricCavityConfig,
+    DielectricCavityResult,
+    solve_te01delta_cavity,
+    tune_dielectric_radius,
+)
 from .closed_loop import ClosedLoopResult, ClosedLoopSimulator  # noqa: F401
 from .depth_limit_calculator import (  # noqa: F401
     DepthLimitConfig,
@@ -457,8 +464,10 @@ from .surface_coil import (  # noqa: F401
     CoilProperties,
     NoiseComponents,
     SurfaceCoil,
+    b1_vector_on_axis,
     compute_coil_properties,
     compute_noise,
+    effective_b1_perp,
     sensitivity_off_axis,
     sensitivity_on_axis,
     snr_per_voxel,

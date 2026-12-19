@@ -49,6 +49,7 @@ from dataclasses import dataclass
 
 import numpy as np
 from numpy.typing import NDArray
+from scipy.special import ellipe, ellipk
 
 from ..config import SurfaceCoilConfig
 from .constants import KB as _KB
@@ -85,20 +86,68 @@ def sensitivity_on_axis(
     config: SurfaceCoilConfig,
     depths_mm: NDArray[np.float64],
 ) -> NDArray[np.float64]:
-    """Compute B₁/I sensitivity along the central axis.
+    """Compute scalar |B₁|/I sensitivity magnitude along the central axis (T/A).
 
-    Args:
-        config: surface coil configuration.
-        depths_mm: depth below coil plane (mm).
+    For ``"spiral"``, returns ``|B₁z|/I``.
+    For ``"butterfly"`` (figure-8), returns ``|B₁x|/I`` via exact elliptic integrals.
+    """
+    b1_vec = b1_vector_on_axis(config, depths_mm)
+    return np.linalg.norm(b1_vec, axis=1)
+
+
+def b1_vector_on_axis(
+    config: SurfaceCoilConfig,
+    depths_mm: NDArray[np.float64],
+) -> NDArray[np.float64]:
+    """Compute 3D vector ``(B₁x, B₁y, B₁z) / I`` on the central axis (T/A).
+
+    - ``"spiral"``: axial field ``(0, 0, B₁z)`` perpendicular to skin plane.
+    - ``"butterfly"``: two counter-wound circular lobes of radius ``a/2``
+      centred at ``x = ±a/2``, generating transverse ``(B₁x, 0, 0)`` on axis.
 
     Returns:
-        Sensitivity B₁/I in T/A at each depth.
+        Array of shape ``(len(depths_mm), 3)`` in Tesla/Amp.
     """
-    a = config.coil_radius_mm * 1e-3  # metres
+    a = config.coil_radius_mm * 1e-3
     n = config.n_turns
-    d = depths_mm * 1e-3  # metres
+    d = np.asarray(depths_mm, dtype=np.float64) * 1e-3
+    zeros = np.zeros_like(d)
 
-    return _MU0 * n * a**2 / (2.0 * (a**2 + d**2) ** 1.5)
+    geom = getattr(config, "coil_geometry", "spiral")
+    if geom == "spiral":
+        bz = _MU0 * n * a**2 / (2.0 * (a**2 + d**2) ** 1.5)
+        return np.column_stack([zeros, zeros, bz])
+    if geom == "butterfly":
+        r_lobe = a / 2.0
+        rho = a / 2.0
+        a2 = r_lobe**2 + rho**2 + d**2 - 2.0 * r_lobe * rho
+        b2 = r_lobe**2 + rho**2 + d**2 + 2.0 * r_lobe * rho
+        k2 = np.clip(1.0 - a2 / b2, 0.0, 1.0 - 1e-15)
+        b_rad = np.sqrt(b2)
+        b_rho = (
+            (_MU0 * n * d)
+            / (2.0 * math.pi * rho * b_rad)
+            * (-ellipk(k2) + (r_lobe**2 + rho**2 + d**2) / np.maximum(a2, 1e-18) * ellipe(k2))
+        )
+        bx = 2.0 * b_rho
+        return np.column_stack([bx, zeros, zeros])
+    raise ValueError(f"Unknown coil_geometry: {geom!r}; choose 'spiral' or 'butterfly'")
+
+
+def effective_b1_perp(
+    b1_vectors: NDArray[np.float64],
+    b0_vectors: NDArray[np.float64],
+) -> NDArray[np.float64]:
+    """Transverse NMR reciprocity sensitivity ``|B₁ × B₀| / |B₀|`` (T/A).
+
+    Only the component of ``B₁`` orthogonal to the static field ``B₀`` excites
+    and detects Larmor precession. Parallel ``B₁ ∥ B₀`` yields zero sensitivity.
+    """
+    b1 = np.atleast_2d(np.asarray(b1_vectors, dtype=np.float64))
+    b0 = np.atleast_2d(np.asarray(b0_vectors, dtype=np.float64))
+    b0_mag = np.linalg.norm(b0, axis=1)
+    cross_mag = np.linalg.norm(np.cross(b1, b0), axis=1)
+    return np.where(b0_mag > 1e-15, cross_mag / np.maximum(b0_mag, 1e-15), 0.0)
 
 
 def sensitivity_off_axis(
@@ -294,8 +343,20 @@ class SurfaceCoil:
         self.config = config
 
     def b1_per_amp(self, depths_mm: NDArray[np.float64]) -> NDArray[np.float64]:
-        """B₁/I sensitivity at given depths (T/A)."""
+        """B₁/I sensitivity magnitude at given depths (T/A)."""
         return sensitivity_on_axis(self.config, depths_mm)
+
+    def b1_vector(self, depths_mm: NDArray[np.float64]) -> NDArray[np.float64]:
+        """3D vector (B₁x, B₁y, B₁z)/I at given depths (T/A)."""
+        return b1_vector_on_axis(self.config, depths_mm)
+
+    def effective_b1(
+        self,
+        depths_mm: NDArray[np.float64],
+        b0_vectors: NDArray[np.float64],
+    ) -> NDArray[np.float64]:
+        """Transverse NMR sensitivity |B₁ × B₀| / |B₀| at given depths (T/A)."""
+        return effective_b1_perp(self.b1_vector(depths_mm), b0_vectors)
 
     def properties(self, frequency_hz: float) -> CoilProperties:
         """Coil electromagnetic properties at operating frequency."""

@@ -48,7 +48,12 @@ from .constants import HBAR as _HBAR
 # ── Physical constants ────────────────────────────────────────────
 from .constants import KB as _KB
 from .single_sided_magnet import SingleSidedMagnet
-from .surface_coil import SurfaceCoil, sensitivity_on_axis
+from .surface_coil import (
+    SurfaceCoil,
+    b1_vector_on_axis,
+    effective_b1_perp,
+    sensitivity_on_axis,
+)
 
 _GAMMA_P = 2.675e8  # proton gyromagnetic ratio (rad/s/T)
 _N_PROTONS_WATER = 6.69e28  # protons per m³ in water
@@ -132,6 +137,7 @@ def simulate_depth_profile(
     sequence: str = "spin_echo",
     te_ms: float = 10.0,
     include_susceptibility: bool = False,
+    use_vector_reciprocity: bool = False,
 ) -> DepthProfile:
     """Simulate a 1D NMR depth profile.
 
@@ -169,7 +175,13 @@ def simulate_depth_profile(
     larmor_mhz = larmor_hz / 1e6
 
     # Coil sensitivity at each depth
-    sens = sensitivity_on_axis(coil.config, depths)
+    if use_vector_reciprocity:
+        sens = effective_b1_perp(
+            b1_vector_on_axis(coil.config, depths),
+            magnet.field_vector_on_axis(depths),
+        )
+    else:
+        sens = sensitivity_on_axis(coil.config, depths)
 
     # Voxel volume (depth slice × lateral area)
     # For depth profiling, the "voxel" is a thin slice of depth = depth_resolution

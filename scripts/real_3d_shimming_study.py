@@ -228,7 +228,74 @@ def run_single_sided_audit() -> None:
     )
 
 
+def run_dielectric_cavity_audit() -> None:
+    from nv_maser.config import NVConfig
+    from nv_maser.physics.cavity import compute_full_threshold, compute_magnetic_q
+    from nv_maser.physics.cavity_geometry import tune_dielectric_radius
+
+    print("\n=== 4. Physical 1.47 GHz Dielectric TE01delta Cavity inside 38 mm Halbach Bore ===")
+    for mat, h_mm in [("TiO2", 16.0), ("SrTiO3", 10.0)]:
+        cav = tune_dielectric_radius(1.470, material=mat, h_diel_mm=h_mm)
+        print(
+            f"{mat:<6s}: r_diel={cav.config.r_diel_mm:.3f}mm, h={h_mm:.1f}mm, "
+            f"OD={cav.outer_diameter_mm:.1f}mm (fits={cav.fits_in_split_halbach_bore}), "
+            f"f0={cav.frequency_ghz:.4f}GHz, Vm={cav.mode_volume_cm3:.2f}cm3, "
+            f"Q0={cav.q_unloaded:.0f}, QL={cav.q_loaded:.0f}, Rth={cav.thermal_resistance_c_per_w:.1f} C/W"
+        )
+        for label, dens in [("0.6 ppm", 1.0e17), ("3.0 ppm", 5.3e17), ("10.0 ppm", 1.76e18)]:
+            nv = NVConfig(nv_density_per_cm3=dens)
+            qm = compute_magnetic_q(nv, cav.to_cavity_config()).q_magnetic
+            th = compute_full_threshold(
+                nv,
+                cav.to_maser_config(),
+                cav.to_cavity_config(),
+                gain_budget=0.575,
+                spin_linewidth_hz=318_310.0,
+            )
+            mase = qm < cav.q_loaded and th.masing
+            print(f"    NV={label:<8s} -> Qm={qm:7.0f} vs QL={cav.q_loaded:5.0f}, C={th.cooperativity:5.2f}, mase={mase}")
+
+
+def run_vector_reciprocity_audit() -> None:
+    from nv_maser.config import DepthProfileConfig, SingleSidedMagnetConfig, SurfaceCoilConfig
+    from nv_maser.physics.depth_profile import FOREARM_LAYERS, simulate_depth_profile
+    from nv_maser.physics.probe import ProbeConfig, compute_probe_performance
+    from nv_maser.physics.single_sided_magnet import SingleSidedMagnet
+    from nv_maser.physics.surface_coil import SurfaceCoil
+
+    print("\n=== 5. Vector Reciprocity (B1 perp B0) Single-Sided Probe Audit ===")
+    combos = [
+        ("Barrel (B0||z) + Spiral (B1||z)", "barrel", "spiral", 300.0, 0.5),
+        ("Barrel (B0||z) + Butterfly (B1||x)", "barrel", "butterfly", 300.0, 0.5),
+        ("Marble (B0||x) + Spiral (300K, 0.5mm)", "marble", "spiral", 300.0, 0.5),
+        ("Marble (B0||x) + Spiral (200K, 2.0mm)", "marble", "spiral", 200.0, 2.0),
+    ]
+    for label, mag_t, coil_g, t_k, dz_mm in combos:
+        pcfg = ProbeConfig(
+            magnet=SingleSidedMagnetConfig(magnet_type=mag_t),
+            coil=SurfaceCoilConfig(coil_geometry=coil_g, temperature_k=t_k),
+            target_depth_mm=15.0,
+            use_vector_reciprocity=True,
+        )
+        rep = compute_probe_performance(pcfg)
+        dp_short = simulate_depth_profile(
+            SingleSidedMagnet(pcfg.magnet),
+            SurfaceCoil(pcfg.coil),
+            DepthProfileConfig(depth_resolution_mm=dz_mm),
+            FOREARM_LAYERS,
+            te_ms=10.0,
+            use_vector_reciprocity=True,
+        )
+        i_mus = int(np.argmin(np.abs(dp_short.depths_mm - 10.0)))
+        print(
+            f"{label:<40s}: B1_perp={rep.coil_sensitivity_t_per_a*1e6:5.2f} uT/A | "
+            f"SNR(10mm muscle)={dp_short.snr[i_mus]:5.2f}"
+        )
+
+
 if __name__ == "__main__":
     run_3d_buildability_study(50)
     run_coupled_closed_loop_stress_test()
     run_single_sided_audit()
+    run_dielectric_cavity_audit()
+    run_vector_reciprocity_audit()
