@@ -376,11 +376,20 @@ class TestQBoostEnvironmentIntegration:
 
     def test_q_boost_lowers_threshold(self) -> None:
         """Q-boosting should increase cooperativity (lower threshold)."""
-        from nv_maser.config import SimConfig
+        from nv_maser.config import DisturbanceConfig, SimConfig
         from nv_maser.physics.environment import FieldEnvironment
 
-        cfg_no_boost = SimConfig(maser=MaserConfig(cavity_q=10_000, q_boost_gain=0.0))
-        cfg_boosted = SimConfig(maser=MaserConfig(cavity_q=10_000, q_boost_gain=0.9))
+        # Both environments need the same field: cooperativity also depends on
+        # the disturbance, which is random unless seeded.
+        disturbance = DisturbanceConfig(seed=42)
+        cfg_no_boost = SimConfig(
+            disturbance=disturbance,
+            maser=MaserConfig(cavity_q=10_000, q_boost_gain=0.0),
+        )
+        cfg_boosted = SimConfig(
+            disturbance=disturbance,
+            maser=MaserConfig(cavity_q=10_000, q_boost_gain=0.9),
+        )
         env_no = FieldEnvironment(cfg_no_boost)
         env_yes = FieldEnvironment(cfg_boosted)
         r_no = env_no.compute_uniformity_metric(env_no.distorted_field)
