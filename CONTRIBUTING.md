@@ -173,7 +173,7 @@ docker compose up
 
 # Run one-off training inside the container
 docker run --rm -v "$(pwd)/checkpoints:/app/checkpoints" nv-maser-twin \
-    python -m nv_maser train --arch cnn --epochs 50
+    python -m nv_maser --arch cnn --epochs 50 train
 ```
 
 The `docker-compose.yml` mounts `./checkpoints` as a volume so trained weights persist between container restarts.
@@ -185,7 +185,7 @@ The `docker-compose.yml` mounts `./checkpoints` as a volume so trained weights p
 The simulation is fully driven by `config/default.yaml`.  Override any value at runtime:
 
 ```bash
-python -m nv_maser train --config my_config.yaml
+python -m nv_maser --config my_config.yaml train
 ```
 
 `my_config.yaml` is **deep-merged** on top of the defaults — you only need to specify the keys you want to change:
@@ -193,8 +193,7 @@ python -m nv_maser train --config my_config.yaml
 ```yaml
 # my_config.yaml — override grid resolution and training epochs only
 grid:
-  nx: 128
-  ny: 128
+  size: 128
 training:
   epochs: 200
 ```
