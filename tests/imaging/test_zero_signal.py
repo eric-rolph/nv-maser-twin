@@ -83,3 +83,42 @@ def test_one_station_without_signal_fails_every_acceptance_function() -> None:
     assert [v.passed for v in acceptance.judge([good, good, good, blind])] == [False] * len(
         acceptance.FUNCTIONS
     )
+
+
+def test_a_head_computed_at_other_stations_than_the_basis_is_not_judged() -> None:
+    good = dict(
+        feasible=True, snr_per_root_second=1e3, snr_per_root_second_derated=1e3, b1_perp_T_per_A=1.0,
+        gradient_times_echo_spacing_T_s_per_m=1e-6, echo_count=100, echo_spacing_s=4e-4,
+        repetition_time_s=0.5, pulse_180_s=2e-5,
+    )
+
+    with pytest.raises(ValueError, match="stations, the head was computed at 3"):
+        acceptance.snr_per_root_second([good] * 3)
+    assert not acceptance.has_signal([]), "no stations: nothing to accept"
+    missing = dict(good, snr_per_root_second_derated=None)
+    assert not acceptance.snr_per_root_second([good, good, good, missing]).passed
+    short_train = dict(good, repetition_time_s=0.01)
+    assert not acceptance.sequence([good, good, good, short_train]).passed
+    assert acceptance.sequence([good] * 4).passed
+
+
+def test_a_weak_head_fails_the_snr_and_passes_what_it_meets() -> None:
+    """The functions judge their own quantity: half the SNR fails REQ-SEQ-004 and nothing else."""
+    from nv_maser import basis
+
+    limits = basis.value("perf_snr_per_root_second_acceptance_min")
+    b1 = basis.value("coil_b1_perp_per_ampere_min_T_per_A")
+    points = [
+        dict(
+            feasible=True, snr_per_root_second=limit, snr_per_root_second_derated=0.5 * limit,
+            b1_perp_T_per_A=1.01 * b, gradient_times_echo_spacing_T_s_per_m=1e-4, echo_count=100,
+            echo_spacing_s=4e-4, repetition_time_s=0.5, pulse_180_s=2e-5,
+        )
+        for limit, b in zip(limits, b1)
+    ]
+    verdicts = {v.requirement: v for v in acceptance.judge(points)}
+
+    assert not verdicts["REQ-SEQ-004"].passed and verdicts["REQ-SEQ-004"].limits == tuple(limits)
+    assert verdicts["REQ-RFC-004"].passed and verdicts["REQ-SEQ-003"].passed and verdicts["REQ-SEQ-001"].passed
+    too_coarse = [dict(p, gradient_times_echo_spacing_T_s_per_m=1.0) for p in points]
+    assert not acceptance.gradient_times_echo_spacing(too_coarse).passed

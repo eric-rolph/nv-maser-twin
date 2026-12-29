@@ -141,3 +141,28 @@ def test_what_a_train_in_the_head_measures_is_the_decay_of_the_train_not_t2() ->
     assert fit.t2_s < 0.3 * 0.5, "free fluid has T2 = 0.5 s in the tissue table"
     muscle = train_decay_s("muscle", 1.18, 434e-6, 0.0633, 0.17, eta=1.3)
     assert muscle == pytest.approx(TISSUES["muscle"]["t2"], rel=0.05), "muscle hardly diffuses: its train is its T2"
+
+
+def test_a_fit_that_does_not_converge_says_so_and_keeps_its_first_estimate(monkeypatch) -> None:
+    def no_convergence(*arguments, **keywords):
+        raise RuntimeError("Optimal parameters not found")
+
+    monkeypatch.setattr(rx, "curve_fit", no_convergence)
+    y, t = train(0.039)
+
+    mono = rx.fit_t2_monoexponential(y, t)
+    assert not mono.converged and mono.t2_s == pytest.approx(0.039, rel=1e-6), "the slope of the logarithm"
+    two = rx.fit_t2_biexponential(y, t)
+    assert not two.converged and two.t2_short_s < two.t2_long_s
+    recovery = rx.fit_t1_saturation_recovery(1 - np.exp(-t / 0.02), t)
+    # the first estimate of T1 is the repetition time nearest to 63 % recovery: as coarse as the grid
+    assert not recovery.converged and recovery.t1_s == pytest.approx(0.02, rel=0.2)
+    assert rx.select_t2_model(y, t)[0] == "mono"
+
+
+def test_a_rising_train_gets_a_long_time_constant_not_a_negative_one() -> None:
+    t = 1e-3 * np.arange(1, 21)
+    fit = rx.fit_t2_monoexponential(1.0 + 0.01 * np.arange(20), t)
+
+    assert fit.t2_s > 0.1
+    assert rx._aic(0, 1.0, 2) == math.inf and rx._aic(10, 0.0, 2) == math.inf

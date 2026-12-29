@@ -34,5 +34,17 @@ Rules for a file here:
   measured; it is what a measurement will be compared with.
 - Text files are UTF-8 with LF line endings; a large binary file does not belong here.
 
-The package that owns a validation item writes the files for that item. Nothing has been exported
-yet: this file describes the folder and is its only content.
+The package that owns a validation item writes the files for that item.
+
+Exported so far (the imaging head, package twin-imaging-core, which owns no validation item: its
+files come from the calculator `nv_maser.imaging` and name their command in the header):
+
+| file | content | written by |
+|---|---|---|
+| `geometry/plate_blocks.csv` | every cube of the three cassettes: centre, edge, polarisation | `python -m nv_maser.imaging.export --write` |
+| `geometry/rf_coil_turns.csv` | turns of the RF coil and the plane of its shield | the same |
+| `geometry/gradient_paths.csv` | wire paths of the gradient board, layer by layer | the same |
+| `predictions/head_tables.yaml` | operating points of section 8.1 of the design basis for the three cassettes; gradient efficiencies | the same |
+
+`python -m nv_maser.imaging.export --check` exits 1 when one of them is not what the model gives
+for the design basis in force; after a re-issue of the basis the command is run again.

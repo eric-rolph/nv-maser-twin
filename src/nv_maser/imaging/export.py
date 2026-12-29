@@ -140,10 +140,21 @@ def _plain(value: Any) -> Any:
     return value
 
 
-def head_tables(variants: bool = True) -> dict[str, Any]:
-    """The content of ``predictions/head_tables.yaml``."""
-    board = head_module.Head.from_basis().gradients
-    depths = list(head_module.Head.from_basis().depths_m)
+def cassette_tables() -> dict[str, dict[str, Any]]:
+    """``Head.table()`` of every cassette, by its name; variants for the cassette of the first build.
+
+    This is the part that takes time: a protocol search per station, cassette and variant.
+    """
+    tables = {}
+    for number, built in enumerate(head_module.cassettes().values()):
+        tables[built.plate.name] = built.table(variants=number == 0)
+    return tables
+
+
+def head_tables(tables: dict[str, dict[str, Any]] | None = None) -> dict[str, Any]:
+    """The content of ``predictions/head_tables.yaml``; *tables* default to :func:`cassette_tables`."""
+    first = head_module.Head.from_basis()
+    board, depths = first.gradients, list(first.depths_m)
     out: dict[str, Any] = dict(
         generated_by=COMMAND,
         basis_id=basis.basis_id(),
@@ -166,12 +177,8 @@ def head_tables(variants: bool = True) -> dict[str, Any]:
             )
             for layer in LAYERS
         },
-        cassettes={},
+        cassettes=cassette_tables() if tables is None else tables,
     )
-    first = True
-    for h in head_module.cassettes().values():
-        out["cassettes"][h.plate.name] = h.table(variants=variants and first)
-        first = False
     return _plain(out)
 
 
@@ -216,7 +223,7 @@ def repository() -> Path | None:
     return None
 
 
-def stale(root: Path) -> list[str]:
+def stale(root: Path, tables: dict[str, dict[str, Any]] | None = None) -> list[str]:
     """What ``--write`` would change under *root*; empty when the exports are current."""
     folder = root / FOLDER
     problems = []
@@ -226,12 +233,12 @@ def stale(root: Path) -> list[str]:
             problems.append(f"{name}: missing")
         elif file.read_text(encoding="utf-8") != text:
             problems.append(f"{name}: differs from what the model gives")
-    tables = folder / TABLES_FILE
-    if not tables.is_file():
+    table_file = folder / TABLES_FILE
+    if not table_file.is_file():
         problems.append(f"{TABLES_FILE}: missing")
     else:
-        stored = yaml.safe_load(tables.read_text(encoding="utf-8"))
-        problems += [f"{TABLES_FILE}{d}" for d in differences(stored, head_tables())]
+        stored = yaml.safe_load(table_file.read_text(encoding="utf-8"))
+        problems += [f"{TABLES_FILE}{d}" for d in differences(stored, head_tables(tables))]
     return problems
 
 

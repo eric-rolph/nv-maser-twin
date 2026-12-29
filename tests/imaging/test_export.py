@@ -161,3 +161,76 @@ def test_the_table_is_rendered_as_plain_yaml() -> None:
 
     assert yaml.safe_load(text) == dict(a=1.5, b=[2, [3.0]], c=dict(d=None))
     assert text.startswith("# Operating-point tables")
+
+
+# ── assembling and writing, without computing the head again ──────────────────
+
+
+@pytest.fixture
+def points_from_the_committed_table(monkeypatch):
+    """Head.operating_points answers from the committed table: these tests are about assembly and files."""
+    committed = tables()["cassettes"]
+
+    def from_the_table(self, fine=True, tank=True, **limits):
+        arguments = dict(limits)
+        if not fine:
+            arguments["fine"] = False
+        if not tank:
+            arguments["tank"] = False
+        cassette = committed[self.plate.name]
+        if not arguments:
+            return cassette["stations"]
+        name = next(name for name, wanted in self.variants().items() if wanted == arguments)
+        return cassette["variants"][name]
+
+    monkeypatch.setattr(head.Head, "operating_points", from_the_table)
+    return committed
+
+
+def test_the_table_of_a_head_is_its_stations_and_on_request_its_variants(points_from_the_committed_table) -> None:
+    built = head.Head.from_basis()
+    plain, full = built.table(), built.table(variants=True)
+
+    assert set(plain) == {"basis_id", "method", "cassette", "magnet_mass_kg", "stations"}
+    assert plain["cassette"] == built.plate.name and plain["basis_id"] == basis.basis_id()
+    assert plain["magnet_mass_kg"] == built.plate.mass_kg
+    assert len(plain["stations"]) == len(basis.value("plate_depth_m"))
+    assert list(full["variants"]) == list(built.variants())
+    assert all(len(rows) == len(plain["stations"]) for rows in full["variants"].values())
+    assert full["variants"]["damping_10us"] != full["variants"]["damping_30us"]
+
+
+def test_only_the_cassette_of_the_first_build_carries_variants(points_from_the_committed_table) -> None:
+    found = export.cassette_tables()
+
+    assert list(found) == [h.plate.name for h in head.cassettes().values()]
+    with_variants = [name for name, table in found.items() if "variants" in table]
+    assert with_variants == [head.Head.from_basis().plate.name]
+
+
+def test_write_then_check_round_trips_and_a_changed_number_is_found(
+    points_from_the_committed_table, tmp_path, monkeypatch, capsys
+) -> None:
+    (tmp_path / export.FOLDER).mkdir(parents=True)
+    monkeypatch.setattr(export, "repository", lambda: tmp_path)
+
+    assert export.main(["--write"]) == 0
+    assert capsys.readouterr().out.count("wrote exports/hardware/") == 4
+    for name, text in export.geometry().items():
+        assert (tmp_path / export.FOLDER / name).read_text(encoding="utf-8") == text
+    written = tmp_path / export.FOLDER / export.TABLES_FILE
+    assert b"\r" not in written.read_bytes()
+    table = yaml.safe_load(written.read_text(encoding="utf-8"))
+    assert table["basis_sha256"] == basis.sha256() and table["generated_by"] == export.COMMAND
+    assert set(table["gradient_board"]) == {"gx", "gy"}
+    assert export.main(["--check"]) == 0
+    assert "current" in capsys.readouterr().out
+
+    first = next(iter(table["cassettes"].values()))
+    first["stations"][1]["snr_per_root_second"] *= 1.001
+    written.write_text(export.render_tables(table), encoding="utf-8", newline="\n")
+    assert export.main(["--check"]) == 1
+    assert "stations[1]/snr_per_root_second" in capsys.readouterr().err
+    assert export.repository() == tmp_path
+    monkeypatch.undo()
+    assert export.repository() == ref.REPO

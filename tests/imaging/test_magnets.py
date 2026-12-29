@@ -290,3 +290,16 @@ def test_a_centre_block_strengthens_the_u_magnet_above_and_a_plug_shapes_the_bar
     plugged = magnets.barrel(0.04, 0.02, 0.03, 0.015, 0.01, 0.005, -1.0, 6 * MM)
     assert plugged[1] > ring[1]
     assert np.linalg.norm(magnets.dipole_moment(plugged[0])) < np.linalg.norm(magnets.dipole_moment(ring[0]))
+
+
+def test_the_optional_parts_of_a_family_are_left_out_below_two_per_cent() -> None:
+    """A centre block or plug of less than 2 % of the mass is not built."""
+    plain_u = magnets.decode("u_halbach", [10, 30, 60, 0.01, 0.5, 0.5, -1], 1.0, 6.0 * MM)
+    plate_under = magnets.decode("u_halbach", [10, 30, 60, 0.3, 0.5, 1.0, -1], 1.0, 6.0 * MM)
+    block_in_gap = magnets.decode("u_halbach", [20, 30, 60, 0.2, 0.5, 0.3, 1], 1.0, 6.0 * MM)
+    ring = magnets.decode("barrel", [40, 0.5, 0.01, 0.8, 5.0, -1], 1.0, 6.0 * MM)
+
+    assert len(plain_u[0].sources_all) == 2 and len(ring[0].sources_all) == 1
+    assert len(plate_under[0].sources_all) == 3 and plate_under[2]["dc"] == pytest.approx(plate_under[2]["h"])
+    assert block_in_gap[2]["wc"] <= 0.02 - 0.5 * MM and block_in_gap[2]["sign_c"] == 1.0
+    assert block_in_gap[2]["dc"] == pytest.approx(0.3 * block_in_gap[2]["h"])
