@@ -1,0 +1,4 @@
+out/
+__pycache__/
+results_quick.json
+!fig_*.png
