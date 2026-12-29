@@ -326,9 +326,11 @@ def check(path: str | Path | None = None, *, source: Path | None = None) -> list
 
     The rules are those of the consistency check of the basis generator that
     need nothing but the file, plus the rules the hardware repository applies
-    when it vendors the file (LF line endings, no key ``placeholder``). With
-    *source* (default: the generated file of this source tree, when there is
-    one) the package copy must be that file.
+    when it vendors the file (LF line endings, no key ``placeholder``).
+
+    The package copy (no *path*) must also be the generated file of this
+    source tree, when there is one. Another file is compared with a file
+    only when *source* names it: a candidate basis is not a stale copy.
     """
     file = Path(path) if path is not None else PACKAGE_COPY
     try:
@@ -394,16 +396,20 @@ def check(path: str | Path | None = None, *, source: Path | None = None) -> list
                     f"{identifier}: proves {requirement_id}, which does not name {identifier}"
                 )
 
-    source = source if source is not None else source_copy()
+    is_package_copy = path is None
+    if source is None and is_package_copy:
+        source = source_copy()
     if source is not None and source.resolve() != file.resolve():
         try:
             same = lf_sha256(source.read_bytes()) == basis.sha256
         except OSError as exc:
             problems.append(f"cannot read {source}: {exc}")
         else:
-            if not same:
+            if not same and is_package_copy:
                 problems.append(
                     f"{file.name} in the package differs from {SOURCE_RELATIVE_PATH}; "
                     "run `python -m nv_maser.basis sync`"
                 )
+            elif not same:
+                problems.append(f"{file.name} differs from {source.name}")
     return problems

@@ -331,18 +331,33 @@ class TestTheFileIsConsistentWithItself:
         (problem,) = basis.check(path)
         assert "non-empty mapping" in problem
 
-    def test_a_package_copy_that_differs_from_the_generated_file_is_reported(self, tmp_path, raw):
+    def test_a_package_copy_that_differs_from_the_generated_file_is_reported(self, tmp_path, raw, monkeypatch):
         source = _write(tmp_path / "source.yaml", raw)
         changed = copy.deepcopy(raw)
         number = next(k for k, v in raw.items() if isinstance(v, float))
         changed[number] = raw[number] * 2
         copy_path = _write(tmp_path / "copy.yaml", changed)
-        (problem,) = basis.check(copy_path, source=source)
-        assert "differs from docs/design-basis/design_basis.yaml" in problem
+        monkeypatch.setattr(_loader, "PACKAGE_COPY", copy_path)
+        monkeypatch.setattr(_loader, "source_copy", lambda: source)
+        (problem,) = basis.check()
+        assert "copy.yaml in the package differs from docs/design-basis/design_basis.yaml" in problem
         assert "python -m nv_maser.basis sync" in problem
-        assert basis.check(source, source=copy_path) != []
-        (unreadable,) = basis.check(copy_path, source=tmp_path / "absent.yaml")
+        (unreadable,) = basis.check(source=tmp_path / "absent.yaml")
         assert "cannot read" in unreadable
+
+    def test_another_file_is_compared_with_the_generated_file_only_on_request(self, tmp_path, raw, monkeypatch):
+        """`check --file X` called every sound candidate file a stale package copy and
+        advised `sync`, which would not touch X."""
+        source = _write(tmp_path / "source.yaml", raw)
+        changed = copy.deepcopy(raw)
+        number = next(k for k, v in raw.items() if isinstance(v, float))
+        changed[number] = raw[number] * 2
+        candidate = _write(tmp_path / "candidate.yaml", changed)
+        monkeypatch.setattr(_loader, "source_copy", lambda: source)
+        assert basis.check(candidate) == []
+        (problem,) = basis.check(candidate, source=source)
+        assert problem == "candidate.yaml differs from source.yaml"
+        assert basis.check(source, source=candidate) == ["source.yaml differs from candidate.yaml"]
 
 
 class TestTheTwoCopies:

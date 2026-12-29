@@ -46,6 +46,15 @@ def test_check_of_another_sound_file_prints_its_hash(tmp_path, capsys):
     assert f"sha256 {basis.sha256()}" in capsys.readouterr().out
 
 
+def test_check_of_a_sound_candidate_file_does_not_call_it_a_stale_copy(tmp_path, capsys):
+    path = tmp_path / "other_basis.yaml"
+    path.write_bytes(basis.PACKAGE_COPY.read_bytes() + b"candidate_extra_key_m: 1.1\n")
+    assert main(["check", "--file", str(path)]) == 0
+    out = capsys.readouterr().out
+    assert f"sha256 {basis.lf_sha256(path.read_bytes())}" in out
+    assert "differs" not in out and "sync" not in out and "one SHA-256" not in out
+
+
 def test_show_without_a_name_is_the_summary(capsys):
     assert main(["show"]) == 0
     out = capsys.readouterr().out
