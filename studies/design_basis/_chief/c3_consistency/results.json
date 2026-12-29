@@ -393,8 +393,16 @@
   "adopted with another value": 28,
   "declined": 3
  },
- "checks_run": 153,
- "checks_passed": 153,
+ "planted_errors": {
+  "planted": 42,
+  "caught": 40,
+  "not_caught": [
+   "N09",
+   "N10"
+  ]
+ },
+ "checks_run": 159,
+ "checks_passed": 159,
  "all_passed": true,
  "checks": [
   {
@@ -1312,6 +1320,42 @@
   {
    "net": "J",
    "check": "the table 'Who must follow' has a row for every changed or new key (328)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "J",
+   "check": "the record of the planted errors exists (plant.py)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "J",
+   "check": "the planted errors were run with the present version of this check and of plant.py",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "J",
+   "check": "42 errors were planted: the 32 of the document report and ten new ones",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "J",
+   "check": "at least 38 of the 42 planted errors are caught (40)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "J",
+   "check": "the six kinds of error that must be caught are caught",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "J",
+   "check": "every planted error that is not caught has its reason, and the unplanted copy passed",
    "ok": true,
    "detail": ""
   }

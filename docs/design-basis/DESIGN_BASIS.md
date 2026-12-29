@@ -809,7 +809,7 @@ Severity is the consequence if the risk materialises. "Retired by" names the sim
 - Head: a stack that fits (wire centre 1.33 mm, 0.6 mm board with one coil per layer, cassette skin), magnet face unchanged; solid front; balanced tank with a defined receive state; conductive lining; masses of the three cassettes in the same frame.
 - Signal: the coil is lossier (Q 65 to 78), so the deep stations are power limited and take 7 / 11 % longer to SNR 20 at 15 and 20 mm; acquisition window, phantom and an acceptance tied to the twin with the measured coil.
 - Maser: the two plates are tied to each other; room limit against thermal resistance; a consistent pair of Q0 and Q0 x eta; stems that clear the bore; trim about a set point; bandwidths with the exact line; external Q range; feed-forward derived from the heat path.
-- Document: 254 new keys, so that every numeric limit has one; verified-by lists that name items which can fail; a consistency check that regenerates the files and catches 0 of 0 planted errors.
+- Document: 254 new keys, so that every numeric limit has one; verified-by lists that name items which can fail; a consistency check that regenerates the files and catches 40 of 42 planted errors.
 
 ### 10.3 Gate before any human contact
 
@@ -945,7 +945,7 @@ Work proceeds on the default of each item.
 | `research/_reissue_register.md` | disposition of every correction; first issue against re-issue; planted errors; who must follow |
 | `studies/design_basis/_chief/c1_baseline_head/` | the head as it will be built: field and frequency table for the real pitch and stand-off, operating points with pulses rounded by the tuned coil and the coil of the second verification, cassette comparison in the same frame, static-field, wall, force and gradient-board numbers (about 5 min, 2 threads) |
 | `studies/design_basis/_chief/c2_maser_planning/` | planning table of the maser stage with the exact line, heat path and feed-forward, envelope, trim (seconds) |
-| `studies/design_basis/_chief/c3_consistency/` | the generated files equal the generator byte for byte; every value equals its source; units, limits and relations hold; `plant.py` plants 0 errors, of which 0 are caught |
+| `studies/design_basis/_chief/c3_consistency/` | the generated files equal the generator byte for byte; every value equals its source; units, limits and relations hold; `plant.py` plants 42 errors, of which 40 are caught |
 | `docs/audit/2026-12-28/raw/` | findings F1 to F7 |
 
 Literature opened by the chief for this document (everything else is cited through the memos, which list their sources):

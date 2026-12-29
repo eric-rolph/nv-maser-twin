@@ -1,0 +1,693 @@
+{
+ "script": "studies/design_basis/_chief/c3_consistency/plant.py",
+ "note": "each error planted in its own scratch copy; caught = c3 ends with a failing check",
+ "code_sha256": "9c0ce10a917cc9c90cec145b367f81303d92f971f5e68ad8e599d3989f9b652f",
+ "control_passed": true,
+ "planted": 42,
+ "caught": 40,
+ "mutations": [
+  {
+   "id": "M01",
+   "kind": "unit slip",
+   "what": "plate_face_to_skin_m 0.0070 -> 7.0 (millimetres typed into a metre key)",
+   "where": [
+    "studies/design_basis/_chief/basis_data.py"
+   ],
+   "regenerated": true,
+   "caught": true,
+   "by": "D: magnitudes: temperatures, lengths, fields, masses, frequencies and capacitances lie in the range of their clas; E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; G: the stack sums to the distance of the magnet face behind the skin; and 1 more",
+   "nets": [
+    "D",
+    "E",
+    "G",
+    "I"
+   ],
+   "why_not": ""
+  },
+  {
+   "id": "M02",
+   "kind": "power of ten",
+   "what": "maser_field_spread_rms_max_T 1.0e-5 -> 1.0e-6",
+   "where": [
+    "studies/design_basis/_chief/basis_data.py"
+   ],
+   "regenerated": true,
+   "caught": true,
+   "by": "E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; G: field spread: shimmed model inside the shim limit, which is the magnet allocation; goal inside the limit; I: a number with a unit that is typed into a template and stated the value of a key still states it",
+   "nets": [
+    "E",
+    "G",
+    "I"
+   ],
+   "why_not": ""
+  },
+  {
+   "id": "M03",
+   "kind": "swapped depth values",
+   "what": "grad_x_efficiency_min_T_per_m_per_A: values of 5 mm and 10 mm exchanged",
+   "where": [
+    "studies/design_basis/_chief/basis_data.py"
+   ],
+   "regenerated": true,
+   "caught": true,
+   "by": "B: values computed by a rule equal the formula written here (14 keys); E: every value of a check that is new or differs from the first issue is named by a register row, and a changed o; F: order with depth where the physics gives one (17 lists fall, 8 rise)",
+   "nets": [
+    "B",
+    "E",
+    "F"
+   ],
+   "why_not": ""
+  },
+  {
+   "id": "M04",
+   "kind": "swapped depth values",
+   "what": "plate_b0_on_axis_T: order of the four depths reversed",
+   "where": [
+    "studies/design_basis/_chief/basis_data.py"
+   ],
+   "regenerated": true,
+   "caught": true,
+   "by": "the generator refuses (ValueError: DESIGN_BASIS.template.md {{plate_b0_on_axis_T|mT|.1f}}: 51.3 does not state the hand-typed value 5); c3: A: the generated files equal the generator: the checks ran to their end",
+   "nets": [
+    "A"
+   ],
+   "why_not": ""
+  },
+  {
+   "id": "M05",
+   "kind": "missing key",
+   "what": "REQ-PLT-004 names the key plate_face_to_skin_mm, which does not exist",
+   "where": [
+    "studies/design_basis/_chief/basis_data.py"
+   ],
+   "regenerated": true,
+   "caught": true,
+   "by": "the generator refuses (KeyError: \"no parameter 'plate_face_to_skin_mm'\"); c3: A: the generated files equal the generator: the checks ran to their end; C: the keys of every requirement in the YAML are the keys its text prints, then its named keys; I: numbers typed into the templates, the basis columns and the validation texts, and the limit texts of the requi",
+   "nets": [
+    "A",
+    "C",
+    "I"
+   ],
+   "why_not": ""
+  },
+  {
+   "id": "M06",
+   "kind": "changed count",
+   "what": "requirement REQ-TWN-008 deleted",
+   "where": [
+    "studies/design_basis/_chief/basis_data.py"
+   ],
+   "regenerated": true,
+   "caught": true,
+   "by": "E: every requirement identifier of the first issue exists (167); H: the typed list of what each item can fail is the exact inverse of the 'verified by' lists: every requirement n; I: numbers typed into the templates, the basis columns and the validation texts, and the limit texts of the requi",
+   "nets": [
+    "E",
+    "H",
+    "I"
+   ],
+   "why_not": ""
+  },
+  {
+   "id": "M07",
+   "kind": "changed count",
+   "what": "plate_cube_count 64 -> 48 while 8 x 8 x 1 stays",
+   "where": [
+    "studies/design_basis/_chief/basis_data.py"
+   ],
+   "regenerated": true,
+   "caught": true,
+   "by": "E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; G: cube count is the product of the three counts; G: magnet mass is cube count times the mass of a cube and lies in its model range, below its limit",
+   "nets": [
+    "E",
+    "G"
+   ],
+   "why_not": ""
+  },
+  {
+   "id": "M08",
+   "kind": "wrong sign",
+   "what": "mag_drift_T_per_K -1.69e-4 -> +1.69e-4",
+   "where": [
+    "studies/design_basis/_chief/basis_data.py"
+   ],
+   "regenerated": true,
+   "caught": true,
+   "by": "E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; G: magnet drift is negative and inside its range; bars are twice the bars of a half stack",
+   "nets": [
+    "E",
+    "G"
+   ],
+   "why_not": ""
+  },
+  {
+   "id": "M09",
+   "kind": "text against key",
+   "what": "REQ-PLT-004 value text 7.0 -> 6.0 typed over the key, key plate_face_to_skin_m unchanged",
+   "where": [
+    "studies/design_basis/_chief/basis_data.py"
+   ],
+   "regenerated": true,
+   "caught": true,
+   "by": "C: no number of a value or tolerance column is typed: each is printed from a key or marked as a name; E: no requirement lost a key it named in the first issue; I: numbers typed into the templates, the basis columns and the validation texts, and the limit texts of the requi",
+   "nets": [
+    "C",
+    "E",
+    "I"
+   ],
+   "why_not": ""
+  },
+  {
+   "id": "M10",
+   "kind": "wrong unit in key name",
+   "what": "key plate_face_to_skin_m renamed plate_face_to_skin_mm everywhere, value still 0.007",
+   "where": [
+    "studies/design_basis/_chief/ADR-037.template.md",
+    "studies/design_basis/_chief/DESIGN_BASIS.template.md",
+    "studies/design_basis/_chief/basis_data.py"
+   ],
+   "regenerated": true,
+   "caught": true,
+   "by": "the generator refuses (ValueError: REQ-PLT-004 value {plate_face_to_skin_mm|mm|.1f}: unit 'mm' (m) does not fit a value in 1); c3: A: the generated files equal the generator: the checks ran to their end; A: parameter keys of the YAML are those of the source, in order; B: values taken from inputs.py equal the typed inputs (78 keys); and 4 more",
+   "nets": [
+    "A",
+    "B",
+    "C",
+    "E",
+    "I"
+   ],
+   "why_not": ""
+  },
+  {
+   "id": "M11",
+   "kind": "limit against model",
+   "what": "acceptance SNR at 5 mm -> 30.0 (above model x derating)",
+   "where": [
+    "studies/design_basis/_chief/basis_data.py"
+   ],
+   "regenerated": true,
+   "caught": true,
+   "by": "B: values computed by a rule equal the formula written here (14 keys); G: acceptance SNR is below the derated model SNR, with and without the bring-up amplifier",
+   "nets": [
+    "B",
+    "G"
+   ],
+   "why_not": ""
+  },
+  {
+   "id": "M12",
+   "kind": "wrong validation item",
+   "what": "REQ-SAF-001 (face temperature) verified by S12; T-M3 (gain-medium model; resonator cold) instead of S09; T-V11",
+   "where": [
+    "studies/design_basis/_chief/basis_data.py"
+   ],
+   "regenerated": true,
+   "caught": true,
+   "by": "E: register row VBD 29 names exactly the requirements whose verified-by list changed; H: the typed list of what each item can fail is the exact inverse of the 'verified by' lists: every requirement n; I: numbers typed into the templates, the basis columns and the validation texts, and the limit texts of the requi",
+   "nets": [
+    "E",
+    "H",
+    "I"
+   ],
+   "why_not": ""
+  },
+  {
+   "id": "M13",
+   "kind": "hand edit of a generated file",
+   "what": "design_basis.yaml only: rf_average_power_limit_W 1.0 -> 10.0",
+   "where": [
+    "docs/design-basis/design_basis.yaml"
+   ],
+   "regenerated": false,
+   "caught": true,
+   "by": "A: docs/design-basis/design_basis.yaml is what the generator writes, byte for byte; B: values taken from inputs.py equal the typed inputs (78 keys); C: every numeric key a requirement prints is stated by a number of its text, in the unit after the number or of t; and 5 more",
+   "nets": [
+    "A",
+    "B",
+    "C",
+    "E",
+    "G",
+    "J"
+   ],
+   "why_not": ""
+  },
+  {
+   "id": "M14",
+   "kind": "hand edit of a generated file",
+   "what": "DESIGN_BASIS.md only: REQ-RFC-011 value 1.0 -> 10",
+   "where": [
+    "docs/design-basis/DESIGN_BASIS.md"
+   ],
+   "regenerated": false,
+   "caught": true,
+   "by": "A: docs/design-basis/DESIGN_BASIS.md is what the generator writes, byte for byte",
+   "nets": [
+    "A"
+   ],
+   "why_not": ""
+  },
+  {
+   "id": "M15",
+   "kind": "decision record",
+   "what": "ADR-035: head mass 1.59 kg -> 1.45 kg",
+   "where": [
+    "docs/adr/ADR-035-design-basis-rebaseline.md"
+   ],
+   "regenerated": false,
+   "caught": true,
+   "by": "A: docs/adr/ADR-035-design-basis-rebaseline.md is what the generator writes, byte for byte",
+   "nets": [
+    "A"
+   ],
+   "why_not": ""
+  },
+  {
+   "id": "M16",
+   "kind": "template prose",
+   "what": "section 1 of the template: the head mass typed as 1.45 kg in place of its token",
+   "where": [
+    "studies/design_basis/_chief/DESIGN_BASIS.template.md"
+   ],
+   "regenerated": true,
+   "caught": true,
+   "by": "I: numbers typed into the templates, the basis columns and the validation texts, and the limit texts of the requi",
+   "nets": [
+    "I"
+   ],
+   "why_not": ""
+  },
+  {
+   "id": "M17",
+   "kind": "number of table 8.3",
+   "what": "c2/results.json: design cooperativity 5.08 -> 6.08, documents regenerated (table 8.3 is no longer typed)",
+   "where": [
+    "studies/design_basis/_chief/c2_maser_planning/results.json"
+   ],
+   "regenerated": true,
+   "caught": true,
+   "by": "E: every value of a check that is new or differs from the first issue is named by a register row, and a changed o",
+   "nets": [
+    "E"
+   ],
+   "why_not": ""
+  },
+  {
+   "id": "M18",
+   "kind": "list length",
+   "what": "coil_b1_perp_per_ampere_min_T_per_A: the 20 mm value dropped (three entries)",
+   "where": [
+    "studies/design_basis/_chief/basis_data.py"
+   ],
+   "regenerated": true,
+   "caught": true,
+   "by": "B: values computed by a rule equal the formula written here (14 keys); E: no key of the first issue changed from number to text or changed the length of its list; F: every list has its length: 4 entries for the depth stations, otherwise the length of the table (64 other lists; and 1 more",
+   "nets": [
+    "B",
+    "E",
+    "F"
+   ],
+   "why_not": ""
+  },
+  {
+   "id": "M19",
+   "kind": "unit column",
+   "what": "REQ-PLT-004 unit mm -> m",
+   "where": [
+    "studies/design_basis/_chief/basis_data.py"
+   ],
+   "regenerated": true,
+   "caught": true,
+   "by": "C: every numeric key a requirement prints is stated by a number of its text, in the unit after the number or of t; I: numbers typed into the templates, the basis columns and the validation texts, and the limit texts of the requi",
+   "nets": [
+    "C",
+    "I"
+   ],
+   "why_not": ""
+  },
+  {
+   "id": "M20",
+   "kind": "stale documents",
+   "what": "c1/results.json: B0 at 5 mm 68.97 -> 72.0 mT, documents not regenerated",
+   "where": [
+    "studies/design_basis/_chief/c1_baseline_head/results.json"
+   ],
+   "regenerated": false,
+   "caught": true,
+   "by": "A: docs/design-basis/design_basis.yaml is what the generator writes, byte for byte; A: docs/design-basis/DESIGN_BASIS.md is what the generator writes, byte for byte; A: docs/design-basis/research/_reissue_register.md is what the generator writes, byte for byte; and 2 more",
+   "nets": [
+    "A",
+    "B"
+   ],
+   "why_not": ""
+  },
+  {
+   "id": "M21",
+   "kind": "power of ten",
+   "what": "plate_dipole_moment_A_m2 151.3 -> 15.13, typed over the value of c1",
+   "where": [
+    "studies/design_basis/_chief/basis_data.py"
+   ],
+   "regenerated": true,
+   "caught": true,
+   "by": "the generator refuses (ValueError: REQ-SYS-007 basis {plate_dipole_moment_A_m2|A m2|.1f}: 15.1 does not state the hand-typed value 15); c3: A: the generated files equal the generator: the checks ran to their end",
+   "nets": [
+    "A"
+   ],
+   "why_not": ""
+  },
+  {
+   "id": "M22",
+   "kind": "swapped pair",
+   "what": "maser-module distances exchanged: 2.0 m without a can, 3.2 m with a can",
+   "where": [
+    "studies/design_basis/_chief/basis_data.py"
+   ],
+   "regenerated": true,
+   "caught": true,
+   "by": "E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; G: maser-module distances: without a can farther than with one, and both cover the model distances; I: a number with a unit that is typed into a template and stated the value of a key still states it",
+   "nets": [
+    "E",
+    "G",
+    "I"
+   ],
+   "why_not": ""
+  },
+  {
+   "id": "M23",
+   "kind": "swapped pair",
+   "what": "wall thicknesses exchanged: 2.9 mm at the pole ends, 5.3 mm elsewhere",
+   "where": [
+    "studies/design_basis/_chief/basis_data.py"
+   ],
+   "regenerated": true,
+   "caught": true,
+   "by": "E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; G: housing walls cover the model wall at the highest remanence plus the housing tolerance; the pole ends need the; I: a number with a unit that is typed into a template and stated the value of a key still states it; and 1 more",
+   "nets": [
+    "E",
+    "G",
+    "I",
+    "J"
+   ],
+   "why_not": ""
+  },
+  {
+   "id": "M24",
+   "kind": "limit against model",
+   "what": "rf_tank_voltage_rating_min_V 600 -> 300 (below the model peak of 308 V)",
+   "where": [
+    "studies/design_basis/_chief/basis_data.py"
+   ],
+   "regenerated": true,
+   "caught": true,
+   "by": "E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; G: tank voltage, coil current, peak power, average power and duty of the model lie inside their limits; I: a number with a unit that is typed into a template and stated the value of a key still states it",
+   "nets": [
+    "E",
+    "G",
+    "I"
+   ],
+   "why_not": ""
+  },
+  {
+   "id": "M25",
+   "kind": "power of ten",
+   "what": "rf_coil_peak_current_max_A 50 -> 500",
+   "where": [
+    "studies/design_basis/_chief/basis_data.py"
+   ],
+   "regenerated": true,
+   "caught": true,
+   "by": "E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row",
+   "nets": [
+    "E"
+   ],
+   "why_not": ""
+  },
+  {
+   "id": "M26",
+   "kind": "unit slip",
+   "what": "rf_tank_c_parallel_F scaled with 1e-6 instead of 1e-9",
+   "where": [
+    "studies/design_basis/_chief/basis_data.py"
+   ],
+   "regenerated": true,
+   "caught": true,
+   "by": "D: magnitudes: temperatures, lengths, fields, masses, frequencies and capacitances lie in the range of their clas; E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; G: the tank resonates at the station frequency",
+   "nets": [
+    "D",
+    "E",
+    "G"
+   ],
+   "why_not": ""
+  },
+  {
+   "id": "M27",
+   "kind": "unit slip",
+   "what": "rf_average_power_model_W scaled with 1e3 (read as kilowatts)",
+   "where": [
+    "studies/design_basis/_chief/basis_data.py"
+   ],
+   "regenerated": true,
+   "caught": true,
+   "by": "B: values taken from c1 equal its results at the stated rounding (77 keys); D: every unit a value is converted with is in that table; E: every value of a check that is new or differs from the first issue is named by a register row, and a changed o; and 3 more",
+   "nets": [
+    "B",
+    "D",
+    "E",
+    "G",
+    "I"
+   ],
+   "why_not": ""
+  },
+  {
+   "id": "M28",
+   "kind": "power of ten",
+   "what": "const_nv_dD_dT_Hz_per_K -7.42e4 -> -7.42e1",
+   "where": [
+    "studies/design_basis/_chief/basis_data.py"
+   ],
+   "regenerated": true,
+   "caught": true,
+   "by": "the generator refuses (ValueError: T-M5 {const_nv_dD_dT_Hz_per_K|kHz/K|.1f|abs}: 0.1 does not state the hand-typed value 0.0742 exact); c3: A: the generated files equal the generator: the checks ran to their end; I: a number with a unit that is typed into a template and stated the value of a key still states it",
+   "nets": [
+    "A",
+    "I"
+   ],
+   "why_not": ""
+  },
+  {
+   "id": "M29",
+   "kind": "swapped pair",
+   "what": "safe_face_temperature_max_K and safe_face_temperature_never_exceed_K exchanged (316.15 / 314.15)",
+   "where": [
+    "studies/design_basis/_chief/basis_data.py"
+   ],
+   "regenerated": true,
+   "caught": true,
+   "by": "E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; G: face temperature: tissue guideline, trip, limit and never-exceed value in this order; I: a number with a unit that is typed into a template and stated the value of a key still states it",
+   "nets": [
+    "E",
+    "G",
+    "I"
+   ],
+   "why_not": ""
+  },
+  {
+   "id": "M30",
+   "kind": "unit slip",
+   "what": "safe_face_trip_K 314.15 -> 41.0 (degrees Celsius typed into a kelvin key)",
+   "where": [
+    "studies/design_basis/_chief/basis_data.py"
+   ],
+   "regenerated": true,
+   "caught": true,
+   "by": "the generator refuses (ValueError: REQ-SAF-002 value {safe_face_trip_K|C|.0f}: -232 does not state the hand-typed value -232.14999999); c3: A: the generated files equal the generator: the checks ran to their end; I: a number with a unit that is typed into a template and stated the value of a key still states it",
+   "nets": [
+    "A",
+    "I"
+   ],
+   "why_not": ""
+  },
+  {
+   "id": "M31",
+   "kind": "missing validation item",
+   "what": "REQ-SAF-001 verified by S39, which does not exist",
+   "where": [
+    "studies/design_basis/_chief/basis_data.py"
+   ],
+   "regenerated": true,
+   "caught": true,
+   "by": "the generator refuses (KeyError: 'S39'); c3: A: the generated files equal the generator: the checks ran to their end; I: numbers typed into the templates, the basis columns and the validation texts, and the limit texts of the requi",
+   "nets": [
+    "A",
+    "I"
+   ],
+   "why_not": ""
+  },
+  {
+   "id": "M32",
+   "kind": "duplicate identifier",
+   "what": "REQ-TWN-008 renamed REQ-TWN-007 (two requirements with one identifier)",
+   "where": [
+    "studies/design_basis/_chief/basis_data.py"
+   ],
+   "regenerated": true,
+   "caught": true,
+   "by": "the generator refuses (ValueError: identifier used twice: ['REQ-TWN-007']); c3: A: the generated files equal the generator: the checks ran to their end; A: requirement identifiers are unique in the source; A: requirement identifiers: source, YAML and document agree, in order; and 1 more",
+   "nets": [
+    "A",
+    "I"
+   ],
+   "why_not": ""
+  },
+  {
+   "id": "N01",
+   "kind": "register",
+   "what": "the register row VBB K21 (loose steel, label) deleted",
+   "where": [
+    "studies/design_basis/_chief/reissue_data.py"
+   ],
+   "regenerated": true,
+   "caught": true,
+   "by": "E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; E: every value of a check that is new or differs from the first issue is named by a register row, and a changed o; E: every new validation item (10) is named by a register row; and 1 more",
+   "nets": [
+    "E",
+    "J"
+   ],
+   "why_not": ""
+  },
+  {
+   "id": "N02",
+   "kind": "gate",
+   "what": "section 10.3 of the template no longer names the tether-pull requirement REQ-SAF-017",
+   "where": [
+    "studies/design_basis/_chief/DESIGN_BASIS.template.md"
+   ],
+   "regenerated": true,
+   "caught": true,
+   "by": "H: the gate of section 10.3 names every new requirement of the safety, gradient and plate groups (9); I: numbers typed into the templates, the basis columns and the validation texts, and the limit texts of the requi",
+   "nets": [
+    "H",
+    "I"
+   ],
+   "why_not": ""
+  },
+  {
+   "id": "N03",
+   "kind": "stale result",
+   "what": "c2/results.json carries the identifier of the first issue (a result that was not run again)",
+   "where": [
+    "studies/design_basis/_chief/c2_maser_planning/results.json"
+   ],
+   "regenerated": false,
+   "caught": true,
+   "by": "A: the basis identifier is new, names the issue it supersedes and is the one the two checks ran for",
+   "nets": [
+    "A"
+   ],
+   "why_not": ""
+  },
+  {
+   "id": "N04",
+   "kind": "stale input",
+   "what": "inputs.py: long-session RF power back to the 0.75 W of the first issue, c1 not run again, documents regenerated",
+   "where": [
+    "studies/design_basis/_chief/inputs.py"
+   ],
+   "regenerated": true,
+   "caught": true,
+   "by": "B: c1 was run with the present inputs.py; B: c2 was run with the present inputs.py; I: a number with a unit that is typed into a template and stated the value of a key still states it; and 1 more",
+   "nets": [
+    "B",
+    "I",
+    "J"
+   ],
+   "why_not": ""
+  },
+  {
+   "id": "N05",
+   "kind": "wrong key in a text",
+   "what": "REQ-SAF-015 prints the gradient trip time (0.5 s) where the stuck-transmitter time (0.3 s) belongs",
+   "where": [
+    "studies/design_basis/_chief/basis_data.py"
+   ],
+   "regenerated": true,
+   "caught": true,
+   "by": "I: numbers typed into the templates, the basis columns and the validation texts, and the limit texts of the requi",
+   "nets": [
+    "I"
+   ],
+   "why_not": ""
+  },
+  {
+   "id": "N06",
+   "kind": "hand edit of a generated file",
+   "what": "register file only: the disposition of VBS V16 changed from declined to adopted as proposed",
+   "where": [
+    "docs/design-basis/research/_reissue_register.md"
+   ],
+   "regenerated": false,
+   "caught": true,
+   "by": "A: docs/design-basis/research/_reissue_register.md is what the generator writes, byte for byte",
+   "nets": [
+    "A"
+   ],
+   "why_not": ""
+  },
+  {
+   "id": "N07",
+   "kind": "template prose",
+   "what": "ADR-037 template: 'the first issue caught 12 of 32' -> '22 of 32', record regenerated",
+   "where": [
+    "studies/design_basis/_chief/ADR-037.template.md"
+   ],
+   "regenerated": true,
+   "caught": true,
+   "by": "I: numbers typed into the templates, the basis columns and the validation texts, and the limit texts of the requi",
+   "nets": [
+    "I"
+   ],
+   "why_not": ""
+  },
+  {
+   "id": "N08",
+   "kind": "error entered twice",
+   "what": "drop height 1.0 m -> 0.5 m in basis_data.py and in the register row VBB K10 alike",
+   "where": [
+    "studies/design_basis/_chief/basis_data.py",
+    "studies/design_basis/_chief/reissue_data.py"
+   ],
+   "regenerated": true,
+   "caught": true,
+   "by": "I: numbers typed into the templates, the basis columns and the validation texts, and the limit texts of the requi; I: a number with a unit that is typed into a template and stated the value of a key still states it",
+   "nets": [
+    "I"
+   ],
+   "why_not": ""
+  },
+  {
+   "id": "N09",
+   "kind": "wrong citation",
+   "what": "basis column of REQ-SAF-003 cites VBB K21 where VBB K12 belongs",
+   "where": [
+    "studies/design_basis/_chief/basis_data.py"
+   ],
+   "regenerated": true,
+   "caught": false,
+   "by": "",
+   "nets": [],
+   "why_not": "a basis column cites its evidence by name and c3 does not read the reports: a citation that points to another finding passes, and only a reader of both documents can see it"
+  },
+  {
+   "id": "N10",
+   "kind": "comments",
+   "what": "the comments of plate_cube_count and coil_q_min exchanged in the YAML",
+   "where": [
+    "studies/design_basis/_chief/basis_data.py"
+   ],
+   "regenerated": true,
+   "caught": false,
+   "by": "",
+   "nets": [],
+   "why_not": "the comments of the YAML are free text: nothing compares them with the requirement that names the key"
+  }
+ ]
+}
