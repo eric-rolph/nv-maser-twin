@@ -14,7 +14,7 @@
 ## Checklist
 
 - [ ] Tests pass locally with the coverage gate: `python -m pytest -q -n 4 --cov`
-- [ ] Linting is clean: `python -m ruff check src/ tests/ scripts/`
+- [ ] Linting is clean: `python -m ruff check src/ tests/ scripts/ benchmarks/`
 - [ ] Types are clean: `python -m mypy`
 - [ ] New code has tests — or explain why not: <!-- your explanation here -->
 - [ ] A defect fix starts with a test that failed before the fix

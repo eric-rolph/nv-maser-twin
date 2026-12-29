@@ -29,10 +29,10 @@ cov-html:  ## Run the tests and write an HTML coverage report to htmlcov/
 	python -m pytest -q -n 4 --cov --cov-report=html --cov-report=term-missing
 
 lint:  ## Run ruff with the rules in pyproject.toml (the CI command)
-	python -m ruff check src/ tests/ scripts/
+	python -m ruff check src/ tests/ scripts/ benchmarks/
 
 format:  ## Auto-fix ruff lint issues
-	python -m ruff check --fix src/ tests/ scripts/
+	python -m ruff check --fix src/ tests/ scripts/ benchmarks/
 
 typecheck:  ## Run mypy on the modules listed in pyproject.toml (the CI command)
 	python -m mypy

@@ -70,7 +70,8 @@ build-backend = "setuptools.build_meta"
 where = ["src"]
 
 # ── Lint: the only place ruff rules are chosen ───────────────────────────────
-# CI, `make lint` and pre-commit all run plain `ruff check`.
+# CI, `make lint` and pre-commit all run plain `ruff check` on the same four
+# directories: src/, tests/, scripts/ and benchmarks/.
 [tool.ruff]
 line-length = 100
 target-version = "py311"
@@ -86,6 +87,7 @@ ignore = ["E501"]
 "src/nv_maser/physics/cavity_geometry.py" = ["I001"]
 "scripts/breakthrough_validation_study.py" = ["I001"]
 "tests/test_halbach_3d.py" = ["I001"]
+"benchmarks/benchmark_inference.py" = ["I001"]
 
 # ── Types: checked for the modules listed here, growing over time ────────────
 [tool.mypy]

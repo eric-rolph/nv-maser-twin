@@ -15,8 +15,12 @@ from pathlib import Path
 import pytest
 import yaml
 
+from ._repo_files import repo_files
+
 REPO = Path(__file__).resolve().parent.parent
+# Where the repository's Python code lives, and so what ruff is pointed at.
 PYTHON_DIRS = ("src", "tests", "scripts", "benchmarks")
+LINTED = " ".join(f"{name}/" for name in PYTHON_DIRS)
 
 
 def _python_files() -> list[Path]:
@@ -169,7 +173,46 @@ class TestLintIsDefinedOnce:
     def test_ci_runs_the_makefile_lint_command(self):
         (recipe,) = _make_recipes()["lint"]
         assert recipe in _ci_commands()
-        assert recipe.endswith("ruff check src/ tests/ scripts/")
+        assert recipe.endswith(f"ruff check {LINTED}")
+
+    def test_pre_commit_lints_the_directories_ci_lints(self):
+        """The hook ran on every Python file, CI on three directories.
+
+        `pre-commit run --all-files`, which the hook file itself recommends,
+        therefore rewrote a benchmark script that CI accepted.
+        """
+        hooks = yaml.safe_load((REPO / ".pre-commit-config.yaml").read_text(encoding="utf-8"))
+        (ruff_repo,) = [r for r in hooks["repos"] if "ruff-pre-commit" in r["repo"]]
+        (hook,) = [h for h in ruff_repo["hooks"] if h["id"] == "ruff-check"]
+        assert hook.get("files") == "^(" + "|".join(PYTHON_DIRS) + ")/"
+        (fix_recipe,) = _make_recipes()["format"]
+        assert fix_recipe.endswith(f"ruff check --fix {LINTED}")
+        for name in ("CONTRIBUTING.md", ".github/PULL_REQUEST_TEMPLATE.md"):
+            text = (REPO / name).read_text(encoding="utf-8")
+            assert f"ruff check {LINTED}" in text, f"{name} shows another lint command"
+
+    def test_all_python_code_is_in_the_linted_directories(self):
+        """A Python file anywhere else is linted by neither CI nor the hook."""
+        stray = [
+            name
+            for name in repo_files(REPO, ".py", ".pyi")
+            if name.split("/")[0] not in PYTHON_DIRS
+        ]
+        assert not stray, f"move these or add their directory to the lint command: {stray}"
+
+    def test_no_hook_rewrites_files_that_ci_accepts(self):
+        """trailing-whitespace and end-of-file-fixer ran on every file; CI checks neither.
+
+        A full run would have rewritten 36 files of this tree, and the first
+        hook strips the two trailing spaces that end a line in the header of
+        most ADRs, which Markdown then joins into one paragraph. ruff's W
+        rules already hold Python files to both in CI and in the hook.
+        """
+        hooks = yaml.safe_load((REPO / ".pre-commit-config.yaml").read_text(encoding="utf-8"))
+        hook_ids = {hook["id"] for repo in hooks["repos"] for hook in repo["hooks"]}
+        fixers = {"trailing-whitespace", "end-of-file-fixer", "mixed-line-ending"}
+        assert not hook_ids & fixers
+        assert {"W"} <= set(_pyproject()["tool"]["ruff"]["lint"]["select"])
 
     def test_pyproject_selects_import_sorting(self):
         assert "I" in _pyproject()["tool"]["ruff"]["lint"]["select"]

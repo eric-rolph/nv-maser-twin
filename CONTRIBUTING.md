@@ -48,7 +48,7 @@ After changing the version, dependencies or entry points in `pyproject.toml`, re
 Three commands, and CI runs exactly these (a test compares the CI workflow with the `Makefile`):
 
 ```bash
-python -m ruff check src/ tests/ scripts/                              # make lint
+python -m ruff check src/ tests/ scripts/ benchmarks/                  # make lint
 python -m mypy                                                         # make typecheck
 python -m pytest -q -n 4 --cov --cov-report=term --cov-report=xml      # make test-cov
 ```
@@ -60,12 +60,16 @@ Useful variations:
 ```bash
 python -m pytest -q -n 4                 # tests only (make test)
 python -m pytest -k test_api             # one module
-python -m ruff check --fix src/ tests/ scripts/   # apply safe fixes (make format)
+python -m ruff check --fix src/ tests/ scripts/ benchmarks/   # apply safe fixes (make format)
 ```
 
 CI runs the suite on Python 3.11, 3.12 and 3.13, builds the Docker image and probes it, and repeats all of that every Monday so that a new release of a dependency cannot break `main` unnoticed. A Python 3.14 job runs as an early warning and is allowed to fail. The lint, test and image jobs do not wait for one another, so a lint or type error never hides the test results. All required jobs must pass before a PR can be merged.
 
 The code base is not formatted with `ruff format`, and nothing enforces it; do not reformat files you are not otherwise changing.
+
+All Python code lives in `src/`, `tests/`, `scripts/` and `benchmarks/`, the four directories the lint command names. A test fails if a Python file appears anywhere else, because nothing would lint it.
+
+`pre-commit install` is optional. Its ruff hook is the lint command (same version, rules and directories) and applies the safe fixes; the other hooks only check YAML and TOML syntax, merge-conflict markers and leftover debugger calls. No hook rewrites a file that CI accepts; a test checks the hook file against the lint command.
 
 ### Tests
 

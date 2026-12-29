@@ -57,7 +57,7 @@ jobs:
           python -m pip install -e ".[lint,api,onnx]"
 
       - name: Lint (make lint)
-        run: python -m ruff check src/ tests/ scripts/
+        run: python -m ruff check src/ tests/ scripts/ benchmarks/
 
       - name: Type check (make typecheck)
         run: python -m mypy
