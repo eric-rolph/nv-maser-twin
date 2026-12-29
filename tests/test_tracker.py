@@ -142,10 +142,12 @@ def test_log_epoch_without_physics_stores_nulls(tmp_path):
 
 def test_tracker_migrates_old_schema(tmp_path):
     """Opening a DB created with the old (4-column) schema should auto-migrate."""
+    import contextlib
     import sqlite3
     db_path = tmp_path / "old.db"
-    # Create old-style DB without physics columns
-    with sqlite3.connect(db_path) as conn:
+    # Create old-style DB without physics columns. closing(): a bare
+    # `with sqlite3.connect(...)` would leave the connection open.
+    with contextlib.closing(sqlite3.connect(db_path)) as conn:
         conn.executescript("""
             CREATE TABLE runs (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -185,31 +187,64 @@ def test_reopening_existing_db_does_not_rewrite_bytes(tmp_path):
     assert after == before
 
 
-def test_every_operation_closes_its_database_connection(tmp_path):
+def test_every_operation_closes_its_database_connection(tmp_path, monkeypatch):
     """`with sqlite3.connect(...)` ends a transaction; it does not close.
 
     Every tracker call therefore left a connection open until the garbage
-    collector found it: a ResourceWarning per call (most of the test suite's
-    warnings) and, on Windows, a database file that cannot be deleted or
-    replaced in the meantime.
+    collector found it, and on Windows the database file could not be deleted
+    or replaced in the meantime.
+
+    The check records each connection the tracker opens and requires that it
+    refuses further use once the call has returned. It needs neither the
+    garbage collector nor the ResourceWarning that sqlite3 emits only from
+    Python 3.13 on, so it fails on a leak under every supported version.
     """
-    import gc
-    import warnings
+    import sqlite3
 
-    gc.collect()  # connections leaked by earlier tests are not this test's
-    with warnings.catch_warnings(record=True) as caught:
-        warnings.simplefilter("always")
+    opened: list[sqlite3.Connection] = []
+    real_connect = sqlite3.connect
+
+    def recording_connect(*args, **kwargs):
+        connection = real_connect(*args, **kwargs)
+        opened.append(connection)
+        return connection
+
+    monkeypatch.setattr(sqlite3, "connect", recording_connect)
+
+    def still_open() -> list[int]:
+        """Positions of the recorded connections that still accept a statement."""
+        usable = []
+        for position, connection in enumerate(opened):
+            try:
+                connection.execute("SELECT 1")
+            except sqlite3.ProgrammingError:  # "Cannot operate on a closed database."
+                continue
+            usable.append(position)
+        return usable
+
+    try:
         tracker = make_tracker(tmp_path)
-        run_id = tracker.start_run(arch="cnn", config=SimConfig())
-        tracker.log_epoch(run_id, epoch=1, train_loss=1.0, val_loss=2.0)
-        tracker.finish_run(run_id, best_val_loss=2.0)
-        tracker.list_runs()
-        tracker.get_run_metrics(run_id)
-        tracker.delete_run(run_id)
-        del tracker
-        gc.collect()
-    leaked = [str(w.message) for w in caught if issubclass(w.category, ResourceWarning)]
-    assert not leaked, f"unclosed sqlite connections: {leaked}"
+        assert len(opened) == 1, "the constructor should open the database once"
+        assert not still_open(), "the constructor left its connection open"
 
-    # With every connection closed the file is free, on every platform.
-    (tmp_path / "runs.db").unlink()
+        run_id = tracker.start_run(arch="cnn", config=SimConfig())
+        operations = {
+            "log_epoch": lambda: tracker.log_epoch(run_id, epoch=1, train_loss=1.0, val_loss=2.0),
+            "finish_run": lambda: tracker.finish_run(run_id, best_val_loss=2.0),
+            "list_runs": tracker.list_runs,
+            "get_run_metrics": lambda: tracker.get_run_metrics(run_id),
+            "delete_run": lambda: tracker.delete_run(run_id),
+        }
+        assert not still_open(), "start_run left its connection open"
+        for name, operation in operations.items():
+            before = len(opened)
+            operation()
+            assert len(opened) > before, f"{name} did not go through sqlite3.connect"
+            assert not still_open(), f"{name} left its connection open"
+
+        # Nothing holds the file while the tracker is alive, so it can be
+        # removed on every platform (Windows refuses to delete an open file).
+        (tmp_path / "runs.db").unlink()
+    finally:
+        for connection in opened:
+            connection.close()
