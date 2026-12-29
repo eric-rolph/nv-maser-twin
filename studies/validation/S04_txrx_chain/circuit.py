@@ -65,7 +65,11 @@ class Circuit:
         self.ind.append(dict(name=name, a=self.n(a), b=self.n(b), na=str(a), nb=str(b), value=float(value)))
 
     def V(self, name, a, b, dc=0.0, burst=None, pwl=None):
-        """Voltage source.  burst: dict(amp, freq, phase, t_on, t_off) or a list of them; pwl: [(t, v), ...]."""
+        """Voltage source.  burst: dict(amp, freq, phase, t_on, t_off[, edge]) or a list of them; pwl: [(t, v), ...].
+
+        edge (s, default 0): the amplitude of the burst rises linearly from t_on to t_on + edge and falls
+        linearly from t_off to t_off + edge, so the area of the envelope is that of the rectangle.
+        """
         if isinstance(burst, dict):
             burst = [burst]
         self.vsrc.append(dict(name=name, a=self.n(a), b=self.n(b), na=str(a), nb=str(b), dc=float(dc), burst=burst, pwl=pwl))
@@ -381,7 +385,7 @@ class Circuit:
         t = 0.0
         for e in self.vsrc:
             for bst in e["burst"] or []:
-                t = max(t, bst["t_off"])
+                t = max(t, bst["t_off"] + bst.get("edge", 0.0))
             if e["pwl"]:
                 t = max(t, e["pwl"][-1][0])
         for ts in self._events():
@@ -685,8 +689,15 @@ class Circuit:
             out.append(f"L{e['name']} {e['na']} {e['nb']} {e['value']:.9g}")
         for e in self.vsrc:
             if e["burst"]:
-                terms = [f"{b['amp']:.9g}*sin(6.283185307179586*{b['freq']:.9g}*time+({b['phase']:.9g}))*u(time-{b['t_on']:.9g})*u({b['t_off']:.9g}-time)"
-                         for b in e["burst"]]
+                terms = []
+                for b in e["burst"]:
+                    sine = f"{b['amp']:.9g}*sin(6.283185307179586*{b['freq']:.9g}*time+({b['phase']:.9g}))"
+                    if b.get("edge", 0.0) > 0:               # linear edges written with the unit ramp
+                        ed = f"{b['edge']:.9g}"
+                        terms.append(f"{sine}*(uramp((time-{b['t_on']:.9g})/{ed})-uramp((time-{b['t_on']:.9g})/{ed}-1)"
+                                     f"-uramp((time-{b['t_off']:.9g})/{ed})+uramp((time-{b['t_off']:.9g})/{ed}-1))")
+                    else:
+                        terms.append(f"{sine}*u(time-{b['t_on']:.9g})*u({b['t_off']:.9g}-time)")
                 out.append(f"B{e['name']} {e['na']} {e['nb']} V = {e['dc']:.9g} + " + " + ".join(terms))
             elif e["pwl"]:
                 pts = " ".join(f"{t:.9g} {v:.9g}" for t, v in e["pwl"])
@@ -711,7 +722,12 @@ class Circuit:
 def source_value(e, t):
     v = e["dc"]
     for b in e["burst"] or []:
-        if b["t_on"] <= t < b["t_off"]:
+        edge = b.get("edge", 0.0)
+        if edge > 0:
+            if b["t_on"] < t < b["t_off"] + edge:
+                gate = min((t - b["t_on"]) / edge, 1.0) - min(max((t - b["t_off"]) / edge, 0.0), 1.0)
+                v += gate * b["amp"] * math.sin(2 * math.pi * b["freq"] * t + b["phase"])
+        elif b["t_on"] <= t < b["t_off"]:
             v += b["amp"] * math.sin(2 * math.pi * b["freq"] * t + b["phase"])
     if e["pwl"]:
         pts = e["pwl"]

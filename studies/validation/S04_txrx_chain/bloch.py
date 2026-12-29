@@ -173,18 +173,18 @@ def flip_angle_on_resonance(env: dict) -> float:
 
 
 # ---------------------------------------------------------------------------------------------- protocol search
-def plate_probe():
-    """The first-build plate (8 x 8 x 1 cubes of the basis) and the 5-turn coil, built as in c1."""
+def plate_probe(b: dict):
+    """The first-build plate (cubes, joint, stand-off and remanence of the design basis b) and the coil, built as in c1."""
     import magnets as mg
     import magpylib as magpy
     import stack as st
-    mm = 1e-3
-    cube, joint, standoff, br = 12.7 * mm, 0.05 * mm, 7.0 * mm, 1.45
+    cube, joint, standoff, br = b["plate_cube_edge_m"], b["plate_joint_nominal_m"], b["plate_face_to_skin_m"], b["plate_remanence_T"]
+    n_x, n_y = b["plate_cubes_along_b0_count"], b["plate_cubes_across_count"]
     p = cube + joint
     parts = [magpy.magnet.Cuboid(polarization=(br, 0, 0), dimension=(cube, cube, cube),
-                                 position=((i - 3.5) * p, (j - 3.5) * p, -standoff - cube / 2)) for i in range(8) for j in range(8)]
+                                 position=((i - (n_x - 1) / 2) * p, (j - (n_y - 1) / 2) * p, -standoff - cube / 2)) for i in range(n_x) for j in range(n_y)]
     coil = st.spiral(st.UNIVERSAL_R_OUT)
-    return ss.Probe(mg.b0_of(magpy.Collection(*parts)), coil, "8x8x1"), coil
+    return ss.Probe(mg.b0_of(magpy.Collection(*parts)), coil, f"{n_x}x{n_y}x{b['plate_cubes_deep_count']}"), coil
 
 
 FLUID = dict(t2=0.5, d=2.7e-9, t1=1.5)

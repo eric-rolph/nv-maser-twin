@@ -15,7 +15,9 @@ the tank through an impedance inverter (source resistance Z0q^2 / 50 ohm).
 Build 2 options (keys of the design dictionary):
   cold       feedback damping by the first stage itself: C_L from drain to ground and C_m from drain to gate give
              the gate a resistive input without thermal noise; through the section it damps the tank (design_cold)
-  switch     node t -- C_d -- R_d -- PIN diode to ground, biased through a switched feed resistor (three levels)
+  switch     node t -- C_d -- R_d -- PIN diodes in series to ground, each with its off-state loss R_P and a balancing
+             resistor; the bias driver has three levels (reverse hold above the tank voltage during the pulse, forward
+             during damping, a small reverse voltage during reception) and re-arms the hold before the next pulse
   feedback   the variant tried first and found unstable, kept so that run.py can show it: node dr -> ac coupling ->
              buffer -> RC integrator -> limited driver -> R_iso -> C_fb -> node t
   r_mode     a resistor from node a to ground that damps the section's own resonance; it costs noise (run.py)
@@ -28,7 +30,6 @@ import circuit as ck
 import numpy as np
 import parts as pt
 
-K_STATIONS = 4
 PTS_PER_CYCLE = 128
 # Detector of the residual at the gate: Blackman-Harris window of this many carrier cycles (8 to 11 us long).  Its response is
 # zero beyond +-f0 / 6 (some 0.4 MHz), so it passes the tank's ring-down unchanged and rejects the section's own resonance at
@@ -40,9 +41,10 @@ GATE_CYCLES_WIDE = 12.0                 # the wider detector (+-f0 / 3), reporte
 def stations(b: dict) -> list[dict]:
     """The four depth stations from the design basis (flat keys, SI units)."""
     out = []
-    for k in range(K_STATIONS):
+    for k, depth in enumerate(b["plate_depth_m"]):
         out.append(dict(
-            k=k, depth_mm=(5, 10, 15, 20)[k], f0=b["plate_larmor_Hz"][k], L=b["coil_inductance_H"], r_tot=b["coil_resistance_total_ohm"][k],
+            k=k, depth_m=depth, depth_mm=int(round(depth * 1e3)), tether=b["sys_tether_length_m"], n_jfet=b["rx_input_devices_parallel_count"],
+            f0=b["plate_larmor_Hz"][k], L=b["coil_inductance_H"], r_tot=b["coil_resistance_total_ohm"][k],
             q=b["coil_q_model"][k], c_par=b["rf_tank_c_parallel_F"][k], c_ser=b["rf_tank_c_series_F"][k], t180=b["rf_pulse_180_s"][k],
             p_model=b["rf_peak_power_model_W"][k], i_model=b["rf_coil_peak_current_model_A"][k], v_model=b["rf_tank_voltage_model_V"][k],
             t_dead_limit=b["rf_dead_time_passive_s"][k], slice_bw=b["seq_slice_bandwidth_Hz"][k], grad=b["plate_gradient_T_per_m"][k],
@@ -51,14 +53,18 @@ def stations(b: dict) -> list[dict]:
     return out
 
 
-def design(st: dict, n_jfet: int = 2, r_body: float = 0.0, t_acq: float | None = None, **over) -> dict:
-    """All component values of the front-end for one station.  `over` replaces single values (tolerance runs)."""
+def design(st: dict, n_jfet: int | None = None, r_body: float = 0.0, t_acq: float | None = None, **over) -> dict:
+    """All component values of the front-end for one station.  `over` replaces single values (tolerance runs).
+
+    The number of input devices and the tether length are those of the design basis unless given.
+    """
     w0 = 2 * math.pi * st["f0"]
+    n_jfet = st["n_jfet"] if n_jfet is None else n_jfet
     d = dict(
         f0=st["f0"], L=st["L"], r_tot=st["r_tot"], c_par=st["c_par"], c_ser=st["c_ser"], r_body=r_body, q_cap=pt.C0G["q_used"],
         # transmit side
-        pa_r_on=50.0, pa_r_idle=50.0, pa_r_blank=50.0, pa_t_idle=1.0e-6, pa_t_blank=2.0e-6, pa_temp_blank=300.0,
-        cable_len=2.0, cable_z0=pt.RG400["z0_ohm"], cable_v=pt.RG400["velocity_fraction"] * pt.C0, cable_loss=pt.rg400_loss_db_per_m(st["f0"]),
+        pa_r_on=50.0, pa_r_idle=50.0, pa_r_blank=50.0, pa_t_idle=1.0e-6, pa_t_blank=2.0e-6, pa_temp_blank=300.0, pa_edge=pt.DRIVE["edge_s"],
+        pa_t_unblank=2.0e-6, cable_len=st["tether"], cable_z0=pt.RG400["z0_ohm"], cable_v=pt.RG400["velocity_fraction"] * pt.C0, cable_loss=pt.rg400_loss_db_per_m(st["f0"]),
         cable_sections=4, n_d1=6.0,
         # quarter-wave section and clamp
         z0q=pt.INVERTER_L["z0_ohm"], q_lq=pt.INVERTER_L["q"], n_d2=5.0, c_stray_g=5.0e-12, r_bias=1.0e6, r_mode=None,
@@ -146,8 +152,12 @@ def design_cold(st: dict, base: dict, k_damp: float, f_target: float | None = No
     return cold
 
 
-def build(d: dict, pulse: dict | None = None, emf: float = 0.0, t0: float = 0.0, extra_bursts=()) -> ck.Circuit:
-    """Circuit of the front-end.  pulse: dict(v_amp, t_p[, phase]) rectangular drive of the PA source (open-circuit amplitude)."""
+def build(d: dict, pulse: dict | None = None, emf: float = 0.0) -> ck.Circuit:
+    """Circuit of the front-end.
+
+    pulse: dict(v_amp, t_p[, phase, starts]) drive of the PA source (open-circuit amplitude) with the edges of
+    d["pa_edge"]; starts: start times of the pulses (default one pulse at 0).  Without a pulse: the receive state.
+    """
     c = ck.Circuit("front-end of the imaging head, %.4f MHz" % (d["f0"] / 1e6))
     w0 = d["w0"]
     c.model("dsw", "D", **pt.DIODE_MODEL)
@@ -155,17 +165,21 @@ def build(d: dict, pulse: dict | None = None, emf: float = 0.0, t0: float = 0.0,
     # ---- power amplifier and tether
     bursts = []
     t_p = 0.0
+    starts = []
     if pulse:
         t_p = pulse["t_p"]
-        bursts.append(dict(amp=pulse["v_amp"], freq=d["f0"], phase=pulse.get("phase", 0.0), t_on=t0, t_off=t0 + t_p))
-        bursts += list(extra_bursts)
+        starts = list(pulse.get("starts") or [0.0])
+        bursts = [dict(amp=pulse["v_amp"], freq=d["f0"], phase=pulse.get("phase", 0.0), t_on=ts, t_off=ts + t_p, edge=d["pa_edge"]) for ts in starts]
+    ends = [ts + t_p + d["pa_edge"] for ts in starts]       # the drive is zero from here on
     c.V("pa", "src", "0", burst=bursts or None)
     sched = []
-    t_last = max([bb["t_off"] for bb in bursts] or [0.0])
-    if pulse and d["pa_r_idle"] != d["pa_r_on"]:
-        sched.append((t_last + d["pa_t_idle"], d["pa_r_idle"]))
-    if pulse and d["pa_r_blank"] != d["pa_r_idle"]:
-        sched.append((t_last + d["pa_t_blank"], d["pa_r_blank"]))
+    for n, (ts, te) in enumerate(zip(starts, ends)):
+        if n and d["pa_r_blank"] != d["pa_r_on"]:
+            sched.append((ts - d["pa_t_unblank"], d["pa_r_on"]))
+        if d["pa_r_idle"] != d["pa_r_on"]:
+            sched.append((te + d["pa_t_idle"], d["pa_r_idle"]))
+        if d["pa_r_blank"] != d["pa_r_idle"]:
+            sched.append((te + d["pa_t_blank"], d["pa_r_blank"]))
     r_pa0 = d["pa_r_on"] if pulse else d["pa_r_blank"]
     c.R("pa", "src", "pa", r_pa0, temp=d["pa_temp_blank"], group="amplifier output", sched=sched)
     ck.add_line(c, "cab", "pa", "ce", d["cable_z0"], d["cable_v"], d["cable_len"], d["cable_loss"], sections=d["cable_sections"], group="tether")
@@ -218,7 +232,6 @@ def build(d: dict, pulse: dict | None = None, emf: float = 0.0, t0: float = 0.0,
     c.C("src", "sj", "0", d["c_bypass"])
     c.R("load", "dr", "vdd", d["r_load"], group="first stage (bias and load)")
     c.V("dd", "vdd", "0", dc=d["v_dd"])
-    t_end_pulse = t0 + t_p
     # ---- build 2: feedback damping by the first stage itself (capacitive drain load, capacitor from drain to gate)
     if d["cold"]:
         c.C("dl", "dr", "0", d["cold"]["c_l"])
@@ -237,26 +250,51 @@ def build(d: dict, pulse: dict | None = None, emf: float = 0.0, t0: float = 0.0,
         c.D("3a", "fq", "vdd", "dsw", 1.0, group="feedback path")
         c.D("3b", "vee", "fq", "dsw", 1.0, group="feedback path")
         c.C("fb", "fq", "t", fb["c_fb"])
-    # ---- build 2: switched damper: T -- C_d -- R_d -- PIN diode to ground; bias through a switched feed resistor.
-    # During the pulse the diode is held off by a reverse voltage above the tank voltage (the same need as in S11).
+    # ---- build 2: switched damper: T -- C_d -- R_d -- PIN diodes in series to ground; bias through a driver with a
+    # switched output resistance.  During the pulse the diodes are held off by a reverse voltage above the tank voltage
+    # (the same need as in S11); after the damping interval they go to a small reverse voltage for reception, and the
+    # hold voltage is restored (re-armed) shortly before the next pulse.
     sw = d["switch"]
     if sw:
         c.model("pin", "D", **pt.PIN_MODEL)
         c.C("d", "t", "xd", sw["c_d"])
         c.R("d", "xd", "yd", sw["r_d"], group="damper")
-        c.D("pin", "yd", "0", "pin", 1.0, group="damper")
-        t_a = t_end_pulse + sw["t_gap"]                     # forward bias starts
-        t_b = t_a + sw["t_on_ramp"]
-        t_c = t_b + sw["t_damp"]                            # forward bias ends
-        t_d = t_c + sw["t_off_ramp"]
-        t_e = t_d + sw["t_sweep"]                           # feed goes to its high receive value
+        n_pin = int(sw["n_pin"])
+        prev = "yd"
+        for n in range(1, n_pin + 1):
+            nxt = "0" if n == n_pin else f"yd{n}"
+            c.D(f"pin{n}", prev, nxt, "pin", 1.0, group="damper")
+            if sw.get("r_p"):                                # off-state loss of the diode at RF: R_P behind a blocking capacitor
+                c.R(f"pp{n}", prev, f"yp{n}", sw["r_p"], group="damper")
+                c.C(f"pp{n}", f"yp{n}", nxt, sw["c_block"])
+            if n_pin > 1:                                    # resistors that share the dc voltage between the diodes
+                c.R(f"bal{n}", prev, nxt, sw["r_bal"], group="damper")
+            prev = nxt
+        # reception: a separate supply behind the high resistance r_rx; with the balancing resistors as a divider it is set so
+        # that the diodes stay at the voltage v_rev at which the driver left them
+        v_rx = sw["v_rev"] * (1.0 + (sw["r_rx"] / (n_pin * sw["r_bal"]) if n_pin > 1 else 0.0))
+        d["v_rx_supply"] = v_rx
         if pulse:
-            c.V("drv", "zd", "0", pwl=[(0.0, -sw["v_hold"]), (t_a, -sw["v_hold"]), (t_b, sw["v_fwd"]), (t_c, sw["v_fwd"]), (t_d, -sw["v_rev"])])
-            c.R("drv", "zd", "yd", sw["r_hold"], group="damper", sched=[(t_a, sw["r_drv"]), (t_e, sw["r_rx"])])
+            pwl = [(0.0, -sw["v_hold"])]
+            rs = []
+            for n, te in enumerate(ends):
+                if n:                                        # re-arm: back to the hold voltage before this pulse
+                    t_r = starts[n] - sw["t_rearm_before"]
+                    pwl += [(t_r, -v_rx), (t_r + sw["t_rearm_ramp"], -sw["v_hold"])]
+                    rs += [(t_r, sw["r_rearm"]), (t_r + sw["t_rearm_ramp"] + sw["t_rearm_settle"], sw["r_hold"])]
+                t_a = te + sw["t_gap"]                       # forward bias starts
+                t_b = t_a + sw["t_on_ramp"]
+                t_c = t_b + sw["t_damp"]                     # forward bias ends
+                t_d = t_c + sw["t_off_ramp"]
+                t_e = t_d + sw["t_sweep"]                    # the driver goes to its high receive resistance
+                pwl += [(t_a, -sw["v_hold"]), (t_b, sw["v_fwd"]), (t_c, sw["v_fwd"]), (t_d, -sw["v_rev"]), (t_e, -sw["v_rev"]), (t_e + sw["t_rx_step"], -v_rx)]
+                rs += [(t_a, sw["r_drv"]), (t_e, sw["r_rx"])]
+            c.V("drv", "zd", "0", pwl=pwl)
+            c.R("drv", "zd", "yd", sw["r_hold"], group="damper", sched=rs)
+            d["t_switch_end"] = t_e
         else:                                               # receive state
-            c.V("drv", "zd", "0", dc=-sw["v_rev"])
+            c.V("drv", "zd", "0", dc=-v_rx)
             c.R("drv", "zd", "yd", sw["r_rx"], group="damper")
-        d["t_switch_end"] = t_e
     c.compile()
     return c
 
@@ -411,9 +449,9 @@ def snr_bandwidth(d: dict, t_src_ref=None, span=0.12, n=481, **kw):
     return edge(hi, hi + 1) - edge(lo, lo - 1), r
 
 
-def run_pulse(d: dict, v_amp: float, t_p: float, t_end: float, pts=None, lin_after=True, check_handover=0, extra_bursts=(), phase=0.0):
-    """Transient of one drive pulse.  Returns dict with time, tank voltage, coil current, gate voltage and their envelopes."""
-    c = build(d, pulse=dict(v_amp=v_amp, t_p=t_p, phase=phase), extra_bursts=extra_bursts)
+def run_pulse(d: dict, v_amp: float, t_p: float, t_end: float, pts=None, lin_after=True, check_handover=0, starts=None, phase=0.0):
+    """Transient of one drive pulse (or of several: starts).  Returns time, tank voltage, coil current, gate voltage and their envelopes."""
+    c = build(d, pulse=dict(v_amp=v_amp, t_p=t_p, phase=phase, starts=starts))
     dt = 1.0 / (d["f0"] * (pts or PTS_PER_CYCLE))
     sol = c.transient(t_end, dt, lin_after=lin_after, check_handover=check_handover, check_node="g")
     t = sol["t"]
