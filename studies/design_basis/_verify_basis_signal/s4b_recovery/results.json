@@ -1,0 +1,78 @@
+{
+ "script": "studies/design_basis/_verify_basis_signal/s4b_recovery/run.py",
+ "stations": [
+  {
+   "depth_mm": 5,
+   "wait_ms": 428.26760293,
+   "t1_ms": 237.9264444166901,
+   "recovery_assumed": 0.8347011138487328,
+   "recovery_simulated_repetitions_2_to_4": [
+    0.8429219263913028,
+    0.8418737599501775,
+    0.842841096132297
+   ],
+   "simulated_over_assumed": 1.0097519724707584,
+   "signal_weighted_mz_at_end_of_train": [
+    0.06707229590281605,
+    0.06409900936011452,
+    0.06306146193665994,
+    0.064610438254295
+   ]
+  },
+  {
+   "depth_mm": 10,
+   "wait_ms": 413.19066793999997,
+   "t1_ms": 229.5503726773905,
+   "recovery_assumed": 0.8347011097050316,
+   "recovery_simulated_repetitions_2_to_4": [
+    0.8405956482650832,
+    0.8394924421284614,
+    0.8399505929834475
+   ],
+   "simulated_over_assumed": 1.0062890575049923,
+   "signal_weighted_mz_at_end_of_train": [
+    0.0727952775953962,
+    0.06771519313555072,
+    0.06771193846296183,
+    0.06757323063213914
+   ]
+  },
+  {
+   "depth_mm": 15,
+   "wait_ms": 396.27835424,
+   "t1_ms": 220.15464007066976,
+   "recovery_assumed": 0.8347011133647646,
+   "recovery_simulated_repetitions_2_to_4": [
+    0.8416545494123195,
+    0.8406187259464727,
+    0.8416968884543214
+   ],
+   "simulated_over_assumed": 1.0083811737848967,
+   "signal_weighted_mz_at_end_of_train": [
+    0.0766403676314642,
+    0.07102958618175019,
+    0.07168435886187964,
+    0.07181572136629362
+   ]
+  },
+  {
+   "depth_mm": 20,
+   "wait_ms": 378.30279104000005,
+   "t1_ms": 210.16821477767255,
+   "recovery_assumed": 0.8347011152706559,
+   "recovery_simulated_repetitions_2_to_4": [
+    0.8399845904527755,
+    0.8381834948238723,
+    0.8366880043089525
+   ],
+   "simulated_over_assumed": 1.0023803598700745,
+   "signal_weighted_mz_at_end_of_train": [
+    0.08738810712041331,
+    0.08363484322028958,
+    0.08215665078687813,
+    0.08455397285730062
+   ]
+  }
+ ],
+ "runtime_s": 35.02070713043213
+}

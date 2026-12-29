@@ -1,0 +1,169 @@
+{
+ "script": "studies/design_basis/_verify_basis_maser/b6_distance/run.py",
+ "inputs": {
+  "Br_T": 1.45,
+  "cube_m": 0.0127,
+  "pitch_m": 0.01275,
+  "maser_field_T": 0.452096,
+  "budget_T": 2.3e-06
+ },
+ "A_dipole_moment": {
+  "8_along": {
+   "cubes": 64,
+   "moment_Am2": 151.26876984504057,
+   "by_hand_Am2": 151.2687698450407,
+   "mass_kg_at_15p37_g_per_cube": 0.98368
+  },
+  "7_along": {
+   "cubes": 56,
+   "moment_Am2": 132.36017361441054,
+   "by_hand_Am2": 132.36017361441063,
+   "mass_kg_at_15p37_g_per_cube": 0.86072
+  },
+  "6_along": {
+   "cubes": 48,
+   "moment_Am2": 113.45157738378053,
+   "by_hand_Am2": 113.45157738378056,
+   "mass_kg_at_15p37_g_per_cube": 0.73776
+  },
+  "basis_Am2": 151.3
+ },
+ "B_stray_field": {
+  "2.0 m": {
+   "largest_field_uT": 3.7841383925059247,
+   "direction_of_the_largest_field": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "on_the_magnetisation_axis_uT": 3.7841383925059238,
+   "point_dipole_on_axis_uT": 3.7817192461260136,
+   "exact_over_dipole": 1.0006396948642837,
+   "smallest_field_over_directions_uT": 1.8884416536612363,
+   "largest_swing_on_reversal_uT": 7.568276785011849,
+   "swing_from_the_point_dipole_uT": 7.563438492252027,
+   "change_of_magnitude_if_the_bias_field_is_across_the_stray_field_uT": 1.583699837937047e-05,
+   "tilt_of_the_bias_field_urad": 8.370209850354625,
+   "spread_over_3mm_from_the_gradient_uT": 0.017028622766276657
+  },
+  "2.97 m": {
+   "largest_field_uT": 1.1551434710835295,
+   "direction_of_the_largest_field": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "on_the_magnetisation_axis_uT": 1.1551434710835295,
+   "point_dipole_on_axis_uT": 1.154808369646428,
+   "exact_over_dipole": 1.0002901792590957,
+   "smallest_field_over_directions_uT": 0.5770691573809879,
+   "largest_swing_on_reversal_uT": 2.310286942167059,
+   "swing_from_the_point_dipole_uT": 2.309616739292856,
+   "change_of_magnitude_if_the_bias_field_is_across_the_stray_field_uT": 1.4757639554829893e-06,
+   "tilt_of_the_bias_field_urad": 2.55508447560591,
+   "spread_over_3mm_from_the_gradient_uT": 0.0035004347608591805
+  },
+  "3.0 m": {
+   "largest_field_uT": 1.120828086163334,
+   "direction_of_the_largest_field": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "on_the_magnetisation_axis_uT": 1.120828086163334,
+   "point_dipole_on_axis_uT": 1.1205094062595595,
+   "exact_over_dipole": 1.0002844062727132,
+   "smallest_field_over_directions_uT": 0.5599360918364782,
+   "largest_swing_on_reversal_uT": 2.241656172326668,
+   "swing_from_the_point_dipole_uT": 2.241018812519119,
+   "change_of_magnitude_if_the_bias_field_is_across_the_stray_field_uT": 1.3893886041671522e-06,
+   "tilt_of_the_bias_field_urad": 2.4791816033836485,
+   "spread_over_3mm_from_the_gradient_uT": 0.0033624842584900018
+  },
+  "3.2 m": {
+   "largest_field_uT": 0.9235020948222193,
+   "direction_of_the_largest_field": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "on_the_magnetisation_axis_uT": 0.9235020948222192,
+   "point_dipole_on_axis_uT": 0.9232713003237336,
+   "exact_over_dipole": 1.000249974734842,
+   "smallest_field_over_directions_uT": 0.4614048992994386,
+   "largest_swing_on_reversal_uT": 1.8470041896444387,
+   "swing_from_the_point_dipole_uT": 1.8465426006474672,
+   "change_of_magnitude_if_the_bias_field_is_across_the_stray_field_uT": 9.43245481721533e-07,
+   "tilt_of_the_bias_field_urad": 2.0427123770664184,
+   "spread_over_3mm_from_the_gradient_uT": 0.002597349641687492
+  }
+ },
+ "C_rule": {
+  "swing_uT": {
+   "3.2 m, no can": 1.8465426006474672,
+   "3.0 m, no can": 2.241018812519119,
+   "2.0 m, no can": 7.563438492252027,
+   "2.0 m, can factor 4.1": 1.8447410956712265,
+   "2.0 m, can factor 6.2": 1.2199094342341978,
+   "1.0 m, no can": 60.50750793801622,
+   "1.0 m, can factor 4.1": 14.757928765369812
+  },
+  "distance_for_2p3_uT_m": {
+   "no can": 2.9741336232726248,
+   "can factor 4.1": 1.8582288191499094,
+   "can factor 6.2": 1.6189368690887833,
+   "7-along cassette, no can": 2.844656474845017,
+   "6-along cassette, no can": 2.7021797263415768
+  },
+  "margin_at_the_required_distances": {
+   "3.2 m: budget over swing": 1.245571046773323,
+   "2.0 m behind a 4.1 can: budget over swing": 1.2467874247486872,
+   "3.2 m over the 2.3 uT distance": 1.0759435873896077,
+   "2.0 m over the 2.3 uT distance behind 4.1": 1.0762937154935242
+  },
+  "line_shift_kHz": {
+   "3.2 m, no can": 51.74935638314527,
+   "2.0 m, can factor 4.1": 51.698869206186124,
+   "limit_of_T_M11": 64.4575
+  },
+  "capture_range_uT": 11.358069087735618,
+  "swing_over_the_capture_range": {
+   "3.2 m": 0.16257539784128924,
+   "2.0 m, no can": 0.665908829557921,
+   "1.0 m, can 4.1": 1.2993343015764311
+  },
+  "smallest_can_factor_that_meets_the_budget_at_2p0_m": 3.288451518370447,
+  "basis": "3.2 m without a can (swing 1.85 uT); 2.0 m behind a can of measured factor 4.1 or more; 2.3 uT at 2.97 m and 1.86 m"
+ },
+ "D_can": {
+  "can": "1.5 mm low-carbon steel, 70 mm inner radius",
+  "rows": {
+   "150": {
+    "cylinder_transverse": 2.53623233409947,
+    "sphere": 3.0268999333266615
+   },
+   "300": {
+    "cylinder_transverse": 4.093119834710743,
+    "sphere": 5.081052226010922
+   },
+   "500": {
+    "cylinder_transverse": 6.169002127243385,
+    "sphere": 7.819964555176868
+   },
+   "1000": {
+    "cylinder_transverse": 11.358732077363216,
+    "sphere": 14.667277332281927
+   },
+   "2766": {
+    "cylinder_transverse": 29.68888829455516,
+    "sphere": 38.85202568694587
+   }
+  },
+  "thin_wall_limits_mu_300": {
+   "cylinder": 4.2142857142857135,
+   "sphere": 5.285714285714286
+  },
+  "permeability_needed_for_factor_4p1_cylinder": 300.6628695315605,
+  "basis": "factor 4.1 to 6.2 for an initial permeability of 300 to 500 (verifier of the magnet memo); the basis asks for a measured factor of at least 4.1"
+ }
+}

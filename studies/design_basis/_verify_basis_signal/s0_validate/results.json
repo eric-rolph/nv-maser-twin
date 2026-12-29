@@ -1,0 +1,226 @@
+{
+ "script": "studies/design_basis/_verify_basis_signal/s0_validate/run.py",
+ "V1_plate_vs_magpylib_max_rel_error": {
+  "6x8x1": 5.304068026792773e-14,
+  "7x8x1": 5.369867818327008e-14,
+  "8x8x1": 6.427970676177601e-14
+ },
+ "V2_filament": {
+  "vs_biot_savart_max_rel_error": 8.754229130058464e-14,
+  "on_axis_max_rel_error": 2.220446049250313e-16,
+  "curl_a_max_rel_error": 1.1394426675743438e-08
+ },
+ "V3_field_map": {
+  "b0_max_error_Hz": 12.647021646714984,
+  "b1p_max_rel_error": 4.049433212816034e-05
+ },
+ "V4_engine": {
+  "a_T2_only_max_rel_error": 2.346279821763275e-06,
+  "b_diffusion_rate_mc_per_s": 3.718404277034653,
+  "b_diffusion_rate_theory_per_s": 3.710091370870648,
+  "b_rel_error": 0.0022406203333082964,
+  "c_stepped_vs_closed_rectangle_max_abs": 4.107825191113079e-15,
+  "c_orthogonality": 7.327471962526033e-15,
+  "magnetisation_after_90x": [
+   0.0,
+   -1.0,
+   0.0
+  ]
+ },
+ "V5_covariance_max_rel_error": 1.0280889402369218e-09,
+ "V6_m0_per_tesla_A_per_m_T": 0.00308586691145247,
+ "V6_m0_at_50mT_A_per_m": 0.0001542933455726235,
+ "V7_tabulated_pulses": {
+  "echo_amplitude_drift_echo_290_over_30_rect": -0.00017786528316710015,
+  "echo_amplitude_drift_echo_290_over_30_tank_table": 1.2230359795362133e-05,
+  "table_against_direct_stepping_rel_error": 1.4104277713223072e-05
+ },
+ "V8_engine_against_extended_phase_graph": {
+  "180_deg_diffusion": {
+   "max_abs_difference": 0.002206948186802908,
+   "echo_1_2_3_30_engine": [
+    0.98012,
+    0.96083,
+    0.94181,
+    0.54688
+   ],
+   "echo_1_2_3_30_phase_graph": [
+    0.9802,
+    0.96079,
+    0.94176,
+    0.54881
+   ]
+  },
+  "180_deg_relaxation": {
+   "max_abs_difference": 2.0826867722438736e-05,
+   "echo_1_2_3_30_engine": [
+    0.99003,
+    0.9802,
+    0.97043,
+    0.74082
+   ],
+   "echo_1_2_3_30_phase_graph": [
+    0.99005,
+    0.9802,
+    0.97045,
+    0.74082
+   ]
+  },
+  "180_deg_diffusion_and_relaxation": {
+   "max_abs_difference": 0.001428278938850578,
+   "echo_1_2_3_30_engine": [
+    0.97042,
+    0.94174,
+    0.91394,
+    0.40524
+   ],
+   "echo_1_2_3_30_phase_graph": [
+    0.97045,
+    0.94176,
+    0.91393,
+    0.40657
+   ]
+  },
+  "135_deg_diffusion": {
+   "max_abs_difference": 0.0026131913458935915,
+   "echo_1_2_3_30_engine": [
+    0.83667,
+    0.93073,
+    0.82891,
+    0.46176
+   ],
+   "echo_1_2_3_30_phase_graph": [
+    0.83665,
+    0.93077,
+    0.82879,
+    0.46042
+   ]
+  },
+  "135_deg_relaxation": {
+   "max_abs_difference": 5.994808020206425e-05,
+   "echo_1_2_3_30_engine": [
+    0.84512,
+    0.96115,
+    0.86446,
+    0.69653
+   ],
+   "echo_1_2_3_30_phase_graph": [
+    0.84506,
+    0.96114,
+    0.86442,
+    0.69652
+   ]
+  },
+  "135_deg_diffusion_and_relaxation": {
+   "max_abs_difference": 0.0025030830102316178,
+   "echo_1_2_3_30_engine": [
+    0.8283,
+    0.9142,
+    0.80474,
+    0.34782
+   ],
+   "echo_1_2_3_30_phase_graph": [
+    0.82833,
+    0.91415,
+    0.8049,
+    0.34749
+   ]
+  },
+  "90_deg_diffusion": {
+   "max_abs_difference": 0.0024448100774357596,
+   "echo_1_2_3_30_engine": [
+    0.49016,
+    0.70162,
+    0.64285,
+    0.24998
+   ],
+   "echo_1_2_3_30_phase_graph": [
+    0.4901,
+    0.70176,
+    0.64298,
+    0.24982
+   ]
+  },
+  "90_deg_relaxation": {
+   "max_abs_difference": 5.874580229119429e-05,
+   "echo_1_2_3_30_engine": [
+    0.49508,
+    0.73911,
+    0.73176,
+    0.55831
+   ],
+   "echo_1_2_3_30_phase_graph": [
+    0.49502,
+    0.73909,
+    0.73173,
+    0.55829
+   ]
+  },
+  "90_deg_diffusion_and_relaxation": {
+   "max_abs_difference": 0.0028614089233973974,
+   "echo_1_2_3_30_engine": [
+    0.48499,
+    0.69192,
+    0.62739,
+    0.20015
+   ],
+   "echo_1_2_3_30_phase_graph": [
+    0.48522,
+    0.69149,
+    0.62751,
+    0.19959
+   ]
+  }
+ },
+ "V8_largest_abs_difference": 0.0028614089233973974,
+ "V8_largest_abs_difference_without_random_walk": 5.994808020206425e-05,
+ "V8_note": "amplitudes relative to the magnetisation at the start; with diffusion the difference is the Monte Carlo noise of 262,144 walkers (about 1e-3 r.m.s.)",
+ "V9_precision_of_the_window_simulations": {
+  "runs": [
+   {
+    "walkers_log2": 14,
+    "seed": 7,
+    "snr_echo_rect": 2.4558623504029136,
+    "snr_echo_tank": 2.0702598324932047,
+    "sum_a2_40_echoes": 25.42133592544768
+   },
+   {
+    "walkers_log2": 15,
+    "seed": 7,
+    "snr_echo_rect": 2.451207296880709,
+    "snr_echo_tank": 2.0645323428751787,
+    "sum_a2_40_echoes": 25.408361542133964
+   },
+   {
+    "walkers_log2": 16,
+    "seed": 7,
+    "snr_echo_rect": 2.449263462525301,
+    "snr_echo_tank": 2.0624812575943334,
+    "sum_a2_40_echoes": 25.416877225648065
+   },
+   {
+    "walkers_log2": 17,
+    "seed": 7,
+    "snr_echo_rect": 2.4492206952819195,
+    "snr_echo_tank": 2.0638641730361833,
+    "sum_a2_40_echoes": 25.422843065129587
+   },
+   {
+    "walkers_log2": 16,
+    "seed": 8,
+    "snr_echo_rect": 2.449386215784396,
+    "snr_echo_tank": 2.0644971066474582,
+    "sum_a2_40_echoes": 25.376954628396845
+   },
+   {
+    "walkers_log2": 16,
+    "seed": 9,
+    "snr_echo_rect": 2.451178265947248,
+    "snr_echo_tank": 2.0639747528313155,
+    "sum_a2_40_echoes": 25.442740774476896
+   }
+  ],
+  "largest_rel_difference_of_the_echo_snr_at_2e16_walkers": 0.0006700612665878625,
+  "largest_rel_difference_of_the_train_sum_at_2e16_walkers": 0.0018050080636214938
+ }
+}

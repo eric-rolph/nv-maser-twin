@@ -1,0 +1,811 @@
+{
+ "script": "studies/design_basis/_verify_basis_maser/b8_consistency/run.py",
+ "yaml_parameters": 302,
+ "yaml_requirements": 167,
+ "A_yaml_against_recomputation": [
+  {
+   "key": "const_nv_ground_state_crossing_T",
+   "yaml": 0.10241,
+   "recomputed": 0.1024085637823372,
+   "rel_diff": -1.4024193563111353e-05,
+   "note": ""
+  },
+  {
+   "key": "maser_b0_T",
+   "yaml": 0.452096,
+   "recomputed": 0.4520963425512935,
+   "rel_diff": 7.576959175636944e-07,
+   "note": ""
+  },
+  {
+   "key": "maser_tilt_coefficient_Hz_per_rad2",
+   "yaml": 4880548200.0,
+   "recomputed": 4880477477.477478,
+   "rel_diff": -1.4490692361590618e-05,
+   "note": ""
+  },
+  {
+   "key": "maser_drift_locked_max_T",
+   "yaml": 2.3e-06,
+   "recomputed": 2.2716138175471236e-06,
+   "rel_diff": -0.01234181845777238,
+   "note": "a tenth of the intrinsic line"
+  },
+  {
+   "key": "diamond_figure_of_merit_min_s",
+   "yaml": 4e-13,
+   "recomputed": 3.9992826648393766e-13,
+   "rel_diff": -0.0001793337901558889,
+   "note": "the nominal part itself; the key is a minimum"
+  },
+  {
+   "key": "diamond_volume_m3",
+   "yaml": 6.05e-09,
+   "recomputed": 6.0119523288837375e-09,
+   "rel_diff": -0.0062888712588864415,
+   "note": "exact volume of two ellipses 2.50 x 3.06 x 0.5 mm"
+  },
+  {
+   "key": "diamond_ellipse_axes_m[1]",
+   "yaml": 0.00306,
+   "recomputed": 0.0030618621784789728,
+   "rel_diff": 0.0006085550584880028,
+   "note": ""
+  },
+  {
+   "key": "diamond_absorption_length_m",
+   "yaml": 0.000482,
+   "recomputed": 0.000482327519678963,
+   "rel_diff": 0.0006795014086369289,
+   "note": ""
+  },
+  {
+   "key": "diamond_incoming_absorption_expected",
+   "yaml": 1.1e-06,
+   "recomputed": 1.1300828997294937e-06,
+   "rel_diff": 0.027348090663176006,
+   "note": "at 10 uT rms"
+  },
+  {
+   "key": "pump_power_in_diamond_nominal_W",
+   "yaml": 1.41,
+   "recomputed": 1.4049123059145694,
+   "rel_diff": -0.003608293677610286,
+   "note": ""
+  },
+  {
+   "key": "pump_power_absorbed_nominal_W",
+   "yaml": 1.26,
+   "recomputed": 1.2622442907647133,
+   "rel_diff": 0.00178118314659792,
+   "note": ""
+  },
+  {
+   "key": "pump_laser_power_nominal_W",
+   "yaml": 1.81,
+   "recomputed": 1.8060013629592113,
+   "rel_diff": -0.0022091917352423662,
+   "note": ""
+  },
+  {
+   "key": "pump_power_in_diamond_available_W",
+   "yaml": 2.33,
+   "recomputed": 2.3337396107152872,
+   "rel_diff": 0.0016049831396083292,
+   "note": ""
+  },
+  {
+   "key": "pump_power_absorbed_full_W",
+   "yaml": 2.1,
+   "recomputed": 2.09674973117928,
+   "rel_diff": -0.0015477470574856156,
+   "note": ""
+  },
+  {
+   "key": "res_filling_factor_mount_c",
+   "yaml": 0.0828,
+   "recomputed": 0.08235890080425153,
+   "rel_diff": -0.0053272849728076554,
+   "note": "memo's field model, exact plate volume"
+  },
+  {
+   "key": "res_mode_volume_m3",
+   "yaml": 6.79e-08,
+   "recomputed": 6.793425859209848e-08,
+   "rel_diff": 0.0005045448026284038,
+   "note": ""
+  },
+  {
+   "key": "res_single_spin_coupling_Hz",
+   "yaml": 0.1536,
+   "recomputed": 0.15357593090905783,
+   "rel_diff": -0.00015669981082133688,
+   "note": ""
+  },
+  {
+   "key": "res_q0_catalogue_upside",
+   "yaml": 27900,
+   "recomputed": 27854.909519235538,
+   "rel_diff": -0.0016161462639592283,
+   "note": ""
+  },
+  {
+   "key": "res_q0_eta_catalogue_upside",
+   "yaml": 2309,
+   "recomputed": 2294.0997300061213,
+   "rel_diff": -0.00645312689210864,
+   "note": ""
+  },
+  {
+   "key": "res_q0_planning[0]",
+   "yaml": 21800,
+   "recomputed": 21762.813306367745,
+   "rel_diff": -0.001705811634507115,
+   "note": "second-source ceramic"
+  },
+  {
+   "key": "res_q0_planning[1]",
+   "yaml": 23800,
+   "recomputed": 23707.17021279738,
+   "rel_diff": -0.0039004112270007996,
+   "note": "guaranteed fixture Q"
+  },
+  {
+   "key": "res_q0_eta_planning[0]",
+   "yaml": 1800,
+   "recomputed": 1792.3613823205862,
+   "rel_diff": -0.004243676488563164,
+   "note": "second-source ceramic"
+  },
+  {
+   "key": "res_q0_eta_planning[1]",
+   "yaml": 1970,
+   "recomputed": 1952.496479905286,
+   "rel_diff": -0.00888503558107312,
+   "note": "guaranteed fixture Q"
+  },
+  {
+   "key": "mag_b0_T",
+   "yaml": 0.45211,
+   "recomputed": 0.45210493993882106,
+   "rel_diff": -1.1192101875501237e-05,
+   "note": "dimensions of REQ-MAG-001"
+  },
+  {
+   "key": "mag_outer_radius_sensitivity_T_per_m",
+   "yaml": -11.6,
+   "recomputed": -11.638393248375454,
+   "rel_diff": 0.0033097627909874916,
+   "note": ""
+  },
+  {
+   "key": "mag_clear_bore_m",
+   "yaml": 0.0269,
+   "recomputed": 0.026884548762793586,
+   "rel_diff": -0.000574395435182673,
+   "note": ""
+  },
+  {
+   "key": "mag_outside_diameter_m",
+   "yaml": 0.0692,
+   "recomputed": 0.0691822954006546,
+   "rel_diff": -0.00025584681134971365,
+   "note": ""
+  },
+  {
+   "key": "mag_length_m",
+   "yaml": 0.0725,
+   "recomputed": 0.07247880000000001,
+   "rel_diff": -0.0002924137931032966,
+   "note": ""
+  },
+  {
+   "key": "mag_mass_kg",
+   "yaml": 0.878,
+   "recomputed": 0.8784720000000004,
+   "rel_diff": 0.0005375854214126896,
+   "note": ""
+  },
+  {
+   "key": "mag_bar_force_N",
+   "yaml": 28.7,
+   "recomputed": 28.679720817551104,
+   "rel_diff": -0.0007065917229580609,
+   "note": ""
+  },
+  {
+   "key": "mag_half_stack_repulsion_N",
+   "yaml": 251.0,
+   "recomputed": 250.98404801619625,
+   "rel_diff": -6.355372033362006e-05,
+   "note": "surface charge; Maxwell stress gives the same"
+  },
+  {
+   "key": "mag_closing_work_J",
+   "yaml": 1.25,
+   "recomputed": 1.2461722341908161,
+   "rel_diff": -0.0030622126473470734,
+   "note": ""
+  },
+  {
+   "key": "mag_drift_T_per_K",
+   "yaml": -0.000169,
+   "recomputed": -0.00016870413234091713,
+   "rel_diff": -0.0017506962075908294,
+   "note": "gap taken to scale like a spacer"
+  },
+  {
+   "key": "lock_capture_range_T",
+   "yaml": 1.1e-05,
+   "recomputed": 1.1358069087735618e-05,
+   "rel_diff": 0.03255173524869259,
+   "note": ""
+  },
+  {
+   "key": "lock_feed_forward_T_per_W",
+   "yaml": -3.4e-05,
+   "recomputed": -3.4154504906333626e-05,
+   "rel_diff": 0.004544261950989004,
+   "note": "10 um bond"
+  },
+  {
+   "key": "lock_feed_forward_T_per_W",
+   "yaml": -3.4e-05,
+   "recomputed": -2.9123996431757362e-05,
+   "rel_diff": -0.14341186965419517,
+   "note": "design bond of REQ-THM-004 (3 um)"
+  },
+  {
+   "key": "lock_mechanical_trim_T[0]",
+   "yaml": -0.002,
+   "recomputed": -0.0019500048248948243,
+   "rel_diff": -0.024997587552587852,
+   "note": "from a 10 degree set point to 15 degrees"
+  },
+  {
+   "key": "lock_mechanical_trim_T[1]",
+   "yaml": 0.0015,
+   "recomputed": 0.0015628523020797536,
+   "rel_diff": 0.04190153471983571,
+   "note": "from a 10 degree set point to 0 degrees"
+  },
+  {
+   "key": "therm_room_temperature_max_K",
+   "yaml": 304.15,
+   "recomputed": 304.14,
+   "rel_diff": -3.2878513891110295e-05,
+   "note": ""
+  },
+  {
+   "key": "laser_leak_max_W",
+   "yaml": 0.00039,
+   "recomputed": 0.0003848451000647497,
+   "rel_diff": -0.013217692141667459,
+   "note": ""
+  },
+  {
+   "key": "laser_enclosure_optical_density_min",
+   "yaml": 4.0,
+   "recomputed": 3.891835293324977,
+   "rel_diff": -0.027041176668755718,
+   "note": "needed for both beams together; the key is the specified value"
+  },
+  {
+   "key": "sys_maser_module_distance_no_can_min_m",
+   "yaml": 3.2,
+   "recomputed": 2.9741336232726248,
+   "rel_diff": -0.07058324272730476,
+   "note": "distance at which the swing equals the budget"
+  },
+  {
+   "key": "sys_maser_module_distance_with_can_min_m",
+   "yaml": 2.0,
+   "recomputed": 1.8582288191499094,
+   "rel_diff": -0.07088559042504528,
+   "note": "the same behind a factor-4.1 can"
+  },
+  {
+   "key": "perf_maser_c0_design",
+   "yaml": 5.1,
+   "recomputed": 5.101590659111282,
+   "rel_diff": 0.000311893943388597,
+   "note": ""
+  },
+  {
+   "key": "perf_maser_c0_conservative",
+   "yaml": 3.0,
+   "recomputed": 2.991446693306369,
+   "rel_diff": -0.002851102231210323,
+   "note": ""
+  },
+  {
+   "key": "perf_maser_c0_at_shimmed_field",
+   "yaml": 7.0,
+   "recomputed": 6.9938123238279175,
+   "rel_diff": -0.0008839537388689589,
+   "note": ""
+  },
+  {
+   "key": "perf_maser_noise_at_20dB_design_K",
+   "yaml": 72.0,
+   "recomputed": 71.77769661521303,
+   "rel_diff": -0.0030875470109301695,
+   "note": ""
+  },
+  {
+   "key": "perf_maser_noise_at_20dB_conservative_K",
+   "yaml": 147.0,
+   "recomputed": 147.32389677052626,
+   "rel_diff": 0.002203379391335192,
+   "note": ""
+  },
+  {
+   "key": "perf_maser_bandwidth_at_20dB_min_Hz",
+   "yaml": 75000.0,
+   "recomputed": 74857.85414916518,
+   "rel_diff": -0.0018952780111308742,
+   "note": "smallest model value at 1.5 to 3 uT with the line model of the basis"
+  },
+  {
+   "key": "perf_maser_bandwidth_at_10dB_min_Hz",
+   "yaml": 250000.0,
+   "recomputed": 253375.88802577028,
+   "rel_diff": 0.013503552103081073,
+   "note": "the same at 10 dB"
+  }
+ ],
+ "B_unit_conversions": [
+  {
+   "key": "maser_tilt_max_rad",
+   "yaml": 0.00872664626,
+   "expected_from_the_document": 0.008726646259971648,
+   "rel_diff": 3.248956659263058e-12
+  },
+  {
+   "key": "diamond_tilt_rad",
+   "yaml": 0.615472907,
+   "expected_from_the_document": 0.6154797086703873,
+   "rel_diff": -1.105100670495407e-05
+  },
+  {
+   "key": "pump_polarisation_angle_tolerance_rad",
+   "yaml": 0.261799388,
+   "expected_from_the_document": 0.2617993877991494,
+   "rel_diff": 7.671927537700185e-10
+  },
+  {
+   "key": "therm_room_temperature_max_K",
+   "yaml": 304.15,
+   "expected_from_the_document": 304.15,
+   "rel_diff": 0.0
+  },
+  {
+   "key": "therm_peltier_clamp_min_K",
+   "yaml": 291.15,
+   "expected_from_the_document": 291.15,
+   "rel_diff": 0.0
+  },
+  {
+   "key": "mag_drift_T_per_K",
+   "yaml": -0.000169,
+   "expected_from_the_document": -0.000169,
+   "rel_diff": 0.0
+  },
+  {
+   "key": "lock_feed_forward_T_per_W",
+   "yaml": -3.4e-05,
+   "expected_from_the_document": -3.4e-05,
+   "rel_diff": 0.0
+  },
+  {
+   "key": "res_ring_lapping_sensitivity_Hz_per_m",
+   "yaml": 448000000000.0,
+   "expected_from_the_document": 447999999999.99994,
+   "rel_diff": 2.220446049250313e-16
+  },
+  {
+   "key": "mag_outer_radius_sensitivity_T_per_m",
+   "yaml": -11.6,
+   "expected_from_the_document": -11.6,
+   "rel_diff": 0.0
+  },
+  {
+   "key": "shim_first_order_authority_min_T_per_m_per_A",
+   "yaml": 0.073,
+   "expected_from_the_document": 0.073,
+   "rel_diff": 0.0
+  },
+  {
+   "key": "sys_maser_module_air_flow_min_m3_per_s",
+   "yaml": 0.0125,
+   "expected_from_the_document": 0.0125,
+   "rel_diff": 0.0
+  },
+  {
+   "key": "lock_warm_up_s",
+   "yaml": 2700.0,
+   "expected_from_the_document": 2700.0,
+   "rel_diff": 0.0
+  },
+  {
+   "key": "maser_tilt_coefficient_Hz_per_rad2",
+   "yaml": 4880548200.0,
+   "expected_from_the_document": 4880548200.56246,
+   "rel_diff": -1.1524525778128236e-10
+  },
+  {
+   "key": "mag_registration_tilt_max_rad",
+   "yaml": 0.0003,
+   "expected_from_the_document": 0.0003,
+   "rel_diff": 0.0
+  },
+  {
+   "key": "lock_discriminator_noise_max_T_per_rtHz",
+   "yaml": 4e-07,
+   "expected_from_the_document": 4e-07,
+   "rel_diff": 0.0
+  },
+  {
+   "key": "mag_coercivity_min_A_per_m",
+   "yaml": 1500000.0,
+   "expected_from_the_document": 1500000.0,
+   "rel_diff": 0.0
+  },
+  {
+   "key": "res_can_eddy_time_constant_max_s",
+   "yaml": 0.0004,
+   "expected_from_the_document": 0.0004,
+   "rel_diff": 0.0
+  },
+  {
+   "key": "diamond_figure_of_merit_min_s",
+   "yaml": 4e-13,
+   "expected_from_the_document": 3.9999999999999996e-13,
+   "rel_diff": 2.220446049250313e-16
+  },
+  {
+   "key": "shim_alignment_range_rad[0]",
+   "yaml": 0.0872664626,
+   "expected_from_the_document": 0.08726646259971647,
+   "rel_diff": 3.248956659263058e-12
+  },
+  {
+   "key": "shim_alignment_range_rad[1]",
+   "yaml": 0.0698131701,
+   "expected_from_the_document": 0.06981317007977318,
+   "rel_diff": 2.897277973090695e-10
+  }
+ ],
+ "B_largest_conversion_error": 1.105100670495407e-05,
+ "C_findings": {
+  "two_places_different_numbers": [
+   {
+    "what": "centre field of magnet XA",
+    "places": {
+     "section 3.4 and YAML mag_b0_T": 452.11,
+     "REQ-MAG-001 and REQ-TWN-006": 452.105,
+     "REQ-MAG-004, REQ-GMD-002, YAML maser_b0_T": 452.096
+    },
+    "recomputed": {
+     "block list": 452.10813602284173,
+     "dimensions of REQ-MAG-001": 452.1049399388211,
+     "needed for 9.800 GHz": 452.0963425512935
+    },
+    "consequence": "9 to 12 uT (0.25 to 0.33 MHz) between design and need; a hundredth of the trim range"
+   },
+   {
+    "what": "diamond volume",
+    "places": {
+     "section 3.4, REQ-GMD-007, YAML diamond_volume_m3": 6.05
+    },
+    "recomputed": {
+     "two ellipses 2.50 x 3.06 x 0.5 mm": 6.011952328883737
+    },
+    "consequence": "the 6.05 mm3 is the volume of a 40 x 40 point grid; the filling factor 0.0828 carries the same 0.6 %"
+   },
+   {
+    "what": "pump-on line shift and feed-forward",
+    "places": {
+     "DB-21, REQ-LCK-004, YAML lock_feed_forward_T_per_W": "+1.65 MHz, -34 uT/W"
+    },
+    "recomputed": {
+     "1.72 W and 10 um bond (the panel's case)": [
+      1.6463496,
+      -34.15450490633363
+     ],
+     "1.26 W and 3 um bond (the design of REQ-THM-001, -004)": [
+      1.028412,
+      -29.123996431757362
+     ]
+    },
+    "consequence": "5 uT/W, 6.3 uT at nominal heat: more than half the capture range if the coefficient is used uncalibrated"
+   },
+   {
+    "what": "bath temperature of the noise figure",
+    "places": {
+     "section 8.3": "295 K",
+     "sections 3.4 and 6.15 (heat model, 25 C room)": "can 301.4 K, ring about 306 K"
+    },
+    "recomputed": {
+     "noise at 20 dB with the bath of the heat model, design and conservative rows": [
+      74.10356822851371,
+      152.5247949662834
+     ]
+    },
+    "consequence": "72 K becomes 74 K, 147 K becomes 153 K"
+   },
+   {
+    "what": "free cylinder for the insert",
+    "places": {
+     "REQ-RES-013, IF-07": "21.4 mm free diameter (1.7 mm of air to the shim cubes)",
+     "resonator memo RES-16": "21.4 mm for the +-4 degree tilt of the 20 x 20 mm can; 23.4 mm for 1.7 mm of air"
+    },
+    "recomputed": "see E",
+    "consequence": "the 21.4 mm leaves 0.7 mm of air, not 1.7 mm, and does not contain the heat stems"
+   }
+  ],
+  "limit_violated_by_the_model_value": [
+   {
+    "requirement": "REQ-GMD-006",
+    "limit": "0.40 ppm us min",
+    "model": 0.39992826648393764,
+    "note": "the nominal catalogue part is 0.39993: the minimum equals the nominal value"
+   },
+   {
+    "requirement": "REQ-MSR-004",
+    "limit": "75 kHz min at 20 dB, 250 kHz min at 10 dB",
+    "model": {
+     "1.5 uT, conservative map, line model of the basis": [
+      74.85785414916519,
+      253.37588802577028
+     ],
+     "0 uT, conservative map, line model of the basis": [
+      73.9777551186128,
+      249.27946885857435
+     ],
+     "1.5 uT, conservative map, exact triplet line": [
+      79.8193521358365,
+      267.1307116601061
+     ]
+    },
+    "note": "the basis quotes 84 to 120 kHz, which is the value at the 10 uT limit; a better shim narrows the amplifier"
+   },
+   {
+    "requirement": "REQ-RES-011 against REQ-MSR-001 and table 8.3",
+    "limit": "external Q 850 to 23,000; cooperativity 1.5 to 28 accepted",
+    "model": {
+     "Qe for 20 dB at C0 = 1.5 and 28 (Q0 21,790)": [
+      35656.36363636364,
+      660.3030303030304
+     ],
+     "C0 served at 20 dB": [
+      1.7751383399209488,
+      21.97433155080214
+     ],
+     "C0 served at 10 dB": [
+      1.4921639592746958,
+      14.317377721550592
+     ],
+     "Qe for 20 dB in the times-5 row": 727.3975352878182
+    },
+    "note": "the range was derived for Q0 27,900 and C0 2 to 28"
+   },
+   {
+    "requirement": "REQ-THM-002 against REQ-GMD-010",
+    "limit": "13 and 1.2 K/W max; 320 K at nominal heat for rooms up to 31 C; 330 K at full power",
+    "model": {
+     "diamond at the limits, nominal heat, 31 C room (K)": 324.042,
+     "room at which 320 K is reached at the limits (C)": 26.958000000000023,
+     "full power at the limits, 25 C room (K)": 329.96999999999997,
+     "largest total resistance for 320 K at 31 C (K/W)": 10.99206349206351
+    },
+    "note": "only the design values (10.0 and 0.97 K/W) meet REQ-GMD-010, and with no margin"
+   },
+   {
+    "requirement": "REQ-RES-004 with REQ-RES-007",
+    "limit": "Q0 x eta 1,800 min; surface-resistance factor up to 1.2 allowed",
+    "model": {
+     "second source, ideal copper, exact plate volume": 1792.3613823205862,
+     "second source, factor 1.2": 1722.8309869272323,
+     "second source, field solved with the mount-C diamond, ideal copper": 1902.2761329862183,
+     "the same, factor 1.2": 1828.813783740739
+    },
+    "note": "the design value 1,804 is 0.2 % above the minimum"
+   },
+   {
+    "requirement": "REQ-LCK-002",
+    "limit": "+1.5 / -2 mT by rotating the outer layer between 0 and 15 degrees",
+    "model": {
+     "from a 10 degree set point (mT)": {
+      "to_0_deg": 1.5628523020797536,
+      "to_15_deg": -1.9500048248948243
+     },
+     "from 0 degrees, where REQ-MAG-001 gives 452.105 mT (mT)": [
+      0.0,
+      -3.512857126974578
+     ],
+     "outer radius change that restores 452.10 mT at 10 degrees (mm)": -0.13428419788942123
+    },
+    "note": "the block list is the 0 degree state; the trim range needs the 10 degree set point with a smaller outer radius"
+   }
+  ],
+  "margin_only_through_rounding": [
+   {
+    "what": "REQ-GMD-010 room limit",
+    "stated": "31 C",
+    "model": 30.990000000000023
+   },
+   {
+    "what": "REQ-MSR-004 at 2 uT, conservative map, line model of the basis",
+    "stated": "75 kHz",
+    "model": 75.48331789886211
+   },
+   {
+    "what": "REQ-RES-004 design value",
+    "stated": "1,800 min",
+    "model": 1804.0
+   },
+   {
+    "what": "REQ-RES-012 window above the working mode",
+    "stated": "1.0 GHz",
+    "model": 1.0699999999999985,
+    "note": "value of the earlier verifier, not recomputed here"
+   },
+   {
+    "what": "REQ-GMD-010 T1 at 320 K",
+    "stated": "4.3 ms or more",
+    "model": 4.273606529641472
+   },
+   {
+    "what": "full power at the REQ-THM-002 limits in a 25 C room",
+    "stated": "330 K accepted",
+    "model": 329.96999999999997
+   },
+   {
+    "what": "REQ-RES-011 lower end against C0 = 28 at Q0 27,900",
+    "stated": "850",
+    "model": 845.4545454545455
+   }
+  ]
+ },
+ "D_closed_forms": {
+  "lock_coil": {
+   "T_per_A": 0.0017488966030692465,
+   "yaml": 0.001749,
+   "wire_length_m": 84.82300164692441,
+   "resistance_ohm": 2.90925,
+   "yaml_resistance": 2.9,
+   "current_for_1_mT_A": 0.571789091616416,
+   "power_at_1_mT_W": 0.9511582399243725,
+   "field_at_the_0p6_A_channel_limit_mT": 1.049337961841548,
+   "power_at_0p6_A_W": 1.04733,
+   "centre_T_per_A_by_Biot_Savart": 0.0017488966033001572,
+   "non_uniformity_ppm_rms": {
+    "over_the_2_mm_cube": 172.98950695660767,
+    "over_the_mount_C_plates": 226.36869804380444,
+    "basis": "200 ppm of the trim or less (model 173)"
+   }
+  },
+  "air_flow": {
+   "heat_carried_at_45_m3_per_h_and_5_K_W": 75.375,
+   "module_budget_W": 74.0
+  },
+  "proton_frequency_MHz": 19.249122078858164,
+  "stem": {
+   "one_stem": 0.5441194635620354,
+   "two_stems_each_with_a_1p5_K_per_W_sink_in_parallel": 1.0220597317810176,
+   "model_of_the_memo": 0.97
+  }
+ },
+ "E_envelope": {
+  "inputs_mm": {
+   "can_radius": 10.0,
+   "can_half_length": 10.0,
+   "stems_reach": 44.0,
+   "shim_cube_inner_face_radius": 11.7,
+   "axial_shim_loop_radius": 11.5,
+   "bar_corner_radius": 13.442274381396793,
+   "magnet_half_length": 36.2394
+  },
+  "can_alone_at_4_degrees": {
+   "swept_diameter_mm": 21.34641048007899,
+   "basis_free_cylinder_mm": 21.4,
+   "air_left_inside_a_21p4_mm_cylinder_untilted_mm": 0.6999999999999993,
+   "air_to_the_shim_cubes_untilted_mm": 1.6999999999999993
+  },
+  "with_stems_at_4_degrees": {
+   "swept_diameter_at_the_tray_end_mm": 21.137141058846616,
+   "swept_diameter_at_the_axial_loops_mm": 21.20689753259074,
+   "swept_diameter_at_the_magnet_ends_mm": 25.007146514402194,
+   "swept_diameter_at_the_stem_ends_mm": 26.089850694679512,
+   "clear_bore_between_bar_corners_mm": 26.884548762793585,
+   "radial_room_left_for_jig_wall_and_air_at_the_magnet_ends_mm": 0.9387011241956955
+  },
+  "largest_tilt_deg": {
+   "can alone against the shim cubes": 10.823896711867008,
+   "with stems, bore lined to the cube-face radius (1.7 mm of air) over the whole magnet": 2.7064015168767015,
+   "with stems, the same keeping 0.5 mm of air": 1.9063447890201912,
+   "with stems, against the bare bar corners": 5.524346712830851,
+   "with stems, inside the 21.4 mm free cylinder of IF-07 over the whole magnet": 1.1097598568806244,
+   "with stems, the 21.4 mm free cylinder only over the shim tray (+-8.5 mm), bare bars beyond": 4.979105843998304
+  },
+  "requirement": "REQ-SHM-006: insert tilt +-4 degrees; REQ-THM-003: stems 20 mm outside, 34 mm long, one piece with the end plates; IF-07: 21.4 mm free diameter",
+  "stem_diameter_that_allows_4_degrees_with_1_mm_of_air_in_a_23p4_mm_liner_mm": 16.38404520144578
+ },
+ "E_cradle": {
+  "field_direction_change_over_the_trim_range_deg": {
+   "at_0_deg_relative_to_set_point": -3.484755097123226,
+   "at_15_deg_relative_to_set_point": 1.7357837196098216
+  },
+  "plate_miscut_deg": 3.0,
+  "cradle_range_deg": 5.0,
+  "worst_case_needed_deg": 6.484755097123227,
+  "note": "E: rotation of the outer layer turns the field by 0.349 degree per degree; the cradle must take that and the miscut component about the bore axis"
+ },
+ "F_not_stated_or_ambiguous": [
+  {
+   "what": "mutual orientation of the two diamond plates",
+   "basis": "REQ-GMD-004 limits the tilt of B0 from <111> to 0.5 degree; REQ-GMD-007 uses two catalogue plates (miscut +-3 degrees each); no requirement ties one plate to the other",
+   "recomputed": {
+    "largest mutual misorientation that lets both plates meet 0.5 degree (deg)": 1.0,
+    "3 degrees apart, field 0.05 degree off the bisector: split (kHz), C0 factor at 10 uT and at 2 uT": [
+     445.71630759048463,
+     0.8843136056855885,
+     0.7146184153341465
+    ],
+    "6 degrees apart, the same": [
+     889.7135259819031,
+     0.661981291549194,
+     0.5922680214890406
+    ],
+    "largest misorientation for a split of 64 kHz (deg)": {
+     "alignment error 0.05 deg": 0.4335667393117551,
+     "alignment error 0.02 deg": 1.0839168482793877,
+     "alignment error 0.01 deg": 2.1678336965587754
+    }
+   }
+  },
+  {
+   "what": "definition of the gain bandwidth in REQ-MSR-005",
+   "basis": "REQ-MSR-005: gain bandwidth at least REQ-RCV-006, which is a -1 dB bandwidth of 55 kHz; REQ-MSR-004 is stated at half gain",
+   "recomputed": {
+    "width at -1 dB at 20 dB gain (kHz): design row, conservative map, 2 uT, 2 uT conservative": [
+     71.30385185911044,
+     48.67112294833209,
+     50.82236421085753,
+     41.09870382038293
+    ],
+    "gain droop at the edge of a 55 kHz slice at 20 dB (dB), the same order": [
+     0.6225012515349277,
+     1.2401998543876225,
+     1.1499862199659638,
+     1.6531637452191816
+    ],
+    "largest gain with 1 dB flatness over 55 kHz (dB), the same order": [
+     22.20026132194567,
+     19.01160494214705,
+     19.29816369904907,
+     17.514390612588862
+    ]
+   }
+  },
+  {
+   "what": "what sets the axial gap when the temperature changes",
+   "basis": "REQ-MAG-010: -169 uT/K (aluminium jig); REQ-MAG-006: a metal-to-metal gap stop holds the gap",
+   "recomputed": {
+    "gap set by an aluminium stop of the gap's own length (uT/K)": -168.70413234091714,
+    "bars seated on the outer cover plates, gap grows with the difference of aluminium and Sm2Co17 over 36 mm (uT/K)": -180.8657026331494,
+    "every bar is pushed away from the gap": true
+   }
+  },
+  {
+   "what": "volume over which the lock-coil uniformity is taken",
+   "basis": "REQ-LCK-001: non-uniformity 200 ppm of the trim or less (model 173)",
+   "recomputed": {
+    "over_the_2_mm_cube": 172.98950695660767,
+    "over_the_mount_C_plates": 226.36869804380444,
+    "basis": "200 ppm of the trim or less (model 173)"
+   }
+  }
+ ]
+}

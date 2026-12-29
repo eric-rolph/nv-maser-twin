@@ -1,0 +1,675 @@
+{
+ "script": "studies/design_basis/_verify_basis_maser/b2_amplifier/run.py",
+ "A_checks": {
+  "empty_resonator_critical_coupling_reflection": 0.0,
+  "absorber_power_balance_residual": 0.0,
+  "amplifier_relation_gain_plus_tloss_minus_tspin_minus_1_max": 4.263256414560601e-14,
+  "high_gain_limit_60dB": {
+   "model_K": 74.33783293858008,
+   "closed_form_K": 74.33790727648736
+  },
+  "quantum_bath_temperature_at_295K": 295.00006248767477,
+  "voigt_triplet_response_two_ways": {
+   "bandwidth_20dB_kHz_faddeeva": 140.33227120608353,
+   "bandwidth_20dB_kHz_direct_sum": 140.33227120616198,
+   "largest_difference_of_chi": 4.4568322793725365e-13
+  },
+  "voigt_code_path_in_the_lorentzian_limit_difference": 7.892271850954351e-12
+ },
+ "B_planning_rows": [
+  {
+   "case": "second-source ceramic, 10 uT, 1,000 /s, central",
+   "Q0": 21790.0,
+   "Q0_eta": 1804.0,
+   "sigma_uT": 10.0,
+   "pump_per_s": 1000.0,
+   "pump_model": "central",
+   "C0": 5.101908778430909,
+   "Q_m": 4270.950529754769,
+   "pair_polarisation": 0.5419639169373551,
+   "single_line_fwhm_MHz": 1.0637226298248346,
+   "Qe_oscillation_above": 5312.16103941133,
+   "bath_loss_weighted_K": 304.8226178753563,
+   "Qe_10dB": 2759.6350076922286,
+   "gain_check_10dB_dB": 9.999999999999996,
+   "bandwidth_10dB_kHz_one_lorentzian": 416.05592850446664,
+   "bandwidth_10dB_kHz_voigt_triplet": 480.68823482326206,
+   "T_noise_10dB_K_bath_295_pol_0p5": 65.25245146837548,
+   "T_noise_10dB_K_bath_295_pol_model_quantum": 65.21169959473808,
+   "T_noise_10dB_K_bath_of_the_heat_model": 67.36688020773975,
+   "Qe_20dB": 4346.31357770018,
+   "gain_check_20dB_dB": 20.000000000000004,
+   "bandwidth_20dB_kHz_one_lorentzian": 120.22744178496883,
+   "bandwidth_20dB_kHz_voigt_triplet": 140.3331439412224,
+   "T_noise_20dB_K_bath_295_pol_0p5": 71.77769661521303,
+   "T_noise_20dB_K_bath_295_pol_model_quantum": 71.73286955421187,
+   "T_noise_20dB_K_bath_of_the_heat_model": 74.10356822851371,
+   "basis": {
+    "C0": 5.1,
+    "T20_K": 72.0,
+    "BW20_kHz": 120.0,
+    "BW10_kHz": 416.0,
+    "Qe20": 4340.0,
+    "Qe_oscillation": 5300.0
+   }
+  },
+  {
+   "case": "the same, conservative pump map",
+   "Q0": 21790.0,
+   "Q0_eta": 1804.0,
+   "sigma_uT": 10.0,
+   "pump_per_s": 1000.0,
+   "pump_model": "conservative",
+   "C0": 2.9918225523308184,
+   "Q_m": 7283.185957343699,
+   "pair_polarisation": 0.343477826885343,
+   "single_line_fwhm_MHz": 1.0637226298248346,
+   "Qe_oscillation_above": 10939.729532885083,
+   "bath_loss_weighted_K": 304.8226178753563,
+   "Qe_10dB": 5683.122249053599,
+   "gain_check_10dB_dB": 9.999999999999998,
+   "bandwidth_10dB_kHz_one_lorentzian": 318.0797735365733,
+   "bandwidth_10dB_kHz_voigt_triplet": 362.91628059081677,
+   "T_noise_10dB_K_bath_295_pol_0p5": 133.930815245933,
+   "T_noise_10dB_K_bath_295_pol_model_quantum": 134.22058029499212,
+   "T_noise_10dB_K_bath_of_the_heat_model": 138.65890451480314,
+   "Qe_20dB": 8950.68779963325,
+   "gain_check_20dB_dB": 20.0,
+   "bandwidth_20dB_kHz_one_lorentzian": 84.37364131914427,
+   "bandwidth_20dB_kHz_voigt_triplet": 95.83884806242354,
+   "T_noise_20dB_K_bath_295_pol_0p5": 147.32389677052626,
+   "T_noise_20dB_K_bath_295_pol_model_quantum": 147.6426383244913,
+   "T_noise_20dB_K_bath_of_the_heat_model": 152.5247949662834,
+   "basis": {
+    "C0": 3.0,
+    "T20_K": 147.0,
+    "BW20_kHz": 84.0,
+    "BW10_kHz": 318.0,
+    "Qe20": 8950.0,
+    "Qe_oscillation": 10940.0
+   }
+  },
+  {
+   "case": "the same, 2 uT",
+   "Q0": 21790.0,
+   "Q0_eta": 1804.0,
+   "sigma_uT": 2.0,
+   "pump_per_s": 1000.0,
+   "pump_model": "central",
+   "C0": 6.994248436202805,
+   "Q_m": 3115.4169313193347,
+   "pair_polarisation": 0.5419639169373551,
+   "single_line_fwhm_MHz": 0.6648018018464308,
+   "Qe_oscillation_above": 3635.151300769806,
+   "bath_loss_weighted_K": 304.8226178753563,
+   "Qe_10dB": 1888.4387565505663,
+   "gain_check_10dB_dB": 9.999999999999998,
+   "bandwidth_10dB_kHz_one_lorentzian": 297.3632004830002,
+   "bandwidth_10dB_kHz_voigt_triplet": 315.611358416951,
+   "T_noise_10dB_K_bath_295_pol_0p5": 44.78636828831362,
+   "T_noise_10dB_K_bath_295_pol_model_quantum": 44.748134552460996,
+   "T_noise_10dB_K_bath_of_the_heat_model": 46.22294067197109,
+   "Qe_20dB": 2974.214700629841,
+   "gain_check_20dB_dB": 20.0,
+   "bandwidth_20dB_kHz_one_lorentzian": 92.8445590230142,
+   "bandwidth_20dB_kHz_voigt_triplet": 100.0996460173399,
+   "T_noise_20dB_K_bath_295_pol_0p5": 49.265005117145,
+   "T_noise_20dB_K_bath_295_pol_model_quantum": 49.2229480077071,
+   "T_noise_20dB_K_bath_of_the_heat_model": 50.845234739168205,
+   "basis": {
+    "C0": 7.0,
+    "T20_K": 49.0,
+    "BW20_kHz": 93.0,
+    "BW10_kHz": 297.0,
+    "Qe20": 2970.0,
+    "Qe_oscillation": 3630.0
+   }
+  },
+  {
+   "case": "the same, 2 uT, 1,660 /s",
+   "Q0": 21790.0,
+   "Q0_eta": 1804.0,
+   "sigma_uT": 2.0,
+   "pump_per_s": 1660.0,
+   "pump_model": "central",
+   "C0": 8.294969433676163,
+   "Q_m": 2626.893344722442,
+   "pair_polarisation": 0.6218607376246292,
+   "single_line_fwhm_MHz": 0.6648018018464308,
+   "Qe_oscillation_above": 2986.989897368129,
+   "bath_loss_weighted_K": 304.8226178753563,
+   "Qe_10dB": 1551.7228915397409,
+   "gain_check_10dB_dB": 9.999999999999998,
+   "bandwidth_10dB_kHz_one_lorentzian": 306.6444084014909,
+   "bandwidth_10dB_kHz_voigt_triplet": 325.4998704324369,
+   "T_noise_10dB_K_bath_295_pol_0p5": 36.87626204953292,
+   "T_noise_10dB_K_bath_295_pol_model_quantum": 36.78194986343583,
+   "T_noise_10dB_K_bath_of_the_heat_model": 37.99379240176991,
+   "Qe_20dB": 2443.900825119378,
+   "gain_check_20dB_dB": 20.0,
+   "bandwidth_20dB_kHz_one_lorentzian": 97.05803507772521,
+   "bandwidth_20dB_kHz_voigt_triplet": 104.77823445099382,
+   "T_noise_20dB_K_bath_295_pol_0p5": 40.56388825448619,
+   "T_noise_20dB_K_bath_295_pol_model_quantum": 40.46014484977939,
+   "T_noise_20dB_K_bath_of_the_heat_model": 41.79317164194688,
+   "basis": {
+    "C0": 8.3,
+    "T20_K": 41.0,
+    "BW20_kHz": 97.0,
+    "BW10_kHz": null,
+    "Qe20": 2440.0,
+    "Qe_oscillation": 2980.0
+   }
+  },
+  {
+   "case": "class F at its guaranteed fixture Q",
+   "Q0": 23770.0,
+   "Q0_eta": 1966.0,
+   "sigma_uT": 10.0,
+   "pump_per_s": 1000.0,
+   "pump_model": "central",
+   "C0": 5.560062449221268,
+   "Q_m": 4275.131838371561,
+   "pair_polarisation": 0.5419639169373551,
+   "single_line_fwhm_MHz": 1.0637226298248346,
+   "Qe_oscillation_above": 5212.647911008161,
+   "bath_loss_weighted_K": 304.72757180761437,
+   "Qe_10dB": 2707.938549164535,
+   "gain_check_10dB_dB": 9.999999999999998,
+   "bandwidth_10dB_kHz_one_lorentzian": 422.76204166643146,
+   "bandwidth_10dB_kHz_voigt_triplet": 488.20882171345374,
+   "T_noise_10dB_K_bath_295_pol_0p5": 58.73900628034369,
+   "T_noise_10dB_K_bath_295_pol_model_quantum": 58.699055818109365,
+   "T_noise_10dB_K_bath_of_the_heat_model": 60.61894461986888,
+   "Qe_20dB": 4264.893745370314,
+   "gain_check_20dB_dB": 20.000000000000004,
+   "bandwidth_20dB_kHz_one_lorentzian": 122.4290519196392,
+   "bandwidth_20dB_kHz_voigt_triplet": 142.89456094047108,
+   "T_noise_20dB_K_bath_295_pol_0p5": 64.61290690837804,
+   "T_noise_20dB_K_bath_295_pol_model_quantum": 64.56896139992028,
+   "T_noise_20dB_K_bath_of_the_heat_model": 66.68083908185574,
+   "basis": {
+    "C0": 5.6,
+    "T20_K": 64.0,
+    "BW20_kHz": 123.0,
+    "BW10_kHz": null,
+    "Qe20": 4260.0,
+    "Qe_oscillation": 5200.0
+   }
+  },
+  {
+   "case": "class F at its catalogue Q",
+   "Q0": 27900.0,
+   "Q0_eta": 2309.0,
+   "sigma_uT": 10.0,
+   "pump_per_s": 1000.0,
+   "pump_model": "central",
+   "C0": 6.530103863302089,
+   "Q_m": 4272.520098308476,
+   "pair_polarisation": 0.5419639169373551,
+   "single_line_fwhm_MHz": 1.0637226298248346,
+   "Qe_oscillation_above": 5045.113200340615,
+   "bath_loss_weighted_K": 304.5293191511627,
+   "Qe_10dB": 2620.905296759035,
+   "gain_check_10dB_dB": 10.0,
+   "bandwidth_10dB_kHz_one_lorentzian": 433.9603594916983,
+   "bandwidth_10dB_kHz_voigt_triplet": 500.7707820026863,
+   "T_noise_10dB_K_bath_295_pol_0p5": 48.50978488776212,
+   "T_noise_10dB_K_bath_295_pol_model_quantum": 48.4710930243848,
+   "T_noise_10dB_K_bath_of_the_heat_model": 50.021947346151535,
+   "Qe_20dB": 4127.819891187775,
+   "gain_check_20dB_dB": 19.999999999999996,
+   "bandwidth_20dB_kHz_one_lorentzian": 126.13081638380548,
+   "bandwidth_20dB_kHz_voigt_triplet": 147.21510788078444,
+   "T_noise_20dB_K_bath_295_pol_0p5": 53.36076337653831,
+   "T_noise_20dB_K_bath_295_pol_model_quantum": 53.31820232682325,
+   "T_noise_20dB_K_bath_of_the_heat_model": 55.02414208076665,
+   "basis": {
+    "C0": 6.5,
+    "T20_K": 53.0,
+    "BW20_kHz": 126.0,
+    "BW10_kHz": null,
+    "Qe20": 4120.0,
+    "Qe_oscillation": 5040.0
+   }
+  }
+ ],
+ "B_band": {
+  "divided by 5": {
+   "C0": 1.0203817556861818,
+   "Qe_10dB": 555387.4375499665,
+   "T_noise_10dB_K": 13047.547266928823,
+   "Qe_20dB": 874712.7623685882,
+   "T_noise_20dB_K": 14352.30199362172,
+   "Qe_oscillation_above": 1069093.3762282745
+  },
+  "times 5": {
+   "C0": 25.509543892154547,
+   "Qe_10dB": 461.8515592589806,
+   "T_noise_10dB_K": 11.273078710770044,
+   "Qe_20dB": 727.3975352878182,
+   "T_noise_20dB_K": 12.40038658184705,
+   "Qe_oscillation_above": 889.0414320184444
+  }
+ },
+ "C_cooperativity_needed_at_20dB": {
+  "model": {
+   "300": 1.976567781854957,
+   "231": 2.2688590127643247,
+   "100": 3.9388401283572723,
+   "72": 5.089161505885942,
+   "35": 9.4702735150335,
+   "10": 31.680096786093145
+  },
+  "closed_form": {
+   "300": 1.9765677818549567,
+   "231": 2.2688590127643247,
+   "100": 3.9388401283572625,
+   "72": 5.0891615058858255,
+   "35": 9.4702735150335,
+   "10": 31.680096786093152
+  },
+  "basis": {
+   "300": 2.0,
+   "231": 2.3,
+   "100": 3.9,
+   "35": 9.5,
+   "10": 32.0
+  },
+  "form": "T = (1 - 1/G) [T_bath + C0 T_s] / (C0 - 1), T_s = h f / (2 k P) = 0.4703 K at P = 0.5"
+ },
+ "D_external_Q_coverage": {
+  "range": [
+   850.0,
+   23000.0
+  ],
+  "by_Q0": {
+   "20000": {
+    "C0_range_with_20dB_inside_the_range": [
+     1.7114624505928853,
+     20.25133689839572
+    ],
+    "C0_range_with_10dB_inside_the_range": [
+     1.4517337854747092,
+     13.22338478343331
+    ],
+    "C0_above_which_every_Qe_of_the_range_oscillates": 24.529411764705884,
+    "C0_below_which_no_Qe_of_the_range_oscillates": 1.8695652173913042,
+    "Qe_for_20dB_at_C0_1p5_and_28": [
+     32727.272727272728,
+     606.0606060606061
+    ],
+    "Qe_for_10dB_at_C0_1p5_and_28": [
+     20779.754131836627,
+     384.81026170067827
+    ]
+   },
+   "21790": {
+    "C0_range_with_20dB_inside_the_range": [
+     1.7751383399209488,
+     21.97433155080214
+    ],
+    "C0_range_with_10dB_inside_the_range": [
+     1.4921639592746958,
+     14.317377721550592
+    ],
+    "C0_above_which_every_Qe_of_the_range_oscillates": 26.63529411764706,
+    "C0_below_which_no_Qe_of_the_range_oscillates": 1.9473913043478261,
+    "Qe_for_20dB_at_C0_1p5_and_28": [
+     35656.36363636364,
+     660.3030303030304
+    ],
+    "Qe_for_10dB_at_C0_1p5_and_28": [
+     22639.542126636006,
+     419.250780122889
+    ]
+   },
+   "23770": {
+    "C0_range_with_20dB_inside_the_range": [
+     1.8455731225296443,
+     23.880213903743318
+    ],
+    "C0_range_with_10dB_inside_the_range": [
+     1.536885604036692,
+     15.527492815110488
+    ],
+    "C0_above_which_every_Qe_of_the_range_oscillates": 28.96470588235294,
+    "C0_below_which_no_Qe_of_the_range_oscillates": 2.033478260869565,
+    "Qe_for_20dB_at_C0_1p5_and_28": [
+     38896.36363636364,
+     720.3030303030304
+    ],
+    "Qe_for_10dB_at_C0_1p5_and_28": [
+     24696.73778568783,
+     457.34699603125614
+    ]
+   },
+   "27900": {
+    "C0_range_with_20dB_inside_the_range": [
+     1.9924901185770751,
+     27.855614973262032
+    ],
+    "C0_range_with_10dB_inside_the_range": [
+     1.6301686307372194,
+     18.05162177288947
+    ],
+    "C0_above_which_every_Qe_of_the_range_oscillates": 33.8235294117647,
+    "C0_below_which_no_Qe_of_the_range_oscillates": 2.21304347826087,
+    "Qe_for_20dB_at_C0_1p5_and_28": [
+     45654.545454545456,
+     845.4545454545455
+    ],
+    "Qe_for_10dB_at_C0_1p5_and_28": [
+     28987.757013912094,
+     536.8103150724462
+    ]
+   }
+  },
+  "basis": "REQ-RES-011: adjustable 850 to 23,000; REQ-MSR-001: coupling and receiver accept C0 1.5 to 28; table 8.3, times-5 row: 730 for 20 dB"
+ },
+ "E_bandwidth_requirement": {
+  "limits_kHz": {
+   "20dB": 75.0,
+   "10dB": 250.0
+  },
+  "rows": [
+   {
+    "sigma_uT": 0.0,
+    "pump_model": "central",
+    "C0": 7.1900256934926645,
+    "bw_10dB_kHz_one_lorentzian": 287.0897045864052,
+    "bw_10dB_kHz_voigt_triplet": 300.36790462706864,
+    "bw_20dB_kHz_one_lorentzian": 90.10330593499177,
+    "bw_20dB_kHz_voigt_triplet": 95.61710465172868
+   },
+   {
+    "sigma_uT": 0.0,
+    "pump_model": "conservative",
+    "C0": 4.21632019619237,
+    "bw_10dB_kHz_one_lorentzian": 249.27946885857435,
+    "bw_10dB_kHz_voigt_triplet": 260.51091649536613,
+    "bw_20dB_kHz_one_lorentzian": 73.9777551186128,
+    "bw_20dB_kHz_voigt_triplet": 78.21576620684013
+   },
+   {
+    "sigma_uT": 1.0,
+    "pump_model": "central",
+    "C0": 7.13794677232737,
+    "bw_10dB_kHz_one_lorentzian": 289.7741187663966,
+    "bw_10dB_kHz_voigt_triplet": 304.4086954192412,
+    "bw_20dB_kHz_one_lorentzian": 90.82399680143416,
+    "bw_20dB_kHz_voigt_triplet": 96.82580371967381
+   },
+   {
+    "sigma_uT": 1.0,
+    "pump_model": "conservative",
+    "C0": 4.185780471236468,
+    "bw_10dB_kHz_one_lorentzian": 251.14273844006343,
+    "bw_10dB_kHz_voigt_triplet": 263.5471405050886,
+    "bw_20dB_kHz_one_lorentzian": 74.38029253991071,
+    "bw_20dB_kHz_voigt_triplet": 78.95921480295634
+   },
+   {
+    "sigma_uT": 1.5,
+    "pump_model": "central",
+    "C0": 7.075954914863474,
+    "bw_10dB_kHz_one_lorentzian": 293.0158248209159,
+    "bw_10dB_kHz_voigt_triplet": 309.23107718292425,
+    "bw_20dB_kHz_one_lorentzian": 91.69018058356403,
+    "bw_20dB_kHz_voigt_triplet": 98.24785478050376
+   },
+   {
+    "sigma_uT": 1.5,
+    "pump_model": "conservative",
+    "C0": 4.14942767755159,
+    "bw_10dB_kHz_one_lorentzian": 253.37588802577028,
+    "bw_10dB_kHz_voigt_triplet": 267.1307116601061,
+    "bw_20dB_kHz_one_lorentzian": 74.85785414916519,
+    "bw_20dB_kHz_voigt_triplet": 79.8193521358365
+   },
+   {
+    "sigma_uT": 2.0,
+    "pump_model": "central",
+    "C0": 6.994248436202805,
+    "bw_10dB_kHz_one_lorentzian": 297.3632004830002,
+    "bw_10dB_kHz_voigt_triplet": 315.611358416951,
+    "bw_20dB_kHz_one_lorentzian": 92.8445590230142,
+    "bw_20dB_kHz_voigt_triplet": 100.0996460173399
+   },
+   {
+    "sigma_uT": 2.0,
+    "pump_model": "conservative",
+    "C0": 4.10151398560908,
+    "bw_10dB_kHz_one_lorentzian": 256.3406945414086,
+    "bw_10dB_kHz_voigt_triplet": 271.80617140660246,
+    "bw_20dB_kHz_one_lorentzian": 75.48331789886211,
+    "bw_20dB_kHz_voigt_triplet": 80.91556618432745
+   },
+   {
+    "sigma_uT": 3.0,
+    "pump_model": "central",
+    "C0": 6.786934654241068,
+    "bw_10dB_kHz_one_lorentzian": 308.7567830509154,
+    "bw_10dB_kHz_voigt_triplet": 331.95857448758585,
+    "bw_20dB_kHz_one_lorentzian": 95.82904509479235,
+    "bw_20dB_kHz_voigt_triplet": 104.7159866205279
+   },
+   {
+    "sigma_uT": 3.0,
+    "pump_model": "conservative",
+    "C0": 3.979942613948281,
+    "bw_10dB_kHz_one_lorentzian": 263.93844174312557,
+    "bw_10dB_kHz_voigt_triplet": 283.44638821594333,
+    "bw_20dB_kHz_one_lorentzian": 77.0381558357469,
+    "bw_20dB_kHz_voigt_triplet": 83.5271267041759
+   },
+   {
+    "sigma_uT": 4.3,
+    "pump_model": "central",
+    "C0": 6.467688769693313,
+    "bw_10dB_kHz_one_lorentzian": 327.24083107353357,
+    "bw_10dB_kHz_voigt_triplet": 357.73268083719256,
+    "bw_20dB_kHz_one_lorentzian": 100.53634053721059,
+    "bw_20dB_kHz_voigt_triplet": 111.6854497277162
+   },
+   {
+    "sigma_uT": 4.3,
+    "pump_model": "conservative",
+    "C0": 3.792732869790032,
+    "bw_10dB_kHz_one_lorentzian": 275.6814608641251,
+    "bw_10dB_kHz_voigt_triplet": 300.79063855762087,
+    "bw_20dB_kHz_one_lorentzian": 79.28558804665589,
+    "bw_20dB_kHz_voigt_triplet": 87.11893000509039
+   },
+   {
+    "sigma_uT": 10.0,
+    "pump_model": "central",
+    "C0": 5.101908778430909,
+    "bw_10dB_kHz_one_lorentzian": 416.05592850446664,
+    "bw_10dB_kHz_voigt_triplet": 480.68823482326206,
+    "bw_20dB_kHz_one_lorentzian": 120.22744178496883,
+    "bw_20dB_kHz_voigt_triplet": 140.3331439412224
+   },
+   {
+    "sigma_uT": 10.0,
+    "pump_model": "conservative",
+    "C0": 2.9918225523308184,
+    "bw_10dB_kHz_one_lorentzian": 318.0797735365733,
+    "bw_10dB_kHz_voigt_triplet": 362.91628059081677,
+    "bw_20dB_kHz_one_lorentzian": 84.37364131914427,
+    "bw_20dB_kHz_voigt_triplet": 95.83884806242354
+   }
+  ],
+  "smallest_at_the_expected_shim_1p5_to_3_uT": {
+   "20dB_one_lorentzian": 74.85785414916519,
+   "20dB_voigt_triplet": 79.8193521358365,
+   "10dB_one_lorentzian": 253.37588802577028,
+   "10dB_voigt_triplet": 267.1307116601061
+  }
+ },
+ "F_sensitivity_design_row": {
+  "10dB": {
+   "Qe": 2759.6350076922286,
+   "dB_per_percent_of_Qe": 0.1240630475070342,
+   "dB_per_percent_of_inversion": 0.15444938091831475,
+   "dB_per_percent_of_Q0": 0.02986121822359987,
+   "field_offset_of_the_spin_line": {
+    "0.5 uT": {
+     "gain_at_the_resonator_frequency_dB": 9.989264189861018,
+     "peak_gain_dB": 9.999473816668376,
+     "peak_shift_kHz": 11.5,
+     "change_at_fixed_frequency_dB": -0.01073581013898206
+    },
+    "1.0 uT": {
+     "gain_at_the_resonator_frequency_dB": 9.957217383321806,
+     "peak_gain_dB": 9.997897187803165,
+     "peak_shift_kHz": 22.75,
+     "change_at_fixed_frequency_dB": -0.04278261667819372
+    },
+    "2.3 uT": {
+     "gain_at_the_resonator_frequency_dB": 9.778386115767326,
+     "peak_gain_dB": 9.988887436189222,
+     "peak_shift_kHz": 52.5,
+     "change_at_fixed_frequency_dB": -0.22161388423267425
+    }
+   }
+  },
+  "20dB": {
+   "Qe": 4346.31357770018,
+   "dB_per_percent_of_Qe": 0.43893139001043247,
+   "dB_per_percent_of_inversion": 0.5487685209802974,
+   "dB_per_percent_of_Q0": 0.10429063739168674,
+   "field_offset_of_the_spin_line": {
+    "0.5 uT": {
+     "gain_at_the_resonator_frequency_dB": 19.915600628318,
+     "peak_gain_dB": 19.99690144675165,
+     "peak_shift_kHz": 9.75,
+     "change_at_fixed_frequency_dB": -0.08439937168200018
+    },
+    "1.0 uT": {
+     "gain_at_the_resonator_frequency_dB": 19.671774462895677,
+     "peak_gain_dB": 19.987662726696968,
+     "peak_shift_kHz": 19.25,
+     "change_at_fixed_frequency_dB": -0.32822553710432345
+    },
+    "2.3 uT": {
+     "gain_at_the_resonator_frequency_dB": 18.490513624139222,
+     "peak_gain_dB": 19.934930383341424,
+     "peak_shift_kHz": 44.25,
+     "change_at_fixed_frequency_dB": -1.509486375860778
+    }
+   }
+  }
+ },
+ "G_slice_band": {
+  "slice_bandwidth_kHz": 55.0,
+  "lorentzian_ratio_of_the_minus_1_dB_to_the_minus_3_dB_width": 0.5088471399095875,
+  "rows": [
+   {
+    "sigma_uT": 10.0,
+    "pump_model": "central",
+    "width_minus_3dB_kHz_10dB": 480.68823482326206,
+    "width_minus_1dB_kHz_10dB": 240.70567891312473,
+    "gain_drop_at_the_slice_edge_dB_10dB": 0.0588882520091385,
+    "noise_K_centre_and_slice_edge_10dB": [
+     65.21169959473808,
+     65.26781241394029
+    ],
+    "width_minus_3dB_kHz_15dB": 256.0128956744618,
+    "width_minus_1dB_kHz_15dB": 129.6774422133325,
+    "gain_drop_at_the_slice_edge_dB_15dB": 0.19820839990642014,
+    "noise_K_centre_and_slice_edge_15dB": [
+     70.16613842959731,
+     70.22594994561858
+    ],
+    "width_minus_3dB_kHz_20dB": 140.3331439412224,
+    "width_minus_1dB_kHz_20dB": 71.30385185911044,
+    "gain_drop_at_the_slice_edge_dB_20dB": 0.6225012515349277,
+    "noise_K_centre_and_slice_edge_20dB": [
+     71.73286955421187,
+     71.79172679766084
+    ],
+    "largest_gain_with_a_minus_1dB_width_of_the_slice_band_dB": 22.20026132194567
+   },
+   {
+    "sigma_uT": 10.0,
+    "pump_model": "conservative",
+    "width_minus_3dB_kHz_10dB": 362.91628059081677,
+    "width_minus_1dB_kHz_10dB": 181.3771041616174,
+    "gain_drop_at_the_slice_edge_dB_10dB": 0.10329801658125248,
+    "noise_K_centre_and_slice_edge_10dB": [
+     134.22058029499212,
+     134.24724070573473
+    ],
+    "width_minus_3dB_kHz_15dB": 181.00299862392131,
+    "width_minus_1dB_kHz_15dB": 91.55756944481446,
+    "gain_drop_at_the_slice_edge_dB_15dB": 0.38890514557898115,
+    "noise_K_centre_and_slice_edge_15dB": [
+     144.41794763219468,
+     144.39091662782474
+    ],
+    "width_minus_3dB_kHz_20dB": 95.83884806242354,
+    "width_minus_1dB_kHz_20dB": 48.67112294833209,
+    "gain_drop_at_the_slice_edge_dB_20dB": 1.2401998543876225,
+    "noise_K_centre_and_slice_edge_20dB": [
+     147.6426383244913,
+     147.57363934617476
+    ],
+    "largest_gain_with_a_minus_1dB_width_of_the_slice_band_dB": 19.01160494214705
+   },
+   {
+    "sigma_uT": 2.0,
+    "pump_model": "central",
+    "width_minus_3dB_kHz_10dB": 315.611358416951,
+    "width_minus_1dB_kHz_10dB": 155.98318151922774,
+    "gain_drop_at_the_slice_edge_dB_10dB": 0.13987524509606075,
+    "noise_K_centre_and_slice_edge_10dB": [
+     44.748134552460996,
+     44.906320745370415
+    ],
+    "width_minus_3dB_kHz_15dB": 176.26824771265697,
+    "width_minus_1dB_kHz_15dB": 89.01710262953216,
+    "gain_drop_at_the_slice_edge_dB_15dB": 0.4106148738112996,
+    "noise_K_centre_and_slice_edge_15dB": [
+     48.14786032240716,
+     48.33739939275297
+    ],
+    "width_minus_3dB_kHz_20dB": 100.0996460173399,
+    "width_minus_1dB_kHz_20dB": 50.82236421085753,
+    "gain_drop_at_the_slice_edge_dB_20dB": 1.1499862199659638,
+    "noise_K_centre_and_slice_edge_20dB": [
+     49.2229480077071,
+     49.425440457287365
+    ],
+    "largest_gain_with_a_minus_1dB_width_of_the_slice_band_dB": 19.29816369904907
+   },
+   {
+    "sigma_uT": 2.0,
+    "pump_model": "conservative",
+    "width_minus_3dB_kHz_10dB": 271.80617140660246,
+    "width_minus_1dB_kHz_10dB": 135.2157736575216,
+    "gain_drop_at_the_slice_edge_dB_10dB": 0.184416768350248,
+    "noise_K_centre_and_slice_edge_10dB": [
+     86.41823240257048,
+     86.70512353651614
+    ],
+    "width_minus_3dB_kHz_15dB": 146.31970381700359,
+    "width_minus_1dB_kHz_15dB": 74.00604527677714,
+    "gain_drop_at_the_slice_edge_dB_15dB": 0.5815106514844377,
+    "noise_K_centre_and_slice_edge_15dB": [
+     92.9838310499906,
+     93.30574038810211
+    ],
+    "width_minus_3dB_kHz_20dB": 80.91556618432745,
+    "width_minus_1dB_kHz_20dB": 41.09870382038293,
+    "gain_drop_at_the_slice_edge_dB_20dB": 1.6531637452191816,
+    "noise_K_centre_and_slice_edge_20dB": [
+     95.06005564282748,
+     95.38910669465068
+    ],
+    "largest_gain_with_a_minus_1dB_width_of_the_slice_band_dB": 17.514390612588862
+   }
+  ],
+  "note": "exact Voigt-triplet line; the noise temperature inside the band changes little, so the limit is gain flatness, which a reconstruction can correct if the gain curve is measured"
+ }
+}

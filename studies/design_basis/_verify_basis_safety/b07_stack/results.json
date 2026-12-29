@@ -1,0 +1,326 @@
+{
+ "script": "studies/design_basis/_verify_basis_safety/b07_stack/run.py",
+ "A_stack": {
+  "wire_centre_behind_skin_mm": {
+   "low": 1.228,
+   "nominal": 1.33,
+   "high": 1.407
+  },
+  "basis_mm": 1.2,
+  "excess_over_REQ_RFC_002_mm": {
+   "low": 0.028000000000000025,
+   "nominal": 0.13000000000000012,
+   "high": 0.20700000000000007
+  },
+  "cover_thickness_that_would_keep_the_wire_centre_at_1p2_mm": {
+   "low": 0.6719999999999999,
+   "nominal": 0.5699999999999998,
+   "high": 0.4929999999999999
+  },
+  "space_between_foil_plane_5p7_and_magnet_face_7p0_mm": 1.3,
+  "foil_bond_board_and_masks_mm": {
+   "0.6 mm board": 0.735,
+   "0.8 mm board": 0.935,
+   "1.0 mm board": 1.135,
+   "1.2 mm board": 1.335
+  },
+  "left_for_insulation_clearance_and_any_cassette_skin_mm": {
+   "0.6 mm board": 0.5650000000000001,
+   "0.8 mm board": 0.365,
+   "1.0 mm board": 0.16500000000000004,
+   "1.2 mm board": -0.03499999999999992
+  },
+  "stack_tolerance_root_sum_square_mm": 0.1593737745050923,
+  "stack_tolerance_terms": "cover 0.05, cast former 0.10, bond lines 0.02, board thickness 10 % of 1.0 mm, flatness of the cube faces 0.05 (E); REQ-PLT-004 allows +-0.2",
+  "findings": [
+   "wire and cover: 0.7 mm cover plus 0.5 mm wire radius is exactly the 1.2 mm of REQ-RFC-002; the screen that the basis puts between cover and coil, its base film and the wire enamel need 0.08 to 0.16 mm that the stack does not have",
+   "Gx and Gy overlap in plan and need the two copper layers of the board; they cannot both lie in the plane at 6.4 mm (b06 gives the efficiencies on the real planes)",
+   "between the board and the magnet face 0.17 mm (1.0 mm board), 0.37 mm (0.8 mm) or 0.57 mm (0.6 mm) remain: an exchangeable cassette can have no wall of its own on that side with a 1.0 mm board, and a 1.2 mm board does not fit at all",
+   "the former is 5.0 mm from cover to foil with the wire tangent to the cover: consistent with '44 mm x 5 mm' and with '4.5 mm behind the wire centre'"
+  ]
+ },
+ "B_cost_of_changes": {
+  "B1_uT_per_A_basis_stack": [
+   108.02664383634654,
+   62.53475521819848,
+   34.28554354100964,
+   19.26143512400879
+  ],
+  "wire_plane_moved_back": {
+   "wire centre 1.33 mm, foil stays at 5.7 mm": {
+    "B1_change_percent": [
+     -2.8783755787799126,
+     -3.1365919637959316,
+     -3.1697861394759386,
+     -3.146495588924736
+    ],
+    "inductance_change_percent": -1.4602062352696676
+   },
+   "wire centre 1.33 mm, foil at 5.83 mm (4.5 mm kept)": {
+    "B1_change_percent": [
+     -1.1824260224839622,
+     -1.540143978476105,
+     -1.5331445583347647,
+     -1.4335265216861792
+    ],
+    "inductance_change_percent": 0.0
+   },
+   "wire centre 1.28 mm (thin flex, foil at 5.7 mm)": {
+    "B1_change_percent": [
+     -1.7705620699792868,
+     -1.9327138916403586,
+     -1.9536416642539245,
+     -1.93908758425827
+    ],
+    "inductance_change_percent": -0.8925887054062831
+   },
+   "wire centre 1.36 mm, foil stays at 5.7 mm": {
+    "B1_change_percent": [
+     -3.543482790086583,
+     -3.857430325223543,
+     -3.897693432137772,
+     -3.869293243913541
+    ],
+    "inductance_change_percent": -1.8044380644772873
+   }
+  },
+  "plate_axis_basis": {
+   "B0_mT": [
+    68.96928095432243,
+    63.332015738636116,
+    57.33759761478046,
+    51.341887559833694
+   ],
+   "gradient_T_per_m": [
+    1.0613166996462087,
+    1.176953244582113,
+    1.2090518330083733,
+    1.1808685221679354
+   ],
+   "larmor_MHz": [
+    2.9365380425084826,
+    2.696517506807433,
+    2.441290301016167,
+    2.186008088057293
+   ],
+   "basis_B0_mT": [
+    68.97,
+    63.33,
+    57.34,
+    51.34
+   ],
+   "basis_gradient_T_per_m": [
+    1.061,
+    1.177,
+    1.209,
+    1.181
+   ]
+  },
+  "magnet_face_moved_back": {
+   "7.13 mm": {
+    "B0_change_percent": [
+     -0.20046227794788818,
+     -0.24177316948795768,
+     -0.27411954259788374,
+     -0.29883035337426866
+    ],
+    "gradient_change_percent": [
+     0.4130620103876437,
+     0.15048987142411985,
+     -0.004767484388012999,
+     -0.1148377675091794
+    ],
+    "larmor_change_kHz": [
+     -5.886651052818752,
+     -6.519455842005859,
+     -6.692053806632117,
+     -6.532455694331635
+    ]
+   },
+   "7.2 mm": {
+    "B0_change_percent": [
+     -0.3087433341302348,
+     -0.37210769554935075,
+     -0.4217156446514436,
+     -0.4595957972799769
+    ],
+    "gradient_change_percent": [
+     0.6319841278459526,
+     0.22959222234888443,
+     -0.008718206578173238,
+     -0.17762278763344685
+    ],
+    "larmor_change_kHz": [
+     -9.066365460443286,
+     -10.033949154665944,
+     -10.29530313074352,
+     -10.046801300911783
+    ]
+   },
+   "7.3 mm": {
+    "B0_change_percent": [
+     -0.463836728970346,
+     -0.5584764275337051,
+     -0.6325555172822961,
+     -0.6890841823530391
+    ],
+    "gradient_change_percent": [
+     0.940557776959694,
+     0.34026536963351894,
+     -0.016030780199616235,
+     -0.2684576057782828
+    ],
+    "larmor_change_kHz": [
+     -13.620742001341236,
+     -15.059414639839229,
+     -15.442516491955399,
+     -15.06343595976088
+    ]
+   },
+   "8.0 mm": {
+    "B0_change_percent": [
+     -1.5622761806053709,
+     -1.8684645442812675,
+     -2.1077175559230166,
+     -2.2894413615396902
+    ],
+    "gradient_change_percent": [
+     2.969350109360569,
+     1.0395328824469363,
+     -0.12109827946663598,
+     -0.9408952889040867
+    ],
+    "larmor_change_kHz": [
+     -45.87683437252527,
+     -50.3834735450341,
+     -51.45550426556352,
+     -50.04737333458667
+    ]
+   }
+  }
+ },
+ "C_joints": {
+  "sensitivity_at_5_10_15_20_mm_percent": {
+   "joints along B0 0.10 mm (across 0.05)": {
+    "B0": [
+     -0.9007840058108729,
+     -0.8281569196236238,
+     -0.7701413890126241,
+     -0.7123581660745226
+    ],
+    "gradient": [
+     -2.2456092100347824,
+     -1.4683218522984043,
+     -1.3178040829434856,
+     -1.2132621661311682
+    ]
+   },
+   "joints across B0 0.10 mm (along 0.05)": {
+    "B0": [
+     -0.18235980592758994,
+     -0.1759448527709262,
+     -0.1685217062670219,
+     -0.16041555330044144
+    ],
+    "gradient": [
+     -0.25712489239224645,
+     -0.2510870494822126,
+     -0.2426228308472833,
+     -0.23305946618147333
+    ]
+   },
+   "all joints 0.10 mm": {
+    "B0": [
+     -1.080763084383607,
+     -1.002005563239805,
+     -0.9367829464441257,
+     -0.8711037813707745
+    ],
+    "gradient": [
+     -2.4948148778066948,
+     -1.7148957490056516,
+     -1.5565312623566419,
+     -1.4428514575952511
+    ]
+   },
+   "cubes that touch": {
+    "B0": [
+     1.0948326507538297,
+     1.014840910604975,
+     0.9478793899392768,
+     0.8804667943998146
+    ],
+    "gradient": [
+     2.5165376411501628,
+     1.7452966839761386,
+     1.5844567138951993,
+     1.4667592220769743
+    ]
+   },
+   "across 0.089 mm (sorted cubes, see below)": {
+    "B0": [
+     -0.14226418538018093,
+     -0.13725680932497042,
+     -0.1314627231512433,
+     -0.12513583992049826
+    ],
+    "gradient": [
+     -0.20062569335953517,
+     -0.1959099414347465,
+     -0.18930045922258554,
+     -0.181833192294234
+    ]
+   },
+   "across 0.128 mm (cubes as bought)": {
+    "B0": [
+     -0.2843611589412154,
+     -0.2743727221396708,
+     -0.2628131316221083,
+     -0.25018832052329243
+    ],
+    "gradient": [
+     -0.40076705261521406,
+     -0.3913797237273253,
+     -0.37821311896507614,
+     -0.3633341357277109
+    ]
+   }
+  },
+  "joint_between_chains_from_cube_size": {
+   "cube size +-0.1 mm": {
+    "mean_joint_between_chains_mm": 0.12792012060294267,
+    "largest_joint_in_a_chain_mean_mm": 0.20565398537952762,
+    "share_of_joints_above_0p10_mm": 0.62696875,
+    "chain_length_spread_rms_mm": 0.16277348413476111
+   },
+   "cube size +-0.05 mm": {
+    "mean_joint_between_chains_mm": 0.08892036409508719,
+    "largest_joint_in_a_chain_mean_mm": 0.12771527403003077,
+    "share_of_joints_above_0p10_mm": 0.3756,
+    "chain_length_spread_rms_mm": 0.08200589561967937
+   },
+   "cube size +-0.02 mm": {
+    "mean_joint_between_chains_mm": 0.06554534172287148,
+    "largest_joint_in_a_chain_mean_mm": 0.08111187752891276,
+    "share_of_joints_above_0p10_mm": 0.0,
+    "chain_length_spread_rms_mm": 0.03302397195424378
+   }
+  },
+  "note": "head-to-tail joints are set by the film (0.05 mm).  Chains registered on one flat side meet the next chain at their widest cube, so the joint between chains is the film plus the lag of each cube behind the widest: closed form 0.05 + tol (n - 1) / (n + 1) for n = 8",
+  "basis": "REQ-PLT-003: 0.05 nominal, 0.10 max; c1: -2.0 % B0 and -3.4 % gradient per 0.1 mm at 10 mm"
+ },
+ "D_housing_depth_mm": {
+  "stack to the magnet face": 7.0,
+  "magnet": 12.7,
+  "tray floor": 2.0,
+  "clearance": 0.5,
+  "front-end board": 1.6,
+  "tallest parts on it (capacitor card with contacts, can)": 9.0,
+  "clearance to the wall": 1.0,
+  "back wall": 2.6,
+  "total": 36.4,
+  "housing": 38.0,
+  "spare": 1.6000000000000014
+ },
+ "runtime_s": 0.03172183036804199
+}

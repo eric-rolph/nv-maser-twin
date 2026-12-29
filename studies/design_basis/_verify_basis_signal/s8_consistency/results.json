@@ -1,0 +1,904 @@
+{
+ "script": "studies/design_basis/_verify_basis_signal/s8_consistency/run.py",
+ "T_section_8_1_table": {
+  "cells_checked": 164,
+  "cells_not_equal_to_the_rounded_model": 0,
+  "details": []
+ },
+ "T2_section_8_2_table": {
+  "cells_checked": 81,
+  "cells_not_equal_to_the_rounded_model": 0,
+  "details": []
+ },
+ "Y_yaml_against_c1": [
+  {
+   "key": "plate_b0_on_axis_T",
+   "yaml": [
+    0.06897,
+    0.06333,
+    0.05734,
+    0.05134
+   ],
+   "largest_rel_difference_to_c1": 4.189895146300415e-05
+  },
+  {
+   "key": "plate_larmor_Hz",
+   "yaml": [
+    2936500.0,
+    2696500.0,
+    2441300.0,
+    2186000.0
+   ],
+   "largest_rel_difference_to_c1": 1.2965699882072634e-05
+  },
+  {
+   "key": "plate_gradient_T_per_m",
+   "yaml": [
+    1.061,
+    1.177,
+    1.209,
+    1.181
+   ],
+   "largest_rel_difference_to_c1": 0.00029840259083235843
+  },
+  {
+   "key": "coil_resistance_total_ohm",
+   "yaml": [
+    0.1094,
+    0.1051,
+    0.1002,
+    0.09521
+   ],
+   "largest_rel_difference_to_c1": 0.0004459590513988809
+  },
+  {
+   "key": "coil_q_model",
+   "yaml": [
+    83.7,
+    80.1,
+    76.0,
+    71.6
+   ],
+   "largest_rel_difference_to_c1": 0.0005020849274548489
+  },
+  {
+   "key": "rf_tank_c_parallel_F",
+   "yaml": [
+    5.648e-09,
+    6.706e-09,
+    8.193e-09,
+    1.023e-08
+   ],
+   "largest_rel_difference_to_c1": 0.0003364119294397838
+  },
+  {
+   "key": "rf_tank_c_series_F",
+   "yaml": [
+    2.86e-10,
+    3.34e-10,
+    4.01e-10,
+    4.92e-10
+   ],
+   "largest_rel_difference_to_c1": 0.0009406555991138266
+  },
+  {
+   "key": "rf_tank_voltage_model_V",
+   "yaml": [
+    137.0,
+    217.0,
+    328.0,
+    308.0
+   ],
+   "largest_rel_difference_to_c1": 0.0015980664758801222
+  },
+  {
+   "key": "rf_peak_power_model_W",
+   "yaml": [
+    12.2,
+    35.0,
+    93.1,
+    96.8
+   ],
+   "largest_rel_difference_to_c1": 0.0018430745270685556
+  },
+  {
+   "key": "rf_coil_peak_current_model_A",
+   "yaml": [
+    14.9,
+    25.8,
+    43.1,
+    45.1
+   ],
+   "largest_rel_difference_to_c1": 0.0030721582706066952
+  },
+  {
+   "key": "rf_pulse_180_s",
+   "yaml": [
+    1.45e-05,
+    1.45e-05,
+    1.59e-05,
+    2.7e-05
+   ],
+   "largest_rel_difference_to_c1": 0.003215290798839421
+  },
+  {
+   "key": "rf_average_power_model_W",
+   "yaml": [
+    0.053,
+    0.15,
+    0.42,
+    0.7
+   ],
+   "largest_rel_difference_to_c1": 0.009461345046759773
+  },
+  {
+   "key": "rf_dead_time_passive_s",
+   "yaml": [
+    0.0001915,
+    0.000199,
+    0.0002081,
+    0.0002186
+   ],
+   "largest_rel_difference_to_c1": 0.00015488641080341203
+  },
+  {
+   "key": "seq_echo_spacing_s",
+   "yaml": [
+    0.000419,
+    0.000434,
+    0.000456,
+    0.000504
+   ],
+   "largest_rel_difference_to_c1": 0.0010505675547241022
+  },
+  {
+   "key": "seq_echo_count",
+   "yaml": [
+    147,
+    138,
+    129,
+    117
+   ],
+   "largest_rel_difference_to_c1": 0.0
+  },
+  {
+   "key": "seq_repetition_time_s",
+   "yaml": [
+    0.49,
+    0.473,
+    0.455,
+    0.437
+   ],
+   "largest_rel_difference_to_c1": 0.0006323354153368044
+  },
+  {
+   "key": "seq_slice_fwhm_m",
+   "yaml": [
+    0.00121,
+    0.00107,
+    0.000971,
+    0.000684
+   ],
+   "largest_rel_difference_to_c1": 0.0027117237207240352
+  },
+  {
+   "key": "seq_slice_fwhm_rectangular_pulses_m",
+   "yaml": [
+    0.0016,
+    0.00144,
+    0.00129,
+    0.00078
+   ],
+   "largest_rel_difference_to_c1": 0.0031104199066882554
+  },
+  {
+   "key": "seq_gradient_times_echo_spacing_model_T_s_per_m",
+   "yaml": [
+    0.000445,
+    0.000511,
+    0.000551,
+    0.000595
+   ],
+   "largest_rel_difference_to_c1": 0.0008729078334306362
+  },
+  {
+   "key": "seq_slice_bandwidth_Hz",
+   "yaml": [
+    54700.0,
+    53800.0,
+    50000.0,
+    34400.0
+   ],
+   "largest_rel_difference_to_c1": 0.0007372284863473855
+  },
+  {
+   "key": "perf_snr_per_root_second_model",
+   "yaml": [
+    36.3,
+    15.9,
+    6.99,
+    2.8
+   ],
+   "largest_rel_difference_to_c1": 0.001376320337443393
+  },
+  {
+   "key": "perf_snr_per_root_second_rectangular_pulses_model",
+   "yaml": [
+    44.0,
+    19.5,
+    8.47,
+    3.1
+   ],
+   "largest_rel_difference_to_c1": 0.001443061153306946
+  },
+  {
+   "key": "perf_tank_shape_factor_model",
+   "yaml": [
+    0.826,
+    0.818,
+    0.826,
+    0.903
+   ],
+   "largest_rel_difference_to_c1": 0.000383198088382386
+  },
+  {
+   "key": "perf_time_to_snr20_s",
+   "yaml": [
+    0.494,
+    2.57,
+    13.3,
+    82.9
+   ],
+   "largest_rel_difference_to_c1": 0.0011422415219897175
+  },
+  {
+   "key": "perf_snr_per_root_second_bring_up_amplifier_model",
+   "yaml": [
+    36.3,
+    15.3,
+    5.65,
+    2.05
+   ],
+   "largest_rel_difference_to_c1": 0.002515540877324085
+  },
+  {
+   "key": "perf_fluid_over_muscle_decay_ratio_model",
+   "yaml": [
+    4.12,
+    3.46,
+    3.13,
+    2.78
+   ],
+   "largest_rel_difference_to_c1": 0.0014572692041411317
+  },
+  {
+   "key": "coil_b1_perp_per_ampere_min_T_per_A",
+   "yaml": [
+    0.000108,
+    6.2e-05,
+    3.4e-05,
+    1.9e-05
+   ],
+   "largest_rel_difference_to_c1": 0.013572982481160123
+  },
+  {
+   "key": "coil_inductance_H",
+   "yaml": 4.96e-07,
+   "largest_rel_difference_to_c1": 0.0009434058231543307
+  }
+ ],
+ "L_logical_checks": [
+  {
+   "id": "L1",
+   "requirement": "REQ-RFC-012",
+   "statement": "dead time max 191 / 199 / 208 / 219 us is the model value rounded; rounded down at three stations",
+   "limit_us": [
+    191,
+    199,
+    208,
+    219
+   ],
+   "model_us": [
+    191.47034384566643,
+    199.01287677898267,
+    208.1025814724584,
+    218.58094374106972
+   ],
+   "model_minus_limit_us": [
+    0.4703438456664344,
+    0.012876778982672477,
+    0.10258147245841087,
+    -0.41905625893028287
+   ],
+   "own_coil_us": [
+    178.74690659480166,
+    184.69317319633095,
+    191.71226277317297,
+    199.61448155607277
+   ]
+  },
+  {
+   "id": "L2",
+   "requirement": "REQ-RFC-004",
+   "statement": "B1 'min' equals the filament model rounded down; a solid 1.0 mm wire carries its current off centre",
+   "limit_uT_per_A": [
+    108,
+    62,
+    34,
+    19
+   ],
+   "model": [
+    108.02664382208347,
+    62.534755209941835,
+    34.28554353648282,
+    19.26143512146566
+   ],
+   "margin_of_model": [
+    0.00024670205632837394,
+    0.008625084031320007,
+    0.008398339308318237,
+    0.013759743235034705
+   ],
+   "own_real_current_distribution": [
+    107.59935594039712,
+    61.426456772959085,
+    33.54111449267572,
+    18.844154269242022
+   ],
+   "own_margin": [
+    -0.003709667218545154,
+    -0.009250697210337333,
+    -0.0134966325683612,
+    -0.008202406881998803
+   ]
+  },
+  {
+   "id": "L3",
+   "requirement": "REQ-RFC-008 / REQ-ELE-003",
+   "statement": "100 W at the coil against the power the stated pulses need",
+   "model_need_W": [
+    12.222527028222123,
+    35.01822551505431,
+    93.10931813995835,
+    96.80883295901708
+   ],
+   "margin_of_model": [
+    7.1816141432207505,
+    1.8556558343314702,
+    0.07400636152961448,
+    0.032963593749073095
+   ],
+   "own_coil_need_W": [
+    13.0929644145661,
+    38.82113621935164,
+    104.90349259053522,
+    110.10249570031898
+   ]
+  },
+  {
+   "id": "L4",
+   "requirement": "REQ-SEQ-004",
+   "statement": "acceptance thresholds against the model they are derived from",
+   "acceptance": [
+    28.0,
+    12.0,
+    5.4,
+    2.1
+   ],
+   "model": [
+    28.46951013960332,
+    12.482780304400785,
+    5.482743197807572,
+    2.1959930920380653
+   ],
+   "margin": [
+    0.016768219271547036,
+    0.040231692033398714,
+    0.01532281440880956,
+    0.04571099620860242
+   ],
+   "acceptance_30W": [
+    28.0,
+    11.5,
+    4.3,
+    1.55
+   ],
+   "model_30W": [
+    28.46951013960332,
+    11.965101298582095,
+    4.431447132519017,
+    1.6044879693676908
+   ],
+   "margin_30W": [
+    0.016768219271547036,
+    0.040443591181051675,
+    0.030569100585817743,
+    0.03515352862431653
+   ],
+   "own_like_for_like": [
+    28.82101941472076,
+    12.540830527987472,
+    5.496857731900859,
+    2.1632360726113458
+   ],
+   "own_like_for_like_margin_window_extended": [
+    0.02932212195431272,
+    0.04506921066562275,
+    0.01793661701867766,
+    0.03011241552921229
+   ],
+   "own_like_for_like_margin_window_plus_2_loaded_time_constants": [
+    0.024643771182507823,
+    0.04050168366360363,
+    0.014234732298567865,
+    0.02815710564714613
+   ],
+   "own_like_for_like_margin_window_symmetric": [
+    -0.08775914353075398,
+    -0.08217070617180322,
+    -0.09537153528574782,
+    -0.015201325396485443
+   ],
+   "own_with_coil_of_s1": [
+    30.327682202814795,
+    13.076599450117447,
+    5.42427882476956,
+    2.083986698221633
+   ],
+   "own_margin_with_coil_of_s1": [
+    0.08313150724338558,
+    0.0897166208431206,
+    0.004496078661029523,
+    -0.007625381799222453
+   ],
+   "own_with_coil_of_s1_shortest_allowed_pulse_without_the_grid": [
+    30.713229723332375,
+    13.136864763627528,
+    5.537369198829421,
+    2.123630391614285
+   ],
+   "own_margin_with_coil_of_s1_without_the_grid": [
+    0.09690106154758493,
+    0.09473873030229396,
+    0.025438740523966885,
+    0.011252567435373617
+   ],
+   "phantom_at_293K_instead_of_310K_factor": 1.063209912691685
+  },
+  {
+   "id": "L5",
+   "requirement": "REQ-SEQ-010 against REQ-RFC-013",
+   "statement": "minimum gain 1.5; a 30 us transient is 'acceptable' in REQ-RFC-013",
+   "gain_10us": [
+    1.760605117091202,
+    1.7900180393182132,
+    1.769560747240679,
+    1.5844896662578893
+   ],
+   "gain_30us": [
+    1.5546932572481809,
+    1.5835997255090675,
+    1.5896306571730592,
+    1.4949021874234734
+   ],
+   "below_1p5_with_30us": [
+    false,
+    false,
+    false,
+    true
+   ]
+  },
+  {
+   "id": "L6",
+   "requirement": "REQ-ELE-003",
+   "statement": "'duty below 1 %' against the duty of the protocols of the basis (average over peak power)",
+   "passive_100W": [
+    0.0043653720070967435,
+    0.004243336084650956,
+    0.00450575650990034,
+    0.007234809869452823
+   ],
+   "passive_30W": [
+    0.0043653720070967435,
+    0.005023353227543587,
+    0.00790462596859845,
+    0.01176970405168733
+   ],
+   "damped_Q4_10us_100W": [
+    0.013446804800936964,
+    0.013507667237688677,
+    0.010740063615296145,
+    0.010329635937490731
+   ],
+   "damped_Q4_10us_30W": [
+    0.013446804800936964,
+    0.016285582853196524,
+    0.024436400529883294,
+    0.035690000478106165
+   ]
+  },
+  {
+   "id": "L7",
+   "requirement": "REQ-RFC-018",
+   "statement": "'loaded Q at most Q/2' with 'return loss of the amplifier output 10 dB or more'",
+   "loaded_Q_over_Q_against_source": [
+    {
+     "source_ohm": 5.0,
+     "return_loss_dB": 1.743003514378003,
+     "loaded_Q_over_Q": 0.9033204288002922,
+     "expected_50_over_50_plus_rs": 0.9090909090909091
+    },
+    {
+     "source_ohm": 25.97,
+     "return_loss_dB": 9.997767112007697,
+     "loaded_Q_over_Q": 0.646096636712068,
+     "expected_50_over_50_plus_rs": 0.6581545346847439
+    },
+    {
+     "source_ohm": 50.0,
+     "return_loss_dB": 180.0,
+     "loaded_Q_over_Q": 0.4984800251116887,
+     "expected_50_over_50_plus_rs": 0.5
+    },
+    {
+     "source_ohm": 96.25,
+     "return_loss_dB": 9.999682753583333,
+     "loaded_Q_over_Q": 0.37798950610489124,
+     "expected_50_over_50_plus_rs": 0.3418803418803419
+    },
+    {
+     "source_ohm": 500.0,
+     "return_loss_dB": 1.743003514378003,
+     "loaded_Q_over_Q": 0.44199091398570595,
+     "expected_50_over_50_plus_rs": 0.09090909090909091
+    }
+   ]
+  },
+  {
+   "id": "L8",
+   "requirement": "REQ-RFC-001 / REQ-RFC-006",
+   "statement": "L +-10 % against capacitors with +-2 % trim; the card is tuned for transmit only",
+   "detuning_per_percent_of_C_parallel_kHz": [
+    13.974423656512151,
+    12.842457224043834,
+    11.636887225642138,
+    10.428942496118307
+   ],
+   "coil_half_bandwidth_kHz": [
+    17.540601646312485,
+    16.8406462167914,
+    16.067932532859608,
+    15.26073711531619
+   ],
+   "receive_resonance_offset_if_transmit_branch_open_kHz": [
+    68.9739928023913,
+    61.72839436919894,
+    54.20086585929617,
+    46.862007594113706
+   ],
+   "receive_resonance_offset_if_c_series_grounded_kHz": [
+    -4.412212715457193,
+    -4.546248760514427,
+    -4.715590844876599,
+    -4.922505989943631
+   ],
+   "snr_factor_if_transmit_branch_open": [
+    0.6889043230608767,
+    0.7160845170966976,
+    0.7399218718367382,
+    0.7444142146837053
+   ],
+   "snr_factor_if_c_series_grounded": [
+    0.9932432312755399,
+    0.9934166491579244,
+    0.993831465522136,
+    0.9944838060351185
+   ],
+   "snr_factor_for_10_kHz_and_17_kHz": [
+    [
+     0.998219294175314,
+     0.9830823849605864
+    ],
+    [
+     0.9960991030740685,
+     0.9787489950587682
+    ],
+    [
+     0.992533618018385,
+     0.9714552889268875
+    ],
+    [
+     0.9849366520044699,
+     0.9553457448268643
+    ]
+   ],
+   "own_capacitors_nF_pF": [
+    [
+     5.707767990714898,
+     299.54491595337885
+    ],
+    [
+     6.776398112980204,
+     351.1706285651616
+    ],
+    [
+     8.277717608753205,
+     423.4318183004373
+    ],
+    [
+     10.338422885392976,
+     522.5352421032734
+    ]
+   ]
+  },
+  {
+   "id": "L9",
+   "requirement": "REQ-RCV-006",
+   "statement": "SNR bandwidth 55 kHz min against 0.509 f0 sqrt(4kTR) / e_n with one 0.8 nV device",
+   "one_device_kHz": [
+    79.55521492685149,
+    71.58028136269107,
+    63.300947588480774,
+    55.23957179795709
+   ],
+   "slice_bandwidth_kHz": [
+    54.66530315555712,
+    53.76531720600112,
+    49.96316573095504,
+    34.38985919255221
+   ]
+  },
+  {
+   "id": "L10",
+   "requirement": "REQ-GRD-006",
+   "statement": "field of view 25 to 30 mm against 80 % of the slice signal inside 15.6 mm radius (31 mm diameter)",
+   "r80_mm": 15.572411502397435,
+   "fraction_outside_15mm_radius": "about 21 % (s6_slice)"
+  },
+  {
+   "id": "L11",
+   "requirement": "REQ-RCV-006 against the noise law of the SNR figures",
+   "statement": "-1 dB SNR bandwidth of the law 300 K + T_pre (1 + x^2 / 2), x = 2 Q df / f0, that the SNR figures of 8.1 use",
+   "minimum_kHz": 55.0,
+   "with_75K_kHz": [
+    56.44972085367609,
+    54.19710248253078,
+    51.71033197632849,
+    49.11258943206827
+   ],
+   "with_25K_kHz": [
+    91.02243986836805,
+    87.39020188502288,
+    83.38040492864891,
+    79.19167093753957
+   ],
+   "with_75K_own_coil_kHz": [
+    60.706003209329694,
+    58.63967129268243,
+    56.37456766523107,
+    54.0251470733745
+   ]
+  },
+  {
+   "id": "L12",
+   "requirement": "REQ-RCV-002",
+   "statement": "e_n^2 / (4 k Q w L) for one 0.8 nV device, plus 10.5 K of front-end loss and 0.7 K of later stages; limit 25 K with two devices",
+   "tank_resistance_ohm_basis": [
+    766.7755666754348,
+    673.4249786836365,
+    578.5225967586814,
+    488.3930753193453
+   ],
+   "one_device_K_basis": [
+    15.11361776420456,
+    17.208676827397685,
+    20.03163383866556,
+    23.728331565893605
+   ],
+   "total_two_devices_K_basis": [
+    18.75680888210228,
+    19.804338413698844,
+    21.21581691933278,
+    23.0641657829468
+   ],
+   "total_one_device_K_basis": [
+    26.313617764204558,
+    28.408676827397684,
+    31.23163383866556,
+    34.9283315658936
+   ],
+   "one_device_K_own_coil": [
+    16.446507450601242,
+    18.833732292163536,
+    22.079957563931263,
+    26.37638793570207
+   ],
+   "total_two_devices_K_own_coil": [
+    19.42325372530062,
+    20.61686614608177,
+    22.239978781965632,
+    24.388193967851034
+   ],
+   "total_one_device_K_own_coil": [
+    27.64650745060124,
+    30.033732292163535,
+    33.27995756393126,
+    37.57638793570207
+   ]
+  },
+  {
+   "id": "L13",
+   "requirement": "8.1 row 'fluid over muscle, with damping to Q/4, transient 10 us'",
+   "statement": "9.8 / 9.2 / 8.8 / 8.2 from the decay formula of the basis",
+   "echo_spacing_us": [
+    146.71929238689728,
+    150.4905588535554,
+    158.36757174181696,
+    179.7924433985581
+   ],
+   "basis": [
+    9.77599390579001,
+    9.2096701643698,
+    8.821810713834827,
+    8.177386122883538
+   ],
+   "formula_re_evaluated": [
+    9.767354146286321,
+    9.212738332950002,
+    8.847797656745511,
+    8.323755991671279
+   ],
+   "estimate_with_mixing_and_diffusion_factor_of_s5": [
+    9.454470184822437,
+    8.909772908210131,
+    8.606849251521991,
+    8.13147743689143
+   ]
+  },
+  {
+   "id": "L14",
+   "requirement": "REQ-RCV-002, REQ-RCV-003",
+   "statement": "0.15 dB of loss is 10.5 K; 0.3 / 0.5 / 1.0 dB cost 1.7 / 3.9 / 9.3 % of SNR",
+   "noise_added_by_0p15_dB_K": 10.542650003803168,
+   "snr_cost_of_0p3_0p5_1p0_dB_against_0p15_dB": [
+    0.017121126999967817,
+    0.03949418161326934,
+    0.09322403541609514
+   ]
+  },
+  {
+   "id": "L15",
+   "requirement": "REQ-RFC-003, rf_shield_copper_thickness_min_m",
+   "statement": "a 35 um foil 'keeps 98.4 to 99.7 % of the SNR of thick copper'",
+   "skin_depth_um": [
+    38.51824906475125,
+    40.19599010628132,
+    42.244934386334165,
+    44.64352416498266
+   ],
+   "foil_loss_35um_over_thick_network": [
+    1.1707314314149668,
+    1.2119567931604196,
+    1.2629112254490666,
+    1.3253817294271235
+   ],
+   "foil_loss_35um_over_thick_closed_form": [
+    1.1655251232639112,
+    1.2058831435656796,
+    1.256658697807308,
+    1.3177549843659229
+   ],
+   "foil_loss_70um_over_thick_network": [
+    0.9306221586967325,
+    0.9244964424480533,
+    0.9197229347228448,
+    0.9180811448555108
+   ],
+   "foil_loss_70um_over_thick_closed_form": [
+    0.9304069920194863,
+    0.9241219364060079,
+    0.9191164440818343,
+    0.9171546593999484
+   ],
+   "snr_35um_over_thick": [
+    0.9859213668165318,
+    0.9826432848634964,
+    0.978643355405959,
+    0.9738679992964279
+   ],
+   "snr_70um_over_35um": [
+    1.0202851447647103,
+    1.0242126503896032,
+    1.0288033835133814,
+    1.0339663617869597
+   ],
+   "snr_35um_over_thick_at_the_6_along_frequencies_closed_form": [
+    0.9965249991456093,
+    0.9927146147892084,
+    0.9877859125023292,
+    0.9818257015091931
+   ],
+   "note": "last line: foil share of the total resistance taken as 17 % (s1); it reproduces the 98.4 to 99.7 % of the basis, which belong to the 6-along frequencies"
+  }
+ ],
+ "P_plate_numbers_of_6_2": {
+  "b0_mT": [
+   68.96928095432203,
+   63.332015738636436,
+   57.337597614780655,
+   51.34188755983364
+  ],
+  "f0_MHz": [
+   2.936538074271356,
+   2.696517535974169,
+   2.4412903274222484,
+   2.1860081117021175
+  ],
+  "grad_T_per_m": [
+   1.0613166996462087,
+   1.1769532445803088,
+   1.209051833006916,
+   1.1808685221729314
+  ],
+  "rel_b0_against_c1": [
+   -2.6645352591003757e-15,
+   6.439293542825908e-15,
+   2.220446049250313e-15,
+   -3.552713678800501e-15
+  ],
+  "rel_grad_against_c1": [
+   -6.27653484741586e-12,
+   -7.31059657255173e-12,
+   -2.8699265186560297e-13,
+   4.876987702573388e-12
+  ],
+  "grad_min_max_5_to_20mm_T_per_m": [
+   1.0613166996462087,
+   1.2090685028421504
+  ],
+  "depth_of_largest_gradient_mm": 14.899999999999965,
+  "kHz_per_mm_min_max": [
+   45.188188918994435,
+   51.47908813707511
+  ],
+  "per_0p1mm_of_joint_rel_b0": [
+   -0.021477027298698936,
+   -0.019913742637256315,
+   -0.01862620609297272,
+   -0.01732955625222099
+  ],
+  "per_0p1mm_of_joint_rel_grad": [
+   -0.04968622099369757,
+   -0.03400129930831286,
+   -0.030857042707406412,
+   -0.028622215794107175
+  ],
+  "per_mm_of_standoff_rel_b0": [
+   -0.01562276180604616,
+   -0.01868464544282522,
+   -0.021077175559239825,
+   -0.022894413615394238
+  ],
+  "per_mm_of_standoff_rel_grad": [
+   0.029693501089159913,
+   0.010395328828494366,
+   -0.0012109827978242782,
+   -0.009408952896522438
+  ],
+  "depth_of_2p5_MHz_mm": 13.859180899590674,
+  "f_MHz_8_along_at_skin_and_25mm": [
+   3.1375617694736353,
+   1.9413855493493921
+  ],
+  "f_MHz_7_along_at_5mm_nominal_and_Br_1p48": [
+   3.438901867438514,
+   3.5100515612475864
+  ],
+  "depth_per_kelvin_mm_at_minus_0p12_percent_per_K": [
+   0.07798156494925185,
+   0.06457216481310954,
+   0.0569083270537858,
+   0.05217368734533673
+  ]
+ }
+}

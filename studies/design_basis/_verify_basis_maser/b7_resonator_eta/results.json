@@ -1,0 +1,298 @@
+{
+ "script": "studies/design_basis/_verify_basis_maser/b7_resonator_eta/run.py",
+ "A_empty_can_33x24_TE011": [
+  {
+   "h_mm": 0.4,
+   "f_ghz": 12.721099032467324,
+   "f_exact_ghz": 12.7192819153761,
+   "f_rel_err": 0.00014286318231748751,
+   "wall_q": 25708.574572053047,
+   "wall_q_exact": 25823.508976817193,
+   "wall_q_rel_err": -0.004450766348884971,
+   "mode_volume_mm3": 2192.2875899821315,
+   "mode_volume_exact_mm3": 2193.9030044772217,
+   "mode_volume_rel_err": -0.0007363199247156782,
+   "closed_forms_printed_by_the_resonator_memo": {
+    "f_ghz": 12.719282,
+    "wall_q": 25823.5,
+    "mode_volume_mm3": 2193.9
+   }
+  },
+  {
+   "h_mm": 0.2,
+   "f_ghz": 12.719745153192923,
+   "f_exact_ghz": 12.7192819153761,
+   "f_rel_err": 3.642012339244438e-05,
+   "wall_q": 25794.38180608071,
+   "wall_q_exact": 25823.508976817193,
+   "wall_q_rel_err": -0.0011279323333878155,
+   "mode_volume_mm3": 2193.0769361681937,
+   "mode_volume_exact_mm3": 2193.9030044772217,
+   "mode_volume_rel_err": -0.0003765290932835619,
+   "closed_forms_printed_by_the_resonator_memo": {
+    "f_ghz": 12.719282,
+    "wall_q": 25823.5,
+    "mode_volume_mm3": 2193.9
+   }
+  },
+  {
+   "h_mm": 0.1,
+   "f_ghz": 12.719398871151745,
+   "f_exact_ghz": 12.7192819153761,
+   "f_rel_err": 9.195155545871359e-06,
+   "wall_q": 25816.18440474623,
+   "wall_q_exact": 25823.508976817193,
+   "wall_q_rel_err": -0.0002836396896153115,
+   "mode_volume_mm3": 2193.5906176197554,
+   "mode_volume_exact_mm3": 2193.9030044772217,
+   "mode_volume_rel_err": -0.00014238863652071831,
+   "closed_forms_printed_by_the_resonator_memo": {
+    "f_ghz": 12.719282,
+    "wall_q": 25823.5,
+    "mode_volume_mm3": 2193.9
+   }
+  }
+ ],
+ "B_XF_memo_field_model": {
+  "reference_resonator_memo": {
+   "f_ghz": 9.8,
+   "q0": 27903,
+   "q_dielectric": 37555,
+   "q_walls": 108572,
+   "vm_centre_mm3": 67.932,
+   "vm_max_mm3": 65.052,
+   "share_ring": 0.89728,
+   "share_rod": 0.03936,
+   "share_spacer": 0.01138,
+   "share_diamond": 0.00273,
+   "eta_strip_stack": 0.09001
+  },
+  "meshes": [
+   {
+    "h_mm": 0.05,
+    "unknowns": 13155,
+    "f_ghz": 9.800643002286346,
+    "shares": {
+     "ring": 0.8972421373626696,
+     "rod": 0.03936805446385005,
+     "spacer": 0.011379093304674055,
+     "diamond": 0.00273317183451276,
+     "air": 0.049277543034293624
+    },
+    "q_dielectric": 37553.42089972687,
+    "q_walls": 108008.14685371361,
+    "q0": 27865.015896691926,
+    "q_walls_by_surface_integral": 113555.1159064574,
+    "q_walls_incremental_at_the_two_recessions": [
+     108751.79087817625,
+     109505.7459826427
+    ],
+    "vm_centre_mm3": 67.9305093363194,
+    "vm_max_mm3": 65.34538648603571,
+    "eta_strip_stack": 0.08999477439798949,
+    "eta_strip_stack_not_rotated": 0.09001891455414984,
+    "strip_b1sq_mean_over_centre": 0.9241709542649406,
+    "eta_mount_C_staggered": 0.08236841889206623,
+    "eta_mount_C_one_slab": 0.08325569356033824,
+    "mount_C_b1sq_mean_over_centre": 0.9307007678160145,
+    "mount_C_b1sq_min_over_max": 0.6693340778263726
+   },
+   {
+    "h_mm": 0.025,
+    "unknowns": 32948,
+    "f_ghz": 9.800269270147682,
+    "shares": {
+     "ring": 0.8972635170760725,
+     "rod": 0.03936077662074794,
+     "spacer": 0.011376864727380188,
+     "diamond": 0.002732614189141865,
+     "air": 0.04926622738665749
+    },
+    "q_dielectric": 37554.41960827342,
+    "q_walls": 107848.22641899262,
+    "q0": 27854.909519235538,
+    "q_walls_by_surface_integral": 113819.5952634702,
+    "q_walls_incremental_at_the_two_recessions": [
+     108631.1679118971,
+     109425.56031312792
+    ],
+    "vm_centre_mm3": 67.93425859209847,
+    "vm_max_mm3": 65.184686743216,
+    "eta_strip_stack": 0.08998631389494739,
+    "eta_strip_stack_not_rotated": 0.09001044798037891,
+    "strip_b1sq_mean_over_centre": 0.9241350745108238,
+    "eta_mount_C_staggered": 0.08235890080425153,
+    "eta_mount_C_one_slab": 0.0832459458409581,
+    "mount_C_b1sq_mean_over_centre": 0.9306445824123581,
+    "mount_C_b1sq_min_over_max": 0.6694248554188488
+   },
+   {
+    "h_mm": 0.0125,
+    "unknowns": 93966,
+    "f_ghz": 9.800159329670874,
+    "shares": {
+     "ring": 0.8972706239819941,
+     "rod": 0.03935822691036381,
+     "spacer": 0.011376182089139906,
+     "diamond": 0.0027324573439973087,
+     "air": 0.04926250967450466
+    },
+    "q_dielectric": 37554.68957870993,
+    "q_walls": 107671.13562983443,
+    "q0": 27843.230151104723,
+    "q_walls_by_surface_integral": 113977.30867152124,
+    "q_walls_incremental_at_the_two_recessions": [
+     108506.19878243236,
+     109354.3161488863
+    ],
+    "vm_centre_mm3": 67.93565456906461,
+    "vm_max_mm3": 65.1024096049492,
+    "eta_strip_stack": 0.08998393566344169,
+    "eta_strip_stack_not_rotated": 0.09000806835289012,
+    "strip_b1sq_mean_over_centre": 0.9241296402111122,
+    "eta_mount_C_staggered": 0.08235628227060324,
+    "eta_mount_C_one_slab": 0.08324335616218326,
+    "mount_C_b1sq_mean_over_centre": 0.9306341164829085,
+    "mount_C_b1sq_min_over_max": 0.6694535728594722
+   }
+  ]
+ },
+ "C_mount_C": {
+  "plate_volume_exact_mm3": 6.011952328883738,
+  "volume_of_the_memo_point_cloud_mm3": 6.05,
+  "points": 226080,
+  "mount_C_extent_mm": {
+   "largest_radius": 1.3783719018501925,
+   "axial_half_extent": 1.3664157294024601,
+   "one_slab_largest_radius": 1.5218670502822962
+  },
+  "rows": [
+   {
+    "h_mm": 0.05,
+    "field_model": "diamond cylinder 2.50 x 1.22 mm, ring not retuned",
+    "f_ghz": 9.765394588108986,
+    "q0": 28088.36711000262,
+    "vm_centre_mm3": 63.87628408636538,
+    "eta_mount_C_staggered": 0.0862363899748193,
+    "q0_eta": 2422.2393798540743,
+    "b1sq_min_over_max": 0.6427371846037456,
+    "share_rod": 0.046264884426756324,
+    "share_diamond": 0.004195539867782363
+   },
+   {
+    "h_mm": 0.025,
+    "field_model": "diamond cylinder 2.50 x 1.22 mm, ring not retuned",
+    "f_ghz": 9.765032326649123,
+    "q0": 28078.13810490639,
+    "vm_centre_mm3": 63.88378719166071,
+    "eta_mount_C_staggered": 0.08623049636820689,
+    "q0_eta": 2421.1917858811416,
+    "b1sq_min_over_max": 0.6428854498092295,
+    "share_rod": 0.04625672786881189,
+    "share_diamond": 0.004194633405925265
+   }
+  ],
+  "retuned": {
+   "ring_outer_diameter_mm": 6.262650338752284,
+   "change_of_outer_diameter_um": -27.11466124771622,
+   "f_ghz": 9.800269335927517,
+   "vm_centre_mm3": 63.421992023359614,
+   "eta_mount_C_staggered": 0.0867932448049633,
+   "shares": {
+    "ring": 0.8895998543991719,
+    "rod": 0.04682800169205524,
+    "spacer": 0.011289899418728974,
+    "diamond": 0.004253577250133795,
+    "air": 0.048028667239910054
+   },
+   "ring F catalogue": {
+    "q0": 28040.891203382012,
+    "q0_eta": 2433.759934764477,
+    "q0_surface_factor_1p2": 26670.241571157607,
+    "q0_eta_surface_factor_1p2": 2314.7968056929913
+   },
+   "ring guaranteed fixture Q read as Q 28,000 at 10 GHz": {
+    "q0": 23872.288175464633,
+    "q0_eta": 2071.9533516677325,
+    "q0_surface_factor_1p2": 22871.601060593322,
+    "q0_eta_surface_factor_1p2": 1985.1004699335344
+   },
+   "ring second source": {
+    "q0": 21917.329364294445,
+    "q0_eta": 1902.2761329862183,
+    "q0_surface_factor_1p2": 21070.923063774633,
+    "q0_eta_surface_factor_1p2": 1828.813783740739
+   },
+   "q_walls": 109124.50923742811
+  },
+  "volume_of_a_40_x_40_point_grid_kept_by_cell_centres_mm3": 6.047177802495971,
+  "eta_mount_C": {
+   "this_study_exact_volume": 0.08235890080425153,
+   "this_study_scaled_to_the_memo_cloud_volume": 0.08284146139826597,
+   "resonator_memo": 0.0828,
+   "ratio_exact_to_memo": 0.9946727150271923
+  }
+ },
+ "D_ceramic_cases": {
+  "rows": [
+   {
+    "case": "class F at its catalogue Q",
+    "q_dielectric": 37554.41960827342,
+    "q_walls": 107848.22641899262,
+    "q0": 27854.909519235538,
+    "eta_mount_C": 0.08235890080425153,
+    "q0_eta": 2294.0997300061213,
+    "basis_q0": 27900.0,
+    "basis_q0_eta": 2309.0,
+    "q0_rel_to_basis": -0.0016161462639592283,
+    "q0_eta_rel_to_basis": -0.00645312689210864
+   },
+   {
+    "case": "class F at its guaranteed fixture Q (read as Q 28,000 at 10 GHz)",
+    "q_dielectric": 30386.785906249603,
+    "q_walls": 107848.22641899262,
+    "q0": 23707.17021279738,
+    "eta_mount_C": 0.08235890080425153,
+    "q0_eta": 1952.496479905286,
+    "basis_q0": 23770.0,
+    "basis_q0_eta": 1966.0,
+    "q0_rel_to_basis": -0.0026432388389827643,
+    "q0_eta_rel_to_basis": -0.006868524971878953
+   },
+   {
+    "case": "second-source ceramic (Q 25,000 at 10 GHz)",
+    "q_dielectric": 27264.558908589384,
+    "q_walls": 107848.22641899262,
+    "q0": 21762.813306367745,
+    "eta_mount_C": 0.08235890080425153,
+    "q0_eta": 1792.3613823205862,
+    "basis_q0": 21790.0,
+    "basis_q0_eta": 1804.0,
+    "q0_rel_to_basis": -0.001247668363114074,
+    "q0_eta_rel_to_basis": -0.0064515619065486085
+   }
+  ],
+  "with_surface_resistance_factor_1p2": {
+   "class F at its catalogue Q": {
+    "q0": 26486.718018345728,
+    "q0_eta": 2181.4169819031176
+   },
+   "class F at its guaranteed fixture Q (read as Q 28,000 at 10 GHz)": {
+    "q0": 22708.8015931665,
+    "q0_eta": 1870.2719377950286
+   },
+   "second-source ceramic (Q 25,000 at 10 GHz)": {
+    "q0": 20918.57674281025,
+    "q0_eta": 1722.8309869272323
+   }
+  },
+  "requirements": {
+   "REQ-RES-003_q0_min": 20000,
+   "REQ-RES-004_q0_eta_min": 1800,
+   "REQ-RES-007_surface_resistance_factor_max": 1.2
+  },
+  "vacuum_field_pT": 7.749836372726602,
+  "g0_centre_Hz": 0.15357593090905783
+ },
+ "run_seconds": 17.996871948242188
+}

@@ -1,0 +1,612 @@
+{
+ "script": "studies/design_basis/_verify_basis_safety/b06_gradient/run.py",
+ "A_efficiency": {
+  "Gx": {
+   "efficiency_mT_per_m_per_A": [
+    9.224300762497425,
+    5.193446786456972,
+    2.6065270126429585,
+    1.2041173241611296
+   ],
+   "basis_minimum": [
+    9.2,
+    5.2,
+    2.6,
+    1.2
+   ],
+   "ratio_to_basis": [
+    1.0026413872279811,
+    0.9987397666263408,
+    1.002510389478061,
+    1.003431103467608
+   ],
+   "sign": "negative"
+  },
+  "Gy": {
+   "efficiency_mT_per_m_per_A": [
+    16.230404032044888,
+    7.948662613378621,
+    4.189230009430862,
+    2.317292608812934
+   ],
+   "basis_minimum": [
+    16.2,
+    7.9,
+    4.2,
+    2.3
+   ],
+   "ratio_to_basis": [
+    1.0018767921015364,
+    1.0061598244783065,
+    0.9974357165311575,
+    1.007518525570841
+   ],
+   "sign": "negative"
+  },
+  "Gx_two_wire_formula_working_legs_only_mT_per_m_per_A": [
+   10.892736052879902,
+   7.088332961223197,
+   4.464575990809505,
+   2.876576008003284
+  ],
+  "two_copper_layers": {
+   "board 1.0 mm, Gx near the tissue, Gy near the magnet": {
+    "plane_Gx_mm_behind_skin": 5.845000000000001,
+    "plane_Gy_mm_behind_skin": 6.775,
+    "board_back_face_mm_behind_skin": 6.835000000000001,
+    "Gx_mT_per_m_per_A": [
+     9.711425383199426,
+     5.574954163168934,
+     2.8251094756978,
+     1.3180865846973056
+    ],
+    "Gy_mT_per_m_per_A": [
+     15.329935378802457,
+     7.55993901646217,
+     4.00131259735393,
+     2.2201674173633807
+    ],
+    "Gx_over_basis": [
+     1.055589715565155,
+     1.0721065698401797,
+     1.086580567576077,
+     1.0984054872477547
+    ],
+    "Gy_over_basis": [
+     0.946292307333485,
+     0.9569543058812874,
+     0.9526934755604596,
+     0.9652901814623396
+    ]
+   },
+   "board 1.0 mm, Gy near the tissue, Gx near the magnet": {
+    "plane_Gx_mm_behind_skin": 6.775,
+    "plane_Gy_mm_behind_skin": 5.845000000000001,
+    "board_back_face_mm_behind_skin": 6.835000000000001,
+    "Gx_mT_per_m_per_A": [
+     8.892540071316846,
+     4.946908184540119,
+     2.467153306207332,
+     1.1318331604621454
+    ],
+    "Gy_mT_per_m_per_A": [
+     17.684342905256646,
+     8.567259203854519,
+     4.485864403590865,
+     2.469831912118978
+    ],
+    "Gx_over_basis": [
+     0.9665804425344399,
+     0.9513284970269459,
+     0.9489051177720508,
+     0.9431943003851212
+    ],
+    "Gy_over_basis": [
+     1.091626105262756,
+     1.0844631903613315,
+     1.0680629532359203,
+     1.07383996179086
+    ]
+   },
+   "board 0.8 mm, Gx near the tissue, Gy near the magnet": {
+    "plane_Gx_mm_behind_skin": 5.845000000000001,
+    "plane_Gy_mm_behind_skin": 6.575,
+    "board_back_face_mm_behind_skin": 6.635000000000001,
+    "Gx_mT_per_m_per_A": [
+     9.711425383199426,
+     5.574954163168934,
+     2.8251094756978,
+     1.3180865846973056
+    ],
+    "Gy_mT_per_m_per_A": [
+     15.80242064480427,
+     7.764453122617951,
+     4.100327220403584,
+     2.2713915505664195
+    ],
+    "Gx_over_basis": [
+     1.055589715565155,
+     1.0721065698401797,
+     1.086580567576077,
+     1.0984054872477547
+    ],
+    "Gy_over_basis": [
+     0.9754580644940908,
+     0.9828421674199938,
+     0.9762683858103772,
+     0.9875615437245303
+    ]
+   },
+   "board 0.8 mm, Gy near the tissue, Gx near the magnet": {
+    "plane_Gx_mm_behind_skin": 6.575,
+    "plane_Gy_mm_behind_skin": 5.845000000000001,
+    "board_back_face_mm_behind_skin": 6.635000000000001,
+    "Gx_mT_per_m_per_A": [
+     9.069566400190798,
+     5.077266816625777,
+     2.5406712045645894,
+     1.1699249582732647
+    ],
+    "Gy_mT_per_m_per_A": [
+     17.684342905256646,
+     8.567259203854519,
+     4.485864403590865,
+     2.469831912118978
+    ],
+    "Gx_over_basis": [
+     0.9858224348033476,
+     0.9763974647357262,
+     0.977181232524842,
+     0.9749374652277206
+    ],
+    "Gy_over_basis": [
+     1.091626105262756,
+     1.0844631903613315,
+     1.0680629532359203,
+     1.07383996179086
+    ]
+   },
+   "board 0.6 mm, Gx near the tissue, Gy near the magnet": {
+    "plane_Gx_mm_behind_skin": 5.845000000000001,
+    "plane_Gy_mm_behind_skin": 6.375,
+    "board_back_face_mm_behind_skin": 6.4350000000000005,
+    "Gx_mT_per_m_per_A": [
+     9.711425383199426,
+     5.574954163168934,
+     2.8251094756978,
+     1.3180865846973056
+    ],
+    "Gy_mT_per_m_per_A": [
+     16.292688157405365,
+     7.975388870039979,
+     4.202106615251781,
+     2.3239337436076872
+    ],
+    "Gx_over_basis": [
+     1.055589715565155,
+     1.0721065698401797,
+     1.086580567576077,
+     1.0984054872477547
+    ],
+    "Gy_over_basis": [
+     1.005721491197862,
+     1.0095428949417695,
+     1.0005015750599477,
+     1.0104059754816033
+    ]
+   },
+   "board 0.6 mm, Gy near the tissue, Gx near the magnet": {
+    "plane_Gx_mm_behind_skin": 6.375,
+    "plane_Gy_mm_behind_skin": 5.845000000000001,
+    "board_back_face_mm_behind_skin": 6.4350000000000005,
+    "Gx_mT_per_m_per_A": [
+     9.246380126641737,
+     5.210205212450175,
+     2.616052936551652,
+     1.2090687196935854
+    ],
+    "Gy_mT_per_m_per_A": [
+     17.684342905256646,
+     8.567259203854519,
+     4.485864403590865,
+     2.469831912118978
+    ],
+    "Gx_over_basis": [
+     1.0050413181132325,
+     1.0019625408558028,
+     1.00617420636602,
+     1.0075572664113213
+    ],
+    "Gy_over_basis": [
+     1.091626105262756,
+     1.0844631903613315,
+     1.0680629532359203,
+     1.07383996179086
+    ]
+   }
+  }
+ },
+ "B_electrical": {
+  "Gx": {
+   "track_length_m": 2.3936,
+   "resistance_at_20_C_ohm": 0.9802361904761905,
+   "resistance_at_60_C_ohm": 1.133153036190476,
+   "basis_ohm": 0.98,
+   "inductance_free_uH": 8.654106266713827,
+   "imaging_memo_estimate_uH": 8.4,
+   "inductance_with_the_image_in_the_RF_foil_uH": 1.9512189591341649,
+   "voltage_for_a_30_us_edge_at_8_A_V": {
+    "coil alone": 10.149651194933211,
+    "with the 2 m tether pair": 11.092317861599877,
+    "resistive part": 8.509889523809523,
+    "inductive part": 2.5824283377903536
+   },
+   "dissipation_at_8_A_W": 62.73511619047619,
+   "voltage_for_a_30_us_edge_at_10_A_V": {
+    "coil alone": 12.687063993666515,
+    "with the 2 m tether pair": 13.865397326999844,
+    "resistive part": 10.637361904761903,
+    "inductive part": 3.2280354222379417
+   },
+   "dissipation_at_10_A_W": 98.02361904761905,
+   "rms_current_one_pulse_per_0p44_s_A": 0.21648322927735625,
+   "average_power_one_pulse_per_0p44_s_W": 0.045938757851149606
+  },
+  "Gy": {
+   "track_length_m": 3.3792,
+   "resistance_at_20_C_ohm": 1.383862857142857,
+   "resistance_at_60_C_ohm": 1.5997454628571426,
+   "basis_ohm": 1.38,
+   "inductance_free_uH": 12.916524410946264,
+   "imaging_memo_estimate_uH": 12.5,
+   "inductance_with_the_image_in_the_RF_foil_uH": 2.7763519504434666,
+   "voltage_for_a_30_us_edge_at_8_A_V": {
+    "coil alone": 14.515309366728527,
+    "with the 2 m tether pair": 15.457976033395193,
+    "resistive part": 11.738902857142856,
+    "inductive part": 3.719073176252337
+   },
+   "dissipation_at_8_A_W": 88.56722285714285,
+   "voltage_for_a_30_us_edge_at_10_A_V": {
+    "coil alone": 18.144136708410656,
+    "with the 2 m tether pair": 19.32247004174399,
+    "resistive part": 14.67362857142857,
+    "inductive part": 4.648841470315421
+   },
+   "dissipation_at_10_A_W": 138.38628571428572,
+   "rms_current_one_pulse_per_0p44_s_A": 0.21648322927735625,
+   "average_power_one_pulse_per_0p44_s_W": 0.06485471696632886
+  },
+  "track": {
+   "cross_section_mm2": 0.041999999999999996,
+   "current_density_A_per_mm2": {
+    "8 A": 190.47619047619048,
+    "10 A": 238.09523809523807
+   },
+   "adiabatic_heating_K_per_s": {
+    "8 A": 180.8800815011995,
+    "10 A": 282.62512734562415
+   },
+   "rise_in_one_300_us_pulse_at_8_A_K": 0.05426402445035985,
+   "power_per_metre_of_track_at_10_A_W": 40.95238095238095,
+   "adiabatic_fusing_time_at_10_A_s_Onderdonk": 1.4195877993880184,
+   "note": "Onderdonk's adiabatic estimate (E, formula from memory); on a board the track loses heat to the laminate and survives longer"
+  },
+  "fault_stuck_at_the_limit": {
+   "Gx_W": 98.02361904761905,
+   "Gy_W": 138.38628571428572,
+   "note": "REQ-GRD-004 bounds the current, not its duration; consequences in b04 section F"
+  },
+  "basis": "REQ-GRD-003: +-8 A operating, 20 V or more, rise 30 us or less, pulse 300 us; system memo: 11.0 V (x) and 15.3 V (y) at 8 A with the tether"
+ },
+ "C_field_in_tissue": {
+  "limit": {
+   "perception_threshold_T_per_s_at_30_us": 259.99999999999994,
+   "normal_mode_80_percent_T_per_s": 207.99999999999997,
+   "field_step_limit_for_any_edge_mT": 5.760000000000001,
+   "source": "ICNIRP 2004, Health Phys. 87(2):197-216: dB/dt = 20 (1 + 0.36 / tau) T/s, tau in ms, 80 % in normal operation; PDF opened and read by me"
+  },
+  "Gx": {
+   "largest_B_in_tissue_by_depth": {
+    "0 mm": {
+     "largest_B_mT_per_A": 0.2668920359494275,
+     "at_mm": [
+      24.5,
+      -21.5,
+      0.0
+     ]
+    },
+    "1 mm": {
+     "largest_B_mT_per_A": 0.2345006273103075,
+     "at_mm": [
+      -24.0,
+      -20.0,
+      1.0
+     ]
+    },
+    "2 mm": {
+     "largest_B_mT_per_A": 0.20763752974751737,
+     "at_mm": [
+      24.0,
+      -19.0,
+      2.0
+     ]
+    },
+    "3 mm": {
+     "largest_B_mT_per_A": 0.1848666124569989,
+     "at_mm": [
+      -24.0,
+      -17.5,
+      3.0
+     ]
+    },
+    "5 mm": {
+     "largest_B_mT_per_A": 0.1485487998657978,
+     "at_mm": [
+      -24.0,
+      -14.5,
+      5.0
+     ]
+    },
+    "10 mm": {
+     "largest_B_mT_per_A": 0.09218567761767986,
+     "at_mm": [
+      24.5,
+      0.0,
+      10.0
+     ]
+    },
+    "20 mm": {
+     "largest_B_mT_per_A": 0.042903454215756184,
+     "at_mm": [
+      -25.0,
+      0.0,
+      20.0
+     ]
+    }
+   },
+   "largest_B_in_tissue_mT_per_A": 0.2668920359494275,
+   "dBdt_at_8_A_30_us_T_per_s": 71.17120958651401,
+   "fraction_of_the_normal_mode_limit": 0.3421692768582405,
+   "field_step_at_10_A_mT": 2.6689203594942756,
+   "fraction_of_the_step_limit_at_10_A": 0.46335422907886725,
+   "current_at_the_step_limit_A": 21.58176050293027
+  },
+  "Gy": {
+   "largest_B_in_tissue_by_depth": {
+    "0 mm": {
+     "largest_B_mT_per_A": 0.3222915074515669,
+     "at_mm": [
+      -18.5,
+      -6.0,
+      0.0
+     ]
+    },
+    "1 mm": {
+     "largest_B_mT_per_A": 0.28371900433870356,
+     "at_mm": [
+      -18.5,
+      -6.5,
+      1.0
+     ]
+    },
+    "2 mm": {
+     "largest_B_mT_per_A": 0.25108831206513144,
+     "at_mm": [
+      -18.5,
+      7.5,
+      2.0
+     ]
+    },
+    "3 mm": {
+     "largest_B_mT_per_A": 0.22348939071115523,
+     "at_mm": [
+      -18.0,
+      9.5,
+      3.0
+     ]
+    },
+    "5 mm": {
+     "largest_B_mT_per_A": 0.17930744759368625,
+     "at_mm": [
+      17.0,
+      -12.5,
+      5.0
+     ]
+    },
+    "10 mm": {
+     "largest_B_mT_per_A": 0.10333647913388318,
+     "at_mm": [
+      18.0,
+      14.0,
+      10.0
+     ]
+    },
+    "20 mm": {
+     "largest_B_mT_per_A": 0.035165941801656476,
+     "at_mm": [
+      19.5,
+      -15.5,
+      20.0
+     ]
+    }
+   },
+   "largest_B_in_tissue_mT_per_A": 0.3222915074515669,
+   "dBdt_at_8_A_30_us_T_per_s": 85.94440198708452,
+   "fraction_of_the_normal_mode_limit": 0.4131942403225218,
+   "field_step_at_10_A_mT": 3.2229150745156696,
+   "fraction_of_the_step_limit_at_10_A": 0.5595338671034148,
+   "current_at_the_step_limit_A": 17.872019171543318
+  },
+  "basis": "REQ-SAF-010: 71 / 86 T/s at 8 A and 30 us against 208 T/s; REQ-GRD-004: 10 A is 56 % of the limit for any edge"
+ },
+ "D_induced_field": {
+  "Gx": {
+   "largest_vector_potential_in_tissue_by_depth": {
+    "0 mm": {
+     "largest_A_uT_m_per_A": 1.9766859206324818,
+     "at_mm": [
+      -34.5,
+      0.0,
+      0.0
+     ]
+    },
+    "1 mm": {
+     "largest_A_uT_m_per_A": 1.7904309082382928,
+     "at_mm": [
+      -35.0,
+      0.0,
+      1.0
+     ]
+    },
+    "2 mm": {
+     "largest_A_uT_m_per_A": 1.6306324721825294,
+     "at_mm": [
+      -35.5,
+      0.0,
+      2.0
+     ]
+    },
+    "3 mm": {
+     "largest_A_uT_m_per_A": 1.4924205789084741,
+     "at_mm": [
+      -36.0,
+      0.0,
+      3.0
+     ]
+    },
+    "5 mm": {
+     "largest_A_uT_m_per_A": 1.266871969839862,
+     "at_mm": [
+      -36.5,
+      0.0,
+      5.0
+     ]
+    },
+    "10 mm": {
+     "largest_A_uT_m_per_A": 0.8895209163556773,
+     "at_mm": [
+      -38.5,
+      0.0,
+      10.0
+     ]
+    },
+    "20 mm": {
+     "largest_A_uT_m_per_A": 0.5112415786804078,
+     "at_mm": [
+      -43.0,
+      0.0,
+      20.0
+     ]
+    }
+   },
+   "induced_E_at_8_A_30_us_V_per_m": 0.5271162455019951,
+   "limit_from_a_2_V_per_m_rheobase_normal_mode_V_per_m": 20.799999999999997,
+   "fraction": 0.02534212718759592,
+   "equivalent_loop_radius_2A_over_B_mm": 14.812625739098767
+  },
+  "Gy": {
+   "largest_vector_potential_in_tissue_by_depth": {
+    "0 mm": {
+     "largest_A_uT_m_per_A": 2.6605680173974724,
+     "at_mm": [
+      20.5,
+      0.0,
+      0.0
+     ]
+    },
+    "1 mm": {
+     "largest_A_uT_m_per_A": 2.3679879591861894,
+     "at_mm": [
+      -20.5,
+      0.0,
+      1.0
+     ]
+    },
+    "2 mm": {
+     "largest_A_uT_m_per_A": 2.109826825352618,
+     "at_mm": [
+      -20.5,
+      0.0,
+      2.0
+     ]
+    },
+    "3 mm": {
+     "largest_A_uT_m_per_A": 1.8822210170625917,
+     "at_mm": [
+      21.0,
+      0.0,
+      3.0
+     ]
+    },
+    "5 mm": {
+     "largest_A_uT_m_per_A": 1.5045296543522981,
+     "at_mm": [
+      -21.0,
+      0.0,
+      5.0
+     ]
+    },
+    "10 mm": {
+     "largest_A_uT_m_per_A": 0.8812496681645106,
+     "at_mm": [
+      -22.0,
+      0.0,
+      10.0
+     ]
+    },
+    "20 mm": {
+     "largest_A_uT_m_per_A": 0.33601489931927647,
+     "at_mm": [
+      24.5,
+      0.0,
+      20.0
+     ]
+    }
+   },
+   "induced_E_at_8_A_30_us_V_per_m": 0.709484804639326,
+   "limit_from_a_2_V_per_m_rheobase_normal_mode_V_per_m": 20.799999999999997,
+   "fraction": 0.03410984637689068,
+   "equivalent_loop_radius_2A_over_B_mm": 16.51032035212591
+  },
+  "note": "the coil currents are parallel to the skin, so E = -dA/dt satisfies the boundary condition of a uniform half space without surface charge. Rheobase 2 V/m: the value ICNIRP 2004 quotes from a finite-element calculation for whole-body gradient coils; chronaxie 0.36 ms as in its dB/dt expression (E: my combination of the two)"
+ },
+ "E_lorentz_force": {
+  "Gx": {
+   "net_force_at_8_A_N": [
+    0.28062821086389766,
+    4.7704895589362195e-18,
+    -1.3877787807814457e-17
+   ],
+   "net_torque_about_the_axis_point_Nm": [
+    9.012430558785756e-19,
+    -0.027032694467928803,
+    -1.0842021724855044e-19
+   ],
+   "largest_force_per_length_of_track_N_per_m": 1.4370669268279213,
+   "sum_of_the_magnitudes_of_the_normal_forces_N": 1.684118715906033,
+   "impulse_of_a_300_us_pulse_mN_s": 0.08418846325916929
+  },
+  "Gy": {
+   "net_force_at_8_A_N": [
+    -2.5045070184415152e-17,
+    -0.010994445615898588,
+    -3.2959746043559335e-17
+   ],
+   "net_torque_about_the_axis_point_Nm": [
+    0.0039140008518755804,
+    3.469446951953614e-18,
+    -9.9272261418204e-19
+   ],
+   "largest_force_per_length_of_track_N_per_m": 1.437066934887695,
+   "sum_of_the_magnitudes_of_the_normal_forces_N": 1.46426201549936,
+   "impulse_of_a_300_us_pulse_mN_s": 0.003298333684769576
+  },
+  "field_of_the_plate_at_the_board_plane_T": {
+   "centre": 0.06222479920322316,
+   "above the leg at x = 12.8 mm": 0.07025787629024834,
+   "above the return leg at x = 33 mm": 0.15591742736611108
+  }
+ },
+ "runtime_s": 7.290843963623047
+}
