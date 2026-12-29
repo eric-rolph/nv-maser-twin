@@ -102,7 +102,7 @@ solver check: it records that the requirement lines that are not met are exactly
 | back wall at 1.45 T and 20 C across the permeabilities and subdivisions | 397.3 to 400.0 mT (rigid magnet: 401.4 mT) | 400 mT limit |
 | wall needed for 400 mT at 1.48 T and 20 C | pole end 5.00 mm, back 2.69 mm, side 2.19 mm | 5.0 / 2.6 mm |
 | wall needed in the least favourable case (1.48 T, 5 C) | pole end 5.22 mm, back 2.81 mm, side 2.27 mm | 5.0 / 2.6 mm |
-| magnet temperature below which nominal cubes pass 400 mT behind a 2.6 mm back wall | 17 C | - |
+| magnet temperature below which nominal cubes exceed 400 mT behind a 2.6 mm back wall | 17 C | - |
 | largest field on the housing of the design basis, 1.48 T at 5 C: pole end / side / back | 211 / 155 / 137 mT | 400 mT limit |
 | largest field on the skin face | 228 mT | 229 mT |
 | torque in a 1.5 T scanner | 226 N m (230 N m at 1.48 T) | 227 N m |
