@@ -286,7 +286,9 @@ def scan_suite(repo: Path = REPO) -> Scan:
 
 def test_the_whole_suite_is_scanned() -> None:
     scan = scan_suite()
-    assert len(scan.tests) > 2500, "expected to find the test functions of tests/"
+    # A floor, not a count: the suite shrinks while the legacy stacks are deleted (2,318 test
+    # functions after the old imaging stack left in wave 2) and grows with the new namespaces.
+    assert len(scan.tests) > 2000, "expected to find the test functions of tests/"
     assert f"tests/{Path(__file__).name}::test_the_whole_suite_is_scanned" in scan.tests
     assert any(test.startswith("tests/known_legacy/") for test in scan.tests)
 

@@ -33,9 +33,9 @@ An end-to-end physics audit of `nv-maser-twin` exposed three critical limitation
 ## Verification
 - `scripts/breakthrough_validation_study.py` (removed) validates all 4 tracks numerically.
 - Unit & regression suites added in:
-  - `tests/test_direct_nv_readout.py`
-  - `tests/test_mri_3d.py`
+  - `tests/test_direct_nv_readout.py` (removed)
+  - `tests/test_mri_3d.py` (removed)
   - `tests/test_up_conversion.py`
-  - `tests/test_snr_calculator.py`
+  - `tests/test_snr_calculator.py` (removed)
   - `tests/test_optical_pump.py`
   - `tests/test_squeezing_dynamics.py`

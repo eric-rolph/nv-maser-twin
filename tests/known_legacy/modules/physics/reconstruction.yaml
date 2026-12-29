@@ -1,7 +1,0 @@
-kind: module
-target: src/nv_maser/physics/reconstruction.py
-package: twin-imaging-core
-disposition: replace
-note: >-
-  Forward model without off-resonance term and inverse-crime reconstruction; successors
-  scan/bloch.py and scan/recon.py (twin-vscan).

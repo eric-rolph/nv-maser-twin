@@ -1,9 +1,11 @@
 # ADR-027: Phase-6 '2D Image' Milestone Validator
 
-**Status:** Accepted  
+**Status:** Superseded (2026-12-29); the milestone validator is retired  
 **Date:** 2025-07-15  
 **Milestone:** Phase 6 — "First 2D image — Grid phantom resolved at 3 mm"  
 **Session:** SS23  
+
+> **Status note, 2026-12-29:** Superseded by [ADR-035](ADR-035-design-basis-rebaseline.md) and the design basis ([DESIGN_BASIS.md](../design-basis/DESIGN_BASIS.md)). The validator is deleted with its tests, and with the reconstruction and artefact modules it called (audit of 2026-12-28, MRI and signal chain, findings 3 and 11). The design basis does not make an en-face image a product mode (decision DB-13): the primary products are the depth profile and the x-z cross-section, accepted on the bench by T-V10 and simulated by item S02. The text below is kept as the record of the decision of 2025-07-15; it does not describe code that exists.
 
 ---
 
@@ -82,7 +84,7 @@ contrast C ≥ 0.03–0.05.
 
 ## Decision
 
-Implement `src/nv_maser/physics/phase6_validator.py` containing:
+Implement `src/nv_maser/physics/phase6_validator.py` (removed) containing:
 
 ### Data types
 
@@ -186,4 +188,4 @@ class Phase6MilestoneResult:
 - ADR-025: Reconstruction artifact characterisation (R8 risk closure)
 - ADR-026: Phase-4 depth-profile milestone validator (SS22)
 - `src/nv_maser/physics/phase6_validator.py`
-- `tests/test_phase6_validator.py` (81 tests)
+- `tests/test_phase6_validator.py` (removed) (81 tests)
