@@ -128,6 +128,9 @@ class TestDeclaringAPin:
             (dict(rel=None), "give a tolerance"),
             (dict(rel=-0.1), "a tolerance is a finite number"),
             (dict(rel=None, abs=float("inf")), "a tolerance is a finite number"),
+            (dict(reads=("C:/somewhere/results.json",)), "reads= takes paths relative to the repository"),
+            (dict(reads=("../other/results.json",)), "reads= takes paths relative to the repository"),
+            (dict(reads="studies/x/results.json"), "reads= takes a list of paths"),
         ],
     )
     def test_a_pin_that_could_hold_nothing_is_refused(self, arguments, message):
@@ -151,6 +154,52 @@ class TestDeclaringAPin:
             @pin("demo.same", requirement="REQ-TWN-008", expected=1.0, rel=1e-3, source="x", registry=registry)
             def another():
                 return 1.0
+
+
+    def test_a_pinned_function_takes_no_fixture(self):
+        """It is also called outside pytest (the meta-test, the S23 record); with a
+        fixture it failed there with a TypeError about an unexpected argument."""
+        with pytest.raises(PinError, match="demo.fixture: a pinned function takes no arguments"):
+            @pin("demo.fixture", requirement="REQ-TWN-008", expected=1.0, rel=1e-3, source="x", registry={})
+            def quantity(tmp_path):
+                return 1.0
+
+    def test_the_files_a_quantity_is_read_from_are_declared(self):
+        registry: dict[str, Pin] = {}
+
+        @pin("demo.from_file", requirement="REQ-TWN-008", expected=1.0, rel=1e-3, source="x",
+             reads=["studies/a/results.json"], registry=registry)
+        def quantity():
+            return 1.0
+
+        assert registry["demo.from_file"].reads == ("studies/a/results.json",)
+        assert _pin().reads == ()
+
+
+class TestFindingThePins:
+    """The registry was found by the text "@pin(" at the start of a line, so a pin
+    declared as "@_pins.pin(" was missed by load_all, by S23 and by the meta-test."""
+
+    def test_every_test_module_that_uses_the_harness_is_found(self, tmp_path):
+        files = {
+            "tests/test_plain.py": "from tests._pins import pin\n\n@pin('a.b', requirement='REQ-TWN-008')\ndef test_x(): ...\n",
+            "tests/sub/test_qualified.py": "from .. import _pins\n\n@_pins.pin('a.c', requirement='REQ-TWN-008')\ndef test_y(): ...\n",
+            "tests/sub/test_alias.py": "from tests import _pins as harness\n\nheld = harness.pin('a.d')\n",
+            "tests/test_other.py": "def test_z():\n    assert 'pinned' and 'pin(' != 'spins'\n",
+            "tests/helper_pins.py": "from tests import _pins\n",
+            "src/test_not_a_test.py": "from tests import _pins\n",
+        }
+        for name, text in files.items():
+            path = tmp_path / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8", newline="\n")
+        assert list(_pins._pin_modules(tmp_path)) == [
+            "tests.sub.test_alias", "tests.sub.test_qualified", "tests.test_plain",
+        ]
+
+    def test_the_modules_of_this_repository(self):
+        found = list(_pins._pin_modules(_pins.REPO))
+        assert "tests.basis.test_basis_pins" in found and found == sorted(found)
 
 
 # ── the registry of the whole test suite ─────────────────────────────────────
@@ -180,6 +229,22 @@ def test_every_pin_names_requirements_and_keys_that_the_basis_has(registry):
         assert not unknown, f"pin {name} names {unknown}, which the basis does not have"
         if made.basis_key is not None:
             assert made.basis_key in loaded, f"pin {name} names the key {made.basis_key}"
+
+
+def test_every_file_a_pin_reads_is_a_file_of_the_repository(registry):
+    for name, made in registry.items():
+        missing = [path for path in made.reads if not (_pins.REPO / path).is_file()]
+        assert not missing, f"pin {name} reads {missing}"
+    assert any(made.reads for made in registry.values()), "the pins on c1 read its results.json"
+
+
+def test_the_pin_on_the_snr_table_is_tighter_than_the_requirement_it_names(registry):
+    """REQ-TWN-005 asks for the c1 table within 1 %; the pin on that table allowed 1.5 %,
+    so a drift of 1.3 % would have passed."""
+    assert "reproduces the c1 table within 1 %" in basis.requirement("REQ-TWN-005").value
+    made = registry["c1.snr_per_root_second_model"]
+    assert "REQ-TWN-005" in made.requirement
+    assert made.rel is not None and made.rel < 0.01 and made.abs is None
 
 
 def test_every_pin_holds(evaluated):

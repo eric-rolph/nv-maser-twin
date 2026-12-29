@@ -14,7 +14,8 @@ from nv_maser import basis, constants
 from .._pins import pin
 
 REPO = Path(__file__).resolve().parents[2]
-C1 = REPO / "studies" / "design_basis" / "_chief" / "c1_baseline_head" / "results.json"
+C1_RESULTS = "studies/design_basis/_chief/c1_baseline_head/results.json"
+C1 = REPO / C1_RESULTS
 
 
 @pin("basis.nv_crossing_field_T", requirement="REQ-TWN-003",
@@ -44,22 +45,26 @@ def _first_cassette() -> dict:
     return results["cassettes"]["x".join(str(n) for n in cubes)]
 
 
-@pin("c1.plate_b0_on_axis_T", requirement="REQ-PLT-005", basis_key="plate_b0_on_axis_T", rel=2e-3)
+@pin("c1.plate_b0_on_axis_T", requirement="REQ-PLT-005", basis_key="plate_b0_on_axis_T", rel=2e-3,
+     reads=[C1_RESULTS])
 def test_the_field_table_of_the_basis_is_the_one_c1_computed():
     return [b0 * 1e-3 for b0 in _first_cassette()["A_axis"]["b0_mT"]]
 
 
-@pin("c1.plate_gradient_T_per_m", requirement="REQ-PLT-007", basis_key="plate_gradient_T_per_m", rel=2e-3)
+@pin("c1.plate_gradient_T_per_m", requirement="REQ-PLT-007", basis_key="plate_gradient_T_per_m", rel=2e-3,
+     reads=[C1_RESULTS])
 def test_the_gradient_table_of_the_basis_is_the_one_c1_computed():
     return _first_cassette()["A_axis"]["grad_T_per_m"]
 
 
+# REQ-TWN-005 asks for 1 %. The basis rounds the table to three digits (at most 0.18 % for the
+# smallest entry), and c1 lies within 0.14 % of it; 0.5 % covers the rounding and no more.
 @pin("c1.snr_per_root_second_model", requirement=("REQ-SEQ-004", "REQ-TWN-005"),
-     basis_key="perf_snr_per_root_second_model", rel=0.015)
+     basis_key="perf_snr_per_root_second_model", rel=0.005, reads=[C1_RESULTS])
 def test_the_snr_table_of_the_basis_is_the_one_c1_computed():
     return [point["snr_rt_s"] for point in _first_cassette()["B_one_frequency_passive"]]
 
 
-@pin("c1.plate_mass_kg", requirement="REQ-PLT-001", basis_key="plate_mass_kg", rel=1e-3)
+@pin("c1.plate_mass_kg", requirement="REQ-PLT-001", basis_key="plate_mass_kg", rel=1e-3, reads=[C1_RESULTS])
 def test_the_magnet_mass_of_the_basis_is_the_one_c1_computed():
     return _first_cassette()["magnet_mass_kg"]
