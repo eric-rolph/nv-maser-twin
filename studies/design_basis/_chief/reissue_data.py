@@ -246,7 +246,7 @@ r("PLAN 7", "a field 'limits' (key, kind, unit) in every requirement", "add it",
 
 # ---------------------------------------------------------------------------------------------- changes of the chief
 r("OWN 1", "every numeric limit gets a key (task of the re-issue; the first issue had 40 requirements without a key)", "a key with its SI unit in the name for every number of a value or tolerance column", A,
-  "253 keys added; requirement texts are printed from the keys; a key added for a number that the first issue already printed is checked against that text by c3", "", "*", "S22", "section 6")
+  "requirement texts are printed from the keys; a key added for a number that the first issue already printed is checked against that text by c3", "", "*", "S22", "section 6")
 r("OWN 2", "values that the first issue typed by hand next to the check are now taken from it", "four significant digits of c1", A, "removes nine hand copies; the values move in the fourth digit", "SAF-004 SAF-009 PLT-010 PLT-012 SYS-007",
   "plate_offaxis_shift_at_10mm_Hz plate_stray_0p5mT_distance_m plate_field_on_skin_plane_max_T safe_pull_to_steel_table_N safe_torque_in_1p5T_scanner_N_m plate_dipole_moment_A_m2 plate_mass_kg", "", "", bound=0.005)
 r("OWN 3", "the SNR bandwidth of the receiver has to cover the widest slice", "60 kHz instead of 55 kHz", A, "the slices of the lossier coil are up to 59.6 kHz wide (c1); two input devices give 82 to 116 kHz", "RCV-006", "", "T-V7", "",

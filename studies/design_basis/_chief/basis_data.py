@@ -24,7 +24,9 @@ Conventions
   (E) engineering estimate.  GM, RX, RES, MM, IMG, SYS are the panel memos; VM, VI, VMS the reports of the
   first verification; VBS, VBB, VBM, VBD those of the second (signal, safety, maser, document).
 """
+import json
 import math
+import os
 
 import inputs as I
 from basis_src import c1, c2, calc, inp, rule
@@ -673,6 +675,9 @@ _BW = c2(("bandwidth_minimum_over_the_model_range_kHz/at_20dB", "bandwidth_minim
 _ENV = "envelope/stems/"
 _CU = (c2(_ENV + "re-issue, 16.4 mm/copper_cross_section_mm2", "mm2", 6), c2(_ENV + "first issue, 20 mm/copper_cross_section_mm2", "mm2", 6))
 _C7, _C6 = "7/B[]/", "6/B[]/"
+_T20 = c1(B + "t_snr20_s_derated", "s", 6)
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "first_issue", "c1_results.json"), encoding="utf-8") as _f:
+    _T20_FIRST = [r["t_snr20_s_derated"] for r in json.load(_f)["cassettes"]["8x8x1"]["B_one_frequency_passive"]]
 EVIDENCE = {
     "snr_der": c1(B + "snr_rt_s_derated", "", 6),
     "snr30_der": c1(B30 + "snr_rt_s_derated", "", 6),
@@ -770,6 +775,12 @@ EVIDENCE = {
     "bw20_design": c2(ROW + "bandwidth_20dB_kHz", "kHz", 6),
     "bw20_cons": c2(ROW_CONS + "bandwidth_20dB_kHz", "kHz", 6),
     "outer_radius_change": c2("mechanical_trim/outer_radius_change_for_the_set_point_mm", "mm", 6),
+    "tank_loss": calc([1.0 - max(c1(B + "tank_factor", "", 6)), 1.0 - min(c1(B + "tank_factor", "", 6))]),
+    "vs_panel": calc([a / (0.7 * b) - 1.0 for a, b in zip(c1(B + "snr_rt_s_derated", "", 6), c1("8/B_one_frequency_passive_panel_grid_snr_rt_s", "", 6))]),
+    "snr6_loss": calc([1.0 - a / b for a, b in zip(c1(_C6 + "snr_rt_s", "", 6), _S)]),
+    # imaging memo 4.7 (en-face image with 2 mm voxels: 314 s at 5 mm, 9,070 s at 15 mm for times to SNR 20 of 0.32 and 9.3 s), scaled to the times of c1
+    "enface": calc([314.0 * _T20.value[0] / 0.32, 9070.0 * _T20.value[2] / 9.3], "s"),
+    "t20_rise": calc([a / b - 1.0 for a, b in zip(_T20.value[2:], _T20_FIRST[2:])]),
 }
 
 # --------------------------------------------------------------------------------------------- requirements

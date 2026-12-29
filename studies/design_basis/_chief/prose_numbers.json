@@ -1,0 +1,1797 @@
+{
+ "ADR-035.template.md": {
+  "ADR-035: Design-Basis Re-baseline \u2014 Conventional Single-Sided NMR Head, X-Band NV Maser as a Separate Research Module": [
+   18,
+   "36e5751149128fdc"
+  ],
+  "Alternatives considered": [
+   44,
+   "833e0a8ff6124355"
+  ],
+  "Consequences": [
+   28,
+   "f76ef9316dda4cef"
+  ],
+  "Context": [
+   24,
+   "14aba7e34f93a5e8"
+  ],
+  "Decision": [
+   42,
+   "883d61aff6f8d091"
+  ],
+  "Evidence": [
+   8,
+   "90d1b81f21658d25"
+  ]
+ },
+ "ADR-037.template.md": {
+  "ADR-037: Design-Basis Re-issue after the Second Verification": [
+   3,
+   "052fa717a4982957"
+  ],
+  "Alternatives considered": [
+   9,
+   "aefdfbd3afdb4c8b"
+  ],
+  "Consequences": [
+   9,
+   "2d68399eb1628130"
+  ],
+  "Context": [
+   9,
+   "3b11fb57be6bbfad"
+  ],
+  "Decision": [
+   23,
+   "1f2436acd55de622"
+  ],
+  "Evidence": [
+   0,
+   "e3b0c44298fc1c14"
+  ]
+ },
+ "DESIGN_BASIS.template.md": {
+  "1 The answer in short": [
+   38,
+   "8d92c15ebf06afc6"
+  ],
+  "10 What changed, and why": [
+   1,
+   "4a44dc15364204a8"
+  ],
+  "10.1 Against the old design": [
+   135,
+   "be5d60e998b5fee8"
+  ],
+  "10.2 Against the panel memos (after verification)": [
+   37,
+   "26171695b433e41b"
+  ],
+  "10.2a Against the first issue of this basis (second verification)": [
+   14,
+   "0a0ccfb097f40171"
+  ],
+  "10.3 Gate before any human contact": [
+   33,
+   "2befcb4a278ad225"
+  ],
+  "11 Validation plan": [
+   4,
+   "a882bcbea2e82b9b"
+  ],
+  "11.1 Simulations and analyses": [
+   1,
+   "88deca7b25b0b1ab"
+  ],
+  "11.2 Bench tests": [
+   1,
+   "038c616c58034ec5"
+  ],
+  "12 Decisions that belong to the owner": [
+   57,
+   "d1ca6904090dc65f"
+  ],
+  "13 Evidence index": [
+   29,
+   "6be99a6d265eaabd"
+  ],
+  "14 Revision history": [
+   3,
+   "7d1fc84534ed28b0"
+  ],
+  "2 What the device can and cannot do": [
+   1,
+   "d4735e3a265e16ee"
+  ],
+  "2.1 Head and base unit (the imaging instrument)": [
+   59,
+   "7d7faf81394e2bdc"
+  ],
+  "2.2 The role of the NV maser, stated plainly": [
+   22,
+   "23ce4d41a64c0771"
+  ],
+  "3 Architecture": [
+   1,
+   "4e07408562bedb8b"
+  ],
+  "3.1 Block diagram": [
+   44,
+   "7551bb1346f8ffbe"
+  ],
+  "3.2 Head": [
+   68,
+   "2245d1ee42d05cd9"
+  ],
+  "3.3 Base unit and tether": [
+   39,
+   "76f267d93da6d6e7"
+  ],
+  "3.4 Maser research module": [
+   93,
+   "539e30aacf044896"
+  ],
+  "3.5 Build stages": [
+   7,
+   "be35ea2941f0cf56"
+  ],
+  "4 Decisions": [
+   280,
+   "dae38f613dfaf97c"
+  ],
+  "5 Where memos disagreed or were refuted, and what was decided": [
+   174,
+   "14c131b669612d0d"
+  ],
+  "6 Requirements": [
+   3,
+   "3673a8abb974ab5d"
+  ],
+  "7 Interfaces": [
+   59,
+   "3cdb0e81984b96ee"
+  ],
+  "8 Expected performance (planning values, not measurements)": [
+   1,
+   "2c624232cdd22177"
+  ],
+  "8.1 Operating points of the first head (M, c1)": [
+   28,
+   "3949bdd1afcacbf5"
+  ],
+  "8.2 The three cassettes of the same frame (M, c1; same stack, limits and method)": [
+   1,
+   "843e508ebb105421"
+  ],
+  "8.3 Maser stage (M, c2 with the gain-medium library; scaled from the one measured device)": [
+   14,
+   "c3a15529df73bf56"
+  ],
+  "8.4 Validation of the two checks": [
+   1,
+   "163c820d95764120"
+  ],
+  "9 Risk register": [
+   82,
+   "00321cacfff71321"
+  ],
+  "Design basis of the NV maser Tricorder": [
+   12,
+   "d6ffd84cc84f7a84"
+  ]
+ },
+ "requirements": {
+  "REQ-ELE-001": {
+   "marked": [],
+   "typed": [
+    0,
+    "e3b0c44298fc1c14"
+   ]
+  },
+  "REQ-ELE-002": {
+   "marked": [],
+   "typed": [
+    1,
+    "88c0413bfef1d057"
+   ]
+  },
+  "REQ-ELE-003": {
+   "marked": [],
+   "typed": [
+    5,
+    "0dc3488fef316458"
+   ]
+  },
+  "REQ-ELE-004": {
+   "marked": [],
+   "typed": [
+    0,
+    "e3b0c44298fc1c14"
+   ]
+  },
+  "REQ-ELE-005": {
+   "marked": [],
+   "typed": [
+    1,
+    "ade3a1fbe82d12ac"
+   ]
+  },
+  "REQ-ELE-006": {
+   "marked": [],
+   "typed": [
+    1,
+    "71da3e1d79d07aca"
+   ]
+  },
+  "REQ-ELE-007": {
+   "marked": [],
+   "typed": [
+    5,
+    "8b7e2013ef8bde69"
+   ]
+  },
+  "REQ-EMI-001": {
+   "marked": [],
+   "typed": [
+    9,
+    "72c5c2860669c31e"
+   ]
+  },
+  "REQ-EMI-002": {
+   "marked": [],
+   "typed": [
+    2,
+    "7359445ea741d394"
+   ]
+  },
+  "REQ-EMI-003": {
+   "marked": [],
+   "typed": [
+    4,
+    "9a89d7c994e0939d"
+   ]
+  },
+  "REQ-EMI-004": {
+   "marked": [],
+   "typed": [
+    2,
+    "066e1171764d1873"
+   ]
+  },
+  "REQ-EMI-005": {
+   "marked": [],
+   "typed": [
+    1,
+    "8449c20ed663992d"
+   ]
+  },
+  "REQ-EMI-006": {
+   "marked": [],
+   "typed": [
+    9,
+    "b4c240f16a832404"
+   ]
+  },
+  "REQ-EMI-007": {
+   "marked": [],
+   "typed": [
+    1,
+    "4b227777d4dd1fc6"
+   ]
+  },
+  "REQ-GMD-001": {
+   "marked": [
+    "0",
+    "-1"
+   ],
+   "typed": [
+    4,
+    "0d30208dd7e15629"
+   ]
+  },
+  "REQ-GMD-002": {
+   "marked": [
+    "452.04"
+   ],
+   "typed": [
+    2,
+    "b29dd7835e723d4d"
+   ]
+  },
+  "REQ-GMD-003": {
+   "marked": [
+    "22 ppm"
+   ],
+   "typed": [
+    9,
+    "90a1e28a8da554f8"
+   ]
+  },
+  "REQ-GMD-004": {
+   "marked": [],
+   "typed": [
+    8,
+    "777cecf00661af94"
+   ]
+  },
+  "REQ-GMD-005": {
+   "marked": [
+    "64.5 kHz, 5 ppm"
+   ],
+   "typed": [
+    4,
+    "1f2ecc46eb1df972"
+   ]
+  },
+  "REQ-GMD-006": {
+   "marked": [],
+   "typed": [
+    3,
+    "7634ab31a01f0c92"
+   ]
+  },
+  "REQ-GMD-007": {
+   "marked": [],
+   "typed": [
+    7,
+    "2b8a58a4cffeef09"
+   ]
+  },
+  "REQ-GMD-008": {
+   "marked": [],
+   "typed": [
+    3,
+    "32a5bc26cf25e5ab"
+   ]
+  },
+  "REQ-GMD-009": {
+   "marked": [],
+   "typed": [
+    5,
+    "1fee9f135870e7f8"
+   ]
+  },
+  "REQ-GMD-010": {
+   "marked": [],
+   "typed": [
+    8,
+    "c925e422b335cb55"
+   ]
+  },
+  "REQ-GMD-011": {
+   "marked": [
+    "2.8e-7"
+   ],
+   "typed": [
+    2,
+    "0e1516fc2cd9f94d"
+   ]
+  },
+  "REQ-GMD-012": {
+   "marked": [],
+   "typed": [
+    7,
+    "942d99b87bfa57a3"
+   ]
+  },
+  "REQ-GRD-001": {
+   "marked": [],
+   "typed": [
+    8,
+    "ddea8a8a803d14e7"
+   ]
+  },
+  "REQ-GRD-002": {
+   "marked": [],
+   "typed": [
+    5,
+    "70238be8d880047c"
+   ]
+  },
+  "REQ-GRD-003": {
+   "marked": [],
+   "typed": [
+    4,
+    "694f80755429c6bb"
+   ]
+  },
+  "REQ-GRD-004": {
+   "marked": [],
+   "typed": [
+    5,
+    "7f4a49c6585d137f"
+   ]
+  },
+  "REQ-GRD-005": {
+   "marked": [],
+   "typed": [
+    5,
+    "705be4f067f6ff77"
+   ]
+  },
+  "REQ-GRD-006": {
+   "marked": [],
+   "typed": [
+    3,
+    "278d76e6439bc8bd"
+   ]
+  },
+  "REQ-GRD-007": {
+   "marked": [],
+   "typed": [
+    6,
+    "4a685d9f49703e5a"
+   ]
+  },
+  "REQ-LAS-001": {
+   "marked": [],
+   "typed": [
+    8,
+    "c3c0f3d23bc4dbfa"
+   ]
+  },
+  "REQ-LAS-002": {
+   "marked": [],
+   "typed": [
+    3,
+    "bbee9aba8d6e06ff"
+   ]
+  },
+  "REQ-LAS-003": {
+   "marked": [],
+   "typed": [
+    0,
+    "e3b0c44298fc1c14"
+   ]
+  },
+  "REQ-LAS-004": {
+   "marked": [],
+   "typed": [
+    1,
+    "a9a7afe59559ffd0"
+   ]
+  },
+  "REQ-LCK-001": {
+   "marked": [],
+   "typed": [
+    7,
+    "b429d599ce9f23a6"
+   ]
+  },
+  "REQ-LCK-002": {
+   "marked": [],
+   "typed": [
+    6,
+    "86daac2ba774b6d8"
+   ]
+  },
+  "REQ-LCK-003": {
+   "marked": [],
+   "typed": [
+    9,
+    "458852e95fdf0e89"
+   ]
+  },
+  "REQ-LCK-004": {
+   "marked": [],
+   "typed": [
+    6,
+    "9d585527cb7c5532"
+   ]
+  },
+  "REQ-MAG-001": {
+   "marked": [],
+   "typed": [
+    10,
+    "129e11782827a064"
+   ]
+  },
+  "REQ-MAG-002": {
+   "marked": [],
+   "typed": [
+    2,
+    "0549ec9cbf62d54b"
+   ]
+  },
+  "REQ-MAG-003": {
+   "marked": [],
+   "typed": [
+    2,
+    "1769bfb81092412b"
+   ]
+  },
+  "REQ-MAG-004": {
+   "marked": [],
+   "typed": [
+    5,
+    "69c5bc5812151c5a"
+   ]
+  },
+  "REQ-MAG-005": {
+   "marked": [],
+   "typed": [
+    6,
+    "ea2913dcfb8482b3"
+   ]
+  },
+  "REQ-MAG-006": {
+   "marked": [],
+   "typed": [
+    5,
+    "8cf6be0ed328529c"
+   ]
+  },
+  "REQ-MAG-007": {
+   "marked": [],
+   "typed": [
+    5,
+    "527dad468bcfcdab"
+   ]
+  },
+  "REQ-MAG-008": {
+   "marked": [],
+   "typed": [
+    3,
+    "505ba552f578dc2b"
+   ]
+  },
+  "REQ-MAG-009": {
+   "marked": [],
+   "typed": [
+    3,
+    "dd43495ab38b7a35"
+   ]
+  },
+  "REQ-MAG-010": {
+   "marked": [],
+   "typed": [
+    3,
+    "9740597da031f7dc"
+   ]
+  },
+  "REQ-MSR-001": {
+   "marked": [
+    "2 uT"
+   ],
+   "typed": [
+    5,
+    "b9d64ea54a3e11ad"
+   ]
+  },
+  "REQ-MSR-002": {
+   "marked": [],
+   "typed": [
+    0,
+    "e3b0c44298fc1c14"
+   ]
+  },
+  "REQ-MSR-003": {
+   "marked": [],
+   "typed": [
+    7,
+    "bc7959b990b70c78"
+   ]
+  },
+  "REQ-MSR-004": {
+   "marked": [
+    "20 dB",
+    "10 dB"
+   ],
+   "typed": [
+    5,
+    "a4c4c0c71f6424df"
+   ]
+  },
+  "REQ-MSR-005": {
+   "marked": [
+    "1 dB"
+   ],
+   "typed": [
+    12,
+    "43fe4319a1242e50"
+   ]
+  },
+  "REQ-MSR-006": {
+   "marked": [
+    "50 ohm",
+    "50 ohm"
+   ],
+   "typed": [
+    1,
+    "5ecf21708e12d2b3"
+   ]
+  },
+  "REQ-MSR-007": {
+   "marked": [],
+   "typed": [
+    2,
+    "6ea0a245c53279df"
+   ]
+  },
+  "REQ-MSR-008": {
+   "marked": [],
+   "typed": [
+    3,
+    "d1514f678ca3e29e"
+   ]
+  },
+  "REQ-PLT-001": {
+   "marked": [],
+   "typed": [
+    5,
+    "80d1df0d998ab262"
+   ]
+  },
+  "REQ-PLT-002": {
+   "marked": [],
+   "typed": [
+    1,
+    "4e07408562bedb8b"
+   ]
+  },
+  "REQ-PLT-003": {
+   "marked": [],
+   "typed": [
+    12,
+    "d54787f928bba789"
+   ]
+  },
+  "REQ-PLT-004": {
+   "marked": [],
+   "typed": [
+    4,
+    "f46aabd50167132a"
+   ]
+  },
+  "REQ-PLT-005": {
+   "marked": [],
+   "typed": [
+    8,
+    "c8f253b906ced243"
+   ]
+  },
+  "REQ-PLT-006": {
+   "marked": [],
+   "typed": [
+    4,
+    "5f5f9e63d2509184"
+   ]
+  },
+  "REQ-PLT-007": {
+   "marked": [],
+   "typed": [
+    1,
+    "6b86b273ff34fce1"
+   ]
+  },
+  "REQ-PLT-008": {
+   "marked": [],
+   "typed": [
+    4,
+    "d102d2868990f17d"
+   ]
+  },
+  "REQ-PLT-009": {
+   "marked": [],
+   "typed": [
+    4,
+    "0ee36496246d37ce"
+   ]
+  },
+  "REQ-PLT-010": {
+   "marked": [],
+   "typed": [
+    4,
+    "6c4870cbb02aab15"
+   ]
+  },
+  "REQ-PLT-011": {
+   "marked": [],
+   "typed": [
+    4,
+    "040d0d760e20688d"
+   ]
+  },
+  "REQ-PLT-012": {
+   "marked": [],
+   "typed": [
+    3,
+    "8a9b0e68f0edda98"
+   ]
+  },
+  "REQ-PLT-013": {
+   "marked": [],
+   "typed": [
+    3,
+    "205c06e82b052e1f"
+   ]
+  },
+  "REQ-PLT-014": {
+   "marked": [],
+   "typed": [
+    2,
+    "5f89adac57fd2977"
+   ]
+  },
+  "REQ-PMP-001": {
+   "marked": [],
+   "typed": [
+    5,
+    "330889e8225f74d5"
+   ]
+  },
+  "REQ-PMP-002": {
+   "marked": [],
+   "typed": [
+    3,
+    "4b18f8935043b4b0"
+   ]
+  },
+  "REQ-PMP-003": {
+   "marked": [],
+   "typed": [
+    3,
+    "eb8cb08f30e364fc"
+   ]
+  },
+  "REQ-PMP-004": {
+   "marked": [],
+   "typed": [
+    2,
+    "3932eb6a5eb55c3d"
+   ]
+  },
+  "REQ-PMP-005": {
+   "marked": [],
+   "typed": [
+    6,
+    "44abb56ede5b4588"
+   ]
+  },
+  "REQ-PMP-006": {
+   "marked": [],
+   "typed": [
+    0,
+    "e3b0c44298fc1c14"
+   ]
+  },
+  "REQ-PMP-007": {
+   "marked": [],
+   "typed": [
+    2,
+    "dec037138a11491d"
+   ]
+  },
+  "REQ-RCV-001": {
+   "marked": [],
+   "typed": [
+    3,
+    "6605055491b7e149"
+   ]
+  },
+  "REQ-RCV-002": {
+   "marked": [],
+   "typed": [
+    8,
+    "450e243ab177c3eb"
+   ]
+  },
+  "REQ-RCV-003": {
+   "marked": [],
+   "typed": [
+    9,
+    "fbd6578631b191cb"
+   ]
+  },
+  "REQ-RCV-004": {
+   "marked": [],
+   "typed": [
+    4,
+    "606f393b543b9314"
+   ]
+  },
+  "REQ-RCV-005": {
+   "marked": [],
+   "typed": [
+    2,
+    "2dc56a2ed3adf679"
+   ]
+  },
+  "REQ-RCV-006": {
+   "marked": [],
+   "typed": [
+    9,
+    "6c53037d6ff7ab1e"
+   ]
+  },
+  "REQ-RCV-007": {
+   "marked": [],
+   "typed": [
+    1,
+    "13715f6c8b48ed1b"
+   ]
+  },
+  "REQ-RCV-008": {
+   "marked": [],
+   "typed": [
+    3,
+    "ac77f4d10656a6f2"
+   ]
+  },
+  "REQ-RCV-009": {
+   "marked": [
+    "122-16"
+   ],
+   "typed": [
+    0,
+    "e3b0c44298fc1c14"
+   ]
+  },
+  "REQ-RCV-010": {
+   "marked": [],
+   "typed": [
+    1,
+    "4a44dc15364204a8"
+   ]
+  },
+  "REQ-RES-001": {
+   "marked": [],
+   "typed": [
+    1,
+    "a4fd2721d72045af"
+   ]
+  },
+  "REQ-RES-002": {
+   "marked": [],
+   "typed": [
+    3,
+    "82712f7c922bdae3"
+   ]
+  },
+  "REQ-RES-003": {
+   "marked": [],
+   "typed": [
+    6,
+    "340203ae2fd16ec8"
+   ]
+  },
+  "REQ-RES-004": {
+   "marked": [],
+   "typed": [
+    8,
+    "4d3c44e910e2b75f"
+   ]
+  },
+  "REQ-RES-005": {
+   "marked": [
+    "23.8",
+    "0",
+    "10 GHz"
+   ],
+   "typed": [
+    7,
+    "66ec52e95eb302e1"
+   ]
+  },
+  "REQ-RES-006": {
+   "marked": [
+    "33 um"
+   ],
+   "typed": [
+    2,
+    "682a9d4c1f427df7"
+   ]
+  },
+  "REQ-RES-007": {
+   "marked": [],
+   "typed": [
+    2,
+    "40fef26fea385ebd"
+   ]
+  },
+  "REQ-RES-008": {
+   "marked": [],
+   "typed": [
+    2,
+    "781f67644f4e776a"
+   ]
+  },
+  "REQ-RES-009": {
+   "marked": [],
+   "typed": [
+    0,
+    "e3b0c44298fc1c14"
+   ]
+  },
+  "REQ-RES-010": {
+   "marked": [],
+   "typed": [
+    2,
+    "741709e2467ebd94"
+   ]
+  },
+  "REQ-RES-011": {
+   "marked": [],
+   "typed": [
+    10,
+    "a9c493c20d19194d"
+   ]
+  },
+  "REQ-RES-012": {
+   "marked": [
+    "9.394 / 11.58"
+   ],
+   "typed": [
+    3,
+    "1de192c4874aca5c"
+   ]
+  },
+  "REQ-RES-013": {
+   "marked": [],
+   "typed": [
+    4,
+    "60c5217c93aa59eb"
+   ]
+  },
+  "REQ-RES-014": {
+   "marked": [],
+   "typed": [
+    2,
+    "b3744de28db999e1"
+   ]
+  },
+  "REQ-RFC-001": {
+   "marked": [],
+   "typed": [
+    5,
+    "da9d9c319cd6a6e3"
+   ]
+  },
+  "REQ-RFC-002": {
+   "marked": [],
+   "typed": [
+    3,
+    "6be28902321a875b"
+   ]
+  },
+  "REQ-RFC-003": {
+   "marked": [],
+   "typed": [
+    10,
+    "0b73d5c97dcc17af"
+   ]
+  },
+  "REQ-RFC-004": {
+   "marked": [],
+   "typed": [
+    8,
+    "f205416c23a60a46"
+   ]
+  },
+  "REQ-RFC-005": {
+   "marked": [],
+   "typed": [
+    5,
+    "72f985d18b2d05ce"
+   ]
+  },
+  "REQ-RFC-006": {
+   "marked": [],
+   "typed": [
+    9,
+    "8dce573ddda61aa5"
+   ]
+  },
+  "REQ-RFC-007": {
+   "marked": [],
+   "typed": [
+    3,
+    "334bba55df3d7d55"
+   ]
+  },
+  "REQ-RFC-008": {
+   "marked": [],
+   "typed": [
+    9,
+    "ef1a3049d207ff2a"
+   ]
+  },
+  "REQ-RFC-009": {
+   "marked": [],
+   "typed": [
+    1,
+    "8eba3ded9f5f3cbb"
+   ]
+  },
+  "REQ-RFC-010": {
+   "marked": [],
+   "typed": [
+    10,
+    "ac9168c36f4d9fae"
+   ]
+  },
+  "REQ-RFC-011": {
+   "marked": [],
+   "typed": [
+    7,
+    "942cfccc0dee362b"
+   ]
+  },
+  "REQ-RFC-012": {
+   "marked": [],
+   "typed": [
+    5,
+    "6b8047db766d2c8b"
+   ]
+  },
+  "REQ-RFC-013": {
+   "marked": [],
+   "typed": [
+    7,
+    "13dd673ae84cacc8"
+   ]
+  },
+  "REQ-RFC-014": {
+   "marked": [],
+   "typed": [
+    10,
+    "b8c7311d8119d1f4"
+   ]
+  },
+  "REQ-RFC-015": {
+   "marked": [],
+   "typed": [
+    6,
+    "67e88f9490b7275f"
+   ]
+  },
+  "REQ-RFC-016": {
+   "marked": [],
+   "typed": [
+    8,
+    "539556eb72c37446"
+   ]
+  },
+  "REQ-RFC-017": {
+   "marked": [
+    "10"
+   ],
+   "typed": [
+    7,
+    "8410b9c87aab96af"
+   ]
+  },
+  "REQ-RFC-018": {
+   "marked": [],
+   "typed": [
+    11,
+    "43ae703db8d6e56b"
+   ]
+  },
+  "REQ-RFC-019": {
+   "marked": [],
+   "typed": [
+    7,
+    "6f01f29f5ac107f3"
+   ]
+  },
+  "REQ-RFC-020": {
+   "marked": [],
+   "typed": [
+    3,
+    "2f7753f089ecc3e3"
+   ]
+  },
+  "REQ-SAF-001": {
+   "marked": [],
+   "typed": [
+    9,
+    "ab79892a816122e8"
+   ]
+  },
+  "REQ-SAF-002": {
+   "marked": [],
+   "typed": [
+    4,
+    "f10474f744bbc8e0"
+   ]
+  },
+  "REQ-SAF-003": {
+   "marked": [],
+   "typed": [
+    6,
+    "c64391ab11482486"
+   ]
+  },
+  "REQ-SAF-004": {
+   "marked": [],
+   "typed": [
+    8,
+    "5c87f3c7bca6b368"
+   ]
+  },
+  "REQ-SAF-005": {
+   "marked": [],
+   "typed": [
+    5,
+    "deb7d2946c2f956d"
+   ]
+  },
+  "REQ-SAF-006": {
+   "marked": [],
+   "typed": [
+    7,
+    "02baef2ea1ad58bb"
+   ]
+  },
+  "REQ-SAF-007": {
+   "marked": [],
+   "typed": [
+    5,
+    "24a6bc12d80038a5"
+   ]
+  },
+  "REQ-SAF-008": {
+   "marked": [],
+   "typed": [
+    1,
+    "9400f1b21cb527d7"
+   ]
+  },
+  "REQ-SAF-009": {
+   "marked": [
+    "1.5 T"
+   ],
+   "typed": [
+    2,
+    "ef8e8a5aaa6e6fbe"
+   ]
+  },
+  "REQ-SAF-010": {
+   "marked": [],
+   "typed": [
+    5,
+    "06a61287eba2b94a"
+   ]
+  },
+  "REQ-SAF-011": {
+   "marked": [],
+   "typed": [
+    6,
+    "28268e5d06e59998"
+   ]
+  },
+  "REQ-SAF-012": {
+   "marked": [],
+   "typed": [
+    1,
+    "bf6aaaab7c143ca1"
+   ]
+  },
+  "REQ-SAF-013": {
+   "marked": [],
+   "typed": [
+    3,
+    "c27877b3ea6a10d5"
+   ]
+  },
+  "REQ-SAF-014": {
+   "marked": [],
+   "typed": [
+    4,
+    "6d23ec7fb79d4b0f"
+   ]
+  },
+  "REQ-SAF-015": {
+   "marked": [],
+   "typed": [
+    7,
+    "55877cd8a6fdf6a7"
+   ]
+  },
+  "REQ-SAF-016": {
+   "marked": [],
+   "typed": [
+    6,
+    "a7737ce608e17494"
+   ]
+  },
+  "REQ-SAF-017": {
+   "marked": [],
+   "typed": [
+    3,
+    "2867c968af61cc2d"
+   ]
+  },
+  "REQ-SEQ-001": {
+   "marked": [],
+   "typed": [
+    1,
+    "79f918029276a994"
+   ]
+  },
+  "REQ-SEQ-002": {
+   "marked": [],
+   "typed": [
+    1,
+    "406b783f721b16ff"
+   ]
+  },
+  "REQ-SEQ-003": {
+   "marked": [],
+   "typed": [
+    7,
+    "00b1cd21958319be"
+   ]
+  },
+  "REQ-SEQ-004": {
+   "marked": [],
+   "typed": [
+    21,
+    "fd2fba74fd16deff"
+   ]
+  },
+  "REQ-SEQ-005": {
+   "marked": [],
+   "typed": [
+    8,
+    "6bb02f8701283e1b"
+   ]
+  },
+  "REQ-SEQ-006": {
+   "marked": [],
+   "typed": [
+    6,
+    "64f7479a4f831a4e"
+   ]
+  },
+  "REQ-SEQ-007": {
+   "marked": [],
+   "typed": [
+    4,
+    "f01b156c893b3a7c"
+   ]
+  },
+  "REQ-SEQ-008": {
+   "marked": [],
+   "typed": [
+    3,
+    "ab84f651b2e66f35"
+   ]
+  },
+  "REQ-SEQ-009": {
+   "marked": [],
+   "typed": [
+    7,
+    "ef4fa03157cd3b62"
+   ]
+  },
+  "REQ-SEQ-010": {
+   "marked": [],
+   "typed": [
+    4,
+    "16e59657ad17988a"
+   ]
+  },
+  "REQ-SEQ-011": {
+   "marked": [],
+   "typed": [
+    6,
+    "db0e2aef230a9cb7"
+   ]
+  },
+  "REQ-SEQ-012": {
+   "marked": [],
+   "typed": [
+    7,
+    "cf514d513d3b37e3"
+   ]
+  },
+  "REQ-SEQ-013": {
+   "marked": [],
+   "typed": [
+    2,
+    "79e40993cef01ee1"
+   ]
+  },
+  "REQ-SHM-001": {
+   "marked": [],
+   "typed": [
+    2,
+    "502203e61a21d493"
+   ]
+  },
+  "REQ-SHM-002": {
+   "marked": [],
+   "typed": [
+    1,
+    "e629fa6598d73276"
+   ]
+  },
+  "REQ-SHM-003": {
+   "marked": [],
+   "typed": [
+    3,
+    "154b7580ab69b06b"
+   ]
+  },
+  "REQ-SHM-004": {
+   "marked": [
+    "2 uT rms"
+   ],
+   "typed": [
+    1,
+    "4523540f1504cd17"
+   ]
+  },
+  "REQ-SHM-005": {
+   "marked": [
+    "90th percentile 3.0"
+   ],
+   "typed": [
+    4,
+    "d20731962cf0a4ba"
+   ]
+  },
+  "REQ-SHM-006": {
+   "marked": [],
+   "typed": [
+    4,
+    "5cd5cbee60129acf"
+   ]
+  },
+  "REQ-SHM-007": {
+   "marked": [],
+   "typed": [
+    1,
+    "19581e27de7ced00"
+   ]
+  },
+  "REQ-SYS-001": {
+   "marked": [],
+   "typed": [
+    6,
+    "28d079a3bd0dcfdd"
+   ]
+  },
+  "REQ-SYS-002": {
+   "marked": [],
+   "typed": [
+    6,
+    "db6eb2a809ea2c2f"
+   ]
+  },
+  "REQ-SYS-003": {
+   "marked": [],
+   "typed": [
+    3,
+    "2a2de59df37bd30e"
+   ]
+  },
+  "REQ-SYS-004": {
+   "marked": [],
+   "typed": [
+    3,
+    "666f387420881c5a"
+   ]
+  },
+  "REQ-SYS-005": {
+   "marked": [
+    "AWG 18",
+    "AWG 26"
+   ],
+   "typed": [
+    3,
+    "01075de45e956032"
+   ]
+  },
+  "REQ-SYS-006": {
+   "marked": [],
+   "typed": [
+    8,
+    "c05f377d0c628336"
+   ]
+  },
+  "REQ-SYS-007": {
+   "marked": [],
+   "typed": [
+    9,
+    "2f7785660d6f85a5"
+   ]
+  },
+  "REQ-SYS-008": {
+   "marked": [],
+   "typed": [
+    1,
+    "44cb730c420480a0"
+   ]
+  },
+  "REQ-SYS-009": {
+   "marked": [],
+   "typed": [
+    1,
+    "ef2d127de37b942b"
+   ]
+  },
+  "REQ-SYS-010": {
+   "marked": [],
+   "typed": [
+    2,
+    "24f9826203a63a87"
+   ]
+  },
+  "REQ-THM-001": {
+   "marked": [],
+   "typed": [
+    1,
+    "86e5014965866131"
+   ]
+  },
+  "REQ-THM-002": {
+   "marked": [],
+   "typed": [
+    7,
+    "a128a4786468a0aa"
+   ]
+  },
+  "REQ-THM-003": {
+   "marked": [],
+   "typed": [
+    3,
+    "1893c76921c9ccca"
+   ]
+  },
+  "REQ-THM-004": {
+   "marked": [],
+   "typed": [
+    8,
+    "0714d275b65197ee"
+   ]
+  },
+  "REQ-THM-005": {
+   "marked": [],
+   "typed": [
+    3,
+    "e8723c3afb4850e6"
+   ]
+  },
+  "REQ-THM-006": {
+   "marked": [],
+   "typed": [
+    0,
+    "e3b0c44298fc1c14"
+   ]
+  },
+  "REQ-TWN-001": {
+   "marked": [],
+   "typed": [
+    0,
+    "e3b0c44298fc1c14"
+   ]
+  },
+  "REQ-TWN-002": {
+   "marked": [],
+   "typed": [
+    3,
+    "2468cc3eefb820a5"
+   ]
+  },
+  "REQ-TWN-003": {
+   "marked": [],
+   "typed": [
+    3,
+    "79beca8d120a6e80"
+   ]
+  },
+  "REQ-TWN-004": {
+   "marked": [],
+   "typed": [
+    4,
+    "4fd189a7af8840ba"
+   ]
+  },
+  "REQ-TWN-005": {
+   "marked": [],
+   "typed": [
+    2,
+    "861c2de3521bf207"
+   ]
+  },
+  "REQ-TWN-006": {
+   "marked": [],
+   "typed": [
+    2,
+    "913d65be07ffeaaa"
+   ]
+  },
+  "REQ-TWN-007": {
+   "marked": [],
+   "typed": [
+    2,
+    "6c960eb5ec8113e6"
+   ]
+  },
+  "REQ-TWN-008": {
+   "marked": [],
+   "typed": [
+    0,
+    "e3b0c44298fc1c14"
+   ]
+  }
+ },
+ "validation": {
+  "S01": [
+   0,
+   "e3b0c44298fc1c14"
+  ],
+  "S02": [
+   2,
+   "1dc487b1acbf2b29"
+  ],
+  "S03": [
+   0,
+   "e3b0c44298fc1c14"
+  ],
+  "S04": [
+   0,
+   "e3b0c44298fc1c14"
+  ],
+  "S05": [
+   1,
+   "4e07408562bedb8b"
+  ],
+  "S06": [
+   0,
+   "e3b0c44298fc1c14"
+  ],
+  "S07": [
+   0,
+   "e3b0c44298fc1c14"
+  ],
+  "S08": [
+   0,
+   "e3b0c44298fc1c14"
+  ],
+  "S09": [
+   1,
+   "4e07408562bedb8b"
+  ],
+  "S10": [
+   0,
+   "e3b0c44298fc1c14"
+  ],
+  "S11": [
+   1,
+   "4e07408562bedb8b"
+  ],
+  "S12": [
+   0,
+   "e3b0c44298fc1c14"
+  ],
+  "S13": [
+   1,
+   "4e07408562bedb8b"
+  ],
+  "S14": [
+   1,
+   "4e07408562bedb8b"
+  ],
+  "S15": [
+   0,
+   "e3b0c44298fc1c14"
+  ],
+  "S16": [
+   1,
+   "4e07408562bedb8b"
+  ],
+  "S17": [
+   1,
+   "5a8dc2483bb33fae"
+  ],
+  "S18": [
+   0,
+   "e3b0c44298fc1c14"
+  ],
+  "S19": [
+   0,
+   "e3b0c44298fc1c14"
+  ],
+  "S20": [
+   0,
+   "e3b0c44298fc1c14"
+  ],
+  "S21": [
+   2,
+   "68e94fbd96c7d7ab"
+  ],
+  "S22": [
+   0,
+   "e3b0c44298fc1c14"
+  ],
+  "S23": [
+   0,
+   "e3b0c44298fc1c14"
+  ],
+  "S24": [
+   0,
+   "e3b0c44298fc1c14"
+  ],
+  "S25": [
+   0,
+   "e3b0c44298fc1c14"
+  ],
+  "S26": [
+   0,
+   "e3b0c44298fc1c14"
+  ],
+  "S27": [
+   1,
+   "9c1850fcaa632f21"
+  ],
+  "S28": [
+   1,
+   "7a3e6b16cb75f48f"
+  ],
+  "T-M0": [
+   1,
+   "6b86b273ff34fce1"
+  ],
+  "T-M1": [
+   1,
+   "88c0413bfef1d057"
+  ],
+  "T-M10": [
+   0,
+   "e3b0c44298fc1c14"
+  ],
+  "T-M11": [
+   1,
+   "3e7959225c9f08ec"
+  ],
+  "T-M12": [
+   1,
+   "5a96acc64c72c5b2"
+  ],
+  "T-M13": [
+   5,
+   "04b7ea2967b5af4d"
+  ],
+  "T-M14": [
+   2,
+   "109418f85512d962"
+  ],
+  "T-M15": [
+   1,
+   "88c0413bfef1d057"
+  ],
+  "T-M2": [
+   3,
+   "8c8a9c63e9d182f8"
+  ],
+  "T-M3": [
+   0,
+   "e3b0c44298fc1c14"
+  ],
+  "T-M4": [
+   3,
+   "98ad04f943091e07"
+  ],
+  "T-M5": [
+   3,
+   "9b3f8931c2028d5a"
+  ],
+  "T-M6": [
+   4,
+   "c3ab31ac6e12bf2e"
+  ],
+  "T-M7": [
+   2,
+   "88acc7fb2ee6f336"
+  ],
+  "T-M8": [
+   0,
+   "e3b0c44298fc1c14"
+  ],
+  "T-M9": [
+   1,
+   "7a3e6b16cb75f48f"
+  ],
+  "T-V1": [
+   1,
+   "7a3e6b16cb75f48f"
+  ],
+  "T-V10": [
+   1,
+   "5a96acc64c72c5b2"
+  ],
+  "T-V11": [
+   4,
+   "984fa3560cd28548"
+  ],
+  "T-V12": [
+   5,
+   "b68320de704bb4b5"
+  ],
+  "T-V13": [
+   2,
+   "1f676eee4db5aaf2"
+  ],
+  "T-V14": [
+   3,
+   "d0b9bc352609b1a7"
+  ],
+  "T-V15": [
+   1,
+   "9c1850fcaa632f21"
+  ],
+  "T-V16": [
+   2,
+   "4bd4d4c4c67a46b6"
+  ],
+  "T-V17": [
+   1,
+   "cc1af790b8e0c746"
+  ],
+  "T-V18": [
+   1,
+   "a1dd6837f284625b"
+  ],
+  "T-V19": [
+   1,
+   "8a080cea809d1b9d"
+  ],
+  "T-V2": [
+   3,
+   "c52ba530e6c0313c"
+  ],
+  "T-V20": [
+   3,
+   "26a93b3f11f7b3d9"
+  ],
+  "T-V21": [
+   3,
+   "568844872eed90e3"
+  ],
+  "T-V22": [
+   4,
+   "a7396a024628b689"
+  ],
+  "T-V23": [
+   1,
+   "bf6aaaab7c143ca1"
+  ],
+  "T-V24": [
+   1,
+   "b16d9e2bb44a4b72"
+  ],
+  "T-V3": [
+   5,
+   "2f3c519eb1045f58"
+  ],
+  "T-V4": [
+   6,
+   "2e1b71286ce1580b"
+  ],
+  "T-V5": [
+   1,
+   "9c1850fcaa632f21"
+  ],
+  "T-V6": [
+   8,
+   "5b5953359c0efb82"
+  ],
+  "T-V7": [
+   4,
+   "82311133e0fd82f3"
+  ],
+  "T-V8": [
+   2,
+   "e2a5e91a5c868d6f"
+  ],
+  "T-V9": [
+   5,
+   "54b209579d37ff13"
+  ]
+ }
+}
