@@ -2,31 +2,36 @@
 
 Pure text checks on the repository's Markdown; no network access. External
 (http, https, mailto) links are not followed.
+
+Which files are checked is decided by tests/_repo_files.py (the repository's
+own files, not those of an environment that happens to sit in the tree).
 """
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
 
+from ._repo_files import repo_files
+
 REPO = Path(__file__).resolve().parent.parent
-SKIP_DIRS = {".git", ".venv", "venv", "node_modules", ".pytest_cache", "build", "dist"}
 
 LINK = re.compile(r"!?\[[^\]\[]*\]\(\s*<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\s*\)")
-REPO_PATH = re.compile(
-    r"`((?:docs|src|tests|scripts|config|benchmarks|notebooks|\.github)/[\w./-]+"
-    r"\.(?:md|py|yaml|yml|toml|ipynb))(?::\d+(?:-\d+)?)?`"
+_PATH = (
+    r"(?:docs|src|tests|scripts|config|benchmarks|notebooks|\.github)/[\w./-]+"
+    r"\.(?:md|py|yaml|yml|toml|ipynb)"
 )
+_LINES = r"(?::\d+(?:-\d+)?)?"
+REPO_PATH = re.compile(rf"`({_PATH}){_LINES}`")
+# `path/to/file.py` (removed in 2.0), `old.py` (renamed to `new.py`)
+MARKED_AS_GONE = re.compile(rf"`({_PATH}){_LINES}`\s*\((?:removed|renamed)\b", re.IGNORECASE)
+RELEASED_SECTION = re.compile(r"^## \[\d")
 
 
 def _markdown_files() -> list[Path]:
-    files = [
-        path
-        for path in sorted(REPO.rglob("*.md"))
-        if not SKIP_DIRS.intersection(path.relative_to(REPO).parts)
-        and not any(part.endswith(".egg-info") for part in path.parts)
-    ]
+    files = [REPO / name for name in repo_files(REPO, ".md")]
     assert len(files) > 10, "expected the repository's Markdown files"
     return files
 
@@ -84,15 +89,117 @@ def test_relative_links_and_anchors_resolve():
     assert not broken, "broken links:\n" + "\n".join(broken)
 
 
+def _current_lines(name: str, text: str) -> list[tuple[int, str]]:
+    """The numbered lines of a document that describe the repository as it is.
+
+    Everything, except the released sections of the changelog: they describe
+    earlier versions. A file one of them names may have been removed since,
+    and history is not rewritten to say so.
+    """
+    lines = list(enumerate(text.splitlines(), 1))
+    if name == "CHANGELOG.md":
+        for index, (_, line) in enumerate(lines):
+            if RELEASED_SECTION.match(line):
+                return lines[:index]
+    return lines
+
+
+def _missing_paths(
+    name: str, text: str, exists: Callable[[str], bool]
+) -> list[tuple[int, str]]:
+    """(line, path) for each repository path *text* names that does not exist.
+
+    A document may keep naming a file that is gone if it says so once, where
+    it names it: the path followed by "(removed ...)" or "(renamed ...)".
+    """
+    lines = _current_lines(name, text)
+    marked = {path for _, line in lines for path in MARKED_AS_GONE.findall(line)}
+    return [
+        (number, named)
+        for number, line in lines
+        for named in REPO_PATH.findall(line)
+        if named not in marked and not exists(named)
+    ]
+
+
 def test_repository_paths_named_in_the_docs_exist():
     """`docs/session_logs.md` and two module paths in an ADR never existed."""
     missing = []
+    checked = 0
     for path in _markdown_files():
-        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-            for named in REPO_PATH.findall(line):
-                if not (REPO / named).exists():
-                    missing.append(f"{path.relative_to(REPO).as_posix()}:{number}: {named}")
-    assert not missing, "the docs name files that do not exist:\n" + "\n".join(missing)
+        name = path.relative_to(REPO).as_posix()
+        text = path.read_text(encoding="utf-8")
+        checked += sum(len(REPO_PATH.findall(line)) for _, line in _current_lines(name, text))
+        missing += [
+            f"{name}:{number}: {named}"
+            for number, named in _missing_paths(name, text, lambda p: (REPO / p).exists())
+        ]
+    assert checked > 50, "expected to find the paths the docs name"
+    assert not missing, (
+        "the docs name files that do not exist. Correct the path, or mark it "
+        "where it is named, `path` (removed) or `path` (renamed to ...):\n"
+        + "\n".join(missing)
+    )
+
+
+class TestWhichNamedPathsAreChecked:
+    """The check must catch a wrong path without freezing the history.
+
+    It pinned every path in every Markdown file, released changelog sections
+    included, so removing or renaming a file meant rewriting what earlier
+    releases had said about it.
+    """
+
+    @staticmethod
+    def _missing(name: str, text: str, existing: tuple[str, ...] = ()) -> list[tuple[int, str]]:
+        return _missing_paths(name, text, lambda path: path in existing)
+
+    def test_a_path_that_does_not_exist_is_reported_with_its_line(self):
+        text = "Intro\n\nSee `docs/guide.md` and `src/pkg/gone.py:12-14`.\n"
+        assert self._missing("docs/a.md", text, existing=("docs/guide.md",)) == [
+            (3, "src/pkg/gone.py")
+        ]
+
+    def test_a_path_marked_as_removed_is_accepted_wherever_that_document_names_it(self):
+        text = (
+            "**Module**: `src/pkg/gone.py`\n\n"
+            "Status note: `src/pkg/gone.py` (removed in 2.0) was replaced.\n"
+            "The class in `src/pkg/gone.py:40` did the work.\n"
+        )
+        assert self._missing("docs/adr/ADR-001-x.md", text) == []
+
+    def test_a_renamed_path_is_accepted_and_its_new_name_is_checked(self):
+        text = "`src/pkg/old.py` (renamed to `src/pkg/new.py`) holds the model.\n"
+        assert self._missing("docs/a.md", text, existing=("src/pkg/new.py",)) == []
+        assert self._missing("docs/a.md", text) == [(1, "src/pkg/new.py")]
+
+    def test_the_mark_excuses_that_path_only(self):
+        text = "`src/pkg/gone.py` (removed) and `src/pkg/typo.py` remain named.\n"
+        assert self._missing("docs/a.md", text) == [(1, "src/pkg/typo.py")]
+
+    def test_a_mark_in_one_document_does_not_excuse_another(self):
+        marked = "`src/pkg/gone.py` (removed)\n"
+        plain = "See `src/pkg/gone.py`.\n"
+        assert self._missing("docs/a.md", marked) == []
+        assert self._missing("docs/b.md", plain) == [(1, "src/pkg/gone.py")]
+
+    def test_released_changelog_sections_are_history(self):
+        text = (
+            "# Changelog\n\n## [Unreleased]\n\n- Added `tests/test_new.py`.\n\n"
+            "## [1.0.0] - 2026-11-27\n\n- Added `tests/test_old.py`.\n\n"
+            "## [0.9.0] - 2026-03-14\n\n- Added `src/pkg/older.py`.\n"
+        )
+        assert self._missing("CHANGELOG.md", text) == [(5, "tests/test_new.py")]
+        # The same text under another name is an ordinary document.
+        assert len(self._missing("docs/notes.md", text)) == 3
+
+    def test_this_repository_has_released_sections_that_are_skipped(self):
+        """The exemption applies to the real changelog, not to a name that drifted."""
+        text = (REPO / "CHANGELOG.md").read_text(encoding="utf-8")
+        current = _current_lines("CHANGELOG.md", text)
+        assert 0 < len(current) < len(text.splitlines())
+        assert any(line.startswith("## [Unreleased]") for _, line in current)
+        assert not any(RELEASED_SECTION.match(line) for _, line in current)
 
 
 ADRS = sorted((REPO / "docs" / "adr").glob("ADR-*.md"))

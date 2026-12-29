@@ -177,6 +177,8 @@ What was decided?
 What are the trade-offs and follow-on implications?
 ```
 
+An accepted ADR is a record: when the code moves on, its text stays and a dated status note at the top says what changed. A test fails on any Markdown file that names a repository file which does not exist. If a file a document names has been removed or renamed, say so once in that document, right after the path: `` `src/nv_maser/physics/old_module.py` (removed) `` or `` `src/nv_maser/physics/old_module.py` (renamed to ...) ``. The released sections of `CHANGELOG.md` are exempt: they describe earlier versions and are not rewritten.
+
 ---
 
 ## Working in Parallel
