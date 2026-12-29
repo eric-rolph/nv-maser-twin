@@ -1,0 +1,4 @@
+{
+ "REQ-GRD-001": "The Gx efficiency at 10 mm is 5.193 mT/m/A against the minimum 5.2 (0.13 % low); the other three depths pass. The value equals the static Biot-Savart value of the winding of the imaging memo, which the basis rounded up when it set the minimum. Eddy currents do not change it (they have decayed by the end of the plateau). Tracked as a basis change request of package vp-coil: set the minimum to 5.1 mT/m/A or to the model value less 2 % (README, 'What this means for the design', item 1).",
+ "REQ-GRD-002": "The Gy efficiency at 15 mm is 4.189 mT/m/A against the minimum 4.2 (0.26 % low); the other three depths pass. Same cause as for REQ-GRD-001: the minimum is the model value rounded up. Tracked as a basis change request of package vp-coil: set the minimum to 4.1 mT/m/A or to the model value less 2 % (README, item 1)."
+}

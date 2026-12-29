@@ -1,0 +1,3333 @@
+{
+ "id": "S05",
+ "title": "Eddy currents and ringing from gradient and RF pulses in foil, board and magnet cubes",
+ "quick": false,
+ "seed": null,
+ "inputs": {
+  "gradient_pulse": {
+   "value": {
+    "current_A": 8.0,
+    "rise_s": 3e-05,
+    "plateau_s": 0.0003
+   },
+   "source": "design_basis.yaml grad_current_operating_max_A, grad_rise_time_max_s, grad_pulse_length_s"
+  },
+  "gradient_board_pattern": {
+   "value": {
+    "turns": 8,
+    "trace_pitch_m": 0.0008,
+    "gx_working_legs_m": 0.01,
+    "return_legs_m": 0.036,
+    "half_length_m": 0.03,
+    "z_m": -0.0064
+   },
+   "source": "REQ-GRD-001/-002 (8 turns per section, legs at +-10 mm) and the winding of the imaging memo (studies/design_basis/imaging/s04_gradients); z from grad_board_behind_skin_m"
+  },
+  "stack": {
+   "value": {
+    "z_foil_top_m": -0.005699999999999999,
+    "foil_thickness_m": 3.5e-05,
+    "z_magnet_face_m": -0.007,
+    "cube_m": 0.0127,
+    "pitch_m": 0.01275
+   },
+   "source": "design_basis.yaml rf_shield_*, plate_*"
+  },
+  "foil_size_m": {
+   "value": [
+    0.102,
+    0.102
+   ],
+   "source": "modelling decision: the foil covers the plate (the basis gives no size)"
+  },
+  "copper_conductivity_S_per_m": {
+   "value": 58139534.883720934,
+   "source": "annealed copper at 20 C, as in S03"
+  },
+  "ndfeb_resistivity_ohm_m": {
+   "value": 1.4e-06,
+   "source": "literature via the imaging memo (N52 data sheet 130 to 150 uohm cm); supplier data sheets give 1.1 to 1.7 uohm m"
+  },
+  "board": {
+   "value": {
+    "thickness": 0.0013000000000000008,
+    "young": 22000000000.0,
+    "poisson": 0.15,
+    "density": 1850.0,
+    "loss_factor": 0.02
+   },
+   "source": "engineering estimate: glass-epoxy laminate that fills the 1.3 mm between foil and magnet face; modulus 22 GPa, loss factor 0.02 (UNVERIFIED)"
+  },
+  "acoustic_properties_density_cl_cs_q": {
+   "value": {
+    "cover (polycarbonate)": [
+     1200.0,
+     2250.0,
+     950.0,
+     40.0
+    ],
+    "former (filled epoxy)": [
+     1900.0,
+     2900.0,
+     1450.0,
+     30.0
+    ],
+    "foil (copper)": [
+     8960.0,
+     4760.0,
+     2325.0,
+     2000.0
+    ],
+    "board (glass epoxy)": [
+     1850.0,
+     3000.0,
+     1600.0,
+     30.0
+    ],
+    "bond (epoxy)": [
+     1150.0,
+     2500.0,
+     1150.0,
+     20.0
+    ],
+    "soft layer (silicone)": [
+     1100.0,
+     1000.0,
+     100.0,
+     5.0
+    ],
+    "magnet (NdFeB)": [
+     7500.0,
+     5000.0,
+     2930.0,
+     1000.0
+    ],
+    "tray (plastic)": [
+     1300.0,
+     2400.0,
+     1000.0,
+     30.0
+    ],
+    "lossy backing (loaded epoxy)": [
+     3000.0,
+     2000.0,
+     1000.0,
+     5.0
+    ]
+   },
+   "source": "engineering estimates, UNVERIFIED (no source opened): handbook-class values; NdFeB speeds from E = 160 GPa, Poisson 0.24, 7500 kg/m3 (supplier data sheets give 140 to 200 GPa); the quality factor of sintered NdFeB at 2 to 3 MHz is not known and is varied from 300 to 3000"
+  },
+  "static_field_source": {
+   "value": "magpylib model of the 64 cubes from design_basis.yaml (plate_remanence_T, plate_pitch_m); no S01 results in this worktree",
+   "source": "results.json"
+  },
+  "rf_sheet_currents_and_coil_values": {
+   "value": "S03 results.json",
+   "source": "studies/validation/S03_rf_coil_fields/results.json"
+  }
+ },
+ "validation": [
+  {
+   "name": "static field of the plate on the axis (magpylib) against the design basis",
+   "reference": "plate_b0_on_axis_T of the chief's baseline study (worst of four depths)",
+   "value": 0.051341887559833814,
+   "expected": 0.05134,
+   "error": 3.6765871324838735e-05,
+   "tolerance": 0.002,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "double volume integral of 1/r over the unit cube (inductance kernel)",
+   "reference": "known constant 1.88231264...",
+   "value": 1.8823127239382154,
+   "expected": 1.8823126443896,
+   "error": 4.2261106563568896e-08,
+   "tolerance": 1e-05,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "field behind a thin sheet after a current step (transient eddy solver)",
+   "reference": "Maxwell's receding image: the eddy currents act behind the sheet as a negative copy of the source that recedes at 2 / (mu0 sigma t) = 782 m/s; loop 30 mm at 15 mm, 5 to 40 us after the step (worst of four times)",
+   "value": 2.3891664555892104e-06,
+   "expected": 2.3783489229875074e-06,
+   "error": 0.004548337082565171,
+   "tolerance": 0.02,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "time for the field behind the sheet to reach half its final value",
+   "reference": "diffusion time from the receding image: the image has to recede until its field is half the source field",
+   "value": 1.8083070601951544e-05,
+   "expected": 1.8208710364055795e-05,
+   "error": 0.0068999813601442975,
+   "tolerance": 0.02,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "eddy loss of a conducting cube in a uniform field ramp (volume cells, extrapolated from 4 and 6 cells per edge)",
+   "reference": "P = sigma (dB/dt)^2 a^5 J / 4 with the torsion constant of the square J = 0.140577; the single grids are low by 18 % (4 cells) and 9 % (6 cells): second-order convergence, so results are extrapolated",
+   "value": 8.220040350828724e-06,
+   "expected": 8.293633671656854e-06,
+   "error": 0.008873471356666227,
+   "tolerance": 0.02,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "gradient of an anti-parallel wire pair (segment Biot-Savart)",
+   "reference": "closed form 2 mu0 L h / (pi (L^2 + h^2)^2) for two infinite wires at +-10 mm",
+   "value": 0.0009637502033459784,
+   "expected": 0.0009637741280755834,
+   "error": 2.4824000674062793e-05,
+   "tolerance": 0.001,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "time stepping of the eddy currents against the exact modal solution",
+   "reference": "largest difference of the gradient histories of both coils at four depths, as a fraction of the plateau; 4001 loop currents",
+   "value": 0.0003665778712518872,
+   "expected": 0.0,
+   "error": 0.0003665778712518872,
+   "tolerance": 0.003,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "fundamental bending mode of a simply supported plate (Morley elements)",
+   "reference": "f11 = (pi / 2)(1/a^2 + 1/b^2) sqrt(D / rho h)",
+   "value": 394.4273990539585,
+   "expected": 395.2477002146816,
+   "error": 0.0020754103319957037,
+   "tolerance": 0.02,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "(2,2) bending mode of a simply supported plate",
+   "reference": "f22 = 4 f11",
+   "value": 1568.0753146551322,
+   "expected": 1580.9908008587263,
+   "error": 0.00816923551773925,
+   "tolerance": 0.02,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "sensitivity of the coil inductance to the foil distance: mu0 * integral of K^2 over the foil against the direct S03 value",
+   "reference": "energy argument dL = mu0 K^2 dh dS, K from the S03 solution; direct value from two S03 solves with the foil moved by +-0.1 mm (independent method)",
+   "value": 5.489444363907692e-05,
+   "expected": 5.430580598203733e-05,
+   "error": 0.010839313520810068,
+   "tolerance": 0.03,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "ring-down of a free slab driven at a thickness resonance (plane-wave model, time domain)",
+   "reference": "tau = 2 Q / w for a resonance of quality factor Q; slab of 12.7 mm at its 11th thickness resonance",
+   "value": 7.294524693188297e-05,
+   "expected": 7.35006464460753e-05,
+   "error": 0.007556389515564392,
+   "tolerance": 0.02,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "thickness resonance of a free slab (plane-wave model)",
+   "reference": "f_n = n c / 2 d",
+   "value": 2165350.0,
+   "expected": 2165354.3307086616,
+   "error": 2.000000000076199e-06,
+   "tolerance": 0.001,
+   "relative": true,
+   "passed": true
+  }
+ ],
+ "requirements": [
+  {
+   "id": "REQ-GRD-001",
+   "quantity": "Gx efficiency at the end of the 300 us plateau at 5 mm, foil and insulated cubes in place",
+   "value": 0.009224317393899032,
+   "unit": "T/m/A",
+   "limit": 0.0092,
+   "comparison": ">=",
+   "passed": true,
+   "note": "static value 9.224 mT/m/A; the eddy currents have decayed by then"
+  },
+  {
+   "id": "REQ-GRD-001",
+   "quantity": "Gx efficiency at the end of the 300 us plateau at 10 mm, foil and insulated cubes in place",
+   "value": 0.005193459614480291,
+   "unit": "T/m/A",
+   "limit": 0.0052,
+   "comparison": ">=",
+   "passed": false,
+   "note": "static value 5.193 mT/m/A; the eddy currents have decayed by then"
+  },
+  {
+   "id": "REQ-GRD-001",
+   "quantity": "Gx efficiency at the end of the 300 us plateau at 15 mm, foil and insulated cubes in place",
+   "value": 0.0026065368753288914,
+   "unit": "T/m/A",
+   "limit": 0.0026,
+   "comparison": ">=",
+   "passed": true,
+   "note": "static value 2.607 mT/m/A; the eddy currents have decayed by then"
+  },
+  {
+   "id": "REQ-GRD-001",
+   "quantity": "Gx efficiency at the end of the 300 us plateau at 20 mm, foil and insulated cubes in place",
+   "value": 0.0012041249175459825,
+   "unit": "T/m/A",
+   "limit": 0.0012,
+   "comparison": ">=",
+   "passed": true,
+   "note": "static value 1.204 mT/m/A; the eddy currents have decayed by then"
+  },
+  {
+   "id": "REQ-GRD-002",
+   "quantity": "Gy efficiency at the end of the 300 us plateau at 5 mm, foil and insulated cubes in place",
+   "value": 0.016230404019295094,
+   "unit": "T/m/A",
+   "limit": 0.0162,
+   "comparison": ">=",
+   "passed": true,
+   "note": "static value 16.230 mT/m/A; the eddy currents have decayed by then"
+  },
+  {
+   "id": "REQ-GRD-002",
+   "quantity": "Gy efficiency at the end of the 300 us plateau at 10 mm, foil and insulated cubes in place",
+   "value": 0.007948662605517312,
+   "unit": "T/m/A",
+   "limit": 0.0079,
+   "comparison": ">=",
+   "passed": true,
+   "note": "static value 7.949 mT/m/A; the eddy currents have decayed by then"
+  },
+  {
+   "id": "REQ-GRD-002",
+   "quantity": "Gy efficiency at the end of the 300 us plateau at 15 mm, foil and insulated cubes in place",
+   "value": 0.004189230004460523,
+   "unit": "T/m/A",
+   "limit": 0.0042,
+   "comparison": ">=",
+   "passed": false,
+   "note": "static value 4.189 mT/m/A; the eddy currents have decayed by then"
+  },
+  {
+   "id": "REQ-GRD-002",
+   "quantity": "Gy efficiency at the end of the 300 us plateau at 20 mm, foil and insulated cubes in place",
+   "value": 0.00231729260561412,
+   "unit": "T/m/A",
+   "limit": 0.0023,
+   "comparison": ">=",
+   "passed": true,
+   "note": "static value 2.317 mT/m/A; the eddy currents have decayed by then"
+  },
+  {
+   "id": "REQ-GRD-005",
+   "quantity": "largest residual gradient 500 us after a pulse, both coils, four depths, 35 um foil and insulated cubes",
+   "value": 3.6993219636304614e-09,
+   "unit": "-",
+   "limit": 0.02,
+   "comparison": "<=",
+   "passed": true,
+   "note": "fraction of the plateau"
+  },
+  {
+   "id": "REQ-PLT-003",
+   "quantity": "the same residual if the cubes were shorted into one conducting plate (joints not insulating)",
+   "value": 0.004920528847263983,
+   "unit": "-",
+   "limit": 0.02,
+   "comparison": "info",
+   "passed": null,
+   "note": "comparison case: what the insulation of REQ-PLT-003 buys; perfect contact is the worst case"
+  },
+  {
+   "id": "REQ-PLT-003",
+   "quantity": "largest residual gradient 100 us after a pulse with insulated cubes",
+   "value": 0.010257685521538454,
+   "unit": "-",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "shorted: 0.1270"
+  },
+  {
+   "id": "REQ-RFC-003",
+   "quantity": "residual gradient of the 35 um foil alone 100 us after a pulse, Gx at 10 mm",
+   "value": -0.0031669582170845752,
+   "unit": "-",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "the basis quotes -1.6 % from the two-dimensional model of an infinite sheet (imaging/s04)"
+  },
+  {
+   "id": "REQ-GRD-003",
+   "quantity": "slowest 10 to 90 % rise of the gradient in tissue for a 30 us current ramp (24 us from 10 to 90 %)",
+   "value": 3.94164633208386e-05,
+   "unit": "s",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "REQ-GRD-003 limits the rise of the driver current (30 us); the foil and the cubes delay the field behind it"
+  },
+  {
+   "id": "REQ-GRD-003",
+   "quantity": "lowest gradient at the end of the 30 us current ramp, as a fraction of the plateau",
+   "value": 0.6030575553731656,
+   "unit": "-",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "time to 99 % of the plateau: up to 84 us after the start of the ramp"
+  },
+  {
+   "id": "REQ-GRD-003",
+   "quantity": "encoding moment of one pulse relative to the static value, worst case",
+   "value": 0.9999999999999999,
+   "unit": "-",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "the eddy currents delay the gradient but do not remove moment, if acquisition starts after they have decayed"
+  },
+  {
+   "id": "REQ-GRD-003",
+   "quantity": "driver voltage needed for 8 A with 30 us edges, larger of the two coils",
+   "value": 14.570589995785062,
+   "unit": "V",
+   "limit": 20.0,
+   "comparison": "<=",
+   "passed": true,
+   "note": "the driver must supply at least grad_driver_voltage_min_V; inductance in free space plus the resistive drop"
+  },
+  {
+   "id": "REQ-RFC-003",
+   "quantity": "field left by the foil 100 us after an RF pulse, relative to the B1 amplitude (10 mm station)",
+   "value": 6.4716078498868155e-06,
+   "unit": "-",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "an RF burst has no low-frequency content, so the slow modes of the foil are not charged; the residue is perpendicular to B0"
+  }
+ ],
+ "outputs": {
+  "cube_slowest_time_constant_s": {
+   "3": 4.1384930715463695e-06,
+   "4": 4.5346579039977695e-06,
+   "6": 4.868095882146317e-06,
+   "extrapolated_4_6": 5.134846264665155e-06,
+   "extrapolated_3_4": 5.044012688578141e-06
+  },
+  "gradient_cases": {
+   "35 um foil and insulated cubes (the design)": {
+    "grids_cells_per_cube_edge": [
+     3,
+     4
+    ],
+    "extrapolated": true,
+    "Gx": [
+     {
+      "depth_m": 0.005,
+      "efficiency_static_T_per_m_per_A": 0.009224300761279513,
+      "efficiency_at_plateau_end_T_per_m_per_A": 0.009224317393899032,
+      "time_after_pulse_to_below_1pct_s": 2.800000000000003e-05,
+      "time_after_pulse_to_below_0p1pct_s": 0.00013000000000000002,
+      "fraction_at_end_of_ramp": 0.635977577520363,
+      "fraction_at_plateau_end": 1.00000180313066,
+      "rise_10_90_s": 3.305373910693563e-05,
+      "time_to_90pct_s": 4.305555796287512e-05,
+      "time_to_99pct_s": 5.8e-05,
+      "residual_100us_after": -0.00280492700112369,
+      "residual_500us_after": -1.0577055517295297e-09,
+      "moment_fraction": 1.0000000000010256
+     },
+     {
+      "depth_m": 0.01,
+      "efficiency_static_T_per_m_per_A": 0.005193446785771243,
+      "efficiency_at_plateau_end_T_per_m_per_A": 0.005193459614480291,
+      "time_after_pulse_to_below_1pct_s": 7.200000000000002e-05,
+      "time_after_pulse_to_below_0p1pct_s": 0.00013900000000000002,
+      "fraction_at_end_of_ramp": 0.6783499074598487,
+      "fraction_at_plateau_end": 1.0000024701724264,
+      "rise_10_90_s": 3.1216066580965534e-05,
+      "time_to_90pct_s": 4.0435961090427994e-05,
+      "time_to_99pct_s": 5.3e-05,
+      "residual_100us_after": -0.003917608958790007,
+      "residual_500us_after": -1.448962133769252e-09,
+      "moment_fraction": 1.0000000000014047
+     },
+     {
+      "depth_m": 0.015,
+      "efficiency_static_T_per_m_per_A": 0.0026065270122988186,
+      "efficiency_at_plateau_end_T_per_m_per_A": 0.0026065368753288914,
+      "time_after_pulse_to_below_1pct_s": 8.600000000000003e-05,
+      "time_after_pulse_to_below_0p1pct_s": 0.00014999999999999996,
+      "fraction_at_end_of_ramp": 0.714858621692269,
+      "fraction_at_plateau_end": 1.0000037839738574,
+      "rise_10_90_s": 2.904428950765734e-05,
+      "time_to_90pct_s": 3.783480828706449e-05,
+      "time_to_99pct_s": 4.7e-05,
+      "residual_100us_after": -0.006088252760580326,
+      "residual_500us_after": -2.2196528608787373e-09,
+      "moment_fraction": 1.0000000000021518
+     },
+     {
+      "depth_m": 0.02,
+      "efficiency_static_T_per_m_per_A": 0.001204117324002114,
+      "efficiency_at_plateau_end_T_per_m_per_A": 0.0012041249175459825,
+      "time_after_pulse_to_below_1pct_s": 0.00010100000000000002,
+      "time_after_pulse_to_below_0p1pct_s": 0.00016399999999999997,
+      "fraction_at_end_of_ramp": 0.7720215048759685,
+      "fraction_at_plateau_end": 1.0000063063156033,
+      "rise_10_90_s": 2.6207586726827335e-05,
+      "time_to_90pct_s": 3.4510206970146215e-05,
+      "time_to_99pct_s": 3.9999999999999996e-05,
+      "residual_100us_after": -0.010257685521538454,
+      "residual_500us_after": -3.6993219636304614e-09,
+      "moment_fraction": 1.000000000003586
+     }
+    ],
+    "Gy": [
+     {
+      "depth_m": 0.005,
+      "efficiency_static_T_per_m_per_A": 0.016230404029901918,
+      "efficiency_at_plateau_end_T_per_m_per_A": 0.016230404019295094,
+      "time_after_pulse_to_below_1pct_s": 4.6000000000000034e-05,
+      "time_after_pulse_to_below_0p1pct_s": 7.999999999999999e-05,
+      "fraction_at_end_of_ramp": 0.6576347649066546,
+      "fraction_at_plateau_end": 0.9999999993464843,
+      "rise_10_90_s": 3.5736880686601646e-05,
+      "time_to_90pct_s": 4.475917930332531e-05,
+      "time_to_99pct_s": 7.599999999999999e-05,
+      "residual_100us_after": 0.0002619748326829935,
+      "residual_500us_after": 1.742060971243595e-15,
+      "moment_fraction": 1.0
+     },
+     {
+      "depth_m": 0.01,
+      "efficiency_static_T_per_m_per_A": 0.007948662612329092,
+      "efficiency_at_plateau_end_T_per_m_per_A": 0.007948662605517312,
+      "time_after_pulse_to_below_1pct_s": 4.9e-05,
+      "time_after_pulse_to_below_0p1pct_s": 8.400000000000004e-05,
+      "fraction_at_end_of_ramp": 0.6345647348800827,
+      "fraction_at_plateau_end": 0.9999999991430282,
+      "rise_10_90_s": 3.718955197212072e-05,
+      "time_to_90pct_s": 4.6589188401019006e-05,
+      "time_to_99pct_s": 7.9e-05,
+      "residual_100us_after": 0.00033995545435260146,
+      "residual_500us_after": 2.0379600768012788e-15,
+      "moment_fraction": 0.9999999999999999
+     },
+     {
+      "depth_m": 0.015,
+      "efficiency_static_T_per_m_per_A": 0.004189230008877694,
+      "efficiency_at_plateau_end_T_per_m_per_A": 0.004189230004460523,
+      "time_after_pulse_to_below_1pct_s": 5.200000000000002e-05,
+      "time_after_pulse_to_below_0p1pct_s": 8.7e-05,
+      "fraction_at_end_of_ramp": 0.6173240180440538,
+      "fraction_at_plateau_end": 0.9999999989455887,
+      "rise_10_90_s": 3.836677720831581e-05,
+      "time_to_90pct_s": 4.804819337041723e-05,
+      "time_to_99pct_s": 8.2e-05,
+      "residual_100us_after": 0.0004148576246309578,
+      "residual_500us_after": 2.693499744930838e-15,
+      "moment_fraction": 1.0
+     },
+     {
+      "depth_m": 0.02,
+      "efficiency_static_T_per_m_per_A": 0.002317292608506979,
+      "efficiency_at_plateau_end_T_per_m_per_A": 0.00231729260561412,
+      "time_after_pulse_to_below_1pct_s": 5.400000000000001e-05,
+      "time_after_pulse_to_below_0p1pct_s": 8.9e-05,
+      "fraction_at_end_of_ramp": 0.6030575553731656,
+      "fraction_at_plateau_end": 0.9999999987516212,
+      "rise_10_90_s": 3.94164633208386e-05,
+      "time_to_90pct_s": 4.933183661734473e-05,
+      "time_to_99pct_s": 8.4e-05,
+      "residual_100us_after": 0.0004879577544673388,
+      "residual_500us_after": 2.91738732835921e-15,
+      "moment_fraction": 1.0
+     }
+    ],
+    "modes": {
+     "3": {
+      "loop_currents": 4001,
+      "method": "exact by eigenmodes",
+      "Gx": {
+       "strongest_modes_time_constants_s": [
+        8.792403091999187e-06,
+        1.3698507091193578e-05,
+        1.3398310502581113e-05,
+        2.6506783850236983e-05,
+        8.901452560518278e-06
+       ]
+      },
+      "Gy": {
+       "strongest_modes_time_constants_s": [
+        1.5123006794982575e-05,
+        1.0041563437038783e-05,
+        8.215420196568972e-06,
+        7.308044899619143e-06,
+        3.840888216272287e-06
+       ]
+      },
+      "slowest_time_constant_s": 2.6506783850236983e-05
+     },
+     "4": {
+      "loop_currents": 9153,
+      "method": "backward differences of second order, steps of 0.02 to 1 us"
+     }
+    },
+    "finest_grid_alone": {
+     "Gx": [
+      {
+       "depth_m": 0.005,
+       "efficiency_static_T_per_m_per_A": 0.009224300761279513,
+       "efficiency_at_plateau_end_T_per_m_per_A": 0.00922431583723623,
+       "time_after_pulse_to_below_1pct_s": 5.299999999999999e-05,
+       "time_after_pulse_to_below_0p1pct_s": 0.000129,
+       "fraction_at_end_of_ramp": 0.6446172312532162,
+       "fraction_at_plateau_end": 1.0000016343739333,
+       "rise_10_90_s": 3.2489923295496705e-05,
+       "time_to_90pct_s": 4.2390707227822664e-05,
+       "time_to_99pct_s": 5.6999999999999996e-05,
+       "residual_100us_after": -0.0027234991912804944,
+       "residual_500us_after": -9.097175159149203e-10,
+       "moment_fraction": 1.000000000000852
+      },
+      {
+       "depth_m": 0.01,
+       "efficiency_static_T_per_m_per_A": 0.005193446785771243,
+       "efficiency_at_plateau_end_T_per_m_per_A": 0.005193458413638338,
+       "time_after_pulse_to_below_1pct_s": 7.099999999999999e-05,
+       "time_after_pulse_to_below_0p1pct_s": 0.00013699999999999997,
+       "fraction_at_end_of_ramp": 0.6873852325629962,
+       "fraction_at_plateau_end": 1.000002238949887,
+       "rise_10_90_s": 3.06982584275154e-05,
+       "time_to_90pct_s": 3.9811859989053984e-05,
+       "time_to_99pct_s": 5.2e-05,
+       "residual_100us_after": -0.003794364476576444,
+       "residual_500us_after": -1.2462171462812584e-09,
+       "moment_fraction": 1.0000000000011668
+      },
+      {
+       "depth_m": 0.015,
+       "efficiency_static_T_per_m_per_A": 0.0026065270122988186,
+       "efficiency_at_plateau_end_T_per_m_per_A": 0.0026065359547633813,
+       "time_after_pulse_to_below_1pct_s": 8.5e-05,
+       "time_after_pulse_to_below_0p1pct_s": 0.00014900000000000004,
+       "fraction_at_end_of_ramp": 0.724513883541848,
+       "fraction_at_plateau_end": 1.0000034307968115,
+       "rise_10_90_s": 2.859660652293205e-05,
+       "time_to_90pct_s": 3.727295275302336e-05,
+       "time_to_99pct_s": 4.6e-05,
+       "residual_100us_after": -0.005888062200662856,
+       "residual_500us_after": -1.9095885954063635e-09,
+       "moment_fraction": 1.000000000001788
+      },
+      {
+       "depth_m": 0.02,
+       "efficiency_static_T_per_m_per_A": 0.001204117324002114,
+       "efficiency_at_plateau_end_T_per_m_per_A": 0.0012041242110432612,
+       "time_after_pulse_to_below_1pct_s": 9.999999999999999e-05,
+       "time_after_pulse_to_below_0p1pct_s": 0.00016300000000000006,
+       "fraction_at_end_of_ramp": 0.7828851747673644,
+       "fraction_at_plateau_end": 1.000005719576498,
+       "rise_10_90_s": 2.582526433292161e-05,
+       "time_to_90pct_s": 3.401686710539697e-05,
+       "time_to_99pct_s": 3.9e-05,
+       "residual_100us_after": -0.009910714485524713,
+       "residual_500us_after": -3.183502040512168e-09,
+       "moment_fraction": 1.0000000000029805
+      }
+     ],
+     "Gy": [
+      {
+       "depth_m": 0.005,
+       "efficiency_static_T_per_m_per_A": 0.016230404029901918,
+       "efficiency_at_plateau_end_T_per_m_per_A": 0.016230404022023543,
+       "time_after_pulse_to_below_1pct_s": 4.500000000000001e-05,
+       "time_after_pulse_to_below_0p1pct_s": 7.8e-05,
+       "fraction_at_end_of_ramp": 0.6651185402481709,
+       "fraction_at_plateau_end": 0.9999999995145915,
+       "rise_10_90_s": 3.521435932440324e-05,
+       "time_to_90pct_s": 4.412503179712591e-05,
+       "time_to_99pct_s": 7.5e-05,
+       "residual_100us_after": 0.00022848416869797339,
+       "residual_500us_after": 1.1222515757586195e-15,
+       "moment_fraction": 1.0
+      },
+      {
+       "depth_m": 0.01,
+       "efficiency_static_T_per_m_per_A": 0.007948662612329092,
+       "efficiency_at_plateau_end_T_per_m_per_A": 0.007948662607268725,
+       "time_after_pulse_to_below_1pct_s": 4.800000000000003e-05,
+       "time_after_pulse_to_below_0p1pct_s": 8.199999999999999e-05,
+       "fraction_at_end_of_ramp": 0.6417967745500224,
+       "fraction_at_plateau_end": 0.9999999993633687,
+       "rise_10_90_s": 3.6640490819192555e-05,
+       "time_to_90pct_s": 4.593584532784994e-05,
+       "time_to_99pct_s": 7.8e-05,
+       "residual_100us_after": 0.0002969178470936504,
+       "residual_500us_after": 1.364005777278569e-15,
+       "moment_fraction": 1.0
+      },
+      {
+       "depth_m": 0.015,
+       "efficiency_static_T_per_m_per_A": 0.004189230008877694,
+       "efficiency_at_plateau_end_T_per_m_per_A": 0.004189230005595683,
+       "time_after_pulse_to_below_1pct_s": 5.099999999999999e-05,
+       "time_after_pulse_to_below_0p1pct_s": 8.5e-05,
+       "fraction_at_end_of_ramp": 0.6242966841211304,
+       "fraction_at_plateau_end": 0.9999999992165599,
+       "rise_10_90_s": 3.782098847093131e-05,
+       "time_to_90pct_s": 4.740037981130531e-05,
+       "time_to_99pct_s": 8.099999999999999e-05,
+       "residual_100us_after": 0.0003627637703483289,
+       "residual_500us_after": 1.7598877973464538e-15,
+       "moment_fraction": 1.0
+      },
+      {
+       "depth_m": 0.02,
+       "efficiency_static_T_per_m_per_A": 0.002317292608506979,
+       "efficiency_at_plateau_end_T_per_m_per_A": 0.0023172926063572143,
+       "time_after_pulse_to_below_1pct_s": 5.299999999999999e-05,
+       "time_after_pulse_to_below_0p1pct_s": 8.800000000000002e-05,
+       "fraction_at_end_of_ramp": 0.6097735550704516,
+       "fraction_at_plateau_end": 0.9999999990722946,
+       "rise_10_90_s": 3.8855016246533646e-05,
+       "time_to_90pct_s": 4.867085200000015e-05,
+       "time_to_99pct_s": 8.3e-05,
+       "residual_100us_after": 0.0004270981022957002,
+       "residual_500us_after": 1.9650729941148926e-15,
+       "moment_fraction": 0.9999999999999999
+      }
+     ]
+    }
+   },
+   "35 um foil and cubes shorted into one plate": {
+    "grids_cells_per_cube_edge": [
+     2,
+     3
+    ],
+    "extrapolated": true,
+    "Gx": [
+     {
+      "depth_m": 0.005,
+      "efficiency_static_T_per_m_per_A": 0.009224300761279513,
+      "efficiency_at_plateau_end_T_per_m_per_A": 0.009303164172240462,
+      "time_after_pulse_to_below_1pct_s": 0.00027499999999999996,
+      "time_after_pulse_to_below_0p1pct_s": 0.000537,
+      "fraction_at_end_of_ramp": 0.4908265901831313,
+      "fraction_at_plateau_end": 1.0085495272760394,
+      "rise_10_90_s": 5.0607196856424437e-05,
+      "time_to_90pct_s": 6.241974987973829e-05,
+      "time_to_99pct_s": 9.2e-05,
+      "residual_100us_after": -0.01935197540211727,
+      "residual_500us_after": -0.0013838933898173804,
+      "moment_fraction": 1.0001602059695276
+     },
+     {
+      "depth_m": 0.01,
+      "efficiency_static_T_per_m_per_A": 0.005193446785771243,
+      "efficiency_at_plateau_end_T_per_m_per_A": 0.005254774753258218,
+      "time_after_pulse_to_below_1pct_s": 0.000313,
+      "time_after_pulse_to_below_0p1pct_s": 0.000572,
+      "fraction_at_end_of_ramp": 0.550132960737559,
+      "fraction_at_plateau_end": 1.0118087216480196,
+      "rise_10_90_s": 4.499778568978276e-05,
+      "time_to_90pct_s": 5.553362160672975e-05,
+      "time_to_99pct_s": 7.8e-05,
+      "residual_100us_after": -0.036336395170389606,
+      "residual_500us_after": -0.001899362197545753,
+      "moment_fraction": 1.0002197948269398
+     },
+     {
+      "depth_m": 0.015,
+      "efficiency_static_T_per_m_per_A": 0.0026065270122988186,
+      "efficiency_at_plateau_end_T_per_m_per_A": 0.002654222430861833,
+      "time_after_pulse_to_below_1pct_s": 0.00036300000000000004,
+      "time_after_pulse_to_below_0p1pct_s": 0.0006190000000000001,
+      "fraction_at_end_of_ramp": 0.5922570367089296,
+      "fraction_at_plateau_end": 1.0182984555072574,
+      "rise_10_90_s": 3.9167524278851465e-05,
+      "time_to_90pct_s": 4.910832415833201e-05,
+      "time_to_99pct_s": 6.4e-05,
+      "residual_100us_after": -0.06719134781664428,
+      "residual_500us_after": -0.0029288552477605002,
+      "moment_fraction": 1.000338827561112
+     },
+     {
+      "depth_m": 0.02,
+      "efficiency_static_T_per_m_per_A": 0.001204117324002114,
+      "efficiency_at_plateau_end_T_per_m_per_A": 0.0012412746549978044,
+      "time_after_pulse_to_below_1pct_s": 0.00042100000000000004,
+      "time_after_pulse_to_below_0p1pct_s": 0.0006190000000000001,
+      "fraction_at_end_of_ramp": 0.6528212570657318,
+      "fraction_at_plateau_end": 1.0308585635760068,
+      "rise_10_90_s": 3.24530088059896e-05,
+      "time_to_90pct_s": 4.177207277217973e-05,
+      "time_to_99pct_s": 5.1e-05,
+      "residual_100us_after": -0.12698123424910882,
+      "residual_500us_after": -0.004920528847263983,
+      "moment_fraction": 1.0005691046419123
+     }
+    ],
+    "Gy": [
+     {
+      "depth_m": 0.005,
+      "efficiency_static_T_per_m_per_A": 0.016230404029901918,
+      "efficiency_at_plateau_end_T_per_m_per_A": 0.016223563630146536,
+      "time_after_pulse_to_below_1pct_s": 0.00014199999999999998,
+      "time_after_pulse_to_below_0p1pct_s": 0.00025699999999999996,
+      "fraction_at_end_of_ramp": 0.5507873886628677,
+      "fraction_at_plateau_end": 0.9995785440865933,
+      "rise_10_90_s": 6.130250376840234e-05,
+      "time_to_90pct_s": 7.127457793970612e-05,
+      "time_to_99pct_s": 0.00017199999999999998,
+      "residual_100us_after": 0.024395933972496314,
+      "residual_500us_after": 8.22795832720183e-06,
+      "moment_fraction": 0.9999998780156606
+     },
+     {
+      "depth_m": 0.01,
+      "efficiency_static_T_per_m_per_A": 0.007948662612329092,
+      "efficiency_at_plateau_end_T_per_m_per_A": 0.007944207581084646,
+      "time_after_pulse_to_below_1pct_s": 0.00015499999999999997,
+      "time_after_pulse_to_below_0p1pct_s": 0.000271,
+      "fraction_at_end_of_ramp": 0.5139027854068045,
+      "fraction_at_plateau_end": 0.9994395244254629,
+      "rise_10_90_s": 6.829514071133661e-05,
+      "time_to_90pct_s": 7.8909810733547e-05,
+      "time_to_99pct_s": 0.000186,
+      "residual_100us_after": 0.03132425228619801,
+      "residual_500us_after": 1.0953945260362182e-05,
+      "moment_fraction": 0.9999998375957855
+     },
+     {
+      "depth_m": 0.015,
+      "efficiency_static_T_per_m_per_A": 0.004189230008877694,
+      "efficiency_at_plateau_end_T_per_m_per_A": 0.0041863018252427595,
+      "time_after_pulse_to_below_1pct_s": 0.00016600000000000002,
+      "time_after_pulse_to_below_0p1pct_s": 0.000282,
+      "fraction_at_end_of_ramp": 0.48741424388220334,
+      "fraction_at_plateau_end": 0.9993010210399693,
+      "rise_10_90_s": 7.438134143377194e-05,
+      "time_to_90pct_s": 8.547621480923509e-05,
+      "time_to_99pct_s": 0.000196,
+      "residual_100us_after": 0.0379617487733642,
+      "residual_500us_after": 1.3672850147583564e-05,
+      "moment_fraction": 0.9999997972795196
+     },
+     {
+      "depth_m": 0.02,
+      "efficiency_static_T_per_m_per_A": 0.002317292608506979,
+      "efficiency_at_plateau_end_T_per_m_per_A": 0.002315347990669366,
+      "time_after_pulse_to_below_1pct_s": 0.00017500000000000003,
+      "time_after_pulse_to_below_0p1pct_s": 0.00029200000000000005,
+      "fraction_at_end_of_ramp": 0.4658278033042941,
+      "fraction_at_plateau_end": 0.9991608233546018,
+      "rise_10_90_s": 8.00176094534277e-05,
+      "time_to_90pct_s": 9.150361223992131e-05,
+      "time_to_99pct_s": 0.000205,
+      "residual_100us_after": 0.04451847438691422,
+      "residual_500us_after": 1.6426945330474834e-05,
+      "moment_fraction": 0.9999997564406541
+     }
+    ],
+    "modes": {
+     "2": {
+      "loop_currents": 1666,
+      "method": "exact by eigenmodes",
+      "Gx": {
+       "strongest_modes_time_constants_s": [
+        4.263465148082371e-05,
+        2.050846344555095e-05,
+        0.00011033109582887753,
+        4.1476035741271265e-05,
+        7.521228063946004e-06
+       ]
+      },
+      "Gy": {
+       "strongest_modes_time_constants_s": [
+        4.9621146352593034e-05,
+        2.5531544249728072e-05,
+        8.263117331626876e-06,
+        1.757976273965168e-05,
+        1.1388016386117171e-05
+       ]
+      },
+      "slowest_time_constant_s": 0.00011033109582887753
+     },
+     "3": {
+      "loop_currents": 4946,
+      "method": "backward differences of second order, steps of 0.02 to 1 us"
+     }
+    },
+    "finest_grid_alone": {
+     "Gx": [
+      {
+       "depth_m": 0.005,
+       "efficiency_static_T_per_m_per_A": 0.009224300761279513,
+       "efficiency_at_plateau_end_T_per_m_per_A": 0.009302575294082379,
+       "time_after_pulse_to_below_1pct_s": 0.00027499999999999996,
+       "time_after_pulse_to_below_0p1pct_s": 0.000535,
+       "fraction_at_end_of_ramp": 0.500874178311197,
+       "fraction_at_plateau_end": 1.0084856874064032,
+       "rise_10_90_s": 4.9770114456961886e-05,
+       "time_to_90pct_s": 6.136852787960632e-05,
+       "time_to_99pct_s": 8.999999999999999e-05,
+       "residual_100us_after": -0.02055680953627218,
+       "residual_500us_after": -0.001362574917511635,
+       "moment_fraction": 1.0001566062232983
+      },
+      {
+       "depth_m": 0.01,
+       "efficiency_static_T_per_m_per_A": 0.005193446785771243,
+       "efficiency_at_plateau_end_T_per_m_per_A": 0.005254287665043211,
+       "time_after_pulse_to_below_1pct_s": 0.000313,
+       "time_after_pulse_to_below_0p1pct_s": 0.00057,
+       "fraction_at_end_of_ramp": 0.5609674313484785,
+       "fraction_at_plateau_end": 1.0117149326413928,
+       "rise_10_90_s": 4.4274959768305524e-05,
+       "time_to_90pct_s": 5.459083274282053e-05,
+       "time_to_99pct_s": 7.7e-05,
+       "residual_100us_after": -0.037480912375958776,
+       "residual_500us_after": -0.0018701671332288805,
+       "moment_fraction": 1.000214873003152
+      },
+      {
+       "depth_m": 0.015,
+       "efficiency_static_T_per_m_per_A": 0.0026065270122988186,
+       "efficiency_at_plateau_end_T_per_m_per_A": 0.002653827293817449,
+       "time_after_pulse_to_below_1pct_s": 0.000362,
+       "time_after_pulse_to_below_0p1pct_s": 0.000618,
+       "fraction_at_end_of_ramp": 0.6037828821677662,
+       "fraction_at_plateau_end": 1.0181468602839892,
+       "rise_10_90_s": 3.8550025097347e-05,
+       "time_to_90pct_s": 4.826481133510051e-05,
+       "time_to_99pct_s": 6.3e-05,
+       "residual_100us_after": -0.06841798576470418,
+       "residual_500us_after": -0.002883967889806087,
+       "moment_fraction": 1.0003312666533064
+      },
+      {
+       "depth_m": 0.02,
+       "efficiency_static_T_per_m_per_A": 0.001204117324002114,
+       "efficiency_at_plateau_end_T_per_m_per_A": 0.0012409577122481897,
+       "time_after_pulse_to_below_1pct_s": 0.00042,
+       "time_after_pulse_to_below_0p1pct_s": 0.0006190000000000001,
+       "fraction_at_end_of_ramp": 0.6654612080160057,
+       "fraction_at_plateau_end": 1.0305953477387317,
+       "rise_10_90_s": 3.193751088576219e-05,
+       "time_to_90pct_s": 4.104368517680319e-05,
+       "time_to_99pct_s": 4.9999999999999996e-05,
+       "residual_100us_after": -0.12840963762645521,
+       "residual_500us_after": -0.004845376653807652,
+       "moment_fraction": 1.0005564494546362
+      }
+     ],
+     "Gy": [
+      {
+       "depth_m": 0.005,
+       "efficiency_static_T_per_m_per_A": 0.016230404029901918,
+       "efficiency_at_plateau_end_T_per_m_per_A": 0.01622401571972661,
+       "time_after_pulse_to_below_1pct_s": 0.00014000000000000004,
+       "time_after_pulse_to_below_0p1pct_s": 0.000254,
+       "fraction_at_end_of_ramp": 0.560122206847516,
+       "fraction_at_plateau_end": 0.9996063985737176,
+       "rise_10_90_s": 6.055172317003527e-05,
+       "time_to_90pct_s": 7.031479980886718e-05,
+       "time_to_99pct_s": 0.00016999999999999999,
+       "residual_100us_after": 0.023595264205406224,
+       "residual_500us_after": 7.3929887070126276e-06,
+       "moment_fraction": 0.9999998936677356
+      },
+      {
+       "depth_m": 0.01,
+       "efficiency_static_T_per_m_per_A": 0.007948662612329092,
+       "efficiency_at_plateau_end_T_per_m_per_A": 0.007944501107846544,
+       "time_after_pulse_to_below_1pct_s": 0.00015400000000000006,
+       "time_after_pulse_to_below_0p1pct_s": 0.000268,
+       "fraction_at_end_of_ramp": 0.5228157859350875,
+       "fraction_at_plateau_end": 0.9994764522429102,
+       "rise_10_90_s": 6.754160773425585e-05,
+       "time_to_90pct_s": 7.794710374998532e-05,
+       "time_to_99pct_s": 0.000184,
+       "residual_100us_after": 0.0303705633452343,
+       "residual_500us_after": 9.842858305881348e-06,
+       "moment_fraction": 0.9999998584281676
+      },
+      {
+       "depth_m": 0.015,
+       "efficiency_static_T_per_m_per_A": 0.004189230008877694,
+       "efficiency_at_plateau_end_T_per_m_per_A": 0.004186494271279301,
+       "time_after_pulse_to_below_1pct_s": 0.00016399999999999997,
+       "time_after_pulse_to_below_0p1pct_s": 0.00027899999999999995,
+       "fraction_at_end_of_ramp": 0.4959532378207287,
+       "fraction_at_plateau_end": 0.9993469593236476,
+       "rise_10_90_s": 7.364069272504926e-05,
+       "time_to_90pct_s": 8.452210476189464e-05,
+       "time_to_99pct_s": 0.000194,
+       "residual_100us_after": 0.036880397628642245,
+       "residual_500us_after": 1.228649421135227e-05,
+       "moment_fraction": 0.9999998232773881
+      },
+      {
+       "depth_m": 0.02,
+       "efficiency_static_T_per_m_per_A": 0.002317292608506979,
+       "efficiency_at_plateau_end_T_per_m_per_A": 0.0023154755458390823,
+       "time_after_pulse_to_below_1pct_s": 0.00017299999999999998,
+       "time_after_pulse_to_below_0p1pct_s": 0.00028799999999999995,
+       "fraction_at_end_of_ramp": 0.47402311543081305,
+       "fraction_at_plateau_end": 0.999215868267466,
+       "rise_10_90_s": 7.92866414647732e-05,
+       "time_to_90pct_s": 9.055776422886473e-05,
+       "time_to_99pct_s": 0.000203,
+       "residual_100us_after": 0.04332226455880768,
+       "residual_500us_after": 1.476176358439656e-05,
+       "moment_fraction": 0.9999997876710128
+      }
+     ]
+    }
+   },
+   "35 um foil alone": {
+    "grids_cells_per_cube_edge": [
+     3,
+     4
+    ],
+    "extrapolated": true,
+    "Gx": [
+     {
+      "depth_m": 0.005,
+      "efficiency_static_T_per_m_per_A": 0.009224300761279513,
+      "efficiency_at_plateau_end_T_per_m_per_A": 0.009224309305290637,
+      "time_after_pulse_to_below_1pct_s": 5.8e-05,
+      "time_after_pulse_to_below_0p1pct_s": 0.00012199999999999998,
+      "fraction_at_end_of_ramp": 0.6864457385414362,
+      "fraction_at_plateau_end": 1.0000009262502758,
+      "rise_10_90_s": 3.0196626507547213e-05,
+      "time_to_90pct_s": 3.953878633639316e-05,
+      "time_to_99pct_s": 5.2e-05,
+      "residual_100us_after": -0.0022985640718988375,
+      "residual_500us_after": -3.6078179648377565e-10,
+      "moment_fraction": 1.000000000000261
+     },
+     {
+      "depth_m": 0.01,
+      "efficiency_static_T_per_m_per_A": 0.005193446785771243,
+      "efficiency_at_plateau_end_T_per_m_per_A": 0.005193453364848851,
+      "time_after_pulse_to_below_1pct_s": 6.9e-05,
+      "time_after_pulse_to_below_0p1pct_s": 0.00013000000000000002,
+      "fraction_at_end_of_ramp": 0.7287737653384799,
+      "fraction_at_plateau_end": 1.0000012668037006,
+      "rise_10_90_s": 2.8607448507492043e-05,
+      "time_to_90pct_s": 3.7215508390303083e-05,
+      "time_to_99pct_s": 4.7e-05,
+      "residual_100us_after": -0.0031669582170845752,
+      "residual_500us_after": -4.934292499447709e-10,
+      "moment_fraction": 1.0000000000003564
+     },
+     {
+      "depth_m": 0.015,
+      "efficiency_static_T_per_m_per_A": 0.0026065270122988186,
+      "efficiency_at_plateau_end_T_per_m_per_A": 0.002606532080678975,
+      "time_after_pulse_to_below_1pct_s": 8.199999999999999e-05,
+      "time_after_pulse_to_below_0p1pct_s": 0.00014099999999999996,
+      "fraction_at_end_of_ramp": 0.7679979467001644,
+      "fraction_at_plateau_end": 1.0000019444955424,
+      "rise_10_90_s": 2.6746118133942052e-05,
+      "time_to_90pct_s": 3.4944033620848404e-05,
+      "time_to_99pct_s": 4.2e-05,
+      "residual_100us_after": -0.004888498711671302,
+      "residual_500us_after": -7.573942340036216e-10,
+      "moment_fraction": 1.0000000000005473
+     },
+     {
+      "depth_m": 0.02,
+      "efficiency_static_T_per_m_per_A": 0.001204117324002114,
+      "efficiency_at_plateau_end_T_per_m_per_A": 0.0012041212353793508,
+      "time_after_pulse_to_below_1pct_s": 9.500000000000003e-05,
+      "time_after_pulse_to_below_0p1pct_s": 0.00015400000000000006,
+      "fraction_at_end_of_ramp": 0.8316995229879878,
+      "fraction_at_plateau_end": 1.0000032483356553,
+      "rise_10_90_s": 2.4383028092074104e-05,
+      "time_to_90pct_s": 3.210228548703895e-05,
+      "time_to_99pct_s": 3.7e-05,
+      "residual_100us_after": -0.008201573817000166,
+      "residual_500us_after": -1.265247680219156e-09,
+      "moment_fraction": 1.0000000000009146
+     }
+    ],
+    "Gy": [
+     {
+      "depth_m": 0.005,
+      "efficiency_static_T_per_m_per_A": 0.016230404029901918,
+      "efficiency_at_plateau_end_T_per_m_per_A": 0.016230404029015044,
+      "time_after_pulse_to_below_1pct_s": 3.9000000000000026e-05,
+      "time_after_pulse_to_below_0p1pct_s": 6.9e-05,
+      "fraction_at_end_of_ramp": 0.6992025891241899,
+      "fraction_at_plateau_end": 0.9999999999453573,
+      "rise_10_90_s": 3.289008553517887e-05,
+      "time_to_90pct_s": 4.131449913124377e-05,
+      "time_to_99pct_s": 6.9e-05,
+      "residual_100us_after": 0.0001018256096008258,
+      "residual_500us_after": 2.972293574837145e-17,
+      "moment_fraction": 1.0
+     },
+     {
+      "depth_m": 0.01,
+      "efficiency_static_T_per_m_per_A": 0.007948662612329092,
+      "efficiency_at_plateau_end_T_per_m_per_A": 0.007948662611757345,
+      "time_after_pulse_to_below_1pct_s": 4.199999999999999e-05,
+      "time_after_pulse_to_below_0p1pct_s": 7.299999999999999e-05,
+      "fraction_at_end_of_ramp": 0.6744808930312062,
+      "fraction_at_plateau_end": 0.99999999992807,
+      "rise_10_90_s": 3.4217650005336923e-05,
+      "time_to_90pct_s": 4.3057312752892504e-05,
+      "time_to_99pct_s": 7.2e-05,
+      "residual_100us_after": 0.00013352894870820284,
+      "residual_500us_after": 3.9126294797139564e-17,
+      "moment_fraction": 1.0
+     },
+     {
+      "depth_m": 0.015,
+      "efficiency_static_T_per_m_per_A": 0.004189230008877694,
+      "efficiency_at_plateau_end_T_per_m_per_A": 0.004189230008506162,
+      "time_after_pulse_to_below_1pct_s": 4.400000000000004e-05,
+      "time_after_pulse_to_below_0p1pct_s": 7.6e-05,
+      "fraction_at_end_of_ramp": 0.6560228303387928,
+      "fraction_at_plateau_end": 0.9999999999113126,
+      "rise_10_90_s": 3.53207655398454e-05,
+      "time_to_90pct_s": 4.44604103778025e-05,
+      "time_to_99pct_s": 7.4e-05,
+      "residual_100us_after": 0.00016413797703531704,
+      "residual_500us_after": 4.8241705269455e-17,
+      "moment_fraction": 0.9999999999999999
+     },
+     {
+      "depth_m": 0.02,
+      "efficiency_static_T_per_m_per_A": 0.002317292608506979,
+      "efficiency_at_plateau_end_T_per_m_per_A": 0.002317292608263284,
+      "time_after_pulse_to_below_1pct_s": 4.6000000000000034e-05,
+      "time_after_pulse_to_below_0p1pct_s": 7.8e-05,
+      "fraction_at_end_of_ramp": 0.6406314254778814,
+      "fraction_at_plateau_end": 0.9999999998948362,
+      "rise_10_90_s": 3.6293877544849185e-05,
+      "time_to_90pct_s": 4.5675280671497104e-05,
+      "time_to_99pct_s": 7.599999999999999e-05,
+      "residual_100us_after": 0.00019415793615161947,
+      "residual_500us_after": 5.720419797196927e-17,
+      "moment_fraction": 1.0
+     }
+    ],
+    "modes": {
+     "3": {
+      "loop_currents": 2209,
+      "method": "exact by eigenmodes",
+      "Gx": {
+       "strongest_modes_time_constants_s": [
+        7.692135934743324e-06,
+        1.2407295002102343e-05,
+        1.2153153267289584e-05,
+        2.5451064022839775e-05,
+        7.762388484702011e-06
+       ]
+      },
+      "Gy": {
+       "strongest_modes_time_constants_s": [
+        1.3822796441990769e-05,
+        8.829102171643775e-06,
+        7.0528581264091014e-06,
+        3.837423754577055e-06,
+        4.417191681926605e-06
+       ]
+      },
+      "slowest_time_constant_s": 2.5451064022839775e-05
+     },
+     "4": {
+      "loop_currents": 3969,
+      "method": "exact by eigenmodes",
+      "Gx": {
+       "strongest_modes_time_constants_s": [
+        7.723740320985947e-06,
+        1.2428126257645064e-05,
+        1.2173840866064261e-05,
+        2.5461913735765134e-05,
+        7.794068272553867e-06
+       ]
+      },
+      "Gy": {
+       "strongest_modes_time_constants_s": [
+        1.3842384553611039e-05,
+        8.857779133437396e-06,
+        7.0888184553247985e-06,
+        3.894918877788484e-06,
+        4.469566256777942e-06
+       ]
+      },
+      "slowest_time_constant_s": 2.5461913735765134e-05
+     }
+    },
+    "finest_grid_alone": {
+     "Gx": [
+      {
+       "depth_m": 0.005,
+       "efficiency_static_T_per_m_per_A": 0.009224300761279513,
+       "efficiency_at_plateau_end_T_per_m_per_A": 0.009224309247242789,
+       "time_after_pulse_to_below_1pct_s": 5.8e-05,
+       "time_after_pulse_to_below_0p1pct_s": 0.00012199999999999998,
+       "fraction_at_end_of_ramp": 0.6870896638716678,
+       "fraction_at_plateau_end": 1.0000009199573492,
+       "rise_10_90_s": 3.0131533472663055e-05,
+       "time_to_90pct_s": 3.9476902007020955e-05,
+       "time_to_99pct_s": 5.2e-05,
+       "residual_100us_after": -0.0022940894775555967,
+       "residual_500us_after": -3.56815453717476e-10,
+       "moment_fraction": 1.000000000000257
+      },
+      {
+       "depth_m": 0.01,
+       "efficiency_static_T_per_m_per_A": 0.005193446785771243,
+       "efficiency_at_plateau_end_T_per_m_per_A": 0.005193453320202603,
+       "time_after_pulse_to_below_1pct_s": 6.9e-05,
+       "time_after_pulse_to_below_0p1pct_s": 0.00013000000000000002,
+       "fraction_at_end_of_ramp": 0.7297451894759301,
+       "fraction_at_plateau_end": 1.00000125820705,
+       "rise_10_90_s": 2.8555259256687394e-05,
+       "time_to_90pct_s": 3.71538111042695e-05,
+       "time_to_99pct_s": 4.7e-05,
+       "residual_100us_after": -0.0031603861765378974,
+       "residual_500us_after": -4.880084963141444e-10,
+       "moment_fraction": 1.0000000000003517
+      },
+      {
+       "depth_m": 0.015,
+       "efficiency_static_T_per_m_per_A": 0.0026065270122988186,
+       "efficiency_at_plateau_end_T_per_m_per_A": 0.0026065320463356766,
+       "time_after_pulse_to_below_1pct_s": 8.199999999999999e-05,
+       "time_after_pulse_to_below_0p1pct_s": 0.00014099999999999996,
+       "fraction_at_end_of_ramp": 0.7691341804675209,
+       "fraction_at_plateau_end": 1.000001931319658,
+       "rise_10_90_s": 2.670675190425454e-05,
+       "time_to_90pct_s": 3.489190134540183e-05,
+       "time_to_99pct_s": 4.2e-05,
+       "residual_100us_after": -0.0048779074721892295,
+       "residual_500us_after": -7.490811988029991e-10,
+       "moment_fraction": 1.0000000000005398
+      },
+      {
+       "depth_m": 0.02,
+       "efficiency_static_T_per_m_per_A": 0.001204117324002114,
+       "efficiency_at_plateau_end_T_per_m_per_A": 0.0012041212089224163,
+       "time_after_pulse_to_below_1pct_s": 9.500000000000003e-05,
+       "time_after_pulse_to_below_0p1pct_s": 0.00015400000000000006,
+       "fraction_at_end_of_ramp": 0.8330110645617074,
+       "fraction_at_plateau_end": 1.0000032263635983,
+       "rise_10_90_s": 2.4349243544962545e-05,
+       "time_to_90pct_s": 3.2054212190800814e-05,
+       "time_to_99pct_s": 3.6e-05,
+       "residual_100us_after": -0.00818327506003593,
+       "residual_500us_after": -1.2513754560767036e-09,
+       "moment_fraction": 1.0000000000009017
+      }
+     ],
+     "Gy": [
+      {
+       "depth_m": 0.005,
+       "efficiency_static_T_per_m_per_A": 0.016230404029901918,
+       "efficiency_at_plateau_end_T_per_m_per_A": 0.01623040402904935,
+       "time_after_pulse_to_below_1pct_s": 3.9000000000000026e-05,
+       "time_after_pulse_to_below_0p1pct_s": 6.9e-05,
+       "fraction_at_end_of_ramp": 0.7002468192643748,
+       "fraction_at_plateau_end": 0.9999999999474709,
+       "rise_10_90_s": 3.2839405637201415e-05,
+       "time_to_90pct_s": 4.124517424354799e-05,
+       "time_to_99pct_s": 6.9e-05,
+       "residual_100us_after": 0.00010032353322617347,
+       "residual_500us_after": 2.78963632511885e-17,
+       "moment_fraction": 0.9999999999999999
+      },
+      {
+       "depth_m": 0.01,
+       "efficiency_static_T_per_m_per_A": 0.007948662612329092,
+       "efficiency_at_plateau_end_T_per_m_per_A": 0.00794866261177945,
+       "time_after_pulse_to_below_1pct_s": 4.199999999999999e-05,
+       "time_after_pulse_to_below_0p1pct_s": 7.299999999999999e-05,
+       "fraction_at_end_of_ramp": 0.6753661602784979,
+       "fraction_at_plateau_end": 0.999999999930851,
+       "rise_10_90_s": 3.41665211977483e-05,
+       "time_to_90pct_s": 4.299125465849436e-05,
+       "time_to_99pct_s": 7.2e-05,
+       "residual_100us_after": 0.00013157906069181284,
+       "residual_500us_after": 3.67225929048975e-17,
+       "moment_fraction": 0.9999999999999999
+      },
+      {
+       "depth_m": 0.015,
+       "efficiency_static_T_per_m_per_A": 0.004189230008877694,
+       "efficiency_at_plateau_end_T_per_m_per_A": 0.004189230008520518,
+       "time_after_pulse_to_below_1pct_s": 4.400000000000004e-05,
+       "time_after_pulse_to_below_0p1pct_s": 7.500000000000003e-05,
+       "fraction_at_end_of_ramp": 0.6568082829599697,
+       "fraction_at_plateau_end": 0.9999999999147394,
+       "rise_10_90_s": 3.5271088505550905e-05,
+       "time_to_90pct_s": 4.439871679309057e-05,
+       "time_to_99pct_s": 7.4e-05,
+       "residual_100us_after": 0.00016176138096006765,
+       "residual_500us_after": 4.5278958643182596e-17,
+       "moment_fraction": 1.0
+      },
+      {
+       "depth_m": 0.02,
+       "efficiency_static_T_per_m_per_A": 0.002317292608506979,
+       "efficiency_at_plateau_end_T_per_m_per_A": 0.0023172926082726947,
+       "time_after_pulse_to_below_1pct_s": 4.6000000000000034e-05,
+       "time_after_pulse_to_below_0p1pct_s": 7.8e-05,
+       "fraction_at_end_of_ramp": 0.6413448888912276,
+       "fraction_at_plateau_end": 0.9999999998988973,
+       "rise_10_90_s": 3.624644207560398e-05,
+       "time_to_90pct_s": 4.561701955282236e-05,
+       "time_to_99pct_s": 7.599999999999999e-05,
+       "residual_100us_after": 0.00019136673607589167,
+       "residual_500us_after": 5.369215973422895e-17,
+       "moment_fraction": 0.9999999999999999
+      }
+     ]
+    }
+   },
+   "insulated cubes alone": {
+    "grids_cells_per_cube_edge": [
+     3,
+     4
+    ],
+    "extrapolated": true,
+    "Gx": [
+     {
+      "depth_m": 0.005,
+      "efficiency_static_T_per_m_per_A": 0.009224300761279513,
+      "efficiency_at_plateau_end_T_per_m_per_A": 0.009224300761279515,
+      "time_after_pulse_to_below_1pct_s": 8.000000000000032e-06,
+      "time_after_pulse_to_below_0p1pct_s": 1.8000000000000004e-05,
+      "fraction_at_end_of_ramp": 0.9360681391426332,
+      "fraction_at_plateau_end": 1.0000000000000002,
+      "rise_10_90_s": 2.4647127905191866e-05,
+      "time_to_90pct_s": 2.8917451064678753e-05,
+      "time_to_99pct_s": 3.7999999999999995e-05,
+      "residual_100us_after": 1.1317260197314141e-11,
+      "residual_500us_after": -2.554812157168058e-42,
+      "moment_fraction": 1.0
+     },
+     {
+      "depth_m": 0.01,
+      "efficiency_static_T_per_m_per_A": 0.005193446785771243,
+      "efficiency_at_plateau_end_T_per_m_per_A": 0.005193446785771242,
+      "time_after_pulse_to_below_1pct_s": 8.000000000000032e-06,
+      "time_after_pulse_to_below_0p1pct_s": 1.8000000000000004e-05,
+      "fraction_at_end_of_ramp": 0.9388994433526366,
+      "fraction_at_plateau_end": 0.9999999999999998,
+      "rise_10_90_s": 2.4618113269495804e-05,
+      "time_to_90pct_s": 2.8832519436597933e-05,
+      "time_to_99pct_s": 3.7999999999999995e-05,
+      "residual_100us_after": 3.4467500839866005e-12,
+      "residual_500us_after": -2.362193380565631e-42,
+      "moment_fraction": 1.0
+     },
+     {
+      "depth_m": 0.015,
+      "efficiency_static_T_per_m_per_A": 0.0026065270122988186,
+      "efficiency_at_plateau_end_T_per_m_per_A": 0.0026065270122988186,
+      "time_after_pulse_to_below_1pct_s": 8.000000000000032e-06,
+      "time_after_pulse_to_below_0p1pct_s": 1.8000000000000004e-05,
+      "fraction_at_end_of_ramp": 0.9386870581779528,
+      "fraction_at_plateau_end": 1.0,
+      "rise_10_90_s": 2.461496167733062e-05,
+      "time_to_90pct_s": 2.883894088555017e-05,
+      "time_to_99pct_s": 3.7999999999999995e-05,
+      "residual_100us_after": -1.2007163622712436e-11,
+      "residual_500us_after": -2.2429032911026946e-42,
+      "moment_fraction": 1.0
+     },
+     {
+      "depth_m": 0.02,
+      "efficiency_static_T_per_m_per_A": 0.001204117324002114,
+      "efficiency_at_plateau_end_T_per_m_per_A": 0.0012041173240021138,
+      "time_after_pulse_to_below_1pct_s": 8.000000000000032e-06,
+      "time_after_pulse_to_below_0p1pct_s": 1.7000000000000034e-05,
+      "fraction_at_end_of_ramp": 0.9362157528085877,
+      "fraction_at_plateau_end": 0.9999999999999998,
+      "rise_10_90_s": 2.462878555514056e-05,
+      "time_to_90pct_s": 2.891317486651584e-05,
+      "time_to_99pct_s": 3.7999999999999995e-05,
+      "residual_100us_after": -4.1133943096091826e-11,
+      "residual_500us_after": -2.5726068640220717e-17,
+      "moment_fraction": 1.0
+     }
+    ],
+    "Gy": [
+     {
+      "depth_m": 0.005,
+      "efficiency_static_T_per_m_per_A": 0.016230404029901918,
+      "efficiency_at_plateau_end_T_per_m_per_A": 0.016230404029901918,
+      "time_after_pulse_to_below_1pct_s": 7.0000000000000075e-06,
+      "time_after_pulse_to_below_0p1pct_s": 1.8000000000000004e-05,
+      "fraction_at_end_of_ramp": 0.9450862141366594,
+      "fraction_at_plateau_end": 1.0,
+      "rise_10_90_s": 2.456838620971455e-05,
+      "time_to_90pct_s": 2.8646671112777614e-05,
+      "time_to_99pct_s": 3.7e-05,
+      "residual_100us_after": 6.53649848793138e-11,
+      "residual_500us_after": -3.0537457843771963e-17,
+      "moment_fraction": 0.9999999999999999
+     },
+     {
+      "depth_m": 0.01,
+      "efficiency_static_T_per_m_per_A": 0.007948662612329092,
+      "efficiency_at_plateau_end_T_per_m_per_A": 0.007948662612329092,
+      "time_after_pulse_to_below_1pct_s": 7.0000000000000075e-06,
+      "time_after_pulse_to_below_0p1pct_s": 1.8000000000000004e-05,
+      "fraction_at_end_of_ramp": 0.9446712120552627,
+      "fraction_at_plateau_end": 1.0,
+      "rise_10_90_s": 2.457300399621032e-05,
+      "time_to_90pct_s": 2.865912579966354e-05,
+      "time_to_99pct_s": 3.7e-05,
+      "residual_100us_after": 6.606189495108866e-11,
+      "residual_500us_after": -6.456667080274833e-42,
+      "moment_fraction": 1.0
+     },
+     {
+      "depth_m": 0.015,
+      "efficiency_static_T_per_m_per_A": 0.004189230008877694,
+      "efficiency_at_plateau_end_T_per_m_per_A": 0.004189230008877694,
+      "time_after_pulse_to_below_1pct_s": 8.000000000000032e-06,
+      "time_after_pulse_to_below_0p1pct_s": 1.8000000000000004e-05,
+      "fraction_at_end_of_ramp": 0.9441469273402578,
+      "fraction_at_plateau_end": 1.0,
+      "rise_10_90_s": 2.457966245172393e-05,
+      "time_to_90pct_s": 2.8674852466253756e-05,
+      "time_to_99pct_s": 3.7999999999999995e-05,
+      "residual_100us_after": 7.347293446946696e-11,
+      "residual_500us_after": 1.4788973086944992e-17,
+      "moment_fraction": 1.0
+     },
+     {
+      "depth_m": 0.02,
+      "efficiency_static_T_per_m_per_A": 0.002317292608506979,
+      "efficiency_at_plateau_end_T_per_m_per_A": 0.0023172926085069786,
+      "time_after_pulse_to_below_1pct_s": 8.000000000000032e-06,
+      "time_after_pulse_to_below_0p1pct_s": 1.8000000000000004e-05,
+      "fraction_at_end_of_ramp": 0.9437235463572397,
+      "fraction_at_plateau_end": 0.9999999999999998,
+      "rise_10_90_s": 2.4585284693047548e-05,
+      "time_to_90pct_s": 2.8687548413305384e-05,
+      "time_to_99pct_s": 3.7999999999999995e-05,
+      "residual_100us_after": 8.640165196901691e-11,
+      "residual_500us_after": -1.3367843497380222e-17,
+      "moment_fraction": 0.9999999999999999
+     }
+    ],
+    "modes": {
+     "3": {
+      "loop_currents": 1792,
+      "method": "exact by eigenmodes",
+      "Gx": {
+       "strongest_modes_time_constants_s": [
+        3.946266542319645e-06,
+        3.9303087610198996e-06,
+        3.936447311449953e-06,
+        3.3645905513152712e-06,
+        3.2429465036679047e-06
+       ]
+      },
+      "Gy": {
+       "strongest_modes_time_constants_s": [
+        4.2191612871406295e-06,
+        3.798997842299138e-06,
+        3.2412334669258236e-06,
+        3.7363874156150384e-06,
+        1.5820726558384784e-06
+       ]
+      },
+      "slowest_time_constant_s": 5.96858597165762e-06
+     },
+     "4": {
+      "loop_currents": 5184,
+      "method": "backward differences of second order, steps of 0.02 to 1 us"
+     }
+    },
+    "finest_grid_alone": {
+     "Gx": [
+      {
+       "depth_m": 0.005,
+       "efficiency_static_T_per_m_per_A": 0.009224300761279513,
+       "efficiency_at_plateau_end_T_per_m_per_A": 0.009224300761279513,
+       "time_after_pulse_to_below_1pct_s": 7.0000000000000075e-06,
+       "time_after_pulse_to_below_0p1pct_s": 1.600000000000001e-05,
+       "fraction_at_end_of_ramp": 0.9466681159800826,
+       "fraction_at_plateau_end": 1.0,
+       "rise_10_90_s": 2.4543842480572195e-05,
+       "time_to_90pct_s": 2.8599541220164468e-05,
+       "time_to_99pct_s": 3.7e-05,
+       "residual_100us_after": 6.175460761444054e-12,
+       "residual_500us_after": -0.0,
+       "moment_fraction": 0.9999999999999999
+      },
+      {
+       "depth_m": 0.01,
+       "efficiency_static_T_per_m_per_A": 0.005193446785771243,
+       "efficiency_at_plateau_end_T_per_m_per_A": 0.005193446785771243,
+       "time_after_pulse_to_below_1pct_s": 7.0000000000000075e-06,
+       "time_after_pulse_to_below_0p1pct_s": 1.600000000000001e-05,
+       "fraction_at_end_of_ramp": 0.9490905829026233,
+       "fraction_at_plateau_end": 1.0,
+       "rise_10_90_s": 2.451843408917907e-05,
+       "time_to_90pct_s": 2.85268878674013e-05,
+       "time_to_99pct_s": 3.7e-05,
+       "residual_100us_after": 2.413650618672031e-12,
+       "residual_500us_after": -0.0,
+       "moment_fraction": 1.0
+      },
+      {
+       "depth_m": 0.015,
+       "efficiency_static_T_per_m_per_A": 0.0026065270122988186,
+       "efficiency_at_plateau_end_T_per_m_per_A": 0.0026065270122988186,
+       "time_after_pulse_to_below_1pct_s": 7.0000000000000075e-06,
+       "time_after_pulse_to_below_0p1pct_s": 1.600000000000001e-05,
+       "fraction_at_end_of_ramp": 0.9489443935594997,
+       "fraction_at_plateau_end": 1.0,
+       "rise_10_90_s": 2.4515932233418598e-05,
+       "time_to_90pct_s": 2.8531314610834358e-05,
+       "time_to_99pct_s": 3.7e-05,
+       "residual_100us_after": -4.917563978157584e-12,
+       "residual_500us_after": -0.0,
+       "moment_fraction": 1.0
+      },
+      {
+       "depth_m": 0.02,
+       "efficiency_static_T_per_m_per_A": 0.001204117324002114,
+       "efficiency_at_plateau_end_T_per_m_per_A": 0.001204117324002114,
+       "time_after_pulse_to_below_1pct_s": 7.0000000000000075e-06,
+       "time_after_pulse_to_below_0p1pct_s": 1.600000000000001e-05,
+       "fraction_at_end_of_ramp": 0.9469061113300181,
+       "fraction_at_plateau_end": 1.0,
+       "rise_10_90_s": 2.4528677665584183e-05,
+       "time_to_90pct_s": 2.859253401255672e-05,
+       "time_to_99pct_s": 3.7e-05,
+       "residual_100us_after": -1.869449736064955e-11,
+       "residual_500us_after": -1.1255155030096563e-17,
+       "moment_fraction": 1.0000000000000002
+      }
+     ],
+     "Gy": [
+      {
+       "depth_m": 0.005,
+       "efficiency_static_T_per_m_per_A": 0.016230404029901918,
+       "efficiency_at_plateau_end_T_per_m_per_A": 0.016230404029901918,
+       "time_after_pulse_to_below_1pct_s": 6.000000000000037e-06,
+       "time_after_pulse_to_below_0p1pct_s": 1.600000000000001e-05,
+       "fraction_at_end_of_ramp": 0.9539062229167882,
+       "fraction_at_plateau_end": 1.0,
+       "rise_10_90_s": 2.448364993583641e-05,
+       "time_to_90pct_s": 2.8382239658391582e-05,
+       "time_to_99pct_s": 3.6e-05,
+       "residual_100us_after": 3.247384568001e-11,
+       "residual_500us_after": -1.3360137806650231e-17,
+       "moment_fraction": 0.9999999999999999
+      },
+      {
+       "depth_m": 0.01,
+       "efficiency_static_T_per_m_per_A": 0.007948662612329092,
+       "efficiency_at_plateau_end_T_per_m_per_A": 0.007948662612329092,
+       "time_after_pulse_to_below_1pct_s": 6.000000000000037e-06,
+       "time_after_pulse_to_below_0p1pct_s": 1.600000000000001e-05,
+       "fraction_at_end_of_ramp": 0.9537478894658593,
+       "fraction_at_plateau_end": 1.0,
+       "rise_10_90_s": 2.4486052805790227e-05,
+       "time_to_90pct_s": 2.838699258643768e-05,
+       "time_to_99pct_s": 3.6e-05,
+       "residual_100us_after": 3.2538521497673536e-11,
+       "residual_500us_after": -0.0,
+       "moment_fraction": 1.0
+      },
+      {
+       "depth_m": 0.015,
+       "efficiency_static_T_per_m_per_A": 0.004189230008877694,
+       "efficiency_at_plateau_end_T_per_m_per_A": 0.004189230008877694,
+       "time_after_pulse_to_below_1pct_s": 6.000000000000037e-06,
+       "time_after_pulse_to_below_0p1pct_s": 1.600000000000001e-05,
+       "fraction_at_end_of_ramp": 0.9533455770226039,
+       "fraction_at_plateau_end": 1.0,
+       "rise_10_90_s": 2.4490881745740974e-05,
+       "time_to_90pct_s": 2.8399059236412718e-05,
+       "time_to_99pct_s": 3.6e-05,
+       "residual_100us_after": 3.596948615659267e-11,
+       "residual_500us_after": 6.470175725538433e-18,
+       "moment_fraction": 1.0
+      },
+      {
+       "depth_m": 0.02,
+       "efficiency_static_T_per_m_per_A": 0.002317292608506979,
+       "efficiency_at_plateau_end_T_per_m_per_A": 0.002317292608506979,
+       "time_after_pulse_to_below_1pct_s": 6.000000000000037e-06,
+       "time_after_pulse_to_below_0p1pct_s": 1.7000000000000034e-05,
+       "fraction_at_end_of_ramp": 0.9529814201174596,
+       "fraction_at_plateau_end": 1.0,
+       "rise_10_90_s": 2.4495114661124815e-05,
+       "time_to_90pct_s": 2.8409978494350258e-05,
+       "time_to_99pct_s": 3.6e-05,
+       "residual_100us_after": 4.212361466871793e-11,
+       "residual_500us_after": -5.848431530103846e-18,
+       "moment_fraction": 0.9999999999999999
+      }
+     ]
+    }
+   },
+   "70 um foil and insulated cubes": {
+    "grids_cells_per_cube_edge": [
+     3
+    ],
+    "extrapolated": false,
+    "Gx": [
+     {
+      "depth_m": 0.005,
+      "efficiency_static_T_per_m_per_A": 0.009224300761279513,
+      "efficiency_at_plateau_end_T_per_m_per_A": 0.009228714223903093,
+      "time_after_pulse_to_below_1pct_s": 0.00013000000000000002,
+      "time_after_pulse_to_below_0p1pct_s": 0.00026199999999999997,
+      "fraction_at_end_of_ramp": 0.44226957690899543,
+      "fraction_at_plateau_end": 1.0004784603990913,
+      "rise_10_90_s": 4.737789789867684e-05,
+      "time_to_90pct_s": 6.076535470517731e-05,
+      "time_to_99pct_s": 8.499999999999999e-05,
+      "residual_100us_after": -0.013191822244304053,
+      "residual_500us_after": -1.0186252938668524e-05,
+      "moment_fraction": 1.00000016158246
+     },
+     {
+      "depth_m": 0.01,
+      "efficiency_static_T_per_m_per_A": 0.005193446785771243,
+      "efficiency_at_plateau_end_T_per_m_per_A": 0.00519685350762565,
+      "time_after_pulse_to_below_1pct_s": 0.00015400000000000006,
+      "time_after_pulse_to_below_0p1pct_s": 0.00027800000000000004,
+      "fraction_at_end_of_ramp": 0.4941482405191642,
+      "fraction_at_plateau_end": 1.0006559654878415,
+      "rise_10_90_s": 4.3631692236546476e-05,
+      "time_to_90pct_s": 5.576510683899971e-05,
+      "time_to_99pct_s": 7.5e-05,
+      "residual_100us_after": -0.021130638551713682,
+      "residual_500us_after": -1.3943639350272518e-05,
+      "moment_fraction": 1.0000002211785473
+     },
+     {
+      "depth_m": 0.015,
+      "efficiency_static_T_per_m_per_A": 0.0026065270122988186,
+      "efficiency_at_plateau_end_T_per_m_per_A": 0.00260915291065818,
+      "time_after_pulse_to_below_1pct_s": 0.00017900000000000001,
+      "time_after_pulse_to_below_0p1pct_s": 0.00030100000000000005,
+      "fraction_at_end_of_ramp": 0.5311148867034728,
+      "fraction_at_plateau_end": 1.0010074318612356,
+      "rise_10_90_s": 3.9332742292061844e-05,
+      "time_to_90pct_s": 5.083493927520034e-05,
+      "time_to_99pct_s": 6.5e-05,
+      "residual_100us_after": -0.0358735430327764,
+      "residual_500us_after": -2.1389207033687633e-05,
+      "moment_fraction": 1.0000003392748256
+     },
+     {
+      "depth_m": 0.02,
+      "efficiency_static_T_per_m_per_A": 0.001204117324002114,
+      "efficiency_at_plateau_end_T_per_m_per_A": 0.0012061440512501052,
+      "time_after_pulse_to_below_1pct_s": 0.00020700000000000004,
+      "time_after_pulse_to_below_0p1pct_s": 0.00032799999999999995,
+      "fraction_at_end_of_ramp": 0.5836559542232195,
+      "fraction_at_plateau_end": 1.0016831642628103,
+      "rise_10_90_s": 3.381003543107968e-05,
+      "time_to_90pct_s": 4.465461653528444e-05,
+      "time_to_99pct_s": 5.3e-05,
+      "residual_100us_after": -0.06418285908540751,
+      "residual_500us_after": -3.5703158209721406e-05,
+      "moment_fraction": 1.0000005663121991
+     }
+    ],
+    "Gy": [
+     {
+      "depth_m": 0.005,
+      "efficiency_static_T_per_m_per_A": 0.016230404029901918,
+      "efficiency_at_plateau_end_T_per_m_per_A": 0.016230302080139203,
+      "time_after_pulse_to_below_1pct_s": 9.300000000000004e-05,
+      "time_after_pulse_to_below_0p1pct_s": 0.000156,
+      "fraction_at_end_of_ramp": 0.4939093155158315,
+      "fraction_at_plateau_end": 0.9999937185936636,
+      "rise_10_90_s": 5.313277751698687e-05,
+      "time_to_90pct_s": 6.481094128571906e-05,
+      "time_to_99pct_s": 0.00012299999999999998,
+      "residual_100us_after": 0.007488785506552415,
+      "residual_500us_after": 6.045362778650941e-09,
+      "moment_fraction": 0.9999999999915209
+     },
+     {
+      "depth_m": 0.01,
+      "efficiency_static_T_per_m_per_A": 0.007948662612329092,
+      "efficiency_at_plateau_end_T_per_m_per_A": 0.007948597047165173,
+      "time_after_pulse_to_below_1pct_s": 9.900000000000002e-05,
+      "time_after_pulse_to_below_0p1pct_s": 0.00016300000000000006,
+      "fraction_at_end_of_ramp": 0.46495545762502605,
+      "fraction_at_plateau_end": 0.999991751421954,
+      "rise_10_90_s": 5.638957705150274e-05,
+      "time_to_90pct_s": 6.86619532262513e-05,
+      "time_to_99pct_s": 0.000129,
+      "residual_100us_after": 0.009482765680831066,
+      "residual_500us_after": 7.945316429469012e-09,
+      "moment_fraction": 0.9999999999888559
+     },
+     {
+      "depth_m": 0.015,
+      "efficiency_static_T_per_m_per_A": 0.004189230008877694,
+      "efficiency_at_plateau_end_T_per_m_per_A": 0.004189187463123816,
+      "time_after_pulse_to_below_1pct_s": 0.00010400000000000003,
+      "time_after_pulse_to_below_0p1pct_s": 0.000169,
+      "fraction_at_end_of_ramp": 0.44455807413222426,
+      "fraction_at_plateau_end": 0.9999898440157766,
+      "rise_10_90_s": 5.903026655084935e-05,
+      "time_to_90pct_s": 7.173164001525788e-05,
+      "time_to_99pct_s": 0.000134,
+      "residual_100us_after": 0.011341149093331806,
+      "residual_500us_after": 9.789132763476904e-09,
+      "moment_fraction": 0.9999999999862694
+     },
+     {
+      "depth_m": 0.02,
+      "efficiency_static_T_per_m_per_A": 0.002317292608506979,
+      "efficiency_at_plateau_end_T_per_m_per_A": 0.0023172647303900977,
+      "time_after_pulse_to_below_1pct_s": 0.00010800000000000002,
+      "time_after_pulse_to_below_0p1pct_s": 0.000174,
+      "fraction_at_end_of_ramp": 0.4283497112051247,
+      "fraction_at_plateau_end": 0.999987969531004,
+      "rise_10_90_s": 6.1346734894189e-05,
+      "time_to_90pct_s": 7.440043245862579e-05,
+      "time_to_99pct_s": 0.000138,
+      "residual_100us_after": 0.013122941400483746,
+      "residual_500us_after": 1.1602119941644968e-08,
+      "moment_fraction": 0.9999999999837265
+     }
+    ],
+    "modes": {
+     "3": {
+      "loop_currents": 4001,
+      "method": "exact by eigenmodes",
+      "Gx": {
+       "strongest_modes_time_constants_s": [
+        1.627589661105591e-05,
+        2.595617858221591e-05,
+        2.5405445498974582e-05,
+        5.187942407687637e-05,
+        1.6447202269301362e-05
+       ]
+      },
+      "Gy": {
+       "strongest_modes_time_constants_s": [
+        2.880664723597276e-05,
+        1.8669615121677587e-05,
+        1.5004332149401063e-05,
+        9.622948834835056e-06,
+        1.3288201716877873e-05
+       ]
+      },
+      "slowest_time_constant_s": 5.187942407687637e-05
+     }
+    },
+    "finest_grid_alone": null
+   }
+  },
+  "wait_after_gradient_pulse_s": {
+   "35 um foil and insulated cubes (the design)": {
+    "to_1pct": 0.00010100000000000002,
+    "to_0p1pct": 0.00016399999999999997
+   },
+   "35 um foil and cubes shorted into one plate": {
+    "to_1pct": 0.00042100000000000004,
+    "to_0p1pct": 0.0006190000000000001
+   },
+   "35 um foil alone": {
+    "to_1pct": 9.500000000000003e-05,
+    "to_0p1pct": 0.00015400000000000006
+   },
+   "insulated cubes alone": {
+    "to_1pct": 8.000000000000032e-06,
+    "to_0p1pct": 1.8000000000000004e-05
+   },
+   "70 um foil and insulated cubes": {
+    "to_1pct": 0.00020700000000000004,
+    "to_0p1pct": 0.00032799999999999995
+   }
+  },
+  "gradient_efficiency_static_T_per_m_per_A": {
+   "Gx": [
+    0.009224300761279513,
+    0.005193446785771243,
+    0.0026065270122988186,
+    0.001204117324002114
+   ],
+   "Gy": [
+    0.016230404029901918,
+    0.007948662612329092,
+    0.004189230008877694,
+    0.002317292608506979
+   ]
+  },
+  "gradient_driver": {
+   "trace_width_m": 0.0006,
+   "trace_copper_m": 7e-05,
+   "coils": {
+    "Gx": {
+     "inductance_free_space_H": 8.80215844332144e-06,
+     "resistance_ohm": 0.9802361904761905,
+     "trace_length_m": 2.3935999999999997,
+     "voltage_for_8A_in_30us_V": 10.189131775361908
+    },
+    "Gy": {
+     "inductance_free_space_H": 1.3123826769908262e-05,
+     "resistance_ohm": 1.3838628571428573,
+     "trace_length_m": 3.3792,
+     "voltage_for_8A_in_30us_V": 14.570589995785062
+    }
+   },
+   "note": "trace section from the imaging memo (2 oz copper, 0.6 mm); the eddy currents lower the inductance during the ramp, so this is an upper bound"
+  },
+  "foil_after_rf_pulse": {
+   "slowest_axisymmetric_foil_mode_s": 2.665442371347258e-05,
+   "b1_peak_T": 0.001583277187843607,
+   "field_on_axis_at_10mm_T": {
+    "pulse_phase_0.00rad": {
+     "20us_after_T": -1.56253351883985e-05,
+     "50us_after_T": 1.4060627667920205e-06,
+     "100us_after_T": 1.0246349077395409e-08
+    },
+    "pulse_phase_1.57rad": {
+     "20us_after_T": -9.582899620258398e-05,
+     "50us_after_T": -2.7900696051430973e-06,
+     "100us_after_T": -8.379749521525908e-11
+    }
+   },
+   "largest_over_b1_peak_20us_and_later": 0.06052572280985191,
+   "at_100us_over_b1_peak": 6.4716078498868155e-06,
+   "b0_shift_from_perpendicular_field_at_20us_T": 7.250273577447384e-08,
+   "note": "field of the foil currents on the axis at 10 mm depth after a 180 degree pulse; it includes the part that follows the ringing coil current"
+  },
+  "board_mechanics": {
+   "board with foil loose on the magnet (free edges)": {
+    "first_modes_Hz": [
+     259.7104396668449,
+     371.96251420513573,
+     412.6908686896456,
+     651.6029131713026,
+     651.9171559850569,
+     1078.7615059519394
+    ],
+    "highest_mode_Hz": 9944.507785088499,
+    "damping_ratio": 0.01,
+    "Gx": {
+     "total_normal_force_on_traces_N": 1.6841693219573444,
+     "net_normal_force_N": 5.551115123125783e-17,
+     "peak_displacement_m": 1.4148019483810334e-06,
+     "rms_displacement_during_echo_train_m": 1.906029011901751e-07,
+     "coil centred": {
+      "peak_relative_inductance_change": 6.598579647615193e-16,
+      "rms_relative_inductance_change_during_train": 2.2884026008316703e-16,
+      "peak_detuning_Hz_during_train": 8.896535009897184e-10,
+      "peak_echo_phase_error_rad_during_train": 4.879977913141474e-14
+     },
+     "coil 1 mm off": {
+      "peak_relative_inductance_change": 1.0065514023281153e-05,
+      "rms_relative_inductance_change_during_train": 2.405012615843006e-06,
+      "peak_detuning_Hz_during_train": 13.570829281888814,
+      "peak_echo_phase_error_rad_during_train": 0.0007443948355731402
+     }
+    },
+    "Gy": {
+     "total_normal_force_on_traces_N": 1.464300195372633,
+     "net_normal_force_N": 0.0,
+     "peak_displacement_m": 1.7263931809148747e-06,
+     "rms_displacement_during_echo_train_m": 1.9796015466733299e-07,
+     "coil centred": {
+      "peak_relative_inductance_change": 1.0024562961821341e-15,
+      "rms_relative_inductance_change_during_train": 3.1257700710566933e-16,
+      "peak_detuning_Hz_during_train": 1.3515617013275624e-09,
+      "peak_echo_phase_error_rad_during_train": 7.413663008563423e-14
+     },
+     "coil 1 mm off": {
+      "peak_relative_inductance_change": 9.58905605900774e-06,
+      "rms_relative_inductance_change_during_train": 2.2100399736890995e-06,
+      "peak_detuning_Hz_during_train": 12.928444831557185,
+      "peak_echo_phase_error_rad_during_train": 0.0007091583988494442
+     }
+    }
+   },
+   "board with foil held at its edges only": {
+    "first_modes_Hz": [
+     347.6961664437828,
+     865.5450375761636,
+     866.055890252154,
+     1382.2918410547159,
+     1719.048753641688,
+     1719.0527557069254
+    ],
+    "highest_mode_Hz": 13793.386654951464,
+    "damping_ratio": 0.01,
+    "Gx": {
+     "total_normal_force_on_traces_N": 1.6841693219573444,
+     "net_normal_force_N": 5.551115123125783e-17,
+     "peak_displacement_m": 2.1322587851547163e-06,
+     "rms_displacement_during_echo_train_m": 3.5807997459517543e-07,
+     "coil centred": {
+      "peak_relative_inductance_change": 6.27387415510152e-17,
+      "rms_relative_inductance_change_during_train": 2.4986633470588838e-17,
+      "peak_detuning_Hz_during_train": 8.458750829615624e-11,
+      "peak_echo_phase_error_rad_during_train": 4.639842048097377e-15
+     },
+     "coil 1 mm off": {
+      "peak_relative_inductance_change": 1.3716444439827626e-05,
+      "rms_relative_inductance_change_during_train": 3.709726568480176e-06,
+      "peak_detuning_Hz_during_train": 18.493196215997596,
+      "peak_echo_phase_error_rad_during_train": 0.00101439930239203
+     }
+    },
+    "Gy": {
+     "total_normal_force_on_traces_N": 1.464300195372633,
+     "net_normal_force_N": 0.0,
+     "peak_displacement_m": 1.1198899142999798e-06,
+     "rms_displacement_during_echo_train_m": 9.920000392895551e-08,
+     "coil centred": {
+      "peak_relative_inductance_change": 4.123032644120911e-17,
+      "rms_relative_inductance_change_during_train": 6.7911051256440996e-18,
+      "peak_detuning_Hz_during_train": 5.558878762436018e-11,
+      "peak_echo_phase_error_rad_during_train": 3.0491877514493684e-15
+     },
+     "coil 1 mm off": {
+      "peak_relative_inductance_change": 4.674636829405803e-06,
+      "rms_relative_inductance_change_during_train": 7.739214991337388e-07,
+      "peak_detuning_Hz_during_train": 6.302579105246374,
+      "peak_echo_phase_error_rad_during_train": 0.0003457126487471071
+     }
+    }
+   },
+   "board bonded to the magnet face (0.1 mm epoxy bed)": {
+    "first_modes_Hz": [
+     495514.13225974486,
+     495514.13225974666,
+     495514.2003198702,
+     495514.2718683704,
+     495514.30411531276,
+     495514.56068967975
+    ],
+    "highest_mode_Hz": 495612.3662504807,
+    "damping_ratio": 0.05,
+    "Gx": {
+     "total_normal_force_on_traces_N": 1.6841693219573444,
+     "net_normal_force_N": 5.551115123125783e-17,
+     "peak_displacement_m": 1.466464223731941e-11,
+     "rms_displacement_during_echo_train_m": 2.696189547317826e-23,
+     "coil centred": {
+      "peak_relative_inductance_change": 2.1375541914006585e-12,
+      "rms_relative_inductance_change_during_train": 7.527689330378934e-24,
+      "peak_detuning_Hz_during_train": 8.631314476682856e-16,
+      "peak_echo_phase_error_rad_during_train": 4.73449763989378e-20
+     },
+     "coil 1 mm off": {
+      "peak_relative_inductance_change": 6.822025420624525e-11,
+      "rms_relative_inductance_change_during_train": 2.2667966088637787e-22,
+      "peak_detuning_Hz_during_train": 2.5287109987031494e-14,
+      "peak_echo_phase_error_rad_during_train": 1.3870629192895067e-18
+     }
+    },
+    "Gy": {
+     "total_normal_force_on_traces_N": 1.464300195372633,
+     "net_normal_force_N": 0.0,
+     "peak_displacement_m": 1.853895681565495e-11,
+     "rms_displacement_during_echo_train_m": 3.69086036410128e-23,
+     "coil centred": {
+      "peak_relative_inductance_change": 9.305439075235497e-14,
+      "rms_relative_inductance_change_during_train": 3.27703762577248e-25,
+      "peak_detuning_Hz_during_train": 3.757480042290558e-17,
+      "peak_echo_phase_error_rad_during_train": 2.0610742940986558e-21
+     },
+     "coil 1 mm off": {
+      "peak_relative_inductance_change": 5.984463096574997e-11,
+      "rms_relative_inductance_change_during_train": 2.0500591982137946e-22,
+      "peak_detuning_Hz_during_train": 2.3209442009232256e-14,
+      "peak_echo_phase_error_rad_during_train": 1.2730974953213864e-18
+     }
+    }
+   }
+  },
+  "coil_inductance_per_foil_distance_H_per_m": {
+   "from_foil_current_integral": 5.489444363907692e-05,
+   "from_S03_direct": 5.430580598203733e-05
+  },
+  "lorentz_traction_per_ampere": {
+   "foil": {
+    "normal_sq_integral_N2_per_A2_m2": 0.15469848741458878,
+    "in_plane_sq_integral_N2_per_A2_m2": 0.0028525914876129945,
+    "peak_normal_traction_Pa_per_A": 18.73210426875645,
+    "rms_b0_along_T": 0.08941626726212731,
+    "rms_b0_normal_T": 0.041756899879723974
+   },
+   "magnet plating": {
+    "normal_sq_integral_N2_per_A2_m2": 7.124098583611258e-05,
+    "in_plane_sq_integral_N2_per_A2_m2": 3.0085059730462595e-05,
+    "peak_normal_traction_Pa_per_A": 0.676366558160248,
+    "rms_b0_along_T": 0.10180543007196287,
+    "rms_b0_normal_T": 0.06349747521441552
+   },
+   "winding (smeared over the turn pitch)": {
+    "normal_sq_integral_N2_per_A2_m2": 0.6068773439516345,
+    "in_plane_sq_integral_N2_per_A2_m2": 0.01786885047871549,
+    "peak_normal_traction_Pa_per_A": 39.62532997505546,
+    "rms_b0_along_T": 0.07758334305350094,
+    "rms_b0_normal_T": 0.009059485443804178
+   }
+  },
+  "ultrasonic_ringing": {
+   "5 mm": {
+    "f_Hz": 2936500.0,
+    "coil_ring_down_time_constant_s": 8.435952621055533e-06,
+    "acquisition_window_s": 2.1500000000000035e-05,
+    "noise_emf_rms_of_one_echo_V": 9.461027648645517e-09,
+    "dead_time_basis_s": 0.0001915,
+    "all layers bonded with epoxy, magnet Q 300": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2936500.0,
+      "motional_resistance_ohm": 5.64490742244487e-08,
+      "emf_at_pulse_end_V": 9.08820697943602e-07,
+      "emf_at_basis_dead_time_V": 9.505656030088675e-12,
+      "emf_at_basis_dead_time_over_noise": 0.0010047170754700781,
+      "time_to_fall_below_0p6_noise_s": 5.9999999999999995e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 2956450.0,
+      "motional_resistance_ohm": 6.862193124791758e-08,
+      "emf_at_pulse_end_V": 8.726342936463089e-07,
+      "emf_at_basis_dead_time_V": 2.91471669871761e-11,
+      "emf_at_basis_dead_time_over_noise": 0.003080761210051948,
+      "time_to_fall_below_0p6_noise_s": 7.85e-05,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "all layers bonded with epoxy, magnet Q 1000": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2936500.0,
+      "motional_resistance_ohm": 5.547694347455325e-08,
+      "emf_at_pulse_end_V": 9.072509397576535e-07,
+      "emf_at_basis_dead_time_V": 5.540908773585713e-10,
+      "emf_at_basis_dead_time_over_noise": 0.05856561231357329,
+      "time_to_fall_below_0p6_noise_s": 0.00010749999999999998,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 2956475.0,
+      "motional_resistance_ohm": 7.92729573095586e-08,
+      "emf_at_pulse_end_V": 8.774822513717402e-07,
+      "emf_at_basis_dead_time_V": 1.1056390493377383e-09,
+      "emf_at_basis_dead_time_over_noise": 0.1168624688985056,
+      "time_to_fall_below_0p6_noise_s": 0.00013199999999999998,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "all layers bonded with epoxy, magnet Q 3000": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2936500.0,
+      "motional_resistance_ohm": 5.518550496972809e-08,
+      "emf_at_pulse_end_V": 9.067430107776836e-07,
+      "emf_at_basis_dead_time_V": 1.7398490925222394e-09,
+      "emf_at_basis_dead_time_over_noise": 0.1838964177185682,
+      "time_to_fall_below_0p6_noise_s": 0.000137,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 2956475.0,
+      "motional_resistance_ohm": 8.604999325056854e-08,
+      "emf_at_pulse_end_V": 8.789914460474952e-07,
+      "emf_at_basis_dead_time_V": 3.313301565888543e-09,
+      "emf_at_basis_dead_time_over_noise": 0.3502052513674759,
+      "time_to_fall_below_0p6_noise_s": 0.00016649999999999998,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "board on 0.1 mm of soft silicone, magnet Q 300": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2936500.0,
+      "motional_resistance_ohm": 5.371538131524044e-08,
+      "emf_at_pulse_end_V": 7.969355290920571e-07,
+      "emf_at_basis_dead_time_V": 1.1251585160476946e-11,
+      "emf_at_basis_dead_time_over_noise": 0.0011892561335118572,
+      "time_to_fall_below_0p6_noise_s": 3.4e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 2953225.0,
+      "motional_resistance_ohm": 5.7511378907909694e-08,
+      "emf_at_pulse_end_V": 8.297292930850543e-07,
+      "emf_at_basis_dead_time_V": 1.8823022969861826e-11,
+      "emf_at_basis_dead_time_over_noise": 0.0019895326035281814,
+      "time_to_fall_below_0p6_noise_s": 4.9e-05,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "board on 0.1 mm of soft silicone, magnet Q 1000": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2936500.0,
+      "motional_resistance_ohm": 5.357173562156773e-08,
+      "emf_at_pulse_end_V": 7.974055589162188e-07,
+      "emf_at_basis_dead_time_V": 3.340474741007264e-10,
+      "emf_at_basis_dead_time_over_noise": 0.035307736802624196,
+      "time_to_fall_below_0p6_noise_s": 5.85e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 2953250.0,
+      "motional_resistance_ohm": 5.974986276697892e-08,
+      "emf_at_pulse_end_V": 8.305905026671201e-07,
+      "emf_at_basis_dead_time_V": 5.447422281041652e-10,
+      "emf_at_basis_dead_time_over_noise": 0.05757749034610981,
+      "time_to_fall_below_0p6_noise_s": 7.8e-05,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "board on 0.1 mm of soft silicone, magnet Q 3000": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2936500.0,
+      "motional_resistance_ohm": 5.352350560388067e-08,
+      "emf_at_pulse_end_V": 7.975496373170476e-07,
+      "emf_at_basis_dead_time_V": 1.0485155692630085e-09,
+      "emf_at_basis_dead_time_over_noise": 0.11082470194589471,
+      "time_to_fall_below_0p6_noise_s": 7.599999999999999e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 2953250.0,
+      "motional_resistance_ohm": 6.156692972895235e-08,
+      "emf_at_pulse_end_V": 8.308287404241309e-07,
+      "emf_at_basis_dead_time_V": 1.6579926692014412e-09,
+      "emf_at_basis_dead_time_over_noise": 0.1752444587178441,
+      "time_to_fall_below_0p6_noise_s": 0.00010649999999999999,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "board not bonded to the magnet (air gap), magnet Q 300": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2936500.0,
+      "motional_resistance_ohm": 5.210571446190004e-08,
+      "emf_at_pulse_end_V": 7.728527903638688e-07,
+      "emf_at_basis_dead_time_V": 7.673217222281417e-12,
+      "emf_at_basis_dead_time_over_noise": 0.0008110342245305613,
+      "time_to_fall_below_0p6_noise_s": 3.85e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 3034500.0,
+      "motional_resistance_ohm": 1.0976878026737702e-07,
+      "emf_at_pulse_end_V": 1.611831341017503e-06,
+      "emf_at_basis_dead_time_V": 1.689051656420279e-11,
+      "emf_at_basis_dead_time_over_noise": 0.0017852729313840353,
+      "time_to_fall_below_0p6_noise_s": 4.9e-05,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "board not bonded to the magnet (air gap), magnet Q 1000": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2936500.0,
+      "motional_resistance_ohm": 5.2104397739205486e-08,
+      "emf_at_pulse_end_V": 7.728516595395034e-07,
+      "emf_at_basis_dead_time_V": 7.620136019819766e-12,
+      "emf_at_basis_dead_time_over_noise": 0.0008054237132380326,
+      "time_to_fall_below_0p6_noise_s": 3.85e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 3034500.0,
+      "motional_resistance_ohm": 1.0976832710224418e-07,
+      "emf_at_pulse_end_V": 1.6118267249893467e-06,
+      "emf_at_basis_dead_time_V": 1.6943753082834532e-11,
+      "emf_at_basis_dead_time_over_noise": 0.0017908998590930314,
+      "time_to_fall_below_0p6_noise_s": 4.9e-05,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "board not bonded to the magnet (air gap), magnet Q 3000": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2936500.0,
+      "motional_resistance_ohm": 5.210397018852822e-08,
+      "emf_at_pulse_end_V": 7.728509874135904e-07,
+      "emf_at_basis_dead_time_V": 1.3278371261362277e-11,
+      "emf_at_basis_dead_time_over_noise": 0.0014034808642867953,
+      "time_to_fall_below_0p6_noise_s": 3.85e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 3034500.0,
+      "motional_resistance_ohm": 1.0976818721437448e-07,
+      "emf_at_pulse_end_V": 1.6118251700044092e-06,
+      "emf_at_basis_dead_time_V": 1.7188271474844e-11,
+      "emf_at_basis_dead_time_over_noise": 0.001816744661696951,
+      "time_to_fall_below_0p6_noise_s": 4.9e-05,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "bonded with epoxy, 2 mm lossy backing behind the magnet, magnet Q 300": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2936500.0,
+      "motional_resistance_ohm": 5.845539324510285e-08,
+      "emf_at_pulse_end_V": 9.139285098377489e-07,
+      "emf_at_basis_dead_time_V": 3.1591108043234205e-12,
+      "emf_at_basis_dead_time_over_noise": 0.0003339077869385249,
+      "time_to_fall_below_0p6_noise_s": 3.95e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 2953450.0,
+      "motional_resistance_ohm": 6.132332089978838e-08,
+      "emf_at_pulse_end_V": 8.674244677792434e-07,
+      "emf_at_basis_dead_time_V": 1.861066985825397e-12,
+      "emf_at_basis_dead_time_over_noise": 0.00019670875669535067,
+      "time_to_fall_below_0p6_noise_s": 4.75e-05,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "bonded with epoxy, 2 mm lossy backing behind the magnet, magnet Q 1000": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2936500.0,
+      "motional_resistance_ohm": 5.787993424984362e-08,
+      "emf_at_pulse_end_V": 9.132504374127417e-07,
+      "emf_at_basis_dead_time_V": 3.2919651904642532e-12,
+      "emf_at_basis_dead_time_over_noise": 0.00034795006554447027,
+      "time_to_fall_below_0p6_noise_s": 4.45e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 2954500.0,
+      "motional_resistance_ohm": 6.32318550283153e-08,
+      "emf_at_pulse_end_V": 8.697187977521011e-07,
+      "emf_at_basis_dead_time_V": 2.533272492011179e-12,
+      "emf_at_basis_dead_time_over_noise": 0.0002677587029749198,
+      "time_to_fall_below_0p6_noise_s": 5.4e-05,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "bonded with epoxy, 2 mm lossy backing behind the magnet, magnet Q 3000": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2936500.0,
+      "motional_resistance_ohm": 5.767146172898266e-08,
+      "emf_at_pulse_end_V": 9.130273693095495e-07,
+      "emf_at_basis_dead_time_V": 3.4117821129876915e-12,
+      "emf_at_basis_dead_time_over_noise": 0.0003606143264443517,
+      "time_to_fall_below_0p6_noise_s": 4.7000000000000004e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 2954600.0,
+      "motional_resistance_ohm": 6.395167849504588e-08,
+      "emf_at_pulse_end_V": 8.707172600152453e-07,
+      "emf_at_basis_dead_time_V": 2.847875830364161e-12,
+      "emf_at_basis_dead_time_over_noise": 0.0003010112575637463,
+      "time_to_fall_below_0p6_noise_s": 5.649999999999999e-05,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "air gap and 2 mm lossy backing behind the magnet, magnet Q 300": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2936500.0,
+      "motional_resistance_ohm": 5.210756542952407e-08,
+      "emf_at_pulse_end_V": 7.728473324648819e-07,
+      "emf_at_basis_dead_time_V": 7.683529929837542e-12,
+      "emf_at_basis_dead_time_over_noise": 0.0008121242443401537,
+      "time_to_fall_below_0p6_noise_s": 3.85e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 3034500.0,
+      "motional_resistance_ohm": 1.097691485149179e-07,
+      "emf_at_pulse_end_V": 1.6118347649284807e-06,
+      "emf_at_basis_dead_time_V": 1.6890114366780647e-11,
+      "emf_at_basis_dead_time_over_noise": 0.0017852304204183053,
+      "time_to_fall_below_0p6_noise_s": 4.9e-05,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "air gap and 2 mm lossy backing behind the magnet, magnet Q 1000": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2936500.0,
+      "motional_resistance_ohm": 5.2107116875790876e-08,
+      "emf_at_pulse_end_V": 7.728460607662127e-07,
+      "emf_at_basis_dead_time_V": 7.684133150269507e-12,
+      "emf_at_basis_dead_time_over_noise": 0.0008121880027873717,
+      "time_to_fall_below_0p6_noise_s": 3.85e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 3034500.0,
+      "motional_resistance_ohm": 1.0976873784511511e-07,
+      "emf_at_pulse_end_V": 1.6118299721089656e-06,
+      "emf_at_basis_dead_time_V": 1.6890618847124645e-11,
+      "emf_at_basis_dead_time_over_noise": 0.0017852837423578169,
+      "time_to_fall_below_0p6_noise_s": 4.9e-05,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "air gap and 2 mm lossy backing behind the magnet, magnet Q 3000": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2936500.0,
+      "motional_resistance_ohm": 5.210692416746644e-08,
+      "emf_at_pulse_end_V": 7.72845385871425e-07,
+      "emf_at_basis_dead_time_V": 7.68220093768472e-12,
+      "emf_at_basis_dead_time_over_noise": 0.0008119837741711428,
+      "time_to_fall_below_0p6_noise_s": 3.85e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 3034500.0,
+      "motional_resistance_ohm": 1.097686074673086e-07,
+      "emf_at_pulse_end_V": 1.6118283486534276e-06,
+      "emf_at_basis_dead_time_V": 1.6902352550213646e-11,
+      "emf_at_basis_dead_time_over_noise": 0.0017865239567959048,
+      "time_to_fall_below_0p6_noise_s": 4.9e-05,
+      "added_dead_time_s": 0.0
+     }
+    }
+   },
+   "10 mm": {
+    "f_Hz": 2696500.0,
+    "coil_ring_down_time_constant_s": 8.730057333464181e-06,
+    "acquisition_window_s": 2.1499999999999926e-05,
+    "noise_emf_rms_of_one_echo_V": 9.302042346326243e-09,
+    "dead_time_basis_s": 0.000199,
+    "all layers bonded with epoxy, magnet Q 300": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2696500.0,
+      "motional_resistance_ohm": 5.671117820120186e-08,
+      "emf_at_pulse_end_V": 1.4516674112656912e-06,
+      "emf_at_basis_dead_time_V": 8.813808145698791e-12,
+      "emf_at_basis_dead_time_over_noise": 0.0009475132253273093,
+      "time_to_fall_below_0p6_noise_s": 4.649999999999999e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 2772225.0,
+      "motional_resistance_ohm": 8.895663984952387e-08,
+      "emf_at_pulse_end_V": 2.3672966032089108e-06,
+      "emf_at_basis_dead_time_V": 2.2196529413202945e-11,
+      "emf_at_basis_dead_time_over_noise": 0.002386199566374718,
+      "time_to_fall_below_0p6_noise_s": 5.0499999999999994e-05,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "all layers bonded with epoxy, magnet Q 1000": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2696500.0,
+      "motional_resistance_ohm": 5.660604528961228e-08,
+      "emf_at_pulse_end_V": 1.4501431475668906e-06,
+      "emf_at_basis_dead_time_V": 1.1698758718431694e-11,
+      "emf_at_basis_dead_time_over_noise": 0.0012576548550170825,
+      "time_to_fall_below_0p6_noise_s": 4.649999999999999e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 2770725.0,
+      "motional_resistance_ohm": 8.837371314487629e-08,
+      "emf_at_pulse_end_V": 2.3429895131360367e-06,
+      "emf_at_basis_dead_time_V": 1.5126933362130373e-11,
+      "emf_at_basis_dead_time_over_noise": 0.0016261948504356807,
+      "time_to_fall_below_0p6_noise_s": 6.8e-05,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "all layers bonded with epoxy, magnet Q 3000": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2696500.0,
+      "motional_resistance_ohm": 5.6574759824519124e-08,
+      "emf_at_pulse_end_V": 1.4497031496946258e-06,
+      "emf_at_basis_dead_time_V": 2.3812397286719516e-11,
+      "emf_at_basis_dead_time_over_noise": 0.002559910651892915,
+      "time_to_fall_below_0p6_noise_s": 4.649999999999999e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 2770375.0,
+      "motional_resistance_ohm": 8.833930914867361e-08,
+      "emf_at_pulse_end_V": 2.337339253855278e-06,
+      "emf_at_basis_dead_time_V": 2.9058146282314918e-11,
+      "emf_at_basis_dead_time_over_noise": 0.0031238458394882676,
+      "time_to_fall_below_0p6_noise_s": 7.35e-05,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "board on 0.1 mm of soft silicone, magnet Q 300": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2696500.0,
+      "motional_resistance_ohm": 5.5228855344100505e-08,
+      "emf_at_pulse_end_V": 1.4695581882959252e-06,
+      "emf_at_basis_dead_time_V": 1.8604696577169116e-11,
+      "emf_at_basis_dead_time_over_noise": 0.0020000657795883796,
+      "time_to_fall_below_0p6_noise_s": 4.75e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 2794500.0,
+      "motional_resistance_ohm": 1.150434420278289e-07,
+      "emf_at_pulse_end_V": 2.842263637153687e-06,
+      "emf_at_basis_dead_time_V": 2.4822232807279226e-11,
+      "emf_at_basis_dead_time_over_noise": 0.0026684712757819836,
+      "time_to_fall_below_0p6_noise_s": 5.599999999999999e-05,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "board on 0.1 mm of soft silicone, magnet Q 1000": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2696500.0,
+      "motional_resistance_ohm": 5.5222998943476466e-08,
+      "emf_at_pulse_end_V": 1.4695192582674416e-06,
+      "emf_at_basis_dead_time_V": 1.459032703269872e-11,
+      "emf_at_basis_dead_time_over_noise": 0.0015685079135831967,
+      "time_to_fall_below_0p6_noise_s": 4.75e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 2794500.0,
+      "motional_resistance_ohm": 1.1506549201531501e-07,
+      "emf_at_pulse_end_V": 2.8422194902108577e-06,
+      "emf_at_basis_dead_time_V": 3.889514775690725e-11,
+      "emf_at_basis_dead_time_over_noise": 0.004181355696823777,
+      "time_to_fall_below_0p6_noise_s": 5.649999999999999e-05,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "board on 0.1 mm of soft silicone, magnet Q 3000": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2696500.0,
+      "motional_resistance_ohm": 5.522120738131074e-08,
+      "emf_at_pulse_end_V": 1.469506374732804e-06,
+      "emf_at_basis_dead_time_V": 1.1725689940477415e-11,
+      "emf_at_basis_dead_time_over_noise": 0.0012605500495392143,
+      "time_to_fall_below_0p6_noise_s": 4.75e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 2772275.0,
+      "motional_resistance_ohm": 9.922223959237429e-08,
+      "emf_at_pulse_end_V": 2.572407540611345e-06,
+      "emf_at_basis_dead_time_V": 2.266059026886267e-11,
+      "emf_at_basis_dead_time_over_noise": 0.0024360876273383405,
+      "time_to_fall_below_0p6_noise_s": 5.3e-05,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "board not bonded to the magnet (air gap), magnet Q 300": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2696500.0,
+      "motional_resistance_ohm": 5.446715442143753e-08,
+      "emf_at_pulse_end_V": 1.4486843300450422e-06,
+      "emf_at_basis_dead_time_V": 2.0462729283635377e-11,
+      "emf_at_basis_dead_time_over_noise": 0.0021998103773110587,
+      "time_to_fall_below_0p6_noise_s": 4.75e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 2794500.0,
+      "motional_resistance_ohm": 1.1585700641565459e-07,
+      "emf_at_pulse_end_V": 2.866962223996118e-06,
+      "emf_at_basis_dead_time_V": 2.565025094082711e-11,
+      "emf_at_basis_dead_time_over_noise": 0.0027574859354362585,
+      "time_to_fall_below_0p6_noise_s": 5.599999999999999e-05,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "board not bonded to the magnet (air gap), magnet Q 1000": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2696500.0,
+      "motional_resistance_ohm": 5.4466799991002905e-08,
+      "emf_at_pulse_end_V": 1.4486697643947491e-06,
+      "emf_at_basis_dead_time_V": 2.0415767182675356e-11,
+      "emf_at_basis_dead_time_over_noise": 0.002194761797739867,
+      "time_to_fall_below_0p6_noise_s": 4.75e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 2794500.0,
+      "motional_resistance_ohm": 1.1585619705045004e-07,
+      "emf_at_pulse_end_V": 2.866960683270255e-06,
+      "emf_at_basis_dead_time_V": 2.570731696130397e-11,
+      "emf_at_basis_dead_time_over_noise": 0.0027636207194280124,
+      "time_to_fall_below_0p6_noise_s": 5.5499999999999994e-05,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "board not bonded to the magnet (air gap), magnet Q 3000": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2696500.0,
+      "motional_resistance_ohm": 5.446669273576693e-08,
+      "emf_at_pulse_end_V": 1.4486647323863433e-06,
+      "emf_at_basis_dead_time_V": 2.019041081047389e-11,
+      "emf_at_basis_dead_time_over_noise": 0.0021705352500838598,
+      "time_to_fall_below_0p6_noise_s": 4.75e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 2794500.0,
+      "motional_resistance_ohm": 1.1585593303613282e-07,
+      "emf_at_pulse_end_V": 2.8669601276388756e-06,
+      "emf_at_basis_dead_time_V": 2.5956996352223325e-11,
+      "emf_at_basis_dead_time_over_noise": 0.002790462071211147,
+      "time_to_fall_below_0p6_noise_s": 5.5499999999999994e-05,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "bonded with epoxy, 2 mm lossy backing behind the magnet, magnet Q 300": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2696500.0,
+      "motional_resistance_ohm": 5.625118684466589e-08,
+      "emf_at_pulse_end_V": 1.4455324527186854e-06,
+      "emf_at_basis_dead_time_V": 8.907729281298352e-12,
+      "emf_at_basis_dead_time_over_noise": 0.0009576100548302039,
+      "time_to_fall_below_0p6_noise_s": 4.599999999999999e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 2768275.0,
+      "motional_resistance_ohm": 8.582366350220844e-08,
+      "emf_at_pulse_end_V": 2.3041059457457506e-06,
+      "emf_at_basis_dead_time_V": 1.949203034790049e-11,
+      "emf_at_basis_dead_time_over_noise": 0.002095457064393895,
+      "time_to_fall_below_0p6_noise_s": 4.9999999999999996e-05,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "bonded with epoxy, 2 mm lossy backing behind the magnet, magnet Q 1000": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2696500.0,
+      "motional_resistance_ohm": 5.612614734869229e-08,
+      "emf_at_pulse_end_V": 1.4434143784060302e-06,
+      "emf_at_basis_dead_time_V": 8.952992014044611e-12,
+      "emf_at_basis_dead_time_over_noise": 0.0009624759467559846,
+      "time_to_fall_below_0p6_noise_s": 4.599999999999999e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 2759675.0,
+      "motional_resistance_ohm": 8.26926230767435e-08,
+      "emf_at_pulse_end_V": 2.1734031602156786e-06,
+      "emf_at_basis_dead_time_V": 1.9442690923490426e-11,
+      "emf_at_basis_dead_time_over_noise": 0.0020901529147702856,
+      "time_to_fall_below_0p6_noise_s": 5.35e-05,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "bonded with epoxy, 2 mm lossy backing behind the magnet, magnet Q 3000": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2696500.0,
+      "motional_resistance_ohm": 5.608981816995508e-08,
+      "emf_at_pulse_end_V": 1.4427959874878414e-06,
+      "emf_at_basis_dead_time_V": 8.953796798612359e-12,
+      "emf_at_basis_dead_time_over_noise": 0.0009625624637312664,
+      "time_to_fall_below_0p6_noise_s": 4.599999999999999e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 2759325.0,
+      "motional_resistance_ohm": 8.274009385340155e-08,
+      "emf_at_pulse_end_V": 2.168357584428636e-06,
+      "emf_at_basis_dead_time_V": 1.9600963343524178e-11,
+      "emf_at_basis_dead_time_over_noise": 0.002107167717986728,
+      "time_to_fall_below_0p6_noise_s": 5.5499999999999994e-05,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "air gap and 2 mm lossy backing behind the magnet, magnet Q 300": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2696500.0,
+      "motional_resistance_ohm": 5.446677160085573e-08,
+      "emf_at_pulse_end_V": 1.4486847482484974e-06,
+      "emf_at_basis_dead_time_V": 2.0465233827047313e-11,
+      "emf_at_basis_dead_time_over_noise": 0.0022000796239258005,
+      "time_to_fall_below_0p6_noise_s": 4.75e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 2794500.0,
+      "motional_resistance_ohm": 1.15857158120098e-07,
+      "emf_at_pulse_end_V": 2.866941523634621e-06,
+      "emf_at_basis_dead_time_V": 2.565017608574085e-11,
+      "emf_at_basis_dead_time_over_noise": 0.002757477888269467,
+      "time_to_fall_below_0p6_noise_s": 5.599999999999999e-05,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "air gap and 2 mm lossy backing behind the magnet, magnet Q 1000": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2696500.0,
+      "motional_resistance_ohm": 5.4466400599897666e-08,
+      "emf_at_pulse_end_V": 1.4486707431297179e-06,
+      "emf_at_basis_dead_time_V": 2.0464876938947738e-11,
+      "emf_at_basis_dead_time_over_noise": 0.0022000412572869177,
+      "time_to_fall_below_0p6_noise_s": 4.75e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 2794500.0,
+      "motional_resistance_ohm": 1.158565902133168e-07,
+      "emf_at_pulse_end_V": 2.8669371940372314e-06,
+      "emf_at_basis_dead_time_V": 2.565152887736088e-11,
+      "emf_at_basis_dead_time_over_noise": 0.0027576233177966252,
+      "time_to_fall_below_0p6_noise_s": 5.599999999999999e-05,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "air gap and 2 mm lossy backing behind the magnet, magnet Q 3000": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2696500.0,
+      "motional_resistance_ohm": 5.4466288077135325e-08,
+      "emf_at_pulse_end_V": 1.4486659225835526e-06,
+      "emf_at_basis_dead_time_V": 2.0454586723950355e-11,
+      "emf_at_basis_dead_time_over_noise": 0.0021989350254924076,
+      "time_to_fall_below_0p6_noise_s": 4.75e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 2794500.0,
+      "motional_resistance_ohm": 1.1585639538970564e-07,
+      "emf_at_pulse_end_V": 2.866935753953464e-06,
+      "emf_at_basis_dead_time_V": 2.567442136810834e-11,
+      "emf_at_basis_dead_time_over_noise": 0.0027600843354844773,
+      "time_to_fall_below_0p6_noise_s": 5.599999999999999e-05,
+      "added_dead_time_s": 0.0
+     }
+    }
+   },
+   "15 mm": {
+    "f_Hz": 2441300.0,
+    "coil_ring_down_time_constant_s": 9.077578492975846e-06,
+    "acquisition_window_s": 2.390000000000004e-05,
+    "noise_emf_rms_of_one_echo_V": 8.65410037112294e-09,
+    "dead_time_basis_s": 0.0002081,
+    "all layers bonded with epoxy, magnet Q 300": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2441300.0,
+      "motional_resistance_ohm": 6.535387809591013e-08,
+      "emf_at_pulse_end_V": 2.7439423611902545e-06,
+      "emf_at_basis_dead_time_V": 6.615638910259188e-12,
+      "emf_at_basis_dead_time_over_noise": 0.0007644513729392713,
+      "time_to_fall_below_0p6_noise_s": 5.509999999999999e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 2365750.0,
+      "motional_resistance_ohm": 6.749115019456639e-08,
+      "emf_at_pulse_end_V": 3.3044464443380707e-06,
+      "emf_at_basis_dead_time_V": 1.3312995398460119e-11,
+      "emf_at_basis_dead_time_over_noise": 0.0015383453886071176,
+      "time_to_fall_below_0p6_noise_s": 7.46e-05,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "all layers bonded with epoxy, magnet Q 1000": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2441300.0,
+      "motional_resistance_ohm": 6.522089946851989e-08,
+      "emf_at_pulse_end_V": 2.7369954114611304e-06,
+      "emf_at_basis_dead_time_V": 7.695417502338374e-12,
+      "emf_at_basis_dead_time_over_noise": 0.0008892221227311502,
+      "time_to_fall_below_0p6_noise_s": 5.459999999999999e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 2366025.0,
+      "motional_resistance_ohm": 6.193611152530225e-08,
+      "emf_at_pulse_end_V": 3.266323608575021e-06,
+      "emf_at_basis_dead_time_V": 1.2242182369489664e-11,
+      "emf_at_basis_dead_time_over_noise": 0.001414610629007662,
+      "time_to_fall_below_0p6_noise_s": 8.759999999999999e-05,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "all layers bonded with epoxy, magnet Q 3000": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2441300.0,
+      "motional_resistance_ohm": 6.518305523392392e-08,
+      "emf_at_pulse_end_V": 2.734922235885855e-06,
+      "emf_at_basis_dead_time_V": 1.3095579717274512e-11,
+      "emf_at_basis_dead_time_over_noise": 0.0015132225367956132,
+      "time_to_fall_below_0p6_noise_s": 5.3099999999999996e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 2366075.0,
+      "motional_resistance_ohm": 5.985067460749898e-08,
+      "emf_at_pulse_end_V": 3.2549115278000005e-06,
+      "emf_at_basis_dead_time_V": 8.637563742091384e-12,
+      "emf_at_basis_dead_time_over_noise": 0.0009980891567785907,
+      "time_to_fall_below_0p6_noise_s": 9.26e-05,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "board on 0.1 mm of soft silicone, magnet Q 300": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2441300.0,
+      "motional_resistance_ohm": 7.524392372081218e-08,
+      "emf_at_pulse_end_V": 3.1605776003869673e-06,
+      "emf_at_basis_dead_time_V": 1.3497818957168924e-11,
+      "emf_at_basis_dead_time_over_noise": 0.0015597021502325693,
+      "time_to_fall_below_0p6_noise_s": 5.8099999999999996e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 2363075.0,
+      "motional_resistance_ohm": 6.244372159734158e-08,
+      "emf_at_pulse_end_V": 2.6318402315436273e-06,
+      "emf_at_basis_dead_time_V": 7.471702858514382e-11,
+      "emf_at_basis_dead_time_over_noise": 0.008633714121742811,
+      "time_to_fall_below_0p6_noise_s": 8.309999999999999e-05,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "board on 0.1 mm of soft silicone, magnet Q 1000": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2441300.0,
+      "motional_resistance_ohm": 7.524230659657837e-08,
+      "emf_at_pulse_end_V": 3.160376713862096e-06,
+      "emf_at_basis_dead_time_V": 9.30039224179045e-11,
+      "emf_at_basis_dead_time_over_noise": 0.010746804223376078,
+      "time_to_fall_below_0p6_noise_s": 5.8099999999999996e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 2363450.0,
+      "motional_resistance_ohm": 6.352685327245823e-08,
+      "emf_at_pulse_end_V": 2.627087913157905e-06,
+      "emf_at_basis_dead_time_V": 1.9524984887740635e-09,
+      "emf_at_basis_dead_time_over_noise": 0.22561541986376465,
+      "time_to_fall_below_0p6_noise_s": 0.00015409999999999998,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "board on 0.1 mm of soft silicone, magnet Q 3000": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2441300.0,
+      "motional_resistance_ohm": 7.524179718866184e-08,
+      "emf_at_pulse_end_V": 3.1603166678551806e-06,
+      "emf_at_basis_dead_time_V": 2.4838328502294654e-10,
+      "emf_at_basis_dead_time_over_noise": 0.028701225358068825,
+      "time_to_fall_below_0p6_noise_s": 5.8099999999999996e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 2363475.0,
+      "motional_resistance_ohm": 6.432191733266366e-08,
+      "emf_at_pulse_end_V": 2.6266595476481302e-06,
+      "emf_at_basis_dead_time_V": 5.151065756553568e-09,
+      "emf_at_basis_dead_time_over_noise": 0.5952167799834722,
+      "time_to_fall_below_0p6_noise_s": 0.0002071,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "board not bonded to the magnet (air gap), magnet Q 300": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2441300.0,
+      "motional_resistance_ohm": 7.540723688965537e-08,
+      "emf_at_pulse_end_V": 3.171289982245616e-06,
+      "emf_at_basis_dead_time_V": 1.2424504327282575e-11,
+      "emf_at_basis_dead_time_over_noise": 0.0014356783252411475,
+      "time_to_fall_below_0p6_noise_s": 5.8099999999999996e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 2343300.0,
+      "motional_resistance_ohm": 6.701011758298292e-08,
+      "emf_at_pulse_end_V": 2.9626706623488494e-06,
+      "emf_at_basis_dead_time_V": 1.1451391187949945e-11,
+      "emf_at_basis_dead_time_over_noise": 0.0013232329990256438,
+      "time_to_fall_below_0p6_noise_s": 5.66e-05,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "board not bonded to the magnet (air gap), magnet Q 1000": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2441300.0,
+      "motional_resistance_ohm": 7.540654555138515e-08,
+      "emf_at_pulse_end_V": 3.171295587980543e-06,
+      "emf_at_basis_dead_time_V": 1.158487465671682e-11,
+      "emf_at_basis_dead_time_over_noise": 0.001338657302308777,
+      "time_to_fall_below_0p6_noise_s": 5.8099999999999996e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 2365400.0,
+      "motional_resistance_ohm": 5.97398106732291e-08,
+      "emf_at_pulse_end_V": 2.554667455861146e-06,
+      "emf_at_basis_dead_time_V": 2.82356897458386e-11,
+      "emf_at_basis_dead_time_over_noise": 0.0032626949694338696,
+      "time_to_fall_below_0p6_noise_s": 5.459999999999999e-05,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "board not bonded to the magnet (air gap), magnet Q 3000": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2441300.0,
+      "motional_resistance_ohm": 7.54062850647246e-08,
+      "emf_at_pulse_end_V": 3.1712977875789294e-06,
+      "emf_at_basis_dead_time_V": 1.210490401949512e-11,
+      "emf_at_basis_dead_time_over_noise": 0.001398747818997668,
+      "time_to_fall_below_0p6_noise_s": 5.8099999999999996e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 2364475.0,
+      "motional_resistance_ohm": 5.992627832975782e-08,
+      "emf_at_pulse_end_V": 2.5656775628354133e-06,
+      "emf_at_basis_dead_time_V": 8.584015490072014e-11,
+      "emf_at_basis_dead_time_over_noise": 0.009919015405362313,
+      "time_to_fall_below_0p6_noise_s": 5.509999999999999e-05,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "bonded with epoxy, 2 mm lossy backing behind the magnet, magnet Q 300": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2441300.0,
+      "motional_resistance_ohm": 6.573631185264265e-08,
+      "emf_at_pulse_end_V": 2.7646897328907322e-06,
+      "emf_at_basis_dead_time_V": 6.7697782445580895e-12,
+      "emf_at_basis_dead_time_over_noise": 0.0007822625061234015,
+      "time_to_fall_below_0p6_noise_s": 5.509999999999999e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 2361600.0,
+      "motional_resistance_ohm": 7.772944912054717e-08,
+      "emf_at_pulse_end_V": 3.430782402533194e-06,
+      "emf_at_basis_dead_time_V": 1.297344987690328e-11,
+      "emf_at_basis_dead_time_over_noise": 0.0014991101698095823,
+      "time_to_fall_below_0p6_noise_s": 4.9099999999999994e-05,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "bonded with epoxy, 2 mm lossy backing behind the magnet, magnet Q 1000": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2441300.0,
+      "motional_resistance_ohm": 6.5612503541944e-08,
+      "emf_at_pulse_end_V": 2.7595322306105056e-06,
+      "emf_at_basis_dead_time_V": 6.768941344281089e-12,
+      "emf_at_basis_dead_time_over_noise": 0.000782165800487794,
+      "time_to_fall_below_0p6_noise_s": 5.509999999999999e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 2363275.0,
+      "motional_resistance_ohm": 7.541610654961328e-08,
+      "emf_at_pulse_end_V": 3.38712406210545e-06,
+      "emf_at_basis_dead_time_V": 1.3319145144549521e-11,
+      "emf_at_basis_dead_time_over_noise": 0.00153905600505778,
+      "time_to_fall_below_0p6_noise_s": 3.9599999999999994e-05,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "bonded with epoxy, 2 mm lossy backing behind the magnet, magnet Q 3000": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2441300.0,
+      "motional_resistance_ohm": 6.557664746349617e-08,
+      "emf_at_pulse_end_V": 2.757989495980014e-06,
+      "emf_at_basis_dead_time_V": 6.728337424176224e-12,
+      "emf_at_basis_dead_time_over_noise": 0.0007774739297717629,
+      "time_to_fall_below_0p6_noise_s": 5.509999999999999e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 2363600.0,
+      "motional_resistance_ohm": 7.471755000681553e-08,
+      "emf_at_pulse_end_V": 3.375896973269942e-06,
+      "emf_at_basis_dead_time_V": 1.3419425303351957e-11,
+      "emf_at_basis_dead_time_over_noise": 0.0015506435941198447,
+      "time_to_fall_below_0p6_noise_s": 4.459999999999999e-05,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "air gap and 2 mm lossy backing behind the magnet, magnet Q 300": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2441300.0,
+      "motional_resistance_ohm": 7.540755653141485e-08,
+      "emf_at_pulse_end_V": 3.171290793847595e-06,
+      "emf_at_basis_dead_time_V": 1.2457629450235446e-11,
+      "emf_at_basis_dead_time_over_noise": 0.0014395060047840615,
+      "time_to_fall_below_0p6_noise_s": 5.8099999999999996e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 2343300.0,
+      "motional_resistance_ohm": 6.701203959324941e-08,
+      "emf_at_pulse_end_V": 2.9626658193451255e-06,
+      "emf_at_basis_dead_time_V": 1.0976592241444716e-11,
+      "emf_at_basis_dead_time_over_noise": 0.0012683689546832023,
+      "time_to_fall_below_0p6_noise_s": 5.66e-05,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "air gap and 2 mm lossy backing behind the magnet, magnet Q 1000": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2441300.0,
+      "motional_resistance_ohm": 7.540706220316196e-08,
+      "emf_at_pulse_end_V": 3.1712925745460724e-06,
+      "emf_at_basis_dead_time_V": 1.2453147370742068e-11,
+      "emf_at_basis_dead_time_over_noise": 0.0014389880908125142,
+      "time_to_fall_below_0p6_noise_s": 5.8099999999999996e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 2343300.0,
+      "motional_resistance_ohm": 6.70115736697316e-08,
+      "emf_at_pulse_end_V": 2.962668513149767e-06,
+      "emf_at_basis_dead_time_V": 1.098172819525335e-11,
+      "emf_at_basis_dead_time_over_noise": 0.0012689624252449456,
+      "time_to_fall_below_0p6_noise_s": 5.66e-05,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "air gap and 2 mm lossy backing behind the magnet, magnet Q 3000": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2441300.0,
+      "motional_resistance_ohm": 7.540686733476152e-08,
+      "emf_at_pulse_end_V": 3.17129343893561e-06,
+      "emf_at_basis_dead_time_V": 1.2415119770350155e-11,
+      "emf_at_basis_dead_time_over_noise": 0.001434593919406922,
+      "time_to_fall_below_0p6_noise_s": 5.8099999999999996e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 2343300.0,
+      "motional_resistance_ohm": 6.701140625361192e-08,
+      "emf_at_pulse_end_V": 2.962669240361039e-06,
+      "emf_at_basis_dead_time_V": 1.100816012329522e-11,
+      "emf_at_basis_dead_time_over_noise": 0.0012720166916514307,
+      "time_to_fall_below_0p6_noise_s": 5.66e-05,
+      "added_dead_time_s": 0.0
+     }
+    }
+   },
+   "20 mm": {
+    "f_Hz": 2186000.0,
+    "coil_ring_down_time_constant_s": 9.469371526918295e-06,
+    "acquisition_window_s": 3.979999999999999e-05,
+    "noise_emf_rms_of_one_echo_V": 6.567817147552862e-09,
+    "dead_time_basis_s": 0.0002186,
+    "all layers bonded with epoxy, magnet Q 300": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2186000.0,
+      "motional_resistance_ohm": 8.791143239235654e-08,
+      "emf_at_pulse_end_V": 3.63674305608885e-06,
+      "emf_at_basis_dead_time_V": 2.6197060153210652e-12,
+      "emf_at_basis_dead_time_over_noise": 0.0003988701202342631,
+      "time_to_fall_below_0p6_noise_s": 7.8e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 2177950.0,
+      "motional_resistance_ohm": 8.682299541729449e-08,
+      "emf_at_pulse_end_V": 3.600083177123866e-06,
+      "emf_at_basis_dead_time_V": 1.0383359258155036e-11,
+      "emf_at_basis_dead_time_over_noise": 0.0015809452402346228,
+      "time_to_fall_below_0p6_noise_s": 8.7e-05,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "all layers bonded with epoxy, magnet Q 1000": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2186000.0,
+      "motional_resistance_ohm": 9.116019162785077e-08,
+      "emf_at_pulse_end_V": 3.7322597040266453e-06,
+      "emf_at_basis_dead_time_V": 2.054260899121532e-12,
+      "emf_at_basis_dead_time_over_noise": 0.00031277681046387533,
+      "time_to_fall_below_0p6_noise_s": 8.9e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 2177625.0,
+      "motional_resistance_ohm": 8.952833511228175e-08,
+      "emf_at_pulse_end_V": 3.655273763124396e-06,
+      "emf_at_basis_dead_time_V": 1.3068441194394103e-11,
+      "emf_at_basis_dead_time_over_noise": 0.0019897693405279016,
+      "time_to_fall_below_0p6_noise_s": 9.9e-05,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "all layers bonded with epoxy, magnet Q 3000": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2186000.0,
+      "motional_resistance_ohm": 9.215964770207262e-08,
+      "emf_at_pulse_end_V": 3.7627265756070917e-06,
+      "emf_at_basis_dead_time_V": 1.3268352743807972e-11,
+      "emf_at_basis_dead_time_over_noise": 0.0020202073909368345,
+      "time_to_fall_below_0p6_noise_s": 9.399999999999998e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 2177525.0,
+      "motional_resistance_ohm": 9.045647966292972e-08,
+      "emf_at_pulse_end_V": 3.672580243576642e-06,
+      "emf_at_basis_dead_time_V": 1.6897497510616318e-11,
+      "emf_at_basis_dead_time_over_noise": 0.0025727722211195004,
+      "time_to_fall_below_0p6_noise_s": 0.00010399999999999998,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "board on 0.1 mm of soft silicone, magnet Q 300": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2186000.0,
+      "motional_resistance_ohm": 7.091181299059242e-08,
+      "emf_at_pulse_end_V": 3.359424441282227e-06,
+      "emf_at_basis_dead_time_V": 2.4709946823460154e-12,
+      "emf_at_basis_dead_time_over_noise": 0.0003762276913063416,
+      "time_to_fall_below_0p6_noise_s": 7.400000000000001e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 2176650.0,
+      "motional_resistance_ohm": 6.872565011541548e-08,
+      "emf_at_pulse_end_V": 3.133820051622456e-06,
+      "emf_at_basis_dead_time_V": 7.388143820147602e-12,
+      "emf_at_basis_dead_time_over_noise": 0.0011249009608771446,
+      "time_to_fall_below_0p6_noise_s": 7.999999999999999e-05,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "board on 0.1 mm of soft silicone, magnet Q 1000": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2186000.0,
+      "motional_resistance_ohm": 7.048736958231606e-08,
+      "emf_at_pulse_end_V": 3.3524660274849465e-06,
+      "emf_at_basis_dead_time_V": 1.587750757152594e-11,
+      "emf_at_basis_dead_time_over_noise": 0.0024174710127917954,
+      "time_to_fall_below_0p6_noise_s": 9.25e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 2176325.0,
+      "motional_resistance_ohm": 6.949229325585418e-08,
+      "emf_at_pulse_end_V": 3.130713170799543e-06,
+      "emf_at_basis_dead_time_V": 2.1045135838425723e-11,
+      "emf_at_basis_dead_time_over_noise": 0.0032042816305059654,
+      "time_to_fall_below_0p6_noise_s": 0.00010299999999999998,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "board on 0.1 mm of soft silicone, magnet Q 3000": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2186000.0,
+      "motional_resistance_ohm": 7.033965116121745e-08,
+      "emf_at_pulse_end_V": 3.3501542306311513e-06,
+      "emf_at_basis_dead_time_V": 3.116506016996341e-11,
+      "emf_at_basis_dead_time_over_noise": 0.004745116904111036,
+      "time_to_fall_below_0p6_noise_s": 0.00010099999999999999,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 2176250.0,
+      "motional_resistance_ohm": 6.984087661775083e-08,
+      "emf_at_pulse_end_V": 3.1304367603959393e-06,
+      "emf_at_basis_dead_time_V": 5.599446393619105e-11,
+      "emf_at_basis_dead_time_over_noise": 0.008525582043198983,
+      "time_to_fall_below_0p6_noise_s": 0.00011299999999999998,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "board not bonded to the magnet (air gap), magnet Q 300": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2186000.0,
+      "motional_resistance_ohm": 7.302860659373703e-08,
+      "emf_at_pulse_end_V": 3.5445034986572737e-06,
+      "emf_at_basis_dead_time_V": 1.0080726969556526e-11,
+      "emf_at_basis_dead_time_over_noise": 0.0015348671777978102,
+      "time_to_fall_below_0p6_noise_s": 6.45e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 2088000.0,
+      "motional_resistance_ohm": 9.906063607030757e-08,
+      "emf_at_pulse_end_V": 4.293955252369914e-06,
+      "emf_at_basis_dead_time_V": 1.3089779464948262e-11,
+      "emf_at_basis_dead_time_over_noise": 0.001993018254143304,
+      "time_to_fall_below_0p6_noise_s": 6.8e-05,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "board not bonded to the magnet (air gap), magnet Q 1000": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2186000.0,
+      "motional_resistance_ohm": 7.302775780547088e-08,
+      "emf_at_pulse_end_V": 3.5445609087798687e-06,
+      "emf_at_basis_dead_time_V": 1.0149187799412787e-11,
+      "emf_at_basis_dead_time_over_noise": 0.0015452908586522276,
+      "time_to_fall_below_0p6_noise_s": 6.45e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 2088000.0,
+      "motional_resistance_ohm": 9.905986927372933e-08,
+      "emf_at_pulse_end_V": 4.293979543069349e-06,
+      "emf_at_basis_dead_time_V": 1.2702347023428438e-11,
+      "emf_at_basis_dead_time_over_noise": 0.0019340287249259478,
+      "time_to_fall_below_0p6_noise_s": 6.8e-05,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "board not bonded to the magnet (air gap), magnet Q 3000": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2186000.0,
+      "motional_resistance_ohm": 7.302668199902603e-08,
+      "emf_at_pulse_end_V": 3.544582747324905e-06,
+      "emf_at_basis_dead_time_V": 1.3214630889196475e-11,
+      "emf_at_basis_dead_time_over_noise": 0.00201202783090881,
+      "time_to_fall_below_0p6_noise_s": 6.45e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 2088000.0,
+      "motional_resistance_ohm": 9.905949514770687e-08,
+      "emf_at_pulse_end_V": 4.293988066860424e-06,
+      "emf_at_basis_dead_time_V": 1.0262302876883772e-11,
+      "emf_at_basis_dead_time_over_noise": 0.001562513487560697,
+      "time_to_fall_below_0p6_noise_s": 6.8e-05,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "bonded with epoxy, 2 mm lossy backing behind the magnet, magnet Q 300": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2186000.0,
+      "motional_resistance_ohm": 7.89213624384441e-08,
+      "emf_at_pulse_end_V": 3.4897852307295923e-06,
+      "emf_at_basis_dead_time_V": 3.0740025887844527e-12,
+      "emf_at_basis_dead_time_over_noise": 0.00046804022093243134,
+      "time_to_fall_below_0p6_noise_s": 6.649999999999999e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 2164550.0,
+      "motional_resistance_ohm": 8.621230007748612e-08,
+      "emf_at_pulse_end_V": 3.702505500376309e-06,
+      "emf_at_basis_dead_time_V": 8.33325491337009e-12,
+      "emf_at_basis_dead_time_over_noise": 0.0012688012967101286,
+      "time_to_fall_below_0p6_noise_s": 7e-05,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "bonded with epoxy, 2 mm lossy backing behind the magnet, magnet Q 1000": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2186000.0,
+      "motional_resistance_ohm": 7.971309294533392e-08,
+      "emf_at_pulse_end_V": 3.548040759165258e-06,
+      "emf_at_basis_dead_time_V": 2.844186082053612e-12,
+      "emf_at_basis_dead_time_over_noise": 0.0004330489138409315,
+      "time_to_fall_below_0p6_noise_s": 6.7e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 2164050.0,
+      "motional_resistance_ohm": 8.602834960932833e-08,
+      "emf_at_pulse_end_V": 3.6997745261606066e-06,
+      "emf_at_basis_dead_time_V": 8.886315142285101e-12,
+      "emf_at_basis_dead_time_over_noise": 0.0013530089134098533,
+      "time_to_fall_below_0p6_noise_s": 7.400000000000001e-05,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "bonded with epoxy, 2 mm lossy backing behind the magnet, magnet Q 3000": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2186000.0,
+      "motional_resistance_ohm": 7.993148947638338e-08,
+      "emf_at_pulse_end_V": 3.566218832531257e-06,
+      "emf_at_basis_dead_time_V": 2.6939853434812647e-12,
+      "emf_at_basis_dead_time_over_noise": 0.0004101797116086021,
+      "time_to_fall_below_0p6_noise_s": 6.7e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 2163975.0,
+      "motional_resistance_ohm": 8.59879438101725e-08,
+      "emf_at_pulse_end_V": 3.699337590429484e-06,
+      "emf_at_basis_dead_time_V": 9.037026806296888e-12,
+      "emf_at_basis_dead_time_over_noise": 0.0013759559079174488,
+      "time_to_fall_below_0p6_noise_s": 7.549999999999999e-05,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "air gap and 2 mm lossy backing behind the magnet, magnet Q 300": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2186000.0,
+      "motional_resistance_ohm": 7.302609675269341e-08,
+      "emf_at_pulse_end_V": 3.544348132423865e-06,
+      "emf_at_basis_dead_time_V": 1.0086105629857588e-11,
+      "emf_at_basis_dead_time_over_noise": 0.001535686119644123,
+      "time_to_fall_below_0p6_noise_s": 6.45e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 2088000.0,
+      "motional_resistance_ohm": 9.90600969760171e-08,
+      "emf_at_pulse_end_V": 4.29390457017589e-06,
+      "emf_at_basis_dead_time_V": 1.309022832163802e-11,
+      "emf_at_basis_dead_time_over_noise": 0.001993086595980428,
+      "time_to_fall_below_0p6_noise_s": 6.8e-05,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "air gap and 2 mm lossy backing behind the magnet, magnet Q 1000": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2186000.0,
+      "motional_resistance_ohm": 7.30271079226343e-08,
+      "emf_at_pulse_end_V": 3.544372274381592e-06,
+      "emf_at_basis_dead_time_V": 1.0089907512356064e-11,
+      "emf_at_basis_dead_time_over_noise": 0.0015362649851047567,
+      "time_to_fall_below_0p6_noise_s": 6.45e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 2088000.0,
+      "motional_resistance_ohm": 9.905966827997304e-08,
+      "emf_at_pulse_end_V": 4.293917766963224e-06,
+      "emf_at_basis_dead_time_V": 1.3083032378331134e-11,
+      "emf_at_basis_dead_time_over_noise": 0.001991990959006191,
+      "time_to_fall_below_0p6_noise_s": 6.8e-05,
+      "added_dead_time_s": 0.0
+     }
+    },
+    "air gap and 2 mm lossy backing behind the magnet, magnet Q 3000": {
+     "at the Larmor frequency": {
+      "carrier_Hz": 2186000.0,
+      "motional_resistance_ohm": 7.302734944609732e-08,
+      "emf_at_pulse_end_V": 3.5443825243842616e-06,
+      "emf_at_basis_dead_time_V": 1.0119995474749275e-11,
+      "emf_at_basis_dead_time_over_noise": 0.0015408461056988984,
+      "time_to_fall_below_0p6_noise_s": 6.45e-05,
+      "added_dead_time_s": 0.0
+     },
+     "carrier on the sharpest resonance within +-100 kHz": {
+      "carrier_Hz": 2088000.0,
+      "motional_resistance_ohm": 9.905942265690504e-08,
+      "emf_at_pulse_end_V": 4.293922345806158e-06,
+      "emf_at_basis_dead_time_V": 1.303927022538024e-11,
+      "emf_at_basis_dead_time_over_noise": 0.001985327839134287,
+      "time_to_fall_below_0p6_noise_s": 6.8e-05,
+      "added_dead_time_s": 0.0
+     }
+    }
+   }
+  },
+  "ultrasonic_ringing_worst_of_all_stations": {
+   "all layers bonded with epoxy, magnet Q 300": {
+    "largest_emf_over_noise_at_basis_dead_time": 0.003080761210051948,
+    "longest_time_to_fall_below_0p6_noise_s": 8.7e-05,
+    "largest_added_dead_time_s": 0.0
+   },
+   "all layers bonded with epoxy, magnet Q 1000": {
+    "largest_emf_over_noise_at_basis_dead_time": 0.1168624688985056,
+    "longest_time_to_fall_below_0p6_noise_s": 0.00013199999999999998,
+    "largest_added_dead_time_s": 0.0
+   },
+   "all layers bonded with epoxy, magnet Q 3000": {
+    "largest_emf_over_noise_at_basis_dead_time": 0.3502052513674759,
+    "longest_time_to_fall_below_0p6_noise_s": 0.00016649999999999998,
+    "largest_added_dead_time_s": 0.0
+   },
+   "board on 0.1 mm of soft silicone, magnet Q 300": {
+    "largest_emf_over_noise_at_basis_dead_time": 0.008633714121742811,
+    "longest_time_to_fall_below_0p6_noise_s": 8.309999999999999e-05,
+    "largest_added_dead_time_s": 0.0
+   },
+   "board on 0.1 mm of soft silicone, magnet Q 1000": {
+    "largest_emf_over_noise_at_basis_dead_time": 0.22561541986376465,
+    "longest_time_to_fall_below_0p6_noise_s": 0.00015409999999999998,
+    "largest_added_dead_time_s": 0.0
+   },
+   "board on 0.1 mm of soft silicone, magnet Q 3000": {
+    "largest_emf_over_noise_at_basis_dead_time": 0.5952167799834722,
+    "longest_time_to_fall_below_0p6_noise_s": 0.0002071,
+    "largest_added_dead_time_s": 0.0
+   },
+   "board not bonded to the magnet (air gap), magnet Q 300": {
+    "largest_emf_over_noise_at_basis_dead_time": 0.0027574859354362585,
+    "longest_time_to_fall_below_0p6_noise_s": 6.8e-05,
+    "largest_added_dead_time_s": 0.0
+   },
+   "board not bonded to the magnet (air gap), magnet Q 1000": {
+    "largest_emf_over_noise_at_basis_dead_time": 0.0032626949694338696,
+    "longest_time_to_fall_below_0p6_noise_s": 6.8e-05,
+    "largest_added_dead_time_s": 0.0
+   },
+   "board not bonded to the magnet (air gap), magnet Q 3000": {
+    "largest_emf_over_noise_at_basis_dead_time": 0.009919015405362313,
+    "longest_time_to_fall_below_0p6_noise_s": 6.8e-05,
+    "largest_added_dead_time_s": 0.0
+   },
+   "bonded with epoxy, 2 mm lossy backing behind the magnet, magnet Q 300": {
+    "largest_emf_over_noise_at_basis_dead_time": 0.002095457064393895,
+    "longest_time_to_fall_below_0p6_noise_s": 7e-05,
+    "largest_added_dead_time_s": 0.0
+   },
+   "bonded with epoxy, 2 mm lossy backing behind the magnet, magnet Q 1000": {
+    "largest_emf_over_noise_at_basis_dead_time": 0.0020901529147702856,
+    "longest_time_to_fall_below_0p6_noise_s": 7.400000000000001e-05,
+    "largest_added_dead_time_s": 0.0
+   },
+   "bonded with epoxy, 2 mm lossy backing behind the magnet, magnet Q 3000": {
+    "largest_emf_over_noise_at_basis_dead_time": 0.002107167717986728,
+    "longest_time_to_fall_below_0p6_noise_s": 7.549999999999999e-05,
+    "largest_added_dead_time_s": 0.0
+   },
+   "air gap and 2 mm lossy backing behind the magnet, magnet Q 300": {
+    "largest_emf_over_noise_at_basis_dead_time": 0.002757477888269467,
+    "longest_time_to_fall_below_0p6_noise_s": 6.8e-05,
+    "largest_added_dead_time_s": 0.0
+   },
+   "air gap and 2 mm lossy backing behind the magnet, magnet Q 1000": {
+    "largest_emf_over_noise_at_basis_dead_time": 0.0027576233177966252,
+    "longest_time_to_fall_below_0p6_noise_s": 6.8e-05,
+    "largest_added_dead_time_s": 0.0
+   },
+   "air gap and 2 mm lossy backing behind the magnet, magnet Q 3000": {
+    "largest_emf_over_noise_at_basis_dead_time": 0.0027600843354844773,
+    "longest_time_to_fall_below_0p6_noise_s": 6.8e-05,
+    "largest_added_dead_time_s": 0.0
+   }
+  },
+  "added_dead_time_s": {
+   "worst_of_all_cases": 0.0,
+   "largest_emf_over_noise_at_basis_dead_time": 0.5952167799834722
+  }
+ },
+ "figures": [
+  "gradient_eddy_response.png",
+  "ultrasonic_ringing.png"
+ ],
+ "notes": [
+  "Evidence class of every output: model (this script) with the inputs listed; the acoustic properties and the board properties are engineering estimates that were not checked in a source, so part D gives orders of magnitude and a ranking of assemblies, not numbers to design to. Nothing was built or measured.",
+  "Part A: the cube plating (about 18 um of Ni-Cu-Ni, 600 S per square) is left out against the bulk of the cube (8500 S per square) for gradient pulses; the cube lattice uses a 12.75 mm cell for the 12.7 mm cube.",
+  "Part D is one-dimensional (plane waves along the axis) and takes the winding as a current sheet; a wire of 1 mm in filled epoxy scatters, so the winding term is an upper bound."
+ ],
+ "status": "requirement not met",
+ "basis_sha256": "c46ee68b57e5daf72fc02817061b62ce2c2ac14857e9a230d7c51603a714cf03",
+ "versions": {
+  "python": "3.13.17",
+  "numpy": "2.4.3",
+  "scipy": "1.17.1",
+  "magpylib": "6.3.0",
+  "skfem": "13.0.0"
+ },
+ "machine": "local",
+ "runtime_s": 848.9,
+ "command": "python studies/validation/S05_eddy_ringing/run.py"
+}
