@@ -23,6 +23,12 @@ python tools/cloud/nvcloud.py down                    # stop it, and check that 
   `--timeout` (default 3600 s) ends the job. `--gpu T4` asks for a graphics card when `up` or the
   first `run` starts the machine.
 - The exit code of `run` is the exit code of the command.
+- Every local checkout (a clone or a Git worktree) has its own copy of the repository on the
+  machine, named after its folder; set `NVCLOUD_COPY` to choose the name. Jobs sent from two
+  checkouts therefore do not change each other's files and can run side by side.
+- At most two jobs run on the machine at once (`NVCLOUD_MAX_JOBS`); further ones wait for a
+  place. Do not send a second job from the same checkout while its files are still changing:
+  the copy on the machine is updated before each job.
 
 > [!WARNING]
 > A machine uses compute units until it is stopped. Run `down` when you finish, or keep

@@ -13,6 +13,10 @@ output, and brings back what the command wrote below the `--out` folders. Its ex
 command's exit code. A machine costs compute units until it is stopped: `down` checks that it
 is really gone.
 
+Every local checkout (a clone or a Git worktree) has its own copy of the repository on the
+machine, named after its folder (or by NVCLOUD_COPY), so jobs sent from two checkouts can run
+side by side. At most NVCLOUD_MAX_JOBS jobs (default 2) run at once; further ones wait.
+
 Needs Google's `colab` command-line program (https://github.com/googlecolab/colab-cli), signed
 in. State (session list, list of sent files) lives outside the repository, in the folder named
 by NVCLOUD_HOME (default: `.nvcloud` next to the repository).
@@ -36,11 +40,14 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 HOME = Path(os.environ.get("NVCLOUD_HOME", REPO.parent / ".nvcloud"))
 SESSION = os.environ.get("NVCLOUD_SESSION", "nvm")
+COPY = "".join(c if c.isalnum() or c in "._-" else "_" for c in os.environ.get("NVCLOUD_COPY", REPO.name)) or "repo"
 STATE = HOME / "state.json"
-SENT = HOME / f"sent_{SESSION}.json"
+SENT = HOME / f"sent_{SESSION}_{COPY}.json"
+HASHES = HOME / f"hashes_{COPY}.json"
 RUNNING = HOME / "running"
-REMOTE_REPO = "/content/twin"
+REMOTE_REPO = f"/content/repos/{COPY}"
 REMOTE_NV = "/content/nv"
+MAX_JOBS = max(1, int(os.environ.get("NVCLOUD_MAX_JOBS", "2")))
 PIECE = 8 << 20
 MAX_FILE = 25 << 20
 PACKAGES = "magpylib scikit-fem qutip scikit-rf sigpy pydantic pyyaml trimesh"
@@ -48,8 +55,8 @@ PACKAGES = "magpylib scikit-fem qutip scikit-rf sigpy pydantic pyyaml trimesh"
 RUNNER = r'''
 """Runs one job on the rented machine and packs what it wrote below its output folders."""
 import hashlib, io, json, os, signal, subprocess, sys, tarfile, time
-NV, REPO, PIECE = "/content/nv", "/content/twin", 8 << 20
-jid = sys.argv[1]; job = json.load(open(f"{NV}/jobs/{jid}.json"))
+NV, PIECE = "/content/nv", 8 << 20
+jid = sys.argv[1]; job = json.load(open(f"{NV}/jobs/{jid}.json")); REPO = job["repo"]
 def snap():
     seen = {}
     for out in job["out"]:
@@ -187,9 +194,9 @@ def up(gpu: str | None) -> None:
         c, o = cli(*args, timeout=240)
         if c != 0:
             sys.exit(f"no machine: {scrub(o).strip()[-300:]}")
-        SENT.unlink(missing_ok=True)
+        forget_sent()
         f = HOME / "runner.py"; f.write_text(RUNNER, encoding="utf-8", newline="\n")
-        remote(f"import os\nfor d in ('{REMOTE_NV}/jobs','{REMOTE_NV}/up','{REMOTE_REPO}'): os.makedirs(d, exist_ok=True)\nprint('OK')", timeout=60)
+        remote(f"import os\nfor d in ('{REMOTE_NV}/jobs','{REMOTE_NV}/up'): os.makedirs(d, exist_ok=True)\nprint('OK')", timeout=60)
         c, o = cli("upload", "-s", SESSION, str(f), f"{REMOTE_NV}/runner.py", timeout=120)
         if c != 0: sys.exit("could not send the runner: " + scrub(o)[-300:])
         o = remote("import subprocess, os\n"
@@ -206,10 +213,15 @@ def touch() -> None:
     HOME.mkdir(parents=True, exist_ok=True); (HOME / "last_used").write_text(str(time.time()))
 
 
+def forget_sent() -> None:
+    """A new or stopped machine holds no copy of any checkout."""
+    for f in list(HOME.glob(f"sent_{SESSION}_*.json")) + [HOME / f"sent_{SESSION}.json"]: f.unlink(missing_ok=True)
+
+
 def repo_files() -> dict[str, str]:
     """Tracked and untracked-but-not-ignored files -> sha1, skipping very large ones."""
     names = subprocess.run(["git", "-C", str(REPO), "ls-files", "-co", "--exclude-standard", "-z"], capture_output=True, check=True).stdout.decode("utf-8").split("\0")
-    try: cache = json.loads((HOME / "hashes.json").read_text())
+    try: cache = json.loads(HASHES.read_text())
     except (OSError, ValueError): cache = {}
     out = {}
     for n in names:
@@ -220,7 +232,7 @@ def repo_files() -> dict[str, str]:
         k = [st.st_mtime_ns, st.st_size]; c = cache.get(n)
         if not c or c[0] != k: c = cache[n] = [k, hashlib.sha1(p.read_bytes()).hexdigest()]
         out[n] = c[1]
-    (HOME / "hashes.json").write_text(json.dumps(cache))
+    HASHES.write_text(json.dumps(cache))
     return out
 
 
@@ -247,6 +259,7 @@ def sync() -> None:
     o = remote("import hashlib, io, os, tarfile, subprocess\n"
                f"P = {pieces!r}; G = {gone!r}; M = '{REMOTE_NV}/up/{sha}.applied'\n"
                "if not os.path.exists(M):\n"
+               f"    os.makedirs('{REMOTE_REPO}', exist_ok=True)\n"
                f"    b = b''.join(open('{REMOTE_NV}/up/' + p, 'rb').read() for p in P)\n"
                f"    assert hashlib.sha1(b).hexdigest() == '{sha}', 'files arrived damaged'\n"
                f"    tarfile.open(fileobj=io.BytesIO(b)).extractall('{REMOTE_REPO}', filter='data')\n"
@@ -259,7 +272,23 @@ def sync() -> None:
                "print('SYNC OK')", timeout=180)
     if "SYNC OK" not in o: raise RuntimeError("sync failed: " + o[-400:])
     SENT.write_text(json.dumps(now))
-    say(f"sent {len(new)} files ({len(b) / 2**20:.1f} MB), removed {len(gone)}")
+    say(f"sent {len(new)} files ({len(b) / 2**20:.1f} MB), removed {len(gone)}, copy {COPY}")
+
+
+def wait_for_place(mark: Path, meta: dict, timeout: int) -> None:
+    """At most MAX_JOBS jobs from this computer run on the machine at once; the others wait here."""
+    told = False
+    while True:
+        with Lock("places"):
+            busy = 0
+            for f in RUNNING.glob("*"):
+                try: d = json.loads(f.read_text())
+                except (OSError, ValueError): continue
+                if f.name != mark.name and d.get("running") and d.get("until", 0) > time.time(): busy += 1
+            mark.write_text(json.dumps(dict(meta, until=time.time() + timeout + 900, running=busy < MAX_JOBS)))
+            if busy < MAX_JOBS: return
+        if not told: say(f"{busy} jobs are running on the machine (limit {MAX_JOBS}); waiting for a place"); told = True
+        touch(); time.sleep(20)
 
 
 def run(a) -> int:
@@ -270,12 +299,14 @@ def run(a) -> int:
     cwd = os.path.relpath(os.getcwd(), REPO).replace("\\", "/")
     if cwd.startswith(".."): cwd = "."
     jid = time.strftime("%m%d-%H%M%S-") + uuid.uuid4().hex[:6]
-    RUNNING.mkdir(parents=True, exist_ok=True); mark = RUNNING / jid; mark.write_text(json.dumps(dict(until=time.time() + a.timeout + 900, cmd=a.cmd)))
+    meta = dict(cmd=a.cmd, copy=COPY)
+    RUNNING.mkdir(parents=True, exist_ok=True); mark = RUNNING / jid; mark.write_text(json.dumps(dict(meta, until=time.time() + a.timeout + 900, running=False)))
     try:
         if not is_up(): up(a.gpu)
-        with Lock("sync"): sync()
+        with Lock(f"sync_{COPY}"): sync()
+        wait_for_place(mark, meta, a.timeout)
         cmd = ["python3" if c in ("python", "python.exe") or c.replace("\\", "/").endswith(("/python.exe", "/python")) else c for c in a.cmd[:1]] + a.cmd[1:]
-        job = dict(cmd=cmd, cwd=cwd, out=outs, threads=a.threads, timeout=a.timeout, max_return=a.max_return_mb << 20, env=dict(e.split("=", 1) for e in a.env))
+        job = dict(repo=REMOTE_REPO, cmd=cmd, cwd=cwd, out=outs, threads=a.threads, timeout=a.timeout, max_return=a.max_return_mb << 20, env=dict(e.split("=", 1) for e in a.env))
         o = remote("import json, os, subprocess\n"
                    f"J = '{REMOTE_NV}/jobs/{jid}.json'\n"
                    "if not os.path.exists(J):\n"
@@ -283,7 +314,7 @@ def run(a) -> int:
                    f"    subprocess.Popen(['python3', '{REMOTE_NV}/runner.py', '{jid}'], stdout=open('{REMOTE_NV}/jobs/{jid}.runner.log', 'w'), stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, start_new_session=True)\n"
                    "print('STARTED')", timeout=60)
         if "STARTED" not in o: raise RuntimeError("the job did not start: " + o[-300:])
-        say(f"job {jid} started on {SESSION}: {' '.join(cmd)[:120]}")
+        say(f"job {jid} started on {SESSION} (copy {COPY}): {' '.join(cmd)[:120]}")
         pos, t0, done, misses = 0, time.time(), None, 0
         while done is None:
             if time.time() - t0 > a.timeout + 600:
@@ -334,7 +365,7 @@ def run(a) -> int:
 def down() -> None:
     for i in range(4):
         if not is_up():
-            say("machine", SESSION, "is off"); SENT.unlink(missing_ok=True); return
+            say("machine", SESSION, "is off"); forget_sent(); return
         cli("stop", "-s", SESSION, timeout=120); time.sleep(3)
     say("!!! machine", SESSION, "MAY STILL BE ON: run `colab sessions`"); sys.exit(1)
 
