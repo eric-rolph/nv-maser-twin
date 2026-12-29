@@ -82,8 +82,11 @@ Worst of both coils and four depths unless a depth is named.
 For the design, by depth (5 / 10 / 15 / 20 mm): Gx reaches 64 / 68 / 72 / 77 % of the plateau when
 the current ramp ends and has 0.28 / 0.39 / 0.61 / 1.03 % left 100 us after the pulse; Gy reaches
 66 / 64 / 62 / 60 % and has 0.03 to 0.05 % left. The 10 to 90 % rise of the gradient in tissue is 26 to
-39 us for a current that rises in 24 us. The encoding moment of a pulse is unchanged (1.0000): the
-eddy currents delay the gradient, they do not remove area.
+39 us for a current that rises in 24 us. After each ramp the Gx gradient swings past its final
+value before it settles (several per cent at 20 mm, see `gradient_eddy_response.png`); the deviation
+from the plateau after the ramp up is the mirror image of the residual after the pulse. The encoding
+moment of a pulse is unchanged (1.0000): the eddy currents delay the gradient, they do not remove
+area.
 
 The foil decides the timing. The insulated cubes add 4 to 6 points to the lag at the end of the ramp
 and nothing later. Shorted cubes would still meet the 2 % limit at 500 us, but they leave 13 % at
@@ -159,9 +162,9 @@ absorbing layer behind it does.
    for Gx at 10 mm and 4.1 instead of 4.2 for Gy at 15 mm (or all eight as model value less 2 %).
    Nothing about the board changes.
 2. **Add a settling time to the sequence**: no RF pulse and no acquisition within 100 us of the end
-   of a gradient pulse if 1 % of residual gradient is acceptable, 165 us for 0.1 %. The pulse
-   itself needs 40 to 84 us after the start of the ramp to reach 99 %, so a 300 us pulse encodes with
-   its full moment but not with a flat top from the start.
+   of a gradient pulse if 1 % of residual gradient is acceptable, 165 us for 0.1 %. The plateau
+   is within 1 % of its final value only from about 100 us after the end of the ramp up, so a 300 us
+   pulse encodes with its full moment but with a flat top for two thirds of its length.
 3. **Keep the 35 um foil if lateral encoding is used with tight timing.** A 70 um foil gives 2.4 %
    more SNR (S03) but doubles every settling time (207 us to 1 %) and leaves 6 % at 100 us.
 4. **Keep the insulating joints of REQ-PLT-003**, and state the reason: without them the residual at
