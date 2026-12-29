@@ -7,8 +7,8 @@ electrostatic screen and the Litz upgrade rule. Every number is from a model. No
 or measured.
 
 ```bash
-python studies/validation/S03_rf_coil_fields/run.py           # about 5 minutes on two threads, 1.5 GB
-python studies/validation/S03_rf_coil_fields/run.py --quick   # about 1 minute, coarser meshes
+python studies/validation/S03_rf_coil_fields/run.py           # 3 to 5 minutes on two threads, 1.5 GB
+python studies/validation/S03_rf_coil_fields/run.py --quick   # about 45 s, coarser meshes
 ```
 
 The run writes `results.json` and three figures. It is deterministic (no random numbers). Design

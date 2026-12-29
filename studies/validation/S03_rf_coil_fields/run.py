@@ -7,7 +7,7 @@ slotted electrostatic screen (eslib), the real spiral with its lead-out and the 
 gradient board (nonaxi).  Every solver is checked against a closed form before it is used.
 
 Run:   python studies/validation/S03_rf_coil_fields/run.py [--quick]
-       (about 6 minutes on two threads, 1.5 GB; --quick about 50 s with coarser meshes)
+       (about 5 minutes on two threads, 1.5 GB; --quick about 45 s with coarser meshes)
 Writes results.json and the figures next to this file.  Nothing here has been built or measured.
 """
 from __future__ import annotations
@@ -186,7 +186,7 @@ def leak_extrapolated(pitch, width, gap, d_body, n_pair, **kw):
     return l1["leak"] + (l1["leak"] - l0["leak"]) * n0 / (n1 - n0), l1
 
 
-LEAK_MESH = (8, 12) if QUICK else (14, 22)
+LEAK_MESH = (6, 9) if QUICK else (14, 22)
 lk, _ = leak_extrapolated(0.3 * mm, 0.15 * mm, 1.0 * mm, 1.0 * mm, (20, 32), flat_source=True, n_y=2, half_span=0.2 * mm)
 rec.validate("charge passing a grounded strip grating (finite elements, extrapolated)", lk, es.grating_leak(0.3 * mm, 0.15 * mm, 1.0 * mm, 1.0 * mm), 2e-2,
              "Maxwell's grating formula alpha = (p / 2 pi) ln(1 / sin(pi w / 2p)), flat electrode 1 mm in front, plane 1 mm behind; pitch 0.3 mm, strips 0.15 mm")
@@ -347,7 +347,7 @@ variants = {}
 def variant(name, **cfg):
     CFG.update(foil="thin", cube="plated", mur_ni=1.0, t_foil=T_FOIL)
     CFG.update(cfg)
-    every = name in ("thick copper", "no foil, plated magnet only")          # the others at the 10 mm station only
+    every = not QUICK and name in ("thick copper", "no foil, plated magnet only")      # the others, and a quick run, at the 10 mm station only
     variants[name] = [station(solid, f, d) for f, d in (zip(FREQS, DEPTHS) if every else [(F_REF, DEPTHS[1])])]
 
 
@@ -361,7 +361,8 @@ variant("foil 35 um, nickel permeability 10", mur_ni=10.0)
 variant("foil 35 um, no magnet", cube="off")
 CFG.update(foil="thin", cube="plated", mur_ni=1.0, t_foil=T_FOIL)
 rec.output("shield_variants", variants)
-snr_vs_thick = [r["fom_T_per_A_rtohm"] / t["fom_T_per_A_rtohm"] for r, t in zip(rows, variants["thick copper"])]
+by_depth = {r["depth_m"]: r for r in rows}
+snr_vs_thick = [by_depth[t["depth_m"]]["fom_T_per_A_rtohm"] / t["fom_T_per_A_rtohm"] for t in variants["thick copper"]]
 snr_nofoil = [r["fom_T_per_A_rtohm"] / t["fom_T_per_A_rtohm"] for r, t in zip(variants["no foil, plated magnet only"], variants["thick copper"])]
 rec.output("snr_35um_foil_over_thick_copper", snr_vs_thick)
 rec.output("snr_no_foil_over_thick_copper", snr_nofoil)

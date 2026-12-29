@@ -2087,6 +2087,6 @@
   "skfem": "13.0.0"
  },
  "machine": "local",
- "runtime_s": 307.6,
+ "runtime_s": 196.8,
  "command": "python studies/validation/S03_rf_coil_fields/run.py"
 }
