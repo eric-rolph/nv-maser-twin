@@ -289,3 +289,62 @@ def test_the_report_of_the_collector(tree):
     assert lines[2] == "2 studies, 1 open problems, 0 simulations without results"
     assert lines[3] == "  - studies/validation/S02_second/results.json: only a quick run is recorded"
     assert cli.report(studies[:1], [])[-1] == "1 studies, 0 open problems"
+
+
+class TestTheShimAgainstTheFirstCollector:
+    """``data/legacy_collect.py`` is the collector as it was before this package.
+
+    On the problems both know (stale basis, quick run, failed solver check,
+    unmet and waived requirements, an unknown requirement) the two must list
+    the same records and the same open problems, with the same exit code.
+    """
+
+    def _populate(self, tree):
+        tree.passing("S01_first", quick=True)
+        record = tree.record("S02_second")
+        record.validate("closed form", value=1.5, expected=1.0, tolerance=0.01)
+        record.require("REQ-BBB-001", "noise", value=400, unit="K", limit=325, comparison="<=")
+        record.require("REQ-AAA-002", "field", value=3.0, unit="T", limit=2.0, comparison="<=")
+        record.require("REQ-ZZZ-001", "unknown", value=1, unit="-")
+        record.write()
+        (tree.folder("S02_second") / "waivers.json").write_text('{"REQ-AAA-002": "CR-1"}', encoding="utf-8")
+
+    def _both(self, tree, *arguments):
+        import shutil
+
+        shutil.copy(DATA / "legacy_collect.py", tree.studies / "legacy_collect.py")
+        old = tree.run(tree.studies / "legacy_collect.py", *arguments)
+        new = tree.run(tree.studies / "collect.py", *arguments)
+        assert old.stderr == "" and new.stderr == "", (old.stderr, new.stderr)
+        return old, new
+
+    @pytest.mark.parametrize("arguments", [(), ("--check",), ("--check", "--only", "S01"), ("--check", "--only", "S02,S09")])
+    def test_same_lines_and_same_exit_code(self, tree, arguments):
+        self._populate(tree)
+        old, new = self._both(tree, *arguments)
+        assert new.returncode == old.returncode
+        self._same_report(new.stdout, old.stdout)
+
+    @staticmethod
+    def _same_report(new: str, old: str) -> None:
+        """The same table and summary; the same open problems, in whatever order."""
+        def split(text):
+            lines = text.splitlines()
+            problems = sorted(line for line in lines if line.startswith("  - "))
+            return [line for line in lines if not line.startswith("  - ")], problems
+
+        assert split(new) == split(old)
+
+    def test_a_stale_basis_is_reported_by_both(self, tree):
+        import copy
+
+        from .conftest import BASIS
+
+        tree.passing("S01_first")
+        changed = copy.deepcopy(BASIS)
+        changed["plate_mass_max_kg"] = 2.0
+        tree.write_basis(changed)
+        old, new = self._both(tree, "--check")
+        assert new.returncode == old.returncode == 1
+        self._same_report(new.stdout, old.stdout)
+        assert "computed for another version of design_basis.yaml" in new.stdout

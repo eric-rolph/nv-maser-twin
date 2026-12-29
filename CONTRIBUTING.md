@@ -222,8 +222,8 @@ limit = basis.requirement("REQ-PLT-001").limit("plate_mass_max_kg")       # type
 
 ```bash
 python -m nv_maser.basis show plate_cube_edge_m     # a key, a requirement (REQ-PLT-001) or an item (S22)
-python -m nv_maser.basis check                      # the file is consistent with itself; both copies agree
-python -m nv_maser.basis sync                       # renew the package copy after the basis was re-issued
+python -m nv_maser.basis check                      # the file is consistent with itself; both copies agree (make basis-check)
+python -m nv_maser.basis sync                       # renew the package copy after the basis was re-issued (make basis-sync)
 ```
 
 - A design number typed into code is a defect, unless it is a constant of nature in `src/nv_maser/constants.py` or a solver setting. Where a literal cannot be avoided, a test ties it to its key.
@@ -262,9 +262,9 @@ Each simulation of the validation plan (S01 to S26) has a folder `studies/valida
 
 ```bash
 python -m nv_maser.results run S22           # run the study, then check its record (--quick for the short run)
-python -m nv_maser.results check             # exit 1 unless every record is current and sound
+python -m nv_maser.results check             # exit 1 unless every record is current and sound (make validation-check)
 python -m nv_maser.results check S22         # one item, with every row
-python -m nv_maser.results verify            # every item and requirement: proven, open, and who owns it
+python -m nv_maser.results verify            # every item and requirement: proven, open, and who owns it (make validation-verify)
 ```
 
 - The solver is validated against a closed form, a published device or an independent method before it is used, and the record states the error found.

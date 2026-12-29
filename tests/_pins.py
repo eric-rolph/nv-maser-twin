@@ -99,7 +99,7 @@ class Pin:
         problems = []
         for position, (a, b) in enumerate(zip(got, wanted)):
             allowed = max((self.rel or 0.0) * abs(b), self.abs or 0.0)
-            if not (math.isfinite(a) and abs(a - b) <= allowed):
+            if not abs(a - b) <= allowed:  # also false for nan and inf
                 where = f"[{position}] " if len(wanted) > 1 else ""
                 problems.append(f"{where}{a!r} is not {b!r} within {allowed:.3g}")
         return problems

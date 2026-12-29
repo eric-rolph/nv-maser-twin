@@ -591,6 +591,10 @@ def test_generated_and_edited_text_files_have_lf_endings():
         "pyproject.toml", "Makefile", "Dockerfile", "docker-compose.yml", ".dockerignore",
         ".pre-commit-config.yaml", ".github/workflows/ci.yml", "config/default.yaml",
         "CHANGELOG.md", "CONTRIBUTING.md",
+        # The package copy of the design basis and what the records are built from.
+        "src/nv_maser/basis/design_basis.yaml", "docs/design-basis/design_basis.yaml",
+        "studies/validation/owners.yaml", "studies/validation/S22_chief_checks/results.json",
+        "studies/validation/S23_regression/results.json",
     ]
     crlf = [name for name in names if b"\r\n" in (REPO / name).read_bytes()]
     assert not crlf, f"CRLF line endings in: {crlf}"

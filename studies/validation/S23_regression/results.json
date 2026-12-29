@@ -19,7 +19,7 @@
  "input_hashes": {
   "studies/validation/S23_regression/requirements.yaml": "5d7ca3ecf71ec0ce7b1247caa5471959fccac7282a8814ba20f84a0b26a5bf2e",
   "studies/validation/S23_regression/run.py": "9216f5f095b953d906c128ba6eeeb6edfb6e909d50546dfc26560ed9e6153d38",
-  "tests/_pins.py": "f3fcb919711c9ff4b925f1a9a286940069ffd6c7c3b4514e6f36f07d219b6f1a"
+  "tests/_pins.py": "13d8ce80574d3a2801df1e5109ea979ac4e1aed0f0924e1dcc251d0454e58f5b"
  },
  "validation": [
   {
@@ -341,10 +341,10 @@
   "pins_with_surviving_mutants": [],
   "tests": {
    "exit_code": 0,
-   "passed": 289,
+   "passed": 295,
    "skipped": 0,
    "failed": 0,
-   "summary": "289 passed"
+   "summary": "295 passed"
   },
   "basis_keys_named_by_requirements": 232,
   "basis_keys_with_a_pin": [
@@ -437,6 +437,6 @@
   "nv_maser": "2.0.0.dev0"
  },
  "machine": "local",
- "runtime_s": 32.0,
+ "runtime_s": 20.4,
  "command": "python studies/validation/S23_regression/run.py"
 }

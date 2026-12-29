@@ -112,6 +112,21 @@ def test_sync_without_a_source_tree_exits_1(monkeypatch, capsys):
     assert "pass --from FILE" in capsys.readouterr().out
 
 
+def test_the_makefile_targets_run_the_commands_the_guide_shows():
+    """`make basis-check` and the three beside it are plain commands, like every recipe."""
+    from pathlib import Path
+
+    text = (Path(__file__).resolve().parents[2] / "Makefile").read_text(encoding="utf-8")
+    for target, command in {
+        "basis-check": "python -m nv_maser.basis check",
+        "basis-sync": "python -m nv_maser.basis sync",
+        "validation-check": "python -m nv_maser.results check",
+        "validation-verify": "python -m nv_maser.results verify",
+    }.items():
+        assert f"\n{target}:" in text and f"\n\t{command}\n" in text, target
+        assert target in text.split(".PHONY:")[1].split("\n\n")[0], f"{target} is not declared phony"
+
+
 def test_a_command_is_required():
     with pytest.raises(SystemExit) as stop:
         main([])

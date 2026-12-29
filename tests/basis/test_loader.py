@@ -275,6 +275,9 @@ class TestTheFileIsConsistentWithItself:
         def one_sided(data):
             data["validation"][item]["proves"].append(other_requirement)
 
+        def one_sided_requirement(data):
+            data["requirements"][other_requirement]["verified_by"].append(item)
+
         def proves_unknown(data):
             data["validation"][item]["proves"].append("REQ-XXX-999")
 
@@ -306,6 +309,7 @@ class TestTheFileIsConsistentWithItself:
             empty_value: f"{requirement}: parameter, value and basis must not be empty",
             bad_requirement_id: "REQ-1: not a requirement identifier",
             one_sided: f"{item}: proves {other_requirement}, which does not name {item}",
+            one_sided_requirement: f"{other_requirement}: verified by {item}, but {item} does not prove it",
             proves_unknown: f"{item}: proves REQ-XXX-999, which is not a requirement",
             proves_nothing: f"{item}: proves no requirement",
             bad_compute: f"{item}: compute class 'laptop' is not one of the four",
