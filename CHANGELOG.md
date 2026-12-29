@@ -3,8 +3,181 @@
 All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
+The version is declared once, in `pyproject.toml`; this file has a section for it
+(tests check both).
 
 ## [Unreleased]
+
+This section becomes **2.0.0**. The package version on the development branch is
+`2.0.0.dev0`. The major version changes because the physics is being re-derived on a
+written design basis and re-baselined: defaults, results and several interfaces of 1.0.0
+will not carry over. Entries are grouped by work package; each package adds its own.
+
+### Engineering shell (quality package)
+
+Command line, configuration loading, API server, packaging, container, CI and
+documentation hygiene. No physics default value was changed by this package.
+
+#### Fixed
+
+- **`--arch` crashed every command** (`train`, `evaluate`, `demo`, `export`) with
+  `AttributeError: 'str' object has no attribute 'value'`. The flag put a plain string
+  where the model configuration declares an enum. The flag now goes through the same
+  validation as a config file, assignments to configuration objects are validated
+  (`validate_assignment`), and `build_controller` accepts the enum or its string. Two
+  tests that had accepted the broken behaviour were rewritten.
+- **`train` exited with code 1 after succeeding** when its output was redirected on
+  Windows: a status line contained a character the ANSI code page cannot encode. Status
+  lines of the CLI and the plot helpers are ASCII, and the CLI never lets an
+  unencodable character abort a command.
+- **Command-line flags and config files**:
+  - `device:` in a YAML file was overwritten with `auto` on every run.
+  - An empty or comment-only YAML file raised `AttributeError`.
+  - `--epochs 0` and `--samples 0` were silently ignored.
+  - Flags after the command (`train --epochs 3`), the form shown in
+    `config/default.yaml` and the bug-report template, were rejected by the parser.
+- **Invalid settings were accepted without a word**: `grid.size: 0`,
+  `training.batch_size: 0`, `training.val_split: 1.5`, `field.b0_tesla: -1`,
+  `device: gpu0`, `model.activation: relu6x`, `training.loss_type: phys`, and
+  `training.lr_scheduler: cosin`, which switched the scheduler off. They are now errors
+  that name the key, the value and where it came from.
+- **`config/default.yaml` was never read and disagreed with the code**: it set two seeds
+  to 42 where the code default is none, omitted seven sections, and its header showed a
+  command the parser rejected. It is now generated from the code
+  (`python -m nv_maser config --defaults`), lists every setting, and a test fails when
+  the two differ.
+- **`serve` could only serve the default network**, ignored `--config` and `--arch`, and
+  failed at startup with a `load_state_dict` error for any other checkpoint. The server
+  now builds the controller from the settings recorded in the checkpoint; a setting that
+  contradicts the checkpoint is reported in one line.
+- **`/health` reported `model_loaded: true` and `/shim` answered from random weights**
+  when no checkpoint existed. See "Changed" for the new behaviour.
+- **`/shim` accepted physically impossible fields** and returned saturated currents with
+  HTTP 200: values of ±1e30 T, maps in microtesla or gauss, an all-zero field. It also
+  read `true` as 1.0 T and `"0.05"` as a number.
+- **`improvement_factor` was wrong below 1 µT**: the corrected variance was floored at
+  1e-12 T², so a correction from 5 µT to 0.1 µT reported 25 instead of 2,500.
+- **A non-ASCII `X-API-Key` gave HTTP 500** instead of 401.
+- **`/docs` and `/redoc` were blank in a browser**: the server's own
+  Content-Security-Policy blocked the scripts and styles those pages load.
+- **The API reported version "1.0.0"** while the package metadata said 0.1.0.
+- **`docker compose up` restarted forever** without `NV_MASER_API_KEY`. A second cause
+  would have had the same effect with a key: on the read-only file system numba found no
+  directory for the cache it writes when `sigpy` is imported, and the import raised. The
+  image also carried about 2.6 GB of CUDA libraries, and was never built in CI.
+- **Coverage measured with `--cov=nv_maser` was 12 % instead of 94 %.** Two test files
+  imported the package as `src.nv_maser`, a second copy of it that coverage refused to
+  trace. They import `nv_maser` now and a test rejects the other form.
+- **The experiment tracker leaked a database connection per call**, which kept
+  `experiments/runs.db` locked on Windows and produced most of the suite's warnings.
+- **ONNX export passed a keyword that torch before 2.5 does not have**, although the
+  package allows torch 2.x.
+- **A fresh install failed on Python 3.12.** numba, which `sigpy` needs, had no minimum
+  version. Meeting a numpy that the current numba does not allow, the resolver fell back
+  to a numba from 2021 that cannot be built on any supported Python. `numba>=0.61` is
+  now declared.
+- **Documentation**: four broken links and three references to files that do not exist.
+  ADR-002, -003, -004, -018, -031 and -032 carry a dated status note where they
+  describe something the code does not do.
+
+#### Changed
+
+- **Version**: `2.0.0.dev0`, written once in `pyproject.toml`. `nv_maser.__version__`,
+  `nv-maser --version`, `/info` and the OpenAPI document read the installed metadata.
+- **Python**: 3.11, 3.12 and 3.13 are supported and tested. 3.10 (end of life since
+  October 2026) is dropped.
+- **Configuration precedence** is defined and the same for the CLI and the server:
+  built-in defaults, then the file given by `--config` or `NV_MASER_CONFIG`, then
+  `NV_MASER__SECTION__KEY` environment variables, then the flags that were given.
+  Unknown keys are errors in every layer. `device` accepts `auto`, `cpu`, `mps`, `cuda`
+  and `cuda:N`. Configuration errors are printed to standard error, exit code 1.
+- **API, breaking for clients**:
+  - Without a checkpoint `/shim` answers 503, and `/health` reports
+    `"status": "no_checkpoint"` and `model_loaded: false`. `NV_MASER_ALLOW_UNTRAINED=1`
+    (or `serve --allow-untrained`) restores answers from random weights, reported as
+    `"status": "untrained"`.
+  - `/shim` rejects a field outside a plausible range around B0 with a 422 that names
+    the unit. The range is the larger of 20 % of B0 and 1.1 times the largest excursion
+    the configured disturbance model can produce; `NV_MASER_FIELD_TOLERANCE` overrides
+    it. Values must be JSON numbers.
+  - `improvement_factor` is null when the corrected variance is below what the float32
+    controller input can resolve. Variances are computed in float64.
+  - `/health` gains `checkpoint_loaded` and `checkpoint_sha256`; `/reload` returns the
+    hash, rebuilds grid and coils when the new checkpoint differs, and answers 409,
+    keeping the running model, when the file cannot be served.
+- **Checkpoints** record the model settings and the current limit they were trained
+  with (`meta.model`, `meta.max_current_amps`). Older checkpoints still load.
+- **Checks are defined once.** CI, the `Makefile` and `CONTRIBUTING.md` run the same
+  three commands, and their rules are in `pyproject.toml` only: ruff with import sorting
+  (four files of other work packages are exempt until they are next edited), mypy for
+  the shell modules, and a coverage gate of 90 % for `pytest --cov`. A test compares
+  the CI workflow with the `Makefile`.
+- **CI** installs CPU-only torch, tests Python 3.11 to 3.13, runs every Monday as well
+  as on push and pull request, and builds the Docker image, starts it and probes
+  `/health`, `/reload` and `/shim`. A Python 3.14 job is an early warning that may fail.
+- **Extras**: `test`, `lint` (ruff pinned to one version, mypy) and `notebook` are new;
+  `dev` installs all three. pytest-xdist, which the test commands need, is declared.
+- **pre-commit** uses the pinned ruff. The `ruff-format` hook is removed: the code is
+  not formatted with it and CI does not check formatting.
+- **Docker image**: Python 3.13, CPU-only torch, a regular install in a virtual
+  environment, cache directories on the tmpfs. `docker compose` requires
+  `NV_MASER_API_KEY` and says so.
+- **Packaging**: the license is declared as an SPDX expression (`license = "MIT"`),
+  which needs setuptools 77 or newer to build.
+- **Line endings**: `.gitattributes` pins LF for text on every platform.
+
+#### Added
+
+- `python -m nv_maser config`: prints the effective configuration and where each
+  non-default value came from; `--defaults` prints or writes the defaults listing.
+- `serve --checkpoint PATH` and `serve --allow-untrained`; the server variables
+  `NV_MASER_CONFIG`, `NV_MASER_CHECKPOINT`, `NV_MASER_ALLOW_UNTRAINED` and
+  `NV_MASER_FIELD_TOLERANCE`; `nv-maser --version`.
+- `nv_maser.config_loader` (layered loading, `ConfigError`) and
+  `nv_maser.api.checkpoint` (reading a checkpoint and rebuilding its controller).
+- `/metrics`: `nv_maser_checkpoint_loaded`.
+- Tests for all of the above, each defect first reproduced by a failing test, and
+  tests for API-key handling and the request size limit, which had none.
+- `.github/dependabot.yml` for the pinned actions, the base image and the ruff pin.
+
+#### Known and not fixed by this package
+
+- `training.loss_type: physics` only logs its penalty terms; they have no gradient. The
+  description of the setting now says so.
+- `python -m nv_maser dataset` writes a cache that training does not read.
+- `experiments/runs.db` is a tracked file that every `train` run in the repository root
+  rewrites.
+- The ONNX export uses the TorchScript exporter, which PyTorch has deprecated.
+- The lower bounds of the dependencies are declared, not tested: CI installs the newest
+  versions only.
+
+### Recorded from the commit history
+
+Changes made after `v1.0.0` and before the 2.0 work that never received an entry. They
+are listed as history: the figures quoted in these commits and in `docs/RESULTS.md`
+belong to the pre-2.0 model.
+
+- `90fc02e` CI: SHA-pinned actions, hardened workflow.
+- `53f578f` Closed-loop controller mismatch resolved, Hall sensor feedback wired, PPO
+  fixes.
+- `bef56b8` 3D magnet model (magpylib / Biot-Savart); Q_m units and transient smoothing
+  fixed.
+- `0fc923c` Dielectric cavity model, vector B1 reciprocity, sensor-aware CNN.
+- `cea1793` Cavity field solutions and boundary condition corrected; the Halbach field
+  model changed to the harmonic form; shim coils moved. **The buildability figures
+  quoted for `scripts/halbach_tolerance_study.py` in the 1.0.0 section below no longer
+  match the code from this commit on.**
+- `d819f1b` Cavity preset retuned to the shielded eigenvalue; test invariants updated.
+- `fc4de4b` Collective Maxwell-Bloch change and ADR-034.
+- `6fad1ac`, `36c146d`, `a24b08a` Documentation and one test.
+
+## [1.0.0] - 2026-11-27
+
+Tagged `v1.0.0` (the tag points at a commit of this date) and published as a GitHub
+release. The entries below were written between March and June 2026 under "Unreleased"
+and stayed there when the release was made; this section is that text, with one
+correction marked. Nothing was recorded for the one commit between June and the tag
+(`f2d47e7`, workflow permissions).
 
 ### Added (baselines & buildability)
 
@@ -23,6 +196,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   segment-count buildability study using static LSQ shimming. Verdict: the
   default 8-segment array cannot be shimmed into masing range; 16-24
   grade-sorted segments + one static shim reaches 62-82% build success.
+  *(Correction, 2026-12-29: true of 1.0.0 only. The field model changed after
+  the release, see "Recorded from the commit history" above.)*
 - README "Baselines and buildability" section documenting both results.
 - 8 tests for the baseline (exact in-span cancellation, loss optimality,
   current clipping, batch consistency, controller protocol).
@@ -563,7 +738,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   reward shaping, space compatibility, episode mechanics, and physics
   correctness (shielding, magnet-size scaling). 1752 passed, 75 skipped.
 
-## [0.7.0] - 2025-07-XX
+## Before 1.0.0
+
+The seven 0.x sections below are development milestones of the repository's first
+day. None was tagged or published. The date on each is the day it was written; the
+headings used to carry a placeholder date in 2025, before the repository existed.
+
+## [0.7.0] - 2026-03-14
 
 ### Added
 
@@ -577,7 +758,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - `tests/test_dataset.py` — 4 tests: shape validation, cache hit, hash invalidation, `force_rebuild`
 - `.dockerignore` to exclude venv, checkpoints cache, and notebook output from build context
 
-## [0.6.0] - 2025-07-XX
+## [0.6.0] - 2026-03-14
 
 ### Added
 
@@ -592,7 +773,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 - CORS `allow_origins` restricted to `["http://localhost", "http://127.0.0.1"]`; wildcard origin removed
 
-## [0.5.0] - 2025-07-XX
+## [0.5.0] - 2026-03-14
 
 ### Added
 
@@ -602,7 +783,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - ADR-003: RL environment design (episode termination, reward shaping, action scale)
 - ADR-004: Temporal controller design — rationale for LSTM over GRU/Transformer for real-time latency budget
 
-## [0.4.0] - 2025-07-XX
+## [0.4.0] - 2026-03-14
 
 ### Added
 
@@ -617,7 +798,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - `server.py` duplicate `/shim` route definition removed (caused silent shadowing)
 - Checkpoint loading now extracts `model_state` sub-key from training dict; previously failed silently on new-format checkpoints
 
-## [0.3.0] - 2025-07-XX
+## [0.3.0] - 2026-03-14
 
 ### Added
 
@@ -627,7 +808,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - ADR-001: Controller architecture overview (CNN chosen as default; MLP as ablation; LSTM for temporal)
 - ADR-002: Single-server deployment rationale (no reverse proxy for v0; revisit at production scale)
 
-## [0.2.0] - 2025-07-XX
+## [0.2.0] - 2026-03-14
 
 ### Added
 
@@ -636,7 +817,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - YAML deep-merge config overrides: `python -m nv_maser train --config my_overrides.yaml` merges on top of `config/default.yaml`
 - `src/nv_maser/__main__.py` enabling `python -m nv_maser` entry point
 
-## [0.1.0] - 2025-07-XX
+## [0.1.0] - 2026-03-14
 
 ### Added
 
