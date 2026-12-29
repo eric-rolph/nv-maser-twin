@@ -77,6 +77,9 @@ The lint command names `src/`, `tests/`, `scripts/` and `benchmarks/`. Python co
 - Never weaken or delete a test to get green. A test that pinned a bug is rewritten to assert the correct behaviour.
 - Import the installed package (`from nv_maser ...`), never `src.nv_maser`: that loads a second copy of the package and silently breaks coverage measurement.
 - Tests that start the API server use the helpers in `tests/_api_helpers.py`, which run it in a temporary directory. No test may depend on files in your working copy such as `./checkpoints`.
+- A test that calls the command line runs in a temporary directory, even when the command is expected to refuse: `train` writes its checkpoint and the run database where it stands.
+- A test that scans the repository takes its file list from `tests/_repo_files.py` (what git tracks or does not ignore), not from a directory walk: a virtual environment can have any name.
+- `pytest.approx` has a default absolute tolerance of 1e-12. Fields here are nanotesla and variances 1e-18, where that tolerance accepts 0: pass `abs=0` (or an absolute tolerance that fits) when the expected value is that small.
 
 ---
 
