@@ -103,6 +103,10 @@ def text(s, where=""):
 
 def requirements():
     """The requirement rows as written to the files."""
+    ids = [r["id"] for r in bd.REQS] + [v[0] for v in bd.VALS]
+    twice = sorted({i for i in ids if ids.count(i) > 1})
+    if twice:
+        raise ValueError(f"identifier used twice: {twice}")
     out = []
     for r in bd.REQS:
         keys = []
@@ -175,9 +179,14 @@ def render_yaml():
     a("#   * Parameter keys are flat.  The last token(s) of a key name give the unit, always coherent SI:")
     a("#     m, kg, s, A, K, T, Hz, W, V, ohm, F, H, N, J, rad and combinations such as T_per_m.")
     a("#     Keys ending in _dB, _dBm_per_Hz, _fraction, _ratio, _count, _factor, or without a unit token, are dimensionless.")
-    a("#   * Kind of a limit, from the key name: _max an upper limit, _min a lower limit, _range a pair (low, high),")
-    a("#     _tolerance a symmetric allowance about a nominal value, _goal a goal, _model, _design, _budget or")
-    a("#     _planning a value of the design model (information); any other key is a design value.")
+    a("#   * Kind of a limit, from the words of the key name, the first that applies: _model, _budget or _planning a")
+    a("#     value of the design model (information); _max an upper limit; _min a lower limit; _range a pair (low,")
+    a("#     high); _tolerance a symmetric allowance about a nominal value; _goal a goal; any other key, and _design,")
+    a("#     a design value.  Four names of the first issue use _max for the largest value of the model")
+    a("#     (plate_field_on_skin_plane_max_T, plate_cube_force_max_N, plate_chain_side_force_max_N,")
+    a("#     plate_chain_insertion_push_max_N); shim_alignment_range_rad holds two axes, lock_coil_range_T and")
+    a("#     lock_capture_range_T a symmetric span.  The kind of every limit is listed in")
+    a("#     studies/design_basis/_chief/c3_consistency/results.json.")
     a("#   * Lists of four values follow the depth stations plate_depth_m (5, 10, 15, 20 mm from the skin).")
     a("#   * Comments name the requirement (REQ-...) and the evidence: (L) literature opened, (M) model and")
     a("#     script, (E) engineering estimate.  c1, c2 are studies/design_basis/_chief/c1_baseline_head and")
@@ -447,7 +456,9 @@ def requirement_changes(reqs):
         if old is None:
             out[r["id"]] = ["new"]
             continue
-        diff = [c for c in ("value", "tolerance", "unit") if _numbers(old[c], old["unit"]) != _numbers(r[c], r["unit"])]
+        diff = [c for c in ("value", "tolerance") if _numbers(old[c], old["unit"]) != _numbers(r[c], r["unit"])]
+        if old["unit"] != r["unit"]:
+            diff.append("unit")
         if sorted(old["verified_by"]) != sorted(r["verified_by"]):
             diff.append("verified by")
         if diff:
@@ -517,7 +528,7 @@ HEADLINES = [
     ("8.2", "6 along: SNR per root second, derated", "c1", "6/B[]/snr_rt_s_derated", "", "snr"),
     ("8.2", "7 along: fluid over muscle", "c1", "7/B[]/fluid_over_muscle", "", ".2f"),
     ("8.2", "6 along: fluid over muscle", "c1", "6/B[]/fluid_over_muscle", "", ".2f"),
-    ("8.2", "head, first-build cassette (kg)", "c1", "8/D_head_mass_g/total", "g", ".0f"),
+    ("8.2", "head, first-build cassette (g)", "c1", "8/D_head_mass_g/total", "g", ".0f"),
     ("8.2", "head, 7 along (g; the first issue shortened the housing)", "c1", "7/D_head_mass_g/total", "g", ".0f"),
     ("8.2", "head, 6 along (g; the first issue shortened the housing)", "c1", "6/D_head_mass_g/total", "g", ".0f"),
     ("8.3", "C0, design row", "c2", bd.ROW + "C0", "", ".2f"),
@@ -566,7 +577,8 @@ def headline_rows():
         rel = None
         if old is not None:
             a, b = (old if isinstance(old, list) else [old]), (new if isinstance(new, list) else [new])
-            rel = max((abs(y - x) / abs(x) for x, y in zip(a, b) if x), default=0.0) if len(a) == len(b) else None
+            off = U.DISPLAY[unit][2]                      # a temperature in degrees Celsius: the change is taken in that unit
+            rel = max((abs(y - x) / abs(x - off) for x, y in zip(a, b) if x - off), default=0.0) if len(a) == len(b) else None
         out.append((section, label, pr(old), pr(new), rel))
     return out
 
@@ -603,7 +615,7 @@ def register(reqs):
     L += ["", f"**Headline numbers of sections 2.1 and 8.3 that moved by more than 5 %** ({len(moved)}; the full comparison is section 2):", ""]
     L += [f"- section {s}, {lab}: {o} -> {n} (largest change {100 * rel:.0f} %)" for s, lab, o, n, rel in moved]
     L += ["", "The times to SNR 20 at the two deep stations rise because the coil is lossier than the first issue assumed (VBS S1) and the pulses there are set by the power limit; the shallow stations gain slightly, because a lower Q shortens pulse and dead time. "
-          "The maser bandwidths rise because the model now uses the line the chain itself uses (VBM C6). The cassette masses rise because they are now those in the same frame (VBB K2). No decision DB-01 to DB-29 changes.", "",
+          "The slices follow the pulses: thicker where the pulse is shorter, thinner where it is longer, and gradient times echo spacing falls with the shorter dead time. The train decay times use the factors of an explicit echo train (VBS S9). The lines with damping and with the 30 W amplifier lose at the deep stations for the same reason as the times to SNR 20, and the depth profile is the sum of those times. The maser bandwidths rise because the model now uses the line the chain itself uses (VBM C6). The cassette masses rise because they are now those in the same frame (VBB K2). No decision DB-01 to DB-29 changes.", "",
           f"Size of the basis: {len(FIRST_P)} parameters, {len(FIRST['requirements'])} requirements and {len(FIRST['validation'])} validation items in the first issue; {len(P)}, {len(reqs)} and {len(bd.VALS)} in the re-issue. "
           f"{len(changed)} parameter values changed, {len(new)} keys are new, {sum(1 for v in rc.values() if v == ['new'])} requirements are new and {sum(1 for v in rc.values() if v != ['new'])} changed in a number or in their tests; "
           "no key and no requirement identifier was renamed or removed, and no requirement was withdrawn. The exact lists are section 14 of `DESIGN_BASIS.md`.", "",
@@ -719,7 +731,8 @@ def _stamp(numbers):
 
 def prose_numbers():
     """Count and hash of the numbers that are typed and not printed from a key: per section of each template,
-    per requirement (basis column and marked literals) and per validation item."""
+    per requirement (basis column and marked literals) and per validation item; and a hash of the limit text of
+    every requirement (value, tolerance, unit and verified-by as typed in basis_data.py)."""
     out = {}
     for name in ("DESIGN_BASIS.template.md", "ADR-035.template.md", "ADR-037.template.md"):
         section, acc = "(head)", {}
@@ -728,7 +741,8 @@ def prose_numbers():
                 section = line.strip("# ").strip()
             acc.setdefault(section, []).extend(_DIGITS.findall(S.DOUBLE.sub(" ", re.sub(r"\{\{[A-Z0-9_]+\}\}", " ", line))))
         out[name] = {s: _stamp(n) for s, n in acc.items()}
-    out["requirements"] = {r["id"]: dict(marked=[x for c in ("parameter", "value", "tolerance") for x in S.literals(r[c])],
+    out["requirements"] = {r["id"]: dict(limits=hashlib.sha256("|".join(r[c] for c in ("value", "tolerance", "unit", "verified_by")).encode("utf-8")).hexdigest()[:16],
+                                         marked=[x for c in ("parameter", "value", "tolerance") for x in S.literals(r[c])],
                                          typed=_stamp([x for c in ("parameter", "basis") for x in _DIGITS.findall(S.SINGLE.sub(" ", S.LITERAL.sub(" ", r[c])))])) for r in bd.REQS}
     out["validation"] = {v[0]: _stamp([x for c in (v[1], v[2]) for x in _DIGITS.findall(S.SINGLE.sub(" ", c))]) for v in bd.VALS}
     return out

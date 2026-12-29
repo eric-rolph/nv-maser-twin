@@ -40,7 +40,7 @@ r("VBB K4", "the stack of REQ-PLT-004 does not fit: no room for the screen, one 
   "PLT-004 RFC-002 RFC-003 GRD-001 GRD-002", "coil_wire_centre_to_skin_m coil_wire_centre_to_skin_max_m head_screen_stack_m head_cassette_skin_m head_stack_layer_m head_stack_layer_names "
   "rf_shield_front_behind_skin_m grad_board_thickness_m grad_x_layer_behind_skin_m grad_y_layer_behind_skin_m grad_board_behind_skin_m grad_turns_per_section_count", "T-V21 S03", "3.1, 3.2, IF-02",
   set={"coil_wire_centre_to_skin_m": 0.00133, "coil_wire_centre_to_skin_max_m": 0.00141, "head_screen_stack_m": 0.00013, "head_cassette_skin_m": 0.0003, "rf_shield_front_behind_skin_m": 0.00583,
-       "grad_board_thickness_m": 0.0006, "grad_x_layer_behind_skin_m": 0.005975, "grad_y_layer_behind_skin_m": 0.006505})
+       "grad_board_thickness_m": 0.0006, "grad_x_layer_behind_skin_m": 0.005975, "grad_y_layer_behind_skin_m": 0.006505}, bound=0.03)
 r("VBB K5", "2.5 W of head power puts the face at 43.3 C", "1.8 W", A, "the budget was already 1.8 W", "SYS-003", "", "T-V22", "", set={"sys_head_power_avg_max_W": 1.8})
 r("VBB K6", "a transmitter stuck for the 1 s that T-V14 allowed puts the face at 44.3 C", "RF removed within 0.3 s and 30 J at full power", A, "43 C is kept up to 68 J (VBB b04)",
   "SAF-015 ELE-006", "", "T-V14 S09", "10.3 item 2", set={"safe_stuck_transmitter_time_max_s": 0.3, "safe_stuck_transmitter_energy_max_J": 30.0})
@@ -84,7 +84,7 @@ r("VBB K22", "nothing in hardware bounds the peak power, so the 600 V rating is 
   "ELE-003 ELE-006 RFC-007", "rf_peak_power_at_current_limit_model_W rf_peak_power_at_voltage_rating_model_W", "T-V6 T-V14", "IF-04", set={"rf_peak_power_max_W": 125.0})
 r("VBB K23", "only IEC 60601-1 is recorded for the face temperature", "record the local tissue values of ICNIRP 2004 (38 / 39 / 40 C) and decide in the risk analysis which governs", A, "recorded as a key; the limit stays 41 C until the risk analysis decides",
   "SAF-001", "", "", "10.3 item 5", set={"safe_face_tissue_guideline_K": [311.15, 312.15, 313.15]})
-r("VBB K24", "the margin of the magnet to 1.0 kg is smaller than the size tolerance of the cubes", "1.02 kg, or cubes selected by mass", V,
+r("VBB K24", "the margin of the magnet to 1.0 kg is smaller than the size tolerance of the cubes", "1.02 kg, or cubes selected by mass", A,
   "second alternative: the limit is not relaxed; the cubes are weighed in T-V1 and selected", "PLT-001", "", "T-V1", "", set={"plate_mass_model_range_kg": [0.9837, 0.9963]})
 r("VBB P REQ-GRD-007", "proposed requirement: gradient r.m.s. current", "1.0 A over any 10 s, each channel; the trip also removes gradient power", A, "see VBB K1", "GRD-007")
 r("VBB P REQ-SAF-011", "proposed requirement: free fall of the finished head", "three falls from 1.0 m on hardwood", A, "see VBB K10", "SAF-011")
@@ -96,7 +96,7 @@ r("VBB U2", "uncertain: head mass against the 1.60 kg limit (item ranges of 50 g
   "the limit is kept; every part is weighed before the cassette is closed (T-V18), the tether is fixed (no connectors), and the contact frame of REQ-SEQ-013 rests on the subject and is not part of the head", "SYS-002 SEQ-013", "", "T-V18", "R5")
 r("VBB U19", "uncertain: 0.75 W for long sessions", "see K7", A, "see VBB K7", "RFC-011")
 r("VBB U21", "uncertain: trip at 41 C with the sensor position not fixed", "see K11", A, "see VBB K11", "SAF-002")
-r("VBB 4.8", "pull on the tether is covered by no requirement or test", "none worded", V, "REQ-SAF-017 and T-V22 added; the values are estimates of the chief, the clause of the standard is UNVERIFIED", "SAF-017", "", "T-V22", "",
+r("VBB 4.8", "pull on the tether is covered by no requirement or test", "a requirement and a test; none worded", A, "REQ-SAF-017 and T-V22 added; the values are estimates of the chief, the clause of the standard is UNVERIFIED", "SAF-017", "", "T-V22", "",
   set={"safe_tether_pull_N": 60.0, "safe_tether_pull_time_s": 60.0, "safe_tether_displacement_max_m": 0.002})
 
 # ---------------------------------------------------------------------------------------------- signal report (VBS)
@@ -122,7 +122,7 @@ r("VBS S7", "a return loss of 10 dB does not ensure a loaded Q of Q/2; the sourc
 r("VBS S8", "the pulse-length rule is a limit of the model, not an optimum", "keep for build 1, say so, S04 searches below it", A, "as proposed", "RFC-010", "rf_pulse_180_shortest_allowed_model_s rf_pulse_q_periods_min_count", "S04")
 r("VBS S9", "train decay times are 4 to 12 % shorter in an explicit train", "39.5 / 149 / 3.8 and so on; diffusion factor 1.5 over the train, mixing weight 0.15", V,
   "the factors are adopted in c1 (validated against the explicit trains at the first-issue protocols within 3.3 %); at the re-issued protocols, whose echo spacing is shorter, they give 40.3 / 170 / 4.2 at the first station",
-  "SEQ-008", "perf_fluid_over_muscle_decay_ratio_model", "T-V17", "2.1, 8.1, 8.2")
+  "SEQ-008", "perf_fluid_over_muscle_decay_ratio_model", "T-V17", "2.1, 8.1, 8.2", bound=0.06)
 r("VBS S10", "the dead-time limit is below the model at three stations; the 0.6 has no stated place", "dead time as 10 us plus 20 time constants of the measured Q; 0.6 after the phase cycle", A, "as proposed", "RFC-012", "", "T-V6")
 r("VBS S11", "B1 with the real current distribution is below the printed minimum", "nominal 108 / 61 / 34 / 19, within +-10 % of the twin", V,
   "one criterion as proposed; the nominal values are those of c1 for the re-issued stack (106.3 / 60.5 / 33.0 / 18.6 uT/A)", "RFC-004", "", "T-V5", "3.2", bound=0.15)
@@ -153,7 +153,7 @@ r("VBM C2", "13 + 1.2 K/W allowed, yet 320 K for rooms up to 31 C", "11.0 K/W in
 r("VBM C3", "Q0 of 20,000 and Q0 x eta of 1,800 cannot both be met", "Q0 x eta at least 1,650 with Q0 at least 20,000, or 21,800 with 1,800; design value 1,790 to 1,800", V,
   "first alternative with 1,640: with the exact filling factor of the same report (0.0824) the Q0 limit gives 1,648 (c2, limit pair), so 1,650 would repeat the contradiction; planning values 1,792 and 1,952",
   "RES-003 RES-004 MSR-001", "", "T-M3 T-M0 S14", "3.4, DB-18, 8.3", set={"res_q0_eta_min": 1640, "res_filling_factor_mount_c": 0.0824, "res_q0_planning": [21790, 23770], "res_q0_eta_planning": [1792, 1952],
-                                                                          "res_q0_eta_catalogue_upside": 2294})
+                                                                          "res_q0_eta_catalogue_upside": 2294}, bound=0.01)
 r("VBM C4", "the free cylinder of 21.4 mm does not take the 20 mm stems at the insert tilt", "25.0 mm free at the magnet ends, or stems of 16.4 mm, or a tilt range of +-1.1 degrees", A,
   "second alternative: stems of 16.4 mm outside and 10 mm bore keep the +-4 degrees inside 23.4 mm with 1.0 mm of air (c2) and cost 0.05 K/W", "RES-013 THM-003 THM-002 SHM-006",
   "res_insert_swept_diameter_model_m res_insert_air_at_tilt_model_m therm_can_to_air_design_K_per_W", "T-M2 S17", "3.4, IF-07", set={"res_free_cylinder_in_magnet_min_m": 0.0234, "therm_stem_m": [0.0164, 0.01, 0.034]})
@@ -197,7 +197,7 @@ r("VBD 7", "+1.65 MHz belongs to 1.72 W", "+1.2 MHz at 1.26 W (four capture rang
 r("VBD 8", "20 mohm and Q 65 cannot both be met on this coil", "10 mohm max, or Q 59 min with 20 mohm", V, "10 mohm at most and Q 59 or more: with the coil of VBS S1 the Q with 10 mohm is 59.4 to 71.7 (c1)", "RFC-014", "rf_bank_q_model", "S11",
   "", set={"rf_bank_added_resistance_max_ohm": 0.01, "rf_bank_q_min": 59})
 r("VBD 9", "2 to 8 % and 2 to 12 % for the distance from an ideal receiver", "2 to 12 %", A, "as proposed", "", "", "", "DB-02, ADR-035")
-r("VBD 10", "the en-face times are those of the 6-along plate with retuned slices", "about 8 min and 3.5 h", V, "generated by the same scaling from the re-issued times to SNR 20: about 8 min and 3.8 h", "", "", "", "DB-13")
+r("VBD 10", "the en-face times are those of the 6-along plate with retuned slices", "about 8 min and 3.5 h", V, "generated by the same scaling from the times to SNR 20 of c1: about 8 min and 3.8 h", "", "", "", "DB-13")
 r("VBD 11", "'the optimum is the shortest allowed pulse' does not hold at 20 mm; 13 to 15 % is not supported", "say so; 7 to 16 %", V, "wording as proposed; with the coil of VBS S1 both deep stations are power limited; the further loss is the verifier's 11 to 16 % for this plate (VBS 15)",
   "RFC-010 RFC-018", "", "", "DB-29, section 5")
 r("VBD 12", "ranges of C0, noise and bandwidth in section 1 come from different rows", "49 to 147 K, 75 to 120 kHz over C0 3 to 7", V, "generated from the three planning rows of c2: 51 to 154 K and 95 to 140 kHz", "", "", "", "section 1 item 7, 10.1")

@@ -8,13 +8,13 @@ The first issue of the design basis (DB-2026-12-29, ADR-035) was checked by four
 
 | source | rows | adopted as proposed | adopted with another value | declined | open |
 |---|---|---|---|---|---|
-| Safety report (`_verify_basis_safety.md`) | 33 | 25 | 8 | 0 | 0 |
+| Safety report (`_verify_basis_safety.md`) | 33 | 27 | 6 | 0 | 0 |
 | Signal report (`_verify_basis_signal.md`) | 25 | 21 | 3 | 1 | 0 |
 | Maser report (`_verify_basis_maser.md`) | 22 | 17 | 4 | 1 | 0 |
 | Document report (`_verify_basis_document.md`) | 34 | 19 | 15 | 0 | 0 |
 | Requests of the rebuild plan | 7 | 6 | 0 | 1 | 0 |
 | Changes of the chief engineer | 4 | 4 | 0 | 0 | 0 |
-| **all** | **125** | **92** | **30** | **3** | **0** |
+| **all** | **125** | **94** | **28** | **3** | **0** |
 
 **Headline numbers of sections 2.1 and 8.3 that moved by more than 5 %** (10; the full comparison is section 2):
 
@@ -29,7 +29,7 @@ The first issue of the design basis (DB-2026-12-29, ADR-035) was checked by four
 - section 8.3, bandwidth at 10 dB, design row (kHz): 416 -> 480 (largest change 15 %)
 - section 8.3, bandwidth at 20 dB, conservative (kHz): 84 -> 95 (largest change 13 %)
 
-The times to SNR 20 at the two deep stations rise because the coil is lossier than the first issue assumed (VBS S1) and the pulses there are set by the power limit; the shallow stations gain slightly, because a lower Q shortens pulse and dead time. The maser bandwidths rise because the model now uses the line the chain itself uses (VBM C6). The cassette masses rise because they are now those in the same frame (VBB K2). No decision DB-01 to DB-29 changes.
+The times to SNR 20 at the two deep stations rise because the coil is lossier than the first issue assumed (VBS S1) and the pulses there are set by the power limit; the shallow stations gain slightly, because a lower Q shortens pulse and dead time. The slices follow the pulses: thicker where the pulse is shorter, thinner where it is longer, and gradient times echo spacing falls with the shorter dead time. The train decay times use the factors of an explicit echo train (VBS S9). The lines with damping and with the 30 W amplifier lose at the deep stations for the same reason as the times to SNR 20, and the depth profile is the sum of those times. The maser bandwidths rise because the model now uses the line the chain itself uses (VBM C6). The cassette masses rise because they are now those in the same frame (VBB K2). No decision DB-01 to DB-29 changes.
 
 Size of the basis: 302 parameters, 167 requirements and 58 validation items in the first issue; 556, 185 and 68 in the re-issue. 74 parameter values changed, 254 keys are new, 18 requirements are new and 99 changed in a number or in their tests; no key and no requirement identifier was renamed or removed, and no requirement was withdrawn. The exact lists are section 14 of `DESIGN_BASIS.md`.
 
@@ -69,7 +69,7 @@ Headline numbers of sections 2.1, 8.1, 8.2 and 8.3 from the results of `c1` and 
 | 8.2 | 6 along: SNR per root second, derated | 26.3 / 10.7 / 4.33 / 1.64 | 27.1 / 11.0 / 4.29 / 1.54 | 5.8 % |
 | 8.2 | 7 along: fluid over muscle | 2.77 / 2.42 / 2.24 / 2.04 | 2.85 / 2.49 / 2.31 / 2.17 | 6.4 % |
 | 8.2 | 6 along: fluid over muscle | 1.85 / 1.66 / 1.60 / 1.55 | 1.91 / 1.74 / 1.68 / 1.61 | 5.1 % |
-| 8.2 | head, first-build cassette (kg) | 1535 | 1586 | 3.3 % |
+| 8.2 | head, first-build cassette (g) | 1535 | 1586 | 3.3 % |
 | 8.2 | head, 7 along (g; the first issue shortened the housing) | 1386 | 1471 | 6.1 % |
 | 8.2 | head, 6 along (g; the first issue shortened the housing) | 1237 | 1355 | 9.6 % |
 | 8.3 | C0, design row | 5.11 | 5.08 | 0.7 % |
@@ -93,7 +93,7 @@ Headline numbers of sections 2.1, 8.1, 8.2 and 8.3 from the results of `c1` and 
 | limits | Q0 x eta, minimum | 1,800 | 1,640 | 8.9 % |
 | limits | external Q range | 850 / 23,000 | 650 / 36,000 | 56.5 % |
 | limits | free cylinder in the magnet (mm) | 21.4 | 23.4 | 9.3 % |
-| limits | room temperature for the diamond limit (C) | 31.0 | 26.9 | 1.3 % |
+| limits | room temperature for the diamond limit (C) | 31.0 | 26.9 | 13.2 % |
 | limits | feed-forward (uT/W) | -34.0 | -29.2 | 14.1 % |
 | limits | mechanical trim (mT) | -2.00 / 1.50 | -1.95 / 1.56 | 4.2 % |
 | limits | laser leak (mW) | 0.39 | 0.38 | 2.6 % |
@@ -129,7 +129,7 @@ Headline numbers of sections 2.1, 8.1, 8.2 and 8.3 from the results of `c1` and 
 | VBB K21 | no rule for loose steel, no label | no loose ferromagnetic object inside 0.22 m, no steel surface within 35 mm in use, a label | adopted as proposed | c1 gives 3 mT at 0.220 m along B0 | REQ-SAF-009, REQ-SAF-013; `plate_stray_3mT_distance_m`, `safe_use_steel_distance_min_m`, `safe_loose_object_keepout_m`; T-V3, T-V24; 10.3 item 6 |
 | VBB K22 | nothing in hardware bounds the peak power, so the 600 V rating is not guaranteed | an upper bound of 230 W at the coil, or a peak detector | adopted with another value | bound of 125 W: c1 finds the coil current limit of 50 A at 129 to 145 W on the four cards, before the voltage rating (255 W or more); 230 W would exceed the current limit | REQ-ELE-003, REQ-ELE-006, REQ-RFC-007; `rf_peak_power_at_current_limit_model_W`, `rf_peak_power_at_voltage_rating_model_W`, `rf_peak_power_max_W`; T-V6, T-V14; IF-04 |
 | VBB K23 | only IEC 60601-1 is recorded for the face temperature | record the local tissue values of ICNIRP 2004 (38 / 39 / 40 C) and decide in the risk analysis which governs | adopted as proposed | recorded as a key; the limit stays 41 C until the risk analysis decides | REQ-SAF-001; `safe_face_tissue_guideline_K`; 10.3 item 5 |
-| VBB K24 | the margin of the magnet to 1.0 kg is smaller than the size tolerance of the cubes | 1.02 kg, or cubes selected by mass | adopted with another value | second alternative: the limit is not relaxed; the cubes are weighed in T-V1 and selected | REQ-PLT-001; `plate_mass_model_range_kg`; T-V1 |
+| VBB K24 | the margin of the magnet to 1.0 kg is smaller than the size tolerance of the cubes | 1.02 kg, or cubes selected by mass | adopted as proposed | second alternative: the limit is not relaxed; the cubes are weighed in T-V1 and selected | REQ-PLT-001; `plate_mass_model_range_kg`; T-V1 |
 | VBB P REQ-GRD-007 | proposed requirement: gradient r.m.s. current | 1.0 A over any 10 s, each channel; the trip also removes gradient power | adopted as proposed | see VBB K1 | REQ-GRD-007 |
 | VBB P REQ-SAF-011 | proposed requirement: free fall of the finished head | three falls from 1.0 m on hardwood | adopted as proposed | see VBB K10 | REQ-SAF-011 |
 | VBB P REQ-SAF-012 | proposed requirement: cover and housing sealed, material and cleaning agent named | as worded | adopted as proposed | see VBB K10; the cover joint is its own requirement (REQ-SAF-014) | REQ-SAF-012, REQ-SAF-014 |
@@ -138,7 +138,7 @@ Headline numbers of sections 2.1, 8.1, 8.2 and 8.3 from the results of `c1` and 
 | VBB U2 | uncertain: head mass against the 1.60 kg limit (item ranges of 50 g against a margin of 43 to 65 g) | settled by a weighed build | adopted as proposed | the limit is kept; every part is weighed before the cassette is closed (T-V18), the tether is fixed (no connectors), and the contact frame of REQ-SEQ-013 rests on the subject and is not part of the head | REQ-SYS-002, REQ-SEQ-013; T-V18; R5 |
 | VBB U19 | uncertain: 0.75 W for long sessions | see K7 | adopted as proposed | see VBB K7 | REQ-RFC-011 |
 | VBB U21 | uncertain: trip at 41 C with the sensor position not fixed | see K11 | adopted as proposed | see VBB K11 | REQ-SAF-002 |
-| VBB 4.8 | pull on the tether is covered by no requirement or test | none worded | adopted with another value | REQ-SAF-017 and T-V22 added; the values are estimates of the chief, the clause of the standard is UNVERIFIED | REQ-SAF-017; `safe_tether_pull_N`, `safe_tether_pull_time_s`, `safe_tether_displacement_max_m`; T-V22 |
+| VBB 4.8 | pull on the tether is covered by no requirement or test | a requirement and a test; none worded | adopted as proposed | REQ-SAF-017 and T-V22 added; the values are estimates of the chief, the clause of the standard is UNVERIFIED | REQ-SAF-017; `safe_tether_pull_N`, `safe_tether_pull_time_s`, `safe_tether_displacement_max_m`; T-V22 |
 
 ### Signal report (`_verify_basis_signal.md`)
 
@@ -210,7 +210,7 @@ Headline numbers of sections 2.1, 8.1, 8.2 and 8.3 from the results of `c1` and 
 | VBD 7 | +1.65 MHz belongs to 1.72 W | +1.2 MHz at 1.26 W (four capture ranges), +2.0 MHz at 2.10 W | adopted with another value | two verifiers differ: this report kept the -34 uT/W of the first issue, the maser report derives the coefficient from the heat path; the derivation is followed (+1.03 and +1.72 MHz, c2) | REQ-LCK-004; DB-21 |
 | VBD 8 | 20 mohm and Q 65 cannot both be met on this coil | 10 mohm max, or Q 59 min with 20 mohm | adopted with another value | 10 mohm at most and Q 59 or more: with the coil of VBS S1 the Q with 10 mohm is 59.4 to 71.7 (c1) | REQ-RFC-014; `rf_bank_q_model`, `rf_bank_added_resistance_max_ohm`, `rf_bank_q_min`; S11 |
 | VBD 9 | 2 to 8 % and 2 to 12 % for the distance from an ideal receiver | 2 to 12 % | adopted as proposed | as proposed | DB-02, ADR-035 |
-| VBD 10 | the en-face times are those of the 6-along plate with retuned slices | about 8 min and 3.5 h | adopted with another value | generated by the same scaling from the re-issued times to SNR 20: about 8 min and 3.8 h | DB-13 |
+| VBD 10 | the en-face times are those of the 6-along plate with retuned slices | about 8 min and 3.5 h | adopted with another value | generated by the same scaling from the times to SNR 20 of c1: about 8 min and 3.8 h | DB-13 |
 | VBD 11 | 'the optimum is the shortest allowed pulse' does not hold at 20 mm; 13 to 15 % is not supported | say so; 7 to 16 % | adopted with another value | wording as proposed; with the coil of VBS S1 both deep stations are power limited; the further loss is the verifier's 11 to 16 % for this plate (VBS 15) | REQ-RFC-010, REQ-RFC-018; DB-29, section 5 |
 | VBD 12 | ranges of C0, noise and bandwidth in section 1 come from different rows | 49 to 147 K, 75 to 120 kHz over C0 3 to 7 | adopted with another value | generated from the three planning rows of c2: 51 to 154 K and 95 to 140 kHz | section 1 item 7, 10.1 |
 | VBD 13 | 314 K and 345 K are at different heat loads | state the heat of each figure | adopted as proposed | as proposed | REQ-THM-004; R12 |

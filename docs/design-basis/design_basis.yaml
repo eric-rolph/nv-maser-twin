@@ -10,9 +10,14 @@
 #   * Parameter keys are flat.  The last token(s) of a key name give the unit, always coherent SI:
 #     m, kg, s, A, K, T, Hz, W, V, ohm, F, H, N, J, rad and combinations such as T_per_m.
 #     Keys ending in _dB, _dBm_per_Hz, _fraction, _ratio, _count, _factor, or without a unit token, are dimensionless.
-#   * Kind of a limit, from the key name: _max an upper limit, _min a lower limit, _range a pair (low, high),
-#     _tolerance a symmetric allowance about a nominal value, _goal a goal, _model, _design, _budget or
-#     _planning a value of the design model (information); any other key is a design value.
+#   * Kind of a limit, from the words of the key name, the first that applies: _model, _budget or _planning a
+#     value of the design model (information); _max an upper limit; _min a lower limit; _range a pair (low,
+#     high); _tolerance a symmetric allowance about a nominal value; _goal a goal; any other key, and _design,
+#     a design value.  Four names of the first issue use _max for the largest value of the model
+#     (plate_field_on_skin_plane_max_T, plate_cube_force_max_N, plate_chain_side_force_max_N,
+#     plate_chain_insertion_push_max_N); shim_alignment_range_rad holds two axes, lock_coil_range_T and
+#     lock_capture_range_T a symmetric span.  The kind of every limit is listed in
+#     studies/design_basis/_chief/c3_consistency/results.json.
 #   * Lists of four values follow the depth stations plate_depth_m (5, 10, 15, 20 mm from the skin).
 #   * Comments name the requirement (REQ-...) and the evidence: (L) literature opened, (M) model and
 #     script, (E) engineering estimate.  c1, c2 are studies/design_basis/_chief/c1_baseline_head and
@@ -765,7 +770,7 @@ requirements:
     value: "resolution 0.5 K or better; table updated every 2 min or 0.5 K; with fixed capacitor cards the frequency stays on the card and the depth label follows the magnet temperature; a card is used within +-5 K of the temperature it was cut for"
     tolerance: "max"
     unit: "K"
-    basis: "IMG-009, SYS-07; VBB K18, VBD 3 (X08): nothing said how the tank follows the frequency table; M VBB b04: the magnet warms by 0.30 K/min on the body with the required former (0.24 K/min was the plastic former); L: -0.12 %/K; M c1: depth 78 / 65 / 57 / 52 um and Larmor frequency -3.5 / -3.2 / -2.9 / -2.6 kHz per kelvin at the four stations"
+    basis: "IMG-009, SYS-07; VBB K18, VBD 3 (X08): nothing said how the tank follows the frequency table; M VBB b04: the magnet warms by 0.30 K/min on the body with the required former (0.24 K/min was the plastic former); L: -0.12 %/K; M c1: depth 78 / 65 / 57 / 52 um/K and Larmor frequency -3.5 / -3.2 / -2.9 / -2.6 kHz/K at the four stations"
     verified_by: ["S09", "T-V12"]
     keys: ["plate_sensor_resolution_max_K", "plate_frequency_table_update_max_s", "plate_frequency_table_update_max_K", "plate_tuning_temperature_window_K", "plate_warming_on_body_K_per_s", "plate_temperature_coefficient_per_K", "plate_depth_shift_m_per_K", "plate_larmor_shift_Hz_per_K"]
   REQ-PLT-010:
@@ -1275,7 +1280,7 @@ requirements:
   REQ-SAF-002:
     parameter: "Face-temperature trip"
     value: "41, acts without software and removes RF and gradient power; sensor in the wire plane between two turns"
-    tolerance: "+-0.5 K"
+    tolerance: "+-0.5"
     unit: "C"
     basis: "SYS-06; VBB K1, K11 (M b04: between two turns the sensor reads 0.3 to 0.7 K above the hottest point of the face; at the back of a cast former it reads up to 0.5 K below it)"
     verified_by: ["S09", "T-V11", "T-V14"]
@@ -1538,7 +1543,7 @@ requirements:
     keys: ["res_ring_permittivity", "res_ring_permittivity_tolerance", "res_ring_guaranteed_q_min", "res_ring_tau_f_range_per_K", "res_ring_conductivity_min_W_per_m_K", "res_ring_susceptibility_max"]
   REQ-RES-006:
     parameter: "Ring dimensions"
-    value: "outer diameter 6.290 for permittivity 24.0 (33 um smaller per per cent above), bore 3.00, height 4.20 as ordered and lapped to frequency (nominal 4.00; 0.448 MHz per um of height)"
+    value: "outer diameter 6.290 for permittivity 24.0 (33 um smaller per per cent above), bore 3.00, height 4.20 as ordered and lapped to frequency (nominal 4.00; 0.448 MHz/um of height)"
     tolerance: "outer diameter +-0.02; bore up to 0.05 over, never under"
     unit: "mm"
     basis: "RES-07, RES D4 (M s5; confirmed VM 16)"
@@ -1621,9 +1626,9 @@ requirements:
     value: "Sm2Co17, Br 1.09 to 1.12 T, reversible coefficient magnitude 0.035 %/K or less, HcJ 1,500 kA/m or more; no NdFeB"
     tolerance: "-"
     unit: "-"
-    basis: "MM-06 (L catalogue; M s2; confirmed VMS 7); VBM C18 (M b4): the field inside the bars is -0.72 to -0.55 MA/m, largest near the faces, and depends on the grid (the first issue quoted one value)"
+    basis: "MM-06 (L catalogue; M s2 for the design remanence 1.105 T; confirmed VMS 7); VBM C18 (M b4): the field inside the bars is -0.72 to -0.55 MA/m, largest near the faces, and depends on the grid (the first issue quoted one value)"
     verified_by: ["S15", "T-M1"]
-    keys: ["mag_remanence_range_T", "mag_reversible_coefficient_max_per_K", "mag_coercivity_min_A_per_m", "mag_internal_field_range_A_per_m"]
+    keys: ["mag_remanence_range_T", "mag_reversible_coefficient_max_per_K", "mag_coercivity_min_A_per_m", "mag_remanence_design_T", "mag_internal_field_range_A_per_m"]
   REQ-MAG-003:
     parameter: "Bar acceptance"
     value: "moment +-1 %, direction +-1 degree, every bar measured on three axes"
@@ -1634,7 +1639,7 @@ requirements:
     keys: ["mag_bar_moment_tolerance_fraction", "mag_bar_direction_tolerance_rad"]
   REQ-MAG-004:
     parameter: "Centre field"
-    value: "452.096 needed; 452.105 for the block list with the outer layer not rotated; outer-layer radius re-cut for the delivered lot (-11.64 mT per mm, 0.95 mm available)"
+    value: "452.096 needed; 452.105 for the block list with the outer layer not rotated; outer-layer radius re-cut for the delivered lot (-11.64 mT/mm, 0.95 mm available)"
     tolerance: "within the trims of REQ-LCK-001, -002"
     unit: "mT"
     basis: "MM-01, MM-09 (M s2); VBM C11: one value per state (452.11, 452.105 and 452.10 mT had been quoted for the same magnet)"
@@ -1666,9 +1671,9 @@ requirements:
     keys: ["mag_registration_tilt_max_rad", "mag_registration_offset_max_m", "mag_registration_stability_rad", "mag_registration_stability_m"]
   REQ-MAG-008:
     parameter: "Temperature difference across the magnet"
-    value: "0.05 K (model 0.01 K with the aluminium jig)"
+    value: "0.05 (model 0.01 with the aluminium jig)"
     tolerance: "max"
-    unit: "-"
+    unit: "K"
     basis: "SYS-38 (M s3; confirmed VMS 17); replaces MM-21"
     verified_by: ["S17", "T-M5"]
     keys: ["mag_temperature_difference_max_K", "mag_temperature_difference_model_K"]
@@ -1698,7 +1703,7 @@ requirements:
     keys: ["shim_tray_sites_count", "shim_tray_azimuth_count", "shim_tray_row_count", "shim_tray_rows_z_m", "shim_tray_radius_m", "shim_cubes_per_site_max_count", "shim_cube_edge_m", "shim_cube_coercivity_min_A_per_m", "shim_cube_moment_tolerance_fraction"]
   REQ-SHM-002:
     parameter: "Active shim"
-    value: "8 series-wound coil modes, +-0.25 A; first-order authority 73 mT/m per ampere or more; 0.41 W at the limit, 0.08 W typical"
+    value: "8 series-wound coil modes, +-0.25 A; first-order authority 73 mT/m/A or more; 0.41 W at the limit, 0.08 W typical"
     tolerance: "-"
     unit: "-"
     basis: "MM-15 (M s3, s6)"
@@ -1770,7 +1775,7 @@ requirements:
     keys: ["lock_unity_gain_Hz", "lock_discriminator_noise_max_T_per_rtHz", "lock_capture_range_T", "lock_update_rate_min_Hz"]
   REQ-LCK-004:
     parameter: "Pump-on sequence"
-    value: "pump ramp 10 s or longer; feed-forward -29.2 uT per watt absorbed for the design heat path, calibrated in T-M5 (-37.6 at the limits of REQ-THM-002); lock closed after the ramp; 45 min before drift-critical work"
+    value: "pump ramp 10 s or longer; feed-forward -29.2 uT/W absorbed for the design heat path, calibrated in T-M5 (-37.6 uT/W at the limits of REQ-THM-002); lock closed after the ramp; 45 min before drift-critical work"
     tolerance: "-"
     unit: "-"
     basis: "SYS-39 (M s3); VBM C8, VBD 7 (X03): the -34 uT/W and +1.65 MHz of the first issue belonged to 1.72 W and a 10 um bond; M c2 derives the coefficient from the thermal resistances: the line moves by 1.03 MHz at nominal heat (3.3 capture ranges) and by 1.72 MHz at full power"

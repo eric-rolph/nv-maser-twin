@@ -183,6 +183,7 @@
  },
  "requirements": {
   "REQ-ELE-001": {
+   "limits": "cb09e87ad172a2b9",
    "marked": [],
    "typed": [
     0,
@@ -190,6 +191,7 @@
    ]
   },
   "REQ-ELE-002": {
+   "limits": "05f0855365c6f420",
    "marked": [],
    "typed": [
     1,
@@ -197,6 +199,7 @@
    ]
   },
   "REQ-ELE-003": {
+   "limits": "f002919d24fa044e",
    "marked": [],
    "typed": [
     5,
@@ -204,6 +207,7 @@
    ]
   },
   "REQ-ELE-004": {
+   "limits": "e92ae34772f2570e",
    "marked": [
     "4 x 4",
     "1 kHz"
@@ -214,6 +218,7 @@
    ]
   },
   "REQ-ELE-005": {
+   "limits": "f89d09678d49ab83",
    "marked": [],
    "typed": [
     1,
@@ -221,6 +226,7 @@
    ]
   },
   "REQ-ELE-006": {
+   "limits": "29b33cbc0e1b6154",
    "marked": [],
    "typed": [
     1,
@@ -228,6 +234,7 @@
    ]
   },
   "REQ-ELE-007": {
+   "limits": "11c06099fd9fca38",
    "marked": [],
    "typed": [
     5,
@@ -235,6 +242,7 @@
    ]
   },
   "REQ-EMI-001": {
+   "limits": "f5c3a589fd8546ba",
    "marked": [],
    "typed": [
     9,
@@ -242,6 +250,7 @@
    ]
   },
   "REQ-EMI-002": {
+   "limits": "5a30b66db0397214",
    "marked": [],
    "typed": [
     2,
@@ -249,6 +258,7 @@
    ]
   },
   "REQ-EMI-003": {
+   "limits": "aec5ec78e7bc34ab",
    "marked": [],
    "typed": [
     4,
@@ -256,6 +266,7 @@
    ]
   },
   "REQ-EMI-004": {
+   "limits": "5f8c428eedd0b4aa",
    "marked": [],
    "typed": [
     2,
@@ -263,6 +274,7 @@
    ]
   },
   "REQ-EMI-005": {
+   "limits": "6a00a59687d632b0",
    "marked": [],
    "typed": [
     1,
@@ -270,6 +282,7 @@
    ]
   },
   "REQ-EMI-006": {
+   "limits": "f2cb86fe7a6ddc31",
    "marked": [
     "160 m",
     "80 m"
@@ -280,6 +293,7 @@
    ]
   },
   "REQ-EMI-007": {
+   "limits": "3cdd93cea14ffe56",
    "marked": [],
    "typed": [
     1,
@@ -287,6 +301,7 @@
    ]
   },
   "REQ-GMD-001": {
+   "limits": "019eb5c99056786d",
    "marked": [
     "0",
     "-1"
@@ -297,6 +312,7 @@
    ]
   },
   "REQ-GMD-002": {
+   "limits": "b5fc5e58e20db0d7",
    "marked": [
     "452.04"
    ],
@@ -306,6 +322,7 @@
    ]
   },
   "REQ-GMD-003": {
+   "limits": "376525e668e1f09a",
    "marked": [
     "22 ppm"
    ],
@@ -315,6 +332,7 @@
    ]
   },
   "REQ-GMD-004": {
+   "limits": "620a1e2d66fd1481",
    "marked": [],
    "typed": [
     8,
@@ -322,6 +340,7 @@
    ]
   },
   "REQ-GMD-005": {
+   "limits": "f786050b61ed39fe",
    "marked": [
     "64.5 kHz, 5 ppm"
    ],
@@ -331,6 +350,7 @@
    ]
   },
   "REQ-GMD-006": {
+   "limits": "c08065eb4d1850a4",
    "marked": [],
    "typed": [
     3,
@@ -338,6 +358,7 @@
    ]
   },
   "REQ-GMD-007": {
+   "limits": "feb447299b47b2e9",
    "marked": [],
    "typed": [
     7,
@@ -345,6 +366,7 @@
    ]
   },
   "REQ-GMD-008": {
+   "limits": "5f7f1236c1e9990a",
    "marked": [],
    "typed": [
     3,
@@ -352,6 +374,7 @@
    ]
   },
   "REQ-GMD-009": {
+   "limits": "e645c3680643a697",
    "marked": [],
    "typed": [
     5,
@@ -359,6 +382,7 @@
    ]
   },
   "REQ-GMD-010": {
+   "limits": "31392418ee61151a",
    "marked": [],
    "typed": [
     8,
@@ -366,6 +390,7 @@
    ]
   },
   "REQ-GMD-011": {
+   "limits": "325194e1bda40b18",
    "marked": [
     "1/Q",
     "2.8e-7"
@@ -376,6 +401,7 @@
    ]
   },
   "REQ-GMD-012": {
+   "limits": "107a835262c47af2",
    "marked": [],
    "typed": [
     7,
@@ -383,6 +409,7 @@
    ]
   },
   "REQ-GRD-001": {
+   "limits": "3ff5b83638cb9fe8",
    "marked": [],
    "typed": [
     8,
@@ -390,6 +417,7 @@
    ]
   },
   "REQ-GRD-002": {
+   "limits": "2f8cdb48f3380336",
    "marked": [],
    "typed": [
     5,
@@ -397,6 +425,7 @@
    ]
   },
   "REQ-GRD-003": {
+   "limits": "5c7f302f60aa250d",
    "marked": [],
    "typed": [
     4,
@@ -404,6 +433,7 @@
    ]
   },
   "REQ-GRD-004": {
+   "limits": "e0cfa1185f7604df",
    "marked": [],
    "typed": [
     5,
@@ -411,6 +441,7 @@
    ]
   },
   "REQ-GRD-005": {
+   "limits": "7169500b83ef722d",
    "marked": [],
    "typed": [
     5,
@@ -418,6 +449,7 @@
    ]
   },
   "REQ-GRD-006": {
+   "limits": "0e4fe97a694a8e7e",
    "marked": [],
    "typed": [
     3,
@@ -425,6 +457,7 @@
    ]
   },
   "REQ-GRD-007": {
+   "limits": "916fe8a702cd07f2",
    "marked": [],
    "typed": [
     6,
@@ -432,6 +465,7 @@
    ]
   },
   "REQ-LAS-001": {
+   "limits": "8871aa711fd90ba9",
    "marked": [],
    "typed": [
     8,
@@ -439,6 +473,7 @@
    ]
   },
   "REQ-LAS-002": {
+   "limits": "812deee6ca5c92ff",
    "marked": [],
    "typed": [
     3,
@@ -446,6 +481,7 @@
    ]
   },
   "REQ-LAS-003": {
+   "limits": "86e3aa138115ae02",
    "marked": [],
    "typed": [
     0,
@@ -453,6 +489,7 @@
    ]
   },
   "REQ-LAS-004": {
+   "limits": "080f22b144b652ac",
    "marked": [],
    "typed": [
     1,
@@ -460,6 +497,7 @@
    ]
   },
   "REQ-LCK-001": {
+   "limits": "cd88aa64cb883c60",
    "marked": [],
    "typed": [
     7,
@@ -467,6 +505,7 @@
    ]
   },
   "REQ-LCK-002": {
+   "limits": "e2d35fd076d945e8",
    "marked": [],
    "typed": [
     6,
@@ -474,6 +513,7 @@
    ]
   },
   "REQ-LCK-003": {
+   "limits": "f3f7691152a1ee64",
    "marked": [],
    "typed": [
     9,
@@ -481,6 +521,7 @@
    ]
   },
   "REQ-LCK-004": {
+   "limits": "5b34fc46382c16d6",
    "marked": [],
    "typed": [
     6,
@@ -488,6 +529,7 @@
    ]
   },
   "REQ-MAG-001": {
+   "limits": "7f9f983d42e693fc",
    "marked": [],
    "typed": [
     10,
@@ -495,6 +537,7 @@
    ]
   },
   "REQ-MAG-002": {
+   "limits": "82ff9ea7f3e4f3a1",
    "marked": [],
    "typed": [
     2,
@@ -502,6 +545,7 @@
    ]
   },
   "REQ-MAG-003": {
+   "limits": "12db3c91dde4b83d",
    "marked": [],
    "typed": [
     2,
@@ -509,6 +553,7 @@
    ]
   },
   "REQ-MAG-004": {
+   "limits": "8af3164051b68a8b",
    "marked": [],
    "typed": [
     5,
@@ -516,6 +561,7 @@
    ]
   },
   "REQ-MAG-005": {
+   "limits": "e22967ada3bffef7",
    "marked": [],
    "typed": [
     6,
@@ -523,6 +569,7 @@
    ]
   },
   "REQ-MAG-006": {
+   "limits": "07b7550de941834b",
    "marked": [],
    "typed": [
     5,
@@ -530,6 +577,7 @@
    ]
   },
   "REQ-MAG-007": {
+   "limits": "6989ac27c570a873",
    "marked": [],
    "typed": [
     5,
@@ -537,6 +585,7 @@
    ]
   },
   "REQ-MAG-008": {
+   "limits": "39f829c7498ebf0e",
    "marked": [],
    "typed": [
     3,
@@ -544,6 +593,7 @@
    ]
   },
   "REQ-MAG-009": {
+   "limits": "bb919bd24738764b",
    "marked": [],
    "typed": [
     3,
@@ -551,6 +601,7 @@
    ]
   },
   "REQ-MAG-010": {
+   "limits": "3199bebccfa64087",
    "marked": [],
    "typed": [
     3,
@@ -558,6 +609,7 @@
    ]
   },
   "REQ-MSR-001": {
+   "limits": "2047752547dc2b2c",
    "marked": [
     "2 uT"
    ],
@@ -567,6 +619,7 @@
    ]
   },
   "REQ-MSR-002": {
+   "limits": "f21cb24dc06ca62b",
    "marked": [],
    "typed": [
     0,
@@ -574,6 +627,7 @@
    ]
   },
   "REQ-MSR-003": {
+   "limits": "435a7d56f1fbc825",
    "marked": [],
    "typed": [
     7,
@@ -581,6 +635,7 @@
    ]
   },
   "REQ-MSR-004": {
+   "limits": "940e0de8825d65d2",
    "marked": [
     "20 dB",
     "10 dB"
@@ -591,6 +646,7 @@
    ]
   },
   "REQ-MSR-005": {
+   "limits": "338d963525dcc035",
    "marked": [],
    "typed": [
     12,
@@ -598,6 +654,7 @@
    ]
   },
   "REQ-MSR-006": {
+   "limits": "f27a7a42fd5a67b3",
    "marked": [
     "50 ohm",
     "50 ohm"
@@ -608,6 +665,7 @@
    ]
   },
   "REQ-MSR-007": {
+   "limits": "bdda1539539139af",
    "marked": [],
    "typed": [
     2,
@@ -615,6 +673,7 @@
    ]
   },
   "REQ-MSR-008": {
+   "limits": "bdb63524bfcf6619",
    "marked": [],
    "typed": [
     3,
@@ -622,6 +681,7 @@
    ]
   },
   "REQ-PLT-001": {
+   "limits": "717ed9ad49580f5a",
    "marked": [],
    "typed": [
     5,
@@ -629,6 +689,7 @@
    ]
   },
   "REQ-PLT-002": {
+   "limits": "3ee9f158c8d14c93",
    "marked": [],
    "typed": [
     1,
@@ -636,6 +697,7 @@
    ]
   },
   "REQ-PLT-003": {
+   "limits": "99bd51b11a674cc8",
    "marked": [],
    "typed": [
     12,
@@ -643,6 +705,7 @@
    ]
   },
   "REQ-PLT-004": {
+   "limits": "415e7abbe94ec939",
    "marked": [],
    "typed": [
     4,
@@ -650,6 +713,7 @@
    ]
   },
   "REQ-PLT-005": {
+   "limits": "446e90daa1a686d8",
    "marked": [],
    "typed": [
     8,
@@ -657,6 +721,7 @@
    ]
   },
   "REQ-PLT-006": {
+   "limits": "3346c7cdd4c1ba82",
    "marked": [],
    "typed": [
     4,
@@ -664,6 +729,7 @@
    ]
   },
   "REQ-PLT-007": {
+   "limits": "f653817a3bd3a509",
    "marked": [],
    "typed": [
     1,
@@ -671,6 +737,7 @@
    ]
   },
   "REQ-PLT-008": {
+   "limits": "7aff2e21f6af404c",
    "marked": [],
    "typed": [
     4,
@@ -678,6 +745,7 @@
    ]
   },
   "REQ-PLT-009": {
+   "limits": "880fd24d25b1e0d6",
    "marked": [],
    "typed": [
     4,
@@ -685,6 +753,7 @@
    ]
   },
   "REQ-PLT-010": {
+   "limits": "d1ecd2a03cbf2f83",
    "marked": [],
    "typed": [
     4,
@@ -692,6 +761,7 @@
    ]
   },
   "REQ-PLT-011": {
+   "limits": "5d5faa8ff84a67c1",
    "marked": [],
    "typed": [
     4,
@@ -699,6 +769,7 @@
    ]
   },
   "REQ-PLT-012": {
+   "limits": "f3b9114670e4fdb8",
    "marked": [],
    "typed": [
     3,
@@ -706,6 +777,7 @@
    ]
   },
   "REQ-PLT-013": {
+   "limits": "9f8b5a7cc313fc14",
    "marked": [],
    "typed": [
     3,
@@ -713,6 +785,7 @@
    ]
   },
   "REQ-PLT-014": {
+   "limits": "b8de5591058fff76",
    "marked": [],
    "typed": [
     2,
@@ -720,6 +793,7 @@
    ]
   },
   "REQ-PMP-001": {
+   "limits": "ff24c046cc79fc6b",
    "marked": [],
    "typed": [
     5,
@@ -727,6 +801,7 @@
    ]
   },
   "REQ-PMP-002": {
+   "limits": "c40263233951fdff",
    "marked": [],
    "typed": [
     3,
@@ -734,6 +809,7 @@
    ]
   },
   "REQ-PMP-003": {
+   "limits": "88729cd68d3024c4",
    "marked": [
     ":1"
    ],
@@ -743,6 +819,7 @@
    ]
   },
   "REQ-PMP-004": {
+   "limits": "5d2da88477a4a884",
    "marked": [],
    "typed": [
     2,
@@ -750,6 +827,7 @@
    ]
   },
   "REQ-PMP-005": {
+   "limits": "0d192a56929d6933",
    "marked": [],
    "typed": [
     6,
@@ -757,6 +835,7 @@
    ]
   },
   "REQ-PMP-006": {
+   "limits": "c744f3e443fdb5d5",
    "marked": [
     "520 nm",
     ":1",
@@ -768,6 +847,7 @@
    ]
   },
   "REQ-PMP-007": {
+   "limits": "cddfbe5b7d732cda",
    "marked": [],
    "typed": [
     2,
@@ -775,6 +855,7 @@
    ]
   },
   "REQ-RCV-001": {
+   "limits": "caf0f543c339d9c7",
    "marked": [],
    "typed": [
     3,
@@ -782,6 +863,7 @@
    ]
   },
   "REQ-RCV-002": {
+   "limits": "57debe8e85a01819",
    "marked": [],
    "typed": [
     8,
@@ -789,6 +871,7 @@
    ]
   },
   "REQ-RCV-003": {
+   "limits": "f8572a18259ab1c1",
    "marked": [],
    "typed": [
     9,
@@ -796,6 +879,7 @@
    ]
   },
   "REQ-RCV-004": {
+   "limits": "fe275b110131d28f",
    "marked": [],
    "typed": [
     4,
@@ -803,6 +887,7 @@
    ]
   },
   "REQ-RCV-005": {
+   "limits": "2dd610bfa702ba1b",
    "marked": [],
    "typed": [
     2,
@@ -810,6 +895,7 @@
    ]
   },
   "REQ-RCV-006": {
+   "limits": "6b694eaaeaf745d0",
    "marked": [],
    "typed": [
     9,
@@ -817,6 +903,7 @@
    ]
   },
   "REQ-RCV-007": {
+   "limits": "2568fa5fd9dd84ee",
    "marked": [],
    "typed": [
     1,
@@ -824,6 +911,7 @@
    ]
   },
   "REQ-RCV-008": {
+   "limits": "d0fc5a93fc1000ed",
    "marked": [],
    "typed": [
     3,
@@ -831,6 +919,7 @@
    ]
   },
   "REQ-RCV-009": {
+   "limits": "468e2825dc620c31",
    "marked": [
     "122-16"
    ],
@@ -840,6 +929,7 @@
    ]
   },
   "REQ-RCV-010": {
+   "limits": "d2092fd888b4386d",
    "marked": [],
    "typed": [
     1,
@@ -847,6 +937,7 @@
    ]
   },
   "REQ-RES-001": {
+   "limits": "51a0cffa40774545",
    "marked": [],
    "typed": [
     1,
@@ -854,6 +945,7 @@
    ]
   },
   "REQ-RES-002": {
+   "limits": "706ccba79ba9bfb4",
    "marked": [],
    "typed": [
     3,
@@ -861,6 +953,7 @@
    ]
   },
   "REQ-RES-003": {
+   "limits": "f8db39d076917ebb",
    "marked": [],
    "typed": [
     6,
@@ -868,6 +961,7 @@
    ]
   },
   "REQ-RES-004": {
+   "limits": "9a832bb746cf4fd3",
    "marked": [],
    "typed": [
     8,
@@ -875,6 +969,7 @@
    ]
   },
   "REQ-RES-005": {
+   "limits": "7c413297ea102089",
    "marked": [
     "23.8",
     "0",
@@ -886,6 +981,7 @@
    ]
   },
   "REQ-RES-006": {
+   "limits": "8ce03784c8faba13",
    "marked": [
     "33 um"
    ],
@@ -895,6 +991,7 @@
    ]
   },
   "REQ-RES-007": {
+   "limits": "e103a1fffed52f6f",
    "marked": [],
    "typed": [
     2,
@@ -902,6 +999,7 @@
    ]
   },
   "REQ-RES-008": {
+   "limits": "4210686ef5df10a9",
    "marked": [],
    "typed": [
     2,
@@ -909,6 +1007,7 @@
    ]
   },
   "REQ-RES-009": {
+   "limits": "a5ee49f01c6e858f",
    "marked": [],
    "typed": [
     0,
@@ -916,6 +1015,7 @@
    ]
   },
   "REQ-RES-010": {
+   "limits": "d091bca25d7f6f27",
    "marked": [],
    "typed": [
     2,
@@ -923,6 +1023,7 @@
    ]
   },
   "REQ-RES-011": {
+   "limits": "9a1535d859801903",
    "marked": [],
    "typed": [
     10,
@@ -930,6 +1031,7 @@
    ]
   },
   "REQ-RES-012": {
+   "limits": "5ebc8c3ea7283c2d",
    "marked": [
     "9.394 / 11.58"
    ],
@@ -939,6 +1041,7 @@
    ]
   },
   "REQ-RES-013": {
+   "limits": "df1f4c941c087e94",
    "marked": [],
    "typed": [
     4,
@@ -946,6 +1049,7 @@
    ]
   },
   "REQ-RES-014": {
+   "limits": "b6edb7b20e8a6125",
    "marked": [],
    "typed": [
     2,
@@ -953,6 +1057,7 @@
    ]
   },
   "REQ-RFC-001": {
+   "limits": "9228600f8a7971e7",
    "marked": [],
    "typed": [
     5,
@@ -960,6 +1065,7 @@
    ]
   },
   "REQ-RFC-002": {
+   "limits": "e409817da44531ef",
    "marked": [],
    "typed": [
     3,
@@ -967,6 +1073,7 @@
    ]
   },
   "REQ-RFC-003": {
+   "limits": "f294fb413c695d32",
    "marked": [],
    "typed": [
     10,
@@ -974,6 +1081,7 @@
    ]
   },
   "REQ-RFC-004": {
+   "limits": "5917358a3dbdb935",
    "marked": [],
    "typed": [
     8,
@@ -981,6 +1089,7 @@
    ]
   },
   "REQ-RFC-005": {
+   "limits": "c346ccd5100538d4",
    "marked": [],
    "typed": [
     5,
@@ -988,6 +1097,7 @@
    ]
   },
   "REQ-RFC-006": {
+   "limits": "446a700d335abada",
    "marked": [],
    "typed": [
     9,
@@ -995,6 +1105,7 @@
    ]
   },
   "REQ-RFC-007": {
+   "limits": "e4eb169cbdf81897",
    "marked": [],
    "typed": [
     3,
@@ -1002,6 +1113,7 @@
    ]
   },
   "REQ-RFC-008": {
+   "limits": "09335c64916472a7",
    "marked": [],
    "typed": [
     9,
@@ -1009,6 +1121,7 @@
    ]
   },
   "REQ-RFC-009": {
+   "limits": "f8dc8e618ff9f1d8",
    "marked": [],
    "typed": [
     1,
@@ -1016,6 +1129,7 @@
    ]
   },
   "REQ-RFC-010": {
+   "limits": "a8e0f1192fbb32dd",
    "marked": [],
    "typed": [
     10,
@@ -1023,6 +1137,7 @@
    ]
   },
   "REQ-RFC-011": {
+   "limits": "602d84786cf969ef",
    "marked": [],
    "typed": [
     7,
@@ -1030,6 +1145,7 @@
    ]
   },
   "REQ-RFC-012": {
+   "limits": "e9a855451ddc2155",
    "marked": [],
    "typed": [
     5,
@@ -1037,6 +1153,7 @@
    ]
   },
   "REQ-RFC-013": {
+   "limits": "148de76eee010ead",
    "marked": [],
    "typed": [
     7,
@@ -1044,6 +1161,7 @@
    ]
   },
   "REQ-RFC-014": {
+   "limits": "1bbb74382a4898aa",
    "marked": [],
    "typed": [
     10,
@@ -1051,6 +1169,7 @@
    ]
   },
   "REQ-RFC-015": {
+   "limits": "2e4d42b3d3312f87",
    "marked": [],
    "typed": [
     6,
@@ -1058,6 +1177,7 @@
    ]
   },
   "REQ-RFC-016": {
+   "limits": "f2d1b73078782198",
    "marked": [],
    "typed": [
     8,
@@ -1065,6 +1185,7 @@
    ]
   },
   "REQ-RFC-017": {
+   "limits": "1932f67c1b7e5ef7",
    "marked": [
     "10"
    ],
@@ -1074,6 +1195,7 @@
    ]
   },
   "REQ-RFC-018": {
+   "limits": "8e5cec5550406f5e",
    "marked": [],
    "typed": [
     11,
@@ -1081,6 +1203,7 @@
    ]
   },
   "REQ-RFC-019": {
+   "limits": "051a54f4bb0731ea",
    "marked": [],
    "typed": [
     7,
@@ -1088,6 +1211,7 @@
    ]
   },
   "REQ-RFC-020": {
+   "limits": "6493645535283dac",
    "marked": [],
    "typed": [
     3,
@@ -1095,6 +1219,7 @@
    ]
   },
   "REQ-SAF-001": {
+   "limits": "6952a0240b1326a3",
    "marked": [],
    "typed": [
     9,
@@ -1102,6 +1227,7 @@
    ]
   },
   "REQ-SAF-002": {
+   "limits": "dff22dd305fd16ea",
    "marked": [],
    "typed": [
     4,
@@ -1109,6 +1235,7 @@
    ]
   },
   "REQ-SAF-003": {
+   "limits": "76a263c064a8aa5d",
    "marked": [],
    "typed": [
     6,
@@ -1116,6 +1243,7 @@
    ]
   },
   "REQ-SAF-004": {
+   "limits": "3822b05f8f693878",
    "marked": [],
    "typed": [
     8,
@@ -1123,6 +1251,7 @@
    ]
   },
   "REQ-SAF-005": {
+   "limits": "7e28028b2ce210f9",
    "marked": [],
    "typed": [
     5,
@@ -1130,6 +1259,7 @@
    ]
   },
   "REQ-SAF-006": {
+   "limits": "d63be56f7dd44982",
    "marked": [],
    "typed": [
     7,
@@ -1137,6 +1267,7 @@
    ]
   },
   "REQ-SAF-007": {
+   "limits": "faa1a7f319e851e6",
    "marked": [],
    "typed": [
     5,
@@ -1144,6 +1275,7 @@
    ]
   },
   "REQ-SAF-008": {
+   "limits": "3245c49c5adb93c4",
    "marked": [],
    "typed": [
     1,
@@ -1151,6 +1283,7 @@
    ]
   },
   "REQ-SAF-009": {
+   "limits": "c580db6703b2f1ff",
    "marked": [
     "1.5 T"
    ],
@@ -1160,6 +1293,7 @@
    ]
   },
   "REQ-SAF-010": {
+   "limits": "e9e9378eeba1cd0f",
    "marked": [],
    "typed": [
     5,
@@ -1167,6 +1301,7 @@
    ]
   },
   "REQ-SAF-011": {
+   "limits": "0801aefccd01eaa1",
    "marked": [],
    "typed": [
     6,
@@ -1174,6 +1309,7 @@
    ]
   },
   "REQ-SAF-012": {
+   "limits": "a370b5e869c529a5",
    "marked": [],
    "typed": [
     1,
@@ -1181,6 +1317,7 @@
    ]
   },
   "REQ-SAF-013": {
+   "limits": "0efc22911c9aa0a5",
    "marked": [],
    "typed": [
     3,
@@ -1188,6 +1325,7 @@
    ]
   },
   "REQ-SAF-014": {
+   "limits": "dce39c2b5d3053f7",
    "marked": [],
    "typed": [
     4,
@@ -1195,6 +1333,7 @@
    ]
   },
   "REQ-SAF-015": {
+   "limits": "085d4680f27542b2",
    "marked": [],
    "typed": [
     7,
@@ -1202,6 +1341,7 @@
    ]
   },
   "REQ-SAF-016": {
+   "limits": "592228614f64657d",
    "marked": [],
    "typed": [
     6,
@@ -1209,6 +1349,7 @@
    ]
   },
   "REQ-SAF-017": {
+   "limits": "a3dcfd14762ee765",
    "marked": [],
    "typed": [
     3,
@@ -1216,6 +1357,7 @@
    ]
   },
   "REQ-SEQ-001": {
+   "limits": "d06f20050166faad",
    "marked": [],
    "typed": [
     1,
@@ -1223,6 +1365,7 @@
    ]
   },
   "REQ-SEQ-002": {
+   "limits": "eedec34758bd16ad",
    "marked": [],
    "typed": [
     1,
@@ -1230,6 +1373,7 @@
    ]
   },
   "REQ-SEQ-003": {
+   "limits": "0b9c516d19bd7b14",
    "marked": [],
    "typed": [
     7,
@@ -1237,6 +1381,7 @@
    ]
   },
   "REQ-SEQ-004": {
+   "limits": "c3c693974313ea0c",
    "marked": [],
    "typed": [
     21,
@@ -1244,6 +1389,7 @@
    ]
   },
   "REQ-SEQ-005": {
+   "limits": "ea1be7206db093e5",
    "marked": [],
    "typed": [
     8,
@@ -1251,6 +1397,7 @@
    ]
   },
   "REQ-SEQ-006": {
+   "limits": "77c00d31e103a3f3",
    "marked": [],
    "typed": [
     6,
@@ -1258,6 +1405,7 @@
    ]
   },
   "REQ-SEQ-007": {
+   "limits": "1d753d1dac9bf3a9",
    "marked": [],
    "typed": [
     4,
@@ -1265,6 +1413,7 @@
    ]
   },
   "REQ-SEQ-008": {
+   "limits": "134f5d034d00a102",
    "marked": [],
    "typed": [
     3,
@@ -1272,6 +1421,7 @@
    ]
   },
   "REQ-SEQ-009": {
+   "limits": "432ce758a555e47c",
    "marked": [],
    "typed": [
     7,
@@ -1279,6 +1429,7 @@
    ]
   },
   "REQ-SEQ-010": {
+   "limits": "96c6a840548cf8da",
    "marked": [],
    "typed": [
     4,
@@ -1286,6 +1437,7 @@
    ]
   },
   "REQ-SEQ-011": {
+   "limits": "ecd9242154908bc3",
    "marked": [],
    "typed": [
     6,
@@ -1293,6 +1445,7 @@
    ]
   },
   "REQ-SEQ-012": {
+   "limits": "25a2b10a298ac0bd",
    "marked": [],
    "typed": [
     7,
@@ -1300,6 +1453,7 @@
    ]
   },
   "REQ-SEQ-013": {
+   "limits": "7be506c8ff332de8",
    "marked": [],
    "typed": [
     2,
@@ -1307,6 +1461,7 @@
    ]
   },
   "REQ-SHM-001": {
+   "limits": "3db03888ebcb33e7",
    "marked": [],
    "typed": [
     2,
@@ -1314,6 +1469,7 @@
    ]
   },
   "REQ-SHM-002": {
+   "limits": "2309919b09962886",
    "marked": [],
    "typed": [
     1,
@@ -1321,6 +1477,7 @@
    ]
   },
   "REQ-SHM-003": {
+   "limits": "57b346dcd1ad1ea1",
    "marked": [],
    "typed": [
     3,
@@ -1328,6 +1485,7 @@
    ]
   },
   "REQ-SHM-004": {
+   "limits": "da60a076a444114d",
    "marked": [
     "2 uT rms"
    ],
@@ -1337,6 +1495,7 @@
    ]
   },
   "REQ-SHM-005": {
+   "limits": "178307fecac4ea50",
    "marked": [
     "90th percentile 3.0"
    ],
@@ -1346,6 +1505,7 @@
    ]
   },
   "REQ-SHM-006": {
+   "limits": "f20979080c10067f",
    "marked": [],
    "typed": [
     4,
@@ -1353,6 +1513,7 @@
    ]
   },
   "REQ-SHM-007": {
+   "limits": "e0970e765648ab23",
    "marked": [],
    "typed": [
     1,
@@ -1360,6 +1521,7 @@
    ]
   },
   "REQ-SYS-001": {
+   "limits": "94da05c6caf59277",
    "marked": [],
    "typed": [
     6,
@@ -1367,6 +1529,7 @@
    ]
   },
   "REQ-SYS-002": {
+   "limits": "e7612b409648773f",
    "marked": [],
    "typed": [
     6,
@@ -1374,6 +1537,7 @@
    ]
   },
   "REQ-SYS-003": {
+   "limits": "accd1ab534d04979",
    "marked": [],
    "typed": [
     3,
@@ -1381,6 +1545,7 @@
    ]
   },
   "REQ-SYS-004": {
+   "limits": "e498002fc275bf69",
    "marked": [],
    "typed": [
     3,
@@ -1388,6 +1553,7 @@
    ]
   },
   "REQ-SYS-005": {
+   "limits": "84c582080e242765",
    "marked": [
     "AWG 18",
     "AWG 26"
@@ -1398,6 +1564,7 @@
    ]
   },
   "REQ-SYS-006": {
+   "limits": "35487c5cd807aae1",
    "marked": [],
    "typed": [
     8,
@@ -1405,6 +1572,7 @@
    ]
   },
   "REQ-SYS-007": {
+   "limits": "86abcd51986c888e",
    "marked": [],
    "typed": [
     9,
@@ -1412,6 +1580,7 @@
    ]
   },
   "REQ-SYS-008": {
+   "limits": "1bda7ba2ac383e9c",
    "marked": [],
    "typed": [
     1,
@@ -1419,6 +1588,7 @@
    ]
   },
   "REQ-SYS-009": {
+   "limits": "23d13fad4b670151",
    "marked": [],
    "typed": [
     1,
@@ -1426,6 +1596,7 @@
    ]
   },
   "REQ-SYS-010": {
+   "limits": "18946a45373d94b2",
    "marked": [],
    "typed": [
     2,
@@ -1433,6 +1604,7 @@
    ]
   },
   "REQ-THM-001": {
+   "limits": "9db083b82a82dcd3",
    "marked": [],
    "typed": [
     1,
@@ -1440,6 +1612,7 @@
    ]
   },
   "REQ-THM-002": {
+   "limits": "7e2b8a495cbeaf08",
    "marked": [],
    "typed": [
     7,
@@ -1447,6 +1620,7 @@
    ]
   },
   "REQ-THM-003": {
+   "limits": "1f08d1602cb115f4",
    "marked": [],
    "typed": [
     3,
@@ -1454,6 +1628,7 @@
    ]
   },
   "REQ-THM-004": {
+   "limits": "99db9607d6be7925",
    "marked": [],
    "typed": [
     8,
@@ -1461,6 +1636,7 @@
    ]
   },
   "REQ-THM-005": {
+   "limits": "64796b1bdba9805c",
    "marked": [],
    "typed": [
     3,
@@ -1468,6 +1644,7 @@
    ]
   },
   "REQ-THM-006": {
+   "limits": "1337471b69b18ad7",
    "marked": [],
    "typed": [
     0,
@@ -1475,6 +1652,7 @@
    ]
   },
   "REQ-TWN-001": {
+   "limits": "f6d5ac06c0211587",
    "marked": [],
    "typed": [
     0,
@@ -1482,6 +1660,7 @@
    ]
   },
   "REQ-TWN-002": {
+   "limits": "cd7b00ef597e94a0",
    "marked": [
     "S = 1",
     "1/2"
@@ -1492,6 +1671,7 @@
    ]
   },
   "REQ-TWN-003": {
+   "limits": "9f9c0a49d2ea4845",
    "marked": [],
    "typed": [
     3,
@@ -1499,6 +1679,7 @@
    ]
   },
   "REQ-TWN-004": {
+   "limits": "fafa986d07af2fbc",
    "marked": [],
    "typed": [
     4,
@@ -1506,6 +1687,7 @@
    ]
   },
   "REQ-TWN-005": {
+   "limits": "067e761c425464a8",
    "marked": [],
    "typed": [
     2,
@@ -1513,6 +1695,7 @@
    ]
   },
   "REQ-TWN-006": {
+   "limits": "e3da0fff74f7deea",
    "marked": [],
    "typed": [
     2,
@@ -1520,6 +1703,7 @@
    ]
   },
   "REQ-TWN-007": {
+   "limits": "948e8997b51839e9",
    "marked": [],
    "typed": [
     2,
@@ -1527,6 +1711,7 @@
    ]
   },
   "REQ-TWN-008": {
+   "limits": "4c880dae96445434",
    "marked": [],
    "typed": [
     0,

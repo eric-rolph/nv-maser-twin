@@ -12,9 +12,10 @@ Conventions
 * Parameter keys are flat; the last token(s) of a key give the unit, always coherent SI
   (m, kg, s, A, K, T, Hz, W, V, ohm, F, H, N, J, rad and combinations such as T_per_m).
   Keys ending in _dB, _fraction, _ratio, _count, _factor or without a unit token are dimensionless.
-* Kind of a limit, from the key name: _max an upper limit, _min a lower limit, _range a pair (low, high),
-  _tolerance a symmetric allowance about a nominal value, _goal a goal, _model or _design or _budget or
-  _planning a value of the design model (information); any other key is a design value.
+* Kind of a limit, from the words of the key name, the first that applies: _model, _budget or _planning a value
+  of the design model (information); _max an upper limit; _min a lower limit; _range a pair (low, high);
+  _tolerance a symmetric allowance about a nominal value; _goal a goal; any other key, and _design, a design
+  value.  c3 holds the few names of the first issue that do not follow the rule.
 * Lists indexed by depth use the depth stations of plate_depth_m (5, 10, 15, 20 mm).
 * A value is typed here once, or taken from the chief checks (c1, c2), from their typed inputs (inputs.py)
   or from a rule that c3 recomputes: see basis_src.py.  Model values are rounded to four significant digits.
@@ -52,8 +53,8 @@ HEAT_LIM = "heat_path/cases[case=limits of REQ-THM-002, nominal heat]/"
 _B1 = c1(B + "b1p_uT_per_A", "uT/A")
 _GX = c1(GB + "Gx/efficiency_mT_per_m_per_A", "mT/m/A")
 _GY = c1(GB + "Gy/efficiency_mT_per_m_per_A", "mT/m/A")
-_SNR = c1(B + "snr_rt_s")
-_SNR30 = c1(B30 + "snr_rt_s")
+_SNR = c1(B + "snr_rt_s", "1/rt(s)")
+_SNR30 = c1(B30 + "snr_rt_s", "1/rt(s)")
 _SIDE = c1(ASM + "largest_chain_force_N", "N")
 _PUSH = c1(ASM + "chain_insertion_centre_outwards/push", "N")
 TOL_B1 = 0.10
@@ -319,7 +320,7 @@ PARAMS = [
     ("perf_window_diameter_m", 0.015, "window of the SNR figures and acceptance phantom: disc on the axis; REQ-SEQ-012"),
     ("perf_window_thickness_m", 0.002, ""),
     ("perf_snr_per_root_second_model", _SNR, "pulses rounded by the tuned coil, 100 W at the coil, 75 K preamplifier; before the derating below (M, c1)"),
-    ("perf_snr_per_root_second_rectangular_pulses_model", c1(B + "snr_rt_s_rectangular_pulses"), "the imaging calculator alone at the same operating points (M, c1)"),
+    ("perf_snr_per_root_second_rectangular_pulses_model", c1(B + "snr_rt_s_rectangular_pulses", "1/rt(s)"), "the imaging calculator alone at the same operating points (M, c1)"),
     ("perf_tank_shape_factor_model", c1(B + "tank_factor"), "SNR with tank-shaped over rectangular pulses (M, c1 with the model of IMG s10; confirmed VBS)"),
     ("perf_snr_per_root_second_bring_up_amplifier_model", _SNR30, "the same with the 30 W amplifier (M, c1)"),
     ("perf_derating_fraction", inp("DERATING"), "interference 0.80 x front-end loss 0.98 (IMG 4.5.5)"),
@@ -858,7 +859,7 @@ R("REQ-PLT-009", "Magnet temperature sensor, frequency table and depth label",
   "resolution {plate_sensor_resolution_max_K|K|.1f} K or better; table updated every {plate_frequency_table_update_max_s|min|.0f} min or {plate_frequency_table_update_max_K|K|.1f} K; with fixed capacitor cards the frequency stays "
   "on the card and the depth label follows the magnet temperature; a card is used within +-{plate_tuning_temperature_window_K|K|.0f} K of the temperature it was cut for", "max", "K",
   "IMG-009, SYS-07; VBB K18, VBD 3 (X08): nothing said how the tank follows the frequency table; M VBB b04: the magnet warms by {plate_warming_on_body_K_per_s|K/min|.2f} K/min on the body with the required former "
-  "(0.24 K/min was the plastic former); L: {plate_temperature_coefficient_per_K|%/K|.2f} %/K; M c1: depth {plate_depth_shift_m_per_K|um/K|.0f} um and Larmor frequency {plate_larmor_shift_Hz_per_K|kHz/K|.1f} kHz per kelvin "
+  "(0.24 K/min was the plastic former); L: {plate_temperature_coefficient_per_K|%/K|.2f} %/K; M c1: depth {plate_depth_shift_m_per_K|um/K|.0f} um/K and Larmor frequency {plate_larmor_shift_Hz_per_K|kHz/K|.1f} kHz/K "
   "at the four stations", "S09; T-V12")
 R("REQ-PLT-010", "Distance of the 0.5 mT contour from the magnet centre, to be marked", "{plate_stray_0p5mT_distance_max_m|m|.2f} along B0 / across / normal", "max", "m",
   "M c1 ({plate_stray_0p5mT_distance_m|m|.3f}; confirmed VBB 15); the line is the usual one for implants and flying objects, not a limit of ICNIRP 2009 (L, VBB 16)", "S26; T-V3")
@@ -1053,7 +1054,7 @@ R("REQ-SAF-001", "Temperature of the patient-contact surface", "{safe_face_tempe
   "SYS-03 (L: IEC 60601-1:2005 11.1.2.2, excerpt; re-read by VBB); recorded for the risk analysis, which decides what governs: the local tissue values of ICNIRP 2004 Table 1, {safe_face_tissue_guideline_K|C|.0f} C "
   "for head / trunk / limbs (L, VBB K23; at 40 C the allowed power is 0.62 W)", "S09; T-V11")
 R("REQ-SAF-002", "Face-temperature trip",
-  "{safe_face_trip_K|C|.0f}, acts without software and removes RF and gradient power; sensor in the wire plane between two turns", "+-{safe_face_trip_tolerance_K|K|.1f} K", "C",
+  "{safe_face_trip_K|C|.0f}, acts without software and removes RF and gradient power; sensor in the wire plane between two turns", "+-{safe_face_trip_tolerance_K|K|.1f}", "C",
   "SYS-06; VBB K1, K11 (M b04: between two turns the sensor reads 0.3 to 0.7 K above the hottest point of the face; at the back of a cast former it reads up to 0.5 K below it)", "S09; T-V11; T-V14")
 R("REQ-SAF-003", "Housing wall between magnet and any accessible surface", "{safe_wall_pole_end_min_m|mm|.1f} at the pole ends; {safe_wall_other_faces_min_m|mm|.1f} elsewhere", "min", "mm",
   "SYS-10; limit {safe_static_field_public_limit_T|mT|.0f} mT (L ICNIRP 2009, re-read by VBB 16); M c1: the limit is reached {safe_wall_for_limit_model_m|mm|.2f} mm from the magnet (pole end / back) at the highest remanence of the band, "
@@ -1161,7 +1162,7 @@ R("REQ-RES-005", "Ring material",
   "the susceptibility shows in the bore map with the ring in place", "S14; T-M3; T-M15")
 R("REQ-RES-006", "Ring dimensions",
   "outer diameter {res_ring_outer_diameter_m|mm|.3f} for permittivity {res_ring_permittivity||.1f} ([[33 um]] smaller per per cent above), bore {res_ring_bore_m|mm|.2f}, height {res_ring_height_as_ordered_m|mm|.2f} as ordered "
-  "and lapped to frequency (nominal {res_ring_height_nominal_m|mm|.2f}; {res_ring_lapping_sensitivity_Hz_per_m|MHz/um|.3f} MHz per um of height)",
+  "and lapped to frequency (nominal {res_ring_height_nominal_m|mm|.2f}; {res_ring_lapping_sensitivity_Hz_per_m|MHz/um|.3f} MHz/um of height)",
   "outer diameter +-{res_ring_outer_diameter_tolerance_m|mm|.2f}; bore up to {res_ring_bore_oversize_max_m|mm|.2f} over, never under", "mm", "RES-07, RES D4 (M s5; confirmed VM 16)", "S14; T-M3")
 R("REQ-RES-007", "Can",
   "OFHC copper, inside {res_can_inner_diameter_m|mm|.2f} diameter x {res_can_inner_height_m|mm|.2f}, wall {res_can_wall_m|mm|.1f}, end plates {res_can_end_plate_m|mm|.1f}, two on-axis holes {res_can_hole_diameter_m|mm|.1f}, "
@@ -1196,11 +1197,11 @@ R("REQ-MAG-001", "Magnet design XA",
   "{ev:outer_radius_change|mm|.3f} mm for the set point; XC (16 bars 14 x 14 x 36 mm) approved alternate", "S15; T-M2")
 R("REQ-MAG-002", "Magnet material",
   "Sm2Co17, Br {mag_remanence_range_T|T|.2f|range} T, reversible coefficient magnitude {mag_reversible_coefficient_max_per_K|%/K|.3f} %/K or less, HcJ {mag_coercivity_min_A_per_m|kA/m|,.0f} kA/m or more; no NdFeB", "-", "-",
-  "MM-06 (L catalogue; M s2; confirmed VMS 7); VBM C18 (M b4): the field inside the bars is {mag_internal_field_range_A_per_m|MA/m|.2f|range} MA/m, largest near the faces, and depends on the grid (the first issue quoted one value)",
+  "MM-06 (L catalogue; M s2 for the design remanence {mag_remanence_design_T|T|.3f} T; confirmed VMS 7); VBM C18 (M b4): the field inside the bars is {mag_internal_field_range_A_per_m|MA/m|.2f|range} MA/m, largest near the faces, and depends on the grid (the first issue quoted one value)",
   "S15; T-M1")
 R("REQ-MAG-003", "Bar acceptance", "moment +-{mag_bar_moment_tolerance_fraction|%|.0f} %, direction +-{mag_bar_direction_tolerance_rad|degree|.0f} degree, every bar measured on three axes", "-", "-", "MM-08 (L Boergermann 2017)", "S15; T-M1")
 R("REQ-MAG-004", "Centre field",
-  "{maser_b0_T|mT|.3f} needed; {mag_b0_T|mT|.3f} for the block list with the outer layer not rotated; outer-layer radius re-cut for the delivered lot ({mag_outer_radius_sensitivity_T_per_m|mT/mm|.2f} mT per mm, "
+  "{maser_b0_T|mT|.3f} needed; {mag_b0_T|mT|.3f} for the block list with the outer layer not rotated; outer-layer radius re-cut for the delivered lot ({mag_outer_radius_sensitivity_T_per_m|mT/mm|.2f} mT/mm, "
   "{mag_outer_radius_available_m|mm|.2f} mm available)", "within the trims of REQ-LCK-001, -002", "mT",
   "MM-01, MM-09 (M s2); VBM C11: one value per state (452.11, 452.105 and 452.10 mT had been quoted for the same magnet)", "S15; T-M2")
 R("REQ-MAG-005", "Envelope and mass",
@@ -1214,7 +1215,7 @@ R("REQ-MAG-006", "Jig and closing fixture",
 R("REQ-MAG-007", "Registration of the two half-stacks",
   "as assembled: tilt {mag_registration_tilt_max_rad|mrad|.1f} mrad, lateral offset {mag_registration_offset_max_m|mm|.2f} mm; after shimming stable to {mag_registration_stability_rad|mrad|.2f} mrad and "
   "{mag_registration_stability_m|um|.0f} um", "max", "-", "VMS-06, VMS-07 (M v02: 19 uT per mrad, 64 uT per mm; confirmed VBM 20)", "S15; S21; T-M2")
-R("REQ-MAG-008", "Temperature difference across the magnet", "{mag_temperature_difference_max_K|K|.2f} K (model {mag_temperature_difference_model_K|K|.2f} K with the aluminium jig)", "max", "-",
+R("REQ-MAG-008", "Temperature difference across the magnet", "{mag_temperature_difference_max_K|K|.2f} (model {mag_temperature_difference_model_K|K|.2f} with the aluminium jig)", "max", "K",
   "SYS-38 (M s3; confirmed VMS 17); replaces MM-21", "S17; T-M5")
 R("REQ-MAG-009", "Spread of a perfect magnet with real (permeable) bars", "{mag_spread_nominal_permeable_T|uT|.1f|range}; removed by the shim", "information", "uT",
   "VMS-08 (M v03; the 0.89 uT of MM holds for rigid bars only, VBM 0.889)", "S15")
@@ -1228,7 +1229,7 @@ R("REQ-SHM-001", "Passive shim tray",
   "{shim_cube_edge_m|mm|.0f} mm per site, either polarity, HcJ {shim_cube_coercivity_min_A_per_m|kA/m|,.0f} kA/m or more; cube moments known within {shim_cube_moment_tolerance_fraction|%|.0f} % or three map passes", "-", "-",
   "MM-14, VMS-09 (M MM s6, VMS v04)", "S15; T-M2")
 R("REQ-SHM-002", "Active shim",
-  "{shim_coil_channels_count} series-wound coil modes, +-{shim_coil_current_max_A|A|.2f} A; first-order authority {shim_first_order_authority_min_T_per_m_per_A|mT/m/A|.0f} mT/m per ampere or more; "
+  "{shim_coil_channels_count} series-wound coil modes, +-{shim_coil_current_max_A|A|.2f} A; first-order authority {shim_first_order_authority_min_T_per_m_per_A|mT/m/A|.0f} mT/m/A or more; "
   "{shim_coil_power_max_W|W|.2f} W at the limit, {shim_coil_power_typical_W|W|.2f} W typical", "-", "-", "MM-15 (M s3, s6)", "S15; T-M2; T-M6")
 R("REQ-SHM-003", "Field map of the empty bore (NMR micro-probe)",
   "probe frequency {shim_map_probe_frequency_Hz|MHz|.3f} MHz; {shim_map_points_min_count} points or more covering +-{shim_map_half_extent_m[0]|mm|.2f} mm along B0 and +-{shim_map_half_extent_m[1]|mm|.1f} mm in the other two "
@@ -1264,7 +1265,7 @@ R("REQ-LCK-003", "Lock loop",
   "MM-20 (M s5); E by scaling: at the required distance without a can the disturbance equals the verifier's case 1 m behind a factor 34 (VMS 13; VBD 21); update rate E; VBM section 1.3: at 20 dB of gain an offset of 2.3 uT "
   "costs 1.5 dB, so the lock has to hold well inside its budget", "S18; S28; T-M10")
 R("REQ-LCK-004", "Pump-on sequence",
-  "pump ramp {lock_pump_ramp_min_s|s|.0f} s or longer; feed-forward {lock_feed_forward_T_per_W|uT/W|.1f} uT per watt absorbed for the design heat path, calibrated in T-M5 ({lock_feed_forward_at_limits_T_per_W|uT/W|.1f} "
+  "pump ramp {lock_pump_ramp_min_s|s|.0f} s or longer; feed-forward {lock_feed_forward_T_per_W|uT/W|.1f} uT/W absorbed for the design heat path, calibrated in T-M5 ({lock_feed_forward_at_limits_T_per_W|uT/W|.1f} uT/W "
   "at the limits of REQ-THM-002); lock closed after the ramp; {lock_warm_up_s|min|.0f} min before drift-critical work", "-", "-",
   "SYS-39 (M s3); VBM C8, VBD 7 (X03): the -34 uT/W and +1.65 MHz of the first issue belonged to 1.72 W and a 10 um bond; M c2 derives the coefficient from the thermal resistances: the line moves by "
   "{lock_pump_on_shift_model_Hz|MHz|.2f} MHz at nominal heat ({ev:capture_multiples||.1f} capture ranges) and by {lock_pump_on_shift_full_power_model_Hz|MHz|.2f} MHz at full power", "S17; S18; S28; T-M10")
