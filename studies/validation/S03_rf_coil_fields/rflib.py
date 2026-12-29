@@ -96,10 +96,30 @@ def slab_reflection(k, f: float, sigma: float, t: float):
     return (k**2 - kap**2) * (1 - e) / ((k + kap) ** 2 - (k - kap) ** 2 * e)
 
 
-def dodd_deeds_delta_z(a: float, h: float, f: float, sigma: float, t: float, n: int = 20000) -> complex:
-    """Change of impedance of a filament loop (radius a) at height h above an infinite conducting slab."""
+def layered_reflection(k, f: float, layers):
+    """Reflection coefficient of the vector potential at a stack of layers (sigma, mu_r, thickness), front
+    layer first, the last one a half space: the layered form of the Dodd and Deeds solution (Cheng, Dodd
+    and Deeds 1971; cited from memory, the paper was not opened for this study).  Exact for every lateral
+    wave number k, unlike a surface impedance.  Derivation: each layer carries exp(+-kappa z),
+    kappa^2 = k^2 + j w mu sigma; y = (dA/dz) / (mu_r A) is continuous at the interfaces and is carried
+    from the back to the front; in front, A = exp(kz) + G exp(-kz) gives G = (k - y) / (k + y).  For one
+    slab in free space this is slab_reflection (equal to round-off)."""
+    w = 2 * np.pi * f
+    sig, mur, _ = layers[-1]
+    y = np.sqrt(k**2 + 1j * w * MU0 * mur * sig) / mur
+    for sig, mur, t in reversed(layers[:-1]):
+        kap = np.sqrt(k**2 + 1j * w * MU0 * mur * sig)
+        g, th = kap / mur, np.tanh(kap * t)
+        y = g * (y + g * th) / (g + y * th)
+    return (k - y) / (k + y)
+
+
+def dodd_deeds_delta_z(a: float, h: float, f: float, sigma: float = 0.0, t: float = 0.0, n: int = 20000, layers=None) -> complex:
+    """Change of impedance of a filament loop (radius a) at height h above an infinite conducting slab
+    (sigma, t) in free space, or above a stack of layers (see layered_reflection) if `layers` is given."""
     k = np.linspace(1e-3, 40.0 / h, n)
-    integrand = special.jv(1, k * a) ** 2 * np.exp(-2 * k * h) * slab_reflection(k, f, sigma, t)
+    refl = slab_reflection(k, f, sigma, t) if layers is None else layered_reflection(k, f, layers)
+    integrand = special.jv(1, k * a) ** 2 * np.exp(-2 * k * h) * refl
     return 1j * 2 * np.pi * f * MU0 * np.pi * a * a * np.trapezoid(integrand, k)
 
 

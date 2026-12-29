@@ -7,7 +7,7 @@ slotted electrostatic screen (eslib), the real spiral with its lead-out and the 
 gradient board (nonaxi).  Every solver is checked against a closed form before it is used.
 
 Run:   python studies/validation/S03_rf_coil_fields/run.py [--quick]
-       (about 5 minutes on two threads, 1.5 GB; --quick about 45 s with coarser meshes)
+       (about 4 minutes on two threads of a free machine and 2.2 GB, so through the queue; --quick 25 to 60 s with coarser meshes)
 Writes results.json and the figures next to this file.  Nothing here has been built or measured.
 """
 from __future__ import annotations
@@ -80,6 +80,8 @@ TISSUE_LAYERED = [(1.5 * mm, SIG_SKIN), (3.0 * mm, SIG_FAT), (1.0, SIG_MUSCLE)]
 EPS_COVER, EPS_FORMER = 3.0, 4.5
 LITZ = dict(turns=10, r_out=18 * mm, pitch=1.2 * mm, strands=420, d_strand=32 * um, d_bundle=1.0 * mm, lay=1.03)
 Z_COMB = -(COVER - 0.08 * mm)            # copper of the screen: flex on the inside of the cover, 0.08 mm above the wire
+COARSE_COMB = dict(pitch_m=2.0 * mm, finger_m=1.8 * mm, copper_m=35 * um)
+R_FOIL_SMALL = dict(covers_the_gradient_windings=6 * b["plate_pitch_m"] / math.sqrt(math.pi), just_beyond_the_winding=22 * mm)
 
 rec.input("coil", dict(turns=N_TURNS, radii_m=RADII, wire_diameter_m=D_WIRE, z_wire_m=Z_COIL), "design_basis.yaml coil_*")
 rec.input("stack", dict(z_foil_top_m=Z_FOIL_TOP, foil_thickness_m=T_FOIL, z_magnet_face_m=Z_MAG, z_gradient_board_m=Z_BOARD, cover_m=COVER),
@@ -96,11 +98,16 @@ rec.input("tissue_conductivity_S_per_m", dict(muscle=SIG_MUSCLE, skin=SIG_SKIN, 
           "values of the panel's calculator (imaging/sslib.py TISSUES), engineering estimates at 2 to 3 MHz; uniform muscle is the worst case")
 rec.input("relative_permittivity", dict(cover=EPS_COVER, former=EPS_FORMER), "engineering estimate: polycarbonate 3.0 (system memo 4.9), filled epoxy 4.5")
 rec.input("litz_coil", LITZ, "the verifier's 10-turn single-layer coil (studies/design_basis/_verify_imaging/v05_receive): 420 x 32 um, bundle 1.0 mm, radii 7.2 to 18 mm")
+rec.input("screen_comb_coarse", COARSE_COMB, "the system memo (docs/design-basis/research/system.md) says only '35 um copper comb on polyimide, one ground point, "
+          "slots at <= 2 mm pitch'; the finger width of 1.8 mm (slots of 0.2 mm) is an assumption of this study, so this comb is the coarse end of that wording")
+rec.input("foil_radius_variants_m", R_FOIL_SMALL, "design options of this study: disc of the area of a square of six cube pitches (76.5 mm, the smallest that covers the "
+          "gradient windings), and a disc that ends 4 mm outside the outer turn; the basis gives no size for the foil")
 rec.input("screen_position_m", Z_COMB, "modelling decision: the basis leaves no room for the screen (wire top and cover both end 0.7 mm behind the skin); "
           "the copper is taken 0.08 mm above the wire, inside the 0.7 mm of the cover")
 
 MESH = dict(h0=0.35, growth=1.3, aspect=1.6) if QUICK else dict(h0=0.25, growth=1.25, aspect=1.5)
 SHEET_STEP = 0.5 * mm if QUICK else 0.25 * mm
+TIS_GRID = dict(n_r=90 if QUICK else 150, n_z=80 if QUICK else 130, cube_step=1.0 * mm if QUICK else 0.5 * mm)
 DELTA_MIN = rf.skin_depth(max(FREQS))
 F_REF = FREQS[1]                                    # 10 mm station
 rec.input("mesh", dict(wire_layer_over_skin_depth=MESH["h0"], growth=MESH["growth"], aspect=MESH["aspect"], sheet_step_m=SHEET_STEP,
@@ -134,6 +141,34 @@ rec.validate("proximity loss of a round wire in a transverse field", s3["R_parts
              2 * math.pi * rf.RHO_CU * h0**2 * rf.wire_prox_factor(D_WIRE, F_REF), 2e-2,
              "Bessel solution P' = 2 pi rho H0^2 Re[-ka J1(ka)/J0(ka)]; wire with no net current between two opposite filaments")
 
+# two close wire loops with opposite currents: the solved surface currents against the exact solution for two cylinders
+# (bipolar coordinates): outside, perfectly conducting cylinders of radius a at distance D act as two filaments at
+# +-sqrt(D^2 / 4 - a^2), and L' = (mu0 / pi) acosh(D / 2a); the skin depth moves the surface inwards by delta / 2
+D_PAIR, R_PAIR = float(RADII[1] - RADII[0]), 0.5
+pair = rf.RingSystem([rf.wire_cells("w0", R_PAIR, 0.5 * D_PAIR, RW, rf.skin_depth(F_REF), 0, **MESH),
+                      rf.wire_cells("w1", R_PAIR, -0.5 * D_PAIR, RW, rf.skin_depth(F_REF), 1, **MESH)])
+s4 = pair.solve(F_REF, turn_currents={1: -1.0})
+a_eq = RW - 0.5 * rf.skin_depth(F_REF)
+s_eq = math.sqrt(0.25 * D_PAIR**2 - a_eq**2)
+rec.validate("inductance of two close wire loops with opposite currents (proximity effect)", (s4["V_turns"][0] - s4["V_turns"][1]).imag / (2 * math.pi * F_REF),
+             2 * math.pi * R_PAIR * MU0 / math.pi * math.acosh(D_PAIR / (2 * a_eq)), 5e-3,
+             "two-cylinder solution L' = (mu0 / pi) acosh(D / 2a) with a reduced by half a skin depth; wires 1.0 mm at the turn pitch of 2.25 mm, loops of 0.5 m radius")
+pr, pz = R_PAIR + np.array([6.0, 2.0, -5.0, 0.0]) * mm, np.array([4.0, 3.0, -8.0, 10.0]) * mm
+
+
+def b_abs(rs, zs, cur):
+    _, br_, bz_ = rf.fields(rs, zs, cur, pr, pz)
+    return np.hypot(np.abs(br_), np.abs(bz_))
+
+
+b_pair = b_abs(pair.r, pair.z, s4["I"])
+b_two = b_abs(np.full(2, R_PAIR), np.array([s_eq, -s_eq]), np.array([1.0 + 0j, -1.0]))
+b_ctr = b_abs(np.full(2, R_PAIR), 0.5 * D_PAIR * np.array([1.0, -1.0]), np.array([1.0 + 0j, -1.0]))
+worst = int(np.argmax(np.abs(b_pair / b_two - 1)))
+rec.validate("field outside two close wires with opposite currents (shift of the current by the proximity effect)", b_pair[worst], b_two[worst], 5e-3,
+             "two-cylinder solution: the field outside is that of two filaments at +-sqrt(D^2 / 4 - a^2); four points 3 to 10 mm from the wires (worst); "
+             f"filaments at the wire centres would be {(b_ctr / b_two - 1).min() * 100:.0f} to {(b_ctr / b_two - 1).max() * 100:.0f} % off")
+
 a_f, h_f = float(RADII[2]), b["rf_shield_behind_coil_m"]
 edges_chk = rf.graded_edges(30 * mm, 0.30, SHEET_STEP)
 fil = rf.filament_cells("fil", [a_f], 0.0)
@@ -155,6 +190,25 @@ dd = rf.dodd_deeds_delta_z(a_f, h_f, F_REF, SIG_CU, T_FOIL)
 rec.validate("resistance reflected by a 35 um copper foil into a loop 4.5 mm above it", sf["R"] - free["R"], dd.real, 1e-2,
              "Dodd and Deeds (1968) integral for a filament over an infinite slab of finite thickness, 2.70 MHz")
 rec.validate("reactance change by the 35 um foil", (sf["Z"] - free["Z"]).imag, dd.imag, 5e-3, "the same integral")
+thick_chk = rf.RingSystem([fil, rf.sheet_cells("sh", -h_f, edges_chk, lambda f: rf.surface_impedance_layers(f, [(SIG_CU, 1.0, 1.0)]))])
+st_ = thick_chk.solve(F_REF)
+dd_thick = rf.dodd_deeds_delta_z(a_f, h_f, F_REF, SIG_CU, 5 * mm)
+rec.validate("resistance reflected by thick copper, as a sheet with the surface impedance of a half space", st_["R"] - free["R"], dd_thick.real, 1e-2,
+             "Dodd and Deeds integral for a 5 mm slab; this is the model of the 'thick copper' comparison (REQ-RFC-003)")
+rec.validate("reactance change by thick copper", (st_["Z"] - free["Z"]).imag, dd_thick.imag, 5e-3, "the same integral")
+h_mag = abs(Z_MAG - Z_COIL)
+STACK_MAG = PLATING + [(1.0 / RHO_NDFEB, 1.05, 1.0)]
+mag_chk = rf.RingSystem([fil, rf.sheet_cells("sh", -h_mag, edges_chk, lambda f: rf.surface_impedance_layers(f, STACK_MAG))])
+sm_ = mag_chk.solve(F_REF)
+dd_mag = rf.dodd_deeds_delta_z(a_f, h_mag, F_REF, layers=STACK_MAG)
+k_id = np.linspace(1e-3, 8000.0, 4001)
+rec.validate("reflection coefficient of a layered half space, for one slab in free space", float(np.max(np.abs(
+    rf.layered_reflection(k_id, F_REF, [(SIG_CU, 1.0, T_FOIL), (0.0, 1.0, 1.0)]) - rf.slab_reflection(k_id, F_REF, SIG_CU, T_FOIL)))), 0.0, 1e-12,
+    "the slab formula of Dodd and Deeds (largest difference over lateral wave numbers up to 8000 / m)", relative=False)
+rec.validate("resistance reflected by the plated magnet face (Ni-Cu-Ni on NdFeB), as a sheet with the surface impedance of the layers", sm_["R"] - free["R"], dd_mag.real, 1e-2,
+             "Dodd and Deeds integral with the reflection coefficient of a layered half space (derived in rflib.layered_reflection), exact in the lateral wave number; "
+             "loop 5.8 mm above the face (the cases without foil)")
+rec.validate("reactance change by the plated magnet face", (sm_["Z"] - free["Z"]).imag, dd_mag.imag, 5e-3, "the same integral")
 f_lo = 10.0
 lo = rf.RingSystem([fil, rf.sheet_cells("sh", -h_f, edges_chk, lambda f: 1.0 / (SIG_CU * T_FOIL) + 0j)])
 slo, flo = lo.solve(f_lo), rf.RingSystem([fil]).solve(f_lo)
@@ -170,6 +224,43 @@ tb = rf.tissue_loss_and_sar((np.array([a_f]), np.array([Z_COIL]), np.array([1.0 
 rec.validate("tissue loss integral of a loop 1.2 mm above a conducting half space", tb["R"] / (2 * math.pi * F_REF) ** 2, ref_body, 1e-2,
              "spectral closed form (pi mu0^2 a^2 / 4) * integral of J1(ka)^2 exp(-2kh) / k^2 dk; mu0^2 a^3 / 3 at zero lift")
 
+w_lay = special.jv(1, k_q * a_f) ** 2 * np.exp(-2 * k_q * abs(Z_COIL)) / k_q**2 * (0.2 + 0.8 * np.exp(-2 * k_q * 3 * mm))
+tl = rf.tissue_loss_and_sar((np.array([a_f]), np.array([Z_COIL]), np.array([1.0 + 0j])), F_REF, [(3 * mm, 0.2), (1.0, 1.0)])
+rec.validate("tissue loss integral with a 3 mm layer of one fifth of the conductivity on top (layered tissue)", tl["R"] / (2 * math.pi * F_REF) ** 2,
+             math.pi * MU0**2 * a_f**2 / 4 * float(np.trapezoid(w_lay, k_q)), 1e-2,
+             "the same spectral form with the weight sigma_1 (1 - exp(-2kd)) + sigma_2 exp(-2kd) under the integral")
+# SAR of one filament loop on the production grid: the point value and the 10 g cube against Maxwell's A_phi integrated directly
+
+
+def a_phi_maxwell(r, z, a, zc):
+    k2 = 4 * a * r / ((a + r) ** 2 + (z - zc) ** 2)
+    return MU0 / (np.pi * np.sqrt(k2)) * np.sqrt(a / r) * ((1 - k2 / 2) * special.ellipk(k2) - special.ellipe(k2))
+
+
+RHO_TISSUE = 1050.0
+ts = rf.tissue_loss_and_sar((np.array([a_f]), np.array([Z_COIL]), np.array([1.0 + 0j])), F_REF, [(1.0, SIG_MUSCLE)], rho_tissue=RHO_TISSUE, **TIS_GRID)
+i_pt = int(np.argmin(np.abs(ts["r"] - a_f)))
+k_b = np.linspace(0.0, 40.0 / (ts["z"][0] - Z_COIL), 400001)
+a_bessel = 0.5 * MU0 * a_f * float(np.trapezoid(special.jv(1, k_b * a_f) * special.jv(1, k_b * ts["r"][i_pt]) * np.exp(-k_b * (ts["z"][0] - Z_COIL)), k_b))
+rec.validate("point SAR per ampere (rms) squared under a filament loop", float(ts["map"][i_pt, 0]),
+             float(SIG_MUSCLE * (2 * math.pi * F_REF) ** 2 * a_bessel**2 / RHO_TISSUE), 2e-3,
+             "SAR = sigma w^2 |A_phi|^2 I_rms^2 / rho with A_phi = (mu0 a / 2) * integral of J1(ka) J1(kr) exp(-k h) dk, at the grid point nearest the loop radius")
+rec.validate("Maxwell's A_phi of a circle in elliptic integrals (reference of the next check)", float(a_phi_maxwell(ts["r"][i_pt], ts["z"][0], a_f, Z_COIL)), a_bessel, 2e-3,
+             "the same Bessel integral")
+side_10g = (0.010 / RHO_TISSUE) ** (1.0 / 3.0)
+gq, wq = np.polynomial.legendre.leggauss(16)
+uq, wq3 = 0.5 * side_10g * gq, (0.5 * wq)[:, None, None] * (0.5 * wq)[None, :, None] * (0.5 * wq)[None, None, :]
+best_cube = 0.0
+for x0 in np.arange(0.0, 20.5, 1.0) * mm:                     # cube against the skin, centre at (x0, y0): scan one octant
+    for y0 in np.arange(0.0, x0 + 0.5 * mm, 1.0 * mm):
+        xx, yy, zz = np.meshgrid(x0 + uq, y0 + uq, 0.5 * side_10g + uq, indexing="ij")
+        a2 = a_phi_maxwell(np.maximum(np.hypot(xx, yy), 1e-7), zz, a_f, Z_COIL) ** 2
+        best_cube = max(best_cube, float(np.sum(wq3 * a2)))
+rec.validate("largest 10 g cube average of the SAR under a filament loop (moving window on the rotated map)", ts["sar_10g"],
+             SIG_MUSCLE * (2 * math.pi * F_REF) ** 2 * best_cube / RHO_TISSUE, 3e-2,
+             f"direct Gauss integration of the same closed form over a cube of {side_10g * 1e3:.1f} mm (10 g at {RHO_TISSUE:.0f} kg/m3) against the skin, "
+             "centre scanned in steps of 1 mm; the window of the study is a whole number of grid steps wide")
+
 bem = es.AxiBEM(1.0)
 bem.add_torus("w", 0.5, -1.2 * mm, RW, 64)
 bem.add_disc("plane", 0.0, np.concatenate([np.linspace(0.44, 0.496, 60)[:-1], np.linspace(0.496, 0.504, 161), np.linspace(0.504, 0.56, 60)[1:]]))
@@ -178,24 +269,41 @@ rec.validate("capacitance of a wire over a plane, ring-charge boundary elements"
              2 * math.pi * es.EPS0 / math.acosh(1.2 / 0.5), 1e-2, "2 pi eps / acosh(h / a) per metre; ring of 0.5 m radius, wire 1.0 mm, 1.2 mm above the plane")
 
 
-def leak_extrapolated(pitch, width, gap, d_body, n_pair, **kw):
+def leak_extrapolated(pitch, width, gap, d_body, n_pair, both=False, **kw):
     """Leak of the slotted screen on two meshes, extrapolated in the cell size (first-order error)."""
     n0, n1 = n_pair
     l0 = es.comb_leak(pitch, width, gap, d_body, n_x=n0, n_z=6 * n0, **kw)
     l1 = es.comb_leak(pitch, width, gap, d_body, n_x=n1, n_z=6 * n1, **kw)
-    return l1["leak"] + (l1["leak"] - l0["leak"]) * n0 / (n1 - n0), l1
+    return l1["leak"] + (l1["leak"] - l0["leak"]) * n0 / (n1 - n0), ((l0, l1) if both else l1)
 
 
 LEAK_MESH = (6, 9) if QUICK else (14, 22)
 lk, _ = leak_extrapolated(0.3 * mm, 0.15 * mm, 1.0 * mm, 1.0 * mm, (20, 32), flat_source=True, n_y=2, half_span=0.2 * mm)
 rec.validate("charge passing a grounded strip grating (finite elements, extrapolated)", lk, es.grating_leak(0.3 * mm, 0.15 * mm, 1.0 * mm, 1.0 * mm), 2e-2,
              "Maxwell's grating formula alpha = (p / 2 pi) ln(1 / sin(pi w / 2p)), flat electrode 1 mm in front, plane 1 mm behind; pitch 0.3 mm, strips 0.15 mm")
+# the cell with a round wire (the one the study uses), in a geometry with a closed form: wire 1 mm from the grating, row of wires at 6 mm
+CHK = dict(pitch=0.3 * mm, width=0.15 * mm, gap=1.0 * mm, d_body=abs(Z_COMB), wire_radius=RW, half_span=3 * mm)
+lk_w, (cell0, cell1) = leak_extrapolated(CHK["pitch"], CHK["width"], CHK["gap"], CHK["d_body"], LEAK_MESH, both=True, wire_radius=RW, half_span=CHK["half_span"],
+                                         depth=CHK["d_body"] + CHK["gap"] + 2 * RW + 3 * mm)
+open_x = cell1["open"] + (cell1["open"] - cell0["open"]) * LEAK_MESH[0] / (LEAK_MESH[1] - LEAK_MESH[0])
+rec.validate("capacitance of a round wire to the body in the finite-element cell of the screen, no fingers (extrapolated)", open_x,
+             es.wire_array_capacitance(CHK["d_body"] + CHK["gap"] + RW, RW, 2 * CHK["half_span"]), 1e-2,
+             "2 pi eps0 / (acosh(h / a) + ln(sinh(x) / x)), x = 2 pi sqrt(h^2 - a^2) / P: wire 1.0 mm, axis 2.12 mm from the body, mirror walls 3 mm away (row of wires at 6 mm)")
+rec.validate("charge passing the strip grating from a round wire 1 mm behind it (finite elements, extrapolated)", lk_w,
+             es.wire_grating_leak(CHK["pitch"], CHK["width"], CHK["gap"], CHK["d_body"], RW, 2 * CHK["half_span"]), 2e-2,
+             "Maxwell's grating: the fraction alpha / (alpha + d) of the wire's charge passes, and the wire sees a plane moved back by alpha d / (alpha + d); "
+             "pitch 0.3 mm, strips 0.15 mm, body 0.62 mm in front as in the study; the study's own gap of 0.08 mm has no closed form")
 st = es.strip_array_eddy(0.2 * mm, None, SIG_CU * 18 * um, 1e3)
 rec.validate("eddy loss of a thin strip in a normal field, resistance-limited limit", st["loss_per_m_per_H0sq"],
              (2 * math.pi * 1e3) ** 2 * MU0**2 * (0.2 * mm) ** 3 * SIG_CU * 18 * um / 24, 5e-3, "P' = w^2 B^2 width^3 sigma t / 24")
 st = es.strip_array_eddy(2 * mm, None, 1e12, F_REF)
 rec.validate("dipole moment of a perfectly conducting strip in a normal field", st["moment_per_m_per_H0"].real, -math.pi * (1 * mm) ** 2, 5e-3,
              "conformal-mapping solution K(x) = 2 H0 x / sqrt(a^2 - x^2): m' = -pi a^2 H0")
+for wd, pt in ((0.10 * mm, 0.20 * mm), (COARSE_COMB["finger_m"], COARSE_COMB["pitch_m"])):
+    st = es.strip_array_eddy(wd, pt, 1e12, F_REF)
+    rec.validate(f"dipole moment of a strip in an array of perfectly conducting strips, width / pitch = {wd / pt:.1f} (periodic kernel)", st["moment_per_m_per_H0"].real,
+                 es.grating_moment_perfect(wd, pt), 5e-3, "conformal-mapping solution for a grating in a normal field: m' = -(2 p^2 / pi) ln(1 / cos(pi w / 2p)) H0; "
+                 f"an isolated strip would give {(-math.pi * (wd / 2) ** 2 / es.grating_moment_perfect(wd, pt) - 1) * 100:+.0f} %")
 circ = na.circle(a_f, 0.0, 240)
 rec.validate("polyline inductance of a circular loop", na.self_inductance(circ, RW), MU0 * a_f * (math.log(8 * a_f / RW) - 2), 5e-3,
              "mu0 a (ln(8a/rw) - 2), Neumann integral between the centre line and the surface filament")
@@ -226,14 +334,14 @@ def zs_cube(f):
     return rf.surface_impedance_layers(f, plating + [(1.0 / RHO_NDFEB, 1.05, 1.0)])
 
 
-def build(radii, wire="solid", litz=None):
+def build(radii, wire="solid", litz=None, r_foil=R_EQ):
     parts = []
     for k, a in enumerate(radii):
         if wire == "solid":
             parts.append(rf.wire_cells(f"turn{k}", float(a), Z_COIL, RW, DELTA_MIN, k, **MESH))
         else:
             parts.append(rf.bundle_cells(f"turn{k}", float(a), Z_COIL, 0.5 * litz["d_bundle"], k))
-    parts.append(rf.sheet_cells("foil", Z_FOIL_TOP - T_FOIL / 2, rf.graded_edges(26 * mm, R_EQ, SHEET_STEP), zs_foil, zo_foil))
+    parts.append(rf.sheet_cells("foil", Z_FOIL_TOP - T_FOIL / 2, rf.graded_edges(min(26 * mm, r_foil), r_foil, SHEET_STEP), zs_foil, zo_foil))
     parts.append(rf.sheet_cells("magnet", Z_MAG, rf.graded_edges(26 * mm, R_EQ, 2 * SHEET_STEP), zs_cube))
     return rf.RingSystem(parts)
 
@@ -251,9 +359,9 @@ def solve_cfg(system, f):
 def station(system, f, depth, tissue=TISSUE_UNIFORM, r_winding_extra=0.0, with_sar=False):
     """All electrical values of one coil at one station."""
     sol = solve_cfg(system, f)
-    src = system.lumped_sources(sol["I"])
-    bz = rf.fields(*src, np.array([1e-9]), np.array([depth]))[2][0]
-    tis = rf.tissue_loss_and_sar(src, f, tissue, n_r=90 if QUICK else 150, n_z=80 if QUICK else 130, cube_step=1.0 * mm if QUICK else 0.5 * mm)
+    bz = rf.fields(system.r, system.z, sol["I"], np.array([1e-9]), np.array([depth]))[2][0]        # from every cell of the solution
+    src = system.lumped_sources(sol["I"])                                                            # for the maps in tissue only
+    tis = rf.tissue_loss_and_sar(src, f, tissue, **TIS_GRID)
     w = 2 * math.pi * f
     r_wire = sum(v for k, v in sol["R_parts"].items() if k.startswith("turn")) + r_winding_extra
     r_circ = w * sol["L"] / Q_CAP + R_LEAD
@@ -277,6 +385,24 @@ for f, d in zip(FREQS, DEPTHS):
         keep = dict(sol=sol, src=src, tis=tis)
     log(f"  {f / 1e6:.3f} MHz: L {row['L_H'] * 1e9:.1f} nH, R {row['R_total_ohm'] * 1e3:.1f} mohm, Q {row['Q']:.1f}, B1 {row['b1_T_per_A'] * 1e6:.2f} uT/A")
 rec.output("stations", rows)
+# the lumped sources that the tissue maps use, against the sum over every cell of the solution
+lump_b, all_b, lump_a, all_a = [], [], [], []
+r_t = np.concatenate([np.linspace(0.5 * mm, 30 * mm, 60)] * 2)
+z_t = np.concatenate([np.full(60, 0.25 * mm), np.full(60, 5 * mm)])
+for f, d in zip(FREQS, DEPTHS):
+    cur = solve_cfg(solid, f)["I"]
+    lsrc = solid.lumped_sources(cur)
+    lump_b.append(abs(rf.fields(*lsrc, np.array([1e-9]), np.array([d]))[2][0]))
+    all_b.append(abs(rf.fields(solid.r, solid.z, cur, np.array([1e-9]), np.array([d]))[2][0]))
+    if f == F_REF:
+        lump_a, all_a = np.abs(rf.fields(*lsrc, r_t, z_t)[0]), np.abs(rf.fields(solid.r, solid.z, cur, r_t, z_t)[0])
+worst = int(np.argmax(np.abs(np.array(lump_b) / np.array(all_b) - 1)))
+rec.validate("field on the axis from the lumped sources of the solved coil (40 sectors per wire)", lump_b[worst], all_b[worst], 3e-3,
+             "sum over every cell of the same solution, four depth stations (worst); the requirement lines use the sum over every cell")
+worst = int(np.argmax(np.abs(lump_a / all_a - 1)))
+rec.validate("vector potential in tissue from the lumped sources (the quantity behind tissue loss and SAR)", float(lump_a[worst]), float(all_a[worst]), 5e-3,
+             "sum over every cell, 120 points 0.25 mm and 5 mm below the skin out to 30 mm radius (worst)")
+rec.output("lumped_sources_field_on_axis_over_all_cells", [x / y for x, y in zip(lump_b, all_b)])
 
 # why B1 differs from the filament model: filaments over a perfect image, filaments over the real foil, solved wires
 fil5 = rf.RingSystem([rf.filament_cells("fil", RADII, Z_COIL),
@@ -326,8 +452,11 @@ rec.output("comparison_with_basis", dict(
 
 rec.require("REQ-RFC-001", "coil inductance in the real stack (10 mm station)", rows[1]["L_H"], "H",
             (0.9 * b["coil_inductance_H"], 1.1 * b["coil_inductance_H"]), "within", "tolerance +-10 % of coil_inductance_H")
-rec.require("REQ-RFC-002", "skin to wire centre used in the model", -Z_COIL, "m", b["coil_wire_centre_to_skin_m"], "<=",
-            "geometry input; the wire top then lies exactly at the inner face of the 0.7 mm cover, which leaves no thickness for the screen (see REQ-RFC-016)")
+rec.require("REQ-RFC-002", "skin to wire centre used in the model (an input, not a result)", -Z_COIL, "m", b["coil_wire_centre_to_skin_m"], "info",
+            "the model takes the value of the basis, so this line cannot fail and is not judged")
+rec.require("REQ-RFC-002", "room between the top of the wire and the inner face of the cover, where the screen of REQ-RFC-016 has to go",
+            round(-Z_COIL - RW - COVER, 9) + 0.0, "m", None, "info",
+            "zero: wire top and cover both end 0.7 mm behind the skin, so REQ-RFC-002 and REQ-RFC-016 conflict; the model puts the screen copper inside the cover")
 for row, lim, d in zip(rows, B1_MIN, DEPTHS):
     rec.require("REQ-RFC-004", f"B1 perpendicular to B0 per ampere on the axis at {d * 1e3:.0f} mm", row["b1_T_per_A"], "T/A", lim, ">=",
                 "solid wire with solved current distribution over the real foil and plated magnet")
@@ -335,7 +464,7 @@ rec.require("REQ-RFC-005", "lowest coil Q of the four stations (tissue, foil, ma
             b["coil_q_min"], ">=", "tank estimate: capacitor Q 2000 and 10 mohm of joints (E)")
 
 r_off = np.array([5 * mm, 10 * mm, 15 * mm])
-_, br_o, bz_o = rf.fields(*keep["src"], r_off, np.full(3, DEPTHS[1]))
+_, br_o, bz_o = rf.fields(solid.r, solid.z, keep["sol"]["I"], r_off, np.full(3, DEPTHS[1]))
 rec.output("b1_perp_off_axis_at_10mm_depth", dict(radius_m=r_off, across_b0_T_per_A=np.hypot(np.abs(br_o), np.abs(bz_o)), along_b0_T_per_A=np.abs(bz_o),
                                                   note="B0 taken along x everywhere; across B0 both field components count, along B0 only the axial one"))
 
@@ -345,6 +474,8 @@ variants = {}
 
 
 def variant(name, **cfg):
+    if QUICK and name not in ("thick copper", "no foil, plated magnet only", "foil 70 um"):
+        return                                           # a quick run keeps the three cases that later lines use
     CFG.update(foil="thin", cube="plated", mur_ni=1.0, t_foil=T_FOIL)
     CFG.update(cfg)
     every = not QUICK and name in ("thick copper", "no foil, plated magnet only")      # the others, and a quick run, at the 10 mm station only
@@ -391,6 +522,28 @@ rec.require("REQ-RFC-003", "share of the coil resistance that is loss in the 35 
             max(r["R_foil_ohm"] / r["R_total_ohm"] for r in rows), "-", None, "info", "loss in the plated magnet behind the foil: "
             f"{max(r['R_magnet_ohm'] for r in rows) * 1e6:.1f} uohm at most")
 
+# the size of the foil, which the basis does not give: two smaller discs against the foil of the plate's size
+foil_size = {}
+if not QUICK:
+    for name, r_foil in R_FOIL_SMALL.items():
+        small = build(RADII, r_foil=r_foil)
+        srows = [station(small, f, d) for f, d in zip(FREQS, DEPTHS)]
+        foil_size[name] = dict(foil_radius_m=r_foil, b1_T_per_A=[r["b1_T_per_A"] for r in srows], R_total_ohm=[r["R_total_ohm"] for r in srows],
+                               R_magnet_ohm=[r["R_magnet_ohm"] for r in srows], L_H=[r["L_H"] for r in srows], Q=[r["Q"] for r in srows],
+                               b1_over_full_foil=[r["b1_T_per_A"] / r0["b1_T_per_A"] for r, r0 in zip(srows, rows)],
+                               R_total_over_full_foil=[r["R_total_ohm"] / r0["R_total_ohm"] for r, r0 in zip(srows, rows)],
+                               snr_over_full_foil=[r["fom_T_per_A_rtohm"] / r0["fom_T_per_A_rtohm"] for r, r0 in zip(srows, rows)],
+                               b1_over_basis_min=[r["b1_T_per_A"] / x for r, x in zip(srows, B1_MIN)])
+        log(f"  foil radius {r_foil * 1e3:.1f} mm: B1 x {foil_size[name]['b1_over_full_foil'][1]:.4f}, R x {foil_size[name]['R_total_over_full_foil'][1]:.4f} at 10 mm")
+        del small
+    rec.output("foil_size_variants", dict(full_foil_radius_m=R_EQ, variants=foil_size,
+               note="beyond the smaller foil the RF field reaches the plated magnet face, which the model takes as a continuous sheet without the joints between the cubes"))
+    small22 = foil_size["just_beyond_the_winding"]
+    rec.require("REQ-RFC-004", "B1 per ampere over the minimum with the foil cut back to 22 mm radius (a design option, not the basis), lowest of four stations",
+                min(small22["b1_over_basis_min"]), "-", None, "info",
+                f"B1 x {min(small22['b1_over_full_foil']):.3f} to {max(small22['b1_over_full_foil']):.3f}, resistance x {min(small22['R_total_over_full_foil']):.3f} to "
+                f"{max(small22['R_total_over_full_foil']):.3f} against the foil of the plate's size; the uncovered magnet face then carries RF current across the cube joints")
+
 # field behind the foil (for the coupling to the gradient board)
 CFG.update(foil="thin", cube="off")
 s_on = solve_cfg(solid, F_REF)
@@ -398,8 +551,8 @@ CFG.update(foil="off", cube="off")
 s_off = solve_cfg(solid, F_REF)
 CFG.update(foil="thin", cube="plated")
 r_b = np.linspace(2 * mm, 30 * mm, 29)
-bz_on = rf.fields(*solid.lumped_sources(s_on["I"]), r_b, np.full(len(r_b), Z_BOARD))[2]
-bz_off = rf.fields(*solid.lumped_sources(s_off["I"]), r_b, np.full(len(r_b), Z_BOARD))[2]
+bz_on = rf.fields(solid.r, solid.z, s_on["I"], r_b, np.full(len(r_b), Z_BOARD))[2]
+bz_off = rf.fields(solid.r, solid.z, s_off["I"], r_b, np.full(len(r_b), Z_BOARD))[2]
 shield_factor = float(np.sqrt(np.mean(np.abs(bz_on) ** 2) / np.mean(np.abs(bz_off) ** 2)))
 rec.output("rf_field_at_gradient_board_with_foil_over_without", shield_factor)
 dL_dh = None
@@ -472,14 +625,13 @@ cap = dict(turn_to_body_F=c_tb, turn_to_foil_F=c_tf, coil_to_body_total_F=float(
 log(f"  coil to body {cap['coil_to_body_total_F'] * 1e12:.1f} pF; single-ended current {max(cap['no_screen_body_current_rms_during_pulse_A']['single-ended, outer end hot']) * 1e3:.0f} mA rms")
 
 # ---- the slotted screen: leak, eddy loss, effect on B1
-src_ref = keep["src"]
 r_c = np.linspace(0.25 * mm, 21 * mm, 250)
-_, br_c, bz_c = rf.fields(*src_ref, r_c, np.full(len(r_c), Z_COMB))
+_, br_c, bz_c = rf.fields(solid.r, solid.z, keep["sol"]["I"], r_c, np.full(len(r_c), Z_COMB))
 hn2, ht2 = np.abs(bz_c / MU0) ** 2, np.abs(br_c / MU0) ** 2
 ring = 2 * math.pi * r_c * (r_c[1] - r_c[0])
 r_tot_ref = rows[1]["R_total_ohm"]
 gap_c, d_body_c = abs(Z_COMB - (Z_COIL + RW)), abs(Z_COMB)
-combs = [("system memo: 35 um copper, slots at 2 mm pitch, fingers 1.8 mm", 2.0 * mm, 1.8 * mm, 35 * um),
+combs = [("coarse comb: 35 um copper, pitch 2.0 mm, fingers 1.8 mm (width assumed)", COARSE_COMB["pitch_m"], COARSE_COMB["finger_m"], COARSE_COMB["copper_m"]),
          ("35 um copper, pitch 0.30 mm, fingers 0.15 mm", 0.30 * mm, 0.15 * mm, 35 * um),
          ("18 um copper, pitch 0.30 mm, fingers 0.15 mm", 0.30 * mm, 0.15 * mm, 18 * um),
          ("18 um copper, pitch 0.20 mm, fingers 0.10 mm", 0.20 * mm, 0.10 * mm, 18 * um),
@@ -525,16 +677,20 @@ ok = [r for r in comb_rows if r["q_loss_fraction_max"] <= 0.05 and r["body_curre
 chosen = min(ok, key=lambda r: (round(r["body_current_single_ended_max_A"], 4), r["q_loss_fraction_max"])) if ok else min(comb_rows, key=lambda r: r["q_loss_fraction_max"])
 memo = comb_rows[0]
 rec.output("screen_chosen", chosen["design"])
-rec.require("REQ-RFC-016", "coil Q lost to the slotted screen as the system memo sketches it (35 um copper, slots at 2 mm pitch)", memo["q_loss_fraction_max"], "-",
-            0.05, "<=", "limit 5 % from the text of REQ-RFC-016 (no key in design_basis.yaml); fingers this wide expel the RF flux")
+rec.require("REQ-RFC-016", "coil Q lost to a comb at the coarse end of the system memo's wording (35 um copper, pitch 2.0 mm, fingers 1.8 mm assumed)",
+            memo["q_loss_fraction_max"], "-", 0.05, "<=",
+            "limit 5 % from the text of REQ-RFC-016 (no key in design_basis.yaml); the memo says only 'slots at <= 2 mm pitch', the finger width is assumed; "
+            "order of magnitude only: the long-strip model is outside its range (the normal field changes sign every 2.25 mm along a finger 1.8 mm wide)")
 rec.require("REQ-RFC-016", f"coil Q lost to the screen proposed here ({chosen['design']})", chosen["q_loss_fraction_max"], "-", 0.05, "<=",
-            f"charge leak {chosen['charge_leak_fraction'] * 100:.1f} %, B1 change at 10 mm {chosen['b1_change_at_10mm_fraction'] * 100:+.2f} %")
+            f"charge leak {chosen['charge_leak_fraction'] * 100:.1f} %, B1 change at 10 mm {chosen['b1_change_at_10mm_fraction'] * 100:+.2f} %; fingers only: "
+            "the ground bus and the copper where radial fingers branch are not in the model")
 i_none = max(cap["no_screen_body_current_rms_during_pulse_A"]["single-ended, outer end hot"])
 i_bal = max(cap["no_screen_body_current_rms_during_pulse_A"]["balanced about the middle turn"])
 rec.require("REQ-SAF-005", "RF current through a grounded body during a pulse, no screen, single-ended feed, worst station", i_none, "A",
             b["safe_body_rf_current_max_A"], "info", "the case the requirement exists to prevent; not a design state")
 rec.require("REQ-SAF-005", "the same with a feed balanced about the middle turn and no screen", i_bal, "A", b["safe_body_rf_current_max_A"], "info",
-            "a spiral is not symmetric: the outer turns couple more, so a symmetric feed leaves this residue")
+            "a spiral is not symmetric: the outer turns couple more, so a symmetric feed leaves this residue; under the limit but without margin: "
+            f"{max(cap['no_screen_body_current_rms_during_pulse_A']['balanced, 2 % imbalance']) * 1e3:.1f} mA with 2 % imbalance of the feed")
 rec.require("REQ-SAF-005", f"RF current through a grounded body during a pulse with the screen proposed here, single-ended feed ({chosen['design']})",
             chosen["body_current_single_ended_max_A"], "A", b["safe_body_rf_current_max_A"], "<=", "worst station; a balanced feed lowers it further")
 
@@ -682,12 +838,12 @@ cs = ax.contourf(tis["r"] / mm, tis["z"] / mm, (tis["map"] * p_avg / rows[1]["R_
 ax.set(xlabel="radius (mm)", ylabel="depth (mm)", title=f"point SAR at 1.0 W, {F_REF / 1e6:.2f} MHz, muscle (W/kg)", xlim=(0, 35), ylim=(25, 0))
 fig.colorbar(cs, ax=ax)
 ax = axs[1]
-names = [r["design"].replace(" copper", "").replace("system memo: ", "memo: ") for r in comb_rows]
+names = [r["design"].replace(" copper", "").replace(" (width assumed)", "") for r in comb_rows]
 ax.barh(names, [r["q_loss_fraction_max"] * 100 for r in comb_rows], color="tab:blue", label="Q loss (%)")
 ax.barh(names, [-r["body_current_single_ended_max_A"] * 1e3 for r in comb_rows], color="tab:orange", label="body current, single-ended (mA rms, to the left)")
 ax.axvline(5, color="tab:blue", ls="--", lw=0.8)
 ax.axvline(-10, color="tab:orange", ls="--", lw=0.8)
-ax.set(title="screen: Q loss (%, limit 5) and body current (mA, limit 10)", xlim=(-30, 30))
+ax.set(title="screen: Q loss (%) and body current (mA)", xlim=(-30, 30))
 ax.tick_params(axis="y", labelsize=6)
 ax.legend(fontsize=6, loc="lower right")
 fig.tight_layout()
@@ -698,6 +854,9 @@ rec.figure("sar_and_screen.png")
 rec.note("Evidence class of every output: model (this script), with inputs from the design basis and the engineering estimates listed under inputs. Nothing was built or measured.")
 rec.note("The magnet behind the foil is modelled as a continuous plated face (surface impedance of Ni-Cu-Ni on NdFeB); with the foil in place its loss is below 0.1 % of the coil resistance, "
          "so the 0.05 mm joints between the cubes do not matter at RF. Without the foil the result is an estimate for a face without joints.")
-rec.note("The 'thick copper' case uses a surface impedance; its own check against Dodd-Deeds is within 0.6 %, which bounds the error of the foil-to-thick-copper ratio at 0.3 %.")
+rec.note("The 'thick copper' case uses a surface impedance; its check against Dodd and Deeds is recorded under validation, and half its error in resistance bounds the error "
+         "of the ratio of foil to thick copper in SNR.")
+rec.note("The field on the axis, off the axis, at the screen and at the gradient board is summed over every cell of the solution. Lumped sources (one filament per angular "
+         "sector of a wire) are used for the maps in tissue only; their error is recorded under validation.")
 rec.write()
 log("done")

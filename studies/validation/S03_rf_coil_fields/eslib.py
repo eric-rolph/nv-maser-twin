@@ -98,6 +98,25 @@ def grating_leak(pitch: float, width: float, d1: float, d2: float) -> float:
     return al / (al + d1 * d2 / (d1 + d2))
 
 
+def wire_array_capacitance(h: float, a: float, pitch: float) -> float:
+    """Capacitance per metre of one wire (radius a, axis h above a grounded plane) in a row of equal
+    wires at `pitch`, all at the same potential: 2 pi eps0 / (acosh(h / a) + ln(sinh(x) / x)),
+    x = 2 pi s / pitch, s^2 = h^2 - a^2.  The first term is exact for one wire; the second is the
+    potential of the other wires and their images taken as line charges (valid for a << pitch)."""
+    x = 2 * math.pi * math.sqrt(h * h - a * a) / pitch
+    return 2 * math.pi * EPS0 / (math.acosh(h / a) + math.log(math.sinh(x) / x))
+
+
+def wire_grating_leak(pitch: float, width: float, gap: float, d_body: float, a: float, wire_pitch: float) -> float:
+    """Closed form for what comb_leak computes when the wire is far from the grating (gap >> pitch): the
+    grating passes the fraction alpha / (alpha + d_body) of the wire's charge (mean field through a
+    grounded grating in front of a grounded plane), and towards the wire it acts as a grounded plane
+    moved back by alpha d_body / (alpha + d_body).  Returns body charge with grating / without."""
+    al = grating_alpha(pitch, width)
+    back = al * d_body / (al + d_body)
+    return al / (al + d_body) * wire_array_capacitance(gap + a + back, a, wire_pitch) / wire_array_capacitance(gap + a + d_body, a, wire_pitch)
+
+
 def comb_leak(pitch: float, width: float, gap: float, d_body: float, wire_radius: float = 0.5e-3, half_span: float = 1.125e-3,
               flat_source: bool = False, n_x: int = 10, n_y: int = 44, n_z: int = 64, depth: float = None) -> dict:
     """Finite elements (trilinear bricks) on one cell of a wire that crosses the fingers of the screen.
@@ -129,7 +148,7 @@ def comb_leak(pitch: float, width: float, gap: float, d_body: float, wire_radius
         rest = depth - d_body - gap
         zs = np.concatenate([zs, -d_body - gap - rest * np.sinh(2.2 * np.linspace(0, 1, n_z - n_top - n_gap + 1)[1:]) / math.sinh(2.2)])
     mesh = MeshHex.init_tensor(xs, ys, np.unique(zs))
-    basis = Basis(mesh, ElementHex1())
+    basis = Basis(mesh, ElementHex1(), intorder=3)         # two Gauss points per direction: exact for bricks, and an eighth of the default's memory
     k = laplace.assemble(basis).tocsr()
     x, y, z = mesh.p
     tol = 1e-12
@@ -158,6 +177,15 @@ def comb_leak(pitch: float, width: float, gap: float, d_body: float, wire_radius
 
 
 # --------------------------------------------------------------------------- slotted screen: eddy loss of the fingers
+def grating_moment_perfect(width: float, pitch: float) -> float:
+    """Dipole moment per metre and per H0 of one strip in an array of perfectly conducting strips in a
+    normal field.  The complex field -j H0 sin(pi z / p) / sqrt(sin^2(pi z / p) - sin^2(pi w / 2p)) is
+    real on the strips and imaginary in the slots, which gives the sheet current
+    K(x) = 2 H0 sin(pi x / p) / sqrt(sin^2(pi w / 2p) - sin^2(pi x / p)) and, integrated,
+    m' = -(2 p^2 / pi) ln(1 / cos(pi w / 2p)) H0.  For p -> infinity this is -pi (w / 2)^2 H0."""
+    return -(2 * pitch**2 / math.pi) * math.log(1.0 / math.cos(math.pi * width / (2 * pitch)))
+
+
 def strip_array_eddy(width: float, pitch: float | None, sheet_conductance: float, f: float, n: int = 120) -> dict:
     """Thin strip (sheet conductance S = sigma t) in a uniform normal field of peak H0, alone (pitch
     None) or in an array of equal strips.  Unknown: sheet current K(x) along the strip, zero net
