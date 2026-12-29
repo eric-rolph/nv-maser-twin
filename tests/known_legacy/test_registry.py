@@ -26,8 +26,11 @@ def entries() -> list[Entry]:
 
 
 def test_every_entry_file_is_well_formed(entries: list[Entry]) -> None:
-    """Loading parses every file strictly; here: nothing else hides in the folders."""
-    assert entries, "the registry is empty: delete tests/known_legacy with its tests"
+    """Loading parses every file strictly; here: nothing else hides in the folders.
+
+    An empty registry is not refused here: it is right when no legacy module
+    and no legacy section is left, and the next test says so otherwise.
+    """
     strays = [
         path.relative_to(registry.HERE).as_posix()
         for folder in ("modules", "sections", "defects")
@@ -36,6 +39,10 @@ def test_every_entry_file_is_well_formed(entries: list[Entry]) -> None:
     ]
     assert not strays, f"only entry files belong here: {strays}"
     assert all("\n" not in e.note and e.note for e in entries)
+    broken = [e.path for e in entries if re.search(r"\btwin-(\s|$)", e.note)]
+    assert not broken, f"a package key is wrapped across two lines of the note: {broken}"
+    longest = max(len(f"tests/known_legacy/{e.path}") for e in entries)
+    assert longest <= 95, f"entry path of {longest} characters; the tree had 95 at most"
 
 
 def test_every_legacy_module_and_section_has_exactly_one_entry(entries: list[Entry]) -> None:
@@ -46,10 +53,15 @@ def test_every_legacy_module_and_section_has_exactly_one_entry(entries: list[Ent
     assert not problems, "\n".join(problems)
 
 
-def test_every_entry_names_a_package_of_the_plan(entries: list[Entry]) -> None:
-    unknown = {e.path: e.package for e in entries if e.package not in registry.PACKAGES}
-    assert not unknown, f"not a twin package of the rebuild plan: {unknown}"
-    assert len(set(registry.PACKAGES)) == 16
+def test_the_package_keys_are_the_sixteen_twin_packages_of_the_first_plan(
+    entries: list[Entry],
+) -> None:
+    """An entry with another key does not load (see the malformed entries below)."""
+    assert len(registry.PACKAGES) == len(set(registry.PACKAGES)) == 16
+    assert all(re.fullmatch(r"twin-[a-z]+(-[a-z]+)*", key) for key in registry.PACKAGES)
+    in_use = {e.package for e in entries}
+    assert in_use <= set(registry.PACKAGES)
+    assert len(in_use) >= 2, "premise: the entries are spread over packages"
 
 
 def test_strict_expected_failures_and_defect_entries_agree(entries: list[Entry]) -> None:
@@ -59,10 +71,31 @@ def test_strict_expected_failures_and_defect_entries_agree(entries: list[Entry])
 
 
 def test_software_only_sections_hold_no_device_number(entries: list[Entry]) -> None:
-    """The mark means what it says: such a section is kept, fixed or re-pointed, not replaced."""
+    """The mark means what it says: no field of such a section is named with a
+    physical unit, and the section is kept, fixed or re-pointed, not replaced."""
     marked = [e for e in entries if e.kind == "section" and e.software_only]
+    assert marked, "premise: some sections are software only"
     wrong = [e.target for e in marked if e.disposition in ("replace", "retire")]
     assert not wrong, f"software-only sections cannot be replaced by physics: {wrong}"
+    with_units = {
+        e.target: registry.fields_with_a_unit(registry.section_fields(e.target)) for e in marked
+    }
+    with_units = {section: names for section, names in with_units.items() if names}
+    assert not with_units, f"fields named with a physical unit: {with_units}"
+
+
+def test_a_field_named_with_a_unit_is_recognised() -> None:
+    """The dashboard's colour range was the old operating point in a 'software-only' section."""
+    assert registry.fields_with_a_unit(registry.section_fields("viz")) == ["field_range_tesla"]
+    assert registry.fields_with_a_unit(
+        ["b0_tesla", "b0_gradient_ppm_per_mm", "laser_power_w", "temperature_k",
+         "mode_volume_cm3", "cavity_frequency_ghz", "max_current_amps", "lna_gain_db"]
+    ) == ["b0_tesla", "b0_gradient_ppm_per_mm", "laser_power_w", "temperature_k",
+          "mode_volume_cm3", "cavity_frequency_ghz", "max_current_amps", "lna_gain_db"]
+    assert registry.fields_with_a_unit(
+        ["epochs", "learning_rate", "lr_gamma", "weight_decay", "checkpoint_dir", "top_k_modes",
+         "colormap", "dropout", "mlp_hidden_dims", "update_interval_ms"]
+    ) == []
 
 
 # ── The physics package re-exports nothing ────────────────────────────────────
@@ -205,6 +238,28 @@ def test_modules_are_found_in_the_three_old_namespaces(tmp_path: Path) -> None:
     ]
 
 
+def test_a_defect_entry_is_named_after_its_test_file_and_a_hash_of_the_test_id() -> None:
+    """Derived from the target, so that two packages never collide, and short."""
+    one = registry.expected_path("defect", "tests/test_sample.py::TestA::test_b")
+    other = registry.expected_path("defect", "tests/test_sample.py::TestA::test_c")
+    assert re.fullmatch(r"defects/test_sample\.[0-9a-f]{8}\.yaml", one)
+    assert one != other
+    assert one == registry.expected_path("defect", "tests/test_sample.py::TestA::test_b")
+
+
+def test_the_summary_refuses_a_package_key_that_is_not_in_the_plan(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    with pytest.raises(SystemExit) as stopped:
+        registry._main(["--package", "nope"])
+    assert stopped.value.code == 2
+    assert "invalid choice" in capsys.readouterr().err
+    assert registry._main(["--package", "twin-maser-dynamics"]) == 0
+    listed = capsys.readouterr().out.splitlines()
+    assert any(line.startswith("defect") for line in listed)
+    assert any(line.endswith("src/nv_maser/physics/spectral_maxwell_bloch.py") for line in listed)
+
+
 GOOD = """\
 kind: module
 target: src/nv_maser/physics/thermal.py
@@ -239,7 +294,10 @@ def test_a_good_entry_parses() -> None:
         ("kind: section\ntarget: nv\npackage: twin-maser-core\ndisposition: fix\n"
          "software_only: perhaps\nnote: x\n", "sections/nv.yaml", "software_only"),
         ("kind: defect\ntarget: tests/test_a.py::test_b\npackage: twin-control\n"
-         "audit: ''\nnote: x\n", "defects/test_a.test_b.yaml", "'audit'"),
+         "audit: ''\nnote: x\n", "defects/test_a.a9f6a5ab.yaml", "'audit'"),
+        ("kind: defect\ntarget: tests/test_a.py::test_b\npackage: twin-control\n"
+         "audit: y\nnote: x\n", "defects/test_a.test_b.yaml",
+         "belongs in defects/test_a.a9f6a5ab.yaml"),
     ],
 )
 def test_a_malformed_entry_is_refused(text: str, path: str, message: str) -> None:
@@ -254,7 +312,7 @@ def _write_tests(root: Path, body: str) -> None:
 
 
 DEFECT = Entry(
-    path="defects/test_sample.TestA.test_b.yaml",
+    path=registry.expected_path("defect", "tests/test_sample.py::TestA::test_b"),
     kind="defect",
     target="tests/test_sample.py::TestA::test_b",
     package="twin-maser-core",
@@ -291,7 +349,7 @@ def test_an_expected_failure_needs_strictness_an_entry_and_its_package(tmp_path:
         "tests/test_sample.py::TestA::test_b: the reason must start with "
         "'known legacy defect (twin-maser-core)'",
         "tests/test_sample.py::test_c: expected failure without an entry: add "
-        "defects/test_sample.test_c.yaml",
+        + registry.expected_path("defect", "tests/test_sample.py::test_c"),
     ]
 
 
@@ -334,7 +392,7 @@ def test_a_defect_entry_whose_test_is_repaired_or_gone_is_reported(tmp_path: Pat
     _write_tests(tmp_path, "class TestA:\n    def test_b(self):\n        assert True\n")
     assert registry.defect_problems([DEFECT], tmp_path) == [
         "tests/test_sample.py::TestA::test_b is not an expected failure (repaired or "
-        "removed): delete defects/test_sample.TestA.test_b.yaml"
+        f"removed): delete {DEFECT.path}"
     ]
 
 

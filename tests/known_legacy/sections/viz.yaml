@@ -2,6 +2,7 @@ kind: section
 target: viz
 package: twin-control
 disposition: keep
-software_only: true
+software_only: false
 note: >-
-  Dashboard settings; no device number.
+  Dashboard settings. The colour range field_range_tesla is the old operating point
+  (45 to 55 mT) and must follow the field of the plant that the dashboard shows.

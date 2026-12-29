@@ -6,8 +6,8 @@ packages of one wave delete or re-assign different files:
 * ``modules/<namespace>/<name>.yaml``: one module of the old namespaces
   ``src/nv_maser/physics``, ``src/nv_maser/rl`` and ``scripts``;
 * ``sections/<name>.yaml``: one section of ``SimConfig``;
-* ``defects/<slug>.yaml``: one test that is a strict expected failure because
-  it exposes a defect of legacy code.
+* ``defects/<test file>.<hash>.yaml``: one test that is a strict expected
+  failure because it exposes a defect of legacy code.
 
 The rules are enforced by ``test_registry.py``. This module only reads: it
 finds the targets in the tree, loads the entries and builds the import map of
@@ -22,6 +22,8 @@ from __future__ import annotations
 import argparse
 import ast
 import dataclasses
+import hashlib
+import re
 import sys
 from collections.abc import Iterator
 from pathlib import Path
@@ -68,6 +70,13 @@ KEYS = {
     "defect": {"kind", "target", "package", "audit", "note"},
 }
 
+# A configuration field named with a physical unit holds a number of the
+# device or of its model; a section marked software_only has none.
+UNIT_IN_NAME = re.compile(
+    r"(^|_)(tesla|mm|cm3|m2|nm|hz|khz|mhz|ghz|mw|dbm|db|ppm|amps|ohm|uh|deg|pct)(_|$)"
+    r"|_(k|w|c|t)$"
+)
+
 # The reason of a strict expected failure starts with this and the package key.
 XFAIL_REASON_PREFIX = "known legacy defect"
 
@@ -99,9 +108,11 @@ def expected_path(kind: str, target: str) -> str:
                 return f"modules/{short}/{inner.replace('/', '.')}.yaml"
         raise RegistryError(f"{target}: not a module of {sorted(NAMESPACES)}")
     if kind == "defect":
-        file_part, _, node = target.partition("::")
-        stem = Path(file_part).stem
-        return f"defects/{stem}.{node.replace('::', '.')}.yaml"
+        # Short and still derived from the target: a test id in the file name
+        # made the longest path of the repository 140 characters.
+        stem = Path(target.partition("::")[0]).stem
+        digest = hashlib.sha1(target.encode("utf-8")).hexdigest()[:8]
+        return f"defects/{stem}.{digest}.yaml"
     raise RegistryError(f"unknown kind {kind!r}")
 
 
@@ -179,6 +190,18 @@ def config_sections() -> list[str]:
     return sorted(SimConfig.model_fields)
 
 
+def section_fields(section: str) -> list[str]:
+    """The field names of one section of SimConfig (none for a plain value)."""
+    from nv_maser.config import SimConfig
+
+    model = SimConfig.model_fields[section].annotation
+    return list(getattr(model, "model_fields", {}))
+
+
+def fields_with_a_unit(names: list[str]) -> list[str]:
+    return [name for name in names if UNIT_IN_NAME.search(name)]
+
+
 # ── Import map ────────────────────────────────────────────────────────────────
 
 
@@ -247,7 +270,9 @@ def target_problems(entries: list[Entry], modules: list[str], sections: list[str
     """What breaks the rule 'every target has exactly one entry and the reverse'.
 
     Strict in both directions: a module or section without an entry is
-    reported, and so is an entry whose module or section is gone.
+    reported, and so is an entry whose module or section is gone. Two entries
+    for one target cannot exist: the file name follows from the target
+    (``expected_path``), and ``parse_entry`` refuses any other name.
     """
     problems = []
     for kind, present in (("module", modules), ("section", sections)):
@@ -261,8 +286,6 @@ def target_problems(entries: list[Entry], modules: list[str], sections: list[str
             problems.append(
                 f"{kind} {target} is gone: delete {expected_path(kind, target)}"
             )
-        for target in sorted({t for t in listed if listed.count(t) > 1}):
-            problems.append(f"{kind} {target} has {listed.count(target)} entries")
     return problems
 
 
@@ -383,7 +406,7 @@ def defect_problems(entries: list[Entry], repo: Path = REPO) -> list[str]:
 
 def _main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--package", help="list the entries of one package")
+    parser.add_argument("--package", choices=PACKAGES, help="list the entries of one package")
     parser.add_argument("--imports", action="store_true", help="print the import map")
     args = parser.parse_args(argv)
     entries = load()

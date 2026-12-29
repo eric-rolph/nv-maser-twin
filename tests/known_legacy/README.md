@@ -3,8 +3,8 @@
 Temporary. This folder lists what is left of the old 50 mT concept in the
 twin and names, for each item, the package of the rebuild plan that acts on it
 next. It exists so that packages can replace one domain at a time without
-losing track of the rest, and it is removed by `twin-release` together with
-the last legacy code.
+losing track of the rest. It ends empty when the last legacy code is gone (see
+"How the registry ends").
 
 Nothing has been built or measured; an entry is a statement about code.
 
@@ -19,6 +19,12 @@ packages of one wave never edit the same file.
 | `sections/` | section of `SimConfig` (read from the model at test time) | name of the section |
 | `defects/` | test that is a strict expected failure because it exposes a defect of legacy code | test id, `tests/<file>.py::<Class>::<test>` |
 
+A module entry is `modules/<namespace>/<module>.yaml`, a section entry
+`sections/<section>.yaml`. A defect entry is
+`defects/<test file>.<first 8 hex digits of the SHA-1 of the test id>.yaml`;
+`registry.expected_path("defect", "<test id>")` gives the name, and the test
+that finds an expected failure without an entry prints it.
+
 ```yaml
 kind: module                  # module | section | defect
 target: src/nv_maser/physics/thermal.py
@@ -29,8 +35,10 @@ note: >-
 ```
 
 A section entry also has `software_only: true|false` (true: the section holds
-no number of the device). A defect entry has `audit` (the finding or source
-that explains the failure) in place of `disposition`.
+no number of the device; a section with a field named with a physical unit,
+such as `field_range_tesla`, cannot be marked true). A defect entry has
+`audit` (the finding or source that explains the failure) in place of
+`disposition`.
 
 ## Rules (`test_registry.py`)
 
@@ -40,7 +48,9 @@ The registry is strict in both directions.
    has exactly one entry. A new module or section without an entry fails.
 2. Every entry has a target that exists. An entry whose module or section is
    gone fails.
-3. Every entry names a twin package of the plan.
+3. Every entry names a twin package of the plan. The keys in `registry.py` are
+   the 16 twin packages of the first plan; the package that re-points the
+   entries to a revised plan replaces that list in the same commit.
 4. Every expected failure in `tests/` is
    `@pytest.mark.xfail(strict=True, raises=AssertionError, reason="known legacy defect (<package>): ...")`
    on a test function and has a defect entry; a defect entry whose test is
@@ -66,6 +76,16 @@ The registry is strict in both directions.
 An entry is never deleted while its target exists: a missing entry cannot be
 told from a forgotten one. Nothing is added to the registry to get new code
 through; new code belongs in the new namespaces, outside the registry's reach.
+
+## How the registry ends
+
+The registry is empty when no module is left in the three old namespaces and
+no legacy section is left in `SimConfig`. The tests stay after that: a module
+that returns to an old namespace fails them. If a target is to stay for good
+(a script that was re-pointed, a section of the new configuration), the
+package that closes the registry narrows what counts as legacy in
+`registry.py` (`NAMESPACES`, `config_sections`) in the commit that deletes the
+last entries, and says so in its report; an entry is not deleted to get there.
 
 ## Reading the registry
 
