@@ -1,0 +1,284 @@
+"""Where the numbers of the calculator come from: the design basis, and nothing typed twice.
+
+A design number is read from the basis by its key. An input of the model
+that the basis does not hold as a key is typed once, in
+``nv_maser/imaging/_inputs.py``; the tests here tie each of those to the
+record of the chief check or of the panel study that used it, and a change
+request asks for keys.
+"""
+from __future__ import annotations
+
+import ast
+import dataclasses
+import re
+from pathlib import Path
+
+import numpy as np
+import pytest
+import yaml
+
+import nv_maser.imaging
+from nv_maser import basis
+from nv_maser.imaging import _inputs, coil_network, head
+from nv_maser.imaging.calculator import Limits, make_grid, noise_density
+from nv_maser.imaging.coil import spiral_coil
+from nv_maser.imaging.head import match_capacitors
+
+from . import _reference as ref
+
+PACKAGE = Path(nv_maser.imaging.__file__).parent
+CHANGE_REQUEST = ref.REPO / "docs/design-basis/change-requests/CR-twin-imaging-core-01.yaml"
+
+
+# ── limits of the protocol search ─────────────────────────────────────────────
+
+
+def test_the_limits_of_the_head_are_the_keys_of_the_basis() -> None:
+    limits = Limits()
+
+    assert limits.p_peak == basis.requirement("REQ-RFC-008").limit("rf_peak_power_min_W")
+    assert limits.p_avg == basis.requirement("REQ-RFC-011").limit("rf_average_power_limit_W")
+    assert limits.t_pre == basis.value("rx_preamp_noise_temperature_budget_K")
+    assert limits.n_tau == basis.value("rf_ringdown_time_constants_count")
+    assert limits.t_fix == basis.value("rf_dead_time_fixed_s")
+    assert limits.q_periods_min == _inputs.number_or("rf_pulse_q_periods_min_count", 3.0)
+    assert limits.k_damp == 1.0, "the first build rings down passively"
+    assert limits.n_slices_max == 1, "one frequency per depth station"
+    assert Limits(p_avg=0.5).p_avg == 0.5 and Limits(p_avg=0.5).p_peak == limits.p_peak
+
+
+def test_the_inputs_without_a_key_are_those_of_the_chief_check() -> None:
+    """Typed once; the conventions block of c1 and the requirements say the same."""
+    conventions = ref.c1()["conventions"]
+    limits = Limits()
+
+    assert conventions["derate"] == _inputs.PANEL_DERATING
+    assert conventions["derate_after_tank_shape"] == pytest.approx(basis.value("perf_derating_fraction"))
+    assert conventions["window"] == "disc 15 mm x 2 mm of muscle on the axis"
+    assert head.Head.from_basis().window == (
+        basis.value("perf_window_thickness_m") / 2,
+        basis.value("perf_window_diameter_m") / 2,
+    )
+    assert limits.eta_diff == _inputs.DIFFUSION_FACTOR_SNR
+    # the first issue states the factor in the text of section 8.1; a later issue records the
+    # inputs of its chief check in the results
+    recorded = ref.c1().get("inputs", {}).get("DIFFUSION_FACTOR_SNR")
+    stated = "diffusion factor 1.3" in (ref.REPO / "docs/design-basis/DESIGN_BASIS.md").read_text(encoding="utf-8")
+    assert recorded == _inputs.DIFFUSION_FACTOR_SNR or (recorded is None and stated and limits.eta_diff == 1.3)
+    assert limits.ratio90 == 0.5
+    assert "half the length" in basis.requirement("REQ-RFC-010").parameter
+    assert (limits.t_coil, limits.t_body, limits.te_min) == (300.0, 310.0, 60e-6)
+
+
+def test_every_input_without_a_key_is_named_in_the_change_request() -> None:
+    """The literals of _inputs.py and the change request that asks for their keys list the same names."""
+    tree = ast.parse((PACKAGE / "_inputs.py").read_text(encoding="utf-8"))
+    typed = {
+        target.id
+        for node in tree.body
+        if isinstance(node, ast.Assign)
+        for target in node.targets
+        if isinstance(target, ast.Name) and target.id.isupper()
+    }
+    request = yaml.safe_load(CHANGE_REQUEST.read_text(encoding="utf-8"))
+    asked = {
+        name
+        for change in request["changes"]
+        for name in re.findall(r"`([A-Z][A-Z0-9_]+)`", change["reason"])
+    }
+
+    assert typed, "premise: the module types some inputs"
+    assert typed == asked, f"only in the code: {typed - asked}; only in the request: {asked - typed}"
+    assert request["basis_id"] and request["status"] == "proposed"
+
+
+def test_no_other_module_of_the_package_types_a_design_number_of_the_head() -> None:
+    """The dimensions of plate, coil and stack appear in the code only through their keys."""
+    design_numbers = {
+        "plate_cube_edge_m", "plate_pitch_m", "plate_face_to_skin_m", "coil_radius_inner_m",
+        "coil_radius_outer_m", "coil_wire_centre_to_skin_m", "rf_shield_behind_coil_m",
+        "grad_board_behind_skin_m",
+    }
+    literals = {repr(float(basis.value(key))) for key in design_numbers}
+    literals |= {f"{1e3 * float(basis.value(key)):g} * MM" for key in design_numbers}
+    found = []
+    for path in sorted(PACKAGE.glob("*.py")):
+        if path.name in ("published.py", "coil_network.py"):
+            continue  # instruments of other people; the stack the network was solved for
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            code = line.split("#")[0]
+            if any(re.search(rf"(?<![\w.]){re.escape(literal)}(?![\w.])", code) for literal in literals):
+                found.append(f"{path.name}:{number}: {line.strip()}")
+    assert not found, "\n".join(found)
+
+
+def test_a_key_of_a_later_issue_is_followed_when_it_exists() -> None:
+    present = "plate_cube_edge_m"
+    absent = "no_such_key_in_any_issue_m"
+
+    assert _inputs.has(present) and not _inputs.has(absent)
+    assert _inputs.number_or(present, 99.0) == basis.value(present)
+    assert _inputs.number_or(absent, 99.0) == 99.0
+    assert _inputs.numbers("plate_depth_m") == basis.value("plate_depth_m")
+    with pytest.raises(basis.BasisError, match="must be one number"):
+        _inputs.number("plate_depth_m")
+    with pytest.raises(basis.BasisError, match="must be a list of numbers"):
+        _inputs.numbers(present)
+
+
+# ── the coil of the head and the method of the chief check ────────────────────
+
+
+def test_the_method_is_the_one_the_chief_check_in_force_used() -> None:
+    """The first issue computed the coil with the panel's first-order formulas; the re-issue
+    calibrates it on the eddy-current network and says so in its results."""
+    method = head.method_in_force()
+    calibrated_in_c1 = "coil_calibration" in ref.c1()
+
+    assert method in (head.FIRST_ISSUE, head.REISSUE)
+    assert (method.coil == "network") == calibrated_in_c1
+    assert (basis.basis_id() in head.FIRST_ORDER_COIL_ISSUES) == (not calibrated_in_c1)
+    assert isinstance(head.rf_coil(), coil_network.CalibratedCoil) == calibrated_in_c1
+    with pytest.raises(ValueError, match="unknown coil model"):
+        head.rf_coil(dataclasses.replace(method, coil="guess"))
+
+
+def test_the_coil_is_the_spiral_of_the_basis_in_its_stack() -> None:
+    for method in (head.FIRST_ISSUE, head.REISSUE):
+        coil = head.rf_coil(method)
+        radii = [turn[3] for turn in coil.turns]
+
+        assert len(coil.turns) == basis.value("coil_turns_count")
+        assert radii[0] == pytest.approx(basis.value("coil_radius_inner_m"))
+        assert radii[-1] == pytest.approx(basis.value("coil_radius_outer_m"))
+        assert np.diff(radii) == pytest.approx((radii[-1] - radii[0]) / (len(radii) - 1))
+        assert {turn[2] for turn in coil.turns} == {-basis.value("coil_wire_centre_to_skin_m")}
+        assert coil.shield_z == pytest.approx(
+            -basis.value("coil_wire_centre_to_skin_m") - basis.value("rf_shield_behind_coil_m")
+        )
+        assert coil.wire == ("solid", basis.value("coil_wire_diameter_m"))
+
+
+def test_the_package_data_of_the_network_is_the_record_of_the_verification() -> None:
+    """Generated, not typed: `python -m nv_maser.imaging.coil_network --write` renews it."""
+    assert coil_network.expected_text() == coil_network.DATA.read_text(encoding="utf-8")
+    assert coil_network.main(["--check"]) == 0
+    stored = coil_network.data()
+    assert stored["source"] == coil_network.SOURCE and len(stored["source_sha256"]) == 64
+    assert len(stored["stations"]) == 12, "four stations of three cassettes"
+
+
+def test_the_reference_stack_of_the_network_is_the_one_its_record_was_solved_for() -> None:
+    """The filament model at the reference stack reproduces the 'perfect image' B1 of the record."""
+    stored = coil_network.data()
+    depths = np.array(stored["b1_axis"]["depth_m"])
+    filament = coil_network.reference_coil().b1(np.stack([0 * depths, 0 * depths, depths], 1))[:, 2]
+
+    assert filament == pytest.approx(stored["b1_axis"]["perfect_image_T_per_A"], rel=1e-6)
+
+
+def test_the_calibrated_coil_returns_the_totals_of_the_network_at_its_own_stack() -> None:
+    """At the stack the network was solved for, the calibrated coil gives back its R, Q and B1.
+
+    Total resistance and Q at the twelve station frequencies within 1e-3 (the
+    tissue and circuit terms are the calculator's own); B1 on the axis within
+    1e-6 at the four depths.
+    """
+    stored = coil_network.data()
+    reference = stored["reference"]
+    radii = np.linspace(reference["radius_inner_m"], reference["radius_outer_m"], reference["turns"])
+    coil = coil_network.CalibratedCoil(
+        [(0.0, 0.0, -reference["wire_centre_behind_skin_m"], float(r), 1.0) for r in radii],
+        ("solid", reference["wire_diameter_m"]), -reference["foil_front_behind_skin_m"],
+    )
+    for station in stored["stations"]:
+        found = coil.resistances(station["f_Hz"])
+        assert found["R_total"] == pytest.approx(station["R_total_ohm"], rel=1e-3)
+        assert found["Q"] == pytest.approx(station["Q"], rel=1e-3)
+        assert found["L"] == pytest.approx(station["L_H"], rel=1e-9)
+    depths = np.array(stored["b1_axis"]["depth_m"])
+    axis = np.stack([0 * depths, 0 * depths, depths], 1)
+    assert coil.b1(axis)[:, 2] == pytest.approx(stored["b1_axis"]["T_per_A"], rel=1e-6)
+    assert coil.filament_b1(axis)[:, 2] == pytest.approx(stored["b1_axis"]["perfect_image_T_per_A"], rel=1e-6)
+    assert coil.inductance() == pytest.approx(np.mean([s["L_H"] for s in stored["stations"]]), rel=1e-9)
+
+
+def test_the_network_corrects_the_first_order_coil_in_the_direction_the_verification_found() -> None:
+    """Resistance 6 to 9 % higher, B1 0.4 to 2.2 % lower, inductance 1 % lower; the skin term unchanged."""
+    calibration = coil_network.calibration()
+    reference = coil_network.reference_coil()
+    stored = coil_network.data()
+
+    # proximity with curvature: 15.0 against 11.2 mohm at 10 mm, as the verification states
+    assert calibration.proximity == pytest.approx(1.344, abs=0.003)
+    # a foil thinner than a skin depth loses more than thick copper, the more the lower the frequency
+    assert np.all(np.diff(calibration.foil) < 0) and np.all(calibration.foil > 1.0)
+    first_build = calibration.f_hz <= max(basis.value("plate_larmor_Hz")) * 1.001
+    assert np.all((calibration.foil[first_build] > 1.14) & (calibration.foil[first_build] < 1.31))
+    assert calibration.skin == pytest.approx(1.0, abs=2e-3), "the exact Bessel solution agrees with the network"
+    assert calibration.inductance == pytest.approx(0.989, abs=0.003)
+    assert np.all((calibration.b1 < 0.997) & (calibration.b1 > 0.975))
+    for station in stored["stations"][::4]:
+        first_order = reference.resistances(station["f_Hz"])["R_total"]
+        assert 1.05 < station["R_total_ohm"] / first_order < 1.10
+    assert coil_network.applies_to(5, 0.009, 0.018, 0.001, 0.0045)
+    assert not coil_network.applies_to(10, 0.009, 0.018, 0.001, 0.0045)
+    assert not coil_network.applies_to(5, 0.009, 0.018, 0.001, 0.0040)
+
+
+def test_the_generator_of_the_network_data_reports_a_stale_file(tmp_path, monkeypatch, capsys) -> None:
+    stale = tmp_path / "coil_network.yaml"
+    stale.write_text("source: something else\n", encoding="utf-8")
+    monkeypatch.setattr(coil_network, "DATA", stale)
+
+    assert coil_network.main(["--check"]) == 1
+    assert "run with --write" in capsys.readouterr().err
+    assert coil_network.main(["--write"]) == 0
+    assert stale.read_text(encoding="utf-8") == coil_network.expected_text()
+    assert coil_network.main(["--check"]) == 0
+    monkeypatch.setattr(coil_network, "_repository", lambda: None)
+    assert coil_network.main(["--check"]) == 2
+
+
+# ── small pieces of the calculator ────────────────────────────────────────────
+
+
+def test_the_match_presents_fifty_ohm_and_says_when_it_cannot() -> None:
+    r, inductance, w0 = 0.105, 0.4965e-6, 2 * np.pi * 2.6965e6
+    c_parallel, c_series = match_capacitors(r, w0, inductance)
+    tank = 1 / (1j * w0 * c_parallel + 1 / (r + 1j * w0 * inductance))
+    seen = tank + 1 / (1j * w0 * c_series)
+
+    assert seen.real == pytest.approx(50.0, rel=1e-9)
+    assert abs(seen.imag) < 1e-6
+    assert np.isnan(match_capacitors(1.0, 2 * np.pi * 1e5, inductance)).all(), (
+        "a coil whose parallel resistance is below 50 ohm cannot be matched with two capacitors"
+    )
+
+
+def test_the_noise_density_is_the_sum_of_three_johnson_sources() -> None:
+    resistances = dict(R_total=0.105, R_body=0.001)
+    limits = Limits(t_pre=75.0)
+    k = 1.380649e-23
+
+    assert noise_density(resistances, limits) == pytest.approx(
+        4 * k * (300.0 * 0.104 + 310.0 * 0.001 + 75.0 * 0.105)
+    )
+
+
+def test_the_grid_is_cell_centred_and_a_quadrant_counts_four_times() -> None:
+    quarter = make_grid(0.010, half_xy=8e-3, dxy=1e-3, zspan=1e-3, dz=0.25e-3)
+    full = make_grid(0.010, half_xy=8e-3, dxy=1e-3, zspan=1e-3, dz=0.25e-3, quadrant=False)
+
+    assert len(full["cols"]) == 4 * len(quarter["cols"])
+    assert quarter["area"] == 4 * full["area"] == pytest.approx(4e-6)
+    assert quarter["cols"].min() == pytest.approx(0.5e-3) and full["cols"].min() == pytest.approx(-7.5e-3)
+    assert quarter["z"][0] == pytest.approx(0.009) and quarter["z"][-1] == pytest.approx(0.011)
+    assert make_grid(0.0005)["z"][0] == pytest.approx(0.1e-3), "the grid never reaches into the probe"
+
+
+def test_the_first_order_coil_of_the_basis_has_the_inductance_the_first_issue_printed() -> None:
+    """0.4965 uH: the filament formula with numerically integrated mutuals and the image in the foil."""
+    coil = spiral_coil(0.009, 0.018, 5, -0.0012, ("solid", 1e-3), shield_z=-0.0057)
+
+    assert coil.inductance() == pytest.approx(0.4965e-6, rel=1e-3)

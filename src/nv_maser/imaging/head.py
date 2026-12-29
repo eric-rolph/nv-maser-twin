@@ -64,7 +64,15 @@ FIRST_ISSUE = Method("first issue", coil="first_order", train_decay=None)
 #: The chief check of the re-issue: coil calibrated on the network, decay of
 #: the train reported with the factors of the explicit trains of the second
 #: verification (its section 4.6).
-REISSUE = Method("re-issue", coil="network", train_decay=(1.56, 1.48, 0.15))
+REISSUE = Method(
+    "re-issue",
+    coil="network",
+    train_decay=(
+        _inputs.TRAIN_DIFFUSION_FACTOR_MUSCLE,
+        _inputs.TRAIN_DIFFUSION_FACTOR_FLUID,
+        _inputs.TRAIN_MIXING_WEIGHT,
+    ),
+)
 #: Issues of the basis whose chief check used the first-order coil.
 FIRST_ORDER_COIL_ISSUES = ("DB-2026-12-29",)
 
@@ -102,12 +110,59 @@ def rf_coil(method: Method | None = None) -> Coil:
     )
 
 
-def _match(r_total: float, w0: float, inductance: float) -> tuple[float, float]:
-    """Capacitor across the coil and in series for a match to 50 ohm, F."""
+def match_capacitors(r_total: float, w0: float, inductance: float) -> tuple[float, float]:
+    """Capacitor across the coil and capacitor in series for a match to 50 ohm, F.
+
+    The capacitor across the coil brings the conductance of the tank to
+    1/50 S; the series capacitor cancels what is left of the reactance. A
+    coil whose parallel resistance ``(w0 L)^2 / R`` is 50 ohm or less cannot
+    be matched this way: both values are NaN.
+    """
     g = r_total / (r_total**2 + (w0 * inductance) ** 2)
     b = w0 * inductance / (r_total**2 + (w0 * inductance) ** 2)
     x = -math.sqrt(max(g / MATCH_IMPEDANCE_OHM - g * g, 0.0))
+    if x == 0.0:
+        return math.nan, math.nan
     return (b + x) / w0, g / (-x * MATCH_IMPEDANCE_OHM * w0)
+
+
+#: Quantities of an operating point that exist only when a protocol was found.
+_PROTOCOL_QUANTITIES = (
+    "pulse_180_s", "acquisition_s", "echo_spacing_s", "echo_count", "repetition_time_s",
+    "slice_fwhm_m", "slice_fwhm_rectangular_pulses_m", "slice_bandwidth_Hz", "peak_power_W",
+    "peak_current_A", "tank_voltage_V", "average_power_W", "gradient_times_echo_spacing_T_s_per_m",
+    "tank_shape_factor", "pulse_180_rectangular_optimum_s", "train_decay_muscle_s",
+    "train_decay_fluid_s", "fluid_over_muscle",
+)
+
+
+def _no_protocol(r: dict[str, Any], depth_m: float) -> dict[str, Any]:
+    """The operating point of a probe for which the search found no protocol: SNR exactly 0."""
+    w0 = 2 * math.pi * r["f0"]
+    c_parallel, c_series = match_capacitors(r["R_total"], w0, r["L"])
+    point: dict[str, Any] = dict(
+        depth_m=depth_m,
+        feasible=False,
+        zero_signal=bool(r["zero_signal"]),
+        b0_T=r["b0"],
+        gradient_T_per_m=abs(r["grad"]),
+        larmor_Hz=r["f0"],
+        c_parallel_F=c_parallel,
+        c_series_F=c_series,
+        b1_perp_T_per_A=r["b1p_per_a"],
+        resistance_total_ohm=r["R_total"],
+        q=r["Q"],
+        inductance_H=r["L"],
+        coil_bandwidth_Hz=r["f0"] / r["Q"],
+        dead_time_s=r["t_dead"],
+        snr_per_root_second_rectangular_pulses=0.0,
+        snr_per_root_second_rectangular_optimum=0.0,
+        snr_per_root_second=0.0,
+        snr_per_root_second_derated=0.0,
+        time_to_snr20_s=math.inf,
+    )
+    point.update(dict.fromkeys(_PROTOCOL_QUANTITIES))
+    return point
 
 
 def operating_point(
@@ -127,13 +182,19 @@ def operating_point(
     factor) and the result is derated by the fraction of the design basis for
     interference and front-end loss; tank=False: the calculator alone
     (rectangular pulses, white noise), derated as the imaging memo did.
+
+    A probe without a protocol (no pulse inside the power limits, or a coil
+    field parallel to B0) has ``feasible = False`` and an SNR of exactly 0;
+    the quantities of the protocol are None.
     """
     r = sequence_optimum(
         probe, depth_m, tissue, limits, window=window,
         t180_list=T180_FINE if fine else T180_PANEL, full_output=tank,
     )
     rows = r.pop("rows", [])
-    k, wrel, snr_rect_opt, t180_rect_opt = 1.0, 1.0, r["snr_rt_s"], r.get("t180")
+    if not r["feasible"]:
+        return _no_protocol(r, depth_m)
+    k, wrel, snr_rect_opt, t180_rect_opt = 1.0, 1.0, r["snr_rt_s"], r["t180"]
     if tank:
         per_t: dict[float, dict[str, Any]] = {}
         for row in rows:
@@ -159,12 +220,13 @@ def operating_point(
         eta_muscle, eta_fluid, weight = method.train_decay
         tm = train_decay_s("muscle", r["grad"], r["te"], r["b0"], weight, eta_muscle)
         tf = train_decay_s("free_fluid", r["grad"], r["te"], r["b0"], weight, eta_fluid)
-    c_parallel, c_series = _match(rc["R_total"], w0, rc["L"])
+    c_parallel, c_series = match_capacitors(rc["R_total"], w0, rc["L"])
     snr = r["snr_rt_s"] * k
     derating = _inputs.number("perf_derating_fraction") if tank else _inputs.PANEL_DERATING
     return dict(
         depth_m=depth_m,
         feasible=True,
+        zero_signal=False,
         b0_T=r["b0"],
         gradient_T_per_m=abs(r["grad"]),
         larmor_Hz=r["f0"],
@@ -258,8 +320,8 @@ class Head:
         damping = _inputs.number("rf_q_damping_factor_min")
         transient = _inputs.number("rf_q_damping_transient_max_s")
         return {
-            "receiver_22K": dict(t_pre=22.0),
-            "peak_power_60W": dict(p_peak=60.0),
+            "receiver_22K": dict(t_pre=_inputs.TABLE_RECEIVER_K),
+            "peak_power_60W": dict(p_peak=_inputs.TABLE_PEAK_POWER_W),
             "bring_up_amplifier": dict(p_peak=bring_up),
             "damping_10us": dict(k_damp=damping, t_fix=transient),
             "damping_30us": dict(k_damp=damping, t_fix=3 * transient),

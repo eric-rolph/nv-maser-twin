@@ -36,6 +36,17 @@ PANEL_DERATING = 0.7
 """Derating of the imaging memo (4.5.5) for rows of rectangular pulses: 0.88 x 0.80 x 0.98."""
 NDFEB_DENSITY_KG_PER_M3 = 7500.0
 """Density used for the masses of the magnet families in the panel's comparison."""
+TRAIN_DIFFUSION_FACTOR_MUSCLE = 1.56
+"""Diffusion factor over the whole train for muscle, as the re-issued chief check reports the
+decay of the train (explicit trains of the second verification, its section 4.6)."""
+TRAIN_DIFFUSION_FACTOR_FLUID = 1.48
+"""The same for free fluid."""
+TRAIN_MIXING_WEIGHT = 0.15
+"""Weight of 1/T1 in the reported decay of the train (the same source)."""
+TABLE_RECEIVER_K = 22.0
+"""Receiver noise temperature of the row "with a 22 K receiver" of section 8.1."""
+TABLE_PEAK_POWER_W = 60.0
+"""Peak power of the row "60 W at the coil" of section 8.1."""
 
 #: Gradient board as the imaging memo drew it (section 4.6): rectangular
 #: spiral sections at 0.8 mm pitch. Gx: two sections x = 10..36 mm,

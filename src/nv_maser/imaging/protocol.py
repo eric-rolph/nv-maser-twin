@@ -24,6 +24,9 @@ ACQUISITION_MULTIPLES = (0.5, 0.75, 1.0, 1.5, 2.0, 3.0, 4.5, 7.0, 11.0, 18.0, 30
 TRAIN_MULTIPLES = (0.6, 1.0, 1.5, 2.2)
 #: Recovery times tried, in units of T1.
 RECOVERY_MULTIPLES = (0.4, 0.7, 1.0, 1.26, 1.8, 2.5)
+#: B1 on the axis is parallel to B0 when its perpendicular part is below this
+#: fraction of its magnitude: rounding leaves about 1e-16, no real coil 1e-9.
+ZERO_SIGNAL_FRACTION = 1e-9
 
 
 def sequence_optimum(
@@ -44,6 +47,10 @@ def sequence_optimum(
     6 to 600 us), the acquisition window, the train, the repetition and the
     number of interleaved slices, under the peak and average RF power limits
     of *lim*. ``full_output=True`` adds every row tried as ``"rows"``.
+
+    The pulses are calibrated on the axis. Where the coil field there is
+    parallel to B0 nothing nutates and nothing is received: the result is
+    ``snr_rt_s = 0.0`` exactly, ``feasible = False`` and ``zero_signal = True``.
     """
     lim = lim or Limits()
     if grid is None:
@@ -69,6 +76,9 @@ def sequence_optimum(
     t_dead = lim.t_fix + lim.n_tau * tau_ring
     if t180_list is None:
         t180_list = np.geomspace(6e-6, 600e-6, 14)
+    zero_signal = not b1pc > ZERO_SIGNAL_FRACTION * fld["b1_c"]
+    if zero_signal:
+        t180_list = ()
     best = None
     rows = []
     for t180 in t180_list:
@@ -133,7 +143,8 @@ def sequence_optimum(
                         best = row
     out: dict[str, Any] = dict(
         name=probe.name, depth=depth, tissue=tissue, b0=b0c, f0=f0, grad=gc, b1p_per_a=b1pc,
-        t1=t1, t2=t2, t_dead=t_dead, noise_v_rthz=math.sqrt(n0), **{k: res[k] for k in res},
+        t1=t1, t2=t2, t_dead=t_dead, noise_v_rthz=math.sqrt(n0), zero_signal=zero_signal,
+        **{k: res[k] for k in res},
     )
     if best is None:
         out.update(snr_rt_s=0.0, feasible=False)
