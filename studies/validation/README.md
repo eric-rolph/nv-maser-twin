@@ -82,8 +82,8 @@ problem; `check S04 S11` looks at the named items and prints every row. A proble
 - a requirement that is not met without an entry in the study's `waivers.json`.
 
 `waivers.json` maps a requirement to the reason why the gate may pass meanwhile and where it is
-tracked, for example `{"REQ-RFC-012": "CR-vp-rfchain-01 asks for 230 us"}`. The row stays visible as
-not met in every listing.
+tracked, in the form `{"REQ-XXX-000": "CR-example-01 asks for 0.0011 s"}` (a made-up requirement and
+request, to show the form). The row stays visible as not met in every listing.
 
 `python studies/validation/collect.py` prints the same table; `--check`, `--only S04,S11` and
 `--write` work as before.

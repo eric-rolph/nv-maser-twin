@@ -233,24 +233,24 @@ python -m nv_maser.basis sync                       # renew the package copy aft
 
 ### When the basis is wrong or cannot be met: a change request
 
-Do not bend a result or a test to fit, and do not change the basis. Report it and carry on with the value of the basis. A change request is a file `docs/design-basis/change-requests/CR-<package>-<nn>.yaml`:
+Do not bend a result or a test to fit, and do not change the basis. Report it and carry on with the value of the basis. A change request is a file `docs/design-basis/change-requests/CR-<package>-<nn>.yaml`. The example below is made up to show the form: its package, key, numbers and requirements do not exist, and no such request was filed.
 
 ```yaml
-id: CR-vp-rfchain-01                 # the file name without .yaml
-package: vp-rfchain
+id: CR-example-01                    # the file name without .yaml
+package: example
 date: "2026-12-29"
 basis_id: DB-2026-12-29              # the basis the request was written against
-basis_sha256: 537b...                # python -m nv_maser.basis show
+basis_sha256: 0123...                # python -m nv_maser.basis show
 status: proposed                     # proposed | accepted | rejected | applied; only the steward changes it
-summary: Dead time of the passive front end is longer than the basis assumes
+summary: The example time is longer than the basis assumes
 changes:
-  - key: rf_dead_time_passive_s      # a parameter key, or `requirement: REQ-RFC-012` with `field: value`
-    old: [0.000191, 0.000199, 0.000219, 0.000281]
-    new: [0.000205, 0.000214, 0.000236, 0.000302]
-    reason: ring-down with the real amplifier output impedance
+  - key: example_time_s              # a parameter key, or `requirement: REQ-XXX-000` with `field: value`
+    old: [0.001, 0.002]              # the value in the basis the request was written against
+    new: [0.0011, 0.0022]
+    reason: what the model shows and why the old value cannot hold
 evidence:
-  - studies/validation/S04_txrx_chain/results.json    # the record, the row, the script
-affected_requirements: [REQ-RFC-012, REQ-SEQ-004]
+  - studies/validation/S00_example/results.json    # the record, the row, the script
+affected_requirements: [REQ-XXX-000, REQ-XXX-001]
 decision: ""                         # the steward's note when the status changes
 ```
 
@@ -268,9 +268,11 @@ python -m nv_maser.results verify            # every item and requirement: prove
 ```
 
 - The solver is validated against a closed form, a published device or an independent method before it is used, and the record states the error found.
-- A record is stale when the design basis, the script, a study module it imported or a named input file changed since the run. Run the study again; do not edit a record.
+- A record is stale when the design basis, the script, a module it imported from `studies/`, `tests/` or `src/` (a solver of the package included) or a named input file changed since the run. Run the study again; do not edit a record.
 - A requirement that a study does not meet is reported as not met. `waivers.json` in the study folder gives the reason why the gate may pass meanwhile; the row stays visible.
-- The tests do not fail on a stale record; `check` and `verify` do. The integration step runs them.
+- A limit taken from the basis names its key (`key=`) and is recorded in the unit of that key: the checker compares a `<=` or `>=` limit with the value of the key.
+- The tests fail on any open problem of any committed record (a failing or inconsistent row, a quick run, a script or input changed after the run), with one exception: a record computed for an earlier issue of the design basis. That is reported by `check` and `verify`, which the step that re-issues the basis runs, and the studies are then run again.
+- In the manifest a requirement is `pass` only when every item the basis names for it has evidence. A requirement that also names a bench test, or a simulation recorded in the hardware repository, is `simulated: met` at most: nothing has been built.
 
 ### Pins
 
@@ -288,6 +290,7 @@ def test_the_crossing_field_is_the_zero_field_splitting_over_gamma():
 - The test returns the quantity as the code computes it. The reference is a key of the design basis wherever one exists (`index=` picks one entry of a list). Only where the basis has no key may the reference be typed in, with `expected=` and `source=`.
 - Every pin names its requirement and a tolerance (`rel=`, `abs=`, traceable to the requirement).
 - A meta-test scales every pinned quantity by +5 % and fails on a pin that does not notice. A pin on a zero, or with a tolerance of 5 % or more, does not pass it.
+- A pinned function takes no arguments (no fixtures): it is also called outside pytest. A quantity read from a file names that file with `reads=[...]`, relative to the repository, so that the regression record (S23) goes stale when the file changes.
 - Declare pins in the test folder of your own package. `tests/_pins.py` holds the mechanism only.
 
 ---

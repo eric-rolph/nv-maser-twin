@@ -4,8 +4,10 @@ The hardware repository (nv-maser-hardware) takes two things from this one, and 
 
 1. the design basis, `docs/design-basis/design_basis.yaml`, which it vendors unedited with its
    SHA-256 (`python -m hwcheck spec vendor`, interface IF-12 of the design basis);
-2. this folder, which it vendors as a whole with one SHA-256 per file
-   (`python -m hwcheck spec vendor-exports --from <twin>/exports/hardware --commit <hash>`).
+2. this folder, which it will vendor as a whole with one SHA-256 per file. The command for that
+   (planned as `python -m hwcheck spec vendor-exports --from <twin>/exports/hardware --commit <hash>`)
+   belongs to the hardware package hw-foundation and does not exist on the hardware integration
+   branch yet; only `spec vendor` does.
 
 Nothing flows the other way except files that a study copies into its own inputs folder with the
 hardware commit and a hash.

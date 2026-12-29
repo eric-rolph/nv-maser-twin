@@ -18,15 +18,17 @@ benchmarks/` and `python -m mypy` were clean.
   design number. No field uses it yet.
 - **`nv_maser.results`**: the record of a validation item (schema version 1), its checker and the
   manifest. Commands `python -m nv_maser.results run | check | build | verify`. A record is stale
-  when the design basis, the script, a study module it imported or a named input file changed; the
-  checker recomputes every verdict from the recorded numbers.
+  when the design basis, the script, a module it imported from `studies/`, `tests/` or `src/`, or a
+  named input file changed; the checker recomputes every verdict from the recorded numbers and
+  compares a `<=` or `>=` limit that names a basis key with the value of that key.
 - **`studies/validation/owners.yaml`**: which package delivers the record of which item.
 - **S22** (`studies/validation/S22_chief_checks/`): the chief checks c1, c2 and c3 run again and
   carried into a record; a second run reproduces the committed results of all three exactly.
 - **S23** (`studies/validation/S23_regression/`): the state of the pin registry per requirement,
   with the owner of each open row.
 - **`tests/_pins.py`**: the pin harness, and a meta-test that scales every pinned quantity by +5 %
-  and fails on a pin that does not notice. Seven pins of this package.
+  and fails on a pin that does not notice. Seven pins of this package. A pinned function takes no
+  fixtures, and names the files it reads with `reads=`.
 - **`tests/conftest.py`**: markers `slow`, `needs_ngspice`, `needs_ngsolve`, `needs_gmsh`;
   `NV_MASER_REQUIRE_TOOLS=1` turns a skip for a missing tool into a failure.
 - Extras `sim` (scikit-fem, qutip, gmsh, meshio, trimesh) and `fem3d` (ngsolve). Nothing was
@@ -47,14 +49,25 @@ benchmarks/` and `python -m mypy` were clean.
   schema of `SimConfig` and its dumped defaults are identical before and after, and
   `config/default.yaml` differs in two header lines only.
 - `mypy` also checks `basis`, `constants.py`, `results` and `settings` (29 files instead of 13).
-- A requirement in the manifest is `pass` only when every simulation of this repository that the
-  basis names for it has a judged, passing row; with fewer it is `partly proven`.
+- A requirement in the manifest is `pass` only when every item the basis names for it has evidence.
+  One that also names a bench test or a simulation recorded in the hardware repository is
+  `simulated: met` at most, with `awaiting_bench` and `awaiting_elsewhere` listed; with simulations
+  of this repository outstanding it is `simulated: in part`. Nothing has been built.
+- `python -m nv_maser.results check` lists the verdict of each record (`recorded, nothing judged`
+  for one whose rows only inform); `collect.py` prints the first collector's line as before.
 
 ## Broke
 
-- A study's `results.json` written from now on records the hash of its `run.py` and of the study
-  modules it imported. Editing one of them after the run makes the record stale; run the study
-  again. Records written before carry no such hashes and are judged as before.
+- A study's `results.json` written from now on records the hash of its `run.py` and of every module
+  it imported from `studies/`, `tests/` or `src/` (not the record keeping itself). Editing one of
+  them after the run makes the record stale; run the study again. Records written before carry no
+  such hashes and are judged as before.
+- The test suite fails on any open problem of any committed record: a row that is not met without
+  a waiver, a quick run, a failed solver check, an inconsistent verdict, or a script, module or
+  input file changed after the run. Only a record computed for an earlier issue of the design
+  basis is tolerated by the tests; `check` and `verify` report it.
+- A requirement row with `key=` and a `<=` or `>=` limit must carry the value of that key, in its
+  unit; anything else is reported as inconsistent.
 - `python studies/validation/collect.py --write` writes a `MANIFEST.json` with more fields (`items`,
   `requirements`, `summary`); the four fields of the first manifest are kept.
 - `ruff` now reads `studies/validation/`. Code there has to pass `ruff check`.

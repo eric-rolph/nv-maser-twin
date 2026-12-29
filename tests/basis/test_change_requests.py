@@ -135,16 +135,16 @@ def test_every_change_request_in_the_repository_has_the_form():
 def test_a_request_that_breaks_the_form_is_reported(example, change, message):
     request = copy.deepcopy(example)
     change(request)
-    found = problems("CR-vp-rfchain-01.yaml", request)
+    found = problems(f"{example['id']}.yaml", request)
     assert any(message in text for text in found), found
 
 
 def test_a_change_of_a_requirement_names_its_field(example):
     request = copy.deepcopy(example)
     request["changes"] = [{"requirement": "REQ-RFC-012", "old": "199 us", "new": "214 us", "reason": "r"}]
-    assert any("which field" in text for text in problems("CR-vp-rfchain-01.yaml", request))
+    assert any("which field" in text for text in problems(f"{example['id']}.yaml", request))
     request["changes"][0]["field"] = "value"
-    assert problems("CR-vp-rfchain-01.yaml", request) == []
+    assert problems(f"{example['id']}.yaml", request) == []
 
 
 @pytest.mark.parametrize("name", ["request.yaml", "CR-vp-rfchain-1.yaml", "CR-vp_rfchain-01.yaml", "CR-vp-rfchain-01.yml"])
@@ -154,3 +154,17 @@ def test_the_file_name_is_part_of_the_form(example, name):
 
 def test_a_file_that_is_no_mapping(example):
     assert problems("CR-vp-rfchain-01.yaml", ["a"]) == ["CR-vp-rfchain-01.yaml: not a mapping"]
+
+
+def test_the_example_in_the_guide_cannot_be_taken_for_a_filed_request(example):
+    """It named a real package, a real key and real requirements with numbers that were
+    not those of the basis."""
+    from nv_maser import basis
+
+    loaded = basis.load()
+    text = (REPO / "CONTRIBUTING.md").read_text(encoding="utf-8")
+    assert "The example below is made up" in text
+    assert example["package"] == "example"
+    assert all(change.get("key") not in loaded for change in example["changes"])
+    assert not set(example["affected_requirements"]) & set(loaded.requirements)
+    assert not (REPO / example["evidence"][0]).exists()
