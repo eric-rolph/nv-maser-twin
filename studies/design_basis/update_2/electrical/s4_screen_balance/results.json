@@ -1,0 +1,2226 @@
+{
+ "id": "U2-ELE-s4",
+ "title": "Screen, coil balance, body current in a pulse, reference coil, content of T-V16",
+ "quick": false,
+ "seed": 20261229,
+ "evidence_class": "model (M): every number below comes from a simulation or a closed form; nothing was built or measured",
+ "sources": {
+  "design basis, re-issue": {
+   "tree": "worktree nv-maser-twin-pkg-basis-reissue",
+   "branch": "advance/pkg-basis-reissue",
+   "commit": "6122825",
+   "uncommitted_changes_in_the_files_read": false,
+   "file": "docs/design-basis/design_basis.yaml",
+   "basis_id": "DB-2026-12-29-R1",
+   "sha256": "48af78195e7f2393bfb15d3d9992905f2ac6feb9439605f767a53da7e6e31bc5"
+  },
+  "study S03 (screen and conductor solvers; record of its screen rows and capacitances)": {
+   "tree": "worktree nv-maser-twin-pkg-vp-coil",
+   "branch": "advance/pkg-vp-coil",
+   "commit": "d35b211",
+   "uncommitted_changes_in_the_files_read": false,
+   "folder": "studies/validation/S03_rf_coil_fields",
+   "sha256": {
+    "eslib.py": "78909cfbcbc2433a11cb8a0500201589d0e4a9dda3f05d6b7afbf81454fc2989",
+    "rflib.py": "f8beacdbb49c2be00ea1e2664f3add445c5d1a32f12ceb75256fadf1d0145ff7",
+    "results.json": "9afafe1201b0957072c4fa3ffa1e3535d6d05320458de6097fbfbf16789e859b"
+   }
+  },
+  "study S07 (record: capacitance of every turn, rejections, reference coils, injected tone)": {
+   "tree": "worktree nv-maser-twin-pkg-vp-env",
+   "branch": "advance/pkg-vp-env",
+   "commit": "9622b04",
+   "uncommitted_changes_in_the_files_read": false,
+   "folder": "studies/validation/S07_interference",
+   "sha256": {
+    "results.json": "12364628e1d4a04d1b9efb8c9497c47fe1cdbb23d7792a0f6256f26689d874ae"
+   }
+  },
+  "study S04 (stations, section values)": {
+   "tree": "this repository",
+   "branch": "advance/pkg-basis-update-2b",
+   "commit": "45e91b9",
+   "uncommitted_changes_in_the_files_read": false,
+   "folder": "studies/validation/S04_txrx_chain",
+   "sha256": {
+    "frontend.py": "a5f9014a1973faf9a2c1a95a9f37cf01a7e7d76c7178c256f58729cc8ae5e722",
+    "parts.py": "9c5fac896297f9efc1ed89c92211bf2d29a3d8cbb897b2353173052dc087996f"
+   }
+  }
+ },
+ "inputs": [
+  {
+   "name": "capacitance of each turn to the skin, F (inner turn first)",
+   "value": [
+    4.6612632192793196e-12,
+    4.802540091782234e-12,
+    5.725645349632265e-12,
+    6.767248337247338e-12,
+    9.892188784775078e-12
+   ],
+   "source": "M: record of S07, near field (31.8 pF in all; S03 finds 29.7 pF with another cover permittivity)"
+  },
+  {
+   "name": "share of the tank voltage on each turn",
+   "value": [
+    0.12342726929496609,
+    0.17984960201658914,
+    0.22194661295903015,
+    0.24466963668028036,
+    0.23010687904913435
+   ],
+   "source": "M: record of S07 (inductance matrix of the five turns over the foil)"
+  },
+  {
+   "name": "capacitance coil to screen and screen to skin, F",
+   "value": [
+    1.6645395295543834e-10,
+    5.769926227424504e-11
+   ],
+   "source": "M: record of S07, comb of 2 mm pitch with 0.2 mm slots; split per turn as the solid screen of S03"
+  },
+  {
+   "name": "body model of T-V13, ohm",
+   "value": 1000.0,
+   "source": "design basis, T-V13"
+  },
+  {
+   "name": "uncertainty of the electrical zero before it is measured",
+   "value": 0.03,
+   "source": "E: S07 finds 0.528, S03 0.576 for another cover permittivity; uniform +-0.03 about the S07 value"
+  },
+  {
+   "name": "distance comb to skin and comb to wire copper in the stack of the re-issue, m",
+   "value": [
+    0.0007,
+    9.499999999999999e-05
+   ],
+   "source": "head_cover_thickness_m; head_screen_stack_m less the 35 um it allows for copper"
+  },
+  {
+   "name": "what the magnetic coupling of the ground current alone would read, dB",
+   "value": {
+    "ground lead in the coil plane beside the winding (4.9 nH)": 23.45734740232532,
+    "ground lead on the foil, 25 mm beside the axis (0.62 nH)": 41.43373685584106,
+    "ground lead across the coil on the foil (0.40 nH)": 45.09062582865499,
+    "return coaxial with the coil (72 pH or less)": 60.0,
+    "capacitive path only": null
+   },
+   "source": "record of S07, lead_dress (examples; the basis gives no lead dress) and its 72 pH for 60 dB"
+  },
+  {
+   "name": "pass values of the three single-measure readings, dB",
+   "value": {
+    "contact": 18.753739977084283,
+    "screen": 30.021576930639092,
+    "balance": 26.434237092920675
+   },
+   "source": "this study: the value of S07 at the limit of each measure, less 2 dB for the reading"
+  }
+ ],
+ "validation": [
+  {
+   "check": "effective capacitance of the single-ended coil from the turn values (F)",
+   "value": 1.6820391257933784e-11,
+   "expected": 1.6820391257933784e-11,
+   "error": 0.0,
+   "tolerance": 1e-06,
+   "relative": true,
+   "reference": "record of S07 (its nodal solution of the winding)",
+   "passed": true
+  },
+  {
+   "check": "electrical zero that nulls the coil (share of the tank voltage)",
+   "value": 0.528131231110819,
+   "expected": 0.5281312311108189,
+   "error": 2.1021726404818426e-16,
+   "tolerance": 1e-06,
+   "relative": true,
+   "reference": "record of S07",
+   "passed": true
+  },
+  {
+   "check": "capacitance left by two equal series capacitors (F)",
+   "value": 8.959483665756667e-13,
+   "expected": 8.959483665756667e-13,
+   "error": 0.0,
+   "tolerance": 1e-06,
+   "relative": true,
+   "reference": "record of S07",
+   "passed": true
+  },
+  {
+   "check": "body current of the single-ended coil at 10 mm from the network against w C_eff V (A r.m.s.)",
+   "value": 0.04890342113880675,
+   "expected": 0.04890342113880675,
+   "error": 0.0,
+   "tolerance": 1e-09,
+   "relative": true,
+   "reference": "closed form",
+   "passed": true
+  },
+  {
+   "check": "tank voltage of the network at 10 mm against the design basis (V peak)",
+   "value": 242.68216088358437,
+   "expected": 242.6,
+   "error": 0.0003386681104055194,
+   "tolerance": 0.002,
+   "relative": true,
+   "reference": "rf_tank_voltage_model_V",
+   "passed": true
+  },
+  {
+   "check": "body current on a balanced source with two equal capacitors against w C V of the capacitance they leave (A r.m.s.)",
+   "value": 0.0026048704585637625,
+   "expected": 0.0026048704585637603,
+   "error": 8.32442295870097e-16,
+   "tolerance": 1e-09,
+   "relative": true,
+   "reference": "closed form",
+   "passed": true
+  },
+  {
+   "check": "two equal series capacitors on an amplifier with one grounded pole at 10 mm against the closed form (A r.m.s.)",
+   "value": 0.01431822262399776,
+   "expected": 0.014318222623997758,
+   "error": 1.211549451025688e-16,
+   "tolerance": 1e-09,
+   "relative": true,
+   "reference": "closed form: every turn rides on the voltage across the capacitor of the grounded side, w C |i Z_in + x v_t|",
+   "passed": true
+  },
+  {
+   "check": "the same against the balanced-feed model of the design basis at 10 mm (A r.m.s.)",
+   "value": 0.0026048704585637625,
+   "expected": 0.002419,
+   "error": 0.07683772573946356,
+   "tolerance": 0.1,
+   "relative": true,
+   "reference": "safe_body_rf_current_unscreened_balanced_model_A (c1, scaled from the second verification)",
+   "passed": true
+  },
+  {
+   "check": "single-ended coil against the model of the design basis at 10 mm (A r.m.s.)",
+   "value": 0.04890342113880675,
+   "expected": 0.04515,
+   "error": 0.08313225113636213,
+   "tolerance": 0.12,
+   "relative": true,
+   "reference": "safe_body_rf_current_unscreened_model_A (c1, scaled from the second verification)",
+   "passed": true
+  },
+  {
+   "check": "screen whose ground is lost, tied to ground by 1 mF instead: current falls back to that of the grounded screen (A r.m.s.)",
+   "value": 0.0009780828222260894,
+   "expected": 0.000978068422776135,
+   "error": 1.4722333958582087e-05,
+   "tolerance": 0.002,
+   "relative": true,
+   "reference": "the same network with the screen grounded",
+   "passed": true
+  },
+  {
+   "check": "resistance added by the screen 'coarse comb: 35 um copper, pitch 2.0 mm, fingers 1.8 mm' at 10 mm, from the field constants of another row (ohm)",
+   "value": 0.28411150746249125,
+   "expected": 0.2841115074624913,
+   "error": 1.9538508569064723e-16,
+   "tolerance": 0.002,
+   "relative": true,
+   "reference": "record of S03, screen_designs",
+   "passed": true
+  },
+  {
+   "check": "resistance added by the screen '35 um copper, pitch 0.30 mm, fingers 0.15 mm' at 10 mm, from the field constants of another row (ohm)",
+   "value": 0.014058959616989226,
+   "expected": 0.014058959616989226,
+   "error": 0.0,
+   "tolerance": 0.002,
+   "relative": true,
+   "reference": "record of S03, screen_designs",
+   "passed": true
+  },
+  {
+   "check": "resistance added by the screen '18 um copper, pitch 0.30 mm, fingers 0.15 mm' at 10 mm, from the field constants of another row (ohm)",
+   "value": 0.008951950469074783,
+   "expected": 0.008951950469074783,
+   "error": 0.0,
+   "tolerance": 0.002,
+   "relative": true,
+   "reference": "record of S03, screen_designs",
+   "passed": true
+  },
+  {
+   "check": "resistance added by the screen '18 um copper, pitch 0.20 mm, fingers 0.10 mm' at 10 mm, from the field constants of another row (ohm)",
+   "value": 0.0043338040710841075,
+   "expected": 0.004333804071084107,
+   "error": 2.0013865965367279e-16,
+   "tolerance": 0.002,
+   "relative": true,
+   "reference": "record of S03, screen_designs",
+   "passed": true
+  },
+  {
+   "check": "resistance added by the screen '9 um copper, pitch 0.20 mm, fingers 0.14 mm' at 10 mm, from the field constants of another row (ohm)",
+   "value": 0.005973089855599843,
+   "expected": 0.005973089855599843,
+   "error": 0.0,
+   "tolerance": 0.002,
+   "relative": true,
+   "reference": "record of S03, screen_designs",
+   "passed": true
+  },
+  {
+   "check": "charge passed by the comb of S03 (9 um, 0.10 mm fingers at 0.20 mm) in its own geometry",
+   "value": 0.0646740260411769,
+   "expected": 0.0652052626403577,
+   "error": 0.008147143001491306,
+   "tolerance": 0.02,
+   "relative": true,
+   "reference": "record of S03 (finer mesh)",
+   "passed": true
+  },
+  {
+   "check": "Maxwell's grating formula as S03 codes it, against its closed form",
+   "value": 0.032035126614901,
+   "expected": 0.032035126614901,
+   "error": 0.0,
+   "tolerance": 1e-09,
+   "relative": true,
+   "reference": "alpha / (alpha + d1 d2 / (d1 + d2)), alpha = p / (2 pi) ln(1 / sin(pi w / 2 p))",
+   "passed": true
+  },
+  {
+   "check": "balance with two equal capacitors and a perfect ground at the switch node",
+   "value": 0.028131231110819055,
+   "expected": 0.02813123111081896,
+   "error": 3.3299313255693665e-15,
+   "tolerance": 1e-06,
+   "relative": true,
+   "reference": "record of S07",
+   "passed": true
+  },
+  {
+   "check": "impedance of the receive path at the switch node at the station frequency (ohm, real part)",
+   "value": 2.0997574793449996,
+   "expected": 2.1,
+   "error": 0.00011548602619072481,
+   "tolerance": 0.02,
+   "relative": true,
+   "reference": "closed form: the series branch of the section is resonant, its losses remain",
+   "passed": true
+  },
+  {
+   "check": "noise-equivalent field of the tuned 20 mm reference coil of S07 from this study's formula (T/rtHz)",
+   "value": 3.0931930672444145e-15,
+   "expected": 3.093193067440255e-15,
+   "error": 6.331342140889108e-11,
+   "tolerance": 0.005,
+   "relative": true,
+   "reference": "record of S07",
+   "passed": true
+  },
+  {
+   "check": "ring solver on one turn of 0.4 mm wire against the Bessel solution (ohm)",
+   "value": 0.09261202296283556,
+   "expected": 0.09480674161743419,
+   "error": 0.023149394411789728,
+   "tolerance": 0.03,
+   "relative": true,
+   "reference": "closed form",
+   "passed": true
+  },
+  {
+   "check": "rejection as the product of the three factors against the circuit of S07: contact open, leakage 0.1, balance 0.1 (dB)",
+   "value": 36.01883903123264,
+   "expected": 36.018839031232645,
+   "error": 7.105427357601002e-15,
+   "tolerance": 0.02,
+   "relative": false,
+   "reference": "record of S07, rejection_dB_grid",
+   "passed": true
+  },
+  {
+   "check": "rejection as the product of the three factors against the circuit of S07: contact open, leakage 0.1, balance 0.02 (dB)",
+   "value": 49.99823911795302,
+   "expected": 49.99823911795302,
+   "error": 0.0,
+   "tolerance": 0.02,
+   "relative": false,
+   "reference": "record of S07, rejection_dB_grid",
+   "passed": true
+  },
+  {
+   "check": "rejection as the product of the three factors against the circuit of S07: contact open, leakage 0.03, balance 0.1 (dB)",
+   "value": 46.47641393683939,
+   "expected": 46.47641393683939,
+   "error": 0.0,
+   "tolerance": 0.02,
+   "relative": false,
+   "reference": "record of S07, rejection_dB_grid",
+   "passed": true
+  },
+  {
+   "check": "rejection as the product of the three factors against the circuit of S07: contact open, leakage 0.01, balance 0.1 (dB)",
+   "value": 56.01883903123264,
+   "expected": 56.018839031232645,
+   "error": 7.105427357601002e-15,
+   "tolerance": 0.02,
+   "relative": false,
+   "reference": "record of S07, rejection_dB_grid",
+   "passed": true
+  },
+  {
+   "check": "rejection as the product of the three factors against the circuit of S07: contact open, leakage 0.01, balance 0.02 (dB)",
+   "value": 69.998239117953,
+   "expected": 69.99823911795302,
+   "error": 1.4210854715202004e-14,
+   "tolerance": 0.02,
+   "relative": false,
+   "reference": "record of S07, rejection_dB_grid",
+   "passed": true
+  },
+  {
+   "check": "rejection as the product of the three factors against the circuit of S07: contact 300 ohm, leakage 0.1, balance 0.1 (dB)",
+   "value": 41.18509912812104,
+   "expected": 41.185099128121045,
+   "error": 7.105427357601002e-15,
+   "tolerance": 0.02,
+   "relative": false,
+   "reference": "record of S07, rejection_dB_grid",
+   "passed": true
+  },
+  {
+   "check": "rejection as the product of the three factors against the circuit of S07: contact 300 ohm, leakage 0.1, balance 0.02 (dB)",
+   "value": 55.16449921484141,
+   "expected": 55.16449921484141,
+   "error": 0.0,
+   "tolerance": 0.02,
+   "relative": false,
+   "reference": "record of S07, rejection_dB_grid",
+   "passed": true
+  },
+  {
+   "check": "rejection as the product of the three factors against the circuit of S07: contact 300 ohm, leakage 0.03, balance 0.1 (dB)",
+   "value": 51.64267403372779,
+   "expected": 51.64267403372779,
+   "error": 0.0,
+   "tolerance": 0.02,
+   "relative": false,
+   "reference": "record of S07, rejection_dB_grid",
+   "passed": true
+  },
+  {
+   "check": "rejection as the product of the three factors against the circuit of S07: contact 300 ohm, leakage 0.01, balance 0.1 (dB)",
+   "value": 61.18509912812104,
+   "expected": 61.185099128121045,
+   "error": 7.105427357601002e-15,
+   "tolerance": 0.02,
+   "relative": false,
+   "reference": "record of S07, rejection_dB_grid",
+   "passed": true
+  },
+  {
+   "check": "rejection as the product of the three factors against the circuit of S07: contact 300 ohm, leakage 0.01, balance 0.02 (dB)",
+   "value": 75.16449921484141,
+   "expected": 75.16449921484141,
+   "error": 0.0,
+   "tolerance": 0.02,
+   "relative": false,
+   "reference": "record of S07, rejection_dB_grid",
+   "passed": true
+  },
+  {
+   "check": "rejection as the product of the three factors against the circuit of S07: contact 50 ohm, leakage 0.1, balance 0.1 (dB)",
+   "value": 55.224375544311485,
+   "expected": 55.224375544311485,
+   "error": 0.0,
+   "tolerance": 0.02,
+   "relative": false,
+   "reference": "record of S07, rejection_dB_grid",
+   "passed": true
+  },
+  {
+   "check": "rejection as the product of the three factors against the circuit of S07: contact 50 ohm, leakage 0.1, balance 0.02 (dB)",
+   "value": 69.20377563103186,
+   "expected": 69.20377563103186,
+   "error": 0.0,
+   "tolerance": 0.02,
+   "relative": false,
+   "reference": "record of S07, rejection_dB_grid",
+   "passed": true
+  },
+  {
+   "check": "rejection as the product of the three factors against the circuit of S07: contact 50 ohm, leakage 0.03, balance 0.1 (dB)",
+   "value": 65.68195044991823,
+   "expected": 65.68195044991823,
+   "error": 0.0,
+   "tolerance": 0.02,
+   "relative": false,
+   "reference": "record of S07, rejection_dB_grid",
+   "passed": true
+  },
+  {
+   "check": "rejection as the product of the three factors against the circuit of S07: contact 50 ohm, leakage 0.01, balance 0.1 (dB)",
+   "value": 75.22437554431148,
+   "expected": 75.22437554431148,
+   "error": 0.0,
+   "tolerance": 0.02,
+   "relative": false,
+   "reference": "record of S07, rejection_dB_grid",
+   "passed": true
+  },
+  {
+   "check": "rejection as the product of the three factors against the circuit of S07: contact 50 ohm, leakage 0.01, balance 0.02 (dB)",
+   "value": 89.20377563103186,
+   "expected": 89.20377563103186,
+   "error": 0.0,
+   "tolerance": 0.02,
+   "relative": false,
+   "reference": "record of S07, rejection_dB_grid",
+   "passed": true
+  },
+  {
+   "check": "the same for 'ground contact and screen, single-ended coil' (dB)",
+   "value": 51.22711344371794,
+   "expected": 51.22711344371793,
+   "error": 7.105427357601002e-15,
+   "tolerance": 0.02,
+   "relative": false,
+   "reference": "record of S07, rejection_dB_combined",
+   "passed": true
+  },
+  {
+   "check": "the same for 'ground contact and balance, no screen' (dB)",
+   "value": 49.18797707000496,
+   "expected": 49.18797707000495,
+   "error": 1.4210854715202004e-14,
+   "tolerance": 0.02,
+   "relative": false,
+   "reference": "record of S07, rejection_dB_combined",
+   "passed": true
+  },
+  {
+   "check": "the same for 'screen and balance, ground contact open' (dB)",
+   "value": 60.45581402355977,
+   "expected": 60.45581402355977,
+   "error": 0.0,
+   "tolerance": 0.02,
+   "relative": false,
+   "reference": "record of S07, rejection_dB_combined",
+   "passed": true
+  },
+  {
+   "check": "screen alone at 3 % leak (dB)",
+   "value": 32.02157693063909,
+   "expected": 32.02157693063909,
+   "error": 0.0,
+   "tolerance": 0.02,
+   "relative": false,
+   "reference": "record of S07",
+   "passed": true
+  }
+ ],
+ "outputs": {
+  "stations_mm": [
+   5,
+   10,
+   15,
+   20
+  ],
+  "body_current_in_a_pulse": {
+   "5": {
+    "feeds": {
+     "single-ended, outer end hot": {
+      "no_screen_A": 0.03300397181801192,
+      "no_screen_at_the_power_bound_A": 0.09222009136367885,
+      "no_screen_through_1_kohm_A": 0.02845477400477764,
+      "screen with 3 % leak (limit of REQ-EMI-002), A": 0.0009901191545403577,
+      "screen of S03 (6.5 % leak), A": 0.002145258168170775,
+      "screen ground lost, A": 0.04434400131799335,
+      "screen ground lost, at the power bound, A": 0.12390653693215939,
+      "screen ground lost, through 1 kohm, A": 0.03448882202468955
+     },
+     "single-ended, inner end hot": {
+      "no_screen_A": 0.029488018569670014,
+      "no_screen_at_the_power_bound_A": 0.08239577289739172,
+      "no_screen_through_1_kohm_A": 0.025423452330992517,
+      "screen with 3 % leak (limit of REQ-EMI-002), A": 0.0008846405570901005,
+      "screen of S03 (6.5 % leak), A": 0.001916721207028551,
+      "screen ground lost, A": 0.041602397530143734,
+      "screen ground lost, at the power bound, A": 0.11624591495633656,
+      "screen ground lost, through 1 kohm, A": 0.032356522676615325
+     },
+     "two series capacitors, amplifier with one grounded pole, equal": {
+      "no_screen_A": 0.00916243636830355,
+      "no_screen_at_the_power_bound_A": 0.025601788889472673,
+      "no_screen_through_1_kohm_A": 0.007899505478639024,
+      "screen with 3 % leak (limit of REQ-EMI-002), A": 0.0002748730910491065,
+      "screen of S03 (6.5 % leak), A": 0.0005955583639397307,
+      "screen ground lost, A": 0.012127840705578352,
+      "screen ground lost, at the power bound, A": 0.03388775702754039,
+      "screen ground lost, through 1 kohm, A": 0.009432503319648669
+     },
+     "two series capacitors, amplifier with one grounded pole, set for the receive null": {
+      "no_screen_A": 0.008925825576592918,
+      "no_screen_at_the_power_bound_A": 0.024940648195573574,
+      "no_screen_through_1_kohm_A": 0.007695508619038532,
+      "screen with 3 % leak (limit of REQ-EMI-002), A": 0.0002677747672977875,
+      "screen of S03 (6.5 % leak), A": 0.0005801786624785397,
+      "screen ground lost, A": 0.011984002407263411,
+      "screen ground lost, at the power bound, A": 0.03348584234026143,
+      "screen ground lost, through 1 kohm, A": 0.009320632191120054
+     },
+     "two series capacitors, balanced source, equal": {
+      "no_screen_A": 0.0017579766241709559,
+      "no_screen_at_the_power_bound_A": 0.004912159233143569,
+      "no_screen_through_1_kohm_A": 0.0015156608368925614,
+      "screen with 3 % leak (limit of REQ-EMI-002), A": 5.273929872512872e-05,
+      "screen of S03 (6.5 % leak), A": 0.00011426848057111216,
+      "screen ground lost, A": 0.001370801893924806,
+      "screen ground lost, at the power bound, A": 0.0038303109879114124,
+      "screen ground lost, through 1 kohm, A": 0.0010661496740371151
+     },
+     "two series capacitors, balanced source, set for the receive null": {
+      "no_screen_A": 0.0004754395259334827,
+      "no_screen_at_the_power_bound_A": 0.001328478789197167,
+      "no_screen_through_1_kohm_A": 0.00040990594519877376,
+      "screen with 3 % leak (limit of REQ-EMI-002), A": 1.4263185778004485e-05,
+      "screen of S03 (6.5 % leak), A": 3.0903569185676346e-05,
+      "screen ground lost, A": 0.001043166311543565,
+      "screen ground lost, at the power bound, A": 0.00291482773917404,
+      "screen ground lost, through 1 kohm, A": 0.0008113290680058532
+     }
+    },
+    "tank_voltage_peak_V": 150.39563725367475,
+    "series_current_peak_A": 0.7889074926924302,
+    "voltage_at_the_switch_node_peak_V": 40.67405077816187,
+    "potential_of_the_electrical_centre_with_two_equal_capacitors_peak_V": 22.050673180012517
+   },
+   "10": {
+    "feeds": {
+     "single-ended, outer end hot": {
+      "no_screen_A": 0.04890342113880675,
+      "no_screen_at_the_power_bound_A": 0.0790824836707487,
+      "no_screen_through_1_kohm_A": 0.04303752152602376,
+      "screen with 3 % leak (limit of REQ-EMI-002), A": 0.0014671026341642023,
+      "screen of S03 (6.5 % leak), A": 0.0031787223740224386,
+      "screen ground lost, A": 0.06570643628565126,
+      "screen ground lost, at the power bound, A": 0.10625490106048423,
+      "screen ground lost, through 1 kohm, A": 0.05276388939095552
+     },
+     "single-ended, inner end hot": {
+      "no_screen_A": 0.043693680221679236,
+      "no_screen_at_the_power_bound_A": 0.07065773052642049,
+      "no_screen_through_1_kohm_A": 0.03845268202717815,
+      "screen with 3 % leak (limit of REQ-EMI-002), A": 0.0013108104066503767,
+      "screen of S03 (6.5 % leak), A": 0.00284008921440915,
+      "screen ground lost, A": 0.061644082658267936,
+      "screen ground lost, at the power bound, A": 0.09968560576536602,
+      "screen ground lost, through 1 kohm, A": 0.049501719205216656
+     },
+     "two series capacitors, amplifier with one grounded pole, equal": {
+      "no_screen_A": 0.01431822262399776,
+      "no_screen_at_the_power_bound_A": 0.023154220716838717,
+      "no_screen_through_1_kohm_A": 0.012600771071734056,
+      "screen with 3 % leak (limit of REQ-EMI-002), A": 0.00042954667871993274,
+      "screen of S03 (6.5 % leak), A": 0.0009306844705598543,
+      "screen ground lost, A": 0.01901332765930309,
+      "screen ground lost, at the power bound, A": 0.030746748164623812,
+      "screen ground lost, through 1 kohm, A": 0.015268171191146191
+     },
+     "two series capacitors, amplifier with one grounded pole, set for the receive null": {
+      "no_screen_A": 0.014044022034225797,
+      "no_screen_at_the_power_bound_A": 0.02271080667425871,
+      "no_screen_through_1_kohm_A": 0.0123594604740304,
+      "screen with 3 % leak (limit of REQ-EMI-002), A": 0.000421320661026774,
+      "screen of S03 (6.5 % leak), A": 0.000912861432224677,
+      "screen ground lost, A": 0.018892428022951768,
+      "screen ground lost, at the power bound, A": 0.030551239480468246,
+      "screen ground lost, through 1 kohm, A": 0.015171085800422585
+     },
+     "two series capacitors, balanced source, equal": {
+      "no_screen_A": 0.0026048704585637625,
+      "no_screen_at_the_power_bound_A": 0.004212376572164096,
+      "no_screen_through_1_kohm_A": 0.0022924197494228055,
+      "screen with 3 % leak (limit of REQ-EMI-002), A": 7.814611375691283e-05,
+      "screen of S03 (6.5 % leak), A": 0.00016931657980664457,
+      "screen ground lost, A": 0.0020311768136916613,
+      "screen ground lost, at the power bound, A": 0.003284647647559103,
+      "screen ground lost, through 1 kohm, A": 0.0016310850928694227
+     },
+     "two series capacitors, balanced source, set for the receive null": {
+      "no_screen_A": 0.0007480633719374582,
+      "no_screen_at_the_power_bound_A": 0.001209704924897053,
+      "no_screen_through_1_kohm_A": 0.000658334176277914,
+      "screen with 3 % leak (limit of REQ-EMI-002), A": 2.244190115812375e-05,
+      "screen of S03 (6.5 % leak), A": 4.862411917593479e-05,
+      "screen ground lost, A": 0.0015738394630986782,
+      "screen ground lost, at the power bound, A": 0.00254508029791223,
+      "screen ground lost, through 1 kohm, A": 0.001263831917303265
+     }
+    },
+    "tank_voltage_peak_V": 242.68216088358437,
+    "series_current_peak_A": 1.3726804917985413,
+    "voltage_at_the_switch_node_peak_V": 69.69315306364167,
+    "potential_of_the_electrical_centre_with_two_equal_capacitors_peak_V": 37.525766523473436
+   },
+   "15": {
+    "feeds": {
+     "single-ended, outer end hot": {
+      "no_screen_A": 0.05627341386486277,
+      "no_screen_at_the_power_bound_A": 0.06609159612672633,
+      "no_screen_through_1_kohm_A": 0.05056222269049147,
+      "screen with 3 % leak (limit of REQ-EMI-002), A": 0.0016882024159458834,
+      "screen of S03 (6.5 % leak), A": 0.0036577719012160807,
+      "screen ground lost, A": 0.07560872831765057,
+      "screen ground lost, at the power bound, A": 0.08880039777977174,
+      "screen ground lost, through 1 kohm, A": 0.06275854035569983
+     },
+     "single-ended, inner end hot": {
+      "no_screen_A": 0.05027853866122217,
+      "no_screen_at_the_power_bound_A": 0.059050778028492255,
+      "no_screen_through_1_kohm_A": 0.045175767627073926,
+      "screen with 3 % leak (limit of REQ-EMI-002), A": 0.0015083561598366651,
+      "screen of S03 (6.5 % leak), A": 0.003268105012979441,
+      "screen ground lost, A": 0.07093415746727376,
+      "screen ground lost, at the power bound, A": 0.08331024128329907,
+      "screen ground lost, through 1 kohm, A": 0.05887844278116536
+     },
+     "two series capacitors, amplifier with one grounded pole, equal": {
+      "no_screen_A": 0.017575816707818607,
+      "no_screen_at_the_power_bound_A": 0.02064231934177766,
+      "no_screen_through_1_kohm_A": 0.01579204632016957,
+      "screen with 3 % leak (limit of REQ-EMI-002), A": 0.0005272745012345582,
+      "screen of S03 (6.5 % leak), A": 0.0011424280860082097,
+      "screen ground lost, A": 0.023412773006177494,
+      "screen ground lost, at the power bound, A": 0.027497665975036837,
+      "screen ground lost, through 1 kohm, A": 0.019433622178830053
+     },
+     "two series capacitors, amplifier with one grounded pole, set for the receive null": {
+      "no_screen_A": 0.017352153444538162,
+      "no_screen_at_the_power_bound_A": 0.020379632914033725,
+      "no_screen_through_1_kohm_A": 0.015591082651023323,
+      "screen with 3 % leak (limit of REQ-EMI-002), A": 0.0005205646033361449,
+      "screen of S03 (6.5 % leak), A": 0.0011278899738949805,
+      "screen ground lost, A": 0.023381934024911413,
+      "screen ground lost, at the power bound, A": 0.027461446429165804,
+      "screen ground lost, through 1 kohm, A": 0.01940802448008044
+     },
+     "two series capacitors, balanced source, equal": {
+      "no_screen_A": 0.0029974376018203053,
+      "no_screen_at_the_power_bound_A": 0.0035204090491170368,
+      "no_screen_through_1_kohm_A": 0.0026932275317087797,
+      "screen with 3 % leak (limit of REQ-EMI-002), A": 8.992312805460917e-05,
+      "screen of S03 (6.5 % leak), A": 0.00019483344411831973,
+      "screen ground lost, A": 0.0023372854251884102,
+      "screen ground lost, at the power bound, A": 0.002745078248236349,
+      "screen ground lost, through 1 kohm, A": 0.0019400487872672353
+     },
+     "two series capacitors, balanced source, set for the receive null": {
+      "no_screen_A": 0.0009242730027383459,
+      "no_screen_at_the_power_bound_A": 0.0010855335372848634,
+      "no_screen_through_1_kohm_A": 0.0008304684962510484,
+      "screen with 3 % leak (limit of REQ-EMI-002), A": 2.772819008215039e-05,
+      "screen of S03 (6.5 % leak), A": 6.007774517799243e-05,
+      "screen ground lost, A": 0.001848739004379121,
+      "screen ground lost, at the power bound, A": 0.0021712937465385163,
+      "screen ground lost, through 1 kohm, A": 0.0015345339618203578
+     }
+    },
+    "tank_voltage_peak_V": 308.4474238693577,
+    "series_current_peak_A": 1.9059203288747555,
+    "voltage_at_the_switch_node_peak_V": 95.11111306320687,
+    "potential_of_the_electrical_centre_with_two_equal_capacitors_peak_V": 50.8786113947513
+   },
+   "20": {
+    "feeds": {
+     "single-ended, outer end hot": {
+      "no_screen_A": 0.047158246454079,
+      "no_screen_at_the_power_bound_A": 0.05411700949991639,
+      "no_screen_through_1_kohm_A": 0.04320523296627048,
+      "screen with 3 % leak (limit of REQ-EMI-002), A": 0.00141474739362237,
+      "screen of S03 (6.5 % leak), A": 0.0030652860195151347,
+      "screen ground lost, A": 0.0633616267292008,
+      "screen ground lost, at the power bound, A": 0.07271139224765907,
+      "screen ground lost, through 1 kohm, A": 0.05429312732426286
+     },
+     "single-ended, inner end hot": {
+      "no_screen_A": 0.04213442111812841,
+      "no_screen_at_the_power_bound_A": 0.04835185867531351,
+      "no_screen_through_1_kohm_A": 0.03860252696376977,
+      "screen with 3 % leak (limit of REQ-EMI-002), A": 0.0012640326335438521,
+      "screen of S03 (6.5 % leak), A": 0.0027387373726783467,
+      "screen ground lost, A": 0.05944424285129163,
+      "screen ground lost, at the power bound, A": 0.06821595154584958,
+      "screen ground lost, through 1 kohm, A": 0.05093641076503793
+     },
+     "two series capacitors, amplifier with one grounded pole, equal": {
+      "no_screen_A": 0.015670656824576894,
+      "no_screen_at_the_power_bound_A": 0.017983049583307917,
+      "no_screen_through_1_kohm_A": 0.014357072829237032,
+      "screen with 3 % leak (limit of REQ-EMI-002), A": 0.00047011970473730694,
+      "screen of S03 (6.5 % leak), A": 0.0010185926935974983,
+      "screen ground lost, A": 0.02096110194800609,
+      "screen ground lost, at the power bound, A": 0.02405416313249799,
+      "screen ground lost, through 1 kohm, A": 0.017961088369523672
+     },
+     "two series capacitors, amplifier with one grounded pole, set for the receive null": {
+      "no_screen_A": 0.01561231551151625,
+      "no_screen_at_the_power_bound_A": 0.017916099312028956,
+      "no_screen_through_1_kohm_A": 0.014303621943933276,
+      "screen with 3 % leak (limit of REQ-EMI-002), A": 0.0004683694653454874,
+      "screen of S03 (6.5 % leak), A": 0.001014800508248556,
+      "screen ground lost, A": 0.021101987391750468,
+      "screen ground lost, at the power bound, A": 0.024215837907766383,
+      "screen ground lost, through 1 kohm, A": 0.01808180988079484
+     },
+     "two series capacitors, balanced source, equal": {
+      "no_screen_A": 0.002511912667975297,
+      "no_screen_at_the_power_bound_A": 0.0028825754123014387,
+      "no_screen_through_1_kohm_A": 0.0023013530012503574,
+      "screen with 3 % leak (limit of REQ-EMI-002), A": 7.535738003925895e-05,
+      "screen of S03 (6.5 % leak), A": 0.00016327432341839445,
+      "screen ground lost, A": 0.0019586919389545897,
+      "screen ground lost, at the power bound, A": 0.0022477203509047557,
+      "screen ground lost, through 1 kohm, A": 0.0016783582796124682
+     },
+     "two series capacitors, balanced source, set for the receive null": {
+      "no_screen_A": 0.0008315994774740583,
+      "no_screen_at_the_power_bound_A": 0.0009543119222300185,
+      "no_screen_through_1_kohm_A": 0.0007618911189558817,
+      "screen with 3 % leak (limit of REQ-EMI-002), A": 2.4947984324221754e-05,
+      "screen of S03 (6.5 % leak), A": 5.40539660358138e-05,
+      "screen ground lost, A": 0.001608719068630847,
+      "screen ground lost, at the power bound, A": 0.0018461047996041861,
+      "screen ground lost, through 1 kohm, A": 0.0013784745394153778
+     }
+    },
+    "tank_voltage_peak_V": 288.6732395457181,
+    "series_current_peak_A": 1.9885889223806448,
+    "voltage_at_the_switch_node_peak_V": 95.56881424562458,
+    "potential_of_the_electrical_centre_with_two_equal_capacitors_peak_V": 50.661486484337544
+   }
+  },
+  "worst_station": {
+   "single-ended, outer end hot": {
+    "no_screen_A": 0.05627341386486277,
+    "no_screen_at_the_power_bound_A": 0.09222009136367885,
+    "no_screen_through_1_kohm_A": 0.05056222269049147,
+    "screen with 3 % leak (limit of REQ-EMI-002), A": 0.0016882024159458834,
+    "screen of S03 (6.5 % leak), A": 0.0036577719012160807,
+    "screen ground lost, A": 0.07560872831765057,
+    "screen ground lost, at the power bound, A": 0.12390653693215939,
+    "screen ground lost, through 1 kohm, A": 0.06275854035569983
+   },
+   "single-ended, inner end hot": {
+    "no_screen_A": 0.05027853866122217,
+    "no_screen_at_the_power_bound_A": 0.08239577289739172,
+    "no_screen_through_1_kohm_A": 0.045175767627073926,
+    "screen with 3 % leak (limit of REQ-EMI-002), A": 0.0015083561598366651,
+    "screen of S03 (6.5 % leak), A": 0.003268105012979441,
+    "screen ground lost, A": 0.07093415746727376,
+    "screen ground lost, at the power bound, A": 0.11624591495633656,
+    "screen ground lost, through 1 kohm, A": 0.05887844278116536
+   },
+   "two series capacitors, amplifier with one grounded pole, equal": {
+    "no_screen_A": 0.017575816707818607,
+    "no_screen_at_the_power_bound_A": 0.025601788889472673,
+    "no_screen_through_1_kohm_A": 0.01579204632016957,
+    "screen with 3 % leak (limit of REQ-EMI-002), A": 0.0005272745012345582,
+    "screen of S03 (6.5 % leak), A": 0.0011424280860082097,
+    "screen ground lost, A": 0.023412773006177494,
+    "screen ground lost, at the power bound, A": 0.03388775702754039,
+    "screen ground lost, through 1 kohm, A": 0.019433622178830053
+   },
+   "two series capacitors, amplifier with one grounded pole, set for the receive null": {
+    "no_screen_A": 0.017352153444538162,
+    "no_screen_at_the_power_bound_A": 0.024940648195573574,
+    "no_screen_through_1_kohm_A": 0.015591082651023323,
+    "screen with 3 % leak (limit of REQ-EMI-002), A": 0.0005205646033361449,
+    "screen of S03 (6.5 % leak), A": 0.0011278899738949805,
+    "screen ground lost, A": 0.023381934024911413,
+    "screen ground lost, at the power bound, A": 0.03348584234026143,
+    "screen ground lost, through 1 kohm, A": 0.01940802448008044
+   },
+   "two series capacitors, balanced source, equal": {
+    "no_screen_A": 0.0029974376018203053,
+    "no_screen_at_the_power_bound_A": 0.004912159233143569,
+    "no_screen_through_1_kohm_A": 0.0026932275317087797,
+    "screen with 3 % leak (limit of REQ-EMI-002), A": 8.992312805460917e-05,
+    "screen of S03 (6.5 % leak), A": 0.00019483344411831973,
+    "screen ground lost, A": 0.0023372854251884102,
+    "screen ground lost, at the power bound, A": 0.0038303109879114124,
+    "screen ground lost, through 1 kohm, A": 0.0019400487872672353
+   },
+   "two series capacitors, balanced source, set for the receive null": {
+    "no_screen_A": 0.0009242730027383459,
+    "no_screen_at_the_power_bound_A": 0.001328478789197167,
+    "no_screen_through_1_kohm_A": 0.0008304684962510484,
+    "screen with 3 % leak (limit of REQ-EMI-002), A": 2.772819008215039e-05,
+    "screen of S03 (6.5 % leak), A": 6.007774517799243e-05,
+    "screen ground lost, A": 0.001848739004379121,
+    "screen ground lost, at the power bound, A": 0.00291482773917404,
+    "screen ground lost, through 1 kohm, A": 0.0015345339618203578
+   }
+  },
+  "leak_that_keeps_the_limit_single_ended_at_the_power_bound": 0.10843624043446273,
+  "balance_in_reception": {
+   "5": {
+    "two_equal_capacitors": [
+     0.03928872383905048,
+     0.028848358423646626,
+     0.01772772645041331
+    ],
+    "capacitors_set_for_the_zero": [
+     0.012683651130501667,
+     0.006127163823847358,
+     0.014039835451339102
+    ],
+    "inner_capacitor_F": 5.670939008285143e-10,
+    "outer_capacitor_F": 6.347103681073201e-10,
+    "equal_capacitor_F": 5.99e-10,
+    "impedance_at_the_switch_node_ohm": [
+     1.9990492867730918,
+     2.0997574793449987,
+     2.2081848938358157
+    ],
+    "reactance_at_the_switch_node_ohm": [
+     -4.0174586451049965,
+     -0.022047332272823402,
+     4.096687861405763
+    ],
+    "monte_carlo": {
+     "1 % parts, zero taken from the model": {
+      "p95": 0.02947944271820262,
+      "within_2_percent": 0.63205
+     },
+     "1 % parts, zero known": {
+      "p95": 0.007241239174814629,
+      "within_2_percent": 1.0
+     },
+     "2 % parts, zero taken from the model": {
+      "p95": 0.030818760418307636,
+      "within_2_percent": 0.6317
+     },
+     "2 % parts, zero known": {
+      "p95": 0.00983260284417346,
+      "within_2_percent": 1.0
+     },
+     "5 % parts, zero taken from the model": {
+      "p95": 0.037323155432381724,
+      "within_2_percent": 0.616
+     },
+     "5 % parts, zero known": {
+      "p95": 0.02033365012253813,
+      "within_2_percent": 0.94385
+     },
+     "trimmed on the bench with the injected tone, pads of 10 pF": {
+      "p95": 0.007339800064270525,
+      "within_2_percent": 1.0,
+      "p95_at_the_edges_of_the_slice_band": 0.0172112520055932,
+      "largest_pad_F": 1.6999999999999998e-10
+     }
+    }
+   },
+   "10": {
+    "two_equal_capacitors": [
+     0.040901107535632454,
+     0.028955258094601116,
+     0.016259337368869364
+    ],
+    "capacitors_set_for_the_zero": [
+     0.01434858645095956,
+     0.0065937359407778,
+     0.016045703909337575
+    ],
+    "inner_capacitor_F": 6.646075432080418e-10,
+    "outer_capacitor_F": 7.438508821558242e-10,
+    "equal_capacitor_F": 7.02e-10,
+    "impedance_at_the_switch_node_ohm": [
+     1.9921823408712114,
+     2.0997574793449996,
+     2.216186630862799
+    ],
+    "reactance_at_the_switch_node_ohm": [
+     -4.296362910342529,
+     -0.022047332272794998,
+     4.393715178962575
+    ],
+    "monte_carlo": {
+     "1 % parts, zero taken from the model": {
+      "p95": 0.029656878794786286,
+      "within_2_percent": 0.62715
+     },
+     "1 % parts, zero known": {
+      "p95": 0.007627274445511279,
+      "within_2_percent": 1.0
+     },
+     "2 % parts, zero taken from the model": {
+      "p95": 0.031171690198354203,
+      "within_2_percent": 0.6282
+     },
+     "2 % parts, zero known": {
+      "p95": 0.010114488828685101,
+      "within_2_percent": 1.0
+     },
+     "5 % parts, zero taken from the model": {
+      "p95": 0.037824437811273086,
+      "within_2_percent": 0.6018
+     },
+     "5 % parts, zero known": {
+      "p95": 0.020399499699718833,
+      "within_2_percent": 0.94135
+     },
+     "trimmed on the bench with the injected tone, pads of 10 pF": {
+      "p95": 0.007624617432451545,
+      "within_2_percent": 1.0,
+      "p95_at_the_edges_of_the_slice_band": 0.01905699235568987,
+      "largest_pad_F": 1.9999999999999998e-10
+     }
+    }
+   },
+   "15": {
+    "two_equal_capacitors": [
+     0.04103929323704989,
+     0.029103198286097677,
+     0.016557548483507496
+    ],
+    "capacitors_set_for_the_zero": [
+     0.014649699494906123,
+     0.007194057405042831,
+     0.016315436830763946
+    ],
+    "inner_capacitor_F": 8.009372956609734e-10,
+    "outer_capacitor_F": 8.964356784954804e-10,
+    "equal_capacitor_F": 8.46e-10,
+    "impedance_at_the_switch_node_ohm": [
+     2.000705659439303,
+     2.0997574793449996,
+     2.206267300545334
+    ],
+    "reactance_at_the_switch_node_ohm": [
+     -3.950312870434219,
+     -0.022047332272794998,
+     4.0253700529715655
+    ],
+    "monte_carlo": {
+     "1 % parts, zero taken from the model": {
+      "p95": 0.029743552621934462,
+      "within_2_percent": 0.62665
+     },
+     "1 % parts, zero known": {
+      "p95": 0.008178502280322044,
+      "within_2_percent": 1.0
+     },
+     "2 % parts, zero taken from the model": {
+      "p95": 0.031207588483721464,
+      "within_2_percent": 0.6236
+     },
+     "2 % parts, zero known": {
+      "p95": 0.010617127175090836,
+      "within_2_percent": 1.0
+     },
+     "5 % parts, zero taken from the model": {
+      "p95": 0.03777503513459021,
+      "within_2_percent": 0.5989
+     },
+     "5 % parts, zero known": {
+      "p95": 0.020615749629227447,
+      "within_2_percent": 0.9376
+     },
+     "trimmed on the bench with the injected tone, pads of 10 pF": {
+      "p95": 0.008047467870467874,
+      "within_2_percent": 1.0,
+      "p95_at_the_edges_of_the_slice_band": 0.019136758630837948,
+      "largest_pad_F": 2.4e-10
+     }
+    }
+   },
+   "20": {
+    "two_equal_capacitors": [
+     0.039154490313181196,
+     0.029304341188014164,
+     0.0191132458303507
+    ],
+    "capacitors_set_for_the_zero": [
+     0.013195099937293066,
+     0.007944527024440852,
+     0.014389920835589006
+    ],
+    "inner_capacitor_F": 9.878226646485338e-10,
+    "outer_capacitor_F": 1.1056040034777593e-09,
+    "equal_capacitor_F": 1.0434e-09,
+    "impedance_at_the_switch_node_ohm": [
+     2.0252585941183727,
+     2.0997574793449996,
+     2.1783980375060272
+    ],
+    "reactance_at_the_switch_node_ohm": [
+     -2.96077363227843,
+     -0.022047332272794998,
+     2.9828569323196663
+    ],
+    "monte_carlo": {
+     "1 % parts, zero taken from the model": {
+      "p95": 0.029953644738723115,
+      "within_2_percent": 0.6128
+     },
+     "1 % parts, zero known": {
+      "p95": 0.008833120253834884,
+      "within_2_percent": 1.0
+     },
+     "2 % parts, zero taken from the model": {
+      "p95": 0.031247471809708754,
+      "within_2_percent": 0.61295
+     },
+     "2 % parts, zero known": {
+      "p95": 0.011111150539805752,
+      "within_2_percent": 1.0
+     },
+     "5 % parts, zero taken from the model": {
+      "p95": 0.038095905150813625,
+      "within_2_percent": 0.5909
+     },
+     "5 % parts, zero known": {
+      "p95": 0.02095635309664097,
+      "within_2_percent": 0.9292
+     },
+     "trimmed on the bench with the injected tone, pads of 10 pF": {
+      "p95": 0.008641388433499477,
+      "within_2_percent": 1.0,
+      "p95_at_the_edges_of_the_slice_band": 0.016907918095769598,
+      "largest_pad_F": 3e-10
+     }
+    }
+   }
+  },
+  "rejection_by_balance_dB": {
+   "0.05": 20.475436919479925,
+   "0.035": 23.57347611919479,
+   "0.028": 25.51167637935592,
+   "0.02": 28.43423709292068,
+   "0.01": 34.4548370062003,
+   "0.005": 40.475436919479925
+  },
+  "comb_geometries": [
+   {
+    "finger_m": 0.0001,
+    "slot_m": 0.0001,
+    "pitch_m": 0.0002,
+    "charge_passed": 0.058090504418655625,
+    "rejection_by_the_screen_alone_dB": 24.71789704775634,
+    "body_current_single_ended_at_the_power_bound_A": 0.005357111624850612,
+    "q_loss_fingers_9_um": [
+     0.021916593893790644,
+     0.019226329921093178,
+     0.016475518095684705,
+     0.01385330254712945
+    ],
+    "q_loss_fingers_12_um": [
+     0.02882269967739838,
+     0.02535621945389324,
+     0.021789647817560005,
+     0.018369557865818252
+    ],
+    "q_loss_fingers_18_um": [
+     0.04191826117912392,
+     0.03712552765302733,
+     0.03211991926170901,
+     0.02725004685519816
+    ],
+    "meets_both_with_9_um": false
+   },
+   {
+    "finger_m": 0.00014000000000000001,
+    "slot_m": 6e-05,
+    "pitch_m": 0.0002,
+    "charge_passed": 0.020245341312559433,
+    "rejection_by_the_screen_alone_dB": 33.873497942829445,
+    "body_current_single_ended_at_the_power_bound_A": 0.001867027225533093,
+    "q_loss_fingers_9_um": [
+     0.05718648049445287,
+     0.050459862650254844,
+     0.04349765959847897,
+     0.036781246053208705
+    ],
+    "q_loss_fingers_12_um": [
+     0.07365940588040419,
+     0.06531509479527085,
+     0.056585038065866886,
+     0.04807431893373911
+    ],
+    "q_loss_fingers_18_um": [
+     0.10234917196800666,
+     0.09172981339286168,
+     0.08035002699061491,
+     0.0689905486363824
+    ],
+    "meets_both_with_9_um": false
+   },
+   {
+    "finger_m": 0.0001,
+    "slot_m": 5e-05,
+    "pitch_m": 0.00015000000000000001,
+    "charge_passed": 0.019308348757230157,
+    "rejection_by_the_screen_alone_dB": 34.285097306687106,
+    "body_current_single_ended_at_the_power_bound_A": 0.00178061768647354,
+    "q_loss_fingers_9_um": [
+     0.02909266915731866,
+     0.025533299330284042,
+     0.02189083003742698,
+     0.01841565490242833
+    ],
+    "q_loss_fingers_12_um": [
+     0.03825165344052917,
+     0.03366514144877945,
+     0.028943136712066483,
+     0.024411766054416962
+    ],
+    "q_loss_fingers_18_um": [
+     0.05568872046805831,
+     0.04932730598395658,
+     0.042684541218687574,
+     0.036221908780758386
+    ],
+    "meets_both_with_9_um": true
+   },
+   {
+    "finger_m": 7.5e-05,
+    "slot_m": 5e-05,
+    "pitch_m": 0.000125,
+    "charge_passed": 0.02330460537747214,
+    "rejection_by_the_screen_alone_dB": 32.65116493365585,
+    "body_current_single_ended_at_the_power_bound_A": 0.0021491528371049623,
+    "q_loss_fingers_9_um": [
+     0.01512175095173577,
+     0.013236909256099062,
+     0.011318656458929518,
+     0.009498250262392621
+    ],
+    "q_loss_fingers_12_um": [
+     0.020153752630126066,
+     0.01767080061032699,
+     0.01513478823224262,
+     0.012719904557315274
+    ],
+    "q_loss_fingers_18_um": [
+     0.03033097146843326,
+     0.026699438666740953,
+     0.022958061523075005,
+     0.019365716138310635
+    ],
+    "meets_both_with_9_um": true
+   },
+   {
+    "finger_m": 0.0001,
+    "slot_m": 7.5e-05,
+    "pitch_m": 0.000175,
+    "charge_passed": 0.03726970641128424,
+    "rejection_by_the_screen_alone_dB": 28.572880566957764,
+    "body_current_single_ended_at_the_power_bound_A": 0.0034370157303461202,
+    "q_loss_fingers_9_um": [
+     0.024997334650237162,
+     0.021933585773647554,
+     0.018799667647615627,
+     0.015811054160245933
+    ],
+    "q_loss_fingers_12_um": [
+     0.03286869571398956,
+     0.02892152363198143,
+     0.02485900456528356,
+     0.0209618951992506
+    ],
+    "q_loss_fingers_18_um": [
+     0.0478145598173519,
+     0.04235203161624058,
+     0.036646617169746716,
+     0.03109526303957376
+    ],
+    "meets_both_with_9_um": false
+   },
+   {
+    "finger_m": 0.000125,
+    "slot_m": 5e-05,
+    "pitch_m": 0.000175,
+    "charge_passed": 0.016093299475568104,
+    "rejection_by_the_screen_alone_dB": 35.86709813961039,
+    "body_current_single_ended_at_the_power_bound_A": 0.0014841255479799355,
+    "q_loss_fingers_9_um": [
+     0.047334351915215137,
+     0.0416792668375589,
+     0.03585225418040057,
+     0.030255447084644685
+    ],
+    "q_loss_fingers_12_um": [
+     0.06145213052092594,
+     0.05433025056196447,
+     0.04692671075161136,
+     0.03975439295573277
+    ],
+    "q_loss_fingers_18_um": [
+     0.08691692684009468,
+     0.07753806483324849,
+     0.06759145568946445,
+     0.05776478624326106
+    ],
+    "meets_both_with_9_um": true
+   },
+   {
+    "finger_m": 0.00015,
+    "slot_m": 5e-05,
+    "pitch_m": 0.0002,
+    "charge_passed": 0.014000714119322967,
+    "rejection_by_the_screen_alone_dB": 37.07699624333265,
+    "body_current_single_ended_at_the_power_bound_A": 0.0012911471352407126,
+    "q_loss_fingers_9_um": [
+     0.06929201578228457,
+     0.06124697471663705,
+     0.052890444488273944,
+     0.04480029535764551
+    ],
+    "q_loss_fingers_12_um": [
+     0.08880015567076271,
+     0.0789145145294014,
+     0.06852414523044525,
+     0.05834787782703609
+    ],
+    "q_loss_fingers_18_um": [
+     0.12217235394468129,
+     0.1098206820127064,
+     0.09650099250992862,
+     0.08311880299712154
+    ],
+    "meets_both_with_9_um": false
+   },
+   {
+    "finger_m": 7.5e-05,
+    "slot_m": 7.5e-05,
+    "pitch_m": 0.00015,
+    "charge_passed": 0.0443613428933439,
+    "rejection_by_the_screen_alone_dB": 27.059906309816633,
+    "body_current_single_ended_at_the_power_bound_A": 0.00409100709463966,
+    "q_loss_fingers_9_um": [
+     0.012621701562603482,
+     0.011046562052349234,
+     0.009444006185362121,
+     0.007923687521435378
+    ],
+    "q_loss_fingers_12_um": [
+     0.01682454333384326,
+     0.014749219083933448,
+     0.01263015198124875,
+     0.010612921593769508
+    ],
+    "q_loss_fingers_18_um": [
+     0.0253188106551851,
+     0.022285002304728244,
+     0.019159703688613295,
+     0.016159325633973987
+    ],
+    "meets_both_with_9_um": false
+   }
+  ],
+  "comb_as_the_re_issue_words_it": {
+   "slot_m": 0.0002,
+   "pitch_m": 0.002,
+   "q_loss_fingers_35_um": [
+    0.7174855448893872,
+    0.7165277731299319,
+    0.7148551797228806,
+    0.7122822797177611
+   ],
+   "note": "order of magnitude, as S03 says of its own coarse comb: a finger 1.8 mm wide is not thin for the RF flux"
+  },
+  "reference_coils_with_solved_resistance": {
+   "10 mm, 10 turns of 0.2 mm wire at 0.25 mm (the coil of S07)": {
+    "turns": 10,
+    "radius_m": 0.005,
+    "wire_radius_m": 0.0001,
+    "pitch_m": 0.00025,
+    "inductance_H": 1.3812201150942077e-06,
+    "resistance_ohm": 0.46938451355239136,
+    "q": 49.855655495762804,
+    "nef_tuned_T_per_rtHz": 6.7964084230225314e-15,
+    "nef_not_tuned_T_per_rtHz": 7.544178825744402e-14,
+    "tuning_capacitor_F": 2.5221825669027626e-09,
+    "sensitivity_over_the_signal_coil": 1.047920919069408,
+    "nef_tuned_and_loaded_to_q_30_T_per_rtHz": 8.90292929720544e-15,
+    "bandwidth_with_its_own_q_Hz": 54086.140743434284
+   },
+   "20 mm, 10 turns of 0.4 mm wire at 0.5 mm (S07)": {
+    "turns": 10,
+    "radius_m": 0.01,
+    "wire_radius_m": 0.0002,
+    "pitch_m": 0.0005,
+    "inductance_H": 2.7336186353111448e-06,
+    "resistance_ohm": 0.49203551392849965,
+    "q": 94.12863680849155,
+    "nef_tuned_T_per_rtHz": 1.7079931431911664e-15,
+    "nef_not_tuned_T_per_rtHz": 1.88639583744223e-14,
+    "tuning_capacitor_F": 1.2743874549090198e-09,
+    "sensitivity_over_the_signal_coil": 4.169863672706618,
+    "nef_tuned_and_loaded_to_q_30_T_per_rtHz": 3.069265447575703e-15,
+    "bandwidth_with_its_own_q_Hz": 28646.967505607634
+   },
+   "20 mm, 10 turns of 0.4 mm wire at 0.8 mm": {
+    "turns": 10,
+    "radius_m": 0.01,
+    "wire_radius_m": 0.0002,
+    "pitch_m": 0.0008,
+    "inductance_H": 2.2712193548633837e-06,
+    "resistance_ohm": 0.3158801206255442,
+    "q": 121.8195745181357,
+    "nef_tuned_T_per_rtHz": 1.3678591321894695e-15,
+    "nef_not_tuned_T_per_rtHz": 1.883663389045582e-14,
+    "tuning_capacitor_F": 1.5338409686789522e-09,
+    "sensitivity_over_the_signal_coil": 5.206748555770374,
+    "nef_tuned_and_loaded_to_q_30_T_per_rtHz": 2.809491946708107e-15,
+    "bandwidth_with_its_own_q_Hz": 22135.194698111205
+   },
+   "20 mm, 6 turns of 0.6 mm wire at 1.2 mm": {
+    "turns": 6,
+    "radius_m": 0.01,
+    "wire_radius_m": 0.0003,
+    "pitch_m": 0.0012,
+    "inductance_H": 8.488644571532786e-07,
+    "resistance_ohm": 0.1200661490461118,
+    "q": 119.78379301150719,
+    "nef_tuned_T_per_rtHz": 1.4208195973007006e-15,
+    "nef_not_tuned_T_per_rtHz": 3.1343689093955246e-14,
+    "tuning_capacitor_F": 4.1039405831984215e-09,
+    "sensitivity_over_the_signal_coil": 5.012669148536192,
+    "nef_tuned_and_loaded_to_q_30_T_per_rtHz": 2.9794188454204183e-15,
+    "bandwidth_with_its_own_q_Hz": 22511.39267013324,
+    "with_a_copper_plane_5_mm_behind": {
+     "inductance_H": 7.62612882422572e-07,
+     "resistance_ohm": 0.12667255474339473,
+     "q": 102.00040608094073,
+     "nef_tuned_T_per_rtHz": 1.632865023304687e-15
+    }
+   },
+   "30 mm, 6 turns of 0.6 mm wire at 1.2 mm": {
+    "turns": 6,
+    "radius_m": 0.015,
+    "wire_radius_m": 0.0003,
+    "pitch_m": 0.0012,
+    "inductance_H": 1.5361165517906267e-06,
+    "resistance_ohm": 0.17786292184943803,
+    "q": 146.3251706569439,
+    "nef_tuned_T_per_rtHz": 7.614224875344452e-16,
+    "nef_not_tuned_T_per_rtHz": 1.393718334643535e-14,
+    "tuning_capacitor_F": 2.2678548000053486e-09,
+    "sensitivity_over_the_signal_coil": 9.353675098415907,
+    "nef_tuned_and_loaded_to_q_30_T_per_rtHz": 1.7317266852556947e-15,
+    "bandwidth_with_its_own_q_Hz": 18428.13500844557
+   }
+  },
+  "reference_coil_needs": {
+   "signal_coil_T_per_rtHz": 7.122098561024837e-15,
+   "for_the_limit_T_per_rtHz": 5.341573920768628e-15,
+   "for_the_goal_T_per_rtHz": 3.26375557628324e-15,
+   "source": "record of S07"
+  },
+  "t_v16_injected_tone": {
+   "ground lead in the coil plane beside the winding (4.9 nH)": {
+    "sound head, every measure at its limit": {
+     "all_measures_dB": 23.457336993937222,
+     "each_alone_dB": {
+      "contact": 18.88817153637781,
+      "screen": 32.02157693063909,
+      "balance": 28.434237092920675
+     },
+     "each_removed_dB": {
+      "contact": 60.45581402355977,
+      "screen": 23.445755848986938,
+      "balance": 23.45009561486026
+     },
+     "passes_as_written": true,
+     "passes_40_dB_and_each_removal_costs_3_dB": false,
+     "passes_40_dB_and_each_measure_alone": false
+    },
+    "sound head as designed here (comb of 1.9 % leak, balance trimmed to 1 %)": {
+     "all_measures_dB": 23.457346358594165,
+     "each_alone_dB": {
+      "contact": 18.88817153637781,
+      "screen": 35.98893000597576,
+      "balance": 34.4548370062003
+     },
+     "each_removed_dB": {
+      "contact": 70.44376701217607,
+      "screen": 23.45444661221824,
+      "balance": 23.454437175227966
+     },
+     "passes_as_written": true,
+     "passes_40_dB_and_each_removal_costs_3_dB": false,
+     "passes_40_dB_and_each_measure_alone": false
+    },
+    "ground contact open": {
+     "all_measures_dB": 23.456480651406103,
+     "each_alone_dB": {
+      "contact": 0.0,
+      "screen": 32.02157693063909,
+      "balance": 28.434237092920675
+     },
+     "each_removed_dB": {
+      "contact": 60.45581402355977,
+      "screen": 28.434237092920675,
+      "balance": 32.02157693063909
+     },
+     "passes_as_written": true,
+     "passes_40_dB_and_each_removal_costs_3_dB": false,
+     "passes_40_dB_and_each_measure_alone": false
+    },
+    "ground contact of 300 ohm": {
+     "all_measures_dB": 23.45708358795485,
+     "each_alone_dB": {
+      "contact": 6.227952142133445,
+      "screen": 32.02157693063909,
+      "balance": 28.434237092920675
+     },
+     "each_removed_dB": {
+      "contact": 60.45581402355977,
+      "screen": 23.14593340819453,
+      "balance": 23.277172027185333
+     },
+     "passes_as_written": true,
+     "passes_40_dB_and_each_removal_costs_3_dB": false,
+     "passes_40_dB_and_each_measure_alone": false
+    },
+    "screen absent or its ground lost": {
+     "all_measures_dB": 23.445755848986938,
+     "each_alone_dB": {
+      "contact": 18.88817153637781,
+      "screen": 0.0,
+      "balance": 28.434237092920675
+     },
+     "each_removed_dB": {
+      "contact": 28.434237092920675,
+      "screen": 23.445755848986938,
+      "balance": 18.88817153637781
+     },
+     "passes_as_written": true,
+     "passes_40_dB_and_each_removal_costs_3_dB": false,
+     "passes_40_dB_and_each_measure_alone": false
+    },
+    "screen with 0.5 mm slots (7.9 % leak)": {
+     "all_measures_dB": 23.457275226449553,
+     "each_alone_dB": {
+      "contact": 18.88817153637781,
+      "screen": 23.61146019922351,
+      "balance": 28.434237092920675
+     },
+     "each_removed_dB": {
+      "contact": 52.04569729214418,
+      "screen": 23.445755848986938,
+      "balance": 23.407307668457037
+     },
+     "passes_as_written": true,
+     "passes_40_dB_and_each_removal_costs_3_dB": false,
+     "passes_40_dB_and_each_measure_alone": false
+    },
+    "coil single-ended (one series capacitor bridged)": {
+     "all_measures_dB": 23.45009561486026,
+     "each_alone_dB": {
+      "contact": 18.88817153637781,
+      "screen": 32.02157693063909,
+      "balance": 0.0
+     },
+     "each_removed_dB": {
+      "contact": 32.02157693063909,
+      "screen": 18.88817153637781,
+      "balance": 23.45009561486026
+     },
+     "passes_as_written": true,
+     "passes_40_dB_and_each_removal_costs_3_dB": false,
+     "passes_40_dB_and_each_measure_alone": false
+    },
+    "two equal capacitors (balance 2.8 %)": {
+     "all_measures_dB": 23.457327001908116,
+     "each_alone_dB": {
+      "contact": 18.88817153637781,
+      "screen": 32.02157693063909,
+      "balance": 25.511676379355915
+     },
+     "each_removed_dB": {
+      "contact": 57.533253309995004,
+      "screen": 23.434656989298972,
+      "balance": 23.45009561486026
+     },
+     "passes_as_written": true,
+     "passes_40_dB_and_each_removal_costs_3_dB": false,
+     "passes_40_dB_and_each_measure_alone": false
+    },
+    "only the screen works": {
+     "all_measures_dB": 22.891423622897445,
+     "each_alone_dB": {
+      "contact": 0.0,
+      "screen": 32.02157693063909,
+      "balance": 0.0
+     },
+     "each_removed_dB": {
+      "contact": 32.02157693063909,
+      "screen": 0.0,
+      "balance": 32.02157693063909
+     },
+     "passes_as_written": true,
+     "passes_40_dB_and_each_removal_costs_3_dB": false,
+     "passes_40_dB_and_each_measure_alone": false
+    }
+   },
+   "ground lead on the foil, 25 mm beside the axis (0.62 nH)": {
+    "sound head, every measure at its limit": {
+     "all_measures_dB": 41.433083739895494,
+     "each_alone_dB": {
+      "contact": 20.716762740684437,
+      "screen": 32.02157693063909,
+      "balance": 28.434237092920675
+     },
+     "each_removed_dB": {
+      "contact": 60.45581402355977,
+      "screen": 40.76036241708931,
+      "balance": 41.000614529988404
+     },
+     "passes_as_written": true,
+     "passes_40_dB_and_each_removal_costs_3_dB": false,
+     "passes_40_dB_and_each_measure_alone": true
+    },
+    "sound head as designed here (comb of 1.9 % leak, balance trimmed to 1 %)": {
+     "all_measures_dB": 41.43367135839446,
+     "each_alone_dB": {
+      "contact": 20.716762740684437,
+      "screen": 35.98893000597576,
+      "balance": 34.4548370062003
+     },
+     "each_removed_dB": {
+      "contact": 70.44376701217607,
+      "screen": 41.25535500009484,
+      "balance": 41.25478628287016
+     },
+     "passes_as_written": true,
+     "passes_40_dB_and_each_removal_costs_3_dB": false,
+     "passes_40_dB_and_each_measure_alone": true
+    },
+    "ground contact open": {
+     "all_measures_dB": 41.379677505380414,
+     "each_alone_dB": {
+      "contact": 0.0,
+      "screen": 32.02157693063909,
+      "balance": 28.434237092920675
+     },
+     "each_removed_dB": {
+      "contact": 60.45581402355977,
+      "screen": 28.434237092920675,
+      "balance": 32.02157693063909
+     },
+     "passes_as_written": true,
+     "passes_40_dB_and_each_removal_costs_3_dB": false,
+     "passes_40_dB_and_each_measure_alone": false
+    },
+    "ground contact of 300 ohm": {
+     "all_measures_dB": 41.41721251646555,
+     "each_alone_dB": {
+      "contact": 6.309599929316906,
+      "screen": 32.02157693063909,
+      "balance": 28.434237092920675
+     },
+     "each_removed_dB": {
+      "contact": 60.45581402355977,
+      "screen": 33.9016977852492,
+      "balance": 35.80104547710455
+     },
+     "passes_as_written": true,
+     "passes_40_dB_and_each_removal_costs_3_dB": false,
+     "passes_40_dB_and_each_measure_alone": false
+    },
+    "screen absent or its ground lost": {
+     "all_measures_dB": 40.76036241708931,
+     "each_alone_dB": {
+      "contact": 20.716762740684437,
+      "screen": 0.0,
+      "balance": 28.434237092920675
+     },
+     "each_removed_dB": {
+      "contact": 28.434237092920675,
+      "screen": 40.76036241708931,
+      "balance": 20.716762740684437
+     },
+     "passes_as_written": true,
+     "passes_40_dB_and_each_removal_costs_3_dB": false,
+     "passes_40_dB_and_each_measure_alone": false
+    },
+    "screen with 0.5 mm slots (7.9 % leak)": {
+     "all_measures_dB": 41.42920987925937,
+     "each_alone_dB": {
+      "contact": 20.716762740684437,
+      "screen": 23.61146019922351,
+      "balance": 28.434237092920675
+     },
+     "each_removed_dB": {
+      "contact": 52.04569729214418,
+      "screen": 40.76036241708931,
+      "balance": 39.060225748919784
+     },
+     "passes_as_written": true,
+     "passes_40_dB_and_each_removal_costs_3_dB": false,
+     "passes_40_dB_and_each_measure_alone": false
+    },
+    "coil single-ended (one series capacitor bridged)": {
+     "all_measures_dB": 41.000614529988404,
+     "each_alone_dB": {
+      "contact": 20.716762740684437,
+      "screen": 32.02157693063909,
+      "balance": 0.0
+     },
+     "each_removed_dB": {
+      "contact": 32.02157693063909,
+      "screen": 20.716762740684437,
+      "balance": 41.000614529988404
+     },
+     "passes_as_written": true,
+     "passes_40_dB_and_each_removal_costs_3_dB": false,
+     "passes_40_dB_and_each_measure_alone": false
+    },
+    "two equal capacitors (balance 2.8 %)": {
+     "all_measures_dB": 41.43245684097884,
+     "each_alone_dB": {
+      "contact": 20.716762740684437,
+      "screen": 32.02157693063909,
+      "balance": 25.511676379355915
+     },
+     "each_removed_dB": {
+      "contact": 57.533253309995004,
+      "screen": 40.19938748486161,
+      "balance": 41.000614529988404
+     },
+     "passes_as_written": true,
+     "passes_40_dB_and_each_removal_costs_3_dB": false,
+     "passes_40_dB_and_each_measure_alone": false
+    },
+    "only the screen works": {
+     "all_measures_dB": 31.550798268994118,
+     "each_alone_dB": {
+      "contact": 0.0,
+      "screen": 32.02157693063909,
+      "balance": 0.0
+     },
+     "each_removed_dB": {
+      "contact": 32.02157693063909,
+      "screen": 0.0,
+      "balance": 32.02157693063909
+     },
+     "passes_as_written": true,
+     "passes_40_dB_and_each_removal_costs_3_dB": false,
+     "passes_40_dB_and_each_measure_alone": false
+    }
+   },
+   "ground lead across the coil on the foil (0.40 nH)": {
+    "sound head, every measure at its limit": {
+     "all_measures_dB": 45.089110049084766,
+     "each_alone_dB": {
+      "contact": 20.737770268322272,
+      "screen": 32.02157693063909,
+      "balance": 28.434237092920675
+     },
+     "each_removed_dB": {
+      "contact": 60.45581402355977,
+      "screen": 43.662720190228235,
+      "balance": 44.14445716957796
+     },
+     "passes_as_written": true,
+     "passes_40_dB_and_each_removal_costs_3_dB": false,
+     "passes_40_dB_and_each_measure_alone": true
+    },
+    "sound head as designed here (comb of 1.9 % leak, balance trimmed to 1 %)": {
+     "all_measures_dB": 45.09047380578035,
+     "each_alone_dB": {
+      "contact": 20.737770268322272,
+      "screen": 35.98893000597576,
+      "balance": 34.4548370062003
+     },
+     "each_removed_dB": {
+      "contact": 70.44376701217607,
+      "screen": 44.687290411101436,
+      "balance": 44.686037109217295
+     },
+     "passes_as_written": true,
+     "passes_40_dB_and_each_removal_costs_3_dB": false,
+     "passes_40_dB_and_each_measure_alone": true
+    },
+    "ground contact open": {
+     "all_measures_dB": 44.96616644065548,
+     "each_alone_dB": {
+      "contact": 0.0,
+      "screen": 32.02157693063909,
+      "balance": 28.434237092920675
+     },
+     "each_removed_dB": {
+      "contact": 60.45581402355977,
+      "screen": 28.434237092920675,
+      "balance": 32.02157693063909
+     },
+     "passes_as_written": true,
+     "passes_40_dB_and_each_removal_costs_3_dB": false,
+     "passes_40_dB_and_each_measure_alone": false
+    },
+    "ground contact of 300 ohm": {
+     "all_measures_dB": 45.05236757298998,
+     "each_alone_dB": {
+      "contact": 6.310359637307467,
+      "screen": 32.02157693063909,
+      "balance": 28.434237092920675
+     },
+     "each_removed_dB": {
+      "contact": 60.45581402355977,
+      "screen": 34.36153878767752,
+      "balance": 36.535488346942564
+     },
+     "passes_as_written": true,
+     "passes_40_dB_and_each_removal_costs_3_dB": false,
+     "passes_40_dB_and_each_measure_alone": false
+    },
+    "screen absent or its ground lost": {
+     "all_measures_dB": 43.662720190228235,
+     "each_alone_dB": {
+      "contact": 20.737770268322272,
+      "screen": 0.0,
+      "balance": 28.434237092920675
+     },
+     "each_removed_dB": {
+      "contact": 28.434237092920675,
+      "screen": 43.662720190228235,
+      "balance": 20.737770268322272
+     },
+     "passes_as_written": true,
+     "passes_40_dB_and_each_removal_costs_3_dB": false,
+     "passes_40_dB_and_each_measure_alone": false
+    },
+    "screen with 0.5 mm slots (7.9 % leak)": {
+     "all_measures_dB": 45.08012560869396,
+     "each_alone_dB": {
+      "contact": 20.737770268322272,
+      "screen": 23.61146019922351,
+      "balance": 28.434237092920675
+     },
+     "each_removed_dB": {
+      "contact": 52.04569729214418,
+      "screen": 43.662720190228235,
+      "balance": 40.79639303483306
+     },
+     "passes_as_written": true,
+     "passes_40_dB_and_each_removal_costs_3_dB": false,
+     "passes_40_dB_and_each_measure_alone": false
+    },
+    "coil single-ended (one series capacitor bridged)": {
+     "all_measures_dB": 44.14445716957796,
+     "each_alone_dB": {
+      "contact": 20.737770268322272,
+      "screen": 32.02157693063909,
+      "balance": 0.0
+     },
+     "each_removed_dB": {
+      "contact": 32.02157693063909,
+      "screen": 20.737770268322272,
+      "balance": 44.14445716957796
+     },
+     "passes_as_written": true,
+     "passes_40_dB_and_each_removal_costs_3_dB": false,
+     "passes_40_dB_and_each_measure_alone": false
+    },
+    "two equal capacitors (balance 2.8 %)": {
+     "all_measures_dB": 45.087655398248344,
+     "each_alone_dB": {
+      "contact": 20.737770268322272,
+      "screen": 32.02157693063909,
+      "balance": 25.511676379355915
+     },
+     "each_removed_dB": {
+      "contact": 57.533253309995004,
+      "screen": 42.6281182457818,
+      "balance": 44.14445716957796
+     },
+     "passes_as_written": true,
+     "passes_40_dB_and_each_removal_costs_3_dB": false,
+     "passes_40_dB_and_each_measure_alone": false
+    },
+    "only the screen works": {
+     "all_measures_dB": 31.812463560967437,
+     "each_alone_dB": {
+      "contact": 0.0,
+      "screen": 32.02157693063909,
+      "balance": 0.0
+     },
+     "each_removed_dB": {
+      "contact": 32.02157693063909,
+      "screen": 0.0,
+      "balance": 32.02157693063909
+     },
+     "passes_as_written": true,
+     "passes_40_dB_and_each_removal_costs_3_dB": false,
+     "passes_40_dB_and_each_measure_alone": false
+    }
+   },
+   "return coaxial with the coil (72 pH or less)": {
+    "sound head, every measure at its limit": {
+     "all_measures_dB": 59.953300504320126,
+     "each_alone_dB": {
+      "contact": 20.75322340315992,
+      "screen": 32.02157693063909,
+      "balance": 28.434237092920675
+     },
+     "each_removed_dB": {
+      "contact": 60.45581402355977,
+      "screen": 48.84190732416585,
+      "balance": 50.68615136040587
+     },
+     "passes_as_written": true,
+     "passes_40_dB_and_each_removal_costs_3_dB": false,
+     "passes_40_dB_and_each_measure_alone": true
+    },
+    "sound head as designed here (comb of 1.9 % leak, balance trimmed to 1 %)": {
+     "all_measures_dB": 59.99529436046935,
+     "each_alone_dB": {
+      "contact": 20.75322340315992,
+      "screen": 35.98893000597576,
+      "balance": 34.4548370062003
+     },
+     "each_removed_dB": {
+      "contact": 70.44376701217607,
+      "screen": 53.96423342403775,
+      "balance": 53.9536339923289
+     },
+     "passes_as_written": true,
+     "passes_40_dB_and_each_removal_costs_3_dB": false,
+     "passes_40_dB_and_each_measure_alone": true
+    },
+    "ground contact open": {
+     "all_measures_dB": 57.211629799450556,
+     "each_alone_dB": {
+      "contact": 0.0,
+      "screen": 32.02157693063909,
+      "balance": 28.434237092920675
+     },
+     "each_removed_dB": {
+      "contact": 60.45581402355977,
+      "screen": 28.434237092920675,
+      "balance": 32.02157693063909
+     },
+     "passes_as_written": true,
+     "passes_40_dB_and_each_removal_costs_3_dB": false,
+     "passes_40_dB_and_each_measure_alone": false
+    },
+    "ground contact of 300 ohm": {
+     "all_measures_dB": 58.94821533284619,
+     "each_alone_dB": {
+      "contact": 6.310916221582575,
+      "screen": 32.02157693063909,
+      "balance": 28.434237092920675
+     },
+     "each_removed_dB": {
+      "contact": 60.45581402355977,
+      "screen": 34.73224021303951,
+      "balance": 37.165167938577575
+     },
+     "passes_as_written": true,
+     "passes_40_dB_and_each_removal_costs_3_dB": false,
+     "passes_40_dB_and_each_measure_alone": false
+    },
+    "screen absent or its ground lost": {
+     "all_measures_dB": 48.84190732416585,
+     "each_alone_dB": {
+      "contact": 20.75322340315992,
+      "screen": 0.0,
+      "balance": 28.434237092920675
+     },
+     "each_removed_dB": {
+      "contact": 28.434237092920675,
+      "screen": 48.84190732416585,
+      "balance": 20.75322340315992
+     },
+     "passes_as_written": true,
+     "passes_40_dB_and_each_removal_costs_3_dB": false,
+     "passes_40_dB_and_each_measure_alone": false
+    },
+    "screen with 0.5 mm slots (7.9 % leak)": {
+     "all_measures_dB": 59.68604415334805,
+     "each_alone_dB": {
+      "contact": 20.75322340315992,
+      "screen": 23.61146019922351,
+      "balance": 28.434237092920675
+     },
+     "each_removed_dB": {
+      "contact": 52.04569729214418,
+      "screen": 48.84190732416585,
+      "balance": 42.73470372348448
+     },
+     "passes_as_written": true,
+     "passes_40_dB_and_each_removal_costs_3_dB": true,
+     "passes_40_dB_and_each_measure_alone": false
+    },
+    "coil single-ended (one series capacitor bridged)": {
+     "all_measures_dB": 50.68615136040587,
+     "each_alone_dB": {
+      "contact": 20.75322340315992,
+      "screen": 32.02157693063909,
+      "balance": 0.0
+     },
+     "each_removed_dB": {
+      "contact": 32.02157693063909,
+      "screen": 20.75322340315992,
+      "balance": 50.68615136040587
+     },
+     "passes_as_written": true,
+     "passes_40_dB_and_each_removal_costs_3_dB": false,
+     "passes_40_dB_and_each_measure_alone": false
+    },
+    "two equal capacitors (balance 2.8 %)": {
+     "all_measures_dB": 59.9089365290968,
+     "each_alone_dB": {
+      "contact": 20.75322340315992,
+      "screen": 32.02157693063909,
+      "balance": 25.511676379355915
+     },
+     "each_removed_dB": {
+      "contact": 57.533253309995004,
+      "screen": 46.08540727925792,
+      "balance": 50.68615136040587
+     },
+     "passes_as_written": true,
+     "passes_40_dB_and_each_removal_costs_3_dB": false,
+     "passes_40_dB_and_each_measure_alone": false
+    },
+    "only the screen works": {
+     "all_measures_dB": 32.0146650478568,
+     "each_alone_dB": {
+      "contact": 0.0,
+      "screen": 32.02157693063909,
+      "balance": 0.0
+     },
+     "each_removed_dB": {
+      "contact": 32.02157693063909,
+      "screen": 0.0,
+      "balance": 32.02157693063909
+     },
+     "passes_as_written": true,
+     "passes_40_dB_and_each_removal_costs_3_dB": false,
+     "passes_40_dB_and_each_measure_alone": false
+    }
+   },
+   "capacitive path only": {
+    "sound head, every measure at its limit": {
+     "all_measures_dB": 79.66135053663862,
+     "each_alone_dB": {
+      "contact": 20.753739977084283,
+      "screen": 32.02157693063909,
+      "balance": 28.434237092920675
+     },
+     "each_removed_dB": {
+      "contact": 60.45581402355977,
+      "screen": 49.18797707000496,
+      "balance": 51.22711344371794
+     },
+     "passes_as_written": true,
+     "passes_40_dB_and_each_removal_costs_3_dB": true,
+     "passes_40_dB_and_each_measure_alone": true
+    },
+    "sound head as designed here (comb of 1.9 % leak, balance trimmed to 1 %)": {
+     "all_measures_dB": 89.64930352525491,
+     "each_alone_dB": {
+      "contact": 20.753739977084283,
+      "screen": 35.98893000597576,
+      "balance": 34.4548370062003
+     },
+     "each_removed_dB": {
+      "contact": 70.44376701217607,
+      "screen": 55.20857698328459,
+      "balance": 55.19446651905461
+     },
+     "passes_as_written": true,
+     "passes_40_dB_and_each_removal_costs_3_dB": true,
+     "passes_40_dB_and_each_measure_alone": true
+    },
+    "ground contact open": {
+     "all_measures_dB": 60.45581402355977,
+     "each_alone_dB": {
+      "contact": 0.0,
+      "screen": 32.02157693063909,
+      "balance": 28.434237092920675
+     },
+     "each_removed_dB": {
+      "contact": 60.45581402355977,
+      "screen": 28.434237092920675,
+      "balance": 32.02157693063909
+     },
+     "passes_as_written": true,
+     "passes_40_dB_and_each_removal_costs_3_dB": false,
+     "passes_40_dB_and_each_measure_alone": false
+    },
+    "ground contact of 300 ohm": {
+     "all_measures_dB": 65.62207412044816,
+     "each_alone_dB": {
+      "contact": 6.310934794360338,
+      "screen": 32.02157693063909,
+      "balance": 28.434237092920675
+     },
+     "each_removed_dB": {
+      "contact": 60.45581402355977,
+      "screen": 34.74517188728101,
+      "balance": 37.18783702752749
+     },
+     "passes_as_written": true,
+     "passes_40_dB_and_each_removal_costs_3_dB": true,
+     "passes_40_dB_and_each_measure_alone": false
+    },
+    "screen absent or its ground lost": {
+     "all_measures_dB": 49.18797707000496,
+     "each_alone_dB": {
+      "contact": 20.753739977084283,
+      "screen": 0.0,
+      "balance": 28.434237092920675
+     },
+     "each_removed_dB": {
+      "contact": 28.434237092920675,
+      "screen": 49.18797707000496,
+      "balance": 20.753739977084283
+     },
+     "passes_as_written": true,
+     "passes_40_dB_and_each_removal_costs_3_dB": false,
+     "passes_40_dB_and_each_measure_alone": false
+    },
+    "screen with 0.5 mm slots (7.9 % leak)": {
+     "all_measures_dB": 71.25123380522302,
+     "each_alone_dB": {
+      "contact": 20.753739977084283,
+      "screen": 23.61146019922351,
+      "balance": 28.434237092920675
+     },
+     "each_removed_dB": {
+      "contact": 52.04569729214418,
+      "screen": 49.18797707000496,
+      "balance": 42.816996712302355
+     },
+     "passes_as_written": true,
+     "passes_40_dB_and_each_removal_costs_3_dB": true,
+     "passes_40_dB_and_each_measure_alone": false
+    },
+    "coil single-ended (one series capacitor bridged)": {
+     "all_measures_dB": 51.22711344371794,
+     "each_alone_dB": {
+      "contact": 20.753739977084283,
+      "screen": 32.02157693063909,
+      "balance": 0.0
+     },
+     "each_removed_dB": {
+      "contact": 32.02157693063909,
+      "screen": 20.753739977084283,
+      "balance": 51.22711344371794
+     },
+     "passes_as_written": true,
+     "passes_40_dB_and_each_removal_costs_3_dB": false,
+     "passes_40_dB_and_each_measure_alone": false
+    },
+    "two equal capacitors (balance 2.8 %)": {
+     "all_measures_dB": 76.73878982307386,
+     "each_alone_dB": {
+      "contact": 20.753739977084283,
+      "screen": 32.02157693063909,
+      "balance": 25.511676379355915
+     },
+     "each_removed_dB": {
+      "contact": 57.533253309995004,
+      "screen": 46.2654163564402,
+      "balance": 51.22711344371794
+     },
+     "passes_as_written": true,
+     "passes_40_dB_and_each_removal_costs_3_dB": true,
+     "passes_40_dB_and_each_measure_alone": false
+    },
+    "only the screen works": {
+     "all_measures_dB": 32.02157693063909,
+     "each_alone_dB": {
+      "contact": 0.0,
+      "screen": 32.02157693063909,
+      "balance": 0.0
+     },
+     "each_removed_dB": {
+      "contact": 32.02157693063909,
+      "screen": 0.0,
+      "balance": 32.02157693063909
+     },
+     "passes_as_written": true,
+     "passes_40_dB_and_each_removal_costs_3_dB": false,
+     "passes_40_dB_and_each_measure_alone": false
+    }
+   }
+  },
+  "t_v16_injection": {
+   "tone_V_rms": 0.1,
+   "current_through_the_subject_A": 0.00011755552127583715,
+   "line_on_a_head_without_mitigation_V": 0.00023948502167172892,
+   "source": "record of S07"
+  },
+  "t_v16_discrimination": {
+   "ground lead in the coil plane beside the winding (4.9 nH)": {
+    "sound_heads_passed": 0,
+    "sound_heads": 2,
+    "faulty_heads_failed": 7,
+    "faulty_heads": 7,
+    "faulty_heads_failed_by_the_removal_rule": 7,
+    "sound_heads_passed_by_the_removal_rule": 0,
+    "faulty_heads_failed_as_written": 0
+   },
+   "ground lead on the foil, 25 mm beside the axis (0.62 nH)": {
+    "sound_heads_passed": 2,
+    "sound_heads": 2,
+    "faulty_heads_failed": 7,
+    "faulty_heads": 7,
+    "faulty_heads_failed_by_the_removal_rule": 7,
+    "sound_heads_passed_by_the_removal_rule": 0,
+    "faulty_heads_failed_as_written": 0
+   },
+   "ground lead across the coil on the foil (0.40 nH)": {
+    "sound_heads_passed": 2,
+    "sound_heads": 2,
+    "faulty_heads_failed": 7,
+    "faulty_heads": 7,
+    "faulty_heads_failed_by_the_removal_rule": 7,
+    "sound_heads_passed_by_the_removal_rule": 0,
+    "faulty_heads_failed_as_written": 0
+   },
+   "return coaxial with the coil (72 pH or less)": {
+    "sound_heads_passed": 2,
+    "sound_heads": 2,
+    "faulty_heads_failed": 7,
+    "faulty_heads": 7,
+    "faulty_heads_failed_by_the_removal_rule": 6,
+    "sound_heads_passed_by_the_removal_rule": 0,
+    "faulty_heads_failed_as_written": 0
+   },
+   "capacitive path only": {
+    "sound_heads_passed": 2,
+    "sound_heads": 2,
+    "faulty_heads_failed": 7,
+    "faulty_heads": 7,
+    "faulty_heads_failed_by_the_removal_rule": 4,
+    "sound_heads_passed_by_the_removal_rule": 2,
+    "faulty_heads_failed_as_written": 0
+   }
+  }
+ },
+ "decisions": [],
+ "figures": [
+  "fig_screen_balance.png"
+ ],
+ "notes": [],
+ "all_checks_passed": true,
+ "run": {
+  "command": "python studies/design_basis/update_2/electrical/s4_screen_balance/run.py",
+  "runtime_s": 65.4,
+  "versions": {
+   "python": "3.13.17",
+   "numpy": "2.4.3",
+   "scipy": "1.17.1"
+  },
+  "machine": "Windows AMD64",
+  "threads": "1"
+ }
+}
