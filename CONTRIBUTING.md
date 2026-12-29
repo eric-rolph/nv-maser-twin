@@ -252,6 +252,15 @@ nv-maser: configuration error: 1 invalid setting:
   training.lr_scheduler = 'cosin' (--config my_config.yaml): Input should be 'cosine', 'step' or 'none'
 ```
 
+Some values are only wrong together, for example a sample count and a validation fraction that leave no sample to validate on. The message then names both keys, each with its own origin:
+
+```text
+nv-maser: configuration error: 1 invalid setting:
+  training.num_samples = 5 (--samples) and training.val_split = 0.1 (built-in default): together they leave 0 samples for validation and 5 for training; each set needs at least 1 (validation samples = int(num_samples * val_split))
+```
+
+Such a rule is a field validator that raises `settings_conflict(...)` (see `TrainingConfig` in `config.py`), so it also applies to an assignment, which it refuses before the value is stored.
+
 `config/default.yaml` lists every setting with its default and description. It is generated from the code and the program does not read it. When you add a field or change a default in `config.py`, regenerate it, and update `CHANGELOG.md` under `[Unreleased]`:
 
 ```bash

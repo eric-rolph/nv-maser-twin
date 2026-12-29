@@ -700,7 +700,60 @@ class TestArchEndToEnd:
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# 12. --version
+# 12. The split the configuration promises is the split training makes
+# ─────────────────────────────────────────────────────────────────────────────
+
+class TestTrainingSplit:
+    """The configuration rejects a sample count and a validation fraction that
+    leave a set empty. That rule and the Trainer must count the same way."""
+
+    @pytest.mark.parametrize(
+        ("samples", "split"), [(2, 0.5), (10, 0.1), (32, 0.04), (30, 0.1), (100, 0.29)]
+    )
+    def test_trainer_splits_as_the_configuration_says(self, samples, split):
+        from nv_maser.model.training import Trainer
+
+        config = _cfg()
+        config.device = "cpu"
+        config.training.val_split = split
+        config.training.num_samples = samples
+        train_loader, val_loader = Trainer(config).generate_dataset()
+        sizes = (len(train_loader.dataset), len(val_loader.dataset))
+        assert sizes == config.training.split_sizes()
+        assert min(sizes) >= 1
+
+    def test_the_smallest_accepted_run_trains(self, tmp_path):
+        """One sample to learn from, one to validate on: no division by zero."""
+        from nv_maser.model.training import Trainer
+
+        config = _cfg()
+        config.device = "cpu"
+        config.training.val_split = 0.5
+        config.training.num_samples = 2
+        config.training.epochs = 1
+        config.training.checkpoint_dir = str(tmp_path / "checkpoints")
+        history = Trainer(config).train()
+        assert len(history["val_loss"]) == 1 and np.isfinite(history["val_loss"][0])
+        assert (tmp_path / "checkpoints" / "best.pt").exists()
+
+    def test_too_few_samples_stop_train_before_it_starts(self, tmp_path, capsys):
+        """`--samples 5 train` generated the data, then died in the first epoch
+        with `ZeroDivisionError: float division by zero`."""
+        with patch.object(
+            sys, "argv", ["nv_maser", "--device", "cpu", "--epochs", "1", "--samples", "5", "train"]
+        ):
+            with pytest.raises(SystemExit) as exc_info:
+                main()
+        assert exc_info.value.code == 1
+        captured = capsys.readouterr()
+        assert "training.num_samples = 5 (--samples)" in captured.err
+        assert "training.val_split" in captured.err
+        assert "[Trainer]" not in captured.out  # nothing was generated or trained
+        assert not (tmp_path / "checkpoints").exists()
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 13. --version
 # ─────────────────────────────────────────────────────────────────────────────
 
 def test_version_flag_prints_the_package_version(capsys):

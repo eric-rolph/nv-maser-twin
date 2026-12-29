@@ -132,6 +132,21 @@ def test_train_with_arch_flag_saves_that_architecture(tmp_path):
     assert saved["meta"]["arch"] == "lstm"
 
 
+def test_train_with_too_few_samples_is_one_line_not_a_traceback(tmp_path):
+    """Five samples with the default validation split leave nothing to validate on.
+
+    The real command ended with `ZeroDivisionError: float division by zero`
+    after it had generated the data.
+    """
+    result = _run_cli(tmp_path, "--device", "cpu", "--epochs", "1", "--samples", "5", "train")
+    assert result.returncode == 1
+    assert "Traceback" not in result.stderr
+    assert "ZeroDivisionError" not in result.stderr
+    (line,) = [ln for ln in result.stderr.splitlines() if "training.num_samples" in ln]
+    assert "(--samples)" in line and "training.val_split" in line
+    assert not (tmp_path / "checkpoints").exists()
+
+
 def test_train_succeeds_when_the_console_cannot_encode_its_status_lines(tmp_path):
     """Status lines contain an ellipsis and an arrow that a narrow console rejects.
 

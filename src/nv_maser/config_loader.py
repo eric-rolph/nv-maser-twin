@@ -34,7 +34,7 @@ from typing import Any
 import yaml
 from pydantic import BaseModel, ValidationError
 
-from .config import SimConfig
+from .config import SETTINGS_CONFLICT, SimConfig
 
 ENV_CONFIG_FILE = "NV_MASER_CONFIG"
 ENV_OVERRIDE_PREFIX = "NV_MASER__"
@@ -190,6 +190,15 @@ def _model_at(path: tuple[Any, ...]) -> type[BaseModel] | None:
 
 
 def _describe_error(error: Mapping[str, Any], origins: Mapping[str, str]) -> str:
+    if error["type"] == SETTINGS_CONFLICT:
+        # Several keys are wrong together: name each with its own origin.
+        context = error["ctx"]
+        section = context["section"]
+        named = " and ".join(
+            f"{section}.{key} = {value!r} ({_origin_of(f'{section}.{key}', origins)})"
+            for key, value in context["settings"].items()
+        )
+        return f"{named}: {context['problem']}"
     loc = tuple(error["loc"])
     dotted = ".".join(str(part) for part in loc) or "(top level)"
     where = _origin_of(dotted, origins)

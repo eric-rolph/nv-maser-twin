@@ -11,7 +11,7 @@ import pytest
 import yaml
 from pydantic import BaseModel, ValidationError
 
-from nv_maser.config import ModelArchitecture, SimConfig
+from nv_maser.config import ModelArchitecture, SimConfig, TrainingConfig
 from nv_maser.config_loader import (
     DEFAULT_YAML_COMMAND,
     ConfigError,
@@ -44,13 +44,19 @@ def _run_main(monkeypatch, *argv: str) -> SimConfig:
 
 
 @pytest.fixture(autouse=True)
-def _clean_environment(monkeypatch):
-    """No NV_MASER configuration variable of the developer leaks into a test."""
+def _clean_environment(monkeypatch, tmp_path):
+    """No NV_MASER configuration variable of the developer leaks into a test.
+
+    Every test also runs in an empty directory: several call the real
+    command line with settings it must reject, and if one ever got through,
+    `train` would write its checkpoint and its run database where it stands.
+    """
     import os
 
     for name in list(os.environ):
         if name.upper().startswith(("NV_MASER__", "NV_MASER_CONFIG")):
             monkeypatch.delenv(name)
+    monkeypatch.chdir(tmp_path)
 
 
 # ── config/default.yaml cannot drift from the code ─────────────────────────
@@ -353,6 +359,115 @@ class TestValidation:
         assert excinfo.value.code == 1
         err = capsys.readouterr().err
         assert "device = 'gpu0'" in err and "--device" in err
+
+
+# ── Settings that are valid alone and wrong together ───────────────────────
+
+
+# (num_samples, val_split). Training keeps int(num_samples * val_split)
+# samples for validation and learns from the rest.
+EMPTY_SPLITS = [(5, 0.1), (1, 0.1), (9, 0.1), (32, 0.001), (1, 0.5), (3, 0.3)]
+USABLE_SPLITS = [(10, 0.1), (2, 0.5), (32, 0.04), (5, 0.2), (3, 0.34), (10_000, 0.0001)]
+
+
+class TestSampleCountAndValidationSplit:
+    """`--samples 5` passed validation, and `train` died with ZeroDivisionError.
+
+    Each value is within its own bounds. Together they leave the validation
+    set empty, which no single-key bound can express.
+    """
+
+    @pytest.mark.parametrize(("samples", "split"), EMPTY_SPLITS)
+    def test_an_empty_set_is_rejected_and_both_keys_are_named(self, samples, split, tmp_path):
+        path = _write(
+            tmp_path / "tiny.yaml",
+            f"training:\n  num_samples: {samples}\n  val_split: {split}\n",
+        )
+        with pytest.raises(ConfigError) as excinfo:
+            load_config(path, environ={})
+        message = str(excinfo.value)
+        assert message.startswith("1 invalid setting:")
+        assert f"training.num_samples = {samples} (--config" in message
+        assert f"training.val_split = {split} (--config" in message
+        assert "0 samples for validation" in message
+
+    @pytest.mark.parametrize(("samples", "split"), USABLE_SPLITS)
+    def test_the_smallest_usable_splits_are_accepted(self, samples, split):
+        config = merge_config(
+            SimConfig(), {"training": {"num_samples": samples, "val_split": split}}
+        )
+        training, validation = config.training.split_sizes()
+        assert training >= 1 and validation >= 1
+        assert training + validation == samples
+
+    @staticmethod
+    def _training_must_not_start(monkeypatch) -> None:
+        def started(config):
+            raise AssertionError("train started with settings it cannot use")
+
+        monkeypatch.setattr("nv_maser.main.cmd_train", started)
+
+    def test_each_value_is_reported_with_where_it_came_from(self, monkeypatch, capsys):
+        """`--samples 5 train` with the default validation split."""
+        self._training_must_not_start(monkeypatch)
+        default_split = SimConfig().training.val_split
+        with pytest.raises(SystemExit) as excinfo:
+            main(["--device", "cpu", "--epochs", "1", "--samples", "5", "train"])
+        assert excinfo.value.code == 1
+        err = capsys.readouterr().err
+        assert "training.num_samples = 5 (--samples)" in err
+        assert f"training.val_split = {default_split!r} (built-in default)" in err
+
+    def test_a_variable_and_a_flag_are_both_named(self, monkeypatch, capsys):
+        self._training_must_not_start(monkeypatch)
+        monkeypatch.setenv("NV_MASER__TRAINING__VAL_SPLIT", "0.001")
+        with pytest.raises(SystemExit) as excinfo:
+            main(["--samples", "32", "train"])
+        assert excinfo.value.code == 1
+        err = capsys.readouterr().err
+        assert "training.num_samples = 32 (--samples)" in err
+        assert (
+            "training.val_split = 0.001 (environment variable NV_MASER__TRAINING__VAL_SPLIT)"
+            in err
+        )
+
+    def test_assignment_is_refused_and_the_old_value_stays(self):
+        config = SimConfig()
+        before = config.training.num_samples
+        with pytest.raises(ValidationError) as excinfo:
+            config.training.num_samples = 5
+        message = str(excinfo.value)
+        assert "training.num_samples = 5" in message and "training.val_split" in message
+        assert config.training.num_samples == before
+
+        # The fraction first, then the count: every step is a usable pair.
+        config.training.val_split = 0.5
+        config.training.num_samples = 5
+        assert config.training.split_sizes() == (3, 2)
+        with pytest.raises(ValidationError):
+            config.training.val_split = 0.1
+        assert config.training.val_split == 0.5
+
+    def test_direct_construction_is_checked(self):
+        with pytest.raises(ValidationError, match="training.num_samples = 5"):
+            TrainingConfig(num_samples=5)
+        with pytest.raises(ValidationError, match="training.val_split = 1e-05"):
+            SimConfig(training={"val_split": 0.00001})
+        assert TrainingConfig(num_samples=5, val_split=0.5).split_sizes() == (3, 2)
+
+    def test_a_value_that_is_invalid_alone_is_reported_once(self, tmp_path):
+        """Out of bounds is one error, not also a conflict with the other key."""
+        path = _write(tmp_path / "bad.yaml", "training:\n  num_samples: 0\n")
+        with pytest.raises(ConfigError) as excinfo:
+            load_config(path, environ={})
+        message = str(excinfo.value)
+        assert message.startswith("1 invalid setting:")
+        assert "training.num_samples = 0" in message
+        assert "validation" not in message
+
+    def test_the_defaults_are_a_usable_pair(self):
+        training, validation = SimConfig().training.split_sizes()
+        assert training >= 1 and validation >= 1
 
 
 # ── Environment overrides ──────────────────────────────────────────────────

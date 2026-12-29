@@ -409,7 +409,8 @@ training:
   # Gamma for StepLR scheduler
   lr_gamma: 0.5
   weight_decay: 1.0e-05
-  # Fraction of data for validation
+  # Fraction of data for validation: int(num_samples * val_split) samples, which must be
+  # at least 1 and leave at least 1 to train on
   val_split: 0.1
   checkpoint_dir: checkpoints/
   # Epochs without improvement before stopping
