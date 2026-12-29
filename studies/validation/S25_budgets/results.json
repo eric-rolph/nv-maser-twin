@@ -831,7 +831,12 @@
       1.48065521015288,
       1.5927271731721493
      ],
-     "head_kg_if_housing_and_tray_shrink_with_the_cassette": 1.48065521015288
+     "head_kg_if_housing_and_tray_shrink_with_the_cassette": 1.48065521015288,
+     "head_kg_with_the_item_masses_of_the_basis_low_nominal_high": [
+      1.535,
+      1.535,
+      1.535
+     ]
     },
     "7 along": {
      "magnet_kg": 0.8603208600000001,
@@ -840,7 +845,12 @@
       1.37385567140288,
       1.4945987181721494
      ],
-     "head_kg_if_housing_and_tray_shrink_with_the_cassette": 1.3323522301528798
+     "head_kg_if_housing_and_tray_shrink_with_the_cassette": 1.3323522301528798,
+     "head_kg_with_the_item_masses_of_the_basis_low_nominal_high": [
+      1.4195293775,
+      1.4282004612499999,
+      1.4368715449999998
+     ]
     },
     "6 along": {
      "magnet_kg": 0.73741788,
@@ -849,10 +859,16 @@
       1.26705613265288,
       1.3964702631721495
      ],
-     "head_kg_if_housing_and_tray_shrink_with_the_cassette": 1.18404925015288
+     "head_kg_if_housing_and_tray_shrink_with_the_cassette": 1.18404925015288,
+     "head_kg_with_the_item_masses_of_the_basis_low_nominal_high": [
+      1.3040587549999998,
+      1.3214009224999999,
+      1.33874309
+     ]
     }
    },
    "volume_L": 0.5649839999999999,
+   "maser_module_mass_printed_by_the_basis_includes_a_steel_can_kg": 1.01,
    "magnet_margin_to_its_limit_g": [
     16.776160000000004,
     3.666508800000088

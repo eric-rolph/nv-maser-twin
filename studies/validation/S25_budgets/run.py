@@ -185,13 +185,15 @@ for n in (n_al, *b["plate_alternative_cubes_along_b0_count"]):
     k = n_al - n
     cass[f"{n} along"] = {"magnet_kg": n * row / 1e3, "head_kg_low_nominal_high": [(low - k * row + k * spacer[0]) / 1e3, (nom - k * row + k * spacer[1]) / 1e3,
                                                                                  (high - k * row + k * spacer[2]) / 1e3],
-                          "head_kg_if_housing_and_tray_shrink_with_the_cassette": (nom - k * row - k * (14.7 + 10.7)) / 1e3}
+                          "head_kg_if_housing_and_tray_shrink_with_the_cassette": (nom - k * row - k * (14.7 + 10.7)) / 1e3,
+                          "head_kg_with_the_item_masses_of_the_basis_low_nominal_high": [b["sys_head_mass_budget_kg"] + k * (sp - row) / 1e3 for sp in spacer]}
 H_ = {"items_g_low_nominal_high": {k: [v[0], v[1], v[2], v[3]] for k, v in head.items()}, "total_kg_low_nominal_high": [low / 1e3, nom / 1e3, high / 1e3],
       "basis_items_g": CHIEF, "not_in_the_list_of_the_basis_g_low_nominal_high": {k: list(v) for k, v in missing.items()},
       "solid_front_over_the_board_outline_only_g": board_front,
       "total_with_the_missing_items_kg_low_nominal_high": [(low + m_low) / 1e3, (nom + m_nom) / 1e3, (high + m_high) / 1e3],
       "nominal_with_a_hollow_front_and_the_other_missing_items_kg": (nom + m_nom - missing["solid front between cover and foil, whole face (what the thermal models assumed)"][1]) / 1e3,
       "cassettes_in_the_same_frame": cass, "volume_L": hx * hy * hz * 1e3,
+      "maser_module_mass_printed_by_the_basis_includes_a_steel_can_kg": 1.01,
       "magnet_margin_to_its_limit_g": [b["plate_mass_max_kg"] * 1e3 - head["magnet, 64 cubes"][1], b["plate_mass_max_kg"] * 1e3 - head["magnet, 64 cubes"][2]]}
 # power
 duty = b["grad_pulse_length_s"] / min(b["seq_repetition_time_s"])

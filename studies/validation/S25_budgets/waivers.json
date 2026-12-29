@@ -1,0 +1,3 @@
+{
+ "REQ-SYS-005": "Tether mass per metre: 0.357 kg/m from its conductors, overall braid and jacket (0.282 to 0.419), against the limit of 0.30 kg/m; the three RG400 lines alone are 0.19 kg/m. The electrical content of the requirement is met (15.5 V of 20 V for the gradient edge, 0.05 dB per coaxial line). Tracked as a basis change request of package vp-env: limit 0.38 kg/m, or a lighter non-magnetic coaxial cable for the receive and reference lines. The 0.4 m carried by the hand is counted with the heavier value in the head mass of this study, which still meets REQ-SYS-002 at its nominal value."
+}
