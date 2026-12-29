@@ -166,6 +166,30 @@ def test_shim_reports_the_legacy_masing_metric_and_no_snr(client, training_field
         assert body["cooperativity"] > 0
 
 
+def test_the_masing_flag_of_shim_is_the_cooperativity_criterion():
+    """The legacy code has two masing criteria; /shim answers with
+    cooperativity > 1 and not with the gain-budget flag of the report. A
+    checkerboard that puts the gain budget between the two thresholds (about
+    0.44 and 0.5 with the defaults) tells them apart: the fields the other
+    test posts lie on the same side of both."""
+    config = SimConfig()
+    env = FieldEnvironment(config)
+    rows, cols = np.indices((GRID, GRID))
+    pattern = np.where((rows + cols) % 2 == 0, 1.0, -1.0)
+    # 1/gain_budget - 1 is proportional to the field spread: one trial gives the scale.
+    trial = env.compute_uniformity_metric(B0 + 1e-6 * pattern).gain_budget
+    amplitude = 1e-6 * (1.0 / 0.47 - 1.0) / (1.0 / trial - 1.0)
+    field = B0 + amplitude * pattern
+
+    report = env.compute_uniformity_metric(field)
+    assert 0.45 < report.gain_budget < 0.49, "premise: between the two thresholds"
+    assert report.masing is False and report.cooperativity > 1.0, "premise: they disagree"
+    metrics = server._compute_physics_metrics(env, field)
+    assert metrics["masing"] is True
+    assert metrics["cooperativity"] == report.cooperativity
+    assert metrics["gain_budget"] == report.gain_budget
+
+
 def test_shim_accepts_every_field_of_the_training_distribution(client, training_fields):
     """The plausibility bound must not reject what the controller was trained on.
 

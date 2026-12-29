@@ -1,5 +1,6 @@
 """Tests for FieldEnvironment."""
 import dataclasses
+import math
 import re
 from pathlib import Path
 
@@ -118,6 +119,31 @@ def test_report_holds_field_statistics_and_the_legacy_masing_metric() -> None:
     assert not set(names) & set(DROPPED_REPORT_FIELDS)
 
 
+def _seeded_net_field() -> tuple[FieldEnvironment, np.ndarray]:
+    """A field that is far from uniform: disturbance seed 42 plus 0.1 A in every coil."""
+    cfg = SimConfig()
+    cfg.disturbance.seed = 42
+    env = FieldEnvironment(cfg)
+    return env, env.apply_correction(np.full(cfg.coils.num_coils, 0.1, dtype=np.float32))
+
+
+def _field_with_gain_budget(env: FieldEnvironment, target: float) -> np.ndarray:
+    """B0 plus a checkerboard scaled so that the gain budget is *target*.
+
+    1/gain_budget - 1 is proportional to the field spread, so one trial
+    amplitude gives the scale.
+    """
+    cfg = env.config
+    rows, cols = np.indices(env.base_field.shape)
+    pattern = np.where((rows + cols) % 2 == 0, 1.0, -1.0)
+    trial = 1e-6
+    at_trial = compute_maser_metrics(
+        cfg.field.b0_tesla + trial * pattern, env.grid.active_zone_mask, cfg.nv, cfg.maser
+    )
+    amplitude = trial * (1.0 / target - 1.0) / (1.0 / at_trial.gain_budget - 1.0)
+    return cfg.field.b0_tesla + amplitude * pattern
+
+
 def test_masing_fields_are_the_maser_gain_and_cavity_threshold_calls(
     env: FieldEnvironment,
 ) -> None:
@@ -137,25 +163,106 @@ def test_masing_fields_are_the_maser_gain_and_cavity_threshold_calls(
     assert report.cooperativity == threshold.cooperativity
     assert report.threshold_margin == threshold.threshold_margin
     assert report.n_effective == threshold.n_effective
+    assert report.ensemble_coupling_hz == threshold.ensemble_coupling_hz
+    assert report.ensemble_coupling_hz != report.n_effective
     assert report.cooperativity > 0
 
 
-def test_cut_left_the_field_statistics_and_the_gain_budget_unchanged() -> None:
-    """Values of the default configuration on its own base field, recorded
-    before the cut. The cooperativity is not in this list: it was computed
-    with the pump model's efficiency (0.639) and now uses the configured one
-    (nv.pump_efficiency), so it scales by their ratio."""
+def test_the_two_masing_criteria_of_the_legacy_code_are_reported_apart() -> None:
+    """``masing`` is the gain-budget criterion of maser_gain (gain_budget >=
+    min_gain_budget); ``cooperativity`` is the cavity threshold. They disagree
+    for a gain budget between about 0.44 and 0.5 with the defaults, and the
+    report must not take one from the other. Both belong to the retired
+    concept; the design basis has one criterion."""
+    env = FieldEnvironment(SimConfig())
+    cfg = env.config
+    net = _field_with_gain_budget(env, 0.47)
+    report = env.compute_uniformity_metric(net)
+
+    assert 0.45 < report.gain_budget < 0.49, "premise: between the two thresholds"
+    assert report.gain_budget < cfg.maser.min_gain_budget
+    assert report.masing is False
+    assert report.cooperativity > 1.0
+    threshold = compute_full_threshold(
+        cfg.nv, cfg.maser, cfg.cavity, report.gain_budget, report.gamma_eff_ghz * 1e9
+    )
+    assert report.cooperativity == threshold.cooperativity
+    assert report.ensemble_coupling_hz == threshold.ensemble_coupling_hz
+
+
+def test_field_statistics_are_those_of_the_active_zone() -> None:
+    """variance, std, ppm and max_deviation against a float64 computation
+    written out here, on a field that is far from uniform.
+
+    The environment computes them in float32; on this field that differs from
+    float64 by 1.5e-8 to 1.2e-7 (relative), so 1e-6 with no absolute tolerance
+    separates rounding from a wrong formula, a wrong unit or a missing mask.
+    """
+    env, net = _seeded_net_field()
+    report = env.compute_uniformity_metric(net)
+
+    everywhere = np.asarray(net, dtype=np.float64)
+    active = everywhere[env.grid.active_zone_mask]
+    b0 = env.config.field.b0_tesla
+    mean = active.sum() / active.size
+    variance = ((active - mean) ** 2).sum() / active.size
+    assert report.variance == pytest.approx(variance, rel=1e-6, abs=0)
+    assert report.std == pytest.approx(math.sqrt(variance), rel=1e-6, abs=0)
+    assert report.ppm == pytest.approx(
+        (active.max() - active.min()) / mean * 1e6, rel=1e-6, abs=0
+    )
+    assert report.max_deviation == pytest.approx(np.abs(active - b0).max(), rel=1e-6, abs=0)
+
+    # The field tells the right statistics from their near misses.
+    assert report.std > 1e-3 and report.ppm > 1e5
+    assert active.size < everywhere.size
+    assert abs(everywhere.var() / variance - 1.0) > 1e-2, "premise: the mask matters"
+    assert abs(np.abs(active - mean).max() / report.max_deviation - 1.0) > 1e-4, (
+        "premise: deviation from B0 differs from deviation from the mean"
+    )
+
+
+def test_uniform_base_field_has_no_spread() -> None:
+    """The base field of the default configuration is uniform by construction.
+
+    Its exact statistics are variance 0, ppm 0 and gain budget 1. The legacy
+    code works in float32 and reports a variance of 2**-54 T^2 and a gain
+    budget of 0.99934: rounding of the mean of 1,444 equal numbers, not a
+    property of the field. Hence the loose bounds.
+    """
     env = FieldEnvironment(SimConfig())
     report = env.compute_uniformity_metric(env.base_field)
-    assert report.variance == pytest.approx(5.551115123125783e-17, rel=1e-9)
+    assert 0.0 <= report.variance < 1e-15
+    assert 0.0 <= report.std < 1e-7
     assert report.ppm == 0.0
-    assert report.gain_budget == pytest.approx(0.9993444575510538, rel=1e-12)
-    assert report.maser_margin == pytest.approx(0.9986889151021077, rel=1e-12)
+    assert report.max_deviation == 0.0
+    assert 0.999 < report.gain_budget <= 1.0
     assert report.masing is True
-    before_cut = 6.560106021318124  # with the pump model's efficiency 0.6394453435721409
+
+
+def test_cut_left_the_gain_budget_unchanged_and_scaled_the_cooperativity() -> None:
+    """Values recorded with the code before the cut, on the seeded field.
+
+    gain_budget, maser_margin and masing are unchanged. The cooperativity was
+    computed with the efficiency of the optical-pump model (0.639) and now
+    uses the configured one (nv.pump_efficiency, 0.5), so it is lower by
+    their ratio. These are outputs of the legacy model, not design numbers.
+    """
+    env, net = _seeded_net_field()
+    report = env.compute_uniformity_metric(net)
+    assert report.gain_budget == pytest.approx(0.0023944764191087754, rel=1e-6, abs=0)
+    assert report.maser_margin == pytest.approx(-0.9952110471617824, rel=1e-6, abs=0)
+    assert report.masing is False
+    before_cut = 3.76618431943987e-05  # with the pump model's efficiency 0.6394453435721409
     assert report.cooperativity == pytest.approx(
-        before_cut * env.config.nv.pump_efficiency / 0.6394453435721409, rel=1e-9
+        before_cut * env.config.nv.pump_efficiency / 0.6394453435721409, rel=1e-6, abs=0
     )
+
+    # The same on the uniform base field: 6.560 before the cut, 5.130 after
+    # (5.136 without the float32 rounding of the gain budget, see above).
+    uniform = FieldEnvironment(SimConfig())
+    after = uniform.compute_uniformity_metric(uniform.base_field).cooperativity
+    assert after == pytest.approx(6.560106021318124 * 0.5 / 0.6394453435721409, rel=2e-3, abs=0)
 
 
 def test_reward_metrics_are_gain_budget_and_cooperativity(env: FieldEnvironment) -> None:
