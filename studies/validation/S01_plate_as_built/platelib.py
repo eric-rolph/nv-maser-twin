@@ -15,7 +15,9 @@ Mirror symmetries of the plate and the image of the magnet in an ideal steel hal
 lists of 'operations' (a reflection of the source position and the sign change of its M).
 
 Also here: the closed-form force between two cuboid magnets (Akoun and Yonnet 1984), force and
-torque on a cuboid by surface charges, and the Maxwell stress on a plane.
+torque on a cuboid by surface charges, the Maxwell stress on a plane, the two inputs that S26 and
+S10 share (housing outline, temperature range) and the guard that ties every requirement line that
+is not met to the waiver of its study.
 
 Coordinates as in the design basis: x along B0 (the 8-cube direction), y across, z out of the
 skin into the tissue; z = 0 is the skin, the magnet face is the plane z = -face_to_skin.
@@ -23,7 +25,10 @@ skin into the tissue; z = 0 is the skin, the magnet face is the plane z = -face_
 from __future__ import annotations
 
 import itertools
+import json
 import math
+import re
+from pathlib import Path
 
 import numpy as np
 import scipy.linalg
@@ -360,3 +365,82 @@ def maxwell_force_plane(bfun, axis, position, inner=0.08, outer=3.0, n_inner=40,
     bn2 = b[:, axis] ** 2
     bt2 = (b ** 2).sum(axis=1) - bn2
     return float(((bn2 - bt2) * ww).sum() / (2 * MU0) * (4.0 if quadrant else 1.0))
+
+
+# ---------------------------------------------------------------------------------------------- inputs shared by S26 and S10
+TEMPERATURE_RANGE_C = (5.0, 40.0)       # brief of package vp-plate; the design basis holds no temperature range for the head
+
+
+def housing_outline(root: Path):
+    """Outer size (m) of the head housing along B0, across, and normal to the skin.
+
+    The design basis gives it only as text (DESIGN_BASIS.md 3.2, row 'Housing': 'about 126 x 118 x 38 mm', an
+    estimate); design_basis.yaml has no key for it, so it is read from that row.
+    """
+    rows = [ln for ln in (root / "docs" / "design-basis" / "DESIGN_BASIS.md").read_text(encoding="utf-8").splitlines() if ln.startswith("| Housing |")]
+    found = re.findall(r"about ([0-9.]+) x ([0-9.]+) x ([0-9.]+) mm", rows[0]) if len(rows) == 1 else []
+    if len(found) != 1:
+        raise ValueError("the housing row of DESIGN_BASIS.md 3.2 no longer reads 'about L x W x D mm'")
+    return tuple(float(v) * 1e-3 for v in found[0])
+
+
+def housing_back_of_thermal_study(root: Path):
+    """Depth (m) of the outer back surface behind the skin in the head layout of system study s5 (34.2 mm)."""
+    text = (root / "studies" / "design_basis" / "system" / "s5_head_thermal" / "run.py").read_text(encoding="utf-8")
+    found = re.findall(r'region_mm\("housing_back", 0, R_FACE, -([0-9.]+), -[0-9.]+, "polycarbonate"\)', text)
+    if len(found) != 1:
+        raise ValueError("the housing back of system study s5 was not found")
+    return float(found[0]) * 1e-3
+
+
+def housing_distances(root: Path, outline_plate, face_to_skin):
+    """Distance (m) from the magnet to each outer surface of the housing of the design basis.
+
+    outline_plate: (length along B0, width, thickness) of the plate.  The housing is centred on the plate and its
+    front is the skin plane.  The back is given twice: for the 38 mm of the design basis and for the layout of s5.
+    """
+    length, width, depth = housing_outline(root)
+    return {"skin face": face_to_skin, "pole end": (length - outline_plate[0]) / 2, "side": (width - outline_plate[1]) / 2,
+            "back": depth - face_to_skin - outline_plate[2],
+            "back, layout of the thermal study": housing_back_of_thermal_study(root) - face_to_skin - outline_plate[2]}
+
+
+# ---------------------------------------------------------------------------------------------- the gate guard
+def waiver_guard(rec, named: dict, quick: bool) -> bool:
+    """Ties every requirement line that is not met to the waiver of the study; returns True when all is in order.
+
+    collect.py waives per requirement id: one entry in waivers.json covers every line of that requirement, so a
+    line that turns wrong later would pass the gate unseen.  'named' lists, per requirement id, a piece of the
+    quantity text of each line that the waiver text is about.  In a full run this function records a failed check
+    (which the gate reports) when
+      - a line is not met that 'named' does not list,
+      - a listed line is met (the waiver is stale: remove it),
+      - a requirement id is listed here but not in waivers.json, or the other way round.
+    A quick run has other statistics and meshes; there the result is written as a note only.
+    """
+    try:
+        waived = json.loads((rec.folder / "waivers.json").read_text(encoding="utf-8"))
+    except OSError:
+        waived = {}
+    lines = rec.data["requirements"]
+    hit = lambda r, key: r["id"] == key[0] and key[1] in r["quantity"]        # noqa: E731
+    keys = [(i, text) for i, texts in named.items() for text in texts]
+    problems = [f"not met and not named in the waiver: {r['id']}: {r['quantity']}" for r in lines
+                if r["passed"] is False and not any(hit(r, k) for k in keys)]
+    for k in keys:
+        match = [r for r in lines if hit(r, k)]
+        if len(match) != 1:
+            problems.append(f"{k[0]}: '{k[1]}' names {len(match)} lines instead of one")
+        elif match[0]["passed"] is not False:
+            problems.append(f"named in the waiver but met: {k[0]}: {match[0]['quantity']}")
+    problems += [f"{i}: lines are named here but waivers.json has no entry" for i in named if i not in waived]
+    problems += [f"{i}: waivers.json has an entry but no line is named" for i in waived if i not in named]
+    rec.output("requirement_lines_not_met", [dict(id=r["id"], quantity=r["quantity"], value=r["value"], limit=r["limit"]) for r in lines if r["passed"] is False])
+    if quick:
+        rec.note("quick run: the lines that are not met were not compared with waivers.json" + ("" if not problems else "; a full run would report: " + "; ".join(problems)))
+        return True
+    for text in problems:
+        rec.note("gate: " + text)
+    return rec.validate("gate: the requirement lines that are not met are exactly those that waivers.json is about (number of others)",
+                        value=float(len(problems)), expected=0.0, tolerance=0.0, relative=False,
+                        reference="list WAIVED_LINES in run.py against waivers.json; collect.py waives per requirement id only")
