@@ -3,8 +3,7 @@
 import numpy as np
 import pytest
 
-from nv_maser.config import NVConfig, OpticalPumpConfig, SimConfig
-from nv_maser.physics.environment import FieldEnvironment
+from nv_maser.config import NVConfig, OpticalPumpConfig
 from nv_maser.physics.pulsed_pump import (
     PulsedPumpResult,
     compute_equivalent_cw_power,
@@ -230,47 +229,3 @@ class TestEquivalentCWPower:
         )
         # 100 W × 0.007 = 0.7 W
         assert compute_equivalent_cw_power(cfg) == pytest.approx(0.7, rel=1e-3)
-
-
-# ── Environment integration ───────────────────────────────────────
-
-
-class TestPulsedPumpEnvironmentIntegration:
-    def test_pulsed_metrics_present_when_enabled(self) -> None:
-        cfg = SimConfig(
-            optical_pump=OpticalPumpConfig(
-                pulsed=True,
-                pulse_duration_us=100.0,
-                pulse_period_us=1000.0,
-            ),
-        )
-        env = FieldEnvironment(cfg)
-        result = env.compute_uniformity_metric(env.distorted_field)
-        assert "pulsed_peak_inversion" in result
-        assert "pulsed_mean_inversion" in result
-        assert "pulsed_duty_cycle" in result
-        assert "pulsed_equivalent_cw_power_w" in result
-        assert result["pulsed_duty_cycle"] == pytest.approx(0.1, rel=1e-6)
-
-    def test_no_pulsed_metrics_when_disabled(self) -> None:
-        cfg = SimConfig(
-            optical_pump=OpticalPumpConfig(pulsed=False),
-        )
-        env = FieldEnvironment(cfg)
-        result = env.compute_uniformity_metric(env.distorted_field)
-        assert "pulsed_peak_inversion" not in result
-
-    def test_pulsed_equivalent_cw_consistent(self) -> None:
-        """Pulsed equiv CW power from environment matches standalone function."""
-        cfg = SimConfig(
-            optical_pump=OpticalPumpConfig(
-                pulsed=True,
-                laser_power_w=10.0,
-                pulse_duration_us=200.0,
-                pulse_period_us=1000.0,
-            ),
-        )
-        env = FieldEnvironment(cfg)
-        result = env.compute_uniformity_metric(env.distorted_field)
-        expected = compute_equivalent_cw_power(cfg.optical_pump)
-        assert result["pulsed_equivalent_cw_power_w"] == pytest.approx(expected, rel=1e-6)

@@ -29,7 +29,7 @@ class ShimmingEnv:
     def __init__(self, config: SimConfig | None = None) -> None:
         self.config = config if config is not None else SimConfig()
         self._env = FieldEnvironment(self.config)
-        # Alias so subclasses (e.g. ProbeShimmingEnv) can access the
+        # Alias so subclasses can access the
         # disturbance generator directly via self._disturbance.
         self._disturbance = self._env.disturbance_gen
 
@@ -143,7 +143,6 @@ class ShimmingEnv:
                 self._last_gain_budget = phys["gain_budget"]
                 info["gain_budget"] = self._last_gain_budget
                 info["cooperativity"] = phys["cooperativity"]
-                info["snr_db"] = phys["snr_db"]
             else:
                 info["gain_budget"] = getattr(self, "_last_gain_budget", 0.0)
             # Reward shaping: bonus for improving gain budget
