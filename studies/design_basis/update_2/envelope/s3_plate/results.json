@@ -1,0 +1,425 @@
+{
+ "id": "U2-ENV-s3",
+ "title": "Plate as built: gradient tolerance at the shallow station as a calibration rule",
+ "quick": false,
+ "seed": 20261229,
+ "evidence_class": "model (M): every output comes from a simulation or a closed form; nothing was built or measured",
+ "sources": {
+  "design basis, re-issue": {
+   "tree": "worktree nv-maser-twin-pkg-basis-reissue",
+   "branch": "advance/pkg-basis-reissue",
+   "commit": "6122825",
+   "uncommitted_changes_in_the_files_read": false,
+   "file": "docs/design-basis/design_basis.yaml",
+   "basis_id": "DB-2026-12-29-R1",
+   "sha256": "48af78195e7f2393bfb15d3d9992905f2ac6feb9439605f767a53da7e6e31bc5"
+  },
+  "S01 sampler and solver": {
+   "folder": "studies/validation/S01_plate_as_built",
+   "sha256": {
+    "run.py": "85e72d5c20bc645b43b780bd4a6b7cba12d1b08d30849930691aeaea2dd9cdf3",
+    "platelib.py": "78646ff140becedafc278ae3ea20ef0dd95edc5df1f81e98e369629447d86506",
+    "results.json": "b76595e46546d7341e726cfa1e0cb06bd53194f0f72b6813051c521b802cccb3"
+   }
+  }
+ },
+ "inputs": [
+  {
+   "name": "simulated map: stage datum against the cover plane, stage repeatability, Hall probe gain error, probe noise, position of the NMR reference layer (all uniform, +- the value)",
+   "value": {
+    "stage_datum_m": 5e-05,
+    "stage_repeat_m": 1e-05,
+    "probe_gain_fraction": 0.002,
+    "probe_noise_T": 1e-05,
+    "reference_layer_position_m": 5e-05
+   },
+   "source": "E: class values of a bench stage and a calibrated transverse Hall probe; no data sheet opened: UNVERIFIED, each bracketed below"
+  },
+  {
+   "name": "limits: depth of the slice against its label m; slice thickness against its stated value, fraction",
+   "value": [
+    0.0001,
+    0.05
+   ],
+   "source": "the 0.1 mm of T-V12 (the only depth tolerance of the basis); plate_gradient_tolerance_fraction, the intent of REQ-PLT-007 (kHz per mm known to 5 %)"
+  },
+  {
+   "name": "plates per class",
+   "value": 300,
+   "source": "this study; S01 ran 2000 per class with the same seed and sampler"
+  }
+ ],
+ "validation": [
+  {
+   "check": "nominal plate on the grid of the Monte Carlo (2 cells per edge) against the converged table of S01, B0 at the four stations (largest relative difference)",
+   "value": 1.000126445113792,
+   "expected": 1.0,
+   "error": 0.00012644511379189538,
+   "tolerance": 0.002,
+   "relative": true,
+   "reference": "S01 results.json, nominal_table_real_material",
+   "passed": true
+  },
+  {
+   "check": "nominal plate with real material against the table of the basis, B0 at the four stations (largest relative difference; S01 finds -0.19 to -0.28 %)",
+   "value": 1.0029199754633593,
+   "expected": 1.0,
+   "error": 0.0029199754633593145,
+   "tolerance": 0.005,
+   "relative": true,
+   "reference": "design_basis.yaml, plate_b0_on_axis_T",
+   "passed": true
+  },
+  {
+   "check": "cubes as bought: 95th percentile of the gradient deviation at 5 mm from 300 plates against the 2000 plates of S01 (percent; same sampler, fewer plates)",
+   "value": 17.235411654464418,
+   "expected": 17.299026231227845,
+   "error": 0.0036773501533046873,
+   "tolerance": 0.15,
+   "relative": true,
+   "reference": "S01 results.json, monte_carlo",
+   "passed": true
+  },
+  {
+   "check": "cubes sorted: 95th percentile of the gradient deviation at 5 mm from 300 plates against the 2000 plates of S01 (percent; same sampler, fewer plates)",
+   "value": 9.770585628565339,
+   "expected": 9.364064104215398,
+   "error": 0.043412936928415316,
+   "tolerance": 0.15,
+   "relative": true,
+   "reference": "S01 results.json, monte_carlo",
+   "passed": true
+  },
+  {
+   "check": "cubes sorted, placed by measurement: 95th percentile of the gradient deviation at 5 mm from 300 plates against the 2000 plates of S01 (percent; same sampler, fewer plates)",
+   "value": 6.995933984827077,
+   "expected": 6.803072750308909,
+   "error": 0.028349135985560478,
+   "tolerance": 0.15,
+   "relative": true,
+   "reference": "S01 results.json, monte_carlo",
+   "passed": true
+  },
+  {
+   "check": "map with a gain error only: 95th percentile of the depth error at 5 mm against the closed form 0.95 x gain x B0 / G (mm)",
+   "value": 0.1136246293356861,
+   "expected": 0.12282885049903476,
+   "error": 0.07493533584295,
+   "tolerance": 0.12,
+   "relative": true,
+   "reference": "uniform error: the 95th percentile of |u| is 0.95 of its limit; B0 / G of the nominal plate",
+   "passed": true
+  },
+  {
+   "check": "the calibration rule holds its two limits for sorted cubes: depth with the NMR-tied map and slice thickness with the gradient of the map (1 when both hold)",
+   "value": 1.0,
+   "expected": 1.0,
+   "error": 0.0,
+   "tolerance": 0.0,
+   "relative": false,
+   "reference": "limits listed in the inputs",
+   "passed": true
+  }
+ ],
+ "outputs": {
+  "classes": {
+   "as bought": {
+    "plates": 300,
+    "gradient_deviation_p95_percent": [
+     17.235411654464418,
+     7.824983040299524,
+     4.853498788751813,
+     3.70505249603452
+    ],
+    "b0_deviation_p95_percent": [
+     3.3058818128541403,
+     2.917429521339858,
+     2.6814309432746617,
+     2.505609985267728
+    ],
+    "depth_error_p95_mm": {
+     "table of the basis": [
+      2.358178404524555,
+      1.6327609633881675,
+      1.3316867527489333,
+      1.1332853944733712
+     ],
+     "table times one scale factor": [
+      0.5620875590255933,
+      0.044420517513845806,
+      0.22506281521202043,
+      0.3137701168659114
+     ],
+     "measured map (Hall probe on a stage)": [
+      0.15033313673596246,
+      0.12757971605568574,
+      0.11809690108410205,
+      0.11491543099296904
+     ],
+     "map tied to the NMR frequency of a reference layer": [
+      0.0477145192298235,
+      0.0477145192298235,
+      0.0477145192298235,
+      0.0477145192298235
+     ]
+    },
+    "slice_thickness_error_p95_percent": {
+     "gradient of the table": [
+      17.235411654464418,
+      7.824983040299524,
+      4.853498788751813,
+      3.70505249603452
+     ],
+     "gradient of the table times the scale factor": [
+      17.985041931578635,
+      6.236633191767788,
+      2.7876292672804426,
+      1.3689738195941528
+     ],
+     "gradient of the measured map": [
+      0.7906468628403449,
+      0.6006072829924525,
+      0.5949102053931101,
+      0.5739407593045553
+     ]
+    }
+   },
+   "sorted": {
+    "plates": 300,
+    "gradient_deviation_p95_percent": [
+     9.770585628565339,
+     4.752707933836096,
+     3.556622707949956,
+     3.0859992886343637
+    ],
+    "b0_deviation_p95_percent": [
+     2.7440015660808625,
+     2.5687985855385844,
+     2.4717416638480283,
+     2.421230178482535
+    ],
+    "depth_error_p95_mm": {
+     "table of the basis": [
+      1.9235019475133366,
+      1.4341203723224536,
+      1.2102897814363804,
+      1.0833607234608198
+     ],
+     "table times one scale factor": [
+      0.29627899730041884,
+      0.0247025501938679,
+      0.12632997842324067,
+      0.18593737053646672
+     ],
+     "measured map (Hall probe on a stage)": [
+      0.1484521596397126,
+      0.12687648447444494,
+      0.11823680464625619,
+      0.1152419158968508
+     ],
+     "map tied to the NMR frequency of a reference layer": [
+      0.0477145192298235,
+      0.0477145192298235,
+      0.0477145192298235,
+      0.0477145192298235
+     ]
+    },
+    "slice_thickness_error_p95_percent": {
+     "gradient of the table": [
+      9.770585628565339,
+      4.752707933836096,
+      3.556622707949956,
+      3.0859992886343637
+     ],
+     "gradient of the table times the scale factor": [
+      9.103449794468474,
+      3.5591517394974246,
+      1.608815738167976,
+      0.834284466232056
+     ],
+     "gradient of the measured map": [
+      0.7560479279565336,
+      0.5971024928715286,
+      0.5880498365618212,
+      0.5751667005201005
+     ]
+    }
+   },
+   "sorted, placed by measurement": {
+    "plates": 300,
+    "gradient_deviation_p95_percent": [
+     6.995933984827077,
+     3.8489782798721506,
+     3.027686251164135,
+     2.794038806486785
+    ],
+    "b0_deviation_p95_percent": [
+     2.508677547532291,
+     2.4126400334756193,
+     2.3399850513122087,
+     2.2847237597797134
+    ],
+    "depth_error_p95_mm": {
+     "table of the basis": [
+      1.6901387889450248,
+      1.3411763194738096,
+      1.1405887860184902,
+      1.0214478404756058
+     ],
+     "table times one scale factor": [
+      0.2032130421134552,
+      0.01808174081247343,
+      0.08722726274675857,
+      0.13271321830995625
+     ],
+     "measured map (Hall probe on a stage)": [
+      0.145430749733317,
+      0.12716867249531952,
+      0.11815014130969531,
+      0.11556514797136061
+     ],
+     "map tied to the NMR frequency of a reference layer": [
+      0.0477145192298235,
+      0.0477145192298235,
+      0.0477145192298235,
+      0.0477145192298235
+     ]
+    },
+    "slice_thickness_error_p95_percent": {
+     "gradient of the table": [
+      6.995933984827077,
+      3.8489782798721506,
+      3.027686251164135,
+      2.794038806486785
+     ],
+     "gradient of the table times the scale factor": [
+      6.173727149669926,
+      2.450024918805911,
+      1.2471426474109781,
+      0.6880948151802446
+     ],
+     "gradient of the measured map": [
+      0.7434919999831642,
+      0.5897959036552509,
+      0.5794143630751595,
+      0.5759395880096757
+     ]
+    }
+   }
+  },
+  "depth_error_per_gain_error_closed_form_mm": [
+   0.12929352684108922,
+   0.1071756595238762,
+   0.09452828390507897,
+   0.08671327663567381
+  ],
+  "bracket_of_the_map_accuracy_sorted_cubes": {
+   "probe gain 0.1 %": {
+    "depth_error_map_p95_mm": [
+     0.09044294722889946,
+     0.08299536221660002,
+     0.0790431648796272,
+     0.07520783313267468
+    ],
+    "slice_thickness_error_map_p95_percent": [
+     0.7513422758114656,
+     0.5498216750674023,
+     0.6152210053890853,
+     0.6041492812184955
+    ]
+   },
+   "probe gain 0.5 %": {
+    "depth_error_map_p95_mm": [
+     0.3036451898493207,
+     0.24775446955112415,
+     0.22200017021723925,
+     0.2034033494529687
+    ],
+    "slice_thickness_error_map_p95_percent": [
+     0.8893276452399667,
+     0.8044310879015619,
+     0.764830440423292,
+     0.7148608208949552
+    ]
+   },
+   "stage datum 0.02 mm": {
+    "depth_error_map_p95_mm": [
+     0.13785041780021803,
+     0.11773163751708442,
+     0.10190928019394546,
+     0.09474475807317223
+    ],
+    "slice_thickness_error_map_p95_percent": [
+     0.7160239748171792,
+     0.6475559807176945,
+     0.5629045722327553,
+     0.6742853331459646
+    ]
+   },
+   "stage datum 0.10 mm": {
+    "depth_error_map_p95_mm": [
+     0.18850321949269325,
+     0.16947371455072785,
+     0.15963839515656245,
+     0.15441332750560965
+    ],
+    "slice_thickness_error_map_p95_percent": [
+     0.8417520591873762,
+     0.6152679954850598,
+     0.5993266613274638,
+     0.586813101003773
+    ]
+   },
+   "probe noise 50 uT": {
+    "depth_error_map_p95_mm": [
+     0.13689126708551455,
+     0.1241045043244283,
+     0.10736654177406342,
+     0.1066567355897153
+    ],
+    "slice_thickness_error_map_p95_percent": [
+     1.881372592262083,
+     2.125471122021163,
+     1.6322322601133445,
+     2.0246845226236947
+    ]
+   },
+   "stage repeatability 0.03 mm": {
+    "depth_error_map_p95_mm": [
+     0.13876025732097017,
+     0.11251607544811794,
+     0.11258793627088592,
+     0.1046445840334556
+    ],
+    "slice_thickness_error_map_p95_percent": [
+     1.2670041068638906,
+     1.4502002298491263,
+     1.3406635166833756,
+     1.301608381561728
+    ]
+   }
+  },
+  "verdicts_sorted_cubes": {
+   "depth within 0.1 mm with the table of the basis": false,
+   "depth within 0.1 mm with the table times one scale factor": false,
+   "depth within 0.1 mm with the Hall map alone": false,
+   "depth within 0.1 mm with the map tied to the NMR reference layer": true,
+   "slice thickness within 5 % with the gradient of the table": false,
+   "slice thickness within 5 % with the gradient of the measured map": true
+  }
+ },
+ "decisions": [],
+ "figures": [],
+ "notes": [],
+ "all_checks_passed": true,
+ "run": {
+  "command": "python studies/design_basis/update_2/envelope/s3_plate/run.py",
+  "runtime_s": 778.1,
+  "versions": {
+   "python": "3.13.17",
+   "numpy": "2.4.3",
+   "scipy": "1.17.1"
+  },
+  "machine": "Windows AMD64"
+ }
+}

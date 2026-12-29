@@ -221,10 +221,12 @@ def self_test(doc: dict, basis: dict, suffixes) -> int:
     first_key = next(e for e in doc["changes"] if e.get("keys"))["id"]
     first_new = next(e for e in doc["changes"] if e.get("new_keys"))["id"]
 
+    baseline = set(check(doc, basis, suffixes))
+
     def plant(name, fn):
         d = copy.deepcopy(doc)
         fn(d)
-        found = check(d, basis, suffixes)
+        found = [p for p in check(d, basis, suffixes) if p not in baseline]
         print(f"self-test, {name}: {'found' if found else 'NOT FOUND'}" + (f" ({found[0]})" if found else ""))
         return bool(found)
 
