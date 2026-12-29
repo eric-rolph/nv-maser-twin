@@ -635,6 +635,7 @@ PARAMS = [
     ("perf_maser_bandwidth_at_10dB_model_range_Hz", c2(("bandwidth_minimum_over_the_model_range_kHz/at_10dB", ROW + "bandwidth_10dB_kHz"), "kHz"), "(M, c2)"),
     ("perf_maser_ab_snr_ratio_min", 1.05, "REQ-MSR-005"),
     ("perf_maser_input_compression_min_dBm", -70.0, ""),
+    ("perf_maser_gain_flatness_max_dB", 1.0, "REQ-MSR-005: over the SNR bandwidth of REQ-RCV-006 at the gain used (VBM C19)"),
     ("msr_relay_insertion_loss_max_dB", 0.1, "REQ-MSR-006: transfer relay of port P1"),
     ("msr_relay_isolation_min_dB", 60.0, "REQ-MSR-006"),
     ("msr_pump_phase_noise_max_dBc_per_Hz", -133.0, "REQ-MSR-007: at an offset equal to the Larmor frequency"),
@@ -846,12 +847,12 @@ R("REQ-PLT-004", "Skin to magnet face",
 R("REQ-PLT-005", "B0 on the axis at 5 / 10 / 15 / 20 mm", "{plate_b0_on_axis_T|mT|.2f}",
   "+-{plate_b0_tolerance_as_built_fraction|%|.0f} % of the twin run with the lot mean of T-V1; +-{plate_b0_tolerance_after_scale_fit_fraction|%|.0f} % of the twin run with the measured cube moments and pitch", "mT",
   "M c1 (validated against VI v01 to 6e-5; confirmed VBS 1 to five digits); VBD 14 (X28): against the printed values one conforming plate in five would fail (SYS s9)", "S01; T-V1; T-V2")
-R("REQ-PLT-006", "Larmor frequency at 5 / 10 / 15 / 20 mm", "{plate_larmor_Hz|MHz|.3f}", "as REQ-PLT-005", "MHz", "M c1", "S01; T-V2")
+R("REQ-PLT-006", "Larmor frequency at 5 / 10 / 15 / 20 mm", "{plate_larmor_Hz|MHz|.4f}", "as REQ-PLT-005", "MHz", "M c1", "S01; T-V2")
 R("REQ-PLT-007", "Static gradient on the axis between the first and the last station", "{plate_gradient_range_5_to_20mm_T_per_m|T/m|.2f|range} ({ev:khz_per_mm|kHz/mm|.1f|range} kHz per mm of depth)",
   "+-{plate_gradient_tolerance_fraction|%|.0f} %", "T/m", "M c1 (confirmed VBS 1; at the stations {plate_gradient_T_per_m|T/m|.3f})", "S01; T-V2")
 R("REQ-PLT-008", "Cube acceptance",
   "every cube measured and weighed: moment +-{plate_cube_moment_tolerance_fraction|%|.0f} %, direction +-{plate_cube_direction_tolerance_rad|degree|.0f} degree, size +-{plate_cube_size_tolerance_m|mm|.1f} mm as bought; "
-  "sorted to +-{plate_cube_sorted_moment_tolerance_fraction|%|.1f} %, +-{plate_cube_sorted_direction_tolerance_rad|degree|.1f} degree, +-{plate_cube_sorted_size_tolerance_m|mm|.2f} mm for work at the second station and shallower",
+  "sorted to +-{plate_cube_sorted_moment_tolerance_fraction|%|.1f} %, +-{plate_cube_sorted_direction_tolerance_rad|degree|.1f} degree, +-{plate_cube_sorted_size_tolerance_m|mm|.2f} mm for work at {plate_depth_m[1]|mm|.0f} mm and shallower",
   "-", "-", "SYS c17 (M s9, for the 6-along plate: catalogue cubes distort the slice by 0.31 mm at the 95th percentile at 10 mm, sorted cubes half)", "S01; T-V1")
 R("REQ-PLT-009", "Magnet temperature sensor, frequency table and depth label",
   "resolution {plate_sensor_resolution_max_K|K|.1f} K or better; table updated every {plate_frequency_table_update_max_s|min|.0f} min or {plate_frequency_table_update_max_K|K|.1f} K; with fixed capacitor cards the frequency stays "
@@ -929,7 +930,7 @@ R("REQ-RFC-016", "Electrostatic screen between coil and skin",
   "SYS D2, 4.9; VBB K15, VBD 22 (M b05): without screen or balance {safe_body_rf_current_unscreened_model_A|mA|.0f} mA flow in a pulse at the four stations (the 65 to 89 mA of the first issue belong to the 6-along points); "
   "a leak of 3 % needs these slots (0.5 mm slots leak 13.5 %)", "S03; T-V4; T-V13; T-V21")
 R("REQ-RFC-017", "Coil upgrade rule (build 2 or later)",
-  "a single-layer Litz coil of about [[10]] turns replaces the solid coil only after a wound coil measures B1/sqrt(R) at the second station at least {coil_upgrade_figure_min_ratio||.2f} x the solid coil in the real stack "
+  "a single-layer Litz coil of about [[10]] turns replaces the solid coil only after a wound coil measures B1/sqrt(R) at {plate_depth_m[1]|mm|.0f} mm at least {coil_upgrade_figure_min_ratio||.2f} x the solid coil in the real stack "
   "(goal {coil_upgrade_figure_goal_ratio||.1f})", "min", "-", "VI-010 (M v05: 1.43 ideal, 1.07 to 1.16 with 2 to 2.5 x the ideal strand loss)", "S03; T-V4; T-V5")
 R("REQ-RFC-018", "Loaded Q of the tank during transmit pulses",
   "at most {rf_transmit_loaded_q_over_q_max||.1f} x the unloaded Q: the transmit path presents a source of {rf_source_resistance_range_ohm|ohm|.0f|range} ohm during the pulse (REQ-ELE-007), or the tank is damped during the pulse", "max", "-",
@@ -978,8 +979,8 @@ R("REQ-EMI-003", "Reference channels digitised with the signal", "one coil and o
 R("REQ-EMI-004", "Cancellation weights", "re-fitted every shot", "-", "-", "RX-015 (M s5: stale weights leave 4.4 x thermal)", "S07; T-V16")
 R("REQ-EMI-005", "Switching converters", "none in the head; elsewhere no harmonic inside f0 +- {emi_converter_harmonic_keepout_Hz|kHz|.0f} kHz, or blanked during acquisition", "-", "-", "RX-016", "S07; T-V7")
 R("REQ-EMI-006", "Frequency plan",
-  "no band can be excluded when depth is selected by frequency; the first-build cassette lies between the amateur bands at {emi_amateur_band_below_Hz|MHz|.1f|range} MHz and {emi_amateur_band_above_Hz|MHz|.1f|range} MHz; "
-  "the standard frequency of {emi_standard_frequency_inside_band_Hz|MHz|.1f} MHz falls at {emi_standard_frequency_depth_m|mm|.1f} mm", "-", "-",
+  "no band can be excluded when depth is selected by frequency; the first-build cassette lies between the [[160 m]] ({emi_amateur_band_below_Hz|MHz|.1f|range} MHz) and [[80 m]] ({emi_amateur_band_above_Hz|MHz|.1f|range} MHz) amateur bands; "
+  "the {emi_standard_frequency_inside_band_Hz|MHz|.1f} MHz standard frequency falls at about {emi_standard_frequency_depth_m|mm|.1f} mm", "-", "-",
   "VI claim 26 (RX-019 withdrawn); L: 47 CFR 97.301 (160 m, 80 m and 75 m bands), NIST WWV page (chief; both re-read by VBD 28); confirmed VBS 39", "S07; T-V16")
 R("REQ-EMI-007", "Conductive enclosure of the head",
   "closed conductive lining inside the insulating housing, copper of {emi_lining_copper_thickness_min_m|um|.0f} um or thicker, joined to the RF shield and the electrostatic screen at one point; "
@@ -1079,7 +1080,7 @@ R("REQ-SAF-009", "Static-field rules",
   "the contour of REQ-PLT-010 ({safe_implant_keepout_m|m|.2f} m along B0) marked; every person inside it screened for implants; never in an MRI room ({safe_torque_in_1p5T_scanner_N_m|N m|.0f} N m in a scanner of [[1.5 T]]); "
   "the head carries the label 'strong magnet, not in an MR room'", "-", "-", "SYS D11; M c1 (confirmed VBB 11); L ICNIRP 2009; VBB K21 for the label", "S26; T-V3; T-V21")
 R("REQ-SAF-010", "Switched-gradient dB/dt in tissue",
-  "{safe_dbdt_max_fraction|%|.0f} % of the perception threshold or less: {safe_dbdt_model_T_per_s|T/s|.1f} T/s (Gx / Gy) at the operating current and the shortest rise against {safe_dbdt_threshold_T_per_s|T/s|.0f} T/s", "max", "-",
+  "{safe_dbdt_max_fraction|%|.0f} % of the perception threshold or less: {safe_dbdt_model_T_per_s|T/s|.0f|r} T/s (Gx / Gy) at {grad_current_operating_max_A|A|.0f} A and {grad_rise_time_max_s|us|.0f} us against {safe_dbdt_threshold_T_per_s|T/s|.0f} T/s", "max", "-",
   "SYS c15 (M s8; L ICNIRP 2004); confirmed VBB 31 (M b06: the induced field is 0.5 to 0.7 V/m against 20.8 V/m)", "S26; T-V8; T-V14")
 R("REQ-SAF-011", "Free fall of the finished head",
   "{safe_drop_count} falls from {safe_drop_height_m|m|.1f} m on hardwood: no magnet loose or exposed, walls of REQ-SAF-003 intact, axis field within {safe_drop_field_change_max_fraction|%|.0f} % of its value before", "-", "-",
@@ -1135,7 +1136,7 @@ R("REQ-GMD-010", "Diamond temperature",
   "GM-23, SYS-35, VM-04 (M); VBM C2, VBD 2 (X01): the 31 C of the first issue belonged to the design resistances; M c2: room limits {ev:room_limits|C|.2f} C (limits / design) and {ev:room_limit_full|C|.2f} C at full power, "
   "diamond at {ev:diamond_nominal|K|.1f} K in a 25 C room; T1 {diamond_t1_at_max_temperature_model_s|ms|.2f} ms at the limit (VBM C16: 3.0 to 6.5 ms from the printed errors of the coefficients)", "S17; T-M5")
 R("REQ-GMD-011", "First test of the diamond in the resonator",
-  "unpumped absorption of the aligned line resolved to {diamond_incoming_absorption_resolution_max||.0e} of the inverse Q (expected {diamond_incoming_absorption_expected||.1e}; [[2.8e-7]] if a quarter of the spins take part)", "-", "-",
+  "unpumped absorption of the aligned line resolved to {diamond_incoming_absorption_resolution_max||.0e} in [[1/Q]] (expected {diamond_incoming_absorption_expected||.1e}; [[2.8e-7]] if a quarter of the spins take part)", "-", "-",
   "VM-03 (M v3; confirmed VBM 28)", "S12; T-M0")
 R("REQ-GMD-012", "Mutual orientation of the two diamond plates",
   "aligned <111> axes of the two plates within {diamond_plate_mutual_angle_max_rad|degree|.1f} degree of each other, measured before bonding (X-ray or ODMR), plates paired and placed for the smallest angle", "max", "degree",
@@ -1178,7 +1179,7 @@ R("REQ-RES-011", "External Q",
   "RES-15, VM-02; VBM C7 (M b2): the range of the first issue (850 to 23,000) reached 20 dB only for C0 1.8 to 22; M c2: the range serves 20 dB over C0 {ev:c0_served||.2f|range} at the planning Q0; "
   "{perf_maser_external_q_design||,.0f} for 20 dB and oscillation above {ev:qe_osc||,.0f} at the design value; the gap cable reaches 183 (RES)", "S14; T-M3")
 R("REQ-RES-012", "Other modes",
-  "none within {res_mode_free_window_Hz|GHz|.1f} GHz of the working mode (model for XF as drawn, uniaxial rods [[9.394 / 11.58]]: {res_neighbour_modes_Hz|GHz|.2f} GHz)", "-", "-",
+  "none within {res_mode_free_window_Hz|GHz|.1f} GHz of {res_frequency_Hz|GHz|.2f} GHz (model for XF as drawn, uniaxial rods [[9.394 / 11.58]]: {res_neighbour_modes_Hz|GHz|.2f} GHz)", "-", "-",
   "RES-20 as corrected by VM 19, VM-01 (M v6)", "S14; T-M3")
 R("REQ-RES-013", "Envelope",
   "module {res_module_envelope_m|mm|.1f|x} mm (diameter x length) plus stems; free cylinder between the shim cubes {res_free_cylinder_in_magnet_min_m|mm|.1f} or more; can and stems tilted by the insert range of REQ-SHM-006 "
@@ -1274,15 +1275,15 @@ R("REQ-PMP-001", "Pump wavelength", "{pump_wavelength_range_m|nm|.0f|range} (dio
 R("REQ-PMP-002", "Pump power inside the diamond, both ends together",
   "{pump_power_in_diamond_nominal_W|W|.2f} nominal ({pump_power_absorbed_nominal_W|W|.2f} absorbed, {pump_laser_power_nominal_W|W|.2f} of laser power); {pump_power_in_diamond_available_W|W|.2f} available", "-", "W",
   "SYS-31 (M s2; confirmed VMS 16, VBM 22)", "S13; T-M4; T-M7")
-R("REQ-PMP-003", "Pump polarisation", "linear, within +-{pump_polarisation_angle_tolerance_rad|degree|.0f} degrees of perpendicular to B0; ratio {pump_polarisation_ratio_min||.0f} to one or more", "-", "-",
+R("REQ-PMP-003", "Pump polarisation", "linear, within +-{pump_polarisation_angle_tolerance_rad|degree|.0f} degrees of perpendicular to B0; ratio {pump_polarisation_ratio_min||.0f}[[:1]] or more", "-", "-",
   "SYS-32, GM-22 (M s2: aligned class absorbs 1.5 x; unpolarised light needs twice the power)", "S13; T-M4")
 R("REQ-PMP-004", "Pump beam at each rod face",
   "{pump_beam_diameter_m|mm|.1f} mm, flat within +-{pump_beam_flatness_tolerance_fraction|%|.0f} %, each end within +-{pump_end_balance_tolerance_fraction|%|.0f} % of half the power", "-", "-", "SYS-33 (E), RES-17", "S13; T-M4")
 R("REQ-PMP-005", "Pump uniformity, face to middle", "{pump_face_to_middle_ratio_max||.0f} (mount C: {pump_face_to_middle_ratio_model||.2f})", "max", "ratio",
   "GM-21, RES-18 (M RES s10; confirmed VM 21, VBM 22: 1.73); not observable on the bench by itself (VBD section 6)", "S13")
 R("REQ-PMP-006", "Pump source",
-  "{pump_head_count} free-space diode heads of the {pump_head_rated_power_W|W|.1f} W class in the band of REQ-PMP-001, one per end, run near {pump_head_operating_power_W|W|.1f} W; polarisation of the first head measured before "
-  "the second is ordered; below the ratio of REQ-PMP-003 a polariser or a polarised DPSS laser; no fibre, no LED, no single-ended pumping", "-", "-",
+  "{pump_head_count} free-space heads of the [[520 nm]], {pump_head_rated_power_W|W|.1f} W class, one per end, run near {pump_head_operating_power_W|W|.1f} W; polarisation of the first head measured before "
+  "the second is ordered; below {pump_polarisation_ratio_min||.0f}[[:1]] a polariser or a polarised [[532 nm]] DPSS laser; no fibre, no LED, no single-ended pumping", "-", "-",
   "SYS D7 (M s2; L vendor page, polarisation not stated)", "S13; T-M4")
 R("REQ-PMP-007", "Back-travelling light in each beam tube", "dichroic or tilted absorber rated {pump_back_light_red_min_W|W|.2f} W of red and {pump_back_light_green_min_W|W|.2f} W of green", "min", "W",
   "SYS-42 (M s7, s2; VBM: 0.118 W of green pass towards each opposite head)", "S20; T-M9")
@@ -1334,12 +1335,12 @@ R("REQ-MSR-004", "Amplifier bandwidth (half-gain width)",
   "GM D6 asked 100 kHz at 20 dB; relaxed because the line narrows once the field is shimmed (section 5; VBD 6, X11); M c2 with the line the chain itself uses (VBM C6): {perf_maser_bandwidth_at_20dB_model_range_Hz|kHz|.0f|range} kHz "
   "and {perf_maser_bandwidth_at_10dB_model_range_Hz|kHz|.0f|range} kHz from the narrowest case (shimmed field, conservative rate set) to the design row; the limits hold with {ev:bw_margin|%|.1f} % (VBM verdict 10)", "S19; T-M8")
 R("REQ-MSR-005", "Condition for the maser path to enter the imaging chain",
-  "paired comparison on a phantom: SNR ratio {perf_maser_ab_snr_ratio_min||.2f} or more, input compression {perf_maser_input_compression_min_dBm|dBm|.0f} dBm or more, gain flat within [[1 dB]] over the SNR bandwidth of "
+  "paired comparison on a phantom: SNR ratio {perf_maser_ab_snr_ratio_min||.2f} or more, input compression {perf_maser_input_compression_min_dBm|dBm|.0f} dBm or more, gain flat within {perf_maser_gain_flatness_max_dB|dB|.0f} dB over the SNR bandwidth of "
   "REQ-RCV-006 at the gain used", "min", "-",
   "RX-017 (M s2, s3; confirmed VI 18, 20; the prediction 0.97 to 1.00 and about -95 dBm was computed for the 1.47 GHz chain of that memo, VBD 26); VBM C19 (M b2): REQ-RCV-006 is a -1 dB figure; at 20 dB the -1 dB width is "
   "{ev:w1db|kHz|.0f|range} kHz in the model, so the gain is reduced where the slice is wider", "S19; T-M12")
 R("REQ-MSR-006", "Test ports of the research path",
-  "P1: [[50 ohm]] at the Larmor frequency through a transfer relay ({msr_relay_insertion_loss_max_dB|dB|.1f} dB, {msr_relay_isolation_min_dB|dB|.0f} dB isolation), bench probe only; P2: [[50 ohm]] at the maser frequency "
+  "P1: [[50 ohm]] at the Larmor frequency through a transfer relay ({msr_relay_insertion_loss_max_dB|dB|.1f} dB, {msr_relay_isolation_min_dB|dB|.0f} dB isolation), bench probe only; P2: [[50 ohm]] at {maser_frequency_Hz|GHz|.3f} GHz "
   "for Y-factor noise, gain, bandwidth and compression with and without the maser", "-", "-", "RX D3, 4.9 (frequencies moved to X band by this basis)", "S19; T-M8; T-M12")
 R("REQ-MSR-007", "Frequency conversion in the research path",
   "all up- and down-conversion from one local oscillator locked to the console clock; pump phase noise {msr_pump_phase_noise_max_dBc_per_Hz|dBc/Hz|.0f} dBc/Hz or less at an offset equal to the Larmor frequency for any varactor "
@@ -1363,7 +1364,7 @@ R("REQ-ELE-003", "RF power amplifier",
   "{rf_peak_power_at_current_limit_model_W|W|.0f} W and the tank rating at {ev:p_at_600V_min|W|.0f} W or more, so the bound sits below the current limit (the 230 W proposed would exceed it); "
   "L via SYS 4.11.3 for the bring-up part; no part of the required power verified (UNVERIFIED)", "S04; T-V6; T-V7; T-V9")
 R("REQ-ELE-004", "Retired electronics",
-  "pcb/signal-chain, the PCB coil of pcb/rf-coil, the Hall array, the varactor up-converter in the imaging path, the Hall control loop", "-", "-", "SYS D13; audit F7", "S24")
+  "pcb/signal-chain, the PCB coil of pcb/rf-coil, the [[4 x 4]] Hall array, the varactor up-converter in the imaging path, the [[1 kHz]] Hall control loop", "-", "-", "SYS D13; audit F7", "S24")
 R("REQ-ELE-005", "Maser microwave chain",
   "connectorised modules: synthesiser to {ele_synthesiser_frequency_max_Hz|GHz|.0f} GHz, X-band low-noise amplifier, mixer, circulator {ele_circulator_band_Hz|GHz|.1f|range} GHz; second digitiser for A/B work", "-", "-",
   "SYS D13, 4.11.3 (L vendor pages), RX D7", "S24; T-M8")
@@ -1377,7 +1378,7 @@ R("REQ-ELE-007", "Source of the transmit path",
 # ---- twin
 R("REQ-TWN-001", "Twin configuration", "SimConfig and default.yaml derive every design number from design_basis.yaml; no second copy", "-", "-", "audit cross-repo and twin-quality findings", "S23")
 R("REQ-TWN-002", "Maser core model",
-  "sign of the inversion from the level order; g0 with the matrix element of spin one; magnetic Q without the extra half; C from g0 equal to Q_L/Q_m within {twn_cooperativity_identity_tolerance_fraction||.0e}; "
+  "sign of the inversion from the level order; g0 with the [[S = 1]] matrix element; magnetic Q without the extra [[1/2]]; C from g0 equal to Q_L/Q_m within {twn_cooperativity_identity_tolerance_fraction||.0e}; "
   "hyperfine and line-shape factor; exact reflection-amplifier noise with a regime guard", "-", "-", "F1, F3; GM D9 (M s3: 2e-16; VBM: 15 digits)", "S12; S23")
 R("REQ-TWN-003", "Pinned benchmarks of the maser model",
   "crossing {const_nv_ground_state_crossing_T|mT|.2f} mT; {maser_b0_T|mT|.2f|r} mT for the maser frequency; Wang (L via GM) Q_m {twn_benchmark_wang_qm||,d} and {twn_benchmark_wang_gain_dB|dB|.2f} dB; Day (L via GM) g0 "
@@ -1505,7 +1506,7 @@ VALS = [
     ("T-M3", "Resonator cold", "frequency, unloaded Q, coupling range, drift with can temperature, neighbour modes; Q with each support part in turn", "bench"),
     ("T-M4", "Pump light at each rod face", "power meter, polariser, profile and spectrometer: REQ-PMP-001 to -004, -006", "bench"),
     ("T-M5", "Thermal step",
-     "shift of the line centre against absorbed pump power at fixed field (74.2 kHz/K): thermal resistances at or below the limits of REQ-THM-002; feed-forward coefficient of REQ-LCK-004 calibrated; two sensors across the jig; "
+     "shift of the line centre against absorbed pump power at fixed field ({const_nv_dD_dT_Hz_per_K|kHz/K|.1f|abs} kHz/K): thermal resistances at or below the limits of REQ-THM-002; feed-forward coefficient of REQ-LCK-004 calibrated; two sensors across the jig; "
      "inlet and outlet air at the power budget", "bench"),
     ("T-M6", "ODMR line of the aligned class at the working field",
      "width 1.07 MHz or less for REQ-GMD-003 (goal 0.75 MHz); width change between two shim settings for REQ-SHM-005; alignment by minimising the line frequency", "bench"),

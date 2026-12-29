@@ -7,7 +7,7 @@ This document is the design that the panel's evidence supports. It replaces the 
 | File | Content |
 |---|---|
 | `docs/design-basis/DESIGN_BASIS.md` | this document |
-| `docs/design-basis/design_basis.yaml` | the same 555 parameters and 185 requirements, machine readable; the single source of numbers for the twin configuration and the hardware generators |
+| `docs/design-basis/design_basis.yaml` | the same 556 parameters and 185 requirements, machine readable; the single source of numbers for the twin configuration and the hardware generators |
 | `docs/adr/ADR-035-design-basis-rebaseline.md` | decision record: what was re-baselined, alternatives, consequences |
 | `docs/adr/ADR-037-design-basis-reissue.md` | decision record of this re-issue |
 | `docs/design-basis/research/*.md` | six panel memos, three reports that verified them, and four reports that verified the first issue of this basis (the evidence) |
@@ -298,9 +298,9 @@ Every number in a value or tolerance column is printed from a key of `design_bas
 | REQ-PLT-003 | Joints between neighbouring cubes | inside a chain 0.05 nominal, 0.10 at most; between chains 0.15 at most as their mean and 0.25 at most anywhere; insulating, 1 Mohm or more cube to cube | max | mm | VI-001, SYS-14, IMG-008; VBB K17 (M b07: the widest cube sets the joint between chains, 63 % of them exceed 0.10 mm with cubes as bought); M c1 at 5 / 10 / 15 / 20 mm: all joints at 0.10 instead of 0.05 mm -1.1 / -1.0 / -0.9 / -0.9 % of B0 and -2.5 / -1.7 / -1.6 / -1.4 % of gradient (twice that per 0.1 mm; VBS S17), joints between chains at their mean limit -0.36 / -0.35 / -0.34 / -0.32 % and at their largest value -0.73 / -0.70 / -0.67 / -0.64 % of B0 | S01; S05; T-V20 |
 | REQ-PLT-004 | Skin to magnet face | 7.0: cover 0.70, screen and enamel 0.13, wire centre at 1.33, front of the RF foil at 5.83, gradient layers at 5.975 and 6.505 on a board of 0.6, cassette skin 0.3, magnet | +-0.2 | mm | IMG-006; VBB K4, VBD 23 (the stack of the first issue did not fit: no room for the screen, one plane for two coils, no skin for an exchangeable cassette); the magnet face stays where it was, so the field table is unchanged; M c1: 1 mm more stand-off changes B0 at 10 mm by -1.9 %; all layers in head_stack_layer_m | S25; T-V21 |
 | REQ-PLT-005 | B0 on the axis at 5 / 10 / 15 / 20 mm | 68.97 / 63.33 / 57.34 / 51.34 | +-3 % of the twin run with the lot mean of T-V1; +-2 % of the twin run with the measured cube moments and pitch | mT | M c1 (validated against VI v01 to 6e-5; confirmed VBS 1 to five digits); VBD 14 (X28): against the printed values one conforming plate in five would fail (SYS s9) | S01; T-V1; T-V2 |
-| REQ-PLT-006 | Larmor frequency at 5 / 10 / 15 / 20 mm | 2.937 / 2.696 / 2.441 / 2.186 | as REQ-PLT-005 | MHz | M c1 | S01; T-V2 |
+| REQ-PLT-006 | Larmor frequency at 5 / 10 / 15 / 20 mm | 2.9365 / 2.6965 / 2.4413 / 2.1860 | as REQ-PLT-005 | MHz | M c1 | S01; T-V2 |
 | REQ-PLT-007 | Static gradient on the axis between the first and the last station | 1.06 to 1.21 (45.2 to 51.5 kHz per mm of depth) | +-5 % | T/m | M c1 (confirmed VBS 1; at the stations 1.061 / 1.177 / 1.209 / 1.181) | S01; T-V2 |
-| REQ-PLT-008 | Cube acceptance | every cube measured and weighed: moment +-2 %, direction +-1 degree, size +-0.1 mm as bought; sorted to +-0.5 %, +-0.5 degree, +-0.05 mm for work at the second station and shallower | - | - | SYS c17 (M s9, for the 6-along plate: catalogue cubes distort the slice by 0.31 mm at the 95th percentile at 10 mm, sorted cubes half) | S01; T-V1 |
+| REQ-PLT-008 | Cube acceptance | every cube measured and weighed: moment +-2 %, direction +-1 degree, size +-0.1 mm as bought; sorted to +-0.5 %, +-0.5 degree, +-0.05 mm for work at 10 mm and shallower | - | - | SYS c17 (M s9, for the 6-along plate: catalogue cubes distort the slice by 0.31 mm at the 95th percentile at 10 mm, sorted cubes half) | S01; T-V1 |
 | REQ-PLT-009 | Magnet temperature sensor, frequency table and depth label | resolution 0.5 K or better; table updated every 2 min or 0.5 K; with fixed capacitor cards the frequency stays on the card and the depth label follows the magnet temperature; a card is used within +-5 K of the temperature it was cut for | max | K | IMG-009, SYS-07; VBB K18, VBD 3 (X08): nothing said how the tank follows the frequency table; M VBB b04: the magnet warms by 0.30 K/min on the body with the required former (0.24 K/min was the plastic former); L: -0.12 %/K; M c1: depth 78 / 65 / 57 / 52 um and Larmor frequency -3.5 / -3.2 / -2.9 / -2.6 kHz per kelvin at the four stations | S09; T-V12 |
 | REQ-PLT-010 | Distance of the 0.5 mT contour from the magnet centre, to be marked | 0.40 / 0.32 / 0.32 along B0 / across / normal | max | m | M c1 (0.395 / 0.313 / 0.306; confirmed VBB 15); the line is the usual one for implants and flying objects, not a limit of ICNIRP 2009 (L, VBB 16) | S26; T-V3 |
 | REQ-PLT-011 | Retention of the cubes | 2 x 109 N on any cube; 2 x 87 N sideways on a chain; by bonding, not by the tray wall | min | N | M c1 with the closed form for cuboids (109.2 N, 87.2 N; VBB K13: the mesh of the first issue was 2 to 5 % low); SYS-13; proved on every chain by REQ-PLT-014 | S10; T-V20 |
@@ -328,7 +328,7 @@ Every number in a value or tolerance column is printed from a key of `design_bas
 | REQ-RFC-014 | Switched capacitor bank (build 3, optional) | equal branches, never binary; added resistance 10 mohm at most; Q 59 or more with the bank (model 59 to 72); reverse bias at least the tank voltage; switched between stations, not inside a repetition | - | - | SYS-21 (M s10; confirmed VMS 22); VBD 8 (X02): the 20 mohm and Q 65 of the first issue belonged to the 6-along coil and could not both be met; M c1 for this coil; retuning inside a repetition worth 1.07 to 1.6 only (VI 7) | S11; T-V4 |
 | REQ-RFC-015 | Thermal conductivity of the coil former, cast around the coil | 2 (goal 20) | min | W/m/K | SYS-04 (M s5; confirmed VBB 18 for the head of this basis: face 45.9 C on plastic, 41.9 C at the limit, 40.9 C on alumina, at 1 W) | S09; T-V11 |
 | REQ-RFC-016 | Electrostatic screen between coil and skin | slotted comb on flex, one ground point, no closed loop; slots 0.2 mm or narrower at a pitch of 2 mm or less; coil Q loss 5 % at most | max | - | SYS D2, 4.9; VBB K15, VBD 22 (M b05): without screen or balance 30 / 45 / 52 / 44 mA flow in a pulse at the four stations (the 65 to 89 mA of the first issue belong to the 6-along points); a leak of 3 % needs these slots (0.5 mm slots leak 13.5 %) | S03; T-V4; T-V13; T-V21 |
-| REQ-RFC-017 | Coil upgrade rule (build 2 or later) | a single-layer Litz coil of about 10 turns replaces the solid coil only after a wound coil measures B1/sqrt(R) at the second station at least 1.15 x the solid coil in the real stack (goal 1.4) | min | - | VI-010 (M v05: 1.43 ideal, 1.07 to 1.16 with 2 to 2.5 x the ideal strand loss) | S03; T-V4; T-V5 |
+| REQ-RFC-017 | Coil upgrade rule (build 2 or later) | a single-layer Litz coil of about 10 turns replaces the solid coil only after a wound coil measures B1/sqrt(R) at 10 mm at least 1.15 x the solid coil in the real stack (goal 1.4) | min | - | VI-010 (M v05: 1.43 ideal, 1.07 to 1.16 with 2 to 2.5 x the ideal strand loss) | S03; T-V4; T-V5 |
 | REQ-RFC-018 | Loaded Q of the tank during transmit pulses | at most 0.5 x the unloaded Q: the transmit path presents a source of 45 to 100 ohm during the pulse (REQ-ELE-007), or the tank is damped during the pulse | max | - | IMG 4.5.3 (M s10); M c1 for this plate: tank-shape factor 0.82 / 0.82 / 0.86 / 0.92 (confirmed like for like by VBS 14); VBS S7 (M s2): a return loss of 10 dB, as the first issue asked, admits 26 ohm, which gives 0.65 Q and costs 3 to 5 % of SNR; an unloaded tank costs a further 11 to 16 % (VBS 15; VBD 11, X13) | S04; T-V6; T-V9 |
 | REQ-RFC-019 | Resonance of the tank in the receive state, every card | within +-5 kHz of the station frequency; the T/R switch grounds the series capacitors during reception (model offset -5.0 / -5.2 / -5.4 / -5.7 kHz), or a receive trim is fitted; the transmit branch is never left open | max | kHz | VBS S5 and proposed REQ-RFC-019 (M s2, s4): with the branch open the tank sits 71 / 64 / 56 / 49 kHz above the slice and the SNR falls to 0.69 to 0.74; 10 kHz off costs 0.2 to 1.5 %; M c1. With the balanced feed of REQ-SAF-005 the path to the first transistor is balanced too, and its noise is a risk that S04 closes (R9) | S04; T-V4 |
 | REQ-RFC-020 | Front of the head between cover and RF foil | solid over the whole face (the cast former or a filler of the same thermal conductivity, no air gap); the cover is one piece with the housing front | - | - | VBB K3 (M b01, b04): the thermal numbers hold for a solid front (50 g, in the budget); a hollow front gives 43.7 C at 1 W and allows 0.59 W | S09; T-V11; T-V21 |
@@ -357,7 +357,7 @@ Every number in a value or tolerance column is printed from a key of `design_bas
 | REQ-EMI-003 | Reference channels digitised with the signal | one coil and one electrode at least (2 channels); as many as strong independent interferers | min | - | RX-014 (M s5: 100 x -> 1.00 to 1.07 x) | S07; T-V16 |
 | REQ-EMI-004 | Cancellation weights | re-fitted every shot | - | - | RX-015 (M s5: stale weights leave 4.4 x thermal) | S07; T-V16 |
 | REQ-EMI-005 | Switching converters | none in the head; elsewhere no harmonic inside f0 +- 100 kHz, or blanked during acquisition | - | - | RX-016 | S07; T-V7 |
-| REQ-EMI-006 | Frequency plan | no band can be excluded when depth is selected by frequency; the first-build cassette lies between the amateur bands at 1.8 to 2.0 MHz and 3.5 to 4.0 MHz; the standard frequency of 2.5 MHz falls at 13.9 mm | - | - | VI claim 26 (RX-019 withdrawn); L: 47 CFR 97.301 (160 m, 80 m and 75 m bands), NIST WWV page (chief; both re-read by VBD 28); confirmed VBS 39 | S07; T-V16 |
+| REQ-EMI-006 | Frequency plan | no band can be excluded when depth is selected by frequency; the first-build cassette lies between the 160 m (1.8 to 2.0 MHz) and 80 m (3.5 to 4.0 MHz) amateur bands; the 2.5 MHz standard frequency falls at about 13.9 mm | - | - | VI claim 26 (RX-019 withdrawn); L: 47 CFR 97.301 (160 m, 80 m and 75 m bands), NIST WWV page (chief; both re-read by VBD 28); confirmed VBS 39 | S07; T-V16 |
 | REQ-EMI-007 | Conductive enclosure of the head | closed conductive lining inside the insulating housing, copper of 35 um or thicker, joined to the RF shield and the electrostatic screen at one point; the patient side is closed by the electrostatic screen; no closed loop around the gradient field | - | - | RX D6 (kept by VI V10); VBD 4 (X16): the first issue specified an insulating housing and nothing conductive around it; the housing stays insulating outside for the two means of patient protection (SYS D11); E chief for the copper thickness; its gradient eddy currents are part of S05 | S05; S07; T-V16; T-V21 |
 
 ### 6.6 Lateral gradients (REQ-GRD)
@@ -403,7 +403,7 @@ Every number in a value or tolerance column is printed from a key of `design_bas
 | REQ-SAF-007 | Patient leakage current, type BF applied part | 100 normal, 500 single fault (a.c.); 10 / 50 (d.c.) | max | uA | SYS-18 (L: IEC 60601-1 Table 3; re-read by VBB 28) | T-V13 |
 | REQ-SAF-008 | Supply and data link | two means of patient protection from the mains; link to any computer isolated to the same level | - | - | SYS-19 | S24; T-V13 |
 | REQ-SAF-009 | Static-field rules | the contour of REQ-PLT-010 (0.40 m along B0) marked; every person inside it screened for implants; never in an MRI room (227 N m in a scanner of 1.5 T); the head carries the label 'strong magnet, not in an MR room' | - | - | SYS D11; M c1 (confirmed VBB 11); L ICNIRP 2009; VBB K21 for the label | S26; T-V3; T-V21 |
-| REQ-SAF-010 | Switched-gradient dB/dt in tissue | 80 % of the perception threshold or less: 71.2 / 85.9 T/s (Gx / Gy) at the operating current and the shortest rise against 208 T/s | max | - | SYS c15 (M s8; L ICNIRP 2004); confirmed VBB 31 (M b06: the induced field is 0.5 to 0.7 V/m against 20.8 V/m) | S26; T-V8; T-V14 |
+| REQ-SAF-010 | Switched-gradient dB/dt in tissue | 80 % of the perception threshold or less: 71 / 86 T/s (Gx / Gy) at 8 A and 30 us against 208 T/s | max | - | SYS c15 (M s8; L ICNIRP 2004); confirmed VBB 31 (M b06: the induced field is 0.5 to 0.7 V/m against 20.8 V/m) | S26; T-V8; T-V14 |
 | REQ-SAF-011 | Free fall of the finished head | 3 falls from 1.0 m on hardwood: no magnet loose or exposed, walls of REQ-SAF-003 intact, axis field within 1 % of its value before | - | - | VBB K10 and proposed REQ-SAF-011 (M b02: 4.8 kN on the cassette at 500 g, E); a drop test exists in IEC 60601-1 15.3.4 (L, rationale only); its height and count are UNVERIFIED and the values here are E | S10; T-V19 |
 | REQ-SAF-012 | Cover, sealing and cleaning | housing sealed against fluids over the coil and at every joint of the patient side; cover material, its skin compatibility and the cleaning agent named in the hardware documents; no fluid inside and the dielectric test still passed after cleaning | - | - | VBB K10 and proposed REQ-SAF-012; cleaning and ingress were left to a written analysis in the first issue | T-V13; T-V23 |
 | REQ-SAF-013 | Place of use | no steel surface within 35 mm of the head in use; no loose ferromagnetic object within 0.22 m | min | - | VBB K21 and proposed REQ-SAF-013 (M b02, b03: a needle is pulled with its weight inside 0.175 m); M c1: 3 mT at 0.220 / 0.173 / 0.161 m (along B0 / across / normal) | S26; T-V3; T-V24 |
@@ -426,7 +426,7 @@ Every number in a value or tolerance column is printed from a key of `design_bas
 | REQ-GMD-008 | Angle between the microwave field B1 and B0 | 90 | +-10 | degree | GM-11, RES-01 (M: gain as sin^2) | S14; T-M15 |
 | REQ-GMD-009 | Optical excitation rate at every NV of the aligned class | 1,000 (1,660 available with both heads at full power) | min | 1/s | GM-19 (M s2, s4; confirmed VBM 2, 22); the 3,000 /s goal needs 5.4 W and is dropped (SYS c9) | S13; T-M7 |
 | REQ-GMD-010 | Diamond temperature | 320 at nominal heat in rooms up to 26.9 C with the thermal resistances at the limits of REQ-THM-002 (30.9 C at the design resistances); 330 accepted at full power, in rooms up to 25.0 C at those limits | max | K | GM-23, SYS-35, VM-04 (M); VBM C2, VBD 2 (X01): the 31 C of the first issue belonged to the design resistances; M c2: room limits 26.96 / 30.96 C (limits / design) and 25.03 C at full power, diamond at 314.0 K in a 25 C room; T1 4.27 ms at the limit (VBM C16: 3.0 to 6.5 ms from the printed errors of the coefficients) | S17; T-M5 |
-| REQ-GMD-011 | First test of the diamond in the resonator | unpumped absorption of the aligned line resolved to 2e-08 of the inverse Q (expected 1.1e-06; 2.8e-7 if a quarter of the spins take part) | - | - | VM-03 (M v3; confirmed VBM 28) | S12; T-M0 |
+| REQ-GMD-011 | First test of the diamond in the resonator | unpumped absorption of the aligned line resolved to 2e-08 in 1/Q (expected 1.1e-06; 2.8e-7 if a quarter of the spins take part) | - | - | VM-03 (M v3; confirmed VBM 28) | S12; T-M0 |
 | REQ-GMD-012 | Mutual orientation of the two diamond plates | aligned <111> axes of the two plates within 1.0 degree of each other, measured before bonding (X-ray or ODMR), plates paired and placed for the smallest angle | max | degree | VBM C1, verdict 32 (M b3): each catalogue plate has a miscut of up to 3 degrees (L); with B0 on the bisector both plates are tilted by half their mutual angle, and 3 degrees apart with 0.05 degree of alignment error cost 12 % of C0 at 10 uT and 29 % at 2 uT | S16; T-M14 |
 
 ### 6.10 Maser resonator XF (REQ-RES)
@@ -444,7 +444,7 @@ Every number in a value or tolerance column is printed from a key of `design_bas
 | REQ-RES-009 | Coupling | end-plate loop 2 x 2 mm at 3.6 mm radius on semi-rigid cable, plus a second cable with a series gap of 74 fF; both built from the start | - | - | RES D6 (M s6), VM V-D7 | S14; T-M3 |
 | REQ-RES-010 | Temperature coefficient of the assembly | 0.03 (model -0.010) | max, magnitude | MHz/K | RES-13 (M s5; VM -0.0106) | S14; T-M3 |
 | REQ-RES-011 | External Q | adjustable 650 to 36,000, and above 140,000 for Q0 measurements; pull 6 MHz or less | - | - | RES-15, VM-02; VBM C7 (M b2): the range of the first issue (850 to 23,000) reached 20 dB only for C0 1.8 to 22; M c2: the range serves 20 dB over C0 1.50 to 28.43 at the planning Q0; 4,375 for 20 dB and oscillation above 5,347 at the design value; the gap cable reaches 183 (RES) | S14; T-M3 |
-| REQ-RES-012 | Other modes | none within 1.0 GHz of the working mode (model for XF as drawn, uniaxial rods 9.394 / 11.58: 6.53 / 10.87 GHz) | - | - | RES-20 as corrected by VM 19, VM-01 (M v6) | S14; T-M3 |
+| REQ-RES-012 | Other modes | none within 1.0 GHz of 9.80 GHz (model for XF as drawn, uniaxial rods 9.394 / 11.58: 6.53 / 10.87 GHz) | - | - | RES-20 as corrected by VM 19, VM-01 (M v6) | S14; T-M3 |
 | REQ-RES-013 | Envelope | module 20.0 x 20.0 mm (diameter x length) plus stems; free cylinder between the shim cubes 23.4 or more; can and stems tilted by the insert range of REQ-SHM-006 sweep 21.4 and keep 0.99 of air | - | mm | RES-16 (E from M); VBM C4 (M b8), VBD 20 (X22): 21.4 mm was the swept diameter of the can alone, and the stems of the first issue swept 25.0 mm; M c2 with the stems of REQ-THM-003 | S14; S17; T-M2 |
 | REQ-RES-014 | Eddy time constant of the can for the lock field | 0.4 (model 0.35) | max | ms | RES-21 (M s5; confirmed VM 24) | S18; T-M10 |
 
@@ -490,10 +490,10 @@ Every number in a value or tolerance column is printed from a key of `design_bas
 |---|---|---|---|---|---|---|
 | REQ-PMP-001 | Pump wavelength | 520 to 532 (diode selected or tuned to 525 or longer) | - | nm | GM-18 (L: Day 520, Breeze 532); SYS 4.5 (L: 521 nm ionisation feature) | S13; T-M4 |
 | REQ-PMP-002 | Pump power inside the diamond, both ends together | 1.41 nominal (1.26 absorbed, 1.81 of laser power); 2.33 available | - | W | SYS-31 (M s2; confirmed VMS 16, VBM 22) | S13; T-M4; T-M7 |
-| REQ-PMP-003 | Pump polarisation | linear, within +-15 degrees of perpendicular to B0; ratio 20 to one or more | - | - | SYS-32, GM-22 (M s2: aligned class absorbs 1.5 x; unpolarised light needs twice the power) | S13; T-M4 |
+| REQ-PMP-003 | Pump polarisation | linear, within +-15 degrees of perpendicular to B0; ratio 20:1 or more | - | - | SYS-32, GM-22 (M s2: aligned class absorbs 1.5 x; unpolarised light needs twice the power) | S13; T-M4 |
 | REQ-PMP-004 | Pump beam at each rod face | 2.5 mm, flat within +-20 %, each end within +-10 % of half the power | - | - | SYS-33 (E), RES-17 | S13; T-M4 |
 | REQ-PMP-005 | Pump uniformity, face to middle | 2 (mount C: 1.74) | max | ratio | GM-21, RES-18 (M RES s10; confirmed VM 21, VBM 22: 1.73); not observable on the bench by itself (VBD section 6) | S13 |
-| REQ-PMP-006 | Pump source | 2 free-space diode heads of the 1.5 W class in the band of REQ-PMP-001, one per end, run near 0.9 W; polarisation of the first head measured before the second is ordered; below the ratio of REQ-PMP-003 a polariser or a polarised DPSS laser; no fibre, no LED, no single-ended pumping | - | - | SYS D7 (M s2; L vendor page, polarisation not stated) | S13; T-M4 |
+| REQ-PMP-006 | Pump source | 2 free-space heads of the 520 nm, 1.5 W class, one per end, run near 0.9 W; polarisation of the first head measured before the second is ordered; below 20:1 a polariser or a polarised 532 nm DPSS laser; no fibre, no LED, no single-ended pumping | - | - | SYS D7 (M s2; L vendor page, polarisation not stated) | S13; T-M4 |
 | REQ-PMP-007 | Back-travelling light in each beam tube | dichroic or tilted absorber rated 0.15 W of red and 0.12 W of green | min | W | SYS-42 (M s7, s2; VBM: 0.118 W of green pass towards each opposite head) | S20; T-M9 |
 
 ### 6.15 Maser heat path (REQ-THM)
@@ -525,7 +525,7 @@ Every number in a value or tolerance column is printed from a key of `design_bas
 | REQ-MSR-003 | Amplifier noise temperature at 20 dB gain | 300 acceptance; design value 75, conservative 154; no target below 10 K | max | K | GM D6 (M s4; confirmed VM 6, VBM 7, 8); M c2 with the bath of the heat model, 304.8 K (VBM C13; 72 and 147 K at the 295 K of the first issue) | S19; T-M8 |
 | REQ-MSR-004 | Amplifier bandwidth (half-gain width) | 75 kHz at a gain of 20 dB; 250 kHz at 10 dB | min | kHz | GM D6 asked 100 kHz at 20 dB; relaxed because the line narrows once the field is shimmed (section 5; VBD 6, X11); M c2 with the line the chain itself uses (VBM C6): 78 to 140 kHz and 260 to 480 kHz from the narrowest case (shimmed field, conservative rate set) to the design row; the limits hold with 3.9 / 4.0 % (VBM verdict 10) | S19; T-M8 |
 | REQ-MSR-005 | Condition for the maser path to enter the imaging chain | paired comparison on a phantom: SNR ratio 1.05 or more, input compression -70 dBm or more, gain flat within 1 dB over the SNR bandwidth of REQ-RCV-006 at the gain used | min | - | RX-017 (M s2, s3; confirmed VI 18, 20; the prediction 0.97 to 1.00 and about -95 dBm was computed for the 1.47 GHz chain of that memo, VBD 26); VBM C19 (M b2): REQ-RCV-006 is a -1 dB figure; at 20 dB the -1 dB width is 40 to 80 kHz in the model, so the gain is reduced where the slice is wider | S19; T-M12 |
-| REQ-MSR-006 | Test ports of the research path | P1: 50 ohm at the Larmor frequency through a transfer relay (0.1 dB, 60 dB isolation), bench probe only; P2: 50 ohm at the maser frequency for Y-factor noise, gain, bandwidth and compression with and without the maser | - | - | RX D3, 4.9 (frequencies moved to X band by this basis) | S19; T-M8; T-M12 |
+| REQ-MSR-006 | Test ports of the research path | P1: 50 ohm at the Larmor frequency through a transfer relay (0.1 dB, 60 dB isolation), bench probe only; P2: 50 ohm at 9.800 GHz for Y-factor noise, gain, bandwidth and compression with and without the maser | - | - | RX D3, 4.9 (frequencies moved to X band by this basis) | S19; T-M8; T-M12 |
 | REQ-MSR-007 | Frequency conversion in the research path | all up- and down-conversion from one local oscillator locked to the console clock; pump phase noise -133 dBc/Hz or less at an offset equal to the Larmor frequency for any varactor up-converter experiment | - | - | RX-018, RX-020 (M s4) | S19; T-M8 |
 | REQ-MSR-008 | Input level from the imaging coil into the maser path | 10 dB or more below the echo of the imaging protocol, or a reduced volume | min | dB | VI-012 (M v05: echo -91.5 dBm against -94.6 dBm compression) | S19; T-M12 |
 
@@ -536,7 +536,7 @@ Every number in a value or tolerance column is printed from a key of `design_bas
 | REQ-ELE-001 | Shim and lock controller | NUCLEO-H753ZI plus one driver board of 2 layers: 8 linear channels of +-0.25 A and one of +-0.6 A with sense-resistor read-back; firmware builds in CI for this board; no Hall array | - | - | SYS D13 (L: NUCLEO-H743ZI obsolete); audit hw-electronics | S24; S28; T-M10 |
 | REQ-ELE-002 | Head front-end board | one board of 4 layers, non-magnetic parts: tank capacitor card, passive T/R switch that grounds the series capacitors during reception, damping circuit, JFET preamplifier with a balanced input, sensors; laid out only after bench bring-up with connectorised modules | - | - | SYS D13, RX-003; VBS S5, VBB K8 | S04; S24; T-V7 |
 | REQ-ELE-003 | RF power amplifier | 100 W peak or more and 125 W at most at the coil, at 2 to 3 MHz, for pulses up to 60 us at a duty up to 1.5 % and an average of 1.0 W at the coil; source as REQ-ELE-007; blanking of 70 dB or more during reception; the amplifier of 30 W is the bring-up part | min | W | REQ-RFC-008, REQ-RFC-018 (M c1); VBS S6: the duty of the first issue (below 1 %) was exceeded by its own protocols; M c1: duty 0.43 / 0.43 / 0.54 / 1.06 % passive, up to 1.32 % with damping, up to 1.45 % with the bring-up amplifier (it is not used with damping: 3.6 %); VBB K22 with an own computation in c1: the coil current limit is reached at 145 / 140 / 135 / 130 W and the tank rating at 255 W or more, so the bound sits below the current limit (the 230 W proposed would exceed it); L via SYS 4.11.3 for the bring-up part; no part of the required power verified (UNVERIFIED) | S04; T-V6; T-V7; T-V9 |
-| REQ-ELE-004 | Retired electronics | pcb/signal-chain, the PCB coil of pcb/rf-coil, the Hall array, the varactor up-converter in the imaging path, the Hall control loop | - | - | SYS D13; audit F7 | S24 |
+| REQ-ELE-004 | Retired electronics | pcb/signal-chain, the PCB coil of pcb/rf-coil, the 4 x 4 Hall array, the varactor up-converter in the imaging path, the 1 kHz Hall control loop | - | - | SYS D13; audit F7 | S24 |
 | REQ-ELE-005 | Maser microwave chain | connectorised modules: synthesiser to 15 GHz, X-band low-noise amplifier, mixer, circulator 8.0 to 12.4 GHz; second digitiser for A/B work | - | - | SYS D13, 4.11.3 (L vendor pages), RX D7 | S24; T-M8 |
 | REQ-ELE-006 | Independent hardware trips | average and peak RF power, the stuck transmitter, face temperature, gradient peak and r.m.s. current and the laser interlock chain act without the processor and are only reported to it | - | - | SYS D4, 4.10; VBB K1, K6, K22 | S24; T-V14; T-M9 |
 | REQ-ELE-007 | Source of the transmit path | 45 to 100 ohm during the pulse; a stated impedance, never a short, for 30 us after the pulse (matched, or open if the pulse length is re-optimised) | - | - | VBS S7 and proposed REQ-ELE-007 (M s2, s3): after the burst a short costs 12 to 16 % of SNR and an open gains 12 to 14 % | S04; T-V6 |
@@ -546,7 +546,7 @@ Every number in a value or tolerance column is printed from a key of `design_bas
 | id | parameter | value | tolerance | unit | basis | verified by |
 |---|---|---|---|---|---|---|
 | REQ-TWN-001 | Twin configuration | SimConfig and default.yaml derive every design number from design_basis.yaml; no second copy | - | - | audit cross-repo and twin-quality findings | S23 |
-| REQ-TWN-002 | Maser core model | sign of the inversion from the level order; g0 with the matrix element of spin one; magnetic Q without the extra half; C from g0 equal to Q_L/Q_m within 1e-12; hyperfine and line-shape factor; exact reflection-amplifier noise with a regime guard | - | - | F1, F3; GM D9 (M s3: 2e-16; VBM: 15 digits) | S12; S23 |
+| REQ-TWN-002 | Maser core model | sign of the inversion from the level order; g0 with the S = 1 matrix element; magnetic Q without the extra 1/2; C from g0 equal to Q_L/Q_m within 1e-12; hyperfine and line-shape factor; exact reflection-amplifier noise with a regime guard | - | - | F1, F3; GM D9 (M s3: 2e-16; VBM: 15 digits) | S12; S23 |
 | REQ-TWN-003 | Pinned benchmarks of the maser model | crossing 102.41 mT; 452.10 mT for the maser frequency; Wang (L via GM) Q_m 12,907 and 14.81 dB; Day (L via GM) g0 0.187 Hz and 277 to 302 K; chain constant 0.0904; planning table of c2 with the exact line | +-1 % | - | GM 4.5, VM 4.2, c2; VBM section 1.3: the bandwidth column is pinned to the exact line, and the feed-forward coefficient is derived from the thermal resistances, not stored as a separate number | S12; S22; S23 |
 | REQ-TWN-004 | Resonator model | axisymmetric finite elements replace the separable model: XF 9.8000 GHz +- 1 MHz, Q0 27,900 and mode volume 67.9 mm3 within +-1 %; closed-form checks at 1 ppm; hybrid modes with uniaxial rods | - | - | RES D10 (M s1, s4: twin model 3 to 20 % off), VM 15; own finite elements of VBM 4 | S14; S23 |
 | REQ-TWN-005 | Imaging SNR path | one calculator (fields in three dimensions, vector reciprocity always on, CPMG response, dead time, protocol search) reproduces the c1 table within 1 %; a coil and magnet pair with zero signal fails every milestone | - | - | F6; IMG D1 (confirmed VI 5; like for like VBS 17) | S22; S23; S27 |
@@ -809,7 +809,7 @@ Severity is the consequence if the risk materialises. "Retired by" names the sim
 - Head: a stack that fits (wire centre 1.33 mm, 0.6 mm board with one coil per layer, cassette skin), magnet face unchanged; solid front; balanced tank with a defined receive state; conductive lining; masses of the three cassettes in the same frame.
 - Signal: the coil is lossier (Q 65 to 78), so the deep stations are power limited and take 7 / 11 % longer to SNR 20 at 15 and 20 mm; acquisition window, phantom and an acceptance tied to the twin with the measured coil.
 - Maser: the two plates are tied to each other; room limit against thermal resistance; a consistent pair of Q0 and Q0 x eta; stems that clear the bore; trim about a set point; bandwidths with the exact line; external Q range; feed-forward derived from the heat path.
-- Document: 253 new keys, so that every numeric limit has one; verified-by lists that name items which can fail; a consistency check that regenerates the files and catches 0 of 0 planted errors.
+- Document: 254 new keys, so that every numeric limit has one; verified-by lists that name items which can fail; a consistency check that regenerates the files and catches 0 of 0 planted errors.
 
 ### 10.3 Gate before any human contact
 
@@ -963,79 +963,75 @@ First issue: DB-2026-12-29 (ADR-035). This issue: DB-2026-12-29-R1 (ADR-037). Th
 
 ### 14.1 Requirements that are new or whose numbers or tests changed
 
-18 new requirements and 111 changed ones. A requirement whose wording alone changed (its text is now printed from the keys) is not listed. 'Why' names the rows of the register `research/_reissue_register.md`.
+18 new requirements and 99 changed ones. A requirement whose wording alone changed (its text is now printed from the keys) is not listed. 'Why' names the rows of the register `research/_reissue_register.md`.
 
 | id | what changed | why |
 |---|---|---|
-| REQ-SYS-001 | verified by | VBD 26 |
+| REQ-SYS-001 | verified by | VBD 26; VBD 29 |
 | REQ-SYS-002 | value | VBB K2; VBB K3; VBB U2 |
-| REQ-SYS-003 | value, verified by | VBB K5 |
-| REQ-SYS-004 | verified by | - |
-| REQ-SYS-005 | value, verified by | VBB K19 |
-| REQ-SYS-006 | verified by | - |
+| REQ-SYS-003 | value, verified by | VBB K5; VBD 29 |
+| REQ-SYS-004 | verified by | VBD 29 |
+| REQ-SYS-005 | value, verified by | VBB K19; VBD 29 |
+| REQ-SYS-006 | verified by | VBD 29 |
 | REQ-SYS-007 | value | VBS S1; VBD 28; OWN 2 |
-| REQ-SYS-010 | value, verified by | VBB K1 |
-| REQ-PLT-001 | value, verified by | VBB K24 |
-| REQ-PLT-002 | value, verified by | VBS S14 |
-| REQ-PLT-003 | value, verified by | VBB K17; VBS S17; VBD 27 |
-| REQ-PLT-004 | value, verified by | VBB K4; VBD 23 |
-| REQ-PLT-005 | verified by | VBD 14; VBD U17 |
-| REQ-PLT-006 | value, verified by | - |
-| REQ-PLT-007 | value, verified by | VBS S1; VBS S17 |
-| REQ-PLT-008 | value | - |
+| REQ-SYS-010 | value, verified by | VBB K1; VBD 29 |
+| REQ-PLT-001 | value, verified by | VBB K24; VBD 29 |
+| REQ-PLT-002 | verified by | VBS S14; VBD 29 |
+| REQ-PLT-003 | value, verified by | VBB K17; VBS S17; VBD 27; VBD 29 |
+| REQ-PLT-004 | value, verified by | VBB K4; VBD 23; VBD 29 |
+| REQ-PLT-005 | verified by | VBD 14; VBD 29; VBD U17 |
+| REQ-PLT-006 | value, verified by | VBD 29; OWN 2 |
+| REQ-PLT-007 | value, verified by | VBS S1; VBS S17; VBD 29 |
 | REQ-PLT-009 | value | VBB K18; VBD 3 |
-| REQ-PLT-010 | value | VBS S1; VBD 16; OWN 2 |
-| REQ-PLT-011 | value, verified by | VBB K10; VBB K13 |
+| REQ-PLT-011 | value, verified by | VBB K10; VBB K13; VBD 29 |
 | REQ-PLT-012 | value | VBS S1; OWN 2 |
-| REQ-PLT-013 | value, verified by | VBB K13 |
+| REQ-PLT-013 | value, verified by | VBB K13; VBD 29 |
 | REQ-PLT-014 | new | VBB K10; VBB K13; VBB P REQ-PLT-014 |
 | REQ-RFC-001 | value | VBS S1; VBS S15 |
-| REQ-RFC-002 | value, verified by | VBB K4; VBD 23 |
-| REQ-RFC-003 | verified by | VBB K4; VBS S1 |
+| REQ-RFC-002 | value, verified by | VBB K4; VBD 23; VBD 29 |
+| REQ-RFC-003 | verified by | VBB K4; VBS S1; VBD 29 |
 | REQ-RFC-004 | value | VBS S11; VBD 15 |
 | REQ-RFC-005 | value | VBS S1; VBS S18 |
-| REQ-RFC-006 | value, tolerance, verified by | VBB K8; VBB K18; VBS S1; VBS S5; VBS S15; VBD 3; VBD U15 |
-| REQ-RFC-007 | value, verified by | VBB K22; VBS S1 |
-| REQ-RFC-008 | value, verified by | VBS S1; VBS S2 |
-| REQ-RFC-009 | value, verified by | VBS S1 |
-| REQ-RFC-010 | value, verified by | VBS S1; VBS S8; VBD 11 |
+| REQ-RFC-006 | value, tolerance, verified by | VBB K8; VBB K18; VBS S1; VBS S5; VBS S15; VBD 3; VBD 29; VBD U15 |
+| REQ-RFC-007 | value, verified by | VBB K22; VBS S1; VBD 29 |
+| REQ-RFC-008 | value, verified by | VBS S1; VBS S2; VBD 29 |
+| REQ-RFC-009 | value, verified by | VBS S1; VBD 29 |
+| REQ-RFC-010 | value, verified by | VBS S1; VBS S8; VBD 11; VBD 29 |
 | REQ-RFC-011 | value | VBB K7; VBB U19; VBS S1 |
 | REQ-RFC-012 | value | VBS S1; VBS S10 |
 | REQ-RFC-013 | value | VBS S13; VBD 24 |
 | REQ-RFC-014 | value | VBD 8 |
-| REQ-RFC-016 | value, verified by | VBB K15; VBD 22 |
-| REQ-RFC-017 | value, verified by | - |
+| REQ-RFC-016 | value, verified by | VBB K15; VBD 22; VBD 29 |
+| REQ-RFC-017 | verified by | VBD 29 |
 | REQ-RFC-018 | value | VBS S1; VBS S7; VBD 11 |
 | REQ-RFC-019 | new | VBS S5; VBS P REQ-RFC-019; VBS U38 |
 | REQ-RFC-020 | new | VBB K3; VBB K9 |
 | REQ-RCV-001 | value | VBD 27 |
 | REQ-RCV-002 | value | VBS S1; VBD 28 |
-| REQ-RCV-005 | verified by | - |
+| REQ-RCV-005 | verified by | VBD 29 |
 | REQ-RCV-006 | value | VBS S1; VBS S16; OWN 3 |
 | REQ-RCV-010 | new | PLAN 6 |
 | REQ-EMI-001 | value | VBD X23; PLAN 5 |
-| REQ-EMI-003 | value | - |
-| REQ-EMI-006 | value | - |
+| REQ-EMI-003 | value | OWN 1 |
 | REQ-EMI-007 | new | VBD 4 |
 | REQ-GRD-001 | value | VBB K4; VBB K16; VBD 15 |
 | REQ-GRD-002 | value | VBB K4; VBB K16; VBD 15 |
 | REQ-GRD-007 | new | VBB K1; VBB P REQ-GRD-007 |
 | REQ-SEQ-001 | value | VBS S1; VBS S4 |
 | REQ-SEQ-003 | value | VBS S1 |
-| REQ-SEQ-004 | value, verified by | VBS S3; VBS U19; VBS V16; VBD 28; PLAN 1 |
+| REQ-SEQ-004 | value, verified by | VBS S3; VBS U19; VBS V16; VBD 28; VBD 29; PLAN 1 |
 | REQ-SEQ-005 | value | VBS S1; VBS S12 |
 | REQ-SEQ-006 | value | VBS S1 |
 | REQ-SEQ-008 | value | VBS S9 |
-| REQ-SEQ-009 | value, verified by | VBS S1; VBD 21 |
+| REQ-SEQ-009 | value, verified by | VBS S1; VBD 21; VBD 29 |
 | REQ-SEQ-010 | value | VBS S6; VBS S13; VBD 24 |
 | REQ-SEQ-011 | new | VBS S4; VBS P REQ-SEQ-011 |
 | REQ-SEQ-012 | new | VBS S3; VBS P REQ-SEQ-012 |
 | REQ-SEQ-013 | new | VBB U2; VBD 28 |
-| REQ-SAF-002 | tolerance | VBB K1; VBB K11; VBB U21 |
-| REQ-SAF-003 | value, verified by | VBB K12; VBD 1 |
-| REQ-SAF-004 | value, verified by | VBB K14; VBS S1; VBD 16; OWN 2 |
-| REQ-SAF-009 | value, verified by | VBB K21; VBS S1; OWN 2 |
-| REQ-SAF-010 | value, verified by | - |
+| REQ-SAF-003 | value, verified by | VBB K12; VBD 1; VBD 29 |
+| REQ-SAF-004 | value, verified by | VBB K14; VBS S1; VBD 16; VBD 29; OWN 2 |
+| REQ-SAF-009 | value, verified by | VBB K21; VBS S1; VBD 29; OWN 2 |
+| REQ-SAF-010 | verified by | VBD 29 |
 | REQ-SAF-011 | new | VBB K10; VBB P REQ-SAF-011 |
 | REQ-SAF-012 | new | VBB K10; VBB P REQ-SAF-012 |
 | REQ-SAF-013 | new | VBB K21; VBB P REQ-SAF-013 |
@@ -1043,59 +1039,51 @@ First issue: DB-2026-12-29 (ADR-035). This issue: DB-2026-12-29-R1 (ADR-037). Th
 | REQ-SAF-015 | new | VBB K6 |
 | REQ-SAF-016 | new | VBB K7 |
 | REQ-SAF-017 | new | VBB 4.8 |
-| REQ-GMD-002 | value | - |
-| REQ-GMD-003 | value, verified by | VBD 28; PLAN 4 |
+| REQ-GMD-002 | value | VBM C11 |
+| REQ-GMD-003 | value, verified by | VBD 28; VBD 29; PLAN 4 |
 | REQ-GMD-004 | value | VBM C1; VBD 28 |
-| REQ-GMD-006 | value | VBM C9 |
-| REQ-GMD-007 | value, tolerance, verified by | VBM C1; VBM C12; VBD 28 |
-| REQ-GMD-008 | verified by | - |
+| REQ-GMD-007 | value, tolerance, verified by | VBM C1; VBM C12; VBD 28; VBD 29 |
+| REQ-GMD-008 | verified by | VBD 29 |
 | REQ-GMD-010 | value | VBM C2; VBM C16; VBD 2 |
-| REQ-GMD-011 | value | - |
 | REQ-GMD-012 | new | VBM C1; VBM U32 |
-| REQ-RES-001 | verified by | - |
+| REQ-RES-001 | verified by | VBD 29 |
 | REQ-RES-003 | value | VBM C3 |
 | REQ-RES-004 | value | VBM C3; VBD 28 |
-| REQ-RES-005 | value, verified by | VBD 4.x; PLAN 4 |
-| REQ-RES-006 | value, tolerance | - |
+| REQ-RES-005 | value, verified by | VBD 29; VBD 4.x; PLAN 4 |
+| REQ-RES-006 | value, tolerance | OWN 1 |
 | REQ-RES-011 | value | VBM C7 |
-| REQ-RES-012 | value | - |
 | REQ-RES-013 | value | VBM C4; VBD 20 |
 | REQ-MAG-001 | value | VBM C5; VBM C11 |
 | REQ-MAG-004 | value | VBM C5; VBM C11 |
 | REQ-MAG-005 | value | VBD X25 |
 | REQ-MAG-006 | value | VBD 28 |
 | REQ-MAG-010 | value | VBM C14 |
-| REQ-SHM-001 | value | - |
-| REQ-SHM-002 | verified by | - |
-| REQ-SHM-003 | value | - |
-| REQ-SHM-005 | verified by | VBD 16; PLAN 4 |
+| REQ-SHM-001 | value | OWN 1 |
+| REQ-SHM-002 | verified by | VBD 29 |
+| REQ-SHM-003 | value | OWN 1 |
+| REQ-SHM-005 | verified by | VBD 16; VBD 29; PLAN 4 |
 | REQ-SHM-006 | value | VBM C4; VBM C20 |
-| REQ-LCK-001 | value, verified by | VBM C10 |
+| REQ-LCK-001 | value, verified by | VBM C10; VBD 29 |
 | REQ-LCK-002 | value | VBM C5 |
-| REQ-LCK-003 | verified by | VBD 21; PLAN 2 |
-| REQ-LCK-004 | value, verified by | VBM C8; VBD 7; PLAN 2 |
-| REQ-PMP-003 | value | - |
-| REQ-PMP-005 | verified by | - |
-| REQ-PMP-006 | value | - |
+| REQ-LCK-003 | verified by | VBD 21; VBD 29; PLAN 2 |
+| REQ-LCK-004 | value, verified by | VBM C8; VBD 7; VBD 29; PLAN 2 |
+| REQ-PMP-005 | verified by | VBD 29 |
+| REQ-PMP-006 | value | OWN 1 |
 | REQ-THM-002 | value | VBM C2; VBM C4; VBD 2; VBD 16 |
 | REQ-THM-003 | value | VBM C4 |
 | REQ-THM-004 | value | VBD 13 |
 | REQ-LAS-001 | value | VBM C15; VBD 27 |
-| REQ-LAS-002 | value | - |
+| REQ-LAS-002 | value | OWN 1 |
 | REQ-MSR-002 | value | VBM C7 |
 | REQ-MSR-003 | value | VBM C13 |
 | REQ-MSR-005 | value | VBM C19; VBD 26 |
-| REQ-MSR-006 | value | - |
-| REQ-MSR-007 | verified by | - |
-| REQ-ELE-001 | value, verified by | PLAN 2 |
+| REQ-MSR-007 | verified by | VBD 29 |
+| REQ-ELE-001 | value, verified by | VBD 29; PLAN 2 |
 | REQ-ELE-002 | value | VBB K8; VBS S5 |
-| REQ-ELE-003 | value, verified by | VBB K22; VBS S2; VBS S6; VBS S7 |
-| REQ-ELE-004 | value | - |
+| REQ-ELE-003 | value, verified by | VBB K22; VBS S2; VBS S6; VBS S7; VBD 29 |
 | REQ-ELE-007 | new | VBS S7; VBS P REQ-ELE-007 |
-| REQ-TWN-002 | value | - |
-| REQ-TWN-003 | value, verified by | VBM C6 |
-| REQ-TWN-004 | value | - |
-| REQ-TWN-005 | verified by | PLAN 1 |
+| REQ-TWN-003 | value, verified by | VBM C6; VBD 29 |
+| REQ-TWN-005 | verified by | VBD 29; PLAN 1 |
 
 ### 14.2 Parameters whose value changed
 
@@ -1164,7 +1152,7 @@ First issue: DB-2026-12-29 (ADR-035). This issue: DB-2026-12-29-R1 (ADR-037). Th
 | `res_external_q_range` | [850, 23000] | [650, 36000] | VBM C7 |
 | `res_free_cylinder_in_magnet_min_m` | 0.0214 | 0.0234 | VBM C4 |
 | `mag_b0_T` | 0.45211 | 0.4521 | VBM C11 |
-| `mag_outer_radius_sensitivity_T_per_m` | -11.6 | -11.64 | - |
+| `mag_outer_radius_sensitivity_T_per_m` | -11.6 | -11.64 | VBM C5 |
 | `mag_clear_bore_m` | 0.0269 | 0.02688 | VBD X25 |
 | `shim_alignment_range_rad` | [0.087266, 0.069813] | [0.11345, 0.069813] | VBM C20 |
 | `lock_mechanical_trim_T` | [-0.002, 0.0015] | [-0.00195, 0.001563] | VBM C5 |
@@ -1180,7 +1168,7 @@ First issue: DB-2026-12-29 (ADR-035). This issue: DB-2026-12-29-R1 (ADR-037). Th
 
 ### 14.3 New parameters
 
-253 keys. Most give a key to a number that a requirement of the first issue already printed (OWN 1); the others carry a new value and name the row that brought it.
+254 keys. Most give a key to a number that a requirement of the first issue already printed (OWN 1); the others carry a new value and name the row that brought it.
 
 | key | value | why |
 |---|---|---|
@@ -1219,7 +1207,7 @@ First issue: DB-2026-12-29 (ADR-035). This issue: DB-2026-12-29-R1 (ADR-037). Th
 | `plate_offaxis_warp_at_10mm_m` | [0.002293, -0.0007692] | OWN 1 |
 | `plate_stray_0p5mT_distance_max_m` | [0.4, 0.32, 0.32] | OWN 1 |
 | `plate_stray_3mT_distance_m` | [0.2196, 0.1727, 0.1613] | VBB K21 |
-| `plate_retention_safety_factor` | 2 | VBB P REQ-PLT-014 |
+| `plate_retention_safety_factor` | 2 | VBB P REQ-PLT-014; OWN 1 |
 | `plate_proof_load_sideways_N` | 174.4 | VBB P REQ-PLT-014 |
 | `plate_proof_load_out_of_plane_N` | 52.04 | VBB P REQ-PLT-014 |
 | `coil_inductance_tolerance_fraction` | 0.1 | VBS S1 |
@@ -1244,7 +1232,7 @@ First issue: DB-2026-12-29 (ADR-035). This issue: DB-2026-12-29-R1 (ADR-037). Th
 | `rf_duty_max_fraction` | 0.015 | VBS S6 |
 | `rf_duty_model_fraction` | [0.004331, 0.004256, 0.005384, 0.01058] | VBS S1; VBS S6 |
 | `rf_pulse_180_shortest_allowed_model_s` | [1.266e-05, 1.31e-05, 1.363e-05, 1.422e-05] | VBS S1; VBS S8 |
-| `rf_pulse_q_periods_min_count` | 3 | VBS S8 |
+| `rf_pulse_q_periods_min_count` | 3 | VBS S8; OWN 1 |
 | `rf_long_session_time_s` | 3600 | OWN 1 |
 | `rf_ringdown_residual_max_ratio` | 0.6 | OWN 1 |
 | `rf_bank_added_resistance_max_ohm` | 0.01 | VBD 8 |
@@ -1268,7 +1256,7 @@ First issue: DB-2026-12-29 (ADR-035). This issue: DB-2026-12-29-R1 (ADR-037). Th
 | `emi_converter_harmonic_keepout_Hz` | 1e+05 | OWN 1 |
 | `emi_standard_frequency_depth_m` | 0.01386 | VBS S1 |
 | `emi_lining_copper_thickness_min_m` | 3.5e-05 | VBD 4 |
-| `grad_turns_per_section_count` | 8 | VBB K4 |
+| `grad_turns_per_section_count` | 8 | VBB K4; OWN 1 |
 | `grad_x_efficiency_model_T_per_m_per_A` | [0.009598, 0.005484, 0.002773, 0.001291] | VBB K16 |
 | `grad_y_efficiency_model_T_per_m_per_A` | [0.01597, 0.007838, 0.004136, 0.00229] | VBB K16 |
 | `grad_efficiency_tolerance_fraction` | 0.1 | OWN 1 |
@@ -1288,7 +1276,7 @@ First issue: DB-2026-12-29 (ADR-035). This issue: DB-2026-12-29-R1 (ADR-037). Th
 | `seq_train_decay_fluid_model_s` | [0.1697, 0.1399, 0.1229, 0.1085] | VBS S1 |
 | `perf_acceptance_twin_fraction` | 0.9 | VBS S3 |
 | `perf_slice_depth_extent_at_10mm_model_m` | 0.003525 | VBS S1 |
-| `perf_sar_10g_limit_W_per_kg` | 10 | VBS S1 |
+| `perf_sar_10g_limit_W_per_kg` | 10 | VBS S1; OWN 1 |
 | `perf_sar_10g_model_W_per_kg_per_W` | [0.2014, 0.1758, 0.1498, 0.1253] | VBS S1 |
 | `perf_q_damping_snr_gain_model` | [1.748, 1.772, 1.708, 1.511] | VBS S13 |
 | `safe_face_tissue_guideline_K` | [311.15, 312.15, 313.15] | VBB K23 |
@@ -1415,6 +1403,7 @@ First issue: DB-2026-12-29 (ADR-035). This issue: DB-2026-12-29-R1 (ADR-037). Th
 | `perf_maser_bath_temperature_model_K` | 304.8 | VBM C13 |
 | `perf_maser_bandwidth_at_20dB_model_range_Hz` | [77950, 1.399e+05] | VBM C6; VBM C13 |
 | `perf_maser_bandwidth_at_10dB_model_range_Hz` | [2.599e+05, 4.798e+05] | VBM C6; VBM C13 |
+| `perf_maser_gain_flatness_max_dB` | 1 | VBM C13; VBM C19 |
 | `msr_relay_insertion_loss_max_dB` | 0.1 | OWN 1 |
 | `msr_relay_isolation_min_dB` | 60 | OWN 1 |
 | `msr_pump_phase_noise_max_dBc_per_Hz` | -133 | OWN 1 |

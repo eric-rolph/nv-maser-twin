@@ -456,8 +456,8 @@ def requirement_changes(reqs):
 
 
 def _numbers(s, unit):
-    """The numbers of a text as a sorted list of rounded SI values (wording does not count)."""
-    return sorted(round(n["si"], 12) if abs(n["si"]) < 1 else float(f"{n['si']:.9g}") for n in U.numbers_in(s, unit))
+    """The numbers of a text as a sorted list of distinct rounded SI values (wording and repetition do not count)."""
+    return sorted({round(n["si"], 12) if abs(n["si"]) < 1 else float(f"{n['si']:.9g}") for n in U.numbers_in(s, unit)})
 
 
 def show(v, n=5):

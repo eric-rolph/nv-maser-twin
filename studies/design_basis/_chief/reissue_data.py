@@ -158,7 +158,7 @@ r("VBM C4", "the free cylinder of 21.4 mm does not take the 20 mm stems at the i
   "second alternative: stems of 16.4 mm outside and 10 mm bore keep the +-4 degrees inside 23.4 mm with 1.0 mm of air (c2) and cost 0.05 K/W", "RES-013 THM-003 THM-002 SHM-006",
   "res_insert_swept_diameter_model_m res_insert_air_at_tilt_model_m therm_can_to_air_design_K_per_W", "T-M2 S17", "3.4, IF-07", set={"res_free_cylinder_in_magnet_min_m": 0.0234, "therm_stem_m": [0.0164, 0.01, 0.034]})
 r("VBM C5", "rotating the outer layer only lowers the field", "+1.56 / -1.95 mT about a set point of 10 degrees; outer radius 29.524 mm at that set point", A, "c2 reproduces the range and gives 29.523 mm",
-  "LCK-002 MAG-001 MAG-004", "lock_mechanical_trim_T mag_outer_radius_at_trim_set_point_m", "T-M2 S15", "3.4", set={"mag_trim_set_point_rad": 10.0 * DEG, "lock_mechanical_trim_range_rad": [0.0, 15.0 * DEG]}, bound=0.05)
+  "LCK-002 MAG-001 MAG-004", "lock_mechanical_trim_T mag_outer_radius_at_trim_set_point_m", "T-M2 S15", "3.4", set={"mag_trim_set_point_rad": 10.0 * DEG, "lock_mechanical_trim_range_rad": [0.0, 15.0 * DEG], "mag_outer_radius_sensitivity_T_per_m": -11.64}, bound=0.05)
 r("VBM C6", "the bandwidth column is 6 to 17 % low: one Lorentzian instead of the line the chain uses", "140 / 481, 96 / 363, 100 / 316, 105 / 326, 143 / 488, 147 / 501 kHz", A,
   "c2 now uses the Voigt triplet and reproduces these at the first-issue inputs within 0.1 %; table 8.3 is generated with the corrected Q0 x eta and bath", "MSR-004 TWN-003", "perf_maser_bandwidth_at_*_model_range_Hz", "S19", "8.3, section 1")
 r("VBM C7", "an external Q of 850 to 23,000 does not serve C0 1.5 to 28", "650 to 36,000, or keep the range and state what it serves", A, "first alternative: c2 confirms 20 dB over C0 1.50 to 28.4", "RES-011 MSR-001 MSR-002", "", "T-M3", "3.4, IF-11, R10",
@@ -167,7 +167,7 @@ r("VBM C8", "-34 uT/W and +1.65 MHz belong to 1.72 W and a 10 um bond", "-29 uT/
   "LCK-004", "lock_feed_forward_* lock_pump_on_shift_*", "T-M5 T-M10", "DB-21", bound=0.2)
 r("VBM C9", "the minimum of the figure of merit equals the nominal part", "0.40 as the design value; a minimum below it (0.36)", A, "as proposed", "GMD-006", "", "T-M0", "", set={"diamond_figure_of_merit_min_s": 3.6e-13})
 r("VBM C10", "200 ppm of non-uniformity is not met over the mount-C plates", "250 ppm over the diamond", A, "as proposed", "LCK-001", "", "T-M2", "", set={"lock_coil_nonuniformity_max_fraction": 0.00025})
-r("VBM C11", "three values for the centre field of one magnet", "452.105 mT for the listed geometry; 452.096 mT needed", A, "as proposed", "MAG-001 MAG-004 TWN-006", "", "", "3.4", set={"mag_b0_T": 0.452105})
+r("VBM C11", "three values for the centre field of one magnet", "452.105 mT for the listed geometry; 452.096 mT needed", A, "as proposed", "MAG-001 MAG-004 TWN-006 GMD-002", "", "", "3.4", set={"mag_b0_T": 0.452105})
 r("VBM C12", "6.05 mm3 is the volume of a point grid", "6.01 mm3", A, "c2 computes it from the ellipse axes (2.50 x 3.062 mm)", "GMD-007", "diamond_volume_m3", "", "3.4", set={"diamond_ellipse_axes_m": [0.0025, 0.003062]}, bound=0.01)
 r("VBM C13", "the noise figures use a bath of 295 K, the heat model gives 304.8 K", "74 and 153 K at the bath of the heat model, or name 295 K as an assumption", V,
   "first alternative; with the Q0 x eta of C3 as well, c2 gives 74.6 and 153.7 K", "MSR-003 MSR-001", "perf_maser_*", "S19", "8.3, section 1", set={"perf_maser_bath_temperature_model_K": 304.8}, bound=0.06)
@@ -176,7 +176,7 @@ r("VBM C15", "0.39 mW is above the exposure limit of 0.3848 mW", "0.38 mW", A, "
 r("VBM C16", "T1 of 4.3 ms rounds up to its own floor", "4.27 ms (3.0 to 6.5 ms)", A, "generated from c2", "GMD-010", "diamond_t1_at_max_temperature_model_s")
 r("VBM C17", "C0 of the times-5 row printed as 25.6", "25.5", V, "the row is generated from c2, which gives 25.4 with the Q0 x eta of C3", "", "", "", "8.3")
 r("VBM C18", "-689 kA/m inside the bars depends on the grid", "-0.55 MA/m at the bar centres, -0.67 to -0.72 MA/m near the faces", A, "as proposed", "MAG-002", "", "", "", set={"mag_internal_field_range_A_per_m": [-720000.0, -550000.0]})
-r("VBM C19", "the bandwidth clause of REQ-MSR-005 mixes a -1 dB and a half-gain figure", "say which; at 20 dB the -1 dB width is 41 to 71 kHz", A, "flatness within 1 dB over the SNR bandwidth at the gain used; widths generated from c2", "MSR-005", "", "T-M12")
+r("VBM C19", "the bandwidth clause of REQ-MSR-005 mixes a -1 dB and a half-gain figure", "say which; at 20 dB the -1 dB width is 41 to 71 kHz", A, "flatness within 1 dB over the SNR bandwidth at the gain used; widths generated from c2", "MSR-005", "", "T-M12", "", set={"perf_maser_gain_flatness_max_dB": 1.0})
 r("VBM C20", "the cradle range of +-5 degrees does not cover trim plus miscut", "+-6.5 degrees, or state what the trim uses", A, "first alternative", "SHM-006", "", "", "", set={"shim_alignment_range_rad": [6.5 * DEG, 4.0 * DEG]})
 r("VBM U10", "uncertain: the bandwidth requirement has no margin where it will be tested", "settled by the measured line shape, or by a limit of 65 / 220 kHz", D,
   "the limits are kept: with the exact line c2 finds 78.0 / 259.9 kHz in the narrowest case, a margin of 3.9 %; lowering them would hide a failure of the rate set, which the test is meant to show; "
@@ -225,7 +225,9 @@ r("VBD 28", "items of the first verification dropped or carried in part", "GM-04
   set={"maser_field_gradient_max_T_per_m": 0.011, "maser_field_gradient_length_m": 0.003, "maser_tilt_times_direction_spread_max_rad2": 0.021 * DEG**2, "sys_maser_module_can_centring_max_m": 0.002,
        "mag_half_stack_repulsion_xc_N": 284.0, "mag_repulsion_against_gap_N": [204.0, 150.0, 80.0, 40.0], "mag_repulsion_gap_m": [0.001, 0.002, 0.005, 0.01], "diamond_plate_lateral_oversize_max_m": 0.0002})
 r("VBD 29", "47 requirements whose named items cannot verify them; tests the plan lacks", "the items and tests of its section 6", A,
-  "verified-by lists rewritten; ten items added (S27, S28, T-V19 to T-V24, T-M14, T-M15) and the methods of fourteen extended; every item states which requirements it can fail and c3 demands the two lists agree", "", "", "", "section 6, section 11")
+  "verified-by lists rewritten; ten items added (S27, S28, T-V19 to T-V24, T-M14, T-M15) and the methods of fourteen extended; every item states which requirements it can fail and c3 demands the two lists agree. The requirements named here are the 47 of the first issue whose list changed",
+  "SYS-001 SYS-003 SYS-004 SYS-005 SYS-006 SYS-010 PLT-001 PLT-002 PLT-003 PLT-004 PLT-005 PLT-006 PLT-007 PLT-011 PLT-013 RFC-002 RFC-003 RFC-006 RFC-007 RFC-008 RFC-009 RFC-010 RFC-016 RFC-017 RCV-005 "
+  "SEQ-004 SEQ-009 SAF-003 SAF-004 SAF-009 SAF-010 GMD-003 GMD-007 GMD-008 RES-001 RES-005 SHM-002 SHM-005 LCK-001 LCK-003 LCK-004 PMP-005 MSR-007 ELE-001 ELE-003 TWN-003 TWN-005", "", "", "section 6, section 11")
 r("VBD U15", "uncertain: fixed cards against field tolerance and temperature", "settled by S04 with the tank off tune and a stated rule", A, "see VBD 3", "RFC-006")
 r("VBD U17", "uncertain: +-2 % after a scale factor", "settled by the tolerance study for the 8-along plate", A, "see VBD 14; S01 computes the yield for this plate", "PLT-005", "", "S01")
 r("VBD X23", "the interference anchor is quoted without the verifier's caveat", "one of the two anchors is referred to a 50 ohm floor", A, "as proposed", "EMI-001", "", "", "DB-12")
@@ -246,8 +248,11 @@ r("PLAN 7", "a field 'limits' (key, kind, unit) in every requirement", "add it",
 
 # ---------------------------------------------------------------------------------------------- changes of the chief
 r("OWN 1", "every numeric limit gets a key (task of the re-issue; the first issue had 40 requirements without a key)", "a key with its SI unit in the name for every number of a value or tolerance column", A,
-  "requirement texts are printed from the keys; a key added for a number that the first issue already printed is checked against that text by c3", "", "*", "S22", "section 6")
-r("OWN 2", "values that the first issue typed by hand next to the check are now taken from it", "four significant digits of c1", A, "removes nine hand copies; the values move in the fourth digit", "SAF-004 SAF-009 PLT-010 PLT-012 SYS-007",
+  "requirement texts are printed from the keys; a key added for a number that the first issue already printed is checked against that text by c3. Ten numbers that the first issue wrote in words, in another unit or in its prose are typed here a second time. Six requirements print a number that the first issue wrote as a word or in another form (a count, the lapping sensitivity per micrometre, the tray rows, the probe frequency)", "EMI-003 RES-006 SHM-001 SHM-003 PMP-006 LAS-002", "* plate_offaxis_warp_at_10mm_m", "S22", "section 6",
+  set={"rf_pulse_q_periods_min_count": 3, "grad_turns_per_section_count": 8, "perf_sar_10g_limit_W_per_kg": 10.0, "safe_face_trip_tolerance_K": 0.5, "diamond_plate_thickness_tolerance_m": 1.0e-4,
+       "res_can_surface_resistance_factor_max": 1.2, "ele_driver_board_layer_count": 2, "ele_front_end_board_layer_count": 4, "twn_benchmark_wang_qm": 12907,
+       "plate_retention_safety_factor": 2.0})
+r("OWN 2", "values that the first issue typed by hand next to the check are now taken from it", "four significant digits of c1", A, "removes nine hand copies; the values move in the fourth digit. REQ-PLT-006 prints the digits of its key, because a value rounded twice would misstate the second station", "SAF-004 SAF-009 PLT-010 PLT-012 SYS-007 PLT-006",
   "plate_offaxis_shift_at_10mm_Hz plate_stray_0p5mT_distance_m plate_field_on_skin_plane_max_T safe_pull_to_steel_table_N safe_torque_in_1p5T_scanner_N_m plate_dipole_moment_A_m2 plate_mass_kg", "", "", bound=0.005)
 r("OWN 3", "the SNR bandwidth of the receiver has to cover the widest slice", "60 kHz instead of 55 kHz", A, "the slices of the lossier coil are up to 59.6 kHz wide (c1); two input devices give 82 to 116 kHz", "RCV-006", "", "T-V7", "",
   set={"rx_snr_bandwidth_min_Hz": 60000.0})

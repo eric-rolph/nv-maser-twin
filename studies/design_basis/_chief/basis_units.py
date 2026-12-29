@@ -86,6 +86,7 @@ def from_si(value, unit):
 # a number: optional sign, digits with thousands separators, decimals, exponent; not glued to a letter on either side
 _NUM = re.compile(r"(?<![A-Za-z0-9_.])([+-]?)(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?(?:e([+-]?\d+))?(?![A-Za-z0-9_]|\.\d)")
 _LITERAL = re.compile(r"\[\[(.*?)\]\]")
+_JOIN = re.compile(r"\s*(?:to|/|x|and|or|-|\+-|\+)\s*\+?")
 
 
 def strip_literal_marks(text):
@@ -94,10 +95,12 @@ def strip_literal_marks(text):
 
 
 def numbers_in(text, default_unit=""):
-    """[(value as printed, decimals printed, unit, SI value, SI unit, start index)] for every number outside [[...]].
+    """One record (text, value, decimals, unit, si, si_unit, start, explicit, allowance) for every number outside [[...]].
 
-    The unit is the longest known unit that follows the number (after one optional space); otherwise default_unit
-    when that is a known unit, otherwise dimensionless.  '+-' in front of a number is a tolerance and gives no sign.
+    The unit is the longest known unit that follows the number (after one optional space), or the unit of the
+    next number when the two are joined by 'to', '/', 'x', 'and', 'or', '-' or '+-'; otherwise default_unit when
+    that is a known unit, otherwise dimensionless.  '+-' in front of a number marks an allowance: it gives no
+    sign, and a temperature after it is a difference (0.5 C is 0.5 K).
     """
     text = _LITERAL.sub(lambda m: " " * len(m.group(0)), text)
     out = []
@@ -122,11 +125,25 @@ def numbers_in(text, default_unit=""):
             if rest.startswith(u) and not (len(rest) > len(u) and (rest[len(u)].isalnum() or rest[len(u)] in "/_")):
                 unit = u
                 break
-        explicit = unit is not None
-        if unit is None:
-            unit = default_unit if default_unit in DISPLAY else ""
-        si_value, si_unit = to_si(value, unit)
-        out.append(dict(text=m.group(0), value=value, decimals=decimals, unit=unit, si=si_value, si_unit=si_unit, start=m.start(), explicit=explicit))
+        if unit == "x" and re.match(r"x\s*[+-]?\d", rest):
+            unit = None                                                 # '7 x 7 x 36 mm': a product of dimensions, not 'times'
+        lead = text[:m.start()]
+        allowance = (m.group(1) == "-" and lead.endswith("+")) or (m.group(1) == "" and lead.rstrip().endswith("+-"))
+        out.append(dict(text=m.group(0), value=value, decimals=decimals, unit=unit, start=m.start(), end=m.end(), explicit=unit is not None, allowance=allowance))
+    # '5 / 10 / 15 / 20 mm', '1.09 to 1.12 T', '7.0 +- 0.2 mm': a number without a unit takes that of the next number it is joined to
+    for i in range(len(out) - 2, -1, -1):
+        gap = text[out[i]["end"]:out[i + 1]["start"]]
+        if out[i]["unit"] is None and out[i + 1]["unit"] is not None and out[i + 1]["explicit"] and _JOIN.fullmatch(gap):
+            if "+" in gap and out[i + 1]["unit"] in ("%", "ppm"):
+                continue                                                # '27,900 +- 1 %': the allowance is relative, the value keeps its own unit
+            out[i]["unit"], out[i]["explicit"] = out[i + 1]["unit"], True
+    for n in out:
+        if n["unit"] is None:
+            n["unit"] = default_unit if default_unit in DISPLAY else ""
+        if n["allowance"] and DISPLAY[n["unit"]][2]:
+            n["unit"] = DISPLAY[n["unit"]][0]                           # '41 +- 0.5 C': the allowance is a difference, in kelvin
+        n["si"], n["si_unit"] = to_si(n["value"], n["unit"])
+        del n["end"]
     return out
 
 

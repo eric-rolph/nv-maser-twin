@@ -588,6 +588,7 @@ perf_maser_bandwidth_at_20dB_model_range_Hz: [77950.0, 139900.0]  # narrowest ca
 perf_maser_bandwidth_at_10dB_model_range_Hz: [259900.0, 479800.0]  # (M, c2)
 perf_maser_ab_snr_ratio_min: 1.05  # REQ-MSR-005
 perf_maser_input_compression_min_dBm: -70.0
+perf_maser_gain_flatness_max_dB: 1.0  # REQ-MSR-005: over the SNR bandwidth of REQ-RCV-006 at the gain used (VBM C19)
 msr_relay_insertion_loss_max_dB: 0.1  # REQ-MSR-006: transfer relay of port P1
 msr_relay_isolation_min_dB: 60.0  # REQ-MSR-006
 msr_pump_phase_noise_max_dBc_per_Hz: -133.0  # REQ-MSR-007: at an offset equal to the Larmor frequency
@@ -737,7 +738,7 @@ requirements:
     keys: ["plate_b0_on_axis_T", "plate_b0_tolerance_as_built_fraction", "plate_b0_tolerance_after_scale_fit_fraction"]
   REQ-PLT-006:
     parameter: "Larmor frequency at 5 / 10 / 15 / 20 mm"
-    value: "2.937 / 2.696 / 2.441 / 2.186"
+    value: "2.9365 / 2.6965 / 2.4413 / 2.1860"
     tolerance: "as REQ-PLT-005"
     unit: "MHz"
     basis: "M c1"
@@ -753,12 +754,12 @@ requirements:
     keys: ["plate_gradient_range_5_to_20mm_T_per_m", "plate_gradient_tolerance_fraction", "plate_gradient_T_per_m"]
   REQ-PLT-008:
     parameter: "Cube acceptance"
-    value: "every cube measured and weighed: moment +-2 %, direction +-1 degree, size +-0.1 mm as bought; sorted to +-0.5 %, +-0.5 degree, +-0.05 mm for work at the second station and shallower"
+    value: "every cube measured and weighed: moment +-2 %, direction +-1 degree, size +-0.1 mm as bought; sorted to +-0.5 %, +-0.5 degree, +-0.05 mm for work at 10 mm and shallower"
     tolerance: "-"
     unit: "-"
     basis: "SYS c17 (M s9, for the 6-along plate: catalogue cubes distort the slice by 0.31 mm at the 95th percentile at 10 mm, sorted cubes half)"
     verified_by: ["S01", "T-V1"]
-    keys: ["plate_cube_moment_tolerance_fraction", "plate_cube_direction_tolerance_rad", "plate_cube_size_tolerance_m", "plate_cube_sorted_moment_tolerance_fraction", "plate_cube_sorted_direction_tolerance_rad", "plate_cube_sorted_size_tolerance_m"]
+    keys: ["plate_cube_moment_tolerance_fraction", "plate_cube_direction_tolerance_rad", "plate_cube_size_tolerance_m", "plate_cube_sorted_moment_tolerance_fraction", "plate_cube_sorted_direction_tolerance_rad", "plate_cube_sorted_size_tolerance_m", "plate_depth_m"]
   REQ-PLT-009:
     parameter: "Magnet temperature sensor, frequency table and depth label"
     value: "resolution 0.5 K or better; table updated every 2 min or 0.5 K; with fixed capacitor cards the frequency stays on the card and the depth label follows the magnet temperature; a card is used within +-5 K of the temperature it was cut for"
@@ -937,12 +938,12 @@ requirements:
     keys: ["rf_screen_slot_max_m", "rf_screen_pitch_max_m", "rf_screen_q_loss_max_fraction", "safe_body_rf_current_unscreened_model_A"]
   REQ-RFC-017:
     parameter: "Coil upgrade rule (build 2 or later)"
-    value: "a single-layer Litz coil of about 10 turns replaces the solid coil only after a wound coil measures B1/sqrt(R) at the second station at least 1.15 x the solid coil in the real stack (goal 1.4)"
+    value: "a single-layer Litz coil of about 10 turns replaces the solid coil only after a wound coil measures B1/sqrt(R) at 10 mm at least 1.15 x the solid coil in the real stack (goal 1.4)"
     tolerance: "min"
     unit: "-"
     basis: "VI-010 (M v05: 1.43 ideal, 1.07 to 1.16 with 2 to 2.5 x the ideal strand loss)"
     verified_by: ["S03", "T-V4", "T-V5"]
-    keys: ["coil_upgrade_figure_min_ratio", "coil_upgrade_figure_goal_ratio"]
+    keys: ["plate_depth_m", "coil_upgrade_figure_min_ratio", "coil_upgrade_figure_goal_ratio"]
   REQ-RFC-018:
     parameter: "Loaded Q of the tank during transmit pulses"
     value: "at most 0.5 x the unloaded Q: the transmit path presents a source of 45 to 100 ohm during the pulse (REQ-ELE-007), or the tank is damped during the pulse"
@@ -1089,7 +1090,7 @@ requirements:
     keys: ["emi_converter_harmonic_keepout_Hz"]
   REQ-EMI-006:
     parameter: "Frequency plan"
-    value: "no band can be excluded when depth is selected by frequency; the first-build cassette lies between the amateur bands at 1.8 to 2.0 MHz and 3.5 to 4.0 MHz; the standard frequency of 2.5 MHz falls at 13.9 mm"
+    value: "no band can be excluded when depth is selected by frequency; the first-build cassette lies between the 160 m (1.8 to 2.0 MHz) and 80 m (3.5 to 4.0 MHz) amateur bands; the 2.5 MHz standard frequency falls at about 13.9 mm"
     tolerance: "-"
     unit: "-"
     basis: "VI claim 26 (RX-019 withdrawn); L: 47 CFR 97.301 (160 m, 80 m and 75 m bands), NIST WWV page (chief; both re-read by VBD 28); confirmed VBS 39"
@@ -1337,12 +1338,12 @@ requirements:
     keys: ["safe_implant_keepout_m", "safe_torque_in_1p5T_scanner_N_m"]
   REQ-SAF-010:
     parameter: "Switched-gradient dB/dt in tissue"
-    value: "80 % of the perception threshold or less: 71.2 / 85.9 T/s (Gx / Gy) at the operating current and the shortest rise against 208 T/s"
+    value: "80 % of the perception threshold or less: 71 / 86 T/s (Gx / Gy) at 8 A and 30 us against 208 T/s"
     tolerance: "max"
     unit: "-"
     basis: "SYS c15 (M s8; L ICNIRP 2004); confirmed VBB 31 (M b06: the induced field is 0.5 to 0.7 V/m against 20.8 V/m)"
     verified_by: ["S26", "T-V8", "T-V14"]
-    keys: ["safe_dbdt_max_fraction", "safe_dbdt_model_T_per_s", "safe_dbdt_threshold_T_per_s"]
+    keys: ["safe_dbdt_max_fraction", "safe_dbdt_model_T_per_s", "grad_current_operating_max_A", "grad_rise_time_max_s", "safe_dbdt_threshold_T_per_s"]
   REQ-SAF-011:
     parameter: "Free fall of the finished head"
     value: "3 falls from 1.0 m on hardwood: no magnet loose or exposed, walls of REQ-SAF-003 intact, axis field within 1 % of its value before"
@@ -1481,7 +1482,7 @@ requirements:
     keys: ["diamond_temperature_max_K", "therm_room_temperature_max_K", "therm_room_temperature_design_max_K", "diamond_temperature_full_power_max_K", "therm_room_temperature_full_power_max_K", "diamond_t1_at_max_temperature_model_s"]
   REQ-GMD-011:
     parameter: "First test of the diamond in the resonator"
-    value: "unpumped absorption of the aligned line resolved to 2e-08 of the inverse Q (expected 1.1e-06; 2.8e-7 if a quarter of the spins take part)"
+    value: "unpumped absorption of the aligned line resolved to 2e-08 in 1/Q (expected 1.1e-06; 2.8e-7 if a quarter of the spins take part)"
     tolerance: "-"
     unit: "-"
     basis: "VM-03 (M v3; confirmed VBM 28)"
@@ -1585,12 +1586,12 @@ requirements:
     keys: ["res_external_q_range", "res_external_q_for_q0_measurement_min", "res_external_q_pull_max_Hz", "perf_maser_external_q_design"]
   REQ-RES-012:
     parameter: "Other modes"
-    value: "none within 1.0 GHz of the working mode (model for XF as drawn, uniaxial rods 9.394 / 11.58: 6.53 / 10.87 GHz)"
+    value: "none within 1.0 GHz of 9.80 GHz (model for XF as drawn, uniaxial rods 9.394 / 11.58: 6.53 / 10.87 GHz)"
     tolerance: "-"
     unit: "-"
     basis: "RES-20 as corrected by VM 19, VM-01 (M v6)"
     verified_by: ["S14", "T-M3"]
-    keys: ["res_mode_free_window_Hz", "res_neighbour_modes_Hz"]
+    keys: ["res_mode_free_window_Hz", "res_frequency_Hz", "res_neighbour_modes_Hz"]
   REQ-RES-013:
     parameter: "Envelope"
     value: "module 20.0 x 20.0 mm (diameter x length) plus stems; free cylinder between the shim cubes 23.4 or more; can and stems tilted by the insert range of REQ-SHM-006 sweep 21.4 and keep 0.99 of air"
@@ -1793,7 +1794,7 @@ requirements:
     keys: ["pump_power_in_diamond_nominal_W", "pump_power_absorbed_nominal_W", "pump_laser_power_nominal_W", "pump_power_in_diamond_available_W"]
   REQ-PMP-003:
     parameter: "Pump polarisation"
-    value: "linear, within +-15 degrees of perpendicular to B0; ratio 20 to one or more"
+    value: "linear, within +-15 degrees of perpendicular to B0; ratio 20:1 or more"
     tolerance: "-"
     unit: "-"
     basis: "SYS-32, GM-22 (M s2: aligned class absorbs 1.5 x; unpolarised light needs twice the power)"
@@ -1817,12 +1818,12 @@ requirements:
     keys: ["pump_face_to_middle_ratio_max", "pump_face_to_middle_ratio_model"]
   REQ-PMP-006:
     parameter: "Pump source"
-    value: "2 free-space diode heads of the 1.5 W class in the band of REQ-PMP-001, one per end, run near 0.9 W; polarisation of the first head measured before the second is ordered; below the ratio of REQ-PMP-003 a polariser or a polarised DPSS laser; no fibre, no LED, no single-ended pumping"
+    value: "2 free-space heads of the 520 nm, 1.5 W class, one per end, run near 0.9 W; polarisation of the first head measured before the second is ordered; below 20:1 a polariser or a polarised 532 nm DPSS laser; no fibre, no LED, no single-ended pumping"
     tolerance: "-"
     unit: "-"
     basis: "SYS D7 (M s2; L vendor page, polarisation not stated)"
     verified_by: ["S13", "T-M4"]
-    keys: ["pump_head_count", "pump_head_rated_power_W", "pump_head_operating_power_W"]
+    keys: ["pump_head_count", "pump_head_rated_power_W", "pump_head_operating_power_W", "pump_polarisation_ratio_min"]
   REQ-PMP-007:
     parameter: "Back-travelling light in each beam tube"
     value: "dichroic or tilted absorber rated 0.15 W of red and 0.12 W of green"
@@ -1950,15 +1951,15 @@ requirements:
     unit: "-"
     basis: "RX-017 (M s2, s3; confirmed VI 18, 20; the prediction 0.97 to 1.00 and about -95 dBm was computed for the 1.47 GHz chain of that memo, VBD 26); VBM C19 (M b2): REQ-RCV-006 is a -1 dB figure; at 20 dB the -1 dB width is 40 to 80 kHz in the model, so the gain is reduced where the slice is wider"
     verified_by: ["S19", "T-M12"]
-    keys: ["perf_maser_ab_snr_ratio_min", "perf_maser_input_compression_min_dBm"]
+    keys: ["perf_maser_ab_snr_ratio_min", "perf_maser_input_compression_min_dBm", "perf_maser_gain_flatness_max_dB"]
   REQ-MSR-006:
     parameter: "Test ports of the research path"
-    value: "P1: 50 ohm at the Larmor frequency through a transfer relay (0.1 dB, 60 dB isolation), bench probe only; P2: 50 ohm at the maser frequency for Y-factor noise, gain, bandwidth and compression with and without the maser"
+    value: "P1: 50 ohm at the Larmor frequency through a transfer relay (0.1 dB, 60 dB isolation), bench probe only; P2: 50 ohm at 9.800 GHz for Y-factor noise, gain, bandwidth and compression with and without the maser"
     tolerance: "-"
     unit: "-"
     basis: "RX D3, 4.9 (frequencies moved to X band by this basis)"
     verified_by: ["S19", "T-M8", "T-M12"]
-    keys: ["msr_relay_insertion_loss_max_dB", "msr_relay_isolation_min_dB"]
+    keys: ["msr_relay_insertion_loss_max_dB", "msr_relay_isolation_min_dB", "maser_frequency_Hz"]
   REQ-MSR-007:
     parameter: "Frequency conversion in the research path"
     value: "all up- and down-conversion from one local oscillator locked to the console clock; pump phase noise -133 dBc/Hz or less at an offset equal to the Larmor frequency for any varactor up-converter experiment"
@@ -2001,7 +2002,7 @@ requirements:
     keys: ["rf_peak_power_min_W", "rf_peak_power_max_W", "ele_rf_frequency_range_Hz", "ele_rf_pulse_length_max_s", "rf_duty_max_fraction", "rf_average_power_limit_W", "ele_rf_blanking_min_dB", "rf_peak_power_bring_up_W", "rf_duty_model_fraction", "rf_peak_power_at_current_limit_model_W"]
   REQ-ELE-004:
     parameter: "Retired electronics"
-    value: "pcb/signal-chain, the PCB coil of pcb/rf-coil, the Hall array, the varactor up-converter in the imaging path, the Hall control loop"
+    value: "pcb/signal-chain, the PCB coil of pcb/rf-coil, the 4 x 4 Hall array, the varactor up-converter in the imaging path, the 1 kHz Hall control loop"
     tolerance: "-"
     unit: "-"
     basis: "SYS D13; audit F7"
@@ -2041,7 +2042,7 @@ requirements:
     keys: []
   REQ-TWN-002:
     parameter: "Maser core model"
-    value: "sign of the inversion from the level order; g0 with the matrix element of spin one; magnetic Q without the extra half; C from g0 equal to Q_L/Q_m within 1e-12; hyperfine and line-shape factor; exact reflection-amplifier noise with a regime guard"
+    value: "sign of the inversion from the level order; g0 with the S = 1 matrix element; magnetic Q without the extra 1/2; C from g0 equal to Q_L/Q_m within 1e-12; hyperfine and line-shape factor; exact reflection-amplifier noise with a regime guard"
     tolerance: "-"
     unit: "-"
     basis: "F1, F3; GM D9 (M s3: 2e-16; VBM: 15 digits)"
