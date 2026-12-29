@@ -15,12 +15,15 @@ Run with:
 from __future__ import annotations
 
 import sys
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import ANY, MagicMock, patch
 
 import numpy as np
 import pytest
 import torch
+import yaml
+from pydantic import BaseModel
 
 from nv_maser.config import ModelArchitecture, SimConfig
 from nv_maser.main import (
@@ -35,6 +38,10 @@ from nv_maser.main import (
 # ─────────────────────────────────────────────────────────────────────────────
 # Helpers
 # ─────────────────────────────────────────────────────────────────────────────
+
+REPO = Path(__file__).resolve().parent.parent
+DEFAULT_YAML = REPO / "config" / "default.yaml"
+
 
 def _cfg() -> SimConfig:
     """Return a fresh default SimConfig."""
@@ -200,6 +207,29 @@ class TestMainConfigOverrides:
         model = build_controller(config.grid.size, config.model, config.coils)
         assert type(model).__name__.lower() == f"{arch}controller"
 
+    def test_flags_are_accepted_after_the_command(self):
+        """`train --epochs 3` was an argparse error (exit code 2)."""
+        captured: dict[str, SimConfig] = {}
+        argv = ["nv_maser", "train", "--epochs", "3", "--arch", "mlp", "--device", "cpu"]
+        with patch.object(sys, "argv", argv), \
+             patch("nv_maser.main.cmd_train", side_effect=lambda c: captured.update(config=c)):
+            main()
+        config = captured["config"]
+        assert config.training.epochs == 3
+        assert config.model.architecture is ModelArchitecture.MLP
+        assert config.device == "cpu"
+
+    @pytest.mark.parametrize("flag", ["--epochs", "--samples"])
+    def test_zero_is_an_error_not_silently_the_default(self, flag, capsys):
+        """`--epochs 0` was falsy, so the flag was dropped without a word."""
+        with patch.object(sys, "argv", ["nv_maser", flag, "0", "train"]), \
+             patch("nv_maser.main.cmd_train") as mock_cmd:
+            with pytest.raises(SystemExit) as exc_info:
+                main()
+        assert exc_info.value.code == 1
+        mock_cmd.assert_not_called()
+        assert flag in capsys.readouterr().err
+
     def test_epochs_override(self):
         config = self._dispatch_and_capture("--epochs", "5")
         assert config.training.epochs == 5
@@ -231,8 +261,73 @@ class TestMainYAMLConfig:
             main()
         return captured["config"]
 
+    def test_yaml_device_is_respected(self, tmp_path):
+        """`device: cpu` in the file used to be overwritten with 'auto'."""
+        yaml_file = tmp_path / "device.yaml"
+        yaml_file.write_text("device: cpu\n")
+        assert self._dispatch_and_capture(str(yaml_file)).device == "cpu"
+
+    @pytest.mark.parametrize("text", ["", "# only a comment\n"])
+    def test_empty_yaml_changes_nothing(self, tmp_path, text):
+        """An empty or comment-only file raised AttributeError."""
+        yaml_file = tmp_path / "empty.yaml"
+        yaml_file.write_text(text)
+        assert self._dispatch_and_capture(str(yaml_file)) == SimConfig()
+
+    @pytest.mark.parametrize(
+        ("dotted", "value"),
+        [
+            ("grid.size", 0),
+            ("grid.size", -4),
+            ("training.batch_size", 0),
+            ("training.val_split", 1.5),
+            ("field.b0_tesla", -1),
+            ("device", "gpu0"),
+            ("model.activation", "relu6x"),
+            ("training.loss_type", "phys"),
+            ("training.lr_scheduler", "cosin"),
+        ],
+    )
+    def test_invalid_value_stops_the_command_and_names_the_key(
+        self, tmp_path, capsys, dotted, value
+    ):
+        """Each of these was accepted; 'cosin' silently disabled the scheduler."""
+        *section, key = dotted.split(".")
+        data = {section[0]: {key: value}} if section else {key: value}
+        yaml_file = tmp_path / "invalid.yaml"
+        yaml_file.write_text(yaml.safe_dump(data))
+        with patch.object(sys, "argv", ["nv_maser", "--config", str(yaml_file), "train"]), \
+             patch("nv_maser.main.cmd_train") as mock_cmd:
+            with pytest.raises(SystemExit) as exc_info:
+                main()
+        assert exc_info.value.code == 1
+        mock_cmd.assert_not_called()
+        captured = capsys.readouterr()
+        assert dotted in captured.out + captured.err
+
+    def test_default_yaml_gives_exactly_the_code_defaults(self):
+        """config/default.yaml set two seeds to 42 where the code says None."""
+        assert self._dispatch_and_capture(str(DEFAULT_YAML)) == SimConfig()
+
+    def test_default_yaml_lists_every_setting(self):
+        """It omitted seven sections, so it could not be 'the defaults'."""
+        listed = yaml.safe_load(DEFAULT_YAML.read_text(encoding="utf-8"))
+        defaults = SimConfig()
+        missing = []
+        for name in type(defaults).model_fields:
+            value = getattr(defaults, name)
+            if not isinstance(value, BaseModel):
+                if name not in listed:
+                    missing.append(name)
+                continue
+            missing.extend(
+                f"{name}.{key}"
+                for key in type(value).model_fields
+                if key not in (listed.get(name) or {})
+            )
+        assert not missing, f"not listed in config/default.yaml: {missing}"
+
     def test_valid_yaml_flat_override(self, tmp_path):
-        # Use a field not re-applied from CLI flags (device is overwritten by args.device)
         yaml_file = tmp_path / "override.yaml"
         yaml_file.write_text("training:\n  batch_size: 128\n")
         config = self._dispatch_and_capture(str(yaml_file))

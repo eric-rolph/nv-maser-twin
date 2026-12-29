@@ -5,6 +5,7 @@ All tunable parameters are defined here with sensible defaults.
 from __future__ import annotations
 
 from enum import Enum
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -33,7 +34,7 @@ class StrictModel(BaseModel):
 class GridConfig(StrictModel):
     """Spatial grid parameters."""
 
-    size: int = Field(64, description="Grid points per axis (size × size)")
+    size: int = Field(64, ge=2, description="Grid points per axis (size × size)")
     physical_extent_mm: float = Field(10.0, description="Physical size of grid in mm")
     active_zone_fraction: float = Field(
         0.6,
@@ -50,7 +51,9 @@ class FieldConfig(StrictModel):
     """Base magnetic field parameters."""
 
     b0_tesla: float = Field(
-        0.05, description="Nominal B₀ field strength in Tesla (Halbach array)"
+        0.05,
+        gt=0,
+        description="Nominal B₀ field strength in Tesla (Halbach array)",
     )
     b0_gradient_ppm_per_mm: float = Field(
         0.0,
@@ -631,7 +634,9 @@ class ModelConfig(StrictModel):
         [512, 256, 128], description="Hidden layer sizes for MLP"
     )
     dropout: float = Field(0.1, ge=0.0, le=0.5)
-    activation: str = Field("relu", description="Activation function: relu, gelu, silu")
+    activation: Literal["relu", "gelu", "silu"] = Field(
+        "relu", description="Activation function: relu, gelu, silu"
+    )
     # LSTM-specific
     lstm_hidden_size: int = Field(256, description="Hidden state size for LSTM layers")
     lstm_num_layers: int = Field(2, description="Number of LSTM layers")
@@ -641,16 +646,20 @@ class TrainingConfig(StrictModel):
     """Training loop parameters."""
 
     num_samples: int = Field(
-        10_000, description="Number of distorted field samples to generate"
+        10_000, ge=1, description="Number of distorted field samples to generate"
     )
-    batch_size: int = Field(64)
-    epochs: int = Field(50)
+    batch_size: int = Field(64, ge=1)
+    epochs: int = Field(50, ge=1)
     learning_rate: float = Field(1e-3)
-    lr_scheduler: str = Field("cosine", description="cosine | step | none")
+    lr_scheduler: Literal["cosine", "step", "none"] = Field(
+        "cosine", description="cosine | step | none"
+    )
     lr_step_size: int = Field(15, description="Step size for StepLR scheduler")
     lr_gamma: float = Field(0.5, description="Gamma for StepLR scheduler")
     weight_decay: float = Field(1e-5)
-    val_split: float = Field(0.1, description="Fraction of data for validation")
+    val_split: float = Field(
+        0.1, gt=0, lt=1, description="Fraction of data for validation"
+    )
     checkpoint_dir: str = Field("checkpoints/")
     early_stopping_patience: int = Field(
         20, description="Epochs without improvement before stopping"
@@ -664,11 +673,12 @@ class TrainingConfig(StrictModel):
             "Rule of thumb: ≈ (field_scale_factor / max_current)² × 0.01."
         ),
     )
-    loss_type: str = Field(
+    loss_type: Literal["variance", "physics"] = Field(
         "variance",
         description=(
-            "Loss function type: 'variance' (original Var(B)+λ||I||²) or "
-            "'physics' (adds gain_budget + cooperativity penalty terms)."
+            "Loss function type: 'variance' (Var(B)+λ||I||²) or 'physics'. "
+            "'physics' only LOGS the gain_budget and cooperativity penalty "
+            "terms; they have no gradient path, so training is identical."
         ),
     )
     gain_budget_penalty_weight: float = Field(
@@ -1408,7 +1418,11 @@ class SimConfig(StrictModel):
     model: ModelConfig = ModelConfig()
     training: TrainingConfig = TrainingConfig()
     viz: VizConfig = VizConfig()
-    device: str = Field("auto", description="'auto' | 'cuda' | 'cpu'")
+    device: str = Field(
+        "auto",
+        pattern=r"^(auto|cpu|mps|cuda(:\d+)?)$",
+        description="'auto' | 'cpu' | 'cuda' | 'cuda:N' | 'mps'",
+    )
 
     # ── Handheld MRI probe ────────────────────────────────────────
     single_sided_magnet: SingleSidedMagnetConfig = SingleSidedMagnetConfig()
