@@ -10,6 +10,13 @@ closely. Every work package declares its pins in its own test folder.
 
 **Run.** `python -m nv_maser.results run S23` (about a minute; there is no shorter run).
 
+**What the record depends on.** The harness (`tests/_pins.py`, `tests/_repo_files.py`), every test
+module that declares a pin, every file a pin reads (`reads=` of the pin, for example the results of
+c1), `requirements.yaml`, and every module of `src/` those test modules import (for example
+`src/nv_maser/constants.py`) are hashed into the record. A pin that is loosened, removed or added
+after the run makes the record stale, and the test suite then fails until it has run again. The
+counts of the test run (`outputs.tests`) are those of the moment of the run.
+
 ## What the harness was checked against
 
 Six cases with a known answer on made-up quantities: a change inside the tolerance passes, one
@@ -24,7 +31,7 @@ records and the pins (`tests/basis`, `tests/results`) pass.
 and what is still open. A requirement is judged only after its owner has set `complete: true`
 there; until then the row states how many pins name it and is not a verdict.
 
-At the first run, with the seven pins of this package:
+With the seven pins of this package:
 
 | requirement | state | owner | pins |
 |---|---|---|---|
@@ -43,4 +50,4 @@ At the first run, with the seven pins of this package:
 
 Nothing yet: no requirement of S23 is proven. The record shows where the suite stands and who has
 to close each row. Evidence class: test results of this repository; nothing was built or measured.
-The record is a snapshot of the pin registry on the day it ran; the release package runs it again.
+The record describes the pin registry it hashed; when a package adds its pins, it runs S23 again.

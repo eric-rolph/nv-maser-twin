@@ -17,9 +17,16 @@
   }
  },
  "input_hashes": {
+  "src/nv_maser/constants.py": "3485b8016df8a8cd2af1b025030d358975c8b7e27eeec0867e41d75dca959395",
+  "studies/design_basis/_chief/c1_baseline_head/results.json": "0c18a66820d0af57211c2333dedcf1adb692ce4af883497786515d0f77ec9503",
   "studies/validation/S23_regression/requirements.yaml": "5d7ca3ecf71ec0ce7b1247caa5471959fccac7282a8814ba20f84a0b26a5bf2e",
-  "studies/validation/S23_regression/run.py": "9216f5f095b953d906c128ba6eeeb6edfb6e909d50546dfc26560ed9e6153d38",
-  "tests/_pins.py": "13d8ce80574d3a2801df1e5109ea979ac4e1aed0f0924e1dcc251d0454e58f5b"
+  "studies/validation/S23_regression/run.py": "a099106713e2b1702c9fa873c527bdef321683fdad094c26d8b7bb5a658abcb3",
+  "tests/__init__.py": "b554ae8742cde7e5295f04800e472b1e064f4f95390017ddc8f3770aa824cc6b",
+  "tests/_pins.py": "fa8e907d4b1947791a4ce4f0d0d7fc2802a3b0e84843c3a06501461c4e67c585",
+  "tests/_repo_files.py": "85e74cb707b4c7702cbb4f5a28575c40bc9f9cf1d33fd00382811cd485a2063e",
+  "tests/basis/__init__.py": "491ad8a7caac1bd7ee0664d733c3323933388138702cf777bb5ff9aeb2c731a5",
+  "tests/basis/test_basis_pins.py": "6f32304ee70b7997fc4aacfc5d785354846c9a6f1d33ce82c3a56f9bf628838b",
+  "tests/basis/test_pins.py": "0a1eca791499ad03d5838a04ef90cec6434e173bd348d433c230773063de2b99"
  },
  "validation": [
   {
@@ -103,7 +110,7 @@
    "passed": true
   },
   {
-   "name": "tests of loader, records and pins that fail (tests/basis tests/results)",
+   "name": "tests of loader, records and pins that fail (tests/basis tests/results, without tests/results/test_committed_records.py)",
    "reference": "pytest",
    "value": 0,
    "expected": 0,
@@ -260,6 +267,7 @@
     "index": null,
     "source": "",
     "module": "tests.basis.test_basis_pins",
+    "reads": [],
     "rel": 0.0001,
     "abs": null
    },
@@ -272,6 +280,7 @@
     "index": null,
     "source": "",
     "module": "tests.basis.test_basis_pins",
+    "reads": [],
     "rel": 0.0001,
     "abs": null
    },
@@ -284,6 +293,7 @@
     "index": null,
     "source": "",
     "module": "tests.basis.test_basis_pins",
+    "reads": [],
     "rel": 0.001,
     "abs": null
    },
@@ -296,6 +306,9 @@
     "index": null,
     "source": "",
     "module": "tests.basis.test_basis_pins",
+    "reads": [
+     "studies/design_basis/_chief/c1_baseline_head/results.json"
+    ],
     "rel": 0.002,
     "abs": null
    },
@@ -308,6 +321,9 @@
     "index": null,
     "source": "",
     "module": "tests.basis.test_basis_pins",
+    "reads": [
+     "studies/design_basis/_chief/c1_baseline_head/results.json"
+    ],
     "rel": 0.002,
     "abs": null
    },
@@ -320,6 +336,9 @@
     "index": null,
     "source": "",
     "module": "tests.basis.test_basis_pins",
+    "reads": [
+     "studies/design_basis/_chief/c1_baseline_head/results.json"
+    ],
     "rel": 0.001,
     "abs": null
    },
@@ -333,7 +352,10 @@
     "index": null,
     "source": "",
     "module": "tests.basis.test_basis_pins",
-    "rel": 0.015,
+    "reads": [
+     "studies/design_basis/_chief/c1_baseline_head/results.json"
+    ],
+    "rel": 0.005,
     "abs": null
    }
   ],
@@ -341,10 +363,10 @@
   "pins_with_surviving_mutants": [],
   "tests": {
    "exit_code": 0,
-   "passed": 295,
+   "passed": 308,
    "skipped": 0,
    "failed": 0,
-   "summary": "295 passed"
+   "summary": "308 passed"
   },
   "basis_keys_named_by_requirements": 232,
   "basis_keys_with_a_pin": [
@@ -427,7 +449,8 @@
  "figures": [],
  "notes": [
   "Evidence class: test results of this repository. A pin compares a number the code or a committed study computes with the design basis; it says nothing about hardware. Nothing was built or measured.",
-  "A requirement is judged only after its owner has declared it complete in requirements.yaml. Until then the row states how many pins name it and is not a verdict."
+  "A requirement is judged only after its owner has declared it complete in requirements.yaml. Until then the row states how many pins name it and is not a verdict.",
+  "The counts of the test run (outputs.tests) are those of the moment of the run; the test files of tests/basis and tests/results other than the pin modules are not inputs of this record."
  ],
  "status": "pass",
  "basis_sha256": "537b3af19fe9f132fa8f5f7cf0e7946ca3c20aeb97ce30dce4d09e4a83a5482e",
@@ -437,6 +460,6 @@
   "nv_maser": "2.0.0.dev0"
  },
  "machine": "local",
- "runtime_s": 20.4,
+ "runtime_s": 77.1,
  "command": "python studies/validation/S23_regression/run.py"
 }

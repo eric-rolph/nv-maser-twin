@@ -219,9 +219,10 @@ def _limit_problem(row: dict[str, Any], basis: Basis) -> str | None:
         return None
     value = basis[key]
     entries = list(value) if isinstance(value, tuple) else [value]
-    if not all(_is_number(entry) for entry in entries):
+    numbers = [entry for entry in entries if isinstance(entry, (int, float)) and not isinstance(entry, bool)]
+    if len(numbers) != len(entries):
         return None
-    if any(math.isclose(limit, entry, rel_tol=1e-9, abs_tol=0.0) for entry in entries):
+    if any(math.isclose(limit, number, rel_tol=1e-9, abs_tol=0.0) for number in numbers):
         return None
     return f"{row['id']}: the limit {limit} is said to be {key}, which is {value} in the design basis"
 
