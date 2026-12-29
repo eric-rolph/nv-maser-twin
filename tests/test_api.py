@@ -235,6 +235,17 @@ def test_shim_rejects_physically_impossible_field(client, name):
     assert f"B0 = {B0 * 1e3:.4g} mT" in detail  # the field the server expects
 
 
+def test_shim_range_error_quotes_the_range_that_was_received(client):
+    """The message says how many values are out of range and what arrived."""
+    field = np.full((GRID, GRID), B0)
+    field[0, 0], field[3, 4] = 12.5, -3.0  # tesla: both far outside
+    r = client.post("/shim", json=payload(field))
+    assert r.status_code == 422
+    detail = r.json()["detail"]
+    assert f"2 of {GRID * GRID} values are outside that range" in detail
+    assert "(received -3 T to 12.5 T)" in detail
+
+
 @pytest.mark.parametrize(
     ("name", "value"),
     [("booleans", True), ("numeric strings", "0.05"), ("nulls", None)],

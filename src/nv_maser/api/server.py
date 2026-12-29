@@ -555,13 +555,16 @@ def _validated_field(rows: list[list[float]], state: _ServerState) -> np.ndarray
     limit = state.field_limit_tesla
     outside = int(np.count_nonzero(np.abs(field - b0) > limit))
     if outside:
+        # np.min(field), not field.min(): the type stubs of numpy 2.5 no longer
+        # accept the method without arguments, and mypy fails on it.
+        lowest, highest = float(np.min(field)), float(np.max(field))
         raise HTTPException(
             status_code=422,
             detail=(
                 "distorted_field must be the absolute field in tesla, within "
                 f"\u00b1{limit * 1e3:.4g} mT of B0 = {b0 * 1e3:.4g} mT. "
                 f"{outside} of {field.size} values are outside that range "
-                f"(received {field.min():.4g} T to {field.max():.4g} T). "
+                f"(received {lowest:.4g} T to {highest:.4g} T). "
                 "Check the unit (tesla, not mT, \u00b5T or gauss) and that this "
                 "is the full field, not a deviation map."
             ),
