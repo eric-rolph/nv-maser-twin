@@ -50,15 +50,53 @@ BAV99 = dict(
 DIODE_MODEL = dict(IS=4.352e-9, N=1.906, RS=0.6458, CJO=7.048e-13, VJ=0.869, M=0.03, FC=0.5, TT=3.48e-9, BV=110.0)
 
 # --- PIN diode of the switched damper and of the capacitor bank (S11) --------------------------------------
+# Data sheet DC-0007026 Rev. V3, opened at the maker (the file the maker's product page links to).  Every number below is
+# given there at 100 MHz or at dc; nothing is stated for 2 to 3 MHz.
 MA4P7470F = dict(
     part="MACOM MA4P7470F-1072T (non-magnetic ceramic MELF, sold for MRI coils)",
-    source="L: maker's product page",
-    vbr_min_V=800.0, rs_ohm=0.80, ct_F=0.70e-12, lifetime_s=6.5e-6, p_cw_W=12.0, theta_K_per_W=13.0,
-    note="the bias current of the 0.80 ohm figure and the forward voltage are not on the page (UNVERIFIED)",
+    source="L: MACOM data sheet DC-0007026 Rev. V3 (electrical specifications at +25 C, absolute maximum ratings, typical curves)",
+    vr_abs_max_V=800.0,          # L: reverse voltage 800 V minimum at 10 uA; the same 800 V is the absolute maximum reverse dc voltage
+    vbr_min_V=800.0,             # the same number under its old name in this study
+    voltage_derating=0.8,        # L and E: the maker "does not recommend sustained operation near" the absolute maximum and runs
+                                 # its own high-temperature reverse-bias screen at 80 % of the rated voltage; 0.8 is used as the limit
+    rs_max_ohm=0.80,             # L: series resistance, maximum, at +100 mA and 100 MHz
+    rs_ohm=0.80,                 # the value in the diode model: the maximum, which holds at 100 mA only
+    rs_bias_A=0.100,             # L: the bias current of the 0.80 ohm
+    # L (read by eye from the logarithmic curve "series resistance vs. current", 100 MHz, typical; some +-20 %):
+    rs_typ_curve_A_ohm=((0.001, 10.0), (0.005, 3.0), (0.010, 1.5), (0.050, 0.55), (0.100, 0.35)),
+    vf_max_V=1.0,                # L: forward voltage, maximum, at +100 mA
+    if_abs_max_A=0.150,          # L: absolute maximum forward dc current
+    rp_min_ohm=50.0e3,           # L: parallel resistance, minimum, at -10 V and 100 MHz
+    rp_bias_V=10.0,              # L: the reverse voltage of the 50 kohm
+    rp_typ_1p5GHz_V_ohm=((1.0, 16e3), (10.0, 22e3), (100.0, 55e3)),   # L (read from the typical curve at 1.5 GHz)
+    ct_F=0.70e-12,               # L: total capacitance, maximum, at -100 V and 100 MHz (typical curve: 0.42 pF from 0.1 to 40 V)
+    ct_typ_F=0.42e-12,           # L (read from the typical curve at 100 MHz)
+    lifetime_s=6.5e-6,           # L: carrier lifetime, typical, +6 mA / -10 mA
+    i_region_m=140e-6,           # L: typical
+    p_cw_W=12.0, p_free_air_W=4.0, theta_K_per_W=13.0,   # L: with heat sink / in free air / maximum thermal resistance
+    note="R_S, R_P and C_T are specified at 100 MHz only.  At 2 to 3 MHz the off-state loss (R_P) at the reverse bias used is "
+         "not stated anywhere: the 50 kohm floor is used as the conservative value and must be measured",
 )
-# SPICE diode card: RS, CJO, TT and BV from the page; IS and N are E (0.9 V at 100 mA, typical of a silicon PIN diode).
-# The model keeps the stored charge (TT = carrier lifetime) but not the modulation of the I-region resistance with bias.
+# SPICE diode card: RS = the data-sheet maximum at 100 mA, CJO = the maximum total capacitance, TT = the carrier lifetime,
+# BV = the minimum reverse voltage; IS and N are E, chosen so that the card gives 0.98 V at 100 mA (data sheet: 1 V maximum).
+# The model keeps the stored charge but not the change of the I-region resistance with bias current (see rs_typ_curve_A_ohm),
+# and it has no loss in the off state: where that loss matters, a resistor R_P with a blocking capacitor is drawn across the
+# diode (frontend.build, S11).
 PIN_MODEL = dict(IS=4.0e-10, N=1.8, RS=0.80, CJO=0.70e-12, VJ=0.7, M=0.1, FC=0.5, TT=6.5e-6, BV=800.0)
+
+
+def pin_rs_typ(i_forward_A: float) -> float:
+    """Typical series resistance of the MA4P7470F at a forward current (logarithmic interpolation of the curve points)."""
+    import math
+
+    pts = MA4P7470F["rs_typ_curve_A_ohm"]
+    x = math.log(min(max(i_forward_A, pts[0][0]), pts[-1][0]))
+    for (i0, r0), (i1, r1) in zip(pts[:-1], pts[1:]):
+        if x <= math.log(i1) + 1e-12:
+            f = (x - math.log(i0)) / (math.log(i1) - math.log(i0))
+            return math.exp(math.log(r0) + f * (math.log(r1) - math.log(r0)))
+    return pts[-1][1]
+
 
 # --- capacitors ----------------------------------------------------------------------------------------------
 C0G = dict(
@@ -85,6 +123,13 @@ def rg400_loss_db_per_m(f_hz: float) -> float:
 
 
 # --- power amplifier -----------------------------------------------------------------------------------------
+# E: the drive is switched on and off with a linear edge of 0.1 us (a quarter of a carrier cycle; the gate of the pulse
+# programmer through the low-pass filter of the transmit path).  A drive that is cut in one step away from a zero crossing
+# of the carrier sends an edge of up to the full EMF down the tether; run.py shows what that does to the series diodes.
+DRIVE = dict(part="gated drive of the power amplifier", edge_s=1.0e-7, hard_edge_s=1.0e-8,
+             source="E: design choice of this study, to be made a requirement; hard_edge_s is the edge of a drive cut in one step "
+                    "(10 ns, what an amplifier of 200 MHz bandwidth still passes)")
+
 LZY22 = dict(
     part="Mini-Circuits LZY-22+ (30 W, 0.1 to 200 MHz), the bring-up amplifier of the design basis",
     source="S: search summary of the maker's data sheet (2013 revision); the current PDF answered HTTP 403. UNVERIFIED",
