@@ -60,6 +60,22 @@ onnx = [
     "onnxscript>=0.1.0",
     "onnxruntime>=1.16",
 ]
+# Solvers of the validation studies (studies/validation) and of the models
+# ported from them. Not part of `test` or `dev`: a test that needs one of
+# these carries a marker (tests/conftest.py) and is skipped without it, or
+# fails with NV_MASER_REQUIRE_TOOLS=1. The floors of scikit-fem, qutip and
+# trimesh are the versions the studies were run with; gmsh and meshio are
+# declared for the meshes of the 3D studies and were not installed when this
+# was written.
+sim = [
+    "scikit-fem>=13.0",
+    "qutip>=5.4",
+    "gmsh>=4.11",
+    "meshio>=5.3",
+    "trimesh>=5.2",
+]
+# 3D edge-element eigenmodes of the resonator study; used on the cloud machine.
+fem3d = ["ngsolve>=6.2.2404"]
 
 [project.scripts]
 nv-maser = "nv_maser.main:main"
