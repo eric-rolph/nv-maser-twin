@@ -104,6 +104,22 @@ def _installs_torch(command: str) -> bool:
     return "pip install" in command and bool(re.search(r"""[\s"']torch\b""", command))
 
 
+def _neither_linted_nor_declared(
+    names: list[str], linted: tuple[str, ...], declared: list[str]
+) -> list[str]:
+    """Python files that no lint command reaches and no one decided to leave out.
+
+    *declared* are the entries of ``[tool.ruff] extend-exclude``; ``studies/``
+    there leaves the top-level directory ``studies`` unlinted on purpose.
+    """
+    left_out = {entry.rstrip("/") for entry in declared}
+    return [
+        name
+        for name in names
+        if name.split("/")[0] not in linted and name.split("/")[0] not in left_out
+    ]
+
+
 def _lint_requirements() -> list[str]:
     return _pyproject()["project"]["optional-dependencies"]["lint"]
 
@@ -191,14 +207,36 @@ class TestLintIsDefinedOnce:
             text = (REPO / name).read_text(encoding="utf-8")
             assert f"ruff check {LINTED}" in text, f"{name} shows another lint command"
 
-    def test_all_python_code_is_in_the_linted_directories(self):
-        """A Python file anywhere else is linted by neither CI nor the hook."""
-        stray = [
-            name
-            for name in repo_files(REPO, ".py", ".pyi")
-            if name.split("/")[0] not in PYTHON_DIRS
+    def test_all_python_code_is_linted_or_left_out_on_purpose(self):
+        """A Python file outside the lint command's directories is linted by
+        neither CI nor the hook. That has to be a decision, written down in
+        `[tool.ruff] extend-exclude`, not an accident."""
+        declared = _pyproject()["tool"]["ruff"].get("extend-exclude", [])
+        assert all(re.fullmatch(r"[\w.-]+/", entry) for entry in declared), (
+            f"name top-level directories as 'name/': {declared}"
+        )
+        assert not {entry.rstrip("/") for entry in declared} & set(PYTHON_DIRS)
+        stray = _neither_linted_nor_declared(
+            repo_files(REPO, ".py", ".pyi"), PYTHON_DIRS, declared
+        )
+        assert not stray, (
+            "add the directory to the lint command (Makefile, CI, pre-commit, "
+            "CONTRIBUTING, PYTHON_DIRS here) or to [tool.ruff] extend-exclude "
+            f"in pyproject.toml: {stray}"
+        )
+
+    def test_the_rule_for_python_outside_the_linted_directories(self):
+        names = [
+            "src/nv_maser/main.py", "tests/test_x.py", "studies/design_basis/a/run.py",
+            "tools/cloud/runner.py", "notes/scratch.py", "conftest.py",
+            "src/nv_maser/tools/inner.py",
         ]
-        assert not stray, f"move these or add their directory to the lint command: {stray}"
+        stray = _neither_linted_nor_declared(names, PYTHON_DIRS, ["studies/", "tools/"])
+        assert stray == ["notes/scratch.py", "conftest.py"]
+        assert _neither_linted_nor_declared(names, PYTHON_DIRS, []) == [
+            "studies/design_basis/a/run.py", "tools/cloud/runner.py",
+            "notes/scratch.py", "conftest.py",
+        ]
 
     def test_no_hook_rewrites_files_that_ci_accepts(self):
         """trailing-whitespace and end-of-file-fixer ran on every file; CI checks neither.

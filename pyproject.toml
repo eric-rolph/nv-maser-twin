@@ -77,6 +77,12 @@ where = ["src"]
 [tool.ruff]
 line-length = 100
 target-version = "py311"
+# Top-level directories whose Python is left unlinted on purpose. A test
+# fails on Python code that is neither in the lint command nor listed here.
+# Both entries are for the integration branch, where they hold the design
+# basis study scripts (kept as run) and the cloud runner; nothing linted them
+# before either. Lint a directory by moving it from here to the lint command.
+extend-exclude = ["studies/", "tools/"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I"]

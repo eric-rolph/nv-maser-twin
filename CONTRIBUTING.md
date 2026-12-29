@@ -67,7 +67,7 @@ CI runs the suite on Python 3.11, 3.12 and 3.13, builds the Docker image and pro
 
 The code base is not formatted with `ruff format`, and nothing enforces it; do not reformat files you are not otherwise changing.
 
-All Python code lives in `src/`, `tests/`, `scripts/` and `benchmarks/`, the four directories the lint command names. A test fails if a Python file appears anywhere else, because nothing would lint it.
+The lint command names `src/`, `tests/`, `scripts/` and `benchmarks/`. Python code anywhere else is linted by nothing, and a test fails on it unless its top-level directory is listed in `[tool.ruff] extend-exclude` in `pyproject.toml`: leaving code unlinted is a decision that is written down, not an accident. (`studies/` and `tools/` are listed.)
 
 `pre-commit install` is optional. Its ruff hook is the lint command (same version, rules and directories) and applies the safe fixes; the other hooks only check YAML and TOML syntax, merge-conflict markers and leftover debugger calls. No hook rewrites a file that CI accepts; a test checks the hook file against the lint command.
 
