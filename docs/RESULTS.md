@@ -93,7 +93,7 @@ This 200 ms run combines the 3D magnet and coils with laser heating, 50 µT of o
 At the end of the shimmed run the model gives a magnetic Q of 6107, a cooperativity of 1.09 (masing needs more than 1), a 132 K amplifier noise temperature and a 78.6 dB signal-to-noise ratio. This run uses the default cavity (Q = 10,000), which is better than either cavity in the next section.
 
 > [!NOTE]
-> `python scripts/real_3d_shimming_study.py` prints the yield table, this stress test and the imaging magnet check, then stops with `ValueError: Must satisfy 0 < r_diel_mm < r_shield_mm` in its cavity section. The cavity and coil figures below come from calling the same functions directly.
+> `python scripts/real_3d_shimming_study.py` (removed) prints the yield table, this stress test and the imaging magnet check, then stops with `ValueError: Must satisfy 0 < r_diel_mm < r_shield_mm` in its cavity section. The cavity and coil figures below come from calling the same functions directly.
 
 ## Microwave cavity
 
@@ -131,7 +131,7 @@ The Marble magnet is a published three-block layout. Here it weighs 947 g and gi
 
 ## Signal and imaging studies
 
-`scripts/breakthrough_validation_study.py` runs four studies. The background is in [ADR-034](adr/ADR-034-breakthrough-quantum-matched-mri-and-superradiant-twin.md).
+`scripts/breakthrough_validation_study.py` (removed) runs four studies. The background is in [ADR-034](adr/ADR-034-breakthrough-quantum-matched-mri-and-superradiant-twin.md).
 
 ### 1. A better first amplifier stage
 

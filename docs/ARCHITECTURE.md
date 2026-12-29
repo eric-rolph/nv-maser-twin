@@ -156,8 +156,8 @@ scripts/
 ├── run_sweep.py            Hyperparameter grid search (lr × arch)
 ├── eval_baseline.py        LSQ vs NN vs PPO comparison (open + closed loop)
 ├── halbach_tolerance_study.py  Buildability: tolerances × segments × shimming
-├── real_3d_shimming_study.py   3D magpylib/Biot-Savart, cavity EM & vector B1 perp B0 audit
-├── breakthrough_validation_study.py  Tracks 1–4: Varactor+CPMG+Pre-Pol, Superradiant MB, 3D MoDL MRI, Direct NV
+├── real_3d_shimming_study.py   (removed)
+├── breakthrough_validation_study.py  (removed)
 ├── export_onnx.py          ONNX export CLI
 ├── build_dataset.py        Dataset pre-build CLI
 └── show_experiments.py     Inspect SQLite experiment history
