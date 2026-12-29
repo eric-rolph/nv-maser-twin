@@ -1,6 +1,0 @@
-kind: module
-target: src/nv_maser/rl/probe_env.py
-package: twin-legacy-cut
-disposition: retire
-note: >-
-  Default task outside coil authority; reward terms 35 to 1e6 times the variance reward.
