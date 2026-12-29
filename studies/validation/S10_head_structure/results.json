@@ -1,0 +1,1358 @@
+{
+ "id": "S10",
+ "title": "Structure of the head: assembly forces, bond lines, walls",
+ "quick": false,
+ "seed": null,
+ "inputs": {
+  "magnet_material": {
+   "value": {
+    "E": 155000000000.0,
+    "nu": 0.24,
+    "a_par": 7e-06,
+    "a_perp": -1e-06,
+    "strength": 95000000.0,
+    "rho": 7600.0
+   },
+   "source": "L: Arnold N52 sheet rev. 210802 (expansion 7 and -1 ppm/K along and across the easy axis, flexural strength 285 MPa, density 7.6 g/cm3); Young's modulus 140 to 170 GPa from the Vacuumschmelze brochure PD002 (2015), table 3. E: Poisson ratio 0.24; allowable tension a third of the flexural strength (brittle)"
+  },
+  "adhesive": {
+   "value": {
+    "E": 2200000000.0,
+    "nu": 0.38,
+    "a": 5.9e-05,
+    "shear_data_sheet": 31000000.0,
+    "shear_allow": 15500000.0,
+    "rho": 1150.0
+   },
+   "source": "L: 3M Scotch-Weld DP460 data sheet (March 2004): overlap shear 4,500 psi (31 MPa) on etched aluminium at 23 C, expansion 59 ppm/K below Tg. E: modulus 2.2 GPa and Poisson ratio 0.38 (not on the sheet); allowable shear half the sheet value for nickel-plated magnets (to be confirmed by T-V15)"
+  },
+  "tray_materials": {
+   "value": {
+    "glass-filled plastic": {
+     "E": 9000000000.0,
+     "nu": 0.35,
+     "a": 2.5e-05,
+     "strength": 150000000.0,
+     "rho": 1400.0
+    },
+    "glass-epoxy laminate": {
+     "E": 22000000000.0,
+     "nu": 0.15,
+     "a": 1.4e-05,
+     "strength": 300000000.0,
+     "rho": 1850.0
+    }
+   },
+   "source": "E, UNVERIFIED: typical values of a 30 % glass-filled polyamide (in the flow direction) and of a G10/FR4 laminate in its plane; no data sheet opened"
+  },
+  "housing_material": {
+   "value": {
+    "E": 2400000000.0,
+    "nu": 0.37,
+    "a": 6.5e-05,
+    "strength": 66000000.0,
+    "rho": 1200.0
+   },
+   "source": "L as indexed by a web search, sheet not opened in full: Covestro Makrolon 2407 (tensile modulus 2400 MPa, yield stress 66 MPa). E: Poisson ratio, expansion, density"
+  },
+  "elastomer_pad": {
+   "value": {
+    "E": 50000000.0,
+    "strain_limit": 0.3
+   },
+   "source": "E, UNVERIFIED: a stiff polyurethane elastomer (about 95 Shore A) taken as linear up to 30 % compression; no data sheet opened"
+  },
+  "layout": {
+   "value": {
+    "tray_floor_m": 0.002,
+    "floor_bond_m": 0.0001,
+    "housing_inner_height_m": 0.032799999999999996,
+    "cassette_mass_kg": 1.0687,
+    "assembly_temperature_C": 20.0,
+    "temperature_range_C": [
+     5.0,
+     40.0
+    ]
+   },
+   "source": "E: tray floor from the 85 g of 'tray and lid' in the head budget; housing 38 mm deep (design basis 3.2); temperature range from the brief of this study"
+  },
+  "drop": {
+   "value": {
+    "height_m": 1.0
+   },
+   "source": "L, public summaries of IEC 60601-1 clause 15.3.4.1 (601help.com, starfishmedical.com): hand-held equipment falls freely from 1 m onto a hardwood board; the standard itself was not opened. The board is taken as rigid here"
+  }
+ },
+ "validation": [
+  {
+   "name": "force between two cubes 0.05 mm apart, offset sideways: closed form against the gradient of the closed-form energy",
+   "reference": "Akoun and Yonnet 1984; central difference of the energy",
+   "value": 3.078987308929771e-10,
+   "expected": 0.0,
+   "error": 3.078987308929771e-10,
+   "tolerance": 1e-05,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "the same force by surface charges on the pole faces (Gauss quadrature)",
+   "reference": "closed form",
+   "value": 61.81488573477303,
+   "expected": 61.81448337306364,
+   "error": 6.509181787742786e-06,
+   "tolerance": 0.01,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "finished plate: the forces on the 64 cubes add up to zero",
+   "reference": "Newton's third law",
+   "value": 2.270580892713119e-10,
+   "expected": 0.0,
+   "error": 2.270580892713119e-10,
+   "tolerance": 1e-06,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "elastic solver: tip deflection of a cantilever under its own weight (plane stress, length 10 x depth)",
+   "reference": "Timoshenko beam, q L^4 / (8 E I) + q L^2 / (2 k G A)",
+   "value": 2.1593787289992572e-05,
+   "expected": 2.1647142857142858e-05,
+   "error": 0.0024647856533491527,
+   "tolerance": 0.02,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "elastic solver: curvature of a two-material strip heated by 20 K (plane stress)",
+   "reference": "Timoshenko 1925, bimetal strip",
+   "value": 0.033681075139399094,
+   "expected": 0.03368107602386245,
+   "error": 2.6259949536470516e-08,
+   "tolerance": 0.02,
+   "relative": true,
+   "passed": true
+  }
+ ],
+ "requirements": [
+  {
+   "id": "REQ-PLT-011",
+   "quantity": "largest force on a cube: finished plate; any step of the assembly",
+   "value": [
+    109.17779494439405,
+    115.36215074318267
+   ],
+   "unit": "N",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "basis 106.4 N; worst step: chain 4 after 1 placed, 40 mm from its seat"
+  },
+  {
+   "id": "REQ-PLT-011",
+   "quantity": "largest force on a cube at any step of the assembly against the basis value",
+   "value": 115.36215074318267,
+   "unit": "N",
+   "limit": 106.93199999999999,
+   "comparison": "<=",
+   "passed": false,
+   "note": "the retention of 2 x 107 N is sized on this value"
+  },
+  {
+   "id": "REQ-PLT-011",
+   "quantity": "floor bond of one cube: capacity over the required 2 x 107 N",
+   "value": 11.748096804511277,
+   "unit": "ratio",
+   "limit": 1.0,
+   "comparison": ">=",
+   "passed": true,
+   "note": "allowable shear 15.5 MPa (half the data-sheet value) on 12.7 x 12.7 mm; chain sideways: 117"
+  },
+  {
+   "id": "REQ-PLT-011",
+   "quantity": "bond lines, 5 to 40 C plus twice the magnetic load, tray of glass-epoxy laminate: allowable over equivalent shear stress (finite elements)",
+   "value": 3.1680736687814224,
+   "unit": "ratio",
+   "limit": 1.0,
+   "comparison": ">=",
+   "passed": true,
+   "note": "temperature alone 3.42, magnetic alone 87; element means; the stress is singular at the free edge of a bond line (see mesh_sensitivity)"
+  },
+  {
+   "id": "REQ-PLT-011",
+   "quantity": "the same with a tray of glass-filled plastic",
+   "value": 2.256833797278805,
+   "unit": "ratio",
+   "limit": 1.0,
+   "comparison": ">=",
+   "passed": true,
+   "note": "temperature alone 2.38"
+  },
+  {
+   "id": "REQ-PLT-011",
+   "quantity": "1 m drop on a pole end (with the pad below), cubes held by their bonds alone and the tray held at its end, tray of glass-epoxy laminate: allowable over stress",
+   "value": 0.23607701188377758,
+   "unit": "ratio",
+   "limit": 1.0,
+   "comparison": ">=",
+   "passed": false,
+   "note": "1839 g; the stiff chain hands its whole inertia to the tray within about 2 mm of the held end; glass-filled plastic: 0.16. Simulated fix: the chain ends bear on end stops, compression 15 MPa in magnets and joints"
+  },
+  {
+   "id": "REQ-PLT-013",
+   "quantity": "chain pressed in from the centre outwards: largest push, largest sideways force, largest torque on a cube of the incoming chain",
+   "value": [
+    25.537875635748833,
+    87.22438043414967,
+    0.37299230896421265
+   ],
+   "unit": "N, N, N m",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "push: chain 7 after 7 placed, 9 mm from its seat; sideways: chain 7 after 7 placed, 0 mm from its seat; torque: chain 7 after 7 placed, 0 mm from its seat, cube 0 (first and last chain examined); the torque on the chain as a whole is zero by symmetry; largest shear across a joint of the incoming chain 18.9 N"
+  },
+  {
+   "id": "REQ-PLT-013",
+   "quantity": "largest push on a chain against the basis value",
+   "value": 25.537875635748833,
+   "unit": "N",
+   "limit": 25.727999999999998,
+   "comparison": "<=",
+   "passed": true,
+   "note": ""
+  },
+  {
+   "id": "REQ-PLT-013",
+   "quantity": "largest sideways force on a chain while it is pressed in against the basis value",
+   "value": 87.22438043414967,
+   "unit": "N",
+   "limit": 85.72649999999999,
+   "comparison": "<=",
+   "passed": false,
+   "note": ""
+  },
+  {
+   "id": "REQ-PLT-013",
+   "quantity": "pull that holds the eighth cube on its chain against the basis value",
+   "value": 115.96826718273549,
+   "unit": "N",
+   "limit": 111.0525,
+   "comparison": "<=",
+   "passed": false,
+   "note": ""
+  },
+  {
+   "id": "REQ-SAF-003",
+   "quantity": "5.0 mm wall at the pole end in a 1 m drop, cassette bearing on the wall over a free span of 32.8 mm: yield over stress",
+   "value": 0.3963654418125887,
+   "unit": "ratio",
+   "limit": 1.0,
+   "comparison": ">=",
+   "passed": false,
+   "note": "1736 g, 0.82 ms; shorter spans are stiffer and worse; 2.6 mm side wall, same span: 0.32"
+  },
+  {
+   "id": "REQ-SAF-003",
+   "quantity": "5.0 mm wall at the pole end fully backed by the cassette, flat drop on a rigid board: compressive stress over yield",
+   "value": 1.7758296147916264,
+   "unit": "ratio",
+   "limit": 1.0,
+   "comparison": "<=",
+   "passed": false,
+   "note": "linear-elastic upper bound, 14487 g; a crush of 0.12 mm at yield absorbs the drop energy"
+  },
+  {
+   "id": "REQ-SAF-003",
+   "quantity": "2.6 mm back wall fully backed by the cassette, flat drop on a rigid board: compressive stress over yield",
+   "value": 0.8689632245770004,
+   "unit": "ratio",
+   "limit": 1.0,
+   "comparison": "<=",
+   "passed": true,
+   "note": ""
+  },
+  {
+   "id": "REQ-SAF-003",
+   "quantity": "simulated fix: elastomer pad of 3.6 mm between the cassette and the backed pole-end wall: wall stress over yield",
+   "value": 0.22543401410948236,
+   "unit": "ratio",
+   "limit": 1.0,
+   "comparison": "<=",
+   "passed": true,
+   "note": "1839 g, 0.77 ms, pad strain 0.30, pad modulus 50 MPa"
+  }
+ ],
+ "outputs": {
+  "finished_plate": {
+   "largest_outward_sideways_force_on_a_cube_N": 29.30369493768188,
+   "largest_normal_force_on_a_cube_N": 8.63255852536277e-12,
+   "force_on_the_corner_cube_N": [
+    -105.17168997367799,
+    29.303694937681783,
+    -2.3529578854375395e-12
+   ],
+   "largest_force_on_a_cube_N": 109.17779494439405,
+   "cube_with_the_largest_force": [
+    7,
+    7
+   ],
+   "force_on_each_cube_N": [
+    [
+     109.18,
+     15.25,
+     5.28,
+     2.71,
+     2.71,
+     5.28,
+     15.25,
+     109.18
+    ],
+    [
+     98.17,
+     17.2,
+     5.75,
+     2.26,
+     2.26,
+     5.75,
+     17.2,
+     98.17
+    ],
+    [
+     96.08,
+     17.07,
+     5.8,
+     1.83,
+     1.83,
+     5.8,
+     17.07,
+     96.08
+    ],
+    [
+     95.5,
+     16.87,
+     5.74,
+     1.55,
+     1.55,
+     5.74,
+     16.87,
+     95.5
+    ],
+    [
+     95.5,
+     16.87,
+     5.74,
+     1.55,
+     1.55,
+     5.74,
+     16.87,
+     95.5
+    ],
+    [
+     96.08,
+     17.07,
+     5.8,
+     1.83,
+     1.83,
+     5.8,
+     17.07,
+     96.08
+    ],
+    [
+     98.17,
+     17.2,
+     5.75,
+     2.26,
+     2.26,
+     5.75,
+     17.2,
+     98.17
+    ],
+    [
+     109.18,
+     15.25,
+     5.28,
+     2.71,
+     2.71,
+     5.28,
+     15.25,
+     109.18
+    ]
+   ],
+   "sideways_force_on_each_chain_N": [
+    -87.22438043412555,
+    -20.588647911392552,
+    -8.538306380528272,
+    -2.450072563630923,
+    2.4500725635733547,
+    8.538306380595408,
+    20.58864791142352,
+    87.22438043414965
+   ],
+   "largest_torque_on_a_cube_N_m": 0.3729543431207199,
+   "sum_of_all_forces_N": 2.270580892713119e-10
+  },
+  "chain_building": {
+   "pull_on_the_last_cube_at_0p05mm_N": {
+    "cube 2": 106.05403471754548,
+    "cube 3": 113.57391113379029,
+    "cube 4": 115.12148488159939,
+    "cube 5": 115.61504957531045,
+    "cube 6": 115.81766848964713,
+    "cube 7": 115.91546203638754,
+    "cube 8": 115.96826718273549
+   },
+   "gap_mm": [
+    20.0,
+    10.0,
+    5.0,
+    2.0,
+    1.0,
+    0.5,
+    0.2,
+    0.05
+   ],
+   "pull_on_cube_8_N": [
+    4.204511321529023,
+    14.832360769791801,
+    34.39659647379003,
+    64.50990451553996,
+    83.4116449737052,
+    97.07229067796331,
+    108.25869270703917,
+    115.96826718273549
+   ]
+  },
+  "chain_insertion": {
+   "order": [
+    3,
+    4,
+    2,
+    5,
+    1,
+    6,
+    0,
+    7
+   ],
+   "heights_mm": [
+    40.0,
+    30.0,
+    20.0,
+    15.0,
+    12.0,
+    9.0,
+    6.0,
+    4.0,
+    2.0,
+    1.0,
+    0.0
+   ],
+   "worst": {
+    "push": 25.537875635748833,
+    "lateral": 87.22438043414967,
+    "torque": 6.944881680825417e-14,
+    "cube": 115.36215074318267,
+    "joint_shear": 18.875862330763578,
+    "cube_torque": 0.37299230896421265,
+    "cube_torque_at": "chain 7 after 7 placed, 0 mm from its seat, cube 0",
+    "push_at": "chain 7 after 7 placed, 9 mm from its seat",
+    "lateral_at": "chain 7 after 7 placed, 0 mm from its seat",
+    "torque_at": "chain 7 after 7 placed, 20 mm from its seat",
+    "cube_at": "chain 4 after 1 placed, 40 mm from its seat",
+    "joint_shear_at": "chain 2 after 2 placed, 0 mm from its seat"
+   },
+   "steps": [
+    {
+     "chain": 4,
+     "placed": [
+      3
+     ],
+     "push_N": [
+      3.6025285735232715,
+      6.040807829420687,
+      11.180409773815384,
+      15.786686903613663,
+      19.38406383555393,
+      20.52583752738192,
+      17.800400412334326,
+      13.760315656545373,
+      7.8535539939161865,
+      4.172746713755671,
+      -1.1505123026214473e-11
+     ],
+     "lateral_N": [
+      1.145834077225277,
+      2.55441284012256,
+      7.0382147798407875,
+      13.223606767280602,
+      21.124746623502908,
+      34.08527614000289,
+      47.93142367872285,
+      56.2909331377345,
+      62.87324918478259,
+      65.05402016487,
+      66.01385384607235
+     ],
+     "torque_N_m": [
+      1.846476247576748e-15,
+      4.93248998746912e-15,
+      5.186629580341126e-15,
+      4.16665911534476e-15,
+      4.965609216034158e-15,
+      8.5799372658738e-15,
+      2.0060767743244596e-15,
+      1.8143316843804122e-15,
+      4.226236423136693e-15,
+      1.2412670766236366e-15,
+      5.1273010244210945e-15
+     ],
+     "largest_cube_force_N": [
+      115.36215074318267,
+      114.79283031458006,
+      113.42017045281347,
+      112.24304038562714,
+      111.55156015977117,
+      111.20058045021305,
+      111.23374902633684,
+      111.47268811008729,
+      111.81310978926808,
+      111.97122880517566,
+      112.05711536619366
+     ],
+     "joint_shear_N": [
+      0.15470065847525138,
+      0.26476142508467093,
+      1.3911731067169235,
+      2.6321265167010273,
+      4.0157225423209955,
+      7.999902883908373,
+      12.413776299971365,
+      15.135285139797574,
+      17.313564472128338,
+      18.040456305448522,
+      18.35254234611547
+     ]
+    },
+    {
+     "chain": 2,
+     "placed": [
+      3,
+      4
+     ],
+     "push_N": [
+      6.036540646908655,
+      9.361078935939092,
+      15.283480313173376,
+      19.88037179313845,
+      23.188955148527494,
+      23.76212152760109,
+      20.17350529556475,
+      15.413320883094404,
+      8.702498779721981,
+      4.600096032219605,
+      -5.454846049906557e-12
+     ],
+     "lateral_N": [
+      2.6964289202320266,
+      5.3750610557118454,
+      12.279273569920257,
+      20.22060990149807,
+      29.279109827030332,
+      43.36461180203787,
+      58.16983670182985,
+      67.0053479837335,
+      73.8896890080157,
+      76.14799385192723,
+      77.13385680017203
+     ],
+     "torque_N_m": [
+      2.0936775123670507e-14,
+      2.4487370596411114e-14,
+      4.483335180048144e-15,
+      2.527366473247439e-15,
+      1.4856193427477395e-14,
+      1.3037836583953156e-14,
+      2.6466758105292434e-15,
+      4.08006961549745e-15,
+      2.5717004936473002e-15,
+      7.798094320348708e-15,
+      3.1782258666789e-14
+     ],
+     "largest_cube_force_N": [
+      114.9249978395498,
+      114.0759708481809,
+      112.24249148625212,
+      110.82799460142044,
+      110.70296750240792,
+      110.5934311869146,
+      110.50817343222317,
+      110.46836765155716,
+      110.44392233738259,
+      110.43774582660667,
+      110.4356812342313
+     ],
+     "joint_shear_N": [
+      0.2836356242790803,
+      0.28639538370689355,
+      1.57738844716335,
+      2.9098899782851286,
+      4.674988855280534,
+      8.306679511976217,
+      12.829524158251337,
+      15.608282712821776,
+      17.8239039686764,
+      18.56050545804746,
+      18.875862330763578
+     ]
+    },
+    {
+     "chain": 5,
+     "placed": [
+      3,
+      4,
+      2
+     ],
+     "push_N": [
+      7.506460122522002,
+      11.046906610546579,
+      16.930567467365634,
+      21.32516832344511,
+      24.438065670108532,
+      24.759726334129248,
+      20.87010646281757,
+      15.887570711510243,
+      8.94265750591078,
+      4.72055937709925,
+      -9.715290094144256e-12
+     ],
+     "lateral_N": [
+      4.101981437534942,
+      7.525267230565666,
+      15.433632734944656,
+      23.912648563684947,
+      33.27100259788589,
+      47.617374890639596,
+      62.625883310010266,
+      71.55671999360214,
+      78.49981308834882,
+      80.77299326497595,
+      81.76383151072106
+     ],
+     "torque_N_m": [
+      1.3180356480840535e-14,
+      1.871340955954273e-14,
+      2.7360242735010796e-14,
+      1.5389427709869442e-14,
+      3.321090377507194e-14,
+      1.1392351269737029e-14,
+      1.0456202854633326e-14,
+      2.4596138571796337e-14,
+      5.571132435310342e-15,
+      9.600420500716274e-15,
+      1.0080611398930008e-14
+     ],
+     "largest_cube_force_N": [
+      114.63724374615683,
+      113.66789980533329,
+      111.6870171727796,
+      110.16837725075307,
+      109.68389889517623,
+      109.6398155074685,
+      109.60554970481347,
+      109.58950559805571,
+      109.57962442018905,
+      109.7056221377257,
+      109.79882879839809
+     ],
+     "joint_shear_N": [
+      0.372524192701037,
+      0.26323092629795375,
+      1.5467730466593261,
+      2.8964696289912224,
+      4.658951519073546,
+      8.154547318167529,
+      12.67787214434815,
+      15.457063531205339,
+      17.673016402567,
+      18.409709631363512,
+      18.72509788642109
+     ]
+    },
+    {
+     "chain": 1,
+     "placed": [
+      3,
+      4,
+      2,
+      5
+     ],
+     "push_N": [
+      8.37150985598765,
+      11.929248415474493,
+      17.690094435340292,
+      21.953852294723248,
+      24.965492343080427,
+      25.170554133646817,
+      21.15163556960645,
+      16.07759290597531,
+      9.038380322421489,
+      4.7685103977229994,
+      4.691379088823487e-12
+     ],
+     "lateral_N": [
+      5.205054433516657,
+      9.025770594277837,
+      17.371782094026987,
+      26.05209167769769,
+      35.514825421847284,
+      49.94797054356829,
+      65.0217039088814,
+      73.98244664781826,
+      80.94376358696138,
+      83.22153307326977,
+      84.21390407432798
+     ],
+     "torque_N_m": [
+      3.7732402282278966e-14,
+      2.6199410347011623e-14,
+      2.0903357826656042e-14,
+      1.6370756370991253e-14,
+      4.011933878200166e-14,
+      6.810539300780787e-15,
+      3.5573336900268025e-14,
+      3.776929283776438e-14,
+      9.475718790965415e-15,
+      4.3503909139181374e-14,
+      5.373168800444561e-14
+     ],
+     "largest_cube_force_N": [
+      114.45152815116055,
+      113.42911767890665,
+      111.39457824161204,
+      109.85528226228207,
+      109.5156428885604,
+      109.50719485939373,
+      109.50090518876223,
+      109.49803828925266,
+      109.4962964398063,
+      109.49585840091687,
+      109.4957121575883
+     ],
+     "joint_shear_N": [
+      0.4270448992979383,
+      0.33237981293669494,
+      1.5065554521348385,
+      2.865177640532553,
+      4.5512330915150905,
+      8.019434668546811,
+      12.539906246860633,
+      15.317810316165707,
+      17.532985159542292,
+      18.26948322309387,
+      18.584806364660174
+     ]
+    },
+    {
+     "chain": 6,
+     "placed": [
+      3,
+      4,
+      2,
+      5,
+      1
+     ],
+     "push_N": [
+      8.886912055902751,
+      12.416069393350087,
+      18.07978985998946,
+      22.266787495798873,
+      25.224099003523378,
+      25.369543845463376,
+      21.28677465604351,
+      16.168435354018417,
+      9.084028746987265,
+      4.791363145201223,
+      -1.4333587821014274e-11
+     ],
+     "lateral_N": [
+      6.026583283380907,
+      10.060514121348524,
+      18.61440225394242,
+      27.382651136486373,
+      36.889324123864654,
+      51.35818880234451,
+      66.45830858001915,
+      75.43102059947374,
+      82.39959217606305,
+      84.67918397103263,
+      85.67216318075727
+     ],
+     "torque_N_m": [
+      2.35443554014365e-14,
+      2.3006567117991946e-14,
+      2.6643979491102574e-14,
+      2.3414236337588492e-14,
+      6.4430126640802e-14,
+      2.4915400803500132e-14,
+      1.2907558750537234e-14,
+      4.1846612365784336e-14,
+      1.691053078161022e-14,
+      1.504617657596106e-14,
+      3.820198008576298e-14
+     ],
+     "largest_cube_force_N": [
+      114.33055386728921,
+      113.28303269486386,
+      111.2260978280235,
+      109.67940193031158,
+      109.29405966945191,
+      109.28963579697312,
+      109.2863766011091,
+      109.28490055821919,
+      109.28400663017635,
+      109.28378216566543,
+      109.33187594632369
+     ],
+     "joint_shear_N": [
+      0.45881053768604296,
+      0.39719987018767244,
+      1.4806860266290007,
+      2.844641086046608,
+      4.461630871964947,
+      7.930559525155094,
+      12.449393732057878,
+      15.226557518447953,
+      17.441284422033434,
+      18.17767005562751,
+      18.492955680858962
+     ]
+    },
+    {
+     "chain": 0,
+     "placed": [
+      3,
+      4,
+      2,
+      5,
+      1,
+      6
+     ],
+     "push_N": [
+      9.201877247895519,
+      12.698597739511884,
+      18.296005293854133,
+      22.43735722721083,
+      25.363845096040503,
+      25.47633452336294,
+      21.358934727501314,
+      16.21683256485217,
+      9.108315129367265,
+      4.803517345645596,
+      -1.5069778231266067e-11
+     ],
+     "lateral_N": [
+      6.629017492769625,
+      10.781076893978266,
+      19.44160663542452,
+      28.2527684851578,
+      37.780433698732395,
+      52.266151635296836,
+      67.37860200683474,
+      76.35687457696713,
+      83.32880657017427,
+      85.60924131206085,
+      86.60250175746398
+     ],
+     "torque_N_m": [
+      4.6070661578139396e-14,
+      3.188507596681693e-14,
+      3.846656303056467e-14,
+      3.230333939344963e-14,
+      1.9899456721255948e-14,
+      5.41522496441975e-14,
+      1.433163482287659e-14,
+      1.3159567925865042e-14,
+      4.094123341648163e-14,
+      3.66094700883271e-14,
+      2.0587809621230554e-14
+     ],
+     "largest_cube_force_N": [
+      114.25040260063791,
+      113.19015286886004,
+      111.12284362694646,
+      109.57326915498884,
+      109.23962145907221,
+      109.2381931508022,
+      109.237152048948,
+      109.23668362591528,
+      109.23640086228477,
+      109.23632996977258,
+      109.23630632117761
+     ],
+     "joint_shear_N": [
+      0.4770483527283207,
+      0.4400498798326483,
+      1.4658956915754588,
+      2.832954956335527,
+      4.400554278355597,
+      7.8750399079514946,
+      12.393042333738116,
+      15.169831164874108,
+      17.38433151541841,
+      18.120660324434564,
+      18.43592699152441
+     ]
+    },
+    {
+     "chain": 7,
+     "placed": [
+      3,
+      4,
+      2,
+      5,
+      1,
+      6,
+      0
+     ],
+     "push_N": [
+      9.39988339470246,
+      12.869923034653352,
+      18.423269384091917,
+      22.53661842044083,
+      25.44472669377589,
+      25.537875635748833,
+      21.400388807750776,
+      16.244596433552985,
+      9.122235616921262,
+      4.810482421448311,
+      2.0907058556413156e-11
+     ],
+     "lateral_N": [
+      7.0708539358871905,
+      11.290825058997374,
+      20.009600023484243,
+      28.84345979034964,
+      38.38208279301391,
+      52.87653064645237,
+      67.99533083622403,
+      76.97645667625295,
+      83.95010993334213,
+      86.23097608713724,
+      87.22438043414967
+     ],
+     "torque_N_m": [
+      2.1449063881754437e-14,
+      1.875769898405089e-14,
+      6.944881680825417e-14,
+      3.876322263191941e-14,
+      7.301089182854584e-15,
+      3.2703933011886374e-14,
+      1.87097335671452e-14,
+      3.3075435682184537e-14,
+      5.439075965256549e-14,
+      1.628098155756838e-14,
+      1.708664886279908e-14
+     ],
+     "largest_cube_force_N": [
+      114.19634713233516,
+      113.12927627916122,
+      111.05680530625376,
+      109.50611529725573,
+      109.1572772782975,
+      109.15630818552766,
+      109.15560483363633,
+      109.15528919923928,
+      109.15509891297306,
+      109.15505123473619,
+      109.17779494439407
+     ],
+     "joint_shear_N": [
+      0.4875623365228653,
+      0.4679187441076962,
+      1.4576181556790093,
+      2.826462517959212,
+      4.361101855276475,
+      7.8405261798666865,
+      12.358105844364985,
+      15.134704597949934,
+      17.349090249580286,
+      18.085390307029332,
+      18.40064738341058
+     ]
+    }
+   ]
+  },
+  "mesh_sensitivity_of_the_bond_stress_at_40C": {
+   "12 elements per cube": {
+    "smallest_element_mm": 0.04999999999999449,
+    "bond_von_mises_Pa": 7733088.470428531,
+    "bond_shear_Pa": 4217314.281028387,
+    "largest_gauss_point_Pa": 13156031.916269315
+   },
+   "24 elements per cube": {
+    "smallest_element_mm": 0.04999999999999449,
+    "bond_von_mises_Pa": 9340254.051334891,
+    "bond_shear_Pa": 4611854.74683735,
+    "largest_gauss_point_Pa": 14989328.779344734
+   },
+   "48 elements per cube": {
+    "smallest_element_mm": 0.013595837434862701,
+    "bond_von_mises_Pa": 9364192.530433115,
+    "bond_shear_Pa": 4979188.960142646,
+    "largest_gauss_point_Pa": 15430871.806139389
+   }
+  },
+  "bond_and_tray_stress_Pa": {
+   "glass-filled plastic": {
+    "along a chain": {
+     "cold, 5 C": {
+      "bond_shear": 3458891.0601280225,
+      "bond_peel": 5956770.367832826,
+      "bond_von_mises": 7005190.538501206,
+      "joint_tension": 941413.4302756335,
+      "joint_von_mises": 3573042.094153094,
+      "adhesive_von_mises_largest_gauss_point": 11241996.584508777,
+      "magnet_tension": 19775164.627686642,
+      "tray_von_mises": 4377269.383336206
+     },
+     "warm, 40 C": {
+      "bond_shear": 4611854.74683735,
+      "bond_peel": 635079.9847732678,
+      "bond_von_mises": 9340254.051334891,
+      "joint_tension": 3160035.942169058,
+      "joint_von_mises": 4764056.125537509,
+      "adhesive_von_mises_largest_gauss_point": 14989328.779344734,
+      "magnet_tension": 18603637.718132593,
+      "tray_von_mises": 5836359.17778189
+     },
+     "magnetic forces of the finished plate": {
+      "bond_shear": 31182.11107162842,
+      "bond_peel": 13645.460470029435,
+      "bond_von_mises": 111353.39763079846,
+      "joint_tension": -483421.1295323574,
+      "joint_von_mises": 302583.4030200859,
+      "adhesive_von_mises_largest_gauss_point": 317297.8843284888,
+      "magnet_tension": 535075.3396654346,
+      "tray_von_mises": 90730.25388473917
+     },
+     "shock along the chain, per g, tray held at its end": {
+      "bond_shear": 50052.39566939738,
+      "bond_peel": 33610.00279806178,
+      "bond_von_mises": 89839.82429994766,
+      "joint_tension": -793.6354953113355,
+      "joint_von_mises": 6535.474354552436,
+      "adhesive_von_mises_largest_gauss_point": 130491.875940136,
+      "magnet_tension": 163452.46245365203,
+      "tray_von_mises": 144694.6512061142
+     }
+    },
+    "across the chains": {
+     "cold, 5 C": {
+      "bond_shear": 4108990.724805596,
+      "bond_peel": 7416882.395604185,
+      "bond_von_mises": 8467956.295844227,
+      "joint_tension": 1156029.4097994906,
+      "joint_von_mises": 3708114.345892227,
+      "adhesive_von_mises_largest_gauss_point": 13445973.78432127,
+      "magnet_tension": 23815634.63191755,
+      "tray_von_mises": 5364764.381879683
+     },
+     "warm, 40 C": {
+      "bond_shear": 5478654.299740806,
+      "bond_peel": 789526.7038169404,
+      "bond_von_mises": 11290608.394459005,
+      "joint_tension": 3920947.055746698,
+      "joint_von_mises": 4944152.461189595,
+      "adhesive_von_mises_largest_gauss_point": 17927965.04576177,
+      "magnet_tension": 21885680.18216977,
+      "tray_von_mises": 7153019.175839657
+     },
+     "magnetic forces of the finished plate": {
+      "bond_shear": 3766.9591843764388,
+      "bond_peel": 12111.451363622,
+      "bond_von_mises": 13451.715781656105,
+      "joint_tension": 93506.08020706421,
+      "joint_von_mises": 36573.192251107626,
+      "adhesive_von_mises_largest_gauss_point": 38330.84657680553,
+      "magnet_tension": 131053.97616270304,
+      "tray_von_mises": 10954.98121181515
+     }
+    }
+   },
+   "glass-epoxy laminate": {
+    "along a chain": {
+     "cold, 5 C": {
+      "bond_shear": 2184440.0220068563,
+      "bond_peel": 2105918.9219872314,
+      "bond_von_mises": 3947312.4581488967,
+      "joint_tension": 645276.5845659857,
+      "joint_von_mises": 3280831.7368810955,
+      "adhesive_von_mises_largest_gauss_point": 6696611.1634399295,
+      "magnet_tension": 10626364.852528928,
+      "tray_von_mises": 2625509.0310886577
+     },
+     "warm, 40 C": {
+      "bond_shear": 2912586.696009224,
+      "bond_peel": 578146.181870941,
+      "bond_von_mises": 5263083.277532036,
+      "joint_tension": 2020020.1285202305,
+      "joint_von_mises": 4374442.315841485,
+      "adhesive_von_mises_largest_gauss_point": 8928814.88458714,
+      "magnet_tension": 12291879.193082158,
+      "tray_von_mises": 3500678.7081181104
+     },
+     "magnetic forces of the finished plate": {
+      "bond_shear": 33100.506305879746,
+      "bond_peel": 10473.46822965676,
+      "bond_von_mises": 101819.62452338885,
+      "joint_tension": -452655.09567073185,
+      "joint_von_mises": 307831.7216556284,
+      "adhesive_von_mises_largest_gauss_point": 311587.4972057866,
+      "magnet_tension": 483988.59061833937,
+      "tray_von_mises": 160935.79741542117
+     },
+     "shock along the chain, per g, tray held at its end": {
+      "bond_shear": 35408.49316043089,
+      "bond_peel": 16715.562843743126,
+      "bond_von_mises": 61669.531047388766,
+      "joint_tension": -197.11085631750004,
+      "joint_von_mises": 6675.842470412065,
+      "adhesive_von_mises_largest_gauss_point": 82683.92799286288,
+      "magnet_tension": 102142.5156843389,
+      "tray_von_mises": 140261.95488593273
+     }
+    },
+    "across the chains": {
+     "cold, 5 C": {
+      "bond_shear": 3151133.933304754,
+      "bond_peel": 4051001.65458383,
+      "bond_von_mises": 5893878.18354651,
+      "joint_tension": 1084140.2427786319,
+      "joint_von_mises": 3601653.87734147,
+      "adhesive_von_mises_largest_gauss_point": 9627741.944420697,
+      "magnet_tension": 16206236.396364138,
+      "tray_von_mises": 4362657.118095351
+     },
+     "warm, 40 C": {
+      "bond_shear": 4201511.911072995,
+      "bond_peel": 786894.7271253802,
+      "bond_von_mises": 7858504.244728658,
+      "joint_tension": 3507825.6496476927,
+      "joint_von_mises": 4802205.169788646,
+      "adhesive_von_mises_largest_gauss_point": 12836989.259227512,
+      "magnet_tension": 16887207.09732312,
+      "tray_von_mises": 5816876.157460455
+     },
+     "magnetic forces of the finished plate": {
+      "bond_shear": 3762.6279071459026,
+      "bond_peel": 12372.939733439121,
+      "bond_von_mises": 12301.474482448366,
+      "joint_tension": 95118.67375893454,
+      "joint_von_mises": 37204.492362446705,
+      "adhesive_von_mises_largest_gauss_point": 37639.40642471468,
+      "magnet_tension": 121930.83733835259,
+      "tray_von_mises": 19424.567438285903
+     }
+    }
+   }
+  },
+  "walls_in_a_1m_drop": {
+   "pole_end_wall_backed_with_elastomer_pad": {
+    "pad_thickness_mm": 3.5957548436347415,
+    "peak_force_N": 19273.796643909947,
+    "peak_deceleration_g": 1839.0383572035703,
+    "half_sine_duration_ms": 0.7714605902960878,
+    "pad_strain": 0.2975728986245167,
+    "wall_compressive_stress_Pa": 14878644.931225836,
+    "wall_stress_over_yield": 0.22543401410948236
+   },
+   "impact_speed_m_per_s": 4.428690551393267,
+   "cassette_mass_kg": 1.0687,
+   "bearing_band_mm": 16.7,
+   "wall_spanning_a_gap": {
+    "pole end, 5.0 mm": {
+     "cases": [
+      {
+       "span_mm": 18.0,
+       "stiffness_N_per_m": 90100622.58512284,
+       "peak_force_N": 43457.7398988025,
+       "peak_deceleration_g": 4146.585754111229,
+       "half_sine_duration_ms": 0.34214790209481755,
+       "von_mises_Pa": 243851201.4920732,
+       "safety_factor_on_yield": 0.27065685793697203,
+       "deflection_mm": 0.48232452398145936
+      },
+      {
+       "span_mm": 20.0,
+       "stiffness_N_per_m": 67186207.78684004,
+       "peak_force_N": 37526.95311912069,
+       "peak_deceleration_g": 3580.690794351081,
+       "half_sine_duration_ms": 0.3962212037028262,
+       "von_mises_Pa": 225869875.5150604,
+       "safety_factor_on_yield": 0.29220364092155926,
+       "deflection_mm": 0.5585514401732792
+      },
+      {
+       "span_mm": 24.0,
+       "stiffness_N_per_m": 40154437.53456869,
+       "peak_force_N": 29011.488628419655,
+       "peak_deceleration_g": 2768.1749150392366,
+       "half_sine_duration_ms": 0.5125202200617819,
+       "von_mises_Pa": 203485325.21206024,
+       "safety_factor_on_yield": 0.32434771368018184,
+       "deflection_mm": 0.7224976966354928
+      },
+      {
+       "span_mm": 28.0,
+       "stiffness_N_per_m": 25059339.12915714,
+       "peak_force_N": 22918.598003255916,
+       "peak_deceleration_g": 2186.812572531452,
+       "half_sine_duration_ms": 0.6487733034125898,
+       "von_mises_Pa": 185315808.44922844,
+       "safety_factor_on_yield": 0.3561487848894566,
+       "deflection_mm": 0.9145731212276695
+      },
+      {
+       "span_mm": 32.8,
+       "stiffness_N_per_m": 15785993.782496262,
+       "peak_force_N": 18190.272455975468,
+       "peak_deceleration_g": 1735.652263670256,
+       "half_sine_duration_ms": 0.8174135144013798,
+       "von_mises_Pa": 166513002.99587274,
+       "safety_factor_on_yield": 0.3963654418125887,
+       "deflection_mm": 1.1523045496283613
+      }
+     ]
+    },
+    "side, 2.6 mm": {
+     "cases": [
+      {
+       "span_mm": 18.0,
+       "stiffness_N_per_m": 19943496.753972024,
+       "peak_force_N": 20445.789901744,
+       "peak_deceleration_g": 1950.8658603863348,
+       "half_sine_duration_ms": 0.7272389380705326,
+       "von_mises_Pa": 301989059.43414646,
+       "safety_factor_on_yield": 0.21855096381196007,
+       "deflection_mm": 1.0251858113934778
+      },
+      {
+       "span_mm": 20.0,
+       "stiffness_N_per_m": 13943851.31728555,
+       "peak_force_N": 17096.004046368704,
+       "peak_deceleration_g": 1631.2409940318548,
+       "half_sine_duration_ms": 0.8697339153540845,
+       "von_mises_Pa": 282240104.99157304,
+       "safety_factor_on_yield": 0.2338434504266167,
+       "deflection_mm": 1.2260604088036693
+      },
+      {
+       "span_mm": 24.0,
+       "stiffness_N_per_m": 7545285.314641701,
+       "peak_force_N": 12575.957865951135,
+       "peak_deceleration_g": 1199.9539748889006,
+       "half_sine_duration_ms": 1.1823333613747733,
+       "von_mises_Pa": 249259662.38814422,
+       "safety_factor_on_yield": 0.26478411856799183,
+       "deflection_mm": 1.666730592883925
+      },
+      {
+       "span_mm": 28.0,
+       "stiffness_N_per_m": 4390064.087680919,
+       "peak_force_N": 9592.651578771838,
+       "peak_deceleration_g": 915.2973089100743,
+       "half_sine_duration_ms": 1.550038007120157,
+       "von_mises_Pa": 224453269.16728434,
+       "safety_factor_on_yield": 0.29404784454625343,
+       "deflection_mm": 2.1850823557883916
+      },
+      {
+       "span_mm": 32.8,
+       "stiffness_N_per_m": 2618298.766756286,
+       "peak_force_N": 7408.202428605734,
+       "peak_deceleration_g": 706.8648007365706,
+       "half_sine_duration_ms": 2.007096145043643,
+       "von_mises_Pa": 206319023.20778328,
+       "safety_factor_on_yield": 0.3198929452740361,
+       "deflection_mm": 2.829395377893976
+      }
+     ]
+    }
+   },
+   "wall_fully_backed": {
+    "pole end, 5.0 mm": {
+     "peak_force_N": 151827.03907807078,
+     "peak_deceleration_g": 14486.805774898688,
+     "half_sine_duration_ms": 0.09793363966290465,
+     "compressive_stress_Pa": 117204754.57624733,
+     "stress_over_yield": 1.7758296147916264,
+     "crush_that_absorbs_the_drop_energy_at_yield_mm": 0.12258255148754803
+    },
+    "back, 2.6 mm": {
+     "peak_force_N": 596685.7636409414,
+     "peak_deceleration_g": 56933.671492260124,
+     "half_sine_duration_ms": 0.024919271486264258,
+     "compressive_stress_Pa": 57351572.82208203,
+     "stress_over_yield": 0.8689632245770004,
+     "crush_that_absorbs_the_drop_energy_at_yield_mm": 0.015262729449920196
+    }
+   }
+  },
+  "retention": {
+   "required_on_a_cube_N": 212.8,
+   "floor_bond_capacity_N": 2499.995,
+   "required_sideways_on_a_chain_N": 170.6,
+   "chain_floor_bond_capacity_N": 19999.96
+  },
+  "safety_factors": {
+   "glass-filled plastic": {
+    "adhesive_equivalent_shear_Pa": {
+     "temperature_5_to_40_C": 6518635.795855556,
+     "magnetic": 174696.60918595962,
+     "drop_on_a_pole_end_with_pad_cubes_held_by_their_bonds_alone": 95389166.5129246
+    },
+    "adhesive_factor_temperature": 2.3777981291506807,
+    "adhesive_factor_magnetic": 88.72524814434541,
+    "adhesive_factor_temperature_plus_twice_magnetic": 2.256833797278805,
+    "adhesive_factor_drop_plus_magnetic": 0.16219520113156427,
+    "magnet_tension_Pa": 23815634.63191755,
+    "magnet_factor": 3.9889762111433154,
+    "tray_von_mises_Pa": 7153019.175839657,
+    "tray_factor": 20.97016606730853
+   },
+   "glass-epoxy laminate": {
+    "adhesive_equivalent_shear_Pa": {
+     "temperature_5_to_40_C": 4537109.5411219075,
+     "magnetic": 177726.72736298302,
+     "drop_on_a_pole_end_with_pad_cubes_held_by_their_bonds_alone": 65478814.230681516
+    },
+    "adhesive_factor_temperature": 3.4162719369052876,
+    "adhesive_factor_magnetic": 87.21254383052543,
+    "adhesive_factor_temperature_plus_twice_magnetic": 3.1680736687814224,
+    "adhesive_factor_drop_plus_magnetic": 0.23607701188377758,
+    "magnet_tension_Pa": 16887207.09732312,
+    "magnet_factor": 5.625560191954947,
+    "tray_von_mises_Pa": 5816876.157460455,
+    "tray_factor": 51.57407376040385
+   }
+  }
+ },
+ "figures": [
+  "fig_assembly.png",
+  "fig_structure.png"
+ ],
+ "notes": [
+  "Nothing here has been built or measured; every number is from this model or from the sources named under inputs."
+ ],
+ "status": "requirement not met",
+ "basis_sha256": "c46ee68b57e5daf72fc02817061b62ce2c2ac14857e9a230d7c51603a714cf03",
+ "versions": {
+  "python": "3.13.17",
+  "numpy": "2.4.3",
+  "scipy": "1.17.1"
+ },
+ "machine": "local",
+ "runtime_s": 22.6,
+ "command": "python studies/validation/S10_head_structure/run.py"
+}
