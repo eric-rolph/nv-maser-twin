@@ -26,10 +26,12 @@ dependencies = [
     "magpylib>=5.0",
     "sigpy>=0.1.25",
     # Not imported by this package: sigpy needs it, and declares no floor.
-    # Without one, a resolver that meets a numpy newer than the current numba
-    # allows walks numba back to a 2021 release that cannot be built on any
-    # supported Python, and a fresh install fails. 0.61 is the first numba
-    # for Python 3.13.
+    # Without one, uv on Python 3.12 met a numpy newer than the current numba
+    # allows and walked numba back to 0.53.1 from 2021. uv disregards the
+    # upper bound of that release's Requires-Python (>=3.6,<3.10); its build
+    # refuses every supported Python, and the install failed. pip honours the
+    # bound; what it does without the floor was not tried. 0.61 is the first
+    # numba for Python 3.13.
     "numba>=0.61",
 ]
 

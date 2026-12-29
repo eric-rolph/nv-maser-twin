@@ -41,6 +41,11 @@ documentation hygiene. No physics default value was changed by this package.
   `device: gpu0`, `model.activation: relu6x`, `training.loss_type: phys`, and
   `training.lr_scheduler: cosin`, which switched the scheduler off. They are now errors
   that name the key, the value and where it came from.
+- **`--samples 5 train` ended with `ZeroDivisionError`.** Training keeps
+  `int(num_samples * val_split)` samples for validation; five samples with the default
+  split of 0.1 leave none, and each value is within its own bounds. The two are now
+  checked together, on every route including assignment, and the message names both
+  keys, each with where it came from.
 - **`config/default.yaml` was never read and disagreed with the code**: it set two seeds
   to 42 where the code default is none, omitted seven sections, and its header showed a
   command the parser rejected. It is now generated from the code
@@ -72,10 +77,12 @@ documentation hygiene. No physics default value was changed by this package.
   `experiments/runs.db` locked on Windows and produced most of the suite's warnings.
 - **ONNX export passed a keyword that torch before 2.5 does not have**, although the
   package allows torch 2.x.
-- **A fresh install failed on Python 3.12.** numba, which `sigpy` needs, had no minimum
-  version. Meeting a numpy that the current numba does not allow, the resolver fell back
-  to a numba from 2021 that cannot be built on any supported Python. `numba>=0.61` is
-  now declared.
+- **A fresh install with uv failed on Python 3.12.** numba, which `sigpy` needs, had no
+  minimum version. Meeting a numpy that the current numba does not allow, uv fell back
+  to numba 0.53.1 from 2021: it disregards the upper bound of that release's
+  `Requires-Python` (below 3.10), and the build then refuses every supported Python.
+  pip honours the bound and was not tried without a floor. `numba>=0.61` is now
+  declared, which is right for both.
 - **Documentation**: four broken links and three references to files that do not exist.
   ADR-002, -003, -004, -018, -031 and -032 carry a dated status note where they
   describe something the code does not do.
@@ -109,16 +116,23 @@ documentation hygiene. No physics default value was changed by this package.
   with (`meta.model`, `meta.max_current_amps`). Older checkpoints still load.
 - **Checks are defined once.** CI, the `Makefile` and `CONTRIBUTING.md` run the same
   three commands, and their rules are in `pyproject.toml` only: ruff with import sorting
-  (four files of other work packages are exempt until they are next edited), mypy for
-  the shell modules, and a coverage gate of 90 % for `pytest --cov`. A test compares
-  the CI workflow with the `Makefile`.
+  on `src/`, `tests/`, `scripts/` and `benchmarks/` (five files of other work packages
+  are exempt from the sorting until they are next edited), mypy for the shell modules,
+  and a coverage gate of 90 % for `pytest --cov`. A test compares the CI workflow with
+  the `Makefile`, and another fails if Python code appears outside those directories.
 - **CI** installs CPU-only torch, tests Python 3.11 to 3.13, runs every Monday as well
   as on push and pull request, and builds the Docker image, starts it and probes
-  `/health`, `/reload` and `/shim`. A Python 3.14 job is an early warning that may fail.
-- **Extras**: `test`, `lint` (ruff pinned to one version, mypy) and `notebook` are new;
-  `dev` installs all three. pytest-xdist, which the test commands need, is declared.
-- **pre-commit** uses the pinned ruff. The `ruff-format` hook is removed: the code is
-  not formatted with it and CI does not check formatting.
+  `/health`, `/reload` and `/shim`. The lint, test and image jobs run side by side, so
+  a lint or type error does not hide the test results. A Python 3.14 job is an early
+  warning that may fail.
+- **Extras**: `test`, `lint` (ruff and mypy, each pinned to one version) and `notebook`
+  are new; `dev` installs all three. pytest-xdist, which the test commands need, is
+  declared.
+- **pre-commit** runs the pinned ruff on the directories the lint command names, and
+  no hook rewrites a file that CI accepts. Three hooks are removed because CI checks
+  none of them: `ruff-format` (the code is not formatted with it), and
+  `trailing-whitespace` and `end-of-file-fixer`, which would have rewritten 36 files
+  and stripped the two-space line breaks in the headers of most ADRs.
 - **Docker image**: Python 3.13, CPU-only torch, a regular install in a virtual
   environment, cache directories on the tmpfs. `docker compose` requires
   `NV_MASER_API_KEY` and says so.
@@ -138,7 +152,9 @@ documentation hygiene. No physics default value was changed by this package.
 - `/metrics`: `nv_maser_checkpoint_loaded`.
 - Tests for all of the above, each defect first reproduced by a failing test, and
   tests for API-key handling and the request size limit, which had none.
-- `.github/dependabot.yml` for the pinned actions, the base image and the ruff pin.
+- `.github/dependabot.yml` for the pinned actions, the base image and the ruff and
+  mypy pins.
+- `TrainingConfig.split_sizes()`: the training and validation sample counts of a run.
 
 #### Known and not fixed by this package
 
@@ -150,6 +166,14 @@ documentation hygiene. No physics default value was changed by this package.
 - The ONNX export uses the TorchScript exporter, which PyTorch has deprecated.
 - The lower bounds of the dependencies are declared, not tested: CI installs the newest
   versions only.
+- `evaluate`, `demo` and `export` build the controller from the configured
+  architecture, not from the record in the checkpoint. A checkpoint trained with
+  `--arch lstm` needs `--arch lstm` again for them; only the server reads the record.
+- `scripts/train_rl.py` and `scripts/eval_baseline.py` read their YAML file themselves
+  and do not see the `NV_MASER__SECTION__KEY` variables.
+- The Trainer itself does not check its split: called from Python with a configuration
+  built by `model_construct` or `model_copy(update=...)`, which skip validation, it can
+  still divide by zero.
 
 ### Recorded from the commit history
 

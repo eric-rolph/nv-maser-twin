@@ -392,10 +392,12 @@ class TestExtras:
 def test_numba_has_a_floor():
     """sigpy needs numba and declares no minimum version for it.
 
-    On Python 3.12 a resolver that met numpy 2.6, which the current numba
-    does not allow, walked numba back to 0.53 from 2021. That release has no
+    On Python 3.12, uv met numpy 2.6, which the current numba does not
+    allow, and walked numba back to 0.53.1 from 2021. uv disregards the
+    upper bound of that release's Requires-Python (>=3.6,<3.10); it has no
     wheel for any supported Python and its source build refuses them, so a
-    fresh install failed. With a floor the resolver picks an older numpy.
+    fresh install with uv failed. pip honours the bound and was not tried
+    without the floor. With the floor, both pick an older numpy.
     """
     dependencies = _pyproject()["project"]["dependencies"]
     (numba,) = [d for d in dependencies if re.match(r"numba\b", d)]
