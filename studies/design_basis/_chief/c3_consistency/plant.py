@@ -8,8 +8,8 @@ run in the copy with --planting.  "Caught" means that c3 ends with a failing che
 
 M01 to M32 are the 32 errors of the document report of the second verification (its d6_generator study), planted
 again in the form the re-issued sources allow: a value that was typed by hand in the first issue and is now taken
-from a check is planted at the place where a hand could reach it now.  N01 to N10 are new; three of them were
-chosen because nothing mechanical can be expected to see them.
+from a check is planted at the place where a hand could reach it now.  N01 to N10 are new; N08 to N10 were
+chosen to find the limits of the check: an error entered twice, a wrong citation, exchanged comments.
 
 Run:  .venv/Scripts/python.exe studies/design_basis/_chief/c3_consistency/plant.py     (about 2 minutes, 1 thread)
       ... plant.py --quick           the unplanted copy and the first six errors; writes nothing

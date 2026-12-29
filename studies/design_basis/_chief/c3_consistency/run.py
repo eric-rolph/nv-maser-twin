@@ -172,6 +172,7 @@ def regeneration():
 def layout():
     """layout of the YAML (the rules of the two loaders)"""
     text = RAW["yaml"].decode("utf-8")
+    check("A", "the YAML is a mapping without the key 'placeholder' that marks a stand-in file", isinstance(Y, dict) and "placeholder" not in Y)
     check("A", "schema_version is 1 and the top level is flat", PAR.get("schema_version") == 1 and all(
         isinstance(v, (int, float, bool, str)) or (isinstance(v, list) and all(isinstance(x, (int, float, str)) and not isinstance(x, bool) for x in v)) for v in PAR.values()))
     top = re.findall(r"^([A-Za-z_][A-Za-z0-9_]*):", text, flags=re.M)
@@ -299,12 +300,14 @@ RULES = {  # the formulas of the values that basis_data.py computes, written a s
 @net("B")
 def sources():
     """every value against its source"""
-    bad = {"c1": [], "c2": [], "inp": [], "rule": []}
+    bad = {"c1": [], "c2": [], "inp": [], "rule": [], "typed": []}
     count = {"c1": 0, "c2": 0, "inp": 0, "rule": 0, "typed": 0}
     for key, src in SRC.items():
         kind = KIND[key]
         count[kind] += 1
         if kind == "typed":
+            if not close(PAR[key], S.plain(src), YAML_REL):
+                bad["typed"].append((key, PAR[key], S.plain(src)))
             continue
         try:
             if kind in ("c1", "c2"):
@@ -322,6 +325,7 @@ def sources():
     check("B", f"values taken from c2 equal its results at the stated rounding ({count['c2']} keys)", not bad["c2"], bad["c2"])
     check("B", f"values taken from inputs.py equal the typed inputs ({count['inp']} keys)", not bad["inp"], bad["inp"])
     check("B", f"values computed by a rule equal the formula written here ({count['rule']} keys)", not bad["rule"], bad["rule"])
+    check("B", f"hand-typed values of the YAML equal the literal in basis_data.py ({count['typed']} keys)", not bad["typed"], bad["typed"])
     check("B", "every rule of the source has its formula here", {SRC[k].ref for k in SRC if KIND[k] == "rule"} <= set(RULES), sorted({SRC[k].ref for k in SRC if KIND[k] == "rule"} - set(RULES)))
     info["values_by_source"] = count
     record = json.loads(json.dumps(I.as_record()))
@@ -425,8 +429,8 @@ MAGNITUDE = (  # (pattern of the key name, SI unit, lowest and highest magnitude
     (r"^(maser_frequency_Hz|res_frequency_Hz|res_neighbour_modes_Hz|ele_circulator_band_Hz|ele_synthesiser_frequency_max_Hz|const_nv_zero_field_splitting_Hz)$", "Hz", 1e9, 2e10),
     (r"^rf_tank_c_", "F", 1e-11, 1e-7),
 )
-KIND_WORDS = (("model", "model value"), ("budget", "model value"), ("planning", "model value"), ("max", "upper limit"), ("min", "lower limit"), ("range", "range"),
-              ("tolerance", "tolerance"), ("goal", "goal"), ("design", "design value"))
+KIND_WORDS = (("model", "model value"), ("budget", "model value"), ("planning", "model value"), ("max", "upper limit"), ("limit", "upper limit"), ("exceed", "upper limit"),
+              ("min", "lower limit"), ("keepout", "lower limit"), ("range", "range"), ("tolerance", "tolerance"), ("goal", "goal"), ("design", "design value"))
 # first-issue names in which 'max' means the largest value of the model, not a limit
 LARGEST_OF_THE_MODEL = ("plate_field_on_skin_plane_max_T", "plate_cube_force_max_N", "plate_chain_side_force_max_N", "plate_chain_insertion_push_max_N")
 # keys named _range that are not a pair (low, high): two axes, and two symmetric spans

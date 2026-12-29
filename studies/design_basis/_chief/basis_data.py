@@ -13,9 +13,9 @@ Conventions
   (m, kg, s, A, K, T, Hz, W, V, ohm, F, H, N, J, rad and combinations such as T_per_m).
   Keys ending in _dB, _fraction, _ratio, _count, _factor or without a unit token are dimensionless.
 * Kind of a limit, from the words of the key name, the first that applies: _model, _budget or _planning a value
-  of the design model (information); _max an upper limit; _min a lower limit; _range a pair (low, high);
-  _tolerance a symmetric allowance about a nominal value; _goal a goal; any other key, and _design, a design
-  value.  c3 holds the few names of the first issue that do not follow the rule.
+  of the design model (information); _max, _limit or _never_exceed an upper limit; _min or _keepout a lower
+  limit; _range a pair (low, high); _tolerance a symmetric allowance about a nominal value; _goal a goal; any
+  other key, and _design, a design value.  c3 holds the few names of the first issue that do not follow the rule.
 * Lists indexed by depth use the depth stations of plate_depth_m (5, 10, 15, 20 mm).
 * A value is typed here once, or taken from the chief checks (c1, c2), from their typed inputs (inputs.py)
   or from a rule that c3 recomputes: see basis_src.py.  Model values are rounded to four significant digits.

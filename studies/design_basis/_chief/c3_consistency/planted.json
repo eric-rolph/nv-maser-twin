@@ -1,7 +1,7 @@
 {
  "script": "studies/design_basis/_chief/c3_consistency/plant.py",
  "note": "each error planted in its own scratch copy; caught = c3 ends with a failing check",
- "code_sha256": "9c0ce10a917cc9c90cec145b367f81303d92f971f5e68ad8e599d3989f9b652f",
+ "code_sha256": "89fdc7752855b0692e69cd3d0a626dd816dfa1d111346aa35ad680cdb382764f",
  "control_passed": true,
  "planted": 42,
  "caught": 40,
@@ -67,9 +67,10 @@
    ],
    "regenerated": true,
    "caught": true,
-   "by": "the generator refuses (ValueError: DESIGN_BASIS.template.md {{plate_b0_on_axis_T|mT|.1f}}: 51.3 does not state the hand-typed value 5); c3: A: the generated files equal the generator: the checks ran to their end",
+   "by": "the generator refuses (ValueError: DESIGN_BASIS.template.md {{plate_b0_on_axis_T|mT|.1f}}: 51.3 does not state the hand-typed value 5); c3: A: the generated files equal the generator: the checks ran to their end; B: hand-typed values of the YAML equal the literal in basis_data.py (369 keys)",
    "nets": [
-    "A"
+    "A",
+    "B"
    ],
    "why_not": ""
   },
@@ -348,9 +349,10 @@
    ],
    "regenerated": true,
    "caught": true,
-   "by": "the generator refuses (ValueError: REQ-SYS-007 basis {plate_dipole_moment_A_m2|A m2|.1f}: 15.1 does not state the hand-typed value 15); c3: A: the generated files equal the generator: the checks ran to their end",
+   "by": "the generator refuses (ValueError: REQ-SYS-007 basis {plate_dipole_moment_A_m2|A m2|.1f}: 15.1 does not state the hand-typed value 15); c3: A: the generated files equal the generator: the checks ran to their end; B: hand-typed values of the YAML equal the literal in basis_data.py (369 keys)",
    "nets": [
-    "A"
+    "A",
+    "B"
    ],
    "why_not": ""
   },
@@ -466,9 +468,10 @@
    ],
    "regenerated": true,
    "caught": true,
-   "by": "the generator refuses (ValueError: T-M5 {const_nv_dD_dT_Hz_per_K|kHz/K|.1f|abs}: 0.1 does not state the hand-typed value 0.0742 exact); c3: A: the generated files equal the generator: the checks ran to their end; I: a number with a unit that is typed into a template and stated the value of a key still states it",
+   "by": "the generator refuses (ValueError: T-M5 {const_nv_dD_dT_Hz_per_K|kHz/K|.1f|abs}: 0.1 does not state the hand-typed value 0.0742 exact); c3: A: the generated files equal the generator: the checks ran to their end; B: hand-typed values of the YAML equal the literal in basis_data.py (368 keys); I: a number with a unit that is typed into a template and stated the value of a key still states it",
    "nets": [
     "A",
+    "B",
     "I"
    ],
    "why_not": ""
@@ -499,9 +502,10 @@
    ],
    "regenerated": true,
    "caught": true,
-   "by": "the generator refuses (ValueError: REQ-SAF-002 value {safe_face_trip_K|C|.0f}: -232 does not state the hand-typed value -232.14999999); c3: A: the generated files equal the generator: the checks ran to their end; I: a number with a unit that is typed into a template and stated the value of a key still states it",
+   "by": "the generator refuses (ValueError: REQ-SAF-002 value {safe_face_trip_K|C|.0f}: -232 does not state the hand-typed value -232.14999999); c3: A: the generated files equal the generator: the checks ran to their end; B: hand-typed values of the YAML equal the literal in basis_data.py (368 keys); I: a number with a unit that is typed into a template and stated the value of a key still states it",
    "nets": [
     "A",
+    "B",
     "I"
    ],
    "why_not": ""
