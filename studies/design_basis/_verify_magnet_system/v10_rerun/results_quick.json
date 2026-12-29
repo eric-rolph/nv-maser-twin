@@ -1,0 +1,877 @@
+{
+ "group": "quick",
+ "python": "3.13.17",
+ "platform": "win32",
+ "scripts": {
+  "maser_magnet/s1_requirements": {
+   "exit_code": 0,
+   "seconds": 2.5,
+   "numeric_leaves": 122,
+   "max_relative_difference": 0.0,
+   "leaves_above_1e-6": 0,
+   "leaves_above_1e-3": 0,
+   "leaves_above_1e-2": 0,
+   "worst": [
+    {
+     "key": "/validation/V3_tilt_coeff/452.10mT/perturbation",
+     "committed": 1.4866763111548558,
+     "rerun": 1.4866763111548558,
+     "rel": 0.0
+    },
+    {
+     "key": "/validation/V3_tilt_coeff/452.10mT/exact_mhz_per_deg2",
+     "committed": 1.486674029365531,
+     "rerun": 1.486674029365531,
+     "rel": 0.0
+    },
+    {
+     "key": "/validation/V3_tilt_coeff/154.86mT/perturbation",
+     "committed": 2.8443044703509073,
+     "rerun": 2.8443044703509073,
+     "rel": 0.0
+    },
+    {
+     "key": "/validation/V3_tilt_coeff/154.86mT/exact_mhz_per_deg2",
+     "committed": 2.8442752583714532,
+     "rerun": 2.8442752583714532,
+     "rel": 0.0
+    },
+    {
+     "key": "/validation/V2_vs_nvgm_max_err_mhz",
+     "committed": 1.8189894035458565e-12,
+     "rerun": 1.8189894035458565e-12,
+     "rel": 0.0
+    },
+    {
+     "key": "/validation/V1_aligned_max_err_mhz",
+     "committed": 3.637978807091713e-12,
+     "rerun": 3.637978807091713e-12,
+     "rel": 0.0
+    },
+    {
+     "key": "/requirements/X_band/tilt_coeff_mhz_per_deg2",
+     "committed": 1.486674029365531,
+     "rerun": 1.486674029365531,
+     "rel": 0.0
+    },
+    {
+     "key": "/requirements/X_band/structure_expansion_line_drift_mhz_per_k",
+     "committed": -0.15204123,
+     "rerun": -0.15204123,
+     "rel": 0.0
+    }
+   ],
+   "missing_in_rerun": [],
+   "new_keys": 0,
+   "non_numeric_differences": []
+  },
+  "maser_magnet/s2_halbach_designs": {
+   "exit_code": 0,
+   "seconds": 51.2,
+   "numeric_leaves": 411,
+   "max_relative_difference": 0.0,
+   "leaves_above_1e-6": 0,
+   "leaves_above_1e-3": 0,
+   "leaves_above_1e-2": 0,
+   "worst": [
+    {
+     "key": "/validation/V4_cube_mean_polarisation/rel_err",
+     "committed": 0.0003311335730862286,
+     "rerun": 0.0003311335730862286,
+     "rel": 0.0
+    },
+    {
+     "key": "/validation/V4_cube_mean_polarisation/moment_method",
+     "committed": 0.9836589480135347,
+     "rerun": 0.9836589480135347,
+     "rel": 0.0
+    },
+    {
+     "key": "/validation/V4_cube_mean_polarisation/first_order",
+     "committed": 0.9833333333333333,
+     "rerun": 0.9833333333333333,
+     "rel": 0.0
+    },
+    {
+     "key": "/validation/V3_ref50_mt/twin",
+     "committed": 49.9805613008379,
+     "rerun": 49.9805613008379,
+     "rel": 0.0
+    },
+    {
+     "key": "/validation/V3_ref50_mt/this_model",
+     "committed": 49.98246379328678,
+     "rerun": 49.98246379328678,
+     "rel": 0.0
+    },
+    {
+     "key": "/validation/V2_cuboid_axis_rel_err",
+     "committed": -3.219646771412954e-15,
+     "rerun": -3.219646771412954e-15,
+     "rel": 0.0
+    },
+    {
+     "key": "/validation/V1_wedge_ring_rel_err",
+     "committed": -3.650272062394322e-08,
+     "rerun": -3.650272062394322e-08,
+     "rel": 0.0
+    },
+    {
+     "key": "/tuning/XC/r_mm",
+     "committed": 23.66875816300364,
+     "rerun": 23.66875816300364,
+     "rel": 0.0
+    }
+   ],
+   "missing_in_rerun": [],
+   "new_keys": 0,
+   "non_numeric_differences": []
+  },
+  "maser_magnet/s5_thermal_lock": {
+   "exit_code": 0,
+   "seconds": 8.0,
+   "numeric_leaves": 307,
+   "max_relative_difference": 0.0,
+   "leaves_above_1e-6": 0,
+   "leaves_above_1e-3": 0,
+   "leaves_above_1e-2": 0,
+   "worst": [
+    {
+     "key": "/warm_up_vs_isolation/R_can_to_magnet_5_K_per_W/magnet_rise_k",
+     "committed": 2.3800000000000003,
+     "rerun": 2.3800000000000003,
+     "rel": 0.0
+    },
+    {
+     "key": "/warm_up_vs_isolation/R_can_to_magnet_5_K_per_W/heat_into_magnet_w",
+     "committed": 0.34,
+     "rerun": 0.34,
+     "rel": 0.0
+    },
+    {
+     "key": "/warm_up_vs_isolation/R_can_to_magnet_5_K_per_W/field_change_ut_sm2co17",
+     "committed": -376.5993000000001,
+     "rerun": -376.5993000000001,
+     "rel": 0.0
+    },
+    {
+     "key": "/warm_up_vs_isolation/R_can_to_magnet_5_K_per_W/field_change_ut_n42h",
+     "committed": -1291.1976000000002,
+     "rerun": -1291.1976000000002,
+     "rel": 0.0
+    },
+    {
+     "key": "/warm_up_vs_isolation/R_can_to_magnet_40_K_per_W/magnet_rise_k",
+     "committed": 0.7140000000000002,
+     "rerun": 0.7140000000000002,
+     "rel": 0.0
+    },
+    {
+     "key": "/warm_up_vs_isolation/R_can_to_magnet_40_K_per_W/heat_into_magnet_w",
+     "committed": 0.10200000000000002,
+     "rerun": 0.10200000000000002,
+     "rel": 0.0
+    },
+    {
+     "key": "/warm_up_vs_isolation/R_can_to_magnet_40_K_per_W/field_change_ut_sm2co17",
+     "committed": -112.97979000000004,
+     "rerun": -112.97979000000004,
+     "rel": 0.0
+    },
+    {
+     "key": "/warm_up_vs_isolation/R_can_to_magnet_40_K_per_W/field_change_ut_n42h",
+     "committed": -387.3592800000001,
+     "rerun": -387.3592800000001,
+     "rel": 0.0
+    }
+   ],
+   "missing_in_rerun": [],
+   "new_keys": 0,
+   "non_numeric_differences": []
+  },
+  "maser_magnet/s6_sensors_shimming": {
+   "exit_code": 0,
+   "seconds": 5.2,
+   "numeric_leaves": 204,
+   "max_relative_difference": 0.0,
+   "leaves_above_1e-6": 0,
+   "leaves_above_1e-3": 0,
+   "leaves_above_1e-2": 0,
+   "worst": [
+    {
+     "key": "/validation/V2_stage2_noise_free_vs_bvls/quadratic_model_ut",
+     "committed": 1.074326414314569,
+     "rerun": 1.074326414314569,
+     "rel": 0.0
+    },
+    {
+     "key": "/validation/V2_stage2_noise_free_vs_bvls/bvls_ut",
+     "committed": 1.0807518210524893,
+     "rerun": 1.0807518210524893,
+     "rel": 0.0
+    },
+    {
+     "key": "/validation/V1_voigt_width_rel_err",
+     "committed": -0.00021828690744529755,
+     "rerun": -0.00021828690744529755,
+     "rel": 0.0
+    },
+    {
+     "key": "/procedure/tray/sites",
+     "committed": 60,
+     "rerun": 60,
+     "rel": 0.0
+    },
+    {
+     "key": "/procedure/tray/max_per_site",
+     "committed": 4,
+     "rerun": 4,
+     "rel": 0.0
+    },
+    {
+     "key": "/procedure/tray/cube_mm",
+     "committed": 1.0,
+     "rerun": 1.0,
+     "rel": 0.0
+    },
+    {
+     "key": "/procedure/tray/cube_br_t",
+     "committed": 1.3,
+     "rerun": 1.3,
+     "rel": 0.0
+    },
+    {
+     "key": "/procedure/tiers/T3_catalogue/spectra_per_build",
+     "committed": 48,
+     "rerun": 48,
+     "rel": 0.0
+    }
+   ],
+   "missing_in_rerun": [],
+   "new_keys": 0,
+   "non_numeric_differences": []
+  },
+  "system/s1_thermal_validation": {
+   "exit_code": 0,
+   "seconds": 4.7,
+   "numeric_leaves": 52,
+   "max_relative_difference": 0.0,
+   "leaves_above_1e-6": 0,
+   "leaves_above_1e-3": 0,
+   "leaves_above_1e-2": 0,
+   "worst": [
+    {
+     "key": "/max_abs_error_cross_code",
+     "committed": 0.0009308341135728648,
+     "rerun": 0.0009308341135728648,
+     "rel": 0.0
+    },
+    {
+     "key": "/max_abs_error_closed_forms",
+     "committed": 0.007711589739695657,
+     "rerun": 0.007711589739695657,
+     "rel": 0.0
+    },
+    {
+     "key": "/checks[9]/rel_error",
+     "committed": 0.0003098775896264172,
+     "rerun": 0.0003098775896264172,
+     "rel": 0.0
+    },
+    {
+     "key": "/checks[9]/model",
+     "committed": 0.4684914054654466,
+     "rerun": 0.4684914054654466,
+     "rel": 0.0
+    },
+    {
+     "key": "/checks[9]/exact",
+     "committed": 0.4683462754504995,
+     "rerun": 0.4683462754504995,
+     "rel": 0.0
+    },
+    {
+     "key": "/checks[8]/rel_error",
+     "committed": 7.948772706134477e-05,
+     "rerun": 7.948772706134477e-05,
+     "rel": 0.0
+    },
+    {
+     "key": "/checks[8]/model",
+     "committed": 0.7676059758604867,
+     "rerun": 0.7676059758604867,
+     "rel": 0.0
+    },
+    {
+     "key": "/checks[8]/exact",
+     "committed": 0.7675449654557653,
+     "rerun": 0.7675449654557653,
+     "rel": 0.0
+    }
+   ],
+   "missing_in_rerun": [],
+   "new_keys": 0,
+   "non_numeric_differences": []
+  },
+  "system/s2_pump_optics": {
+   "exit_code": 0,
+   "seconds": 2.8,
+   "numeric_leaves": 542,
+   "max_relative_difference": 0.0,
+   "leaves_above_1e-6": 0,
+   "leaves_above_1e-3": 0,
+   "leaves_above_1e-2": 0,
+   "worst": [
+    {
+     "key": "/mount_C_geometry/volume_resonator_memo_mm3",
+     "committed": 6.05,
+     "rerun": 6.05,
+     "rel": 0.0
+    },
+    {
+     "key": "/mount_C_geometry/volume_from_face_times_thickness_mm3",
+     "committed": 6.0119234164328965,
+     "rerun": 6.0119234164328965,
+     "rel": 0.0
+    },
+    {
+     "key": "/mount_C_geometry/theta_inside_from_snell_sapphire_1p77_deg",
+     "committed": 24.978161479582106,
+     "rerun": 24.978161479582106,
+     "rel": 0.0
+    },
+    {
+     "key": "/mount_C_geometry/theta_inside_deg",
+     "committed": 25.069145903677335,
+     "rerun": 25.069145903677335,
+     "rel": 0.0
+    },
+    {
+     "key": "/mount_C_geometry/ratio_to_projected_area",
+     "committed": 1.1093650193799542,
+     "rerun": 1.1093650193799542,
+     "rel": 0.0
+    },
+    {
+     "key": "/mount_C_geometry/projected_area_mm2",
+     "committed": 4.908738521234052,
+     "rerun": 4.908738521234052,
+     "rel": 0.0
+    },
+    {
+     "key": "/mount_C_geometry/cos_theta_inside",
+     "committed": 0.9057971014492753,
+     "rerun": 0.9057971014492753,
+     "rel": 0.0
+    },
+    {
+     "key": "/mount_C_geometry/contact_face_mm2",
+     "committed": 6.0119234164328965,
+     "rerun": 6.0119234164328965,
+     "rel": 0.0
+    }
+   ],
+   "missing_in_rerun": [],
+   "new_keys": 0,
+   "non_numeric_differences": []
+  },
+  "system/s3_maser_thermal": {
+   "exit_code": 0,
+   "seconds": 53.7,
+   "numeric_leaves": 5396,
+   "max_relative_difference": 0.0,
+   "leaves_above_1e-6": 0,
+   "leaves_above_1e-3": 0,
+   "leaves_above_1e-2": 0,
+   "worst": [
+    {
+     "key": "/room_limit_for_320K_C/recommended_nominal_heat",
+     "committed": 30.966431761263493,
+     "rerun": 30.966431761263493,
+     "rel": 0.0
+    },
+    {
+     "key": "/room_limit_for_320K_C/recommended_full_power",
+     "committed": 21.726054277908588,
+     "rerun": 21.726054277908588,
+     "rel": 0.0
+    },
+    {
+     "key": "/pump_on_minus_off_baseline/rod_K",
+     "committed": 6.969984792776131,
+     "rerun": 6.969984792776131,
+     "rel": 0.0
+    },
+    {
+     "key": "/pump_on_minus_off_baseline/ring_K",
+     "committed": 10.19403547006982,
+     "rerun": 10.19403547006982,
+     "rel": 0.0
+    },
+    {
+     "key": "/pump_on_minus_off_baseline/resonator_shift_khz",
+     "committed": -139.29242159471664,
+     "rerun": -139.29242159471664,
+     "rel": 0.0
+    },
+    {
+     "key": "/pump_on_minus_off_baseline/magnet_mean_K",
+     "committed": 0.45359718616202827,
+     "rerun": 0.45359718616202827,
+     "rel": 0.0
+    },
+    {
+     "key": "/pump_on_minus_off_baseline/line_shift_D_khz",
+     "committed": 1646.4284640728329,
+     "rerun": 1646.4284640728329,
+     "rel": 0.0
+    },
+    {
+     "key": "/pump_on_minus_off_baseline/field_change_uT",
+     "committed": -71.66835541360047,
+     "rerun": -71.66835541360047,
+     "rel": 0.0
+    }
+   ],
+   "missing_in_rerun": [],
+   "new_keys": 0,
+   "non_numeric_differences": []
+  },
+  "system/s4_partition": {
+   "exit_code": 0,
+   "seconds": 2.3,
+   "numeric_leaves": 194,
+   "max_relative_difference": 0.0,
+   "leaves_above_1e-6": 0,
+   "leaves_above_1e-3": 0,
+   "leaves_above_1e-2": 0,
+   "worst": [
+    {
+     "key": "/summary/maser_module_kg",
+     "committed": 12.290629689333096,
+     "rerun": 12.290629689333096,
+     "rel": 0.0
+    },
+    {
+     "key": "/summary/maser_module_avg_W",
+     "committed": 74.38,
+     "rerun": 74.38,
+     "rel": 0.0
+    },
+    {
+     "key": "/summary/imaging_system_avg_W",
+     "committed": 44.8,
+     "rerun": 44.8,
+     "rel": 0.0
+    },
+    {
+     "key": "/summary/head_kg",
+     "committed": 1.3030207426257767,
+     "rerun": 1.3030207426257767,
+     "rel": 0.0
+    },
+    {
+     "key": "/summary/head_W",
+     "committed": 1.8,
+     "rerun": 1.8,
+     "rel": 0.0
+    },
+    {
+     "key": "/summary/base_peak_W",
+     "committed": 430.0,
+     "rerun": 430.0,
+     "rel": 0.0
+    },
+    {
+     "key": "/summary/base_kg",
+     "committed": 7.8500000000000005,
+     "rerun": 7.8500000000000005,
+     "rel": 0.0
+    },
+    {
+     "key": "/summary/base_avg_W",
+     "committed": 43.0,
+     "rerun": 43.0,
+     "rel": 0.0
+    }
+   ],
+   "missing_in_rerun": [],
+   "new_keys": 0,
+   "non_numeric_differences": []
+  },
+  "system/s5_head_thermal": {
+   "exit_code": 0,
+   "seconds": 22.4,
+   "numeric_leaves": 3211,
+   "max_relative_difference": 0.0,
+   "leaves_above_1e-6": 0,
+   "leaves_above_1e-3": 0,
+   "leaves_above_1e-2": 0,
+   "worst": [
+    {
+     "key": "/limits/same, value above which the accompanying documents must state the temperature C",
+     "committed": 41.0,
+     "rerun": 41.0,
+     "rel": 0.0
+    },
+    {
+     "key": "/limits/IEC 60601-1:2005 applied part in contact for 10 min or more, absolute maximum C",
+     "committed": 43.0,
+     "rerun": 43.0,
+     "rel": 0.0
+    },
+    {
+     "key": "/housing_lumped/surface_m2",
+     "committed": 0.03266251050084236,
+     "rerun": 0.03266251050084236,
+     "rel": 0.0
+    },
+    {
+     "key": "/housing_lumped/power_for_16_K_mean_surface_rise_W",
+     "committed": 4.7034015121212995,
+     "rerun": 4.7034015121212995,
+     "rel": 0.0
+    },
+    {
+     "key": "/housing_lumped/W_per_K_at_9_W_m2K",
+     "committed": 0.2939625945075812,
+     "rerun": 0.2939625945075812,
+     "rel": 0.0
+    },
+    {
+     "key": "/former_conductivity_scan/5.0 W/m/K",
+     "committed": 41.20341059697978,
+     "rerun": 41.20341059697978,
+     "rel": 0.0
+    },
+    {
+     "key": "/former_conductivity_scan/3.0 W/m/K",
+     "committed": 41.44477949999077,
+     "rerun": 41.44477949999077,
+     "rel": 0.0
+    },
+    {
+     "key": "/former_conductivity_scan/25.0 W/m/K",
+     "committed": 40.809849165632784,
+     "rerun": 40.809849165632784,
+     "rel": 0.0
+    }
+   ],
+   "missing_in_rerun": [],
+   "new_keys": 0,
+   "non_numeric_differences": []
+  },
+  "system/s6_static_field": {
+   "exit_code": 0,
+   "seconds": 30.1,
+   "numeric_leaves": 588,
+   "max_relative_difference": 0.0,
+   "leaves_above_1e-6": 0,
+   "leaves_above_1e-3": 0,
+   "leaves_above_1e-2": 0,
+   "worst": [
+    {
+     "key": "/X_maser_magnet/n_bars",
+     "committed": 60,
+     "rerun": 60,
+     "rel": 0.0
+    },
+    {
+     "key": "/X_maser_magnet/mass_kg",
+     "committed": 0.8784719999999999,
+     "rerun": 0.8784719999999999,
+     "rel": 0.0
+    },
+    {
+     "key": "/X_maser_magnet/magnet_memo_values/torque_Nm",
+     "committed": 0.27,
+     "rerun": 0.27,
+     "rel": 0.0
+    },
+    {
+     "key": "/X_maser_magnet/magnet_memo_values/half_stack_repulsion_N",
+     "committed": 219.0,
+     "rerun": 219.0,
+     "rel": 0.0
+    },
+    {
+     "key": "/X_maser_magnet/magnet_memo_values/force_N",
+     "committed": 28.0,
+     "rerun": 28.0,
+     "rel": 0.0
+    },
+    {
+     "key": "/X_maser_magnet/magnet_memo_mT",
+     "committed": 452.11,
+     "rerun": 452.11,
+     "rel": 0.0
+    },
+    {
+     "key": "/X_maser_magnet/largest_force_on_a_bar_N",
+     "committed": 28.038011370871423,
+     "rerun": 28.038011370871423,
+     "rel": 0.0
+    },
+    {
+     "key": "/X_maser_magnet/largest_axial_torque_on_a_bar_Nm",
+     "committed": 0.2683313170577064,
+     "rerun": 0.2683313170577064,
+     "rel": 0.0
+    }
+   ],
+   "missing_in_rerun": [],
+   "new_keys": 0,
+   "non_numeric_differences": []
+  },
+  "system/s7_laser_safety": {
+   "exit_code": 0,
+   "seconds": 2.8,
+   "numeric_leaves": 78,
+   "max_relative_difference": 0.0,
+   "leaves_above_1e-6": 0,
+   "leaves_above_1e-3": 0,
+   "leaves_above_1e-2": 0,
+   "worst": [
+    {
+     "key": "/class_limits_visible_cw_mW/Class 3R",
+     "committed": 5.0,
+     "rerun": 5.0,
+     "rel": 0.0
+    },
+    {
+     "key": "/class_limits_visible_cw_mW/Class 3B",
+     "committed": 500.0,
+     "rerun": 500.0,
+     "rel": 0.0
+    },
+    {
+     "key": "/class_limits_visible_cw_mW/Class 2",
+     "committed": 1.0,
+     "rerun": 1.0,
+     "rel": 0.0
+    },
+    {
+     "key": "/class_limits_visible_cw_mW/Class 1 (derived above)",
+     "committed": 0.39,
+     "rerun": 0.39,
+     "rel": 0.0
+    },
+    {
+     "key": "/V_validation[2]/rel_error",
+     "committed": -0.013217692141667459,
+     "rerun": -0.013217692141667459,
+     "rel": 0.0
+    },
+    {
+     "key": "/V_validation[2]/model",
+     "committed": 0.3848451000647497,
+     "rerun": 0.3848451000647497,
+     "rel": 0.0
+    },
+    {
+     "key": "/V_validation[2]/exact",
+     "committed": 0.39,
+     "rerun": 0.39,
+     "rel": 0.0
+    },
+    {
+     "key": "/V_validation[1]/rel_error",
+     "committed": -0.02034431213608001,
+     "rerun": -0.02034431213608001,
+     "rel": 0.0
+    }
+   ],
+   "missing_in_rerun": [],
+   "new_keys": 0,
+   "non_numeric_differences": []
+  },
+  "system/s8_emf_safety": {
+   "exit_code": 0,
+   "seconds": 17.1,
+   "numeric_leaves": 143,
+   "max_relative_difference": 0.0,
+   "leaves_above_1e-6": 0,
+   "leaves_above_1e-3": 0,
+   "leaves_above_1e-2": 0,
+   "worst": [
+    {
+     "key": "/R_rf/validation_tissue_resistance_rel_error",
+     "committed": -0.00925713676168849,
+     "rerun": -0.00925713676168849,
+     "rel": 0.0
+    },
+    {
+     "key": "/R_rf/validation_loop_Bz_axis/rel_error",
+     "committed": 2.0576966575092115e-08,
+     "rerun": 2.0576966575092115e-08,
+     "rel": 0.0
+    },
+    {
+     "key": "/R_rf/validation_loop_Bz_axis/model",
+     "committed": 2.4148851917451937e-05,
+     "rerun": 2.4148851917451937e-05,
+     "rel": 0.0
+    },
+    {
+     "key": "/R_rf/validation_loop_Bz_axis/exact",
+     "committed": 2.414885142054183e-05,
+     "rerun": 2.414885142054183e-05,
+     "rel": 0.0
+    },
+    {
+     "key": "/R_rf/tissue_resistance_mOhm_at_3.68MHz",
+     "committed": 1.5851885811812985,
+     "rerun": 1.5851885811812985,
+     "rel": 0.0
+    },
+    {
+     "key": "/R_rf/ten_gram_cube_side_mm",
+     "committed": 21.196796658966534,
+     "rerun": 21.196796658966534,
+     "rel": 0.0
+    },
+    {
+     "key": "/R_rf/margin_at_1W_worst",
+     "committed": 26.505839820043576,
+     "rerun": 26.505839820043576,
+     "rel": 0.0
+    },
+    {
+     "key": "/R_rf/limits_W_per_kg/local 10 g, head and trunk",
+     "committed": 10.0,
+     "rerun": 10.0,
+     "rel": 0.0
+    }
+   ],
+   "missing_in_rerun": [],
+   "new_keys": 0,
+   "non_numeric_differences": []
+  },
+  "system/s9_plate_tolerance": {
+   "exit_code": 0,
+   "seconds": 4.2,
+   "numeric_leaves": 162,
+   "max_relative_difference": 0.0,
+   "leaves_above_1e-6": 0,
+   "leaves_above_1e-3": 0,
+   "leaves_above_1e-2": 0,
+   "worst": [
+    {
+     "key": "/tiers/T3 catalogue cubes, unsorted (2 %, 1.0 deg, 0.10 mm)/slice_tilt_deg_p95[3]",
+     "committed": 1.271125007132829,
+     "rerun": 1.271125007132829,
+     "rel": 0.0
+    },
+    {
+     "key": "/tiers/T3 catalogue cubes, unsorted (2 %, 1.0 deg, 0.10 mm)/slice_tilt_deg_p95[2]",
+     "committed": 2.067144329562131,
+     "rerun": 2.067144329562131,
+     "rel": 0.0
+    },
+    {
+     "key": "/tiers/T3 catalogue cubes, unsorted (2 %, 1.0 deg, 0.10 mm)/slice_tilt_deg_p95[1]",
+     "committed": 3.9179351998184444,
+     "rerun": 3.9179351998184444,
+     "rel": 0.0
+    },
+    {
+     "key": "/tiers/T3 catalogue cubes, unsorted (2 %, 1.0 deg, 0.10 mm)/slice_tilt_deg_p95[0]",
+     "committed": 9.078568551603288,
+     "rerun": 9.078568551603288,
+     "rel": 0.0
+    },
+    {
+     "key": "/tiers/T3 catalogue cubes, unsorted (2 %, 1.0 deg, 0.10 mm)/slice_shape_rms_uT_p95[3]",
+     "committed": 204.47334365687243,
+     "rerun": 204.47334365687243,
+     "rel": 0.0
+    },
+    {
+     "key": "/tiers/T3 catalogue cubes, unsorted (2 %, 1.0 deg, 0.10 mm)/slice_shape_rms_uT_p95[2]",
+     "committed": 366.4402831035672,
+     "rerun": 366.4402831035672,
+     "rel": 0.0
+    },
+    {
+     "key": "/tiers/T3 catalogue cubes, unsorted (2 %, 1.0 deg, 0.10 mm)/slice_shape_rms_uT_p95[1]",
+     "committed": 730.9484029483593,
+     "rerun": 730.9484029483593,
+     "rel": 0.0
+    },
+    {
+     "key": "/tiers/T3 catalogue cubes, unsorted (2 %, 1.0 deg, 0.10 mm)/slice_shape_rms_uT_p95[0]",
+     "committed": 1674.0913968448117,
+     "rerun": 1674.0913968448117,
+     "rel": 0.0
+    }
+   ],
+   "missing_in_rerun": [],
+   "new_keys": 0,
+   "non_numeric_differences": []
+  },
+  "system/s10_tuning_bank": {
+   "exit_code": 0,
+   "seconds": 2.6,
+   "numeric_leaves": 394,
+   "max_relative_difference": 0.0,
+   "leaves_above_1e-6": 0,
+   "leaves_above_1e-3": 0,
+   "leaves_above_1e-2": 0,
+   "worst": [
+    {
+     "key": "/transmit_peak_power_W/5 mm/thermometer_bank",
+     "committed": 21.07765435466765,
+     "rerun": 21.07765435466765,
+     "rel": 0.0
+    },
+    {
+     "key": "/transmit_peak_power_W/5 mm/coil_alone",
+     "committed": 20.7,
+     "rerun": 20.7,
+     "rel": 0.0
+    },
+    {
+     "key": "/transmit_peak_power_W/5 mm/binary_bank_one_diode",
+     "committed": 21.169978546347643,
+     "rerun": 21.169978546347643,
+     "rel": 0.0
+    },
+    {
+     "key": "/transmit_peak_power_W/20 mm/thermometer_bank",
+     "committed": 74.67476140468509,
+     "rerun": 74.67476140468509,
+     "rel": 0.0
+    },
+    {
+     "key": "/transmit_peak_power_W/20 mm/coil_alone",
+     "committed": 63.1,
+     "rerun": 63.1,
+     "rel": 0.0
+    },
+    {
+     "key": "/transmit_peak_power_W/20 mm/binary_bank_one_diode",
+     "committed": 147.61000646703505,
+     "rerun": 147.61000646703505,
+     "rel": 0.0
+    },
+    {
+     "key": "/transmit_peak_power_W/15 mm/thermometer_bank",
+     "committed": 103.56260552785959,
+     "rerun": 103.56260552785959,
+     "rel": 0.0
+    },
+    {
+     "key": "/transmit_peak_power_W/15 mm/coil_alone",
+     "committed": 88.6,
+     "rerun": 88.6,
+     "rel": 0.0
+    }
+   ],
+   "missing_in_rerun": [],
+   "new_keys": 0,
+   "non_numeric_differences": []
+  }
+ },
+ "numpy": "2.4.3",
+ "scipy": "1.17.1"
+}

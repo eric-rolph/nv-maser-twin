@@ -1,0 +1,293 @@
+{
+ "script": "studies/design_basis/resonator/s7_thermal/run.py",
+ "V_validation": [
+  {
+   "case": "uniformly heated rod between two sinks",
+   "t_max_K": 6.410644858750685,
+   "t_max_exact_K": 6.410644861381391,
+   "t_mean_K": 4.273763239205364,
+   "t_mean_exact_K": 4.273763240920927,
+   "err_max_pct": -4.103651862763513e-08,
+   "err_mean_pct": -4.014175658539898e-08
+  },
+  {
+   "case": "radial conduction through a tube wall",
+   "t_core_K": 10.40772279207302,
+   "exact_K": 10.407712873989874,
+   "err_pct": 9.529551079356935e-05
+  }
+ ],
+ "T1_holder_variants": {
+  "XF baseline: stepped sapphire rods both sides, 10 um adhesive (h_c 3e4 W/m2/K)": {
+   "power_w": 1.7199000000000002,
+   "sample_volume_mm3": 6.615,
+   "r_th_K_per_W": 13.178221174278763,
+   "diamond_rise_K": 22.665222597642046,
+   "diamond_max_rise_K": 22.691859489993636,
+   "ring_rise_K": 6.070408011980007,
+   "rod_rise_K": 3.6545648090627147,
+   "spacer_rise_K": 3.280399532384302
+  },
+  "  thin optical bond (h_c 1e5: 2-3 um of adhesive)": {
+   "power_w": 1.7199000000000002,
+   "sample_volume_mm3": 6.615,
+   "r_th_K_per_W": 9.5161026219026,
+   "diamond_rise_K": 16.366744899410286,
+   "diamond_max_rise_K": 16.393623232859262,
+   "ring_rise_K": 5.849536086937466,
+   "rod_rise_K": 3.65711099202733,
+   "spacer_rise_K": 3.207764921462682
+  },
+  "  dry pressed contact (h_c 5e3)": {
+   "power_w": 1.7199000000000002,
+   "sample_volume_mm3": 6.615,
+   "r_th_K_per_W": 38.05273203593509,
+   "diamond_rise_K": 65.44689382860476,
+   "diamond_max_rise_K": 65.47328114127924,
+   "ring_rise_K": 7.6039087294804375,
+   "rod_rise_K": 3.6366143143912666,
+   "spacer_rise_K": 3.7850547579880294
+  },
+  "  ideal contact (h_c 1e6)": {
+   "power_w": 1.7199000000000002,
+   "sample_volume_mm3": 6.615,
+   "r_th_K_per_W": 8.027772214713465,
+   "diamond_rise_K": 13.80696543208569,
+   "diamond_max_rise_K": 13.834344815464592,
+   "ring_rise_K": 5.772147757064845,
+   "rod_rise_K": 3.6579107135080093,
+   "spacer_rise_K": 3.182443185815226
+  },
+  "  rods not bonded into the counterbores (0.1 mm gas gap)": {
+   "power_w": 1.7199000000000002,
+   "sample_volume_mm3": 6.615,
+   "r_th_K_per_W": 13.517377137060235,
+   "diamond_rise_K": 23.2485369380299,
+   "diamond_max_rise_K": 23.275173337849,
+   "ring_rise_K": 6.531436592373393,
+   "rod_rise_K": 4.18106926197137,
+   "spacer_rise_K": 3.6050282518933967
+  },
+  "  rods soldered or brazed into the counterbores (k 50)": {
+   "power_w": 1.7199000000000002,
+   "sample_volume_mm3": 6.615,
+   "r_th_K_per_W": 12.477591150023697,
+   "diamond_rise_K": 21.46020901892576,
+   "diamond_max_rise_K": 21.486846925859794,
+   "ring_rise_K": 5.117105110772101,
+   "rod_rise_K": 2.59194064267826,
+   "spacer_rise_K": 2.6081502913191077
+  },
+  "  step flush with the ring face": {
+   "power_w": 1.7199000000000002,
+   "sample_volume_mm3": 6.615,
+   "r_th_K_per_W": 12.515258568018359,
+   "diamond_rise_K": 21.524993211134777,
+   "diamond_max_rise_K": 21.55164135991001,
+   "ring_rise_K": 6.229125391098132,
+   "rod_rise_K": 3.7043954923398505,
+   "spacer_rise_K": 3.3589853112927304
+  },
+  "  one rod only (bottom)": {
+   "power_w": 1.7199000000000002,
+   "sample_volume_mm3": 6.615,
+   "r_th_K_per_W": 26.03959097818001,
+   "diamond_rise_K": 44.7854925233718,
+   "diamond_max_rise_K": 44.88930549956763,
+   "ring_rise_K": 10.095912683907592,
+   "rod_rise_K": 7.17491504347657,
+   "spacer_rise_K": 5.210616932285947
+  },
+  "  helium instead of air in the can (k 0.15)": {
+   "power_w": 1.7199000000000002,
+   "sample_volume_mm3": 6.615,
+   "r_th_K_per_W": 12.570724077190054,
+   "diamond_rise_K": 21.620388340359177,
+   "diamond_max_rise_K": 21.64681056340504,
+   "ring_rise_K": 7.668601532625932,
+   "rod_rise_K": 3.4758885894912814,
+   "spacer_rise_K": 3.7951146500747774
+  },
+  "straight sapphire rods 2.8 mm, 10 um adhesive": {
+   "power_w": 1.7199000000000002,
+   "sample_volume_mm3": 6.615,
+   "r_th_K_per_W": 19.320840104437234,
+   "diamond_rise_K": 33.2299128956216,
+   "diamond_max_rise_K": 33.25652402251703,
+   "ring_rise_K": 10.754075661171937,
+   "rod_rise_K": 9.112917799634582,
+   "spacer_rise_K": 5.282215371875767
+  },
+  "straight sapphire rods 2.8 mm, thin bond": {
+   "power_w": 1.7199000000000002,
+   "sample_volume_mm3": 6.615,
+   "r_th_K_per_W": 15.676152375420747,
+   "diamond_rise_K": 26.961414470486147,
+   "diamond_max_rise_K": 26.988265094249396,
+   "ring_rise_K": 10.464708535252957,
+   "rod_rise_K": 9.124259797098079,
+   "spacer_rise_K": 5.1521357838334225
+  },
+  "straight polycrystalline diamond rods (k 1500), 10 um adhesive": {
+   "power_w": 1.7199000000000002,
+   "sample_volume_mm3": 6.615,
+   "r_th_K_per_W": 6.988594217304683,
+   "diamond_rise_K": 12.019683194342326,
+   "diamond_max_rise_K": 12.0461970231919,
+   "ring_rise_K": 1.879392723450172,
+   "rod_rise_K": 2.53475355346471,
+   "spacer_rise_K": 0.9307568419399772
+  },
+  "straight polycrystalline diamond rods, thin bond": {
+   "power_w": 1.7199000000000002,
+   "sample_volume_mm3": 6.615,
+   "r_th_K_per_W": 3.3271943667926696,
+   "diamond_rise_K": 5.722441591446713,
+   "diamond_max_rise_K": 5.74898367109783,
+   "ring_rise_K": 1.572223689214989,
+   "rod_rise_K": 2.537907316752712,
+   "spacer_rise_K": 0.7921650557790613
+  },
+  "no rods (quartz-tube holder of the published masers), still air": {
+   "power_w": 1.7199000000000002,
+   "sample_volume_mm3": 6.615,
+   "r_th_K_per_W": 946.8058449496107,
+   "diamond_rise_K": 1628.4113727288357,
+   "diamond_max_rise_K": 1628.4326234432247,
+   "ring_rise_K": 228.17391810144292,
+   "rod_rise_K": 152.7479205568227,
+   "spacer_rise_K": 107.89487945582123
+  },
+  "no rods, still helium": {
+   "power_w": 1.7199000000000002,
+   "sample_volume_mm3": 6.615,
+   "r_th_K_per_W": 210.445210769352,
+   "diamond_rise_K": 361.94471800220856,
+   "diamond_max_rise_K": 361.9660053611167,
+   "ring_rise_K": 113.30741295110838,
+   "rod_rise_K": 49.8272003746544,
+   "spacer_rise_K": 49.78044737872564
+  },
+  "tile 2.0 x 2.0 x 1.0 mm (4.0 mm3)": {
+   "power_w": 1.0399999999999998,
+   "sample_volume_mm3": 3.9999999999999996,
+   "r_th_K_per_W": 12.906233090241624,
+   "diamond_rise_K": 13.422482413851286,
+   "diamond_max_rise_K": 13.42936057522371,
+   "ring_rise_K": 4.099408341235654,
+   "rod_rise_K": 2.387040794534282,
+   "spacer_rise_K": 2.1256380235818684
+  },
+  "tile 2.0 x 2.0 x 1.5 mm (6.0 mm3)": {
+   "power_w": 1.5599999999999998,
+   "sample_volume_mm3": 5.999999999999999,
+   "r_th_K_per_W": 12.384657720825084,
+   "diamond_rise_K": 19.320066044487127,
+   "diamond_max_rise_K": 19.334178652667894,
+   "ring_rise_K": 5.928019807997004,
+   "rod_rise_K": 3.4542418890141695,
+   "spacer_rise_K": 3.115464826969996
+  },
+  "compact can 14 x 10 mm, strip stack": {
+   "power_w": 1.7199000000000002,
+   "sample_volume_mm3": 6.615,
+   "r_th_K_per_W": 12.475359734791589,
+   "diamond_rise_K": 21.456371207868056,
+   "diamond_max_rise_K": 21.483007471018063,
+   "ring_rise_K": 4.702716086412214,
+   "rod_rise_K": 3.1249475343674002,
+   "spacer_rise_K": 2.4759052502774477
+  },
+  "tilted plate pair as a disc of equal face area (6.0 mm2 per side, 6.0 mm3), 10 um adhesive": {
+   "power_w": 1.563107605509772,
+   "sample_volume_mm3": 6.011952328883738,
+   "r_th_K_per_W": 11.189793585293572,
+   "diamond_rise_K": 17.49085145725684,
+   "diamond_max_rise_K": 17.497474019406678,
+   "ring_rise_K": 6.827655126863027,
+   "rod_rise_K": 3.578382218139533,
+   "spacer_rise_K": 3.413384791461314
+  },
+  "tilted plate pair as a disc of equal face area, thin bond (h_c 1e5)": {
+   "power_w": 1.563107605509772,
+   "sample_volume_mm3": 6.011952328883738,
+   "r_th_K_per_W": 9.296923454047311,
+   "diamond_rise_K": 14.532091758863531,
+   "diamond_max_rise_K": 14.538828499092178,
+   "ring_rise_K": 6.574563408887165,
+   "rod_rise_K": 3.5819070188849738,
+   "spacer_rise_K": 3.330448766240471
+  },
+  "tilted plate pair as a disc of equal face area, 1.72 W, 10 um adhesive": {
+   "power_w": 1.72,
+   "sample_volume_mm3": 6.011952328883738,
+   "r_th_K_per_W": 11.189793585293575,
+   "diamond_rise_K": 19.24644496670495,
+   "diamond_max_rise_K": 19.25373224933194,
+   "ring_rise_K": 7.51296121700752,
+   "rod_rise_K": 3.9375519596379562,
+   "spacer_rise_K": 3.7559933945806363
+  }
+ },
+ "T3_heat_absorbed_in_the_ring": {
+  "silica spacer tubes (k 1.4)": {
+   "power_w": 0.1,
+   "sample_volume_mm3": 6.615,
+   "diamond_rise_K": 0.3529512187906279,
+   "diamond_max_rise_K": 5.567795969378883,
+   "ring_rise_K": 5.4266856027388215,
+   "rod_rise_K": 0.15137323693406618,
+   "spacer_rise_K": 1.911280222162502,
+   "ring_K_per_W": 54.266856027388215,
+   "ring_drift_khz_per_W_code0": 287.2344689529658
+  },
+  "sapphire spacer tubes (k 38)": {
+   "power_w": 0.1,
+   "sample_volume_mm3": 6.615,
+   "diamond_rise_K": 0.06336254099616935,
+   "diamond_max_rise_K": 1.1991133695361111,
+   "ring_rise_K": 1.0341511218767803,
+   "rod_rise_K": 0.025745736151910878,
+   "spacer_rise_K": 0.2652282610254183,
+   "ring_K_per_W": 10.341511218767803,
+   "ring_drift_khz_per_W_code0": 54.73761888093798
+  },
+  "silica tubes, helium in the can": {
+   "power_w": 0.1,
+   "sample_volume_mm3": 6.615,
+   "diamond_rise_K": 0.44587484927181437,
+   "diamond_max_rise_K": 2.038932458299094,
+   "ring_rise_K": 1.9156508554769476,
+   "rod_rise_K": 0.1696245283070473,
+   "spacer_rise_K": 0.49987372916509165,
+   "ring_K_per_W": 19.156508554769474,
+   "ring_drift_khz_per_W_code0": 101.39539978039483
+  }
+ },
+ "T1_limits": {
+  "GM-23_diamond_max_K": 320.0,
+  "GM-24_r_th_max_K_per_W": 15.0,
+  "allowed_rise_K_for_can_at_298K": 22.0,
+  "allowed_rise_K_for_can_at_308K": 12.0
+ },
+ "T2_frequency_drift_at_full_pump": {
+  "pe_ring": 0.8972771794863068,
+  "pe_rod": 0.039357944449659385,
+  "pe_sample": 0.0027327707239748204,
+  "pe_spacer": 0.011376043977675498,
+  "df_ring_khz": -1.7817864715504268,
+  "df_rods_khz": -84.575661340749,
+  "df_diamond_khz": -3.0350039815932273,
+  "df_total_khz": -89.39245179389265,
+  "loaded_linewidth_khz_at_QL_3000": 3266.6666666666665,
+  "loaded_linewidth_khz_at_QL_14000": 700.0,
+  "same_heating_in_SrTiO3_at_1p47GHz_mhz": 15.169949621938034,
+  "same_heating_in_sapphire_ring_mhz": -4.164299896218284
+ },
+ "time_constants_s": {
+  "diamond": 0.15569620257890432,
+  "rods": 4.3231397764849415,
+  "note": "lumped heat capacity x resistance (E): seconds, so the pump can be gated with the acquisition"
+ },
+ "runtime_s": 19.3137264251709
+}

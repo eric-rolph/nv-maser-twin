@@ -1,0 +1,1080 @@
+{
+ "script": "studies/design_basis/resonator/s8_modes/run.py",
+ "V_validation": {
+  "rows": [
+   {
+    "case": "empty can 18 x 12 mm",
+    "m": 0,
+    "h_mm": 0.5,
+    "mode": "TM011",
+    "f_ghz": 17.851092925367702,
+    "f_exact_ghz": 17.848675434134936,
+    "err_pct": 0.013544373316021208
+   },
+   {
+    "case": "empty can 18 x 12 mm",
+    "m": 0,
+    "h_mm": 0.5,
+    "mode": "TE011",
+    "f_ghz": 24.03090883141675,
+    "f_exact_ghz": 23.847076961260008,
+    "err_pct": 0.7708780009196836
+   },
+   {
+    "case": "empty can 18 x 12 mm",
+    "m": 0,
+    "h_mm": 0.5,
+    "mode": "TM012",
+    "f_ghz": 28.049319672530988,
+    "f_exact_ghz": 28.047760522815086,
+    "err_pct": 0.005558909826808289
+   },
+   {
+    "case": "empty can 18 x 12 mm",
+    "m": 0,
+    "h_mm": 0.5,
+    "mode": "TM020",
+    "f_ghz": 29.202240397215785,
+    "f_exact_ghz": 29.264664411249328,
+    "err_pct": -0.2133084909374361
+   },
+   {
+    "case": "empty can 18 x 12 mm",
+    "m": 0,
+    "h_mm": 0.25,
+    "mode": "TM011",
+    "f_ghz": 17.849279987690455,
+    "f_exact_ghz": 17.848675434134936,
+    "err_pct": 0.003387105994212547
+   },
+   {
+    "case": "empty can 18 x 12 mm",
+    "m": 0,
+    "h_mm": 0.25,
+    "mode": "TE011",
+    "f_ghz": 23.89772600482226,
+    "f_exact_ghz": 23.847076961260008,
+    "err_pct": 0.2123909930115575
+   },
+   {
+    "case": "empty can 18 x 12 mm",
+    "m": 0,
+    "h_mm": 0.25,
+    "mode": "TM012",
+    "f_ghz": 28.048158067733706,
+    "f_exact_ghz": 28.047760522815086,
+    "err_pct": 0.0014173855994448203
+   },
+   {
+    "case": "empty can 18 x 12 mm",
+    "m": 0,
+    "h_mm": 0.25,
+    "mode": "TM020",
+    "f_ghz": 29.249059570154326,
+    "f_exact_ghz": 29.264664411249328,
+    "err_pct": -0.05332315066289839
+   },
+   {
+    "case": "empty can 18 x 12 mm",
+    "m": 1,
+    "h_mm": 0.5,
+    "mode": "TE111",
+    "f_ghz": 15.873903940435628,
+    "f_exact_ghz": 15.852807703560062,
+    "err_pct": 0.1330757129592186
+   },
+   {
+    "case": "empty can 18 x 12 mm",
+    "m": 1,
+    "h_mm": 0.5,
+    "mode": "TM110",
+    "f_ghz": 20.334186309540424,
+    "f_exact_ghz": 20.31376859174323,
+    "err_pct": 0.10051171797582636
+   },
+   {
+    "case": "empty can 18 x 12 mm",
+    "m": 1,
+    "h_mm": 0.5,
+    "mode": "TM111",
+    "f_ghz": 23.88780476416701,
+    "f_exact_ghz": 23.847076961260008,
+    "err_pct": 0.17078740079199406
+   },
+   {
+    "case": "empty can 18 x 12 mm",
+    "m": 1,
+    "h_mm": 0.5,
+    "mode": "TE112",
+    "f_ghz": 26.866506690037085,
+    "f_exact_ghz": 26.821878526273018,
+    "err_pct": 0.16638716680619225
+   },
+   {
+    "case": "empty can 18 x 12 mm",
+    "m": 1,
+    "h_mm": 0.25,
+    "mode": "TE111",
+    "f_ghz": 15.858544055774852,
+    "f_exact_ghz": 15.852807703560062,
+    "err_pct": 0.03618508671812126
+   },
+   {
+    "case": "empty can 18 x 12 mm",
+    "m": 1,
+    "h_mm": 0.25,
+    "mode": "TM110",
+    "f_ghz": 20.320297075160322,
+    "f_exact_ghz": 20.31376859174323,
+    "err_pct": 0.03213821890117874
+   },
+   {
+    "case": "empty can 18 x 12 mm",
+    "m": 1,
+    "h_mm": 0.25,
+    "mode": "TM111",
+    "f_ghz": 23.858905104246112,
+    "f_exact_ghz": 23.847076961260008,
+    "err_pct": 0.049599969863467486
+   },
+   {
+    "case": "empty can 18 x 12 mm",
+    "m": 1,
+    "h_mm": 0.25,
+    "mode": "TE112",
+    "f_ghz": 26.834269793951627,
+    "f_exact_ghz": 26.821878526273018,
+    "err_pct": 0.046198358800531025
+   },
+   {
+    "case": "empty can 18 x 12 mm",
+    "m": 2,
+    "h_mm": 0.5,
+    "mode": "TE211",
+    "f_ghz": 20.470643459586338,
+    "f_exact_ghz": 20.450315837247256,
+    "err_pct": 0.09940004105979394
+   },
+   {
+    "case": "empty can 18 x 12 mm",
+    "m": 2,
+    "h_mm": 0.5,
+    "mode": "TM210",
+    "f_ghz": 27.22383083882621,
+    "f_exact_ghz": 27.22647401061869,
+    "err_pct": -0.009708094377003373
+   },
+   {
+    "case": "empty can 18 x 12 mm",
+    "m": 2,
+    "h_mm": 0.5,
+    "mode": "TE212",
+    "f_ghz": 29.802221739328,
+    "f_exact_ghz": 29.771077801034654,
+    "err_pct": 0.10461138995869756
+   },
+   {
+    "case": "empty can 18 x 12 mm",
+    "m": 2,
+    "h_mm": 0.5,
+    "mode": "TM211",
+    "f_ghz": 29.97286235312534,
+    "f_exact_ghz": 29.95521277254193,
+    "err_pct": 0.0589198972393401
+   },
+   {
+    "case": "empty can 18 x 12 mm",
+    "m": 2,
+    "h_mm": 0.25,
+    "mode": "TE211",
+    "f_ghz": 20.455410161797847,
+    "f_exact_ghz": 20.450315837247256,
+    "err_pct": 0.024910737766270508
+   },
+   {
+    "case": "empty can 18 x 12 mm",
+    "m": 2,
+    "h_mm": 0.25,
+    "mode": "TM210",
+    "f_ghz": 27.225805022145686,
+    "f_exact_ghz": 27.22647401061869,
+    "err_pct": -0.002457124902566221
+   },
+   {
+    "case": "empty can 18 x 12 mm",
+    "m": 2,
+    "h_mm": 0.25,
+    "mode": "TE212",
+    "f_ghz": 29.77911753213406,
+    "f_exact_ghz": 29.771077801034654,
+    "err_pct": 0.027005173118466175
+   },
+   {
+    "case": "empty can 18 x 12 mm",
+    "m": 2,
+    "h_mm": 0.25,
+    "mode": "TM211",
+    "f_ghz": 29.95947205372046,
+    "f_exact_ghz": 29.95521277254193,
+    "err_pct": 0.014218831329526616
+   },
+   {
+    "case": "filled, uniaxial eps_perp 86 / eps_par 165",
+    "m": 0,
+    "h_mm": 0.5,
+    "mode": "TM011",
+    "f_ghz": 1.673299117240261,
+    "f_exact_ghz": 1.6731546459605409,
+    "err_pct": 0.008634663870954462
+   },
+   {
+    "case": "filled, uniaxial eps_perp 86 / eps_par 165",
+    "m": 0,
+    "h_mm": 0.5,
+    "mode": "TM020",
+    "f_ghz": 2.2755153828922197,
+    "f_exact_ghz": 2.27825103453989,
+    "err_pct": -0.12007683113914869
+   },
+   {
+    "case": "filled, uniaxial eps_perp 86 / eps_par 165",
+    "m": 0,
+    "h_mm": 0.5,
+    "mode": "TE011",
+    "f_ghz": 2.591319541890668,
+    "f_exact_ghz": 2.5714964415284918,
+    "err_pct": 0.7708780009197058
+   },
+   {
+    "case": "filled, uniaxial eps_perp 86 / eps_par 165",
+    "m": 0,
+    "h_mm": 0.5,
+    "mode": "TM021",
+    "f_ghz": 2.646910113846533,
+    "f_exact_ghz": 2.6466536000536625,
+    "err_pct": 0.00969200475897658
+   },
+   {
+    "case": "filled, uniaxial eps_perp 86 / eps_par 165",
+    "m": 0,
+    "h_mm": 0.25,
+    "mode": "TM011",
+    "f_ghz": 1.6731907350801776,
+    "f_exact_ghz": 1.6731546459605409,
+    "err_pct": 0.0021569506275964656
+   },
+   {
+    "case": "filled, uniaxial eps_perp 86 / eps_par 165",
+    "m": 0,
+    "h_mm": 0.25,
+    "mode": "TM020",
+    "f_ghz": 2.277569678669858,
+    "f_exact_ghz": 2.27825103453989,
+    "err_pct": -0.029906970728965643
+   },
+   {
+    "case": "filled, uniaxial eps_perp 86 / eps_par 165",
+    "m": 0,
+    "h_mm": 0.25,
+    "mode": "TE011",
+    "f_ghz": 2.576958068355911,
+    "f_exact_ghz": 2.5714964415284918,
+    "err_pct": 0.2123909930115575
+   },
+   {
+    "case": "filled, uniaxial eps_perp 86 / eps_par 165",
+    "m": 0,
+    "h_mm": 0.25,
+    "mode": "TM021",
+    "f_ghz": 2.6467215368857384,
+    "f_exact_ghz": 2.6466536000536625,
+    "err_pct": 0.002566895496802779
+   },
+   {
+    "case": "filled, uniaxial eps_perp 86 / eps_par 165",
+    "m": 1,
+    "h_mm": 0.5,
+    "mode": "TM110",
+    "f_ghz": 1.583484495068469,
+    "f_exact_ghz": 1.5814247400613612,
+    "err_pct": 0.1302467929664486
+   },
+   {
+    "case": "filled, uniaxial eps_perp 86 / eps_par 165",
+    "m": 1,
+    "h_mm": 0.5,
+    "mode": "TE111",
+    "f_ghz": 1.7113296975989292,
+    "f_exact_ghz": 1.7094522177357137,
+    "err_pct": 0.10982932682976898
+   },
+   {
+    "case": "filled, uniaxial eps_perp 86 / eps_par 165",
+    "m": 1,
+    "h_mm": 0.5,
+    "mode": "TM111",
+    "f_ghz": 2.0814760421912935,
+    "f_exact_ghz": 2.0773183941738624,
+    "err_pct": 0.20014495751310424
+   },
+   {
+    "case": "filled, uniaxial eps_perp 86 / eps_par 165",
+    "m": 1,
+    "h_mm": 0.5,
+    "mode": "TM120",
+    "f_ghz": 2.8942795193616173,
+    "f_exact_ghz": 2.8954785184339884,
+    "err_pct": -0.041409358236910165
+   },
+   {
+    "case": "filled, uniaxial eps_perp 86 / eps_par 165",
+    "m": 1,
+    "h_mm": 0.25,
+    "mode": "TM110",
+    "f_ghz": 1.5820493972083605,
+    "f_exact_ghz": 1.5814247400613612,
+    "err_pct": 0.03949964428753283
+   },
+   {
+    "case": "filled, uniaxial eps_perp 86 / eps_par 165",
+    "m": 1,
+    "h_mm": 0.25,
+    "mode": "TE111",
+    "f_ghz": 1.709972806680708,
+    "f_exact_ghz": 1.7094522177357137,
+    "err_pct": 0.030453553459586225
+   },
+   {
+    "case": "filled, uniaxial eps_perp 86 / eps_par 165",
+    "m": 1,
+    "h_mm": 0.25,
+    "mode": "TM111",
+    "f_ghz": 2.078498609276595,
+    "f_exact_ghz": 2.0773183941738624,
+    "err_pct": 0.05681435768549736
+   },
+   {
+    "case": "filled, uniaxial eps_perp 86 / eps_par 165",
+    "m": 1,
+    "h_mm": 0.25,
+    "mode": "TE112",
+    "f_ghz": 2.8929418988173556,
+    "f_exact_ghz": 2.8922775440137736,
+    "err_pct": 0.022969953383533692
+   },
+   {
+    "case": "filled, uniaxial eps_perp 86 / eps_par 165",
+    "m": 2,
+    "h_mm": 0.5,
+    "mode": "TM210",
+    "f_ghz": 2.1202426592047106,
+    "f_exact_ghz": 2.11957812705078,
+    "err_pct": 0.03135209528017935
+   },
+   {
+    "case": "filled, uniaxial eps_perp 86 / eps_par 165",
+    "m": 2,
+    "h_mm": 0.5,
+    "mode": "TE211",
+    "f_ghz": 2.206852042388628,
+    "f_exact_ghz": 2.2052142696165684,
+    "err_pct": 0.07426819219451541
+   },
+   {
+    "case": "filled, uniaxial eps_perp 86 / eps_par 165",
+    "m": 2,
+    "h_mm": 0.5,
+    "mode": "TM211",
+    "f_ghz": 2.514083309094302,
+    "f_exact_ghz": 2.51136595082577,
+    "err_pct": 0.10820240147153548
+   },
+   {
+    "case": "filled, uniaxial eps_perp 86 / eps_par 165",
+    "m": 2,
+    "h_mm": 0.5,
+    "mode": "TE212",
+    "f_ghz": 3.2104246331812294,
+    "f_exact_ghz": 3.2102978805408897,
+    "err_pct": 0.00394831399004314
+   },
+   {
+    "case": "filled, uniaxial eps_perp 86 / eps_par 165",
+    "m": 2,
+    "h_mm": 0.25,
+    "mode": "TM210",
+    "f_ghz": 2.119743691110867,
+    "f_exact_ghz": 2.11957812705078,
+    "err_pct": 0.007811179874628316
+   },
+   {
+    "case": "filled, uniaxial eps_perp 86 / eps_par 165",
+    "m": 2,
+    "h_mm": 0.25,
+    "mode": "TE211",
+    "f_ghz": 2.2056250846343635,
+    "f_exact_ghz": 2.2052142696165684,
+    "err_pct": 0.018629256279312223
+   },
+   {
+    "case": "filled, uniaxial eps_perp 86 / eps_par 165",
+    "m": 2,
+    "h_mm": 0.25,
+    "mode": "TM211",
+    "f_ghz": 2.5120453840124437,
+    "f_exact_ghz": 2.51136595082577,
+    "err_pct": 0.027054328201359112
+   },
+   {
+    "case": "filled, uniaxial eps_perp 86 / eps_par 165",
+    "m": 2,
+    "h_mm": 0.25,
+    "mode": "TE212",
+    "f_ghz": 3.210357393102792,
+    "f_exact_ghz": 3.2102978805408897,
+    "err_pct": 0.0018538018625280372
+   }
+  ],
+  "max_abs_err_pct_h0p5": 0.7708780009197058,
+  "max_abs_err_pct_h0p25": 0.2123909930115575
+ },
+ "C_xband_mode_chart": [
+  {
+   "ring_height_mm": 2.8,
+   "ring_od_mm": 6.907459524363588,
+   "height_over_diameter": 0.4053588718289268,
+   "can_id_mm": 18.0,
+   "can_height_mm": 12.0,
+   "nearest_below_ghz": 6.688880148907956,
+   "nearest_above_ghz": 11.295826127427999,
+   "clear_window_ghz": [
+    -3.1111198510920444,
+    1.495826127427998
+   ],
+   "modes": [
+    {
+     "f_ghz": 6.688880148907956,
+     "m": 0,
+     "kind": "TM0",
+     "electric_energy_in_dielectric": 0.7546068178468311,
+     "offset_from_working_mode_pct": -31.746120929510656
+    },
+    {
+     "f_ghz": 11.295826127427999,
+     "m": 1,
+     "kind": "hybrid m=1 (TM-like)",
+     "electric_energy_in_dielectric": 0.4149473884428205,
+     "offset_from_working_mode_pct": 15.263531912530581
+    },
+    {
+     "f_ghz": 12.621757387136254,
+     "m": 1,
+     "kind": "hybrid m=1 (TM-like)",
+     "electric_energy_in_dielectric": 0.7485201191231824,
+     "offset_from_working_mode_pct": 28.793442725880137
+    },
+    {
+     "f_ghz": 12.672812904789902,
+     "m": 0,
+     "kind": "TM0",
+     "electric_energy_in_dielectric": 0.34418753548145253,
+     "offset_from_working_mode_pct": 29.31441739581533
+    },
+    {
+     "f_ghz": 14.262571706157997,
+     "m": 1,
+     "kind": "hybrid m=1 (TM-like)",
+     "electric_energy_in_dielectric": 0.8302475926870087,
+     "offset_from_working_mode_pct": 45.536445981204054
+    }
+   ]
+  },
+  {
+   "ring_height_mm": 3.4,
+   "ring_od_mm": 6.538758263814458,
+   "height_over_diameter": 0.5199764026781091,
+   "can_id_mm": 18.0,
+   "can_height_mm": 12.0,
+   "nearest_below_ghz": 6.583338607455719,
+   "nearest_above_ghz": 11.373312414429444,
+   "clear_window_ghz": [
+    -3.2166613925442817,
+    1.5733124144294433
+   ],
+   "modes": [
+    {
+     "f_ghz": 6.583338607455719,
+     "m": 0,
+     "kind": "TM0",
+     "electric_energy_in_dielectric": 0.7599215671046481,
+     "offset_from_working_mode_pct": -32.82307543412533
+    },
+    {
+     "f_ghz": 11.373312414429444,
+     "m": 1,
+     "kind": "hybrid m=1 (TM-like)",
+     "electric_energy_in_dielectric": 0.41831202645116944,
+     "offset_from_working_mode_pct": 16.054208310504524
+    },
+    {
+     "f_ghz": 11.891877197320838,
+     "m": 1,
+     "kind": "hybrid m=1 (TM-like)",
+     "electric_energy_in_dielectric": 0.7993928429858455,
+     "offset_from_working_mode_pct": 21.345685686947323
+    },
+    {
+     "f_ghz": 12.774404650638349,
+     "m": 0,
+     "kind": "TM0",
+     "electric_energy_in_dielectric": 0.3362561917341919,
+     "offset_from_working_mode_pct": 30.351067863656624
+    },
+    {
+     "f_ghz": 14.251726154905626,
+     "m": 1,
+     "kind": "hybrid m=1 (TM-like)",
+     "electric_energy_in_dielectric": 0.813459079075713,
+     "offset_from_working_mode_pct": 45.42577709087372
+    }
+   ]
+  },
+  {
+   "ring_height_mm": 4.0,
+   "ring_od_mm": 6.293104610321119,
+   "height_over_diameter": 0.6356163209872164,
+   "can_id_mm": 18.0,
+   "can_height_mm": 12.0,
+   "nearest_below_ghz": 6.486424090498634,
+   "nearest_above_ghz": 11.337414841556683,
+   "clear_window_ghz": [
+    -3.313575909501367,
+    1.5374148415566822
+   ],
+   "modes": [
+    {
+     "f_ghz": 6.486424090498634,
+     "m": 0,
+     "kind": "TM0",
+     "electric_energy_in_dielectric": 0.7635502585199655,
+     "offset_from_working_mode_pct": -33.81199907654455
+    },
+    {
+     "f_ghz": 11.337414841556683,
+     "m": 1,
+     "kind": "hybrid m=1 (TM-like)",
+     "electric_energy_in_dielectric": 0.831505822687256,
+     "offset_from_working_mode_pct": 15.687906546496766
+    },
+    {
+     "f_ghz": 11.414404362929357,
+     "m": 1,
+     "kind": "hybrid m=1 (TM-like)",
+     "electric_energy_in_dielectric": 0.42067022610117283,
+     "offset_from_working_mode_pct": 16.473513907442406
+    },
+    {
+     "f_ghz": 12.84782561491551,
+     "m": 0,
+     "kind": "TM0",
+     "electric_energy_in_dielectric": 0.33058209911983577,
+     "offset_from_working_mode_pct": 31.100261376688888
+    },
+    {
+     "f_ghz": 14.260648695560915,
+     "m": 1,
+     "kind": "hybrid m=1 (TM-like)",
+     "electric_energy_in_dielectric": 0.799410951988252,
+     "offset_from_working_mode_pct": 45.51682342409096
+    },
+    {
+     "f_ghz": 14.468599554554904,
+     "m": 2,
+     "kind": "hybrid m=2 (TM-like)",
+     "electric_energy_in_dielectric": 0.9349289330418645,
+     "offset_from_working_mode_pct": 47.638770964845946
+    }
+   ]
+  },
+  {
+   "ring_height_mm": 4.6,
+   "ring_od_mm": 6.118839187412278,
+   "height_over_diameter": 0.7517765803460164,
+   "can_id_mm": 18.0,
+   "can_height_mm": 12.0,
+   "nearest_below_ghz": 6.395238701458981,
+   "nearest_above_ghz": 10.922627442656774,
+   "clear_window_ghz": [
+    -3.40476129854102,
+    1.122627442656773
+   ],
+   "modes": [
+    {
+     "f_ghz": 6.395238701458981,
+     "m": 0,
+     "kind": "TM0",
+     "electric_energy_in_dielectric": 0.7659242047952676,
+     "offset_from_working_mode_pct": -34.7424622300104
+    },
+    {
+     "f_ghz": 10.922627442656774,
+     "m": 1,
+     "kind": "hybrid m=1 (TM-like)",
+     "electric_energy_in_dielectric": 0.8531820909450637,
+     "offset_from_working_mode_pct": 11.455382067926244
+    },
+    {
+     "f_ghz": 11.429967425415851,
+     "m": 1,
+     "kind": "hybrid m=1 (TM-like)",
+     "electric_energy_in_dielectric": 0.42433662751244444,
+     "offset_from_working_mode_pct": 16.632320667508683
+    },
+    {
+     "f_ghz": 12.906058222709818,
+     "m": 0,
+     "kind": "TM0",
+     "electric_energy_in_dielectric": 0.325730033074849,
+     "offset_from_working_mode_pct": 31.69447166030426
+    },
+    {
+     "f_ghz": 14.238434441945024,
+     "m": 2,
+     "kind": "hybrid m=2 (TM-like)",
+     "electric_energy_in_dielectric": 0.9400656735316282,
+     "offset_from_working_mode_pct": 45.29014736678596
+    },
+    {
+     "f_ghz": 14.272823369886792,
+     "m": 1,
+     "kind": "hybrid m=1 (TM-like)",
+     "electric_energy_in_dielectric": 0.785437814273736,
+     "offset_from_working_mode_pct": 45.64105479476317
+    }
+   ]
+  },
+  {
+   "ring_height_mm": 5.2,
+   "ring_od_mm": 5.989851592809793,
+   "height_over_diameter": 0.8681350312989509,
+   "can_id_mm": 18.0,
+   "can_height_mm": 12.0,
+   "nearest_below_ghz": null,
+   "nearest_above_ghz": 10.609349670932321,
+   "clear_window_ghz": [
+    null,
+    0.8093496709323205
+   ],
+   "modes": [
+    {
+     "f_ghz": 10.609349670932321,
+     "m": 1,
+     "kind": "hybrid m=1 (TM-like)",
+     "electric_energy_in_dielectric": 0.8684489433389878,
+     "offset_from_working_mode_pct": 8.2586701115543
+    },
+    {
+     "f_ghz": 11.420980116791567,
+     "m": 1,
+     "kind": "hybrid m=1 (TM-like)",
+     "electric_energy_in_dielectric": 0.43173048952010495,
+     "offset_from_working_mode_pct": 16.540613436648634
+    },
+    {
+     "f_ghz": 12.952853169230561,
+     "m": 0,
+     "kind": "TM0",
+     "electric_energy_in_dielectric": 0.32126169061922033,
+     "offset_from_working_mode_pct": 32.171971114597554
+    },
+    {
+     "f_ghz": 13.26144336126019,
+     "m": 0,
+     "kind": "TE0",
+     "electric_energy_in_dielectric": 0.9676316335811957,
+     "offset_from_working_mode_pct": 35.32085062510397
+    },
+    {
+     "f_ghz": 14.106595908962309,
+     "m": 2,
+     "kind": "hybrid m=2 (TM-like)",
+     "electric_energy_in_dielectric": 0.9430744016374658,
+     "offset_from_working_mode_pct": 43.9448562139011
+    },
+    {
+     "f_ghz": 14.282348206856854,
+     "m": 1,
+     "kind": "hybrid m=1 (TM-like)",
+     "electric_energy_in_dielectric": 0.7702923342568926,
+     "offset_from_working_mode_pct": 45.73824700874341
+    }
+   ]
+  },
+  {
+   "ring_height_mm": 4.0,
+   "ring_od_mm": 6.504265627931047,
+   "height_over_diameter": 0.614981033803868,
+   "can_id_mm": 14.0,
+   "can_height_mm": 10.0,
+   "nearest_below_ghz": 7.306420408871566,
+   "nearest_above_ghz": 11.54747448431047,
+   "clear_window_ghz": [
+    -2.4935795911284346,
+    1.7474744843104695
+   ],
+   "modes": [
+    {
+     "f_ghz": 7.306420408871566,
+     "m": 0,
+     "kind": "TM0",
+     "electric_energy_in_dielectric": 0.780866156534231,
+     "offset_from_working_mode_pct": -25.444689705392186
+    },
+    {
+     "f_ghz": 11.54747448431047,
+     "m": 1,
+     "kind": "hybrid m=1 (TM-like)",
+     "electric_energy_in_dielectric": 0.8684798556775689,
+     "offset_from_working_mode_pct": 17.831372288882342
+    },
+    {
+     "f_ghz": 12.026084883750613,
+     "m": 1,
+     "kind": "hybrid m=1 (TM-like)",
+     "electric_energy_in_dielectric": 0.5077957366944357,
+     "offset_from_working_mode_pct": 22.715151875006256
+    },
+    {
+     "f_ghz": 14.206916681802067,
+     "m": 2,
+     "kind": "hybrid m=2 (TM-like)",
+     "electric_energy_in_dielectric": 0.9469918700357483,
+     "offset_from_working_mode_pct": 44.96853756940884
+    },
+    {
+     "f_ghz": 14.291511930890248,
+     "m": 0,
+     "kind": "TE0",
+     "electric_energy_in_dielectric": 0.973362551106566,
+     "offset_from_working_mode_pct": 45.831754396839266
+    }
+   ]
+  },
+  {
+   "ring_height_mm": 4.0,
+   "ring_od_mm": 6.183215628515968,
+   "height_over_diameter": 0.6469125840529742,
+   "can_id_mm": 22.0,
+   "can_height_mm": 14.0,
+   "nearest_below_ghz": 5.923464245501865,
+   "nearest_above_ghz": 10.707598543191642,
+   "clear_window_ghz": [
+    -3.8765357544981356,
+    0.9075985431916411
+   ],
+   "modes": [
+    {
+     "f_ghz": 5.923464245501865,
+     "m": 0,
+     "kind": "TM0",
+     "electric_energy_in_dielectric": 0.7322286240243641,
+     "offset_from_working_mode_pct": -39.55648729079731
+    },
+    {
+     "f_ghz": 10.707598543191642,
+     "m": 1,
+     "kind": "hybrid m=1 (TM-like)",
+     "electric_energy_in_dielectric": 0.30790237182300734,
+     "offset_from_working_mode_pct": 9.26120962440451
+    },
+    {
+     "f_ghz": 11.158703831702379,
+     "m": 1,
+     "kind": "hybrid m=1 (TM-like)",
+     "electric_energy_in_dielectric": 0.785228025972022,
+     "offset_from_working_mode_pct": 13.864324813289564
+    },
+    {
+     "f_ghz": 11.502359052872668,
+     "m": 0,
+     "kind": "TM0",
+     "electric_energy_in_dielectric": 0.3073579178266524,
+     "offset_from_working_mode_pct": 17.371010743598635
+    },
+    {
+     "f_ghz": 13.468193758487686,
+     "m": 1,
+     "kind": "hybrid m=1 (TM-like)",
+     "electric_energy_in_dielectric": 0.7138027214580267,
+     "offset_from_working_mode_pct": 37.43054855599679
+    },
+    {
+     "f_ghz": 14.6250123092654,
+     "m": 2,
+     "kind": "hybrid m=2 (TM-like)",
+     "electric_energy_in_dielectric": 0.9238325013452493,
+     "offset_from_working_mode_pct": 49.2348194823
+    }
+   ]
+  }
+ ],
+ "R_rutile_ring": {
+  "ring_od_mm": 4.067552367144237,
+  "ring_height_mm": 3.0,
+  "treated_as_isotropic_eps_85": [
+   {
+    "f_ghz": 11.995446782673739,
+    "m": 0,
+    "kind": "TM0",
+    "electric_energy_in_dielectric": 0.01002753581472965,
+    "offset_from_working_mode_pct": 22.40251819054835
+   },
+   {
+    "f_ghz": 12.60363830385419,
+    "m": 1,
+    "kind": "hybrid m=1 (TE-like)",
+    "electric_energy_in_dielectric": 0.9240637231876755,
+    "offset_from_working_mode_pct": 28.608554120961106
+   },
+   {
+    "f_ghz": 14.190212523529329,
+    "m": 0,
+    "kind": "TE0",
+    "electric_energy_in_dielectric": 0.9745839936358831,
+    "offset_from_working_mode_pct": 44.798086974789065
+   },
+   {
+    "f_ghz": 14.255133994345039,
+    "m": 2,
+    "kind": "hybrid m=2 (TM-like)",
+    "electric_energy_in_dielectric": 0.9721369021510037,
+    "offset_from_working_mode_pct": 45.460550962704474
+   },
+   {
+    "f_ghz": 14.48511194521517,
+    "m": 1,
+    "kind": "hybrid m=1 (TM-like)",
+    "electric_energy_in_dielectric": 0.05297381102920553,
+    "offset_from_working_mode_pct": 47.807264747093555
+   }
+  ],
+  "uniaxial_eps_perp_85_eps_par_165": [
+   {
+    "f_ghz": 11.850999759588827,
+    "m": 1,
+    "kind": "hybrid m=1 (TE-like)",
+    "electric_energy_in_dielectric": 0.9204509429805627,
+    "offset_from_working_mode_pct": 20.92856897539619
+   },
+   {
+    "f_ghz": 11.96429394688275,
+    "m": 0,
+    "kind": "TM0",
+    "electric_energy_in_dielectric": 0.006943869345973807,
+    "offset_from_working_mode_pct": 22.084632111048453
+   },
+   {
+    "f_ghz": 12.226185389538346,
+    "m": 2,
+    "kind": "hybrid m=2 (TE-like)",
+    "electric_energy_in_dielectric": 0.9701470548871376,
+    "offset_from_working_mode_pct": 24.75699377079943
+   },
+   {
+    "f_ghz": 14.190212523529329,
+    "m": 0,
+    "kind": "TE0",
+    "electric_energy_in_dielectric": 0.9745839936358831,
+    "offset_from_working_mode_pct": 44.798086974789065
+   },
+   {
+    "f_ghz": 14.467094413499662,
+    "m": 1,
+    "kind": "hybrid m=1 (TM-like)",
+    "electric_energy_in_dielectric": 0.05904392107169348,
+    "offset_from_working_mode_pct": 47.6234123826496
+   }
+  ]
+ },
+ "S_srtio3_mode_chart": [
+  {
+   "ring_height_mm": 7.0,
+   "ring_od_mm": 11.90386897323131,
+   "height_over_diameter": 0.5880441069824585,
+   "modes": [
+    {
+     "f_ghz": 1.8215517836690882,
+     "m": 1,
+     "kind": "hybrid m=1 (TE-like)",
+     "electric_energy_in_dielectric": 0.9942558480803888,
+     "offset_from_working_mode_pct": 23.915087324427773
+    },
+    {
+     "f_ghz": 2.1485808616462534,
+     "m": 2,
+     "kind": "hybrid m=2 (TM-like)",
+     "electric_energy_in_dielectric": 0.9977680860582574,
+     "offset_from_working_mode_pct": 46.161963377296146
+    },
+    {
+     "f_ghz": 2.2045275481480022,
+     "m": 0,
+     "kind": "TE0",
+     "electric_energy_in_dielectric": 0.998258984327069,
+     "offset_from_working_mode_pct": 49.967860418231446
+    }
+   ],
+   "nearest_below_ghz": null,
+   "nearest_above_ghz": 1.8215517836690882
+  },
+  {
+   "ring_height_mm": 9.0,
+   "ring_od_mm": 11.136199166998969,
+   "height_over_diameter": 0.8081752009851454,
+   "modes": [
+    {
+     "f_ghz": 1.648083260342006,
+     "m": 1,
+     "kind": "hybrid m=1 (TE-like)",
+     "electric_energy_in_dielectric": 0.995153137218495,
+     "offset_from_working_mode_pct": 12.11450750625891
+    },
+    {
+     "f_ghz": 2.0116476247953052,
+     "m": 0,
+     "kind": "TE0",
+     "electric_energy_in_dielectric": 0.9984353075806507,
+     "offset_from_working_mode_pct": 36.84677719695954
+    },
+    {
+     "f_ghz": 2.0895007123652096,
+     "m": 2,
+     "kind": "hybrid m=2 (TM-like)",
+     "electric_energy_in_dielectric": 0.9979544386252487,
+     "offset_from_working_mode_pct": 42.1429056030755
+    }
+   ],
+   "nearest_below_ghz": null,
+   "nearest_above_ghz": 1.648083260342006
+  },
+  {
+   "ring_height_mm": 10.5,
+   "ring_od_mm": 10.788280964240158,
+   "height_over_diameter": 0.9732783225431632,
+   "modes": [
+    {
+     "f_ghz": 1.5748536884449793,
+     "m": 1,
+     "kind": "hybrid m=1 (TM-like)",
+     "electric_energy_in_dielectric": 0.9955959012672071,
+     "offset_from_working_mode_pct": 7.1329039758489365
+    },
+    {
+     "f_ghz": 1.9183093844873782,
+     "m": 0,
+     "kind": "TE0",
+     "electric_energy_in_dielectric": 0.9984795492905174,
+     "offset_from_working_mode_pct": 30.497237039957703
+    },
+    {
+     "f_ghz": 2.078854989489107,
+     "m": 2,
+     "kind": "hybrid m=2 (TM-like)",
+     "electric_energy_in_dielectric": 0.9979436946641891,
+     "offset_from_working_mode_pct": 41.41870676796646
+    },
+    {
+     "f_ghz": 2.181443401102834,
+     "m": 1,
+     "kind": "hybrid m=1 (TE-like)",
+     "electric_energy_in_dielectric": 0.9904074597176687,
+     "offset_from_working_mode_pct": 48.39751027910435
+    }
+   ],
+   "nearest_below_ghz": null,
+   "nearest_above_ghz": 1.5748536884449793
+  },
+  {
+   "ring_height_mm": 12.0,
+   "ring_od_mm": 10.546452910573608,
+   "height_over_diameter": 1.1378233138431881,
+   "modes": [
+    {
+     "f_ghz": 1.5281163081895803,
+     "m": 1,
+     "kind": "hybrid m=1 (TM-like)",
+     "electric_energy_in_dielectric": 0.9959062302582558,
+     "offset_from_working_mode_pct": 3.9534903530326737
+    },
+    {
+     "f_ghz": 1.849849464092957,
+     "m": 0,
+     "kind": "TE0",
+     "electric_energy_in_dielectric": 0.9984982622129855,
+     "offset_from_working_mode_pct": 25.840099598160336
+    },
+    {
+     "f_ghz": 2.027419491407224,
+     "m": 1,
+     "kind": "hybrid m=1 (TE-like)",
+     "electric_energy_in_dielectric": 0.9917062799538383,
+     "offset_from_working_mode_pct": 37.919693293008436
+    },
+    {
+     "f_ghz": 2.078851047912513,
+     "m": 2,
+     "kind": "hybrid m=2 (TM-like)",
+     "electric_energy_in_dielectric": 0.9979064696620147,
+     "offset_from_working_mode_pct": 41.41843863350427
+    }
+   ],
+   "nearest_below_ghz": null,
+   "nearest_above_ghz": 1.5281163081895803
+  },
+  {
+   "ring_height_mm": 14.52,
+   "ring_od_mm": 10.283502547432326,
+   "height_over_diameter": 1.411970282792946,
+   "modes": [
+    {
+     "f_ghz": 1.4834915980636707,
+     "m": 1,
+     "kind": "hybrid m=1 (TM-like)",
+     "electric_energy_in_dielectric": 0.9962461365237558,
+     "offset_from_working_mode_pct": 0.9177957866442599
+    },
+    {
+     "f_ghz": 1.7707853303765229,
+     "m": 0,
+     "kind": "TE0",
+     "electric_energy_in_dielectric": 0.9985193532933611,
+     "offset_from_working_mode_pct": 20.461587100443722
+    },
+    {
+     "f_ghz": 1.845319210490193,
+     "m": 1,
+     "kind": "hybrid m=1 (TE-like)",
+     "electric_energy_in_dielectric": 0.9924937835613077,
+     "offset_from_working_mode_pct": 25.531919080965505
+    },
+    {
+     "f_ghz": 2.0867167690866997,
+     "m": 2,
+     "kind": "hybrid m=2 (TM-like)",
+     "electric_energy_in_dielectric": 0.9978540562526289,
+     "offset_from_working_mode_pct": 41.9535217065782
+    },
+    {
+     "f_ghz": 2.162800076148094,
+     "m": 0,
+     "kind": "TE0",
+     "electric_energy_in_dielectric": 0.9989265088220088,
+     "offset_from_working_mode_pct": 47.12925688082272
+    }
+   ],
+   "nearest_below_ghz": null,
+   "nearest_above_ghz": 1.4834915980636707
+  }
+ ],
+ "runtime_s": 68.13540005683899
+}

@@ -1,0 +1,85 @@
+{
+ "validation": {
+  "long_cylinder_inside_B_over_J": 0.5000002500386872,
+  "tilted_disc_far_field_over_axial_dipole": 0.9999999994066134,
+  "tilted_disc_far_field_transverse_over_axial": 2.7772827708047668e-05
+ },
+ "per_ppm_of_volume_susceptibility": {
+  "rod thin core (r 1.4, |z| < 7.9)": {
+   "rms_ut_per_ppm": 4.8855543574890434e-05,
+   "after_first_order_ut_per_ppm": 4.885055009181053e-05,
+   "after_second_order_ut_per_ppm": 7.470424820807883e-07,
+   "peak_to_peak_ut_per_ppm": 0.00028950397747523534
+  },
+  "rod sleeve (r 1.4-2.4, 2.5 < |z| < 7.9)": {
+   "rms_ut_per_ppm": 0.0005790759929269288,
+   "after_first_order_ut_per_ppm": 0.0005790427944800574,
+   "after_second_order_ut_per_ppm": 0.00014881688834574415,
+   "peak_to_peak_ut_per_ppm": 0.0041903911237808344
+  },
+  "diamond disc (contrast)": {
+   "rms_ut_per_ppm": 0.03223124301630655,
+   "after_first_order_ut_per_ppm": 0.032229605649564196,
+   "after_second_order_ut_per_ppm": 0.00753534070220961,
+   "peak_to_peak_ut_per_ppm": 0.27920356216452746
+  },
+  "ceramic ring (r 1.5-3.145, |z| < 2)": {
+   "rms_ut_per_ppm": 0.0016269141103441118,
+   "after_first_order_ut_per_ppm": 0.0016265364107573435,
+   "after_second_order_ut_per_ppm": 0.00037520743917912337,
+   "peak_to_peak_ut_per_ppm": 0.009744405464856868
+  },
+  "silica spacers (r 2.5-3.0, 2 < |z| < 6)": {
+   "rms_ut_per_ppm": 0.0008681523490943712,
+   "after_first_order_ut_per_ppm": 0.0008680522859398167,
+   "after_second_order_ut_per_ppm": 3.7439427322190394e-05,
+   "peak_to_peak_ut_per_ppm": 0.0051985671758381395
+  },
+  "copper can wall (r 9-10, |z| < 6)": {
+   "rms_ut_per_ppm": 5.3628055744311086e-05,
+   "after_first_order_ut_per_ppm": 5.36229033180544e-05,
+   "after_second_order_ut_per_ppm": 8.722711612851456e-09,
+   "peak_to_peak_ut_per_ppm": 0.000320203978383932
+  },
+  "copper end plates (r 1.5-10, 6 < |z| < 10)": {
+   "rms_ut_per_ppm": 2.3481931873710336e-05,
+   "after_first_order_ut_per_ppm": 2.3477351424534854e-05,
+   "after_second_order_ut_per_ppm": 4.335070743926049e-06,
+   "peak_to_peak_ut_per_ppm": 0.0001380298324132019
+  },
+  "copper stems (r 7-10, 10 < |z| < 44)": {
+   "rms_ut_per_ppm": 4.9729292933992605e-06,
+   "after_first_order_ut_per_ppm": 4.972238878560989e-06,
+   "after_second_order_ut_per_ppm": 4.483367858826168e-07,
+   "peak_to_peak_ut_per_ppm": 2.83093414168105e-05
+  }
+ },
+ "totals": {
+  "ceramic diamagnetic -10 ppm (assumed)": {
+   "rms_ut": 0.12980446946597948,
+   "after_first_order_shim_ut": 0.12979747879675607,
+   "after_second_order_shim_ut": 0.027639446676363793,
+   "mean_shift_ut": -4.731040873479102
+  },
+  "ceramic paramagnetic +50 ppm (assumed)": {
+   "rms_ut": 0.08916959157719423,
+   "after_first_order_shim_ut": 0.08915461773035806,
+   "after_second_order_shim_ut": 0.04636957847765372,
+   "mean_shift_ut": -1.092596968254576
+  },
+  "ceramic paramagnetic +300 ppm (assumed, transition-metal or rare-earth doped)": {
+   "rms_ut": 0.4195320247058703,
+   "after_first_order_shim_ut": 0.4194110767112795,
+   "after_second_order_shim_ut": 0.1372459994333806,
+   "mean_shift_ut": 14.067585970180948
+  }
+ },
+ "susceptibilities_ppm_unverified": {
+  "sapphire": -18.1,
+  "diamond": -21.8,
+  "silica": -13.9,
+  "copper": -9.63
+ },
+ "scale_ut_per_ppm": 0.4521,
+ "run_seconds": 0.02886676788330078
+}

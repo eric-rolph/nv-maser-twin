@@ -1,0 +1,174 @@
+{
+ "V1_m0": {
+  "m0_per_tesla_water_310K": 0.00308586691145247,
+  "m0_at_50mT_water": 0.0001542933455726235,
+  "m0_at_50mT_muscle_pd0p8": 0.0001234346764580988,
+  "draft_value_section8": 1.69e-08,
+  "draft_error_factor": 9129.7837616937,
+  "n_h_per_m3": 6.640798718541148e+28
+ },
+ "V2_loop": {
+  "max_rel_err_vs_magpylib": 6.603226356914185e-14,
+  "max_rel_err_on_axis_analytic": 4.440892098500626e-16,
+  "max_rel_err_curlA_vs_B": 3.251504627601751e-09
+ },
+ "V3_block": {
+  "z_from_face_mm": [
+   9.500000000000002,
+   14.5,
+   19.5,
+   24.5
+  ],
+  "magpylib_mT": [
+   427.344741829996,
+   334.89122362102677,
+   260.93716654968506,
+   203.83697981462385
+  ],
+  "analytic_mT": [
+   427.34474182999617,
+   334.89122362102677,
+   260.9371665496851,
+   203.83697981462387
+  ],
+  "max_rel_err": 4.440892098500626e-16
+ },
+ "V4_wire": {
+  "low_f_R_over_dc": 1.0000006859636792,
+  "low_f_D_over_limit": 0.9999962272126177,
+  "high_f_R_over_limit": 1.0094000149724145,
+  "high_f_D_over_limit": 0.9906435438678729,
+  "two_wire_proximity": {
+   "s/d=1.5": {
+    "model": 1.2157240201323385,
+    "exact": 1.3416407864998738
+   },
+   "s/d=2.0": {
+    "model": 1.1213488785495336,
+    "exact": 1.1547005383792517
+   },
+   "s/d=3.0": {
+    "model": 1.0539371815133363,
+    "exact": 1.0606601717798212
+   },
+   "s/d=5.0": {
+    "model": 1.0194211783050922,
+    "exact": 1.0206207261596576
+   }
+  }
+ },
+ "V4_litz_mrcap": {
+  "model_L_uH": 3.3538738243616555,
+  "measured_L_uH": 3.5,
+  "model_R_ohm": 0.33471174627962674,
+  "measured_R_ohm": 0.85,
+  "model_R_strand_part": 0.03549618935041536,
+  "model_R_proximity_part": 0.29921555692921137,
+  "same_coil_solid_1mm_wire_R_ohm": 0.21573697256171973,
+  "note": "geometry of the MR Cap coil is only approximately known (4 turns, ~0.1 m); pitch assumed 2 mm"
+ },
+ "V5_body": {
+  "dipole_numeric_over_analytic": 1.0078023907507363,
+  "loop_on_halfspace_coefficient_c": {
+   "0.2mm": 0.3239475374083549,
+   "1.0mm": 0.28963154619514037,
+   "3.0mm": 0.22719978388404669
+  },
+  "note": "R_body = c sigma mu0^2 w^2 a^3 N^2; c -> 1/3 as lift-off -> 0 (literature value 1/3)"
+ },
+ "V6_inductance": {
+  "pair_model_nH": 150.41565744070965,
+  "pair_neumann_nH": 150.41565744070962,
+  "rel_err": 2.220446049250313e-16
+ },
+ "V7_cpmg": {
+  "asymptote_integral_s1": 2.3930904412966143,
+  "bloch_echo_integrals_first10": [
+   1.6943040700626155,
+   2.2053314781913054,
+   2.2876607769749864,
+   2.3669585709917875,
+   2.3976603829956638,
+   2.41456264943602,
+   2.411520854997251,
+   2.4038042675898943,
+   2.392561064312326,
+   2.3857389984774127
+  ],
+  "bloch_mean_echo_11_to_40": 2.382021566716623,
+  "rel_err": -0.004625347370488031,
+  "max_quadrature_over_inphase": 0.05798437563099097,
+  "b1_cases": {
+   "s=0.7": {
+    "asymptote": 1.838531638808898,
+    "bloch_mean_echo_11_to_40": 1.8420690180110775
+   },
+   "s=1.0": {
+    "asymptote": 2.3930904412966143,
+    "bloch_mean_echo_11_to_40": 2.382021566716623
+   },
+   "s=1.3": {
+    "asymptote": 2.1270831139569717,
+    "bloch_mean_echo_11_to_40": 2.1330481363734974
+   }
+  },
+  "effective_bandwidth_times_t180": 1.1965452206483072,
+  "fwhm_bandwidth_times_t180": 1.0499999999999998,
+  "note": "effective bandwidth = integral of the in-phase asymptotic echo over offset = 1.20 / t180"
+ },
+ "V8_greer2019": {
+  "b1_per_amp_from_reported_pulse_uT": 164.26040048938933,
+  "b1_per_amp_model_with_shield_uT": 163.77268871439708,
+  "b1_per_amp_model_free_space_uT": 210.2212217577788,
+  "b1_model_over_calibration": 0.9970308621339095,
+  "slice_thickness_model_mm": 0.6213749999999999,
+  "slice_thickness_reported_mm": 0.7,
+  "snr_single_echo_9mm_tube": 2.7679797040899974,
+  "snr_per_shot_9mm_tube": 27.322772220431013,
+  "snr_per_shot_per_mm2": 0.5559427451019645,
+  "echo_sum_gain": 9.87101609887478,
+  "predicted_image_snr_per_scan": {
+   "fov_25.0mm": 8.474736968017751,
+   "fov_13.5mm": 2.4712332998739766
+  },
+  "reported_image_snr_per_scan": 10.0,
+  "ratio_model_over_reported_fov25": 0.8474736968017751,
+  "assumptions": "uniform lateral B0 (their map shows about 1 mT structure), preamplifier 1 dB, acquisition window 36 us, one scan = x and y experiments (one complex k-space), noise taken as the true per-component sigma; if their sigma was the standard deviation of a magnitude background (0.655 sigma) the reported 10 corresponds to 6.6 in this definition"
+ },
+ "V9_sherman2024": {
+  "coil_model": {
+   "R_total": 1.2786813379985846,
+   "L_uH": 1.0871639901615333,
+   "Q": 44.58087720925131,
+   "b1_uT_per_A": 125.68813945964533
+  },
+  "snr_single_echo_muscle": 5.4312370414031905,
+  "slice_fwhm_mm": 1.9514999999999998,
+  "predicted_snr_10min_per_echo": 108.6247408280638,
+  "reported_snr_10min": ">150",
+  "assumptions": "uniform 1 T/m gradient over a 3.8 mm radius region, coil modelled as 8 close-wound loops 0.6 mm above a conducting plane (first-order proximity model underestimates R for touching turns), repetition 1.5 s, 16 us window; plausibility check only"
+ },
+ "V10_draft_section8": {
+  "m0_A_per_m": {
+   "draft": 1.69e-08,
+   "correct_water": 0.0001542933455726235,
+   "factor": 9129.7837616937
+  },
+  "b1_per_amp_uT": {
+   "draft": 4.52,
+   "correct": 45.23893420572,
+   "factor": 10.008613762327435
+  },
+  "emf_2mm_voxel_V": {
+   "draft": 6.5e-15,
+   "correct": 7.469290633528298e-10,
+   "factor": 114912.16359274305
+  },
+  "single_shot_voxel_snr_10kHz": {
+   "draft": 8.2e-07,
+   "correct": 0.09476139820995945
+  },
+  "bandwidth_of_2mm_slab_at_3T_per_m_Hz": 255464.87076322068,
+  "note": "the draft pairs a 2 mm voxel with a 10 kHz bandwidth; in its own 2-5 T/m gradient a 2 mm slab spans 170-430 kHz, so either the slab is 0.05-0.12 mm thick or the noise bandwidth is 17-43 times larger"
+ }
+}

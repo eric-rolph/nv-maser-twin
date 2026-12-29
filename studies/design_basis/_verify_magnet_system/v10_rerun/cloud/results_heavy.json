@@ -1,0 +1,195 @@
+{
+ "group": "heavy",
+ "python": "3.13.18",
+ "platform": "linux",
+ "scripts": {
+  "maser_magnet/s7_coexistence": {
+   "exit_code": 0,
+   "seconds": 443.8,
+   "numeric_leaves": 683,
+   "max_relative_difference": 0.0,
+   "leaves_above_1e-6": 0,
+   "leaves_above_1e-3": 0,
+   "leaves_above_1e-2": 0,
+   "worst": [
+    {
+     "key": "/validation/V3_planar_halbach_max_rel_err",
+     "committed": 9.333036426711472e-06,
+     "rerun": 9.333036426711472e-06,
+     "rel": 0.0
+    },
+    {
+     "key": "/validation/V2_shell_rel_err",
+     "committed": -4.611687303357481e-05,
+     "rerun": -4.611687303357481e-05,
+     "rel": 0.0
+    },
+    {
+     "key": "/validation/V1_dipole_far_field_ratio_at_3m",
+     "committed": 1.0190771991540546,
+     "rerun": 1.0190771991540546,
+     "rel": 0.0
+    },
+    {
+     "key": "/stray_on_maser/head_beside_x90mm/worst_sigma_ut",
+     "committed": 1038.3109566434737,
+     "rerun": 1038.3109566434737,
+     "rel": 0.0
+    },
+    {
+     "key": "/stray_on_maser/head_beside_x90mm/shield_factor_needed_for_tilt_0p1deg",
+     "committed": 62.644366321715104,
+     "rerun": 62.644366321715104,
+     "rel": 0.0
+    },
+    {
+     "key": "/stray_on_maser/head_beside_x90mm/shield_factor_needed_for_motion_2p3ut",
+     "committed": 42982.93378330546,
+     "rerun": 42982.93378330546,
+     "rel": 0.0
+    },
+    {
+     "key": "/stray_on_maser/head_beside_x90mm/shield_factor_needed_for_gradient",
+     "committed": 346.1036522144912,
+     "rerun": 346.1036522144912,
+     "rel": 0.0
+    },
+    {
+     "key": "/stray_on_maser/head_beside_x90mm/position_m[2]",
+     "committed": -0.017,
+     "rerun": -0.017,
+     "rel": 0.0
+    }
+   ],
+   "missing_in_rerun": [],
+   "new_keys": 0,
+   "non_numeric_differences": []
+  },
+  "maser_magnet/s3_halbach_tolerance": {
+   "exit_code": 0,
+   "seconds": 721.0,
+   "numeric_leaves": 819,
+   "max_relative_difference": 0.0,
+   "leaves_above_1e-6": 0,
+   "leaves_above_1e-3": 0,
+   "leaves_above_1e-2": 0,
+   "worst": [
+    {
+     "key": "/validation/V1_linear_vs_full_rebuild[4]/sigma_linear_ut",
+     "committed": 86.61230178080612,
+     "rerun": 86.61230178080612,
+     "rel": 0.0
+    },
+    {
+     "key": "/validation/V1_linear_vs_full_rebuild[4]/sigma_full_ut",
+     "committed": 85.38560841574997,
+     "rerun": 85.38560841574997,
+     "rel": 0.0
+    },
+    {
+     "key": "/validation/V1_linear_vs_full_rebuild[4]/max_map_difference_ut",
+     "committed": 2.9821913318794913,
+     "rerun": 2.9821913318794913,
+     "rel": 0.0
+    },
+    {
+     "key": "/validation/V1_linear_vs_full_rebuild[3]/sigma_linear_ut",
+     "committed": 53.267972979372104,
+     "rerun": 53.267972979372104,
+     "rel": 0.0
+    },
+    {
+     "key": "/validation/V1_linear_vs_full_rebuild[3]/sigma_full_ut",
+     "committed": 53.998391599847935,
+     "rerun": 53.998391599847935,
+     "rel": 0.0
+    },
+    {
+     "key": "/validation/V1_linear_vs_full_rebuild[3]/max_map_difference_ut",
+     "committed": 3.6628274526218085,
+     "rerun": 3.6628274526218085,
+     "rel": 0.0
+    },
+    {
+     "key": "/validation/V1_linear_vs_full_rebuild[2]/sigma_linear_ut",
+     "committed": 97.18124829885207,
+     "rerun": 97.18124829885207,
+     "rel": 0.0
+    },
+    {
+     "key": "/validation/V1_linear_vs_full_rebuild[2]/sigma_full_ut",
+     "committed": 96.29049946504283,
+     "rerun": 96.29049946504283,
+     "rel": 0.0
+    }
+   ],
+   "missing_in_rerun": [],
+   "new_keys": 0,
+   "non_numeric_differences": []
+  },
+  "maser_magnet/s4_yoked_dipole": {
+   "exit_code": 0,
+   "seconds": 540.6,
+   "numeric_leaves": 427,
+   "max_relative_difference": 0.0,
+   "leaves_above_1e-6": 0,
+   "leaves_above_1e-3": 0,
+   "leaves_above_1e-2": 0,
+   "worst": [
+    {
+     "key": "/yoked_monte_carlo/tiers/T3_catalogue/unshimmed_yield_4p3ut",
+     "committed": 0.0016,
+     "rerun": 0.0016,
+     "rel": 0.0
+    },
+    {
+     "key": "/yoked_monte_carlo/tiers/T3_catalogue/unshimmed_yield_10ut",
+     "committed": 0.02025,
+     "rerun": 0.02025,
+     "rel": 0.0
+    },
+    {
+     "key": "/yoked_monte_carlo/tiers/T3_catalogue/unshimmed_median_ut",
+     "committed": 63.99382309399106,
+     "rerun": 63.99382309399106,
+     "rel": 0.0
+    },
+    {
+     "key": "/yoked_monte_carlo/tiers/T3_catalogue/linear_shim_yield_4p3ut",
+     "committed": 0.99995,
+     "rerun": 0.99995,
+     "rel": 0.0
+    },
+    {
+     "key": "/yoked_monte_carlo/tiers/T3_catalogue/linear_shim_yield_10ut",
+     "committed": 1.0,
+     "rerun": 1.0,
+     "rel": 0.0
+    },
+    {
+     "key": "/yoked_monte_carlo/tiers/T3_catalogue/linear_shim_median_ut",
+     "committed": 0.6531431766088027,
+     "rerun": 0.6531431766088027,
+     "rel": 0.0
+    },
+    {
+     "key": "/yoked_monte_carlo/tiers/T3_catalogue/gradient_rms_mt_per_m",
+     "committed": 159.69646208705603,
+     "rerun": 159.69646208705603,
+     "rel": 0.0
+    },
+    {
+     "key": "/yoked_monte_carlo/tiers/T3_catalogue/gradient_p99_mt_per_m",
+     "committed": 402.24802311357445,
+     "rerun": 402.24802311357445,
+     "rel": 0.0
+    }
+   ],
+   "missing_in_rerun": [],
+   "new_keys": 0,
+   "non_numeric_differences": []
+  }
+ },
+ "numpy": "2.4.6",
+ "scipy": "1.18.1"
+}

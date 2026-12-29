@@ -1,0 +1,697 @@
+{
+ "script": "studies/design_basis/resonator/s10_diamond_mount/run.py",
+ "mesh_h_mm": 0.1,
+ "inputs": {
+  "l_abs_mm": 0.48,
+  "W_per_mm3_per_1000_per_s": 0.25999999999999995,
+  "T1_ms": 5.7,
+  "dp_closed_form": "0.2629 w / (0.3603 w + 1/T1)",
+  "tilt_deg": 35.264389682754654,
+  "refracted_angle_deg": 24.97841820690527
+ },
+ "designs": {
+  "bore 3.0 mm": {
+   "bore_mm": 3.0,
+   "ring_od_mm": 6.289773632186266,
+   "rod_diameter_in_bore_mm": 2.8,
+   "f_ghz": 9.799999736916476,
+   "q0_copper": 27872.061877564214,
+   "vm_at_centre_mm3": 67.9302466094006,
+   "vm_at_max_mm3": 65.09022133684938,
+   "mounts": {
+    "A standing strips 3 x (0.5 x 2.1 x 2.1)": {
+     "volume_mm3": 6.615000000000001,
+     "eta": 0.0899856415366128,
+     "q0_eta": 2508.0853690007843,
+     "b1sq_min_over_max": 0.8023568016822722,
+     "max_radius_mm": 1.247337163721181,
+     "axial_extent_mm": 2.0300000000000002,
+     "pump_path_mm": 2.1,
+     "pump_path_per_face_mm": 1.05,
+     "pump_ratio_face_to_middle": 4.51254993585954,
+     "absorbed_fraction_single_pass": 0.987411857757566,
+     "meets_GM21_ratio_2": false,
+     "by_power": {
+      "1 W": {
+       "mean_rate_per_s": 581.4291528577243,
+       "min_rate_per_s": 289.80832642236203,
+       "mean_inversion_b1_weighted": 0.3710239769876385,
+       "G_q0_eta_dp": 930.5598082311799
+      },
+      "1.72 W": {
+       "mean_rate_per_s": 1000.0581429152857,
+       "min_rate_per_s": 498.4703214464626,
+       "mean_inversion_b1_weighted": 0.4628197440845578,
+       "G_q0_eta_dp": 1160.791428623167
+      },
+      "3 W": {
+       "mean_rate_per_s": 1744.2874585731727,
+       "min_rate_per_s": 869.424979267086,
+       "mean_inversion_b1_weighted": 0.5453973149156897,
+       "G_q0_eta_dp": 1367.9030258323544
+      }
+     },
+     "for_1000_per_s_everywhere": {
+      "absorbed_W": 3.4505564845042302,
+      "G_q0_eta_dp": 1413.065745223632,
+      "G_per_watt": 409.5182187480286
+     }
+    },
+    "B flat tiles 2 x (1.95 x 1.95 x 0.5), custom cut": {
+     "volume_mm3": 3.8024999999999998,
+     "eta": 0.054059089997298075,
+     "q0_eta": 1506.7383014495047,
+     "b1sq_min_over_max": 0.9107302207894233,
+     "max_radius_mm": 1.3328962825366422,
+     "axial_extent_mm": 0.9666666666666666,
+     "pump_path_mm": 1.0,
+     "pump_path_per_face_mm": 0.5,
+     "pump_ratio_face_to_middle": 1.593401194576509,
+     "absorbed_fraction_single_pass": 0.875485528555877,
+     "meets_GM21_ratio_2": true,
+     "by_power": {
+      "1 W": {
+       "mean_rate_per_s": 1011.4803014211301,
+       "min_rate_per_s": 849.8433532608933,
+       "mean_inversion_b1_weighted": 0.4900427215828931,
+       "G_q0_eta_dp": 738.3661379555009
+      },
+      "1.72 W": {
+       "mean_rate_per_s": 1739.7461184443437,
+       "min_rate_per_s": 1461.7305676087365,
+       "mean_inversion_b1_weighted": 0.567890835361729,
+       "G_q0_eta_dp": 855.662872681672
+      },
+      "3 W": {
+       "mean_rate_per_s": 3034.44090426339,
+       "min_rate_per_s": 2549.53005978268,
+       "mean_inversion_b1_weighted": 0.6270911430060649,
+       "G_q0_eta_dp": 944.8622436669867
+      }
+     },
+     "for_1000_per_s_everywhere": {
+      "absorbed_W": 1.1766874402946708,
+      "G_q0_eta_dp": 776.5134077927037,
+      "G_per_watt": 659.9147583305946
+     }
+    },
+    "B flat tiles (1.95 x 1.95 x 1.25), custom cut": {
+     "volume_mm3": 4.753125,
+     "eta": 0.06704769835924482,
+     "q0_eta": 1868.7575974171323,
+     "b1sq_min_over_max": 0.8892087981050594,
+     "max_radius_mm": 1.3328962825366422,
+     "axial_extent_mm": 1.208333333333333,
+     "pump_path_mm": 1.25,
+     "pump_path_per_face_mm": 0.625,
+     "pump_ratio_face_to_middle": 1.9744568067896855,
+     "absorbed_fraction_single_pass": 0.9260352511868384,
+     "meets_GM21_ratio_2": true,
+     "by_power": {
+      "1 W": {
+       "mean_rate_per_s": 809.1842411369039,
+       "min_rate_per_s": 619.4553383124561,
+       "mean_inversion_b1_weighted": 0.4500746097296556,
+       "G_q0_eta_dp": 841.0803463368446
+      },
+      "1.72 W": {
+       "mean_rate_per_s": 1391.7968947554748,
+       "min_rate_per_s": 1065.4631818974246,
+       "mean_inversion_b1_weighted": 0.5353787465292673,
+       "G_q0_eta_dp": 1000.4931000722295
+      },
+      "3 W": {
+       "mean_rate_per_s": 2427.5527234107117,
+       "min_rate_per_s": 1858.3660149373684,
+       "mean_inversion_b1_weighted": 0.6036102159893348,
+       "G_q0_eta_dp": 1128.0011770086655
+      }
+     },
+     "for_1000_per_s_everywhere": {
+      "absorbed_W": 1.614321385500104,
+      "G_q0_eta_dp": 983.4903091293199,
+      "G_per_watt": 609.2283221687251
+     }
+    },
+    "C tilted pair 2 x (ellipse 2.50 x 3.06 x 0.5), standard {100} plates": {
+     "volume_mm3": 6.047177802495971,
+     "eta": 0.0828265137745144,
+     "q0_eta": 2308.5457170261902,
+     "b1sq_min_over_max": 0.6793385034141607,
+     "max_radius_mm": 1.3655215824591276,
+     "axial_extent_mm": 2.693162468993884,
+     "pump_path_mm": 1.103184227699247,
+     "pump_path_per_face_mm": 0.5515921138496235,
+     "pump_ratio_face_to_middle": 1.7362081423100812,
+     "absorbed_fraction_single_pass": 0.8995706189277496,
+     "meets_GM21_ratio_2": true,
+     "by_power": {
+      "1 W": {
+       "mean_rate_per_s": 636.0246005279269,
+       "min_rate_per_s": 516.2915515174293,
+       "mean_inversion_b1_weighted": 0.40992468355357164,
+       "G_q0_eta_dp": 946.3298725209141
+      },
+      "1.72 W": {
+       "mean_rate_per_s": 1093.9623129080342,
+       "min_rate_per_s": 888.0214686099783,
+       "mean_inversion_b1_weighted": 0.5014791993210307,
+       "G_q0_eta_dp": 1157.6876577702885
+      },
+      "3 W": {
+       "mean_rate_per_s": 1908.0738015837806,
+       "min_rate_per_s": 1548.874654552288,
+       "mean_inversion_b1_weighted": 0.5783612981490716,
+       "G_q0_eta_dp": 1335.1734977357464
+      }
+     },
+     "for_1000_per_s_everywhere": {
+      "absorbed_W": 1.9368901099793443,
+      "G_q0_eta_dp": 1199.4716600413808,
+      "G_per_watt": 619.2770843639511
+     }
+    }
+   }
+  },
+  "bore 3.2 mm": {
+   "bore_mm": 3.2,
+   "ring_od_mm": 6.361556052417374,
+   "rod_diameter_in_bore_mm": 3.0,
+   "f_ghz": 9.799999863530946,
+   "q0_copper": 27736.96687870804,
+   "vm_at_centre_mm3": 72.11821575838941,
+   "vm_at_max_mm3": 70.79130782245055,
+   "mounts": {
+    "A standing strips 4 x (0.5 x 2.2 x 2.1)": {
+     "volume_mm3": 9.240000000000002,
+     "eta": 0.117380652055659,
+     "q0_eta": 3255.7832582689666,
+     "b1sq_min_over_max": 0.7830760147126018,
+     "max_radius_mm": 1.437053312240789,
+     "axial_extent_mm": 2.0300000000000002,
+     "pump_path_mm": 2.1,
+     "pump_path_per_face_mm": 1.05,
+     "pump_ratio_face_to_middle": 4.51254993585954,
+     "absorbed_fraction_single_pass": 0.987411857757566,
+     "meets_GM21_ratio_2": false,
+     "by_power": {
+      "1 W": {
+       "mean_rate_per_s": 416.2504162504162,
+       "min_rate_per_s": 207.47641550691824,
+       "mean_inversion_b1_weighted": 0.31347170419099063,
+       "G_q0_eta_dp": 1020.5959264460691
+      },
+      "1.72 W": {
+       "mean_rate_per_s": 715.9507159507159,
+       "min_rate_per_s": 356.8594346718994,
+       "mean_inversion_b1_weighted": 0.4069548404305566,
+       "G_q0_eta_dp": 1324.9567563453247
+      },
+      "3 W": {
+       "mean_rate_per_s": 1248.7512487512486,
+       "min_rate_per_s": 622.4292465207548,
+       "mean_inversion_b1_weighted": 0.4977075935887716,
+       "G_q0_eta_dp": 1620.4280507196574
+      }
+     },
+     "for_1000_per_s_everywhere": {
+      "absorbed_W": 4.819824930736068,
+      "G_q0_eta_dp": 1834.3489675735764,
+      "G_per_watt": 380.58414858098183
+     }
+    },
+    "B flat tiles 2 x (2.10 x 2.10 x 0.5), custom cut": {
+     "volume_mm3": 4.41,
+     "eta": 0.058612656045080785,
+     "q0_eta": 1625.7372993955123,
+     "b1sq_min_over_max": 0.9051659452626335,
+     "max_radius_mm": 1.4354267658086917,
+     "axial_extent_mm": 0.9666666666666666,
+     "pump_path_mm": 1.0,
+     "pump_path_per_face_mm": 0.5,
+     "pump_ratio_face_to_middle": 1.593401194576509,
+     "absorbed_fraction_single_pass": 0.875485528555877,
+     "meets_GM21_ratio_2": true,
+     "by_power": {
+      "1 W": {
+       "mean_rate_per_s": 872.1437292865864,
+       "min_rate_per_s": 732.7730954137293,
+       "mean_inversion_b1_weighted": 0.46572778358274025,
+       "G_q0_eta_dp": 757.1510291352618
+      },
+      "1.72 W": {
+       "mean_rate_per_s": 1500.0872143729287,
+       "min_rate_per_s": 1260.3697241116142,
+       "mean_inversion_b1_weighted": 0.5485365510282245,
+       "G_q0_eta_dp": 891.7763310883544
+      },
+      "3 W": {
+       "mean_rate_per_s": 2616.431187859759,
+       "min_rate_per_s": 2198.3192862411875,
+       "mean_inversion_b1_weighted": 0.613354038675139,
+       "G_q0_eta_dp": 997.1525384090511
+      }
+     },
+     "for_1000_per_s_everywhere": {
+      "absorbed_W": 1.3646789248387898,
+      "G_q0_eta_dp": 837.8496675710988,
+      "G_per_watt": 613.9536943974382
+     }
+    },
+    "B flat tiles (2.10 x 2.10 x 1.25), custom cut": {
+     "volume_mm3": 5.5125,
+     "eta": 0.07270669085075682,
+     "q0_eta": 2016.6630759879067,
+     "b1sq_min_over_max": 0.8833164854516634,
+     "max_radius_mm": 1.4354267658086917,
+     "axial_extent_mm": 1.208333333333333,
+     "pump_path_mm": 1.25,
+     "pump_path_per_face_mm": 0.625,
+     "pump_ratio_face_to_middle": 1.9744568067896855,
+     "absorbed_fraction_single_pass": 0.9260352511868384,
+     "meets_GM21_ratio_2": true,
+     "by_power": {
+      "1 W": {
+       "mean_rate_per_s": 697.7149834292692,
+       "min_rate_per_s": 534.1222049734954,
+       "mean_inversion_b1_weighted": 0.42438573370543337,
+       "G_q0_eta_dp": 855.843039139784
+      },
+      "1.72 W": {
+       "mean_rate_per_s": 1200.069771498343,
+       "min_rate_per_s": 918.6901925544121,
+       "mean_inversion_b1_weighted": 0.5137276360536922,
+       "G_q0_eta_dp": 1036.0155547440347
+      },
+      "3 W": {
+       "mean_rate_per_s": 2093.1449502878077,
+       "min_rate_per_s": 1602.3666149204862,
+       "mean_inversion_b1_weighted": 0.5875065118847017,
+       "G_q0_eta_dp": 1184.8026894203283
+      }
+     },
+     "for_1000_per_s_everywhere": {
+      "absorbed_W": 1.872230719278227,
+      "G_q0_eta_dp": 1061.3536797871454,
+      "G_per_watt": 566.8925677046434
+     }
+    },
+    "C tilted pair 2 x (ellipse 2.68 x 3.28 x 0.5), standard {100} plates": {
+     "volume_mm3": 6.9493199757835304,
+     "eta": 0.08825510133992558,
+     "q0_eta": 2447.9288227425372,
+     "b1sq_min_over_max": 0.6489770909825179,
+     "max_radius_mm": 1.4553017716258443,
+     "axial_extent_mm": 2.817259709092123,
+     "pump_path_mm": 1.103184227699247,
+     "pump_path_per_face_mm": 0.5515921138496235,
+     "pump_ratio_face_to_middle": 1.7362081423100812,
+     "absorbed_fraction_single_pass": 0.8995706189277496,
+     "meets_GM21_ratio_2": true,
+     "by_power": {
+      "1 W": {
+       "mean_rate_per_s": 553.4575842753874,
+       "min_rate_per_s": 449.2679601503582,
+       "mean_inversion_b1_weighted": 0.38494761810171313,
+       "G_q0_eta_dp": 942.3243695972704
+      },
+      "1.72 W": {
+       "mean_rate_per_s": 951.9470449536664,
+       "min_rate_per_s": 772.7408914586161,
+       "mean_inversion_b1_weighted": 0.47926549189225764,
+       "G_q0_eta_dp": 1173.2078113489374
+      },
+      "3 W": {
+       "mean_rate_per_s": 1660.3727528261622,
+       "min_rate_per_s": 1347.8038804510745,
+       "mean_inversion_b1_weighted": 0.561091164458966,
+       "G_q0_eta_dp": 1373.5112336652762
+      }
+     },
+     "for_1000_per_s_everywhere": {
+      "absorbed_W": 2.225843124146503,
+      "G_q0_eta_dp": 1271.904162653958,
+      "G_per_watt": 571.4257886622931
+     }
+    }
+   }
+  },
+  "bore 3.6 mm": {
+   "bore_mm": 3.6,
+   "ring_od_mm": 6.5310741253820845,
+   "rod_diameter_in_bore_mm": 3.4,
+   "f_ghz": 9.79999711508067,
+   "q0_copper": 27188.820311131327,
+   "vm_at_centre_mm3": 85.45826128579256,
+   "vm_at_max_mm3": 83.12747929583365,
+   "mounts": {
+    "A standing strips 4 x (0.5 x 2.2 x 2.1)": {
+     "volume_mm3": 9.240000000000002,
+     "eta": 0.09904926144650454,
+     "q0_eta": 2693.0325714192795,
+     "b1sq_min_over_max": 0.7906660090777288,
+     "max_radius_mm": 1.437053312240789,
+     "axial_extent_mm": 2.0300000000000002,
+     "pump_path_mm": 2.1,
+     "pump_path_per_face_mm": 1.05,
+     "pump_ratio_face_to_middle": 4.51254993585954,
+     "absorbed_fraction_single_pass": 0.987411857757566,
+     "meets_GM21_ratio_2": false,
+     "by_power": {
+      "1 W": {
+       "mean_rate_per_s": 416.2504162504162,
+       "min_rate_per_s": 207.47641550691824,
+       "mean_inversion_b1_weighted": 0.3141983138244474,
+       "G_q0_eta_dp": 846.1462930142534
+      },
+      "1.72 W": {
+       "mean_rate_per_s": 715.9507159507159,
+       "min_rate_per_s": 356.8594346718994,
+       "mean_inversion_b1_weighted": 0.4076628861262936,
+       "G_q0_eta_dp": 1097.8494304968974
+      },
+      "3 W": {
+       "mean_rate_per_s": 1248.7512487512486,
+       "min_rate_per_s": 622.4292465207548,
+       "mean_inversion_b1_weighted": 0.49831017260647703,
+       "G_q0_eta_dp": 1341.965525498806
+      }
+     },
+     "for_1000_per_s_everywhere": {
+      "absorbed_W": 4.819824930736068,
+      "G_q0_eta_dp": 1518.5738311040263,
+      "G_per_watt": 315.06825516007166
+     }
+    },
+    "B flat tiles 2 x (2.40 x 2.40 x 0.5), custom cut": {
+     "volume_mm3": 5.76,
+     "eta": 0.06382070664707307,
+     "q0_eta": 1735.2097251566943,
+     "b1sq_min_over_max": 0.8933062424345096,
+     "max_radius_mm": 1.6404877323527902,
+     "axial_extent_mm": 0.9666666666666666,
+     "pump_path_mm": 1.0,
+     "pump_path_per_face_mm": 0.5,
+     "pump_ratio_face_to_middle": 1.593401194576509,
+     "absorbed_fraction_single_pass": 0.875485528555877,
+     "meets_GM21_ratio_2": true,
+     "by_power": {
+      "1 W": {
+       "mean_rate_per_s": 667.7350427350428,
+       "min_rate_per_s": 561.0294011761365,
+       "mean_inversion_b1_weighted": 0.4195519216642165,
+       "G_q0_eta_dp": 728.010574679928
+      },
+      "1.72 W": {
+       "mean_rate_per_s": 1148.5042735042737,
+       "min_rate_per_s": 964.9705700229548,
+       "mean_inversion_b1_weighted": 0.5099807064094511,
+       "G_q0_eta_dp": 884.9234814039604
+      },
+      "3 W": {
+       "mean_rate_per_s": 2003.2051282051286,
+       "min_rate_per_s": 1683.0882035284096,
+       "mean_inversion_b1_weighted": 0.5849230311637083,
+       "G_q0_eta_dp": 1014.9641321433988
+      }
+     },
+     "for_1000_per_s_everywhere": {
+      "absorbed_W": 1.7824377793812762,
+      "G_q0_eta_dp": 894.3186155393378,
+      "G_per_watt": 501.73903733670613
+     }
+    },
+    "B flat tiles (2.40 x 2.40 x 1.25), custom cut": {
+     "volume_mm3": 7.199999999999999,
+     "eta": 0.07923673241675606,
+     "q0_eta": 2154.353279720375,
+     "b1sq_min_over_max": 0.8746557490194203,
+     "max_radius_mm": 1.6404877323527902,
+     "axial_extent_mm": 1.208333333333333,
+     "pump_path_mm": 1.25,
+     "pump_path_per_face_mm": 0.625,
+     "pump_ratio_face_to_middle": 1.9744568067896855,
+     "absorbed_fraction_single_pass": 0.9260352511868384,
+     "meets_GM21_ratio_2": true,
+     "by_power": {
+      "1 W": {
+       "mean_rate_per_s": 534.1880341880343,
+       "min_rate_per_s": 408.93731318283244,
+       "mean_inversion_b1_weighted": 0.3767856922027838,
+       "G_q0_eta_dp": 811.7294917487792
+      },
+      "1.72 W": {
+       "mean_rate_per_s": 918.8034188034189,
+       "min_rate_per_s": 703.3721786744718,
+       "mean_inversion_b1_weighted": 0.47152206009101105,
+       "G_q0_eta_dp": 1015.8250966175776
+      },
+      "3 W": {
+       "mean_rate_per_s": 1602.5641025641028,
+       "min_rate_per_s": 1226.8119395484973,
+       "mean_inversion_b1_weighted": 0.5547356703011113,
+       "G_q0_eta_dp": 1195.0966106910798
+      }
+     },
+     "for_1000_per_s_everywhere": {
+      "absorbed_W": 2.4453625721185004,
+      "G_q0_eta_dp": 1133.9583666172707,
+      "G_per_watt": 463.71788770566
+     }
+    },
+    "C tilted pair 2 x (ellipse 2.68 x 3.28 x 0.5), standard {100} plates": {
+     "volume_mm3": 6.9493199757835304,
+     "eta": 0.07424892182514706,
+     "q0_eta": 2018.7405937991605,
+     "b1sq_min_over_max": 0.6805906022687757,
+     "max_radius_mm": 1.4553017716258443,
+     "axial_extent_mm": 2.817259709092123,
+     "pump_path_mm": 1.103184227699247,
+     "pump_path_per_face_mm": 0.5515921138496235,
+     "pump_ratio_face_to_middle": 1.7362081423100812,
+     "absorbed_fraction_single_pass": 0.8995706189277496,
+     "meets_GM21_ratio_2": true,
+     "by_power": {
+      "1 W": {
+       "mean_rate_per_s": 553.4575842753874,
+       "min_rate_per_s": 449.2679601503582,
+       "mean_inversion_b1_weighted": 0.38500188460355883,
+       "G_q0_eta_dp": 777.2189331383842
+      },
+      "1.72 W": {
+       "mean_rate_per_s": 951.9470449536664,
+       "min_rate_per_s": 772.7408914586161,
+       "mean_inversion_b1_weighted": 0.4793141207487343,
+       "G_q0_eta_dp": 967.6108727366224
+      },
+      "3 W": {
+       "mean_rate_per_s": 1660.3727528261622,
+       "min_rate_per_s": 1347.8038804510745,
+       "mean_inversion_b1_weighted": 0.5611291830145022,
+       "G_q0_eta_dp": 1132.774260116734
+      }
+     },
+     "for_1000_per_s_everywhere": {
+      "absorbed_W": 2.225843124146503,
+      "G_q0_eta_dp": 1048.9938483989547,
+      "G_per_watt": 471.2793264804725
+     }
+    }
+   }
+  },
+  "bore 4.0 mm": {
+   "bore_mm": 4.0,
+   "ring_od_mm": 6.725293985862503,
+   "rod_diameter_in_bore_mm": 3.8,
+   "f_ghz": 9.800012909276935,
+   "q0_copper": 26582.622952585425,
+   "vm_at_centre_mm3": 100.56316794498362,
+   "vm_at_max_mm3": 97.87187601431594,
+   "mounts": {
+    "A standing strips 4 x (0.5 x 2.2 x 2.1)": {
+     "volume_mm3": 9.240000000000002,
+     "eta": 0.08418081044998996,
+     "q0_eta": 2237.746744035146,
+     "b1sq_min_over_max": 0.7967339006716958,
+     "max_radius_mm": 1.437053312240789,
+     "axial_extent_mm": 2.0300000000000002,
+     "pump_path_mm": 2.1,
+     "pump_path_per_face_mm": 1.05,
+     "pump_ratio_face_to_middle": 4.51254993585954,
+     "absorbed_fraction_single_pass": 0.987411857757566,
+     "meets_GM21_ratio_2": false,
+     "by_power": {
+      "1 W": {
+       "mean_rate_per_s": 416.2504162504162,
+       "min_rate_per_s": 207.47641550691824,
+       "mean_inversion_b1_weighted": 0.3149240950082718,
+       "G_q0_eta_dp": 704.7203682229753
+      },
+      "1.72 W": {
+       "mean_rate_per_s": 715.9507159507159,
+       "min_rate_per_s": 356.8594346718994,
+       "mean_inversion_b1_weighted": 0.40837060820292176,
+       "G_q0_eta_dp": 913.8299988657404
+      },
+      "3 W": {
+       "mean_rate_per_s": 1248.7512487512486,
+       "min_rate_per_s": 622.4292465207548,
+       "mean_inversion_b1_weighted": 0.4989128522644744,
+       "G_q0_eta_dp": 1116.4406107121154
+      }
+     },
+     "for_1000_per_s_everywhere": {
+      "absorbed_W": 4.819824930736068,
+      "G_q0_eta_dp": 1262.9116749049897,
+      "G_per_watt": 262.0243874111257
+     }
+    },
+    "B flat tiles 2 x (2.65 x 2.65 x 0.5), custom cut": {
+     "volume_mm3": 7.0225,
+     "eta": 0.06529738642068589,
+     "q0_eta": 1735.7758030103646,
+     "b1sq_min_over_max": 0.8822065004420325,
+     "max_radius_mm": 1.8113718711395392,
+     "axial_extent_mm": 0.9666666666666666,
+     "pump_path_mm": 1.0,
+     "pump_path_per_face_mm": 0.5,
+     "pump_ratio_face_to_middle": 1.593401194576509,
+     "absorbed_fraction_single_pass": 0.875485528555877,
+     "meets_GM21_ratio_2": true,
+     "by_power": {
+      "1 W": {
+       "mean_rate_per_s": 547.6901169318401,
+       "min_rate_per_s": 460.16793887853987,
+       "mean_inversion_b1_weighted": 0.3840093271919543,
+       "G_q0_eta_dp": 666.5540982700843
+      },
+      "1.72 W": {
+       "mean_rate_per_s": 942.0270011227649,
+       "min_rate_per_s": 791.4888548710886,
+       "mean_inversion_b1_weighted": 0.47857860161578236,
+       "G_q0_eta_dp": 830.7051565232119
+      },
+      "3 W": {
+       "mean_rate_per_s": 1643.0703507955202,
+       "min_rate_per_s": 1380.5038166356196,
+       "mean_inversion_b1_weighted": 0.5606574166352256,
+       "G_q0_eta_dp": 973.1755775737253
+      }
+     },
+     "for_1000_per_s_everywhere": {
+      "absorbed_W": 2.1731196711293426,
+      "G_q0_eta_dp": 894.6620880114461,
+      "G_per_watt": 411.694809032998
+     }
+    },
+    "B flat tiles (2.65 x 2.65 x 1.25), custom cut": {
+     "volume_mm3": 8.778125,
+     "eta": 0.08114300455836536,
+     "q0_eta": 2156.9938954149466,
+     "b1sq_min_over_max": 0.8670420061574081,
+     "max_radius_mm": 1.8113718711395392,
+     "axial_extent_mm": 1.208333333333333,
+     "pump_path_mm": 1.25,
+     "pump_path_per_face_mm": 0.625,
+     "pump_ratio_face_to_middle": 1.9744568067896855,
+     "absorbed_fraction_single_pass": 0.9260352511868384,
+     "meets_GM21_ratio_2": true,
+     "by_power": {
+      "1 W": {
+       "mean_rate_per_s": 438.15209354547204,
+       "min_rate_per_s": 335.41885709264716,
+       "mean_inversion_b1_weighted": 0.3411369658876236,
+       "G_q0_eta_dp": 735.830352919981
+      },
+      "1.72 W": {
+       "mean_rate_per_s": 753.6216008982119,
+       "min_rate_per_s": 576.9204341993532,
+       "mean_inversion_b1_weighted": 0.4380033952226956,
+       "G_q0_eta_dp": 944.7706496663747
+      },
+      "3 W": {
+       "mean_rate_per_s": 1314.456280636416,
+       "min_rate_per_s": 1006.2565712779415,
+       "mean_inversion_b1_weighted": 0.527328700657685,
+       "G_q0_eta_dp": 1137.4447881957224
+      }
+     },
+     "for_1000_per_s_everywhere": {
+      "absorbed_W": 2.98134699005246,
+      "G_q0_eta_dp": 1135.490696799347,
+      "G_per_watt": 380.8649917597706
+     }
+    },
+    "C tilted pair 2 x (ellipse 2.68 x 3.28 x 0.5), standard {100} plates": {
+     "volume_mm3": 6.9493199757835304,
+     "eta": 0.06291447207159384,
+     "q0_eta": 1672.431689340145,
+     "b1sq_min_over_max": 0.7115015680759194,
+     "max_radius_mm": 1.4553017716258443,
+     "axial_extent_mm": 2.817259709092123,
+     "pump_path_mm": 1.103184227699247,
+     "pump_path_per_face_mm": 0.5515921138496235,
+     "pump_ratio_face_to_middle": 1.7362081423100812,
+     "absorbed_fraction_single_pass": 0.8995706189277496,
+     "meets_GM21_ratio_2": true,
+     "by_power": {
+      "1 W": {
+       "mean_rate_per_s": 553.4575842753874,
+       "min_rate_per_s": 449.2679601503582,
+       "mean_inversion_b1_weighted": 0.3850533975095287,
+       "G_q0_eta_dp": 643.9755040830236
+      },
+      "1.72 W": {
+       "mean_rate_per_s": 951.9470449536664,
+       "min_rate_per_s": 772.7408914586161,
+       "mean_inversion_b1_weighted": 0.4793602679855483,
+       "G_q0_eta_dp": 801.6973027896153
+      },
+      "3 W": {
+       "mean_rate_per_s": 1660.3727528261622,
+       "min_rate_per_s": 1347.8038804510745,
+       "mean_inversion_b1_weighted": 0.5611652519294036,
+       "G_q0_eta_dp": 938.5105502832806
+      }
+     },
+     "for_1000_per_s_everywhere": {
+      "absorbed_W": 2.225843124146503,
+      "G_q0_eta_dp": 869.1120056820314,
+      "G_per_watt": 390.4641779349528
+     }
+    }
+   }
+  }
+ },
+ "validation_integrator": {
+  "fill_box": 0.09000975084807417,
+  "point_cloud": 0.09000975084807417,
+  "rel_diff": 0.0
+ },
+ "reference_day_type": {
+  "q0_eta": 1210.0,
+  "note": "Q0 11,000 x eta 0.11 printed by Day 2024; G for uniform pumping of 6.84 mm3",
+  "G_by_power": {
+   "1 W": 473.16525360702065,
+   "1.72 W": 587.2470581164218,
+   "3 W": 685.1367650226148
+  }
+ },
+ "L_band_bar_axial_pumping": {
+  "bar_mm": [
+   2.1,
+   2.1,
+   4.1
+  ],
+  "absorbed_W": 4.5,
+  "pump_ratio_face_to_middle": 35.79761597977851,
+  "mean_rate_per_s": 957.2301948919105,
+  "min_rate_per_s": 114.24724775073987,
+  "inversion_at_the_middle": 0.13866731652404227,
+  "mean_inversion": 0.3747354799032277,
+  "mean_inversion_if_pumped_uniformly": 0.4836479591013398,
+  "fraction_of_bar_above_half_the_face_inversion": 0.553,
+  "note": "GM-15 asks for 15 to 18 mm3 at L band and GM-21 for a pump ratio of at most 2; in a 3.05 mm bore reached only along the axis the two cannot both be met"
+ },
+ "runtime_s": 41.57738757133484
+}

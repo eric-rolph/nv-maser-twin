@@ -1,0 +1,500 @@
+{
+ "validation": {
+  "V1_helmholtz_rel_err": -1.3203294013663935e-10,
+  "V2_thermal_steady_state_rel_err": 0.0008357305604277387,
+  "V3_loop_sine_rel_err": 6.598218089681751e-07
+ },
+ "mechanical_trim": {
+  "inner_layer_alone_mt": 294.39407852388126,
+  "outer_layer_alone_mt": 157.70592147611873,
+  "outer_layer_rotation": [
+   {
+    "outer_layer_rotation_deg": 0.0,
+    "b0_mt": 452.1061045084398,
+    "change_mt": 0.006104508439797041,
+    "sigma_ut": 0.8854919614319927,
+    "field_direction_deg": 3.673275835093152e-15
+   },
+   {
+    "outer_layer_rotation_deg": 1.0,
+    "b0_mt": 452.090463145865,
+    "change_mt": -0.009536854135017148,
+    "sigma_ut": 0.8890985136030086,
+    "field_direction_deg": 0.348834503582427
+   },
+   {
+    "outer_layer_rotation_deg": 2.0,
+    "b0_mt": 452.0435405759866,
+    "change_mt": -0.05645942401344417,
+    "sigma_ut": 0.8998252190306939,
+    "field_direction_deg": 0.6976480853241167
+   },
+   {
+    "outer_layer_rotation_deg": 4.0,
+    "b0_mt": 451.855873065148,
+    "change_mt": -0.2441269348520403,
+    "sigma_ut": 0.9414216558178733,
+    "field_direction_deg": 1.3951287299083976
+   },
+   {
+    "outer_layer_rotation_deg": 6.0,
+    "b0_mt": 451.5431748434222,
+    "change_mt": -0.5568251565777893,
+    "sigma_ut": 1.006642741324397,
+    "field_direction_deg": 2.092274140630581
+   },
+   {
+    "outer_layer_rotation_deg": 8.0,
+    "b0_mt": 451.1055673831731,
+    "change_mt": -0.9944326168269124,
+    "sigma_ut": 1.09085636076421,
+    "field_direction_deg": 2.788915818121475
+   },
+   {
+    "outer_layer_rotation_deg": 10.0,
+    "b0_mt": 450.5432208017255,
+    "change_mt": -1.556779198274516,
+    "sigma_ut": 1.1895252111663643,
+    "field_direction_deg": 3.4848841999267033
+   },
+   {
+    "outer_layer_rotation_deg": 15.0,
+    "b0_mt": 448.59317674867015,
+    "change_mt": -3.506823251329838,
+    "sigma_ut": 1.4758907829435781,
+    "field_direction_deg": 5.220732883021718
+   }
+  ],
+  "half_stack_twist": [
+   {
+    "twist_deg": 0.0,
+    "change_mt": 0.006104508439797041,
+    "sigma_ut": 0.8854919614288997,
+    "field_direction_deg": 3.67808289639517e-15
+   },
+   {
+    "twist_deg": 2.0,
+    "change_mt": -0.06250686311509712,
+    "sigma_ut": 0.978110266805274,
+    "field_direction_deg": 2.363511313477825e-15
+   },
+   {
+    "twist_deg": 4.0,
+    "change_mt": -0.268319848582943,
+    "sigma_ut": 1.321822470187428,
+    "field_direction_deg": -8.217068718059489e-17
+   },
+   {
+    "twist_deg": 6.0,
+    "change_mt": -0.6112710660949316,
+    "sigma_ut": 1.993643578443779,
+    "field_direction_deg": 1.975364915764129e-15
+   },
+   {
+    "twist_deg": 8.0,
+    "change_mt": -1.091254898270666,
+    "sigma_ut": 3.0011228126171066,
+    "field_direction_deg": -7.74381121255355e-16
+   },
+   {
+    "twist_deg": 10.0,
+    "change_mt": -1.7081235207909717,
+    "sigma_ut": 4.331816972815571,
+    "field_direction_deg": 3.98579993973231e-15
+   },
+   {
+    "twist_deg": 14.0,
+    "change_mt": -3.351713055970429,
+    "sigma_ut": 7.9339019245707885,
+    "field_direction_deg": 4.24826009700827e-15
+   }
+  ],
+  "axial_gap": [
+   {
+    "gap_change_mm": -0.3,
+    "b0_mt": 457.13286383966823,
+    "sigma_ut": 14.321901704856561
+   },
+   {
+    "gap_change_mm": -0.1,
+    "b0_mt": 453.78178279943376,
+    "sigma_ut": 5.278799103967214
+   },
+   {
+    "gap_change_mm": 0.0,
+    "b0_mt": 452.1061045084398,
+    "sigma_ut": 0.8854919614319927
+   },
+   {
+    "gap_change_mm": 0.1,
+    "b0_mt": 450.43041789229426,
+    "sigma_ut": 3.8218084326593345
+   },
+   {
+    "gap_change_mm": 0.3,
+    "b0_mt": 447.07926989508866,
+    "sigma_ut": 12.82270245315791
+   },
+   {
+    "gap_change_mm": 0.6,
+    "b0_mt": 442.05404722802166,
+    "sigma_ut": 26.30286485393314
+   },
+   {
+    "gap_change_mm": 1.0,
+    "b0_mt": 435.3591599758229,
+    "sigma_ut": 44.15505309601173
+   }
+  ],
+  "XC_half_stack_twist": [
+   {
+    "twist_deg": 0.0,
+    "change_mt": 0.012247426961986552,
+    "sigma_ut": 1.6451005076815146
+   },
+   {
+    "twist_deg": 4.0,
+    "change_mt": -0.2622993167292753,
+    "sigma_ut": 1.8378124688768394
+   },
+   {
+    "twist_deg": 8.0,
+    "change_mt": -1.0856016437471028,
+    "sigma_ut": 2.961962924426915
+   },
+   {
+    "twist_deg": 12.0,
+    "change_mt": -2.456646217593894,
+    "sigma_ut": 5.393185519263624
+   }
+  ],
+  "XC_axial_gap": [
+   {
+    "gap_change_mm": -0.1,
+    "b0_mt": 453.68860565546026,
+    "sigma_ut": 4.765348848396786
+   },
+   {
+    "gap_change_mm": 0.0,
+    "b0_mt": 452.11224742696197,
+    "sigma_ut": 1.6451005076815146
+   },
+   {
+    "gap_change_mm": 0.1,
+    "b0_mt": 450.535881740162,
+    "sigma_ut": 2.7535808305034535
+   }
+  ]
+ },
+ "lock_coil": {
+  "radius_mm": 45.0,
+  "position_mm": 40.0,
+  "turns_each": 150,
+  "wire_mm": 0.8,
+  "field_ut_per_a": 1748.896666397035,
+  "nonuniformity_over_diamond_ppm_of_trim": 172.98950695663171,
+  "resistance_ohm": 2.9024999999999994,
+  "inductance_mh": 5.381397429144108,
+  "l_over_r_ms": 1.8540559618067558,
+  "current_a_for_0.1mt": 0.05717890709118544,
+  "power_w_for_0.1mt": 0.009489513075353362,
+  "added_sigma_ut_for_0.1mt": 0.017298950695663173,
+  "current_a_for_0.3mt": 0.1715367212735563,
+  "power_w_for_0.3mt": 0.08540561767818024,
+  "added_sigma_ut_for_0.3mt": 0.05189685208698951,
+  "current_a_for_1.0mt": 0.5717890709118544,
+  "power_w_for_1.0mt": 0.9489513075353362,
+  "added_sigma_ut_for_1.0mt": 0.17298950695663173,
+  "current_a_for_3.0mt": 1.7153672127355633,
+  "power_w_for_3.0mt": 8.540561767818026,
+  "added_sigma_ut_for_3.0mt": 0.5189685208698952
+ },
+ "thermal_inputs": {
+  "P_pump_w": 1.7,
+  "C_diamond": 0.2,
+  "C_can": 18.865000000000002,
+  "C_magnet": 504.86,
+  "R_dc": 12.0,
+  "R_ca": 3.0,
+  "R_cm": 40.0,
+  "R_ma": 7.0,
+  "note": "all (E): lumped values from geometry; magnet specific heat UNVERIFIED"
+ },
+ "warm_up": {
+  "diamond_rise_k": 25.194,
+  "can_rise_k": 4.7940000000000005,
+  "magnet_rise_k": 0.7140000000000002,
+  "heat_into_magnet_w": 0.10200000000000002,
+  "magnet_time_constant_min": 50.12794326241135,
+  "time_to_90pct_magnet_min": 117.62109230439046,
+  "d_shift_equiv_field_ut": 66.70454237288136,
+  "materials": {
+   "N42H": {
+    "field_change_ut": -387.03555201183883,
+    "line_change_mhz": -10.846671345131782,
+    "max_rate_ut_per_s": 0.11855710441337373,
+    "time_to_within_2p3ut_of_final_min": 256.588601537651,
+    "coil_power_w_to_hold": 0.14214960211484742,
+    "drift_ut_per_k_ambient": -542.52
+   },
+   "Recoma28": {
+    "field_change_ut": -112.88536933678633,
+    "line_change_mhz": -3.1636124756634363,
+    "max_rate_ut_per_s": 0.03457915545390075,
+    "time_to_within_2p3ut_of_final_min": 200.57689018332036,
+    "coil_power_w_to_hold": 0.012092587679908895,
+    "drift_ut_per_k_ambient": -158.235
+   },
+   "EEC2:17-TC18": {
+    "field_change_ut": -48.379444001479854,
+    "line_change_mhz": -1.3558339181414727,
+    "max_rate_ut_per_s": 0.014819638051671717,
+    "time_to_within_2p3ut_of_final_min": 156.79219043449353,
+    "coil_power_w_to_hold": 0.002221087533044491,
+    "drift_ut_per_k_ambient": -67.815
+   },
+   "EEC2:17-TC16": {
+    "field_change_ut": -3.2252962667653238,
+    "line_change_mhz": -0.0903889278760982,
+    "max_rate_ut_per_s": 0.0009879758701114491,
+    "time_to_within_2p3ut_of_final_min": 18.17420189349075,
+    "coil_power_w_to_hold": 9.871500146864404e-06,
+    "drift_ut_per_k_ambient": -4.521000000000001
+   }
+  }
+ },
+ "warm_up_vs_isolation": {
+  "R_can_to_magnet_5_K_per_W": {
+   "magnet_rise_k": 2.3800000000000003,
+   "heat_into_magnet_w": 0.34,
+   "field_change_ut_sm2co17": -376.5993000000001,
+   "field_change_ut_n42h": -1291.1976000000002
+  },
+  "R_can_to_magnet_15_K_per_W": {
+   "magnet_rise_k": 1.428,
+   "heat_into_magnet_w": 0.204,
+   "field_change_ut_sm2co17": -225.95958000000002,
+   "field_change_ut_n42h": -774.71856
+  },
+  "R_can_to_magnet_40_K_per_W": {
+   "magnet_rise_k": 0.7140000000000002,
+   "heat_into_magnet_w": 0.10200000000000002,
+   "field_change_ut_sm2co17": -112.97979000000004,
+   "field_change_ut_n42h": -387.3592800000001
+  },
+  "R_can_to_magnet_100_K_per_W": {
+   "magnet_rise_k": 0.3245454545454545,
+   "heat_into_magnet_w": 0.046363636363636364,
+   "field_change_ut_sm2co17": -51.35445,
+   "field_change_ut_n42h": -176.0724
+  }
+ },
+ "temperature_gradient_across_magnet": {
+  "N42H": {
+   "sigma_ut_per_k_across_x": 5.568458656777126,
+   "sigma_ut_per_k_across_y": 5.422964121375932,
+   "sigma_ut_per_k_across_z": 11.502212668895845
+  },
+  "Recoma28": {
+   "sigma_ut_per_k_across_x": 1.6241337749792002,
+   "sigma_ut_per_k_across_y": 1.5816978688236862,
+   "sigma_ut_per_k_across_z": 3.354812029232839
+  },
+  "EEC2:17-TC16": {
+   "sigma_ut_per_k_across_x": 0.04640382214526723,
+   "sigma_ut_per_k_across_y": 0.0451913676738162,
+   "sigma_ut_per_k_across_z": 0.09585177226203805
+  }
+ },
+ "lock": {
+  "cases": {
+   "unshielded_1m_noise_0.4_fc_1Hz": {
+    "rms_steady_ut": 20.17553969087625,
+    "peak_steady_ut": 32.318170474642486,
+    "peak_pump_on_transient_ut": 60.55569715334937,
+    "rms_ut": 21.989088846576276,
+    "lost_lock": true
+   },
+   "unshielded_1m_noise_0.4_fc_3Hz": {
+    "rms_steady_ut": 15.099557296872314,
+    "peak_steady_ut": 32.9195919358988,
+    "peak_pump_on_transient_ut": 39.13895156094013,
+    "rms_ut": 15.359386892862014,
+    "lost_lock": true
+   },
+   "unshielded_1m_noise_0.4_fc_10Hz": {
+    "rms_steady_ut": 3.0750609267805764,
+    "peak_steady_ut": 11.73273382242499,
+    "peak_pump_on_transient_ut": 10.427532172039093,
+    "rms_ut": 3.0480439147234577,
+    "lost_lock": false
+   },
+   "unshielded_1m_noise_0.4_fc_30Hz": {
+    "rms_steady_ut": 3.660353495535912,
+    "peak_steady_ut": 19.24061653240092,
+    "peak_pump_on_transient_ut": 18.535250205945943,
+    "rms_ut": 3.639182571308709,
+    "lost_lock": false
+   },
+   "unshielded_1m_noise_0.4_fc_60Hz": {
+    "rms_steady_ut": 6.346701168677797,
+    "peak_steady_ut": 37.74408894311756,
+    "peak_pump_on_transient_ut": 39.548650271329336,
+    "rms_ut": 6.3278336885330875,
+    "lost_lock": true
+   },
+   "steel_can_1m_noise_0.4_fc_1Hz": {
+    "rms_steady_ut": 0.6772118447099786,
+    "peak_steady_ut": 2.17261932808648,
+    "peak_pump_on_transient_ut": 12.816681258996732,
+    "rms_ut": 2.215354208747141,
+    "lost_lock": false
+   },
+   "unshielded_3m_noise_0.4_fc_1Hz": {
+    "rms_steady_ut": 0.7681702285798105,
+    "peak_steady_ut": 2.3493847599017963,
+    "peak_pump_on_transient_ut": 12.982779875820846,
+    "rms_ut": 2.2493183647719266,
+    "lost_lock": false
+   },
+   "steel_can_1m_noise_0.4_fc_3Hz": {
+    "rms_steady_ut": 0.9371769597000763,
+    "peak_steady_ut": 3.1701010735869777,
+    "peak_pump_on_transient_ut": 5.779454346739687,
+    "rms_ut": 1.0440651125226892,
+    "lost_lock": false
+   },
+   "unshielded_3m_noise_0.4_fc_3Hz": {
+    "rms_steady_ut": 0.9529361536834087,
+    "peak_steady_ut": 3.255009613382973,
+    "peak_pump_on_transient_ut": 5.858465659908326,
+    "rms_ut": 1.0584773046362101,
+    "lost_lock": false
+   },
+   "steel_can_1m_noise_0.4_fc_10Hz": {
+    "rms_steady_ut": 1.745837463292539,
+    "peak_steady_ut": 7.065531757223411,
+    "peak_pump_on_transient_ut": 6.455453844577264,
+    "rms_ut": 1.739143105808969,
+    "lost_lock": false
+   },
+   "unshielded_3m_noise_0.4_fc_10Hz": {
+    "rms_steady_ut": 1.7472232675698869,
+    "peak_steady_ut": 7.095463958305842,
+    "peak_pump_on_transient_ut": 6.485261067524547,
+    "rms_ut": 1.7404554274961959,
+    "lost_lock": false
+   },
+   "unshielded_1m_noise_0.1_fc_1Hz": {
+    "rms_steady_ut": 20.10987572145498,
+    "peak_steady_ut": 31.16087316332768,
+    "peak_pump_on_transient_ut": 59.98977482329807,
+    "rms_ut": 21.854038716559963,
+    "lost_lock": true
+   },
+   "unshielded_1m_noise_0.1_fc_3Hz": {
+    "rms_steady_ut": 14.617526315013187,
+    "peak_steady_ut": 24.110023215198755,
+    "peak_pump_on_transient_ut": 37.35226940614813,
+    "rms_ut": 14.992749095910993,
+    "lost_lock": true
+   },
+   "unshielded_1m_noise_0.1_fc_10Hz": {
+    "rms_steady_ut": 2.2347015841428366,
+    "peak_steady_ut": 4.929410134942174,
+    "peak_pump_on_transient_ut": 5.104921155413997,
+    "rms_ut": 2.236565167414346,
+    "lost_lock": false
+   },
+   "unshielded_1m_noise_0.1_fc_30Hz": {
+    "rms_steady_ut": 1.06140234574534,
+    "peak_steady_ut": 4.044831038064842,
+    "peak_pump_on_transient_ut": 3.8814856668095103,
+    "rms_ut": 1.05623596900842,
+    "lost_lock": false
+   },
+   "unshielded_1m_noise_0.1_fc_60Hz": {
+    "rms_steady_ut": 1.3766055274040874,
+    "peak_steady_ut": 5.686531198549233,
+    "peak_pump_on_transient_ut": 4.904332032900342,
+    "rms_ut": 1.3657390802666314,
+    "lost_lock": false
+   },
+   "steel_can_1m_noise_0.1_fc_1Hz": {
+    "rms_steady_ut": 0.4579878126338313,
+    "peak_steady_ut": 1.0170597863015165,
+    "peak_pump_on_transient_ut": 11.742317520310461,
+    "rms_ut": 2.051187075365126,
+    "lost_lock": false
+   },
+   "unshielded_3m_noise_0.1_fc_1Hz": {
+    "rms_steady_ut": 0.5798039864448956,
+    "peak_steady_ut": 1.1926016141266573,
+    "peak_pump_on_transient_ut": 11.762514900176999,
+    "rms_ut": 2.085535181176477,
+    "lost_lock": false
+   },
+   "steel_can_1m_noise_0.1_fc_3Hz": {
+    "rms_steady_ut": 0.30173230251714517,
+    "peak_steady_ut": 0.9684442732403977,
+    "peak_pump_on_transient_ut": 4.027818096674016,
+    "rms_ut": 0.5364898377146389,
+    "lost_lock": false
+   },
+   "unshielded_3m_noise_0.1_fc_3Hz": {
+    "rms_steady_ut": 0.3414731580854147,
+    "peak_steady_ut": 1.047221026074202,
+    "peak_pump_on_transient_ut": 4.100633615552919,
+    "rms_ut": 0.560625591753859,
+    "lost_lock": false
+   },
+   "steel_can_1m_noise_0.1_fc_10Hz": {
+    "rms_steady_ut": 0.4267219435644548,
+    "peak_steady_ut": 1.7493403042389133,
+    "peak_pump_on_transient_ut": 2.2513185046959396,
+    "rms_ut": 0.4446628868644946,
+    "lost_lock": false
+   },
+   "unshielded_3m_noise_0.1_fc_10Hz": {
+    "rms_steady_ut": 0.42990566347956416,
+    "peak_steady_ut": 1.7743865513410384,
+    "peak_pump_on_transient_ut": 2.2638481874467686,
+    "rms_ut": 0.44766423960592455,
+    "lost_lock": false
+   }
+  },
+  "discriminator": {
+   "capture_half_width_ut": 11.0,
+   "noise_ut_per_rthz": [
+    0.4,
+    0.1
+   ],
+   "shot_noise_estimate_nt_per_rthz": 0.4169401567687259,
+   "note": "capture range = half of the 0.64 MHz line; the two noise levels are 1000x and 250x the photon-shot-noise estimate for ODMR with 1 % contrast and 10 uW of collected fluorescence (E)"
+  },
+  "disturbances": {
+   "hand_motion_ut_peak_1hz": 29.0,
+   "pump_on_step_ut": 66.0,
+   "pump_on_time_constant_s": 1.0,
+   "warm_up_ramp_ut_per_s": 0.3
+  },
+  "plant": {
+   "coil_l_over_r_ms": 1.8540559618067558,
+   "eddy_time_constant_ms": 0.4,
+   "eddy_note": "1 mm copper resonator can, tau = mu0 sigma t r / 2 (E); the magnet jig must be non-conductive or slotted"
+  }
+ },
+ "lock_range_budget_mt": {
+  "cavity_frequency_error_50mhz": 1.784121320249777,
+  "remanence_lot_spread_3pct": 13.563,
+  "remanence_band_1p09_to_1p12_t_half_width": 6.13710407239819,
+  "block_tolerance_b0_sigma_t2": 0.69289094751431,
+  "warm_up_sm2co17": 0.11288536933678632,
+  "ambient_pm5k_sm2co17": 0.7911750000000001,
+  "diamond_d_shift": 0.06670454237288136,
+  "earth_field": 0.05,
+  "imaging_magnet_at_1m": 0.029,
+  "note": "lot spread and cavity error are taken out mechanically (jig radius, layer rotation; the gap is not a trim); the coil keeps +-1 mT"
+ },
+ "run_seconds": 5.924015760421753
+}

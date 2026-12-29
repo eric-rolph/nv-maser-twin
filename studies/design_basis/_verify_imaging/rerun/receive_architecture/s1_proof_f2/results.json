@@ -1,0 +1,223 @@
+{
+  "loop": {
+    "f0_hz": 2129000.0,
+    "L_h": 2.48e-06,
+    "R_c_ohm": 0.4,
+    "Q": 82.9367894177091,
+    "en_v_rthz": 8e-10,
+    "in_a_rthz": 5e-15
+  },
+  "cases": [
+    {
+      "case": "A conventional: coil + JFET preamp",
+      "q_effective": 82.9367894177091,
+      "signal_bw_3db_hz": 25670.152111596024,
+      "snr_vs_ideal_coil_only": 0.9930511297615664,
+      "mode_temperature_k": 300.0,
+      "snr_bw_1db_hz": 111000.0,
+      "params": {},
+      "snr_vs_conventional": 1.0
+    },
+    {
+      "case": "B regeneration, noiseless -R (0.50 R_c)",
+      "q_effective": 165.8735788354182,
+      "signal_bw_3db_hz": 12835.076055798012,
+      "snr_vs_ideal_coil_only": 0.9982475660749501,
+      "mode_temperature_k": 600.0,
+      "snr_bw_1db_hz": 110300.0,
+      "params": {
+        "r_n": 0.2,
+        "t_n": 0.0
+      },
+      "snr_vs_conventional": 1.0052327983501026
+    },
+    {
+      "case": "B regeneration, noiseless -R (0.90 R_c)",
+      "q_effective": 829.3678941770914,
+      "signal_bw_3db_hz": 2567.015211159601,
+      "snr_vs_ideal_coil_only": 0.9999277329504703,
+      "mode_temperature_k": 3000.0000000000014,
+      "snr_bw_1db_hz": 110200.0,
+      "params": {
+        "r_n": 0.36000000000000004,
+        "t_n": 0.0
+      },
+      "snr_vs_conventional": 1.0069247221848032
+    },
+    {
+      "case": "B regeneration, noiseless -R (0.99 R_c)",
+      "q_effective": 8293.678941770902,
+      "signal_bw_3db_hz": 256.7015211159605,
+      "snr_vs_ideal_coil_only": 0.9999972221525621,
+      "mode_temperature_k": 29999.999999999975,
+      "snr_bw_1db_hz": 110200.0,
+      "params": {
+        "r_n": 0.396,
+        "t_n": 0.0
+      },
+      "snr_vs_conventional": 1.006994697637234
+    },
+    {
+      "case": "C regeneration, maser-like -R (0.9 R_c, |T_s| = 1 K)",
+      "q_effective": 829.3678941770914,
+      "signal_bw_3db_hz": 2567.015211159601,
+      "snr_vs_ideal_coil_only": 0.998431423498204,
+      "mode_temperature_k": 3009.0000000000014,
+      "snr_bw_1db_hz": 110400.0,
+      "params": {
+        "r_n": 0.36000000000000004,
+        "t_n": 1.0
+      },
+      "snr_vs_conventional": 1.005417942314742
+    },
+    {
+      "case": "C regeneration, transistor -R (0.9 R_c, 300 K)",
+      "q_effective": 829.3678941770914,
+      "signal_bw_3db_hz": 2567.015211159601,
+      "snr_vs_ideal_coil_only": 0.725448654994094,
+      "mode_temperature_k": 5700.000000000003,
+      "snr_bw_1db_hz": 151900.0,
+      "params": {
+        "r_n": 0.36000000000000004,
+        "t_n": 300.0
+      },
+      "snr_vs_conventional": 0.7305249782740549
+    },
+    {
+      "case": "C regeneration, transistor -R (0.9 R_c, 1000 K)",
+      "q_effective": 829.3678941770914,
+      "signal_bw_3db_hz": 2567.015211159601,
+      "snr_vs_ideal_coil_only": 0.49999096588434233,
+      "mode_temperature_k": 12000.000000000007,
+      "snr_bw_1db_hz": 220700.0,
+      "params": {
+        "r_n": 0.36000000000000004,
+        "t_n": 1000.0
+      },
+      "snr_vs_conventional": 0.5034896501294864
+    },
+    {
+      "case": "E cold damping, R_d = 1 R_c at 0 K (spin refrigerator)",
+      "q_effective": 41.46839470885455,
+      "signal_bw_3db_hz": 51340.30422319205,
+      "snr_vs_ideal_coil_only": 0.9730484174909495,
+      "mode_temperature_k": 150.0,
+      "snr_bw_1db_hz": 113300.0,
+      "params": {
+        "r_d": 0.4,
+        "t_d": 0.0
+      },
+      "snr_vs_conventional": 0.9798573188518304
+    },
+    {
+      "case": "E cold damping, R_d = 4 R_c at 0 K (spin refrigerator)",
+      "q_effective": 16.58735788354182,
+      "signal_bw_3db_hz": 128350.76055798012,
+      "snr_vs_ideal_coil_only": 0.860344624618665,
+      "mode_temperature_k": 60.0,
+      "snr_bw_1db_hz": 128200.0,
+      "params": {
+        "r_d": 1.6,
+        "t_d": 0.0
+      },
+      "snr_vs_conventional": 0.8663648817611592
+    },
+    {
+      "case": "E cold damping, R_d = 9 R_c at 0 K (spin refrigerator)",
+      "q_effective": 8.29367894177091,
+      "signal_bw_3db_hz": 256701.52111596023,
+      "snr_vs_ideal_coil_only": 0.6449620666031348,
+      "mode_temperature_k": 30.0,
+      "snr_bw_1db_hz": 172200.0,
+      "params": {
+        "r_d": 3.6,
+        "t_d": 0.0
+      },
+      "snr_vs_conventional": 0.649475185389489
+    },
+    {
+      "case": "E cold damping, R_d = 4 R_c at 66 K (Day 2024 cold load)",
+      "q_effective": 16.58735788354182,
+      "signal_bw_3db_hz": 128350.76055798012,
+      "snr_vs_ideal_coil_only": 0.6694995508899309,
+      "mode_temperature_k": 112.80000000000001,
+      "snr_bw_1db_hz": 164900.0,
+      "params": {
+        "r_d": 1.6,
+        "t_d": 66.0
+      },
+      "snr_vs_conventional": 0.6741843705979964
+    },
+    {
+      "case": "F resistive damping, R_d = 4 R_c at 300 K",
+      "q_effective": 16.58735788354182,
+      "signal_bw_3db_hz": 128350.76055798012,
+      "snr_vs_ideal_coil_only": 0.4322973326299378,
+      "mode_temperature_k": 300.0,
+      "snr_bw_1db_hz": 255600.0,
+      "params": {
+        "r_d": 1.6,
+        "t_d": 300.0
+      },
+      "snr_vs_conventional": 0.4353223310200888
+    },
+    {
+      "case": "G feedback damping through the preamp, R_fb = 4 R_c",
+      "q_effective": 16.58735788354182,
+      "signal_bw_3db_hz": 128350.76055798012,
+      "snr_vs_ideal_coil_only": 0.9930511297615664,
+      "mode_temperature_k": 300.0,
+      "snr_bw_1db_hz": 111000.0,
+      "params": {},
+      "snr_vs_conventional": 1.0
+    }
+  ],
+  "bound": {
+    "preamp_noise_temp_k": 4.213186434144862,
+    "max_snr_gain_of_any_receiver_over_conventional": 1.0069974949226452,
+    "max_over_all_cases_snr_vs_ideal": 0.9999972221525621
+  },
+  "monte_carlo_validation": [
+    {
+      "case": "A conventional",
+      "mc_amplitude_snr": 7.827827015425648,
+      "analytic": 8.0,
+      "ratio": 0.978478376928206,
+      "mc_1sigma_rel": 0.017688728441930625,
+      "within_3sigma": true
+    },
+    {
+      "case": "B noiseless -R 0.9",
+      "mc_amplitude_snr": 8.074522154015055,
+      "analytic": 8.0,
+      "ratio": 1.0093152692518819,
+      "mc_1sigma_rel": 0.017688728441930625,
+      "within_3sigma": true
+    },
+    {
+      "case": "C transistor -R 0.9, 300 K",
+      "mc_amplitude_snr": 8.11271209554806,
+      "analytic": 8.0,
+      "ratio": 1.0140890119435075,
+      "mc_1sigma_rel": 0.017688728441930625,
+      "within_3sigma": true
+    },
+    {
+      "case": "E cold damping 4 R_c at 0 K",
+      "mc_amplitude_snr": 8.358071763459375,
+      "analytic": 8.0,
+      "ratio": 1.0447589704324218,
+      "mc_1sigma_rel": 0.017688728441930625,
+      "within_3sigma": true
+    },
+    {
+      "case": "F resistive damping 4 R_c, 300 K",
+      "mc_amplitude_snr": 7.885994037036737,
+      "analytic": 8.0,
+      "ratio": 0.9857492546295922,
+      "mc_1sigma_rel": 0.017688728441930625,
+      "within_3sigma": true
+    }
+  ],
+  "figure": "proof_regeneration_cold_damping.png"
+}

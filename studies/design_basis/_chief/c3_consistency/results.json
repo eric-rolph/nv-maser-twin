@@ -1,0 +1,226 @@
+{
+ "script": "studies/design_basis/_chief/c3_consistency/run.py",
+ "parameters": 302,
+ "requirements": 167,
+ "validation_items": 58,
+ "simulations": 26,
+ "bench_tests": 32,
+ "requirements_without_a_simulation": [
+  "REQ-SYS-010",
+  "REQ-RCV-008",
+  "REQ-SAF-006",
+  "REQ-SAF-007",
+  "REQ-RES-005",
+  "REQ-LAS-003",
+  "REQ-LAS-004"
+ ],
+ "requirements_without_a_bench_test": [
+  "REQ-SYS-001",
+  "REQ-SYS-009",
+  "REQ-SEQ-009",
+  "REQ-MAG-009",
+  "REQ-ELE-004",
+  "REQ-TWN-001",
+  "REQ-TWN-002",
+  "REQ-TWN-003",
+  "REQ-TWN-004",
+  "REQ-TWN-005",
+  "REQ-TWN-006",
+  "REQ-TWN-007",
+  "REQ-TWN-008"
+ ],
+ "worst_relative_difference_yaml_vs_checks": 0.004903993166123444,
+ "checks": [
+  {
+   "check": "YAML is a non-empty mapping",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "LF line endings in the three files",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "no key 'placeholder'",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "parameters are scalars or flat lists",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "parameter keys equal basis_data.py",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "depth-indexed lists have four entries like plate_depth_m",
+   "ok": true,
+   "detail": "30"
+  },
+  {
+   "check": "requirement identifiers unique in the document",
+   "ok": true,
+   "detail": "167"
+  },
+  {
+   "check": "requirement identifiers: document == YAML == source",
+   "ok": true,
+   "detail": "(167, 167, 167)"
+  },
+  {
+   "check": "every requirement has parameter, value, tolerance, unit, basis, verified_by, keys",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "validation identifiers: document == YAML",
+   "ok": true,
+   "detail": "(58, 58)"
+  },
+  {
+   "check": "every requirement maps to existing validation items",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "check": "every validation item proves at least one requirement",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "check": "compute class is one of the four",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "parameter keys named by requirements exist",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "check": "YAML numbers agree with c1 and c2 within 1.5 %",
+   "ok": true,
+   "detail": "('perf_maser_noise_at_20dB_design_K', 0.004903993166123444)"
+  },
+  {
+   "check": "wall and holster limits cover the computed values",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "maser-module distances cover the 2.3 uT criterion",
+   "ok": true,
+   "detail": "{'shield_factor_1.0': 2.9741336231417317, 'shield_factor_4.1': 1.8582288190681282, 'shield_factor_6.2': 1.6189368690175332}"
+  },
+  {
+   "check": "acceptance SNR does not exceed model x derating",
+   "ok": true,
+   "detail": "([28.0, 12.0, 5.4, 2.1], [28.4592, 12.4656, 5.480160000000001, 2.1952])"
+  },
+  {
+   "check": "bring-up acceptance SNR does not exceed model x derating",
+   "ok": true,
+   "detail": "([28.0, 11.5, 4.3, 1.55], [28.4592, 11.9952, 4.429600000000001, 1.6072])"
+  },
+  {
+   "check": "acceptance SNR within 6 % of model x derating",
+   "ok": true,
+   "detail": "([28.0, 12.0, 5.4, 2.1], [28.4592, 12.4656, 5.480160000000001, 2.1952], [28.0, 11.5, 4.3, 1.55], [28.4592, 11.9952, 4.429600000000001, 1.6072])"
+  },
+  {
+   "check": "model SNR equals calculator SNR x tank-shape factor within 1 %",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "receiver SNR bandwidth covers the widest slice bandwidth",
+   "ok": true,
+   "detail": "(55000.0, [54700.0, 53800.0, 50000.0, 34400.0])"
+  },
+  {
+   "check": "pulses are not shorter than 3 Q / w0",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "gradient x echo spacing, model below limit at every station",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "fluid-to-muscle ratio, model above limit at every station",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "tank voltage, peak current and power inside their limits",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "head mass budget inside its limit",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "Larmor band lies between the two amateur bands",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "maser design cooperativity inside the range the coupling accepts",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "maser field and frequency satisfy f = gamma B - D within 0.1 MHz",
+   "ok": true,
+   "detail": "9799990400.0"
+  },
+  {
+   "check": "plate Larmor frequencies equal gamma x B0 within 0.1 %",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "document quotes the real counts",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "ADR quotes the real counts",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "no template token left in the document",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "every number string generated from c1 is present in the document",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "check": "tables generated from c1 are present in the document",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "ADR quotes the current bring-up loss and 6-along contrast",
+   "ok": true,
+   "detail": "('0 / 4 / 19 / 27', '1.6 to 1.9')"
+  },
+  {
+   "check": "document, YAML and ADR name each other",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "all_passed": true
+}

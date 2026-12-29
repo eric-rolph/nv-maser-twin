@@ -1,0 +1,645 @@
+{
+ "script": "studies/design_basis/resonator/s2_benchmarks/run.py",
+ "sapphire_rings": {
+  "rows": {
+   "bare ring 6.5 mm (Breeze 2018 dimensions)": {
+    "f_ghz": 9.506560657977841,
+    "q0": 56017.20574748722,
+    "q_conductor": 85748.4631492088,
+    "q_dielectric": 161560.24744792387,
+    "vm_at_max_mm3": 318.2081213834085,
+    "vm_at_centre_mm3": 358.03247686672967,
+    "pe": {
+     "vacuum": 0.2183593045561221,
+     "hole": 0.009599146755607225,
+     "sapphire": 0.7720415486882707
+    },
+    "ndof": 25431,
+    "eta_hole": {
+     "eta_total": 0.30754827396035805,
+     "eta_z": 0.3022620895654069,
+     "eta_perp_x": 0.3049051817628825,
+     "volume_mm3": 132.78334049478985
+    }
+   },
+   "  + quartz tubes and diamond (reconstruction)": {
+    "f_ghz": 9.389092263698878,
+    "q0": 48623.424452723855,
+    "q_conductor": 87965.36226664488,
+    "q_dielectric": 108718.00893130452,
+    "vm_at_max_mm3": 291.60786291211167,
+    "vm_at_centre_mm3": 291.79736479300493,
+    "pe": {
+     "vacuum": 0.20511874344414718,
+     "hole": 0.003129975559523049,
+     "sapphire": 0.7566560364977858,
+     "quartz": 0.03368622737674272,
+     "diamond": 0.0014090171218011603
+    },
+    "ndof": 45753
+   },
+   "  + quartz, diamond, 3 mm PTFE collars (reconstruction)": {
+    "f_ghz": 9.225460049477814,
+    "q0": 28695.640619372774,
+    "q_conductor": 78647.83033600578,
+    "q_dielectric": 45180.19905869999,
+    "vm_at_max_mm3": 305.09142119126267,
+    "vm_at_centre_mm3": 305.2781334533137,
+    "pe": {
+     "vacuum": 0.17321002980387287,
+     "hole": 0.00292724975853427,
+     "ptfe": 0.07237793684747569,
+     "sapphire": 0.7175333289238377,
+     "quartz": 0.03264622199451377,
+     "diamond": 0.0013052326717657332
+    },
+    "ndof": 53631
+   },
+   "bare ring 6.0 mm (Zollitsch 2023 dimensions)": {
+    "f_ghz": 9.640028409880255,
+    "q0": 56028.499985396105,
+    "q_conductor": 85137.46719757421,
+    "q_dielectric": 163871.30965059818,
+    "vm_at_max_mm3": 308.31816893863726,
+    "vm_at_centre_mm3": 354.25492156630963,
+    "pe": {
+     "vacuum": 0.22942542040746658,
+     "hole": 0.009419995459855127,
+     "sapphire": 0.7611545841326783
+    },
+    "ndof": 23961,
+    "eta_hole": {
+     "eta_total": 0.2943836296305668,
+     "eta_z": 0.2892513636517114,
+     "eta_perp_x": 0.2918174966411391,
+     "volume_mm3": 122.569237379806
+    }
+   },
+   "  + 3 mm PTFE collars (reconstruction)": {
+    "f_ghz": 9.444407729622977,
+    "q0": 29122.583989641917,
+    "q_conductor": 76556.76804188768,
+    "q_dielectric": 47002.61956271283,
+    "vm_at_max_mm3": 327.7522975684436,
+    "vm_at_centre_mm3": 369.42047037451016,
+    "pe": {
+     "vacuum": 0.19151835689296684,
+     "hole": 0.00879831494572232,
+     "ptfe": 0.08426980370091226,
+     "sapphire": 0.7154135244603986
+    },
+    "ndof": 41347,
+    "eta_hole": {
+     "eta_total": 0.28496682103133225,
+     "eta_z": 0.28081478559896883,
+     "eta_perp_x": 0.28289080331515054,
+     "volume_mm3": 122.569237379806
+    }
+   }
+  },
+  "breeze2018_published": {
+   "f_ghz": 9.22,
+   "q0": 55000,
+   "vm_mm3": 150.0,
+   "pe_sapphire": 0.76,
+   "eta_hole": 0.14
+  },
+  "breeze2018_bare_vs_published": {
+   "f_dev_pct": 3.1080331667878713,
+   "f_dev_pct_with_quartz_and_diamond": 1.8339724913110311,
+   "f_dev_pct_with_quartz_diamond_ptfe": 0.05921962557280391,
+   "q0_ratio": 1.018494649954313,
+   "pe_ratio": 1.0158441430108824,
+   "vm_ratio_at_max": 2.12138747588939,
+   "vm_ratio_at_centre": 2.386883179111531,
+   "eta_hole_ratio": 2.1967733854311287,
+   "note": "V_m and hole filling factor both differ from the paper by the same factor of about 2.1-2.2; the paper's values are consistent with the magnetic energy having been divided by the total (electric + magnetic) energy. The 9.22 GHz figure is the loaded operating frequency."
+  },
+  "zollitsch2023_published": {
+   "f_ghz_without_sample": 9.25,
+   "q_loaded_undercoupled": 42500,
+   "vm_mm3": 51.0
+  },
+  "zollitsch2023_bare_vs_published": {
+   "f_dev_pct": 4.216523350056822,
+   "f_dev_pct_with_ptfe": 2.101705185113256,
+   "q0_copper": 56028.499985396105,
+   "q0_gold_bulk": 49819.5101942385,
+   "vm_ratio_at_max": 6.045454292914456,
+   "bore_volume_mm3": 122.569237379806,
+   "bore_magnetic_energy_fraction": 0.2943836296305668,
+   "note": "A mode volume of 51 mm3 is below the lower bound set by the bore alone (bore volume x mean/peak field ratio / energy fraction in the bore), so it cannot be int|H|^2 dV / |H|^2_max of this ring."
+  }
+ },
+ "long2025_sto_annulus": {
+  "rows": {
+   "cavity height 35 mm, eps 318": {
+    "f_ghz": 1.4587703774837704,
+    "q0": 8170.593206298036,
+    "q_conductor": 89386.98719101254,
+    "q_dielectric": 8992.577414995705,
+    "vm_at_max_mm3": 288.26726575534104,
+    "vm_at_centre_mm3": 300.31193221115507,
+    "pe": {
+     "vacuum": 0.003379730103270585,
+     "ptfe": 2.8545303675403615e-05,
+     "hole": 4.3297144204926966e-05,
+     "sto": 0.9964937984348685,
+     "crystal": 5.462901398050334e-05
+    },
+    "ndof": 41925
+   },
+   "eps 316.3 (Zhao 2022)": {
+    "f_ghz": 1.4626715277519091,
+    "q0": 8171.638991960292,
+    "q_conductor": 89497.562172094,
+    "q_dielectric": 8992.726305866587,
+    "vm_at_max_mm3": 288.27368324770043,
+    "vm_at_centre_mm3": 300.3170081013676,
+    "pe": {
+     "vacuum": 0.0033982149674421027,
+     "ptfe": 2.8698517645732782e-05,
+     "hole": 4.352858727713996e-05,
+     "sto": 0.996474637230748,
+     "crystal": 5.492069688704045e-05
+    },
+    "ndof": 41925
+   },
+   "no crystal": {
+    "f_ghz": 1.458796924817236,
+    "q0": 8174.14744606869,
+    "q_conductor": 89407.88416390774,
+    "q_dielectric": 8996.671303393578,
+    "vm_at_max_mm3": 288.3224589799333,
+    "vm_at_centre_mm3": 300.35275510796345,
+    "pe": {
+     "vacuum": 0.0033800442261371255,
+     "ptfe": 2.8534945739125185e-05,
+     "hole": 6.148648301775458e-05,
+     "sto": 0.996529934345106
+    },
+    "ndof": 41275
+   },
+   "ceiling lowered to 20 mm": {
+    "f_ghz": 1.4690614555529558,
+    "q0": 7833.824931082438,
+    "q_conductor": 61005.330729239424,
+    "q_dielectric": 8987.992226697676,
+    "vm_at_max_mm3": 284.1186706355383,
+    "vm_at_centre_mm3": 294.3835237611244,
+    "pe": {
+     "vacuum": 0.00290202418575451,
+     "ptfe": 3.099822047255106e-05,
+     "hole": 4.2613790759082495e-05,
+     "sto": 0.9969657013492211,
+     "crystal": 5.8662453792676926e-05
+    },
+    "ndof": 38055
+   },
+   "ceiling lowered to 18 mm": {
+    "f_ghz": 1.4844486849081568,
+    "q0": 7310.474803892552,
+    "q_conductor": 39228.49820265022,
+    "q_dielectric": 8984.85924777475,
+    "vm_at_max_mm3": 275.2947427656263,
+    "vm_at_centre_mm3": 285.7458792477231,
+    "pe": {
+     "vacuum": 0.0026093482757891043,
+     "ptfe": 3.550053786294473e-05,
+     "hole": 4.094705055797321e-05,
+     "sto": 0.9972484030160363,
+     "crystal": 6.580111975351083e-05
+    },
+    "ndof": 36765
+   }
+  },
+  "published": {
+   "f_ghz": [
+    1.4496,
+    1.4783
+   ],
+   "q_loaded": [
+    6000,
+    8200
+   ],
+   "vm_mm3": 250.0
+  },
+  "f_dev_pct_vs_1.4496": 0.6326143407678231,
+  "f_dev_pct_vs_1.4783": -1.3210865532185312,
+  "ceiling_height_for_1.4783_mm": 18.58858920843574,
+  "eps_for_1.4496_at_35mm": 322.05036093488394,
+  "vm_ratio_at_max": 1.1530690630213642,
+  "note": "With the ceiling at 35 mm the solver gives a frequency between the two published operating points; the plunger raises it to 1.4783 GHz, and 1.4496 GHz needs eps 1.3 % above 318 (3.4 K cooler)."
+ },
+ "day2024_reconstruction": {
+  "published": {
+   "f_ghz": 9.8,
+   "vm_mm3": 45.8,
+   "eta_diamond": 0.11,
+   "eta_bore_filled": 0.35,
+   "q_internal": [
+    11000,
+    12000
+   ]
+  },
+  "rows": [
+   {
+    "id_mm": 2.6,
+    "height_mm": 3.0,
+    "od_mm": 5.951228350224814,
+    "f_ghz": 9.799995547154218,
+    "vm_at_max_mm3": 43.081859543749665,
+    "vm_at_centre_mm3": 49.98784391286718,
+    "eta_bore": 0.2665994611444991,
+    "eta_diamond_perp": 0.12642008121615955,
+    "eta_diamond_volume_ratio": 0.15876752007545017,
+    "q0": 12104.416626428743,
+    "misfit": 0.245566703344084
+   },
+   {
+    "id_mm": 2.6,
+    "height_mm": 3.5,
+    "od_mm": 5.714263836920237,
+    "f_ghz": 9.799995571186429,
+    "vm_at_max_mm3": 43.54817240105744,
+    "vm_at_centre_mm3": 48.262875222590736,
+    "eta_bore": 0.3049335140680244,
+    "eta_diamond_perp": 0.13124528119162301,
+    "eta_diamond_volume_ratio": 0.1570674410169716,
+    "q0": 12095.809713873157,
+    "misfit": 0.1378290387983949
+   },
+   {
+    "id_mm": 2.6,
+    "height_mm": 4.0,
+    "od_mm": 5.543895672227219,
+    "f_ghz": 9.799998495248419,
+    "vm_at_max_mm3": 44.671570023398736,
+    "vm_at_centre_mm3": 47.717192659549546,
+    "eta_bore": 0.3365849096110254,
+    "eta_diamond_perp": 0.13297159730347713,
+    "eta_diamond_volume_ratio": 0.1531175196308803,
+    "q0": 12077.04292970004,
+    "misfit": 0.04556468514447255
+   },
+   {
+    "id_mm": 2.6,
+    "height_mm": 4.5,
+    "od_mm": 5.416296946223854,
+    "f_ghz": 9.800002042825316,
+    "vm_at_max_mm3": 46.167300910611296,
+    "vm_at_centre_mm3": 47.89123660251665,
+    "eta_bore": 0.362848590185341,
+    "eta_diamond_perp": 0.13265805540806558,
+    "eta_diamond_volume_ratio": 0.1481568093669488,
+    "q0": 12049.535393119068,
+    "misfit": 0.03757603137509462
+   },
+   {
+    "id_mm": 2.8,
+    "height_mm": 3.0,
+    "od_mm": 6.0300095291643165,
+    "f_ghz": 9.799995663771236,
+    "vm_at_max_mm3": 46.44811730680386,
+    "vm_at_centre_mm3": 55.68473927901294,
+    "eta_bore": 0.2826449404321639,
+    "eta_diamond_perp": 0.11348656104167916,
+    "eta_diamond_volume_ratio": 0.14726108175321148,
+    "q0": 12090.984613493756,
+    "misfit": 0.19296261426149605
+   },
+   {
+    "id_mm": 2.8,
+    "height_mm": 3.5,
+    "od_mm": 5.796414931335084,
+    "f_ghz": 9.799995682734535,
+    "vm_at_max_mm3": 47.18531585019221,
+    "vm_at_centre_mm3": 53.75187349785406,
+    "eta_bore": 0.3227010151548032,
+    "eta_diamond_perp": 0.11784309749324412,
+    "eta_diamond_volume_ratio": 0.1449603521086134,
+    "q0": 12081.724508435793,
+    "misfit": 0.08365663656500885
+   },
+   {
+    "id_mm": 2.8,
+    "height_mm": 4.0,
+    "od_mm": 5.628414613523404,
+    "f_ghz": 9.79999892033096,
+    "vm_at_max_mm3": 48.58054831365657,
+    "vm_at_centre_mm3": 53.103167004395694,
+    "eta_bore": 0.3557955338554115,
+    "eta_diamond_perp": 0.11948731115724649,
+    "eta_diamond_volume_ratio": 0.14079709343414706,
+    "q0": 12062.044610600622,
+    "misfit": 0.06292832395590102
+   },
+   {
+    "id_mm": 2.8,
+    "height_mm": 4.5,
+    "od_mm": 5.5025386571134,
+    "f_ghz": 9.800002500052857,
+    "vm_at_max_mm3": 50.34417236900431,
+    "vm_at_centre_mm3": 53.24485781552969,
+    "eta_bore": 0.3832824339255386,
+    "eta_diamond_perp": 0.11932357206678405,
+    "eta_diamond_volume_ratio": 0.13586478192282733,
+    "q0": 12033.367611781292,
+    "misfit": 0.1374291634748037
+   },
+   {
+    "id_mm": 3.0,
+    "height_mm": 3.0,
+    "od_mm": 6.1173014881610515,
+    "f_ghz": 9.799994629538048,
+    "vm_at_max_mm3": 50.08935417007924,
+    "vm_at_centre_mm3": 62.05936696866574,
+    "eta_bore": 0.2967474760868816,
+    "eta_diamond_perp": 0.10183613827877572,
+    "eta_diamond_volume_ratio": 0.13655596310494772,
+    "q0": 12076.043797897346,
+    "misfit": 0.17866370357204908
+   },
+   {
+    "id_mm": 3.0,
+    "height_mm": 3.5,
+    "od_mm": 5.887154795936007,
+    "f_ghz": 9.799996365659798,
+    "vm_at_max_mm3": 51.12816235864405,
+    "vm_at_centre_mm3": 59.887845725708786,
+    "eta_bore": 0.3382234385291579,
+    "eta_diamond_perp": 0.10577246620330162,
+    "eta_diamond_volume_ratio": 0.13378145594242322,
+    "q0": 12066.070508982528,
+    "misfit": 0.12110356151272966
+   },
+   {
+    "id_mm": 3.0,
+    "height_mm": 4.0,
+    "od_mm": 5.721571787655459,
+    "f_ghz": 9.79999911898637,
+    "vm_at_max_mm3": 52.826068863202295,
+    "vm_at_centre_mm3": 59.11418180486187,
+    "eta_bore": 0.3725175699077619,
+    "eta_diamond_perp": 0.10734055763148728,
+    "eta_diamond_volume_ratio": 0.12948152582984693,
+    "q0": 12045.385686718779,
+    "misfit": 0.16635205684787457
+   },
+   {
+    "id_mm": 3.0,
+    "height_mm": 4.5,
+    "od_mm": 5.597452243842635,
+    "f_ghz": 9.800002805771735,
+    "vm_at_max_mm3": 54.88761314966698,
+    "vm_at_centre_mm3": 59.20841745700696,
+    "eta_bore": 0.4010301927952583,
+    "eta_diamond_perp": 0.1073089587159153,
+    "eta_diamond_volume_ratio": 0.12461828101995905,
+    "q0": 12015.427080840727,
+    "misfit": 0.24622773815492593
+   },
+   {
+    "id_mm": 3.3,
+    "height_mm": 3.0,
+    "od_mm": 6.263212192400361,
+    "f_ghz": 9.799994686750473,
+    "vm_at_max_mm3": 56.03846892960384,
+    "vm_at_centre_mm3": 72.99263250323585,
+    "eta_bore": 0.31449827132650005,
+    "eta_diamond_perp": 0.08660097379126004,
+    "eta_diamond_volume_ratio": 0.12205900929578369,
+    "q0": 12050.532390059441,
+    "misfit": 0.24548355885518558
+   },
+   {
+    "id_mm": 3.3,
+    "height_mm": 3.5,
+    "od_mm": 6.038272106396625,
+    "f_ghz": 9.799995510460532,
+    "vm_at_max_mm3": 57.59584370752749,
+    "vm_at_centre_mm3": 70.39960615709585,
+    "eta_bore": 0.3576165914669919,
+    "eta_diamond_perp": 0.08998859694141245,
+    "eta_diamond_volume_ratio": 0.11875856936367868,
+    "q0": 12039.373952906028,
+    "misfit": 0.25846891047612064
+   },
+   {
+    "id_mm": 3.3,
+    "height_mm": 4.0,
+    "od_mm": 5.8763272555470065,
+    "f_ghz": 9.79999958110709,
+    "vm_at_max_mm3": 59.81289846512021,
+    "vm_at_centre_mm3": 69.39178295843737,
+    "eta_bore": 0.39331859035810857,
+    "eta_diamond_perp": 0.09144914069101458,
+    "eta_diamond_volume_ratio": 0.11435660493846045,
+    "q0": 12017.021176881157,
+    "misfit": 0.33004387908845895
+   },
+   {
+    "id_mm": 3.3,
+    "height_mm": 4.5,
+    "od_mm": 5.754848557423448,
+    "f_ghz": 9.800002590544468,
+    "vm_at_max_mm3": 62.38401195469181,
+    "vm_at_centre_mm3": 69.38134980347967,
+    "eta_bore": 0.42305266819582266,
+    "eta_diamond_perp": 0.09158091244727766,
+    "eta_diamond_volume_ratio": 0.10964347732184566,
+    "q0": 11984.951293023725,
+    "misfit": 0.4179456761280674
+   }
+  ],
+  "best_match": {
+   "id_mm": 2.8,
+   "height_mm": 4.0,
+   "od_mm": 5.628414613523404,
+   "f_ghz": 9.79999892033096,
+   "vm_at_max_mm3": 48.58054831365657,
+   "vm_at_centre_mm3": 53.103167004395694,
+   "eta_bore": 0.3557955338554115,
+   "eta_diamond_perp": 0.11948731115724649,
+   "eta_diamond_volume_ratio": 0.14079709343414706,
+   "q0": 12062.044610600622,
+   "misfit": 0.06292832395590102
+  },
+  "best_match_without_bore_limit": {
+   "id_mm": 2.6,
+   "height_mm": 4.5,
+   "od_mm": 5.416296946223854,
+   "f_ghz": 9.800002042825316,
+   "vm_at_max_mm3": 46.167300910611296,
+   "vm_at_centre_mm3": 47.89123660251665,
+   "eta_bore": 0.362848590185341,
+   "eta_diamond_perp": 0.13265805540806558,
+   "eta_diamond_volume_ratio": 0.1481568093669488,
+   "q0": 12049.535393119068,
+   "misfit": 0.03757603137509462
+  },
+  "best_match_ratios": {
+   "vm": 1.0607106618702309,
+   "eta_bore": 1.0165586681583187,
+   "eta_diamond": 1.0862482832476954,
+   "q0_over_12000": 1.0051703842167186
+  },
+  "note": "Two free parameters (bore and height) fitted to V_m and bore filling factor; the diamond filling factor is then a prediction (Q follows from the catalogue loss). The bore is limited to at least 2.8 mm; the cube rests on a sloped lip with its 3.3 mm body diagonal across the top of the bore."
+ },
+ "murata_standard_parts": {
+  "rows": [
+   {
+    "part": "DRT065R020-029 (eps 30)",
+    "catalogue_range_ghz": [
+     9.1,
+     10.0
+    ],
+    "f_ghz": {
+     "case 3 x diameter, 3 x height": 9.217385500875722,
+     "case 2 x diameter, 2 x height": 9.770874197968899
+    },
+    "inside_range": true
+   },
+   {
+    "part": "DRT060R020-027 (eps 30)",
+    "catalogue_range_ghz": [
+     10.0,
+     11.0
+    ],
+    "f_ghz": {
+     "case 3 x diameter, 3 x height": 10.059322366286757,
+     "case 2 x diameter, 2 x height": 10.667387125231173
+    },
+    "inside_range": true
+   },
+   {
+    "part": "DRD065F-029 (eps 24, solid)",
+    "catalogue_range_ghz": [
+     9.98,
+     10.85
+    ],
+    "f_ghz": {
+     "case 3 x diameter, 3 x height": 10.145572238540263,
+     "case 2 x diameter, 2 x height": 10.762702157132862
+    },
+    "inside_range": true
+   },
+   {
+    "part": "DRT065F020-029 (eps 24)",
+    "catalogue_range_ghz": [
+     9.98,
+     10.85
+    ],
+    "f_ghz": {
+     "case 3 x diameter, 3 x height": 10.262133112149511,
+     "case 2 x diameter, 2 x height": 10.901406434039847
+    },
+    "inside_range": true
+   },
+   {
+    "part": "DRT071E020-031 (eps 24.5)",
+    "catalogue_range_ghz": [
+     9.18,
+     9.98
+    ],
+    "f_ghz": {
+     "case 3 x diameter, 3 x height": 9.306847202652035,
+     "case 2 x diameter, 2 x height": 9.879833274702568
+    },
+    "inside_range": true
+   }
+  ],
+  "note": "The catalogue's test-fixture dimensions are not printed; two shield sizes bracket it. Ranges are the bands for which each size is recommended."
+ },
+ "breeze2015_sto": {
+  "published": {
+   "q0": 10000,
+   "vm_mm3": 200.0,
+   "eps": 318
+  },
+  "rows": [
+   {
+    "bore_mm": 3.0,
+    "height_over_od": 0.6,
+    "od_mm": 11.642405949224473,
+    "height_mm": 6.9854435695346835,
+    "vm_at_max_mm3": 248.14829938451751,
+    "q0": 8837.004740414131,
+    "q0_over_vm_per_mm3": 35.611788443977105
+   },
+   {
+    "bore_mm": 3.0,
+    "height_over_od": 1.0,
+    "od_mm": 10.560078473209167,
+    "height_mm": 10.560078473209167,
+    "vm_at_max_mm3": 258.9277219015773,
+    "q0": 8835.18750796782,
+    "q0_over_vm_per_mm3": 34.12221543171117
+   },
+   {
+    "bore_mm": 3.0,
+    "height_over_od": 1.5,
+    "od_mm": 10.005491255747,
+    "height_mm": 15.0082368836205,
+    "vm_at_max_mm3": 298.0228452177208,
+    "q0": 8813.968856118066,
+    "q0_over_vm_per_mm3": 29.574809440125353
+   },
+   {
+    "bore_mm": 3.0,
+    "height_over_od": 2.2,
+    "od_mm": 9.666208851695433,
+    "height_mm": 21.265659473729954,
+    "vm_at_max_mm3": 363.3594725447096,
+    "q0": 8758.561092187736,
+    "q0_over_vm_per_mm3": 24.10439730894875
+   },
+   {
+    "bore_mm": 4.0,
+    "height_over_od": 0.6,
+    "od_mm": 11.773948021541681,
+    "height_mm": 7.064368812925008,
+    "vm_at_max_mm3": 292.48484339047405,
+    "q0": 8829.599214002641,
+    "q0_over_vm_per_mm3": 30.188228257061926
+   },
+   {
+    "bore_mm": 4.0,
+    "height_over_od": 1.0,
+    "od_mm": 10.72013592799929,
+    "height_mm": 10.72013592799929,
+    "vm_at_max_mm3": 314.3548420350892,
+    "q0": 8825.594129571504,
+    "q0_over_vm_per_mm3": 28.075260659056003
+   },
+   {
+    "bore_mm": 4.0,
+    "height_over_od": 1.5,
+    "od_mm": 10.183008134064375,
+    "height_mm": 15.274512201096563,
+    "vm_at_max_mm3": 367.30916104942577,
+    "q0": 8801.07340161401,
+    "q0_over_vm_per_mm3": 23.96094172132484
+   },
+   {
+    "bore_mm": 4.0,
+    "height_over_od": 2.2,
+    "od_mm": 9.856364750677248,
+    "height_mm": 21.684002451489945,
+    "vm_at_max_mm3": 451.33063599235317,
+    "q0": 8737.818967770925,
+    "q0_over_vm_per_mm3": 19.36012818752895
+   }
+  ],
+  "best_purcell": {
+   "bore_mm": 3.0,
+   "height_over_od": 0.6,
+   "od_mm": 11.642405949224473,
+   "height_mm": 6.9854435695346835,
+   "vm_at_max_mm3": 248.14829938451751,
+   "q0": 8837.004740414131,
+   "q0_over_vm_per_mm3": 35.611788443977105
+  }
+ },
+ "runtime_s": 282.0964560508728
+}

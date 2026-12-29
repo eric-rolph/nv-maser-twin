@@ -1,0 +1,232 @@
+{
+  "validation_vs_twin_and_closed_form": {
+    "alpha": 798863.7802446974,
+    "gain_db_this_model": 28.38195589774118,
+    "gain_db_twin_no_tank_loss": 28.38195589774118,
+    "gain_db_closed_form": 28.38195589774118,
+    "gain_err_db_vs_twin": 0.0,
+    "noise_k_this_model": 0.33613560739775833,
+    "noise_k_twin_no_tank_loss": 0.6730220329091602,
+    "noise_rel_err_vs_twin": -0.5005577960875947,
+    "twin_default_gain_db": 27.88195589774118,
+    "twin_default_noise_k": 18.514819932949173,
+    "twin_default_noise_from_0p25dB_tank_loss_k": 17.776117553186666,
+    "manley_rowe_db": 28.39167391913509
+  },
+  "coil_cases": [
+    {
+      "coil": "PCB 5-turn (0.62 uH, 0.100 Ohm)",
+      "c_v_pF": 1.0,
+      "participation": 0.00011093058719853032,
+      "x": 0.04655709481708537,
+      "gain_db": 14.873902548594467,
+      "t_added": 9.331886386709533,
+      "r_load": 1.3993703854823212,
+      "q1_loaded_over_unloaded": 0.9777570210220445,
+      "c_tot_nF": 9.014646232876416
+    },
+    {
+      "coil": "PCB 5-turn (0.62 uH, 0.100 Ohm)",
+      "c_v_pF": 2.0,
+      "participation": 0.00022186117439706063,
+      "x": 0.09311418963417074,
+      "gain_db": 17.695175651497156,
+      "t_added": 4.665988173341842,
+      "r_load": 0.7308113497315444,
+      "q1_loaded_over_unloaded": 0.9574087541384662,
+      "c_tot_nF": 9.014646232876416
+    },
+    {
+      "coil": "PCB 5-turn (0.62 uH, 0.100 Ohm)",
+      "c_v_pF": 10.0,
+      "participation": 0.001109305871985303,
+      "x": 0.4655709481708537,
+      "gain_db": 23.411457013291155,
+      "t_added": 0.9334811202487325,
+      "r_load": 0.19596407723943232,
+      "q1_loaded_over_unloaded": 0.8411639432513598,
+      "c_tot_nF": 9.014646232876416
+    },
+    {
+      "coil": "PCB 5-turn (0.62 uH, 0.100 Ohm)",
+      "c_v_pF": 50.0,
+      "participation": 0.005546529359926515,
+      "x": 2.3278547408542676,
+      "gain_db": 26.839561418928962,
+      "t_added": 0.18810780350233636,
+      "r_load": 0.08899438865418328,
+      "q1_loaded_over_unloaded": 0.650246343589285,
+      "c_tot_nF": 9.014646232876416
+    },
+    {
+      "coil": "PCB 5-turn (0.62 uH, 0.100 Ohm)",
+      "c_v_pF": 200.0,
+      "participation": 0.02218611743970606,
+      "x": 9.31141896341707,
+      "gain_db": 27.94855496426588,
+      "t_added": 0.05253659246634964,
+      "r_load": 0.0689367033797086,
+      "q1_loaded_over_unloaded": 0.5484859390032572,
+      "c_tot_nF": 9.014646232876416
+    },
+    {
+      "coil": "Litz 2x5 (3.18 uH, 0.137 Ohm)",
+      "c_v_pF": 1.0,
+      "participation": 0.0005689665601473006,
+      "x": 0.8939972155454969,
+      "gain_db": 25.131229740594108,
+      "t_added": 0.48654515496775963,
+      "r_load": 2.5324956334369353,
+      "q1_loaded_over_unloaded": 0.7639918356407133,
+      "c_tot_nF": 1.7575725359696157
+    },
+    {
+      "coil": "Litz 2x5 (3.18 uH, 0.137 Ohm)",
+      "c_v_pF": 2.0,
+      "participation": 0.0011379331202946011,
+      "x": 1.7879944310909939,
+      "gain_db": 26.4623943269007,
+      "t_added": 0.2441196572997957,
+      "r_load": 1.863934356039875,
+      "q1_loaded_over_unloaded": 0.6793400002312464,
+      "c_tot_nF": 1.7575725359696157
+    },
+    {
+      "coil": "Litz 2x5 (3.18 uH, 0.137 Ohm)",
+      "c_v_pF": 10.0,
+      "participation": 0.005689665601473006,
+      "x": 8.93997215545497,
+      "gain_db": 27.93109402403548,
+      "t_added": 0.05424085594489764,
+      "r_load": 1.3290691506817631,
+      "q1_loaded_over_unloaded": 0.550298149174832,
+      "c_tot_nF": 1.7575725359696157
+    },
+    {
+      "coil": "Litz 2x5 (3.18 uH, 0.137 Ohm)",
+      "c_v_pF": 50.0,
+      "participation": 0.02844832800736503,
+      "x": 44.69986077727486,
+      "gain_db": 28.29516962130732,
+      "t_added": 0.03792694516444145,
+      "r_load": 1.2220098058795112,
+      "q1_loaded_over_unloaded": 0.5109184662344084,
+      "c_tot_nF": 1.7575725359696157
+    },
+    {
+      "coil": "Litz 2x5 (3.18 uH, 0.137 Ohm)",
+      "c_v_pF": 200.0,
+      "participation": 0.11379331202946012,
+      "x": 178.79944310909943,
+      "gain_db": 28.365810070095794,
+      "t_added": 0.1152538564868453,
+      "r_load": 1.2016160301737377,
+      "q1_loaded_over_unloaded": 0.502687918283257,
+      "c_tot_nF": 1.7575725359696157
+    },
+    {
+      "coil": "30-turn high-L (28 uH, 3.6 Ohm, Q 104)",
+      "c_v_pF": 1.0,
+      "participation": 0.0050097684541271755,
+      "x": 2.6376432489735033,
+      "gain_db": 26.99560270746187,
+      "t_added": 0.16638294212812435,
+      "r_load": 4.863938915334164,
+      "q1_loaded_over_unloaded": 0.6374509024575123,
+      "c_tot_nF": 0.19961002372797776
+    },
+    {
+      "coil": "30-turn high-L (28 uH, 3.6 Ohm, Q 104)",
+      "c_v_pF": 2.0,
+      "participation": 0.010019536908254351,
+      "x": 5.275286497947007,
+      "gain_db": 27.637742978664303,
+      "t_added": 0.0856889072305454,
+      "r_load": 4.1953603197030835,
+      "q1_loaded_over_unloaded": 0.5796756767884756,
+      "c_tot_nF": 0.19961002372797776
+    },
+    {
+      "coil": "30-turn high-L (28 uH, 3.6 Ohm, Q 104)",
+      "c_v_pF": 10.0,
+      "participation": 0.05009768454127175,
+      "x": 26.376432489735034,
+      "gain_db": 28.229816206359985,
+      "t_added": 0.03311698657467879,
+      "r_load": 3.6603565759835632,
+      "q1_loaded_over_unloaded": 0.5182510100074944,
+      "c_tot_nF": 0.19961002372797776
+    },
+    {
+      "coil": "30-turn high-L (28 uH, 3.6 Ohm, Q 104)",
+      "c_v_pF": 50.0,
+      "participation": 0.2504884227063588,
+      "x": 131.88216244867516,
+      "gain_db": 28.357654051068355,
+      "t_added": 0.08651357450855389,
+      "r_load": 3.5526047396053566,
+      "q1_loaded_over_unloaded": 0.5036944337876941,
+      "c_tot_nF": 0.19961002372797776
+    },
+    {
+      "coil": "30-turn high-L (28 uH, 3.6 Ohm, Q 104)",
+      "c_v_pF": 200.0,
+      "participation": 1.0,
+      "x": 525.4734189159952,
+      "gain_db": 28.378610475775044,
+      "t_added": 0.3324014317896712,
+      "r_load": 3.5159070396443908,
+      "q1_loaded_over_unloaded": 0.5006746058884743,
+      "c_tot_nF": 0.19961002372797776
+    }
+  ],
+  "random_scan_bound": {
+    "n": 200000,
+    "max_gain_over_manley_rowe": 0.999989672981772,
+    "min_added_noise_k": 6.7583117962557494e-15,
+    "min_system_over_source_temperature": 1.0
+  },
+  "pump_noise": {
+    "output_floor_dbm_per_hz": -152.85276743179293,
+    "rows": [
+      {
+        "pump_dbm": 0.0,
+        "pump_to_output_isolation_db": 20.0,
+        "required_L_dbc_per_hz_at_2MHz": -142.85276743179293
+      },
+      {
+        "pump_dbm": 0.0,
+        "pump_to_output_isolation_db": 40.0,
+        "required_L_dbc_per_hz_at_2MHz": -122.85276743179293
+      },
+      {
+        "pump_dbm": 0.0,
+        "pump_to_output_isolation_db": 60.0,
+        "required_L_dbc_per_hz_at_2MHz": -102.85276743179293
+      },
+      {
+        "pump_dbm": 10.0,
+        "pump_to_output_isolation_db": 20.0,
+        "required_L_dbc_per_hz_at_2MHz": -152.85276743179293
+      },
+      {
+        "pump_dbm": 10.0,
+        "pump_to_output_isolation_db": 40.0,
+        "required_L_dbc_per_hz_at_2MHz": -132.85276743179293
+      },
+      {
+        "pump_dbm": 10.0,
+        "pump_to_output_isolation_db": 60.0,
+        "required_L_dbc_per_hz_at_2MHz": -112.85276743179293
+      }
+    ],
+    "typical_integrated_vco_synth_dbc_per_hz": "about -135 to -145 at 2 MHz offset (E, UNVERIFIED)"
+  },
+  "figure": "upconverter_gain_noise.png",
+  "assumptions": {
+    "f_cutoff_hz": 200000000000.0,
+    "m1": 0.25,
+    "sideband_tank_q": 200.0,
+    "t_diode_k": 300.0
+  }
+}

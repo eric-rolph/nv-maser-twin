@@ -1,0 +1,273 @@
+{
+ "pump": {
+  "absorption_length_mm": 0.4816789248074605,
+  "refraction_angle_deg": 24.95727807889033,
+  "path_mm": 1.102994717887611,
+  "absorbed_fraction": 0.8987230215899149,
+  "beam_area_in_diamond_mm2": 5.450545971740073,
+  "area_ratio": 1.110376107458625,
+  "rate_factor_aligned_perp": 1.5,
+  "rate_factor_others_perp_mean": 0.8333333333333334,
+  "rate_factor_aligned_unpolarised": 0.7499999999999997,
+  "rate_factor_aligned_parallel": -6.661338147750939e-16,
+  "absorption_sum_perp_over_isotropic": 1.0,
+  "ratio_max_min_both_ends": 1.7302593194710145,
+  "ratio_one_end": 9.873912272055108,
+  "rate_at_0p12_w_per_mm2_isotropic": 996.2718051829723,
+  "power_in_diamond_w": 1.4070355647224129,
+  "absorbed_w": 1.2645352542117991,
+  "laser_power_w": 1.8087307918956206,
+  "power_one_end_w": 4.421297178486124,
+  "power_unpolarised_w": 2.8140711294448266,
+  "train_transmission": 0.7779132035717624,
+  "two_heads_power_in_diamond_w": 2.3337396107152872,
+  "two_heads_rate_per_s": 1658.6216221021386,
+  "two_heads_absorbed_w": 2.0973855145461147,
+  "fresnel_loss_s_pol_through_adhesive": 0.1289252693681906,
+  "loss_at_15deg_polarisation_error": 0.06698729810778059,
+  "heat_fraction_nv_minus": 0.48,
+  "heat_fraction_nv_zero": 0.675,
+  "memo": {
+   "absorption_length_mm": 0.482,
+   "refraction_angle_deg": 25.07,
+   "path_mm": 1.104,
+   "absorbed_fraction": 0.899,
+   "power_in_diamond_w": 1.41,
+   "absorbed_w": 1.26,
+   "laser_power_w": 1.81,
+   "ratio_both": 1.73,
+   "ratio_one_end": 9.86,
+   "power_one_end_w": 4.41,
+   "unpolarised_w": 2.81,
+   "two_heads_rate": 1660,
+   "two_heads_absorbed_w": 2.1
+  }
+ },
+ "static_field": {
+  "moment_am2": 113.45157736880121,
+  "on_axis": {
+   "5 mm": {
+    "b_mt": 98.07600888269218,
+    "gradient_t_per_m": 2.2679149520685864
+   },
+   "10 mm": {
+    "b_mt": 86.42522937375904,
+    "gradient_t_per_m": 2.3545336329133804
+   },
+   "15 mm": {
+    "b_mt": 74.84215880264158,
+    "gradient_t_per_m": 2.254344973251568
+   },
+   "20 mm": {
+    "b_mt": 64.06108196080498,
+    "gradient_t_per_m": 2.04593745345219
+   }
+  },
+  "contour_0p5mt_m": {
+   "along x": 0.3569164243309497,
+   "along y": 0.28640643473170735,
+   "along +z": 0.27910100218688527,
+   "along -z": 0.27910100218688044
+  },
+  "max_on_skin_plane_mt": 253.85907681713172,
+  "max_at_bare_pole_face_mt_0p2mm": 1019.338094996704,
+  "max_on_housing_pole_end_3mm_mt": 500.29666327134936,
+  "max_on_housing_back_3mm_mt": 375.1233432674793,
+  "wall_mm_for_400mt": {
+   "pole_end": 4.895019313827929,
+   "back": 2.6335648120596096
+  },
+  "torque_in_1p5t_nm": 170.1773660532018,
+  "pull_one_cube_on_steel_n": {
+   "gap 0.0 um": 109.79990265394822,
+   "gap 20.0 um": 106.68278167499243,
+   "gap 50.0 um": 103.24188352335985,
+   "quadrature_check_gap_20um_n64": 106.68278084185086
+  },
+  "pull_one_cube_vendor_n": 103.0207752,
+  "pull_closed_form_two_touching_cubes_note": "contact value of two identical cubes = J^2 A / (2 mu0) x geometric factor; listed for reference only",
+  "plate_face_towards_steel_n": {
+   "2.0 mm": 499.9072816886754,
+   "6.0 mm": 279.1329906194535,
+   "7.0 mm": 248.62364735966452,
+   "10.0 mm": 182.13190491284632,
+   "30.0 mm": 39.26998187592536
+  },
+  "memo": {
+   "on_axis_mt": [
+    98.1,
+    86.4,
+    74.8,
+    64.1
+   ],
+   "contour_0p5mt_m": [
+    0.357,
+    0.286,
+    0.279
+   ],
+   "skin_max_mt": 254,
+   "bare_pole_mt": 980,
+   "pole_3mm_mt": 500,
+   "back_3mm_mt": 375,
+   "wall_mm": [
+    4.9,
+    2.6
+   ],
+   "pull_cube_n": 105.2,
+   "plate_steel_n": {
+    "2": 500,
+    "6": 279,
+    "7": 249,
+    "10": 182,
+    "30": 39
+   },
+   "torque_nm": 170
+  }
+ },
+ "laser": {
+  "limit_long_mw": 0.3848451000647497,
+  "limit_0p25s_mw": 0.97965568786392,
+  "ratio_per_beam": 3897.6720757198855,
+  "od_one_beam": 3.590805297660996,
+  "od_two_beams": 3.891835293324977,
+  "od_one_beam_0p25s": 3.1850177947256992,
+  "nohd_0p25s_m": 207.77646191955165,
+  "nohd_long_m": 333.24567095140895,
+  "skin_ratio_3p8mm": 66.13086278056593,
+  "skin_ratio_2p5mm": 152.78874536821954,
+  "od_for_4w": 4.016774029933277,
+  "od_for_2w": 3.7157440342692962,
+  "memo": {
+   "limit_long_mw": 0.385,
+   "limit_0p25s_mw": 0.98,
+   "od": 3.59,
+   "od_two": 3.89,
+   "nohd": [
+    208,
+    333
+   ],
+   "skin": [
+    66,
+    153
+   ]
+  }
+ },
+ "gradient": {
+  "x coil": {
+   "dbdt_at_8a_30us": 71.19999999999999,
+   "limit_t_per_s": 208.0,
+   "fraction": 0.34230769230769226,
+   "step_limit_mt_fast_edges": 5.760000000000001,
+   "current_at_step_limit_a": 21.57303370786517,
+   "fraction_at_10a": 0.4635416666666666
+  },
+  "y coil": {
+   "dbdt_at_8a_30us": 85.86666666666667,
+   "limit_t_per_s": 208.0,
+   "fraction": 0.41282051282051285,
+   "step_limit_mt_fast_edges": 5.760000000000001,
+   "current_at_step_limit_a": 17.888198757763973,
+   "fraction_at_10a": 0.5590277777777778
+  }
+ },
+ "bank": {
+  "rows": {
+   "5 mm": {
+    "total_c_nf": 2.9050210185029717,
+    "tank_voltage_v": 233.52337840075938,
+    "q_no_bank": 100.91762247223826,
+    "binary_added_mohm": 0.09813284842876835,
+    "binary_q": 100.84150044394292,
+    "binary_largest_branch_current_a": 0.1225464455274253,
+    "binary_peak_power_ratio": 1.0007548680648366,
+    "equal_added_mohm": 0.09813284842876835,
+    "equal_q": 100.84150044394292,
+    "equal_largest_branch_current_a": 0.1225464455274253,
+    "equal_peak_power_ratio": 1.0007548680648366,
+    "diode_voltage_with_reverse_bias_v": 467.04675680151877
+   },
+   "10 mm": {
+    "total_c_nf": 3.74088727412932,
+    "tank_voltage_v": 249.71891684854546,
+    "q_no_bank": 94.76279479680686,
+    "binary_added_mohm": 26.765007825467997,
+    "binary_q": 77.71357750186753,
+    "binary_largest_branch_current_a": 3.695379995971008,
+    "binary_peak_power_ratio": 1.2193853100448198,
+    "equal_added_mohm": 12.85868939882797,
+    "equal_q": 85.72722319004616,
+    "equal_largest_branch_current_a": 1.443507810926175,
+    "equal_peak_power_ratio": 1.1053990934330162,
+    "diode_voltage_with_reverse_bias_v": 499.4378336970909
+   },
+   "15 mm": {
+    "total_c_nf": 4.987766706895422,
+    "tank_voltage_v": 394.48287800743236,
+    "q_no_bank": 87.82680514904096,
+    "binary_added_mohm": 69.50426292623524,
+    "binary_q": 54.56143430856089,
+    "binary_largest_branch_current_a": 10.111138504188544,
+    "binary_peak_power_ratio": 1.6096865168968002,
+    "equal_added_mohm": 19.10755754049341,
+    "equal_q": 75.21928861135315,
+    "equal_largest_branch_current_a": 1.974831739099325,
+    "equal_peak_power_ratio": 1.1676101538639774,
+    "diode_voltage_with_reverse_bias_v": 788.9657560148647
+   },
+   "20 mm": {
+    "total_c_nf": 6.807404023062787,
+    "tank_voltage_v": 296.5311606611562,
+    "q_no_bank": 80.85155433012223,
+    "binary_added_mohm": 144.82254200625675,
+    "binary_q": 34.16863847420528,
+    "binary_largest_branch_current_a": 13.011714847526838,
+    "binary_peak_power_ratio": 2.3662503962854413,
+    "equal_added_mohm": 19.931789987808276,
+    "equal_q": 68.05481570477686,
+    "equal_largest_branch_current_a": 1.2706752780787929,
+    "equal_peak_power_ratio": 1.1880357546019649,
+    "diode_voltage_with_reverse_bias_v": 593.0623213223124
+   }
+  },
+  "memo": {
+   "binary_mohm": [
+    3.0,
+    30.7,
+    68.5,
+    142
+   ],
+   "binary_q": [
+    99,
+    76,
+    55,
+    35
+   ],
+   "equal_mohm": [
+    2.4,
+    13.6,
+    19.3,
+    19.4
+   ],
+   "equal_q": [
+    99,
+    85,
+    75,
+    68
+   ],
+   "tank_v": [
+    232,
+    248,
+    392,
+    294
+   ],
+   "diode_v": [
+    464,
+    496,
+    784,
+    588
+   ]
+  },
+  "note": "the split between fixed and switched capacitance is not given in the memo text; here everything above the 5 mm point is switched"
+ },
+ "run_seconds": 96.79886317253113
+}

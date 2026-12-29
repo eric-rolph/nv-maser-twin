@@ -1,0 +1,263 @@
+{
+ "validation_ideal_pulses": {
+  "rate_numeric_per_s": 13.387556181618637,
+  "rate_theory_per_s": 13.387556181618917,
+  "rel_err": -2.098321516541546e-14,
+  "second_grid_ratio_to_theory": 0.9999999999999417
+ },
+ "eta": {
+  "plate 5 mm, passive, single-frequency protocol": {
+   "grad": 2.267928058879015,
+   "t180": 1.2185505725428416e-05,
+   "te": 0.00035546994361621974,
+   "n_echo": 147,
+   "g_te_mT_s_per_m": 0.8061802592153662,
+   "muscle": {
+    "direct_echo_rate_per_s": 5.814253252202412,
+    "eta_first_5_echoes": 2.1828180490129805,
+    "eta_cumulative_at_one_third": 1.7212615988431519,
+    "eta_cumulative_at_end": 1.514174787424933,
+    "eta_incremental_early": 2.522119025402133,
+    "eta_incremental_late": 1.9936915455334658,
+    "attenuation_at_end": 0.6312620187630652
+   },
+   "free_fluid": {
+    "direct_echo_rate_per_s": 10.465655853964341,
+    "eta_first_5_echoes": 2.101908374072451,
+    "eta_cumulative_at_one_third": 1.5492625484066995,
+    "eta_cumulative_at_end": 1.3907753700921166,
+    "eta_incremental_early": 2.3619074665598987,
+    "eta_incremental_late": 1.6334439459306367,
+    "attenuation_at_end": 0.46739627458713573
+   }
+  },
+  "plate 10 mm, passive, single-frequency protocol": {
+   "grad": 2.35454299189114,
+   "t180": 1.736559674830052e-05,
+   "te": 0.0003881411259532909,
+   "n_echo": 126,
+   "g_te_mT_s_per_m": 0.9138949679780574,
+   "muscle": {
+    "direct_echo_rate_per_s": 7.471747684405191,
+    "eta_first_5_echoes": 2.1310005289083573,
+    "eta_cumulative_at_one_third": 1.6318557690366975,
+    "eta_cumulative_at_end": 1.4130388074825517,
+    "eta_incremental_early": 2.4261724465056878,
+    "eta_incremental_late": 0.9163161674867842,
+    "attenuation_at_end": 0.5966999670124936
+   },
+   "free_fluid": {
+    "direct_echo_rate_per_s": 13.449145831929345,
+    "eta_first_5_echoes": 2.028862803596591,
+    "eta_cumulative_at_one_third": 1.4866477452840767,
+    "eta_cumulative_at_end": 1.3286358531974878,
+    "eta_incremental_early": 2.2370904698860636,
+    "eta_incremental_late": 1.0299871108634993,
+    "attenuation_at_end": 0.4173215444072541
+   }
+  },
+  "plate 20 mm, passive, single-frequency protocol": {
+   "grad": 2.0459396238023397,
+   "t180": 3.526809643364949e-05,
+   "te": 0.0004832161852701798,
+   "n_echo": 96,
+   "g_te_mT_s_per_m": 0.9886311403068734,
+   "muscle": {
+    "direct_echo_rate_per_s": 8.743759373296646,
+    "eta_first_5_echoes": 2.0501023278428745,
+    "eta_cumulative_at_one_third": 1.5981835573934975,
+    "eta_cumulative_at_end": 1.3245620298024576,
+    "eta_incremental_early": 2.2919525545048196,
+    "eta_incremental_late": 0.28316421133305947,
+    "attenuation_at_end": 0.5843481143908077
+   },
+   "free_fluid": {
+    "direct_echo_rate_per_s": 15.738766871933963,
+    "eta_first_5_echoes": 1.9237623071223033,
+    "eta_cumulative_at_one_third": 1.4577659815604187,
+    "eta_cumulative_at_end": 1.2729546633519255,
+    "eta_incremental_early": 2.0786747238168797,
+    "eta_incremental_late": 0.6732085422996957,
+    "attenuation_at_end": 0.3947958562698536
+   }
+  },
+  "plate 10 mm, Q switch x4 (TE from the memo's sensitivity run)": {
+   "grad": 2.35454299189114,
+   "t180": 1.736559674830052e-05,
+   "te": 0.0001369412031404906,
+   "n_echo": 360,
+   "g_te_mT_s_per_m": 0.3224339501555831,
+   "muscle": {
+    "direct_echo_rate_per_s": 0.9300603996899116,
+    "eta_first_5_echoes": 2.1862279021897946,
+    "eta_cumulative_at_one_third": 2.2688920059746223,
+    "eta_cumulative_at_end": 1.9357420403817127,
+    "eta_incremental_early": 2.6432981546782672,
+    "eta_incremental_late": 1.4274495264277172,
+    "attenuation_at_end": 0.9150692805763261
+   },
+   "free_fluid": {
+    "direct_echo_rate_per_s": 1.674108719441841,
+    "eta_first_5_echoes": 2.1801705944235183,
+    "eta_cumulative_at_one_third": 2.0570594950387253,
+    "eta_cumulative_at_end": 1.7214203624781845,
+    "eta_incremental_early": 2.6307531235664188,
+    "eta_incremental_late": 1.3242213411052495,
+    "attenuation_at_end": 0.8675591476044455
+   }
+  }
+ },
+ "train_decay": {
+  "plate 5 mm passive (agile-protocol TE)": {
+   "grad": 2.267928058879015,
+   "te_us": 368.2838529885876,
+   "g_te_mT_s_per_m": 0.8352412838248922,
+   "muscle": {
+    "decay_time_fit_ms": 33.293919240690556,
+    "time_to_1_over_e_ms": 32.04069521000712,
+    "memo_formula_eta1p3_ms": 34.32778964645505
+   },
+   "free_fluid": {
+    "decay_time_fit_ms": 67.52294062764047,
+    "time_to_1_over_e_ms": 61.87168730208273,
+    "memo_formula_eta1p3_ms": 61.2598027321694
+   },
+   "fluid_over_muscle_sim": 2.028086274238225,
+   "fluid_over_muscle_memo_formula": 1.7845542449161316
+  },
+  "plate 5 mm Q switch x4": {
+   "grad": 2.267928058879015,
+   "te_us": 131.97688489931474,
+   "g_te_mT_s_per_m": 0.29931408038660207,
+   "muscle": {
+    "decay_time_fit_ms": 45.64546183467295,
+    "time_to_1_over_e_ms": 42.36458005268003,
+    "memo_formula_eta1p3_ms": 45.33187654065373
+   },
+   "free_fluid": {
+    "decay_time_fit_ms": 273.86276249063036,
+    "time_to_1_over_e_ms": 265.9334230721192,
+    "memo_formula_eta1p3_ms": 278.13121052608204
+   },
+   "fluid_over_muscle_sim": 5.9997807335712015,
+   "fluid_over_muscle_memo_formula": 6.135444454337851
+  },
+  "plate 10 mm passive (agile-protocol TE)": {
+   "grad": 2.35454299189114,
+   "te_us": 417.57653193972266,
+   "g_te_mT_s_per_m": 0.9832018968568806,
+   "muscle": {
+    "decay_time_fit_ms": 30.280698663934196,
+    "time_to_1_over_e_ms": 29.230357235780584,
+    "memo_formula_eta1p3_ms": 30.958249305153387
+   },
+   "free_fluid": {
+    "decay_time_fit_ms": 52.2793846410486,
+    "time_to_1_over_e_ms": 45.93341851336949,
+    "memo_formula_eta1p3_ms": 45.5450347781186
+   },
+   "fluid_over_muscle_sim": 1.7264920212463897,
+   "fluid_over_muscle_memo_formula": 1.4711760451692293
+  },
+  "plate 10 mm Q switch x4": {
+   "grad": 2.35454299189114,
+   "te_us": 136.94120314049061,
+   "g_te_mT_s_per_m": 0.3224339501555831,
+   "muscle": {
+    "decay_time_fit_ms": 46.846353087919724,
+    "time_to_1_over_e_ms": 42.86259658297356,
+    "memo_formula_eta1p3_ms": 44.906959698200026
+   },
+   "free_fluid": {
+    "decay_time_fit_ms": 259.4542011922153,
+    "time_to_1_over_e_ms": 250.46546054395736,
+    "memo_formula_eta1p3_ms": 256.65102565496267
+   },
+   "fluid_over_muscle_sim": 5.538407668688318,
+   "fluid_over_muscle_memo_formula": 5.715172600857453
+  },
+  "plate 15 mm passive (agile-protocol TE)": {
+   "grad": 2.2543503088680303,
+   "te_us": 411.86668811033013,
+   "g_te_mT_s_per_m": 0.9284917955539755,
+   "muscle": {
+    "decay_time_fit_ms": 31.054709499432306,
+    "time_to_1_over_e_ms": 30.066268232054103,
+    "memo_formula_eta1p3_ms": 32.117918581413896
+   },
+   "free_fluid": {
+    "decay_time_fit_ms": 56.68435356512085,
+    "time_to_1_over_e_ms": 51.48333601379127,
+    "memo_formula_eta1p3_ms": 50.58972710320312
+   },
+   "fluid_over_muscle_sim": 1.825306192806507,
+   "fluid_over_muscle_memo_formula": 1.5751247072554244
+  },
+  "plate 15 mm Q switch x4": {
+   "grad": 2.2543503088680303,
+   "te_us": 142.87259367975037,
+   "g_te_mT_s_per_m": 0.32208487569072186,
+   "muscle": {
+    "decay_time_fit_ms": 44.92660860906094,
+    "time_to_1_over_e_ms": 41.86166994816686,
+    "memo_formula_eta1p3_ms": 44.81150614343572
+   },
+   "free_fluid": {
+    "decay_time_fit_ms": 254.68760773514046,
+    "time_to_1_over_e_ms": 246.45522409756938,
+    "memo_formula_eta1p3_ms": 256.96163209591776
+   },
+   "fluid_over_muscle_sim": 5.668970252158634,
+   "fluid_over_muscle_memo_formula": 5.734277961410569
+  },
+  "plate 20 mm passive (agile-protocol TE)": {
+   "grad": 2.0459396238023397,
+   "te_us": 483.2161852701797,
+   "g_te_mT_s_per_m": 0.9886311403068734,
+   "muscle": {
+    "decay_time_fit_ms": 29.962225089675055,
+    "time_to_1_over_e_ms": 28.992971116210782,
+    "memo_formula_eta1p3_ms": 30.737321794278085
+   },
+   "free_fluid": {
+    "decay_time_fit_ms": 55.24067485929919,
+    "time_to_1_over_e_ms": 46.871969971207434,
+    "memo_formula_eta1p3_ms": 45.08485592018508
+   },
+   "fluid_over_muscle_sim": 1.8436773201578762,
+   "fluid_over_muscle_memo_formula": 1.4667789282987518
+  },
+  "plate 20 mm Q switch x4": {
+   "grad": 2.0459396238023397,
+   "te_us": 178.96105905872125,
+   "g_te_mT_s_per_m": 0.3661435218458684,
+   "muscle": {
+    "decay_time_fit_ms": 44.33324127763855,
+    "time_to_1_over_e_ms": 41.16104358350589,
+    "memo_formula_eta1p3_ms": 44.00254581414924
+   },
+   "free_fluid": {
+    "decay_time_fit_ms": 226.08889644452537,
+    "time_to_1_over_e_ms": 217.79560887446377,
+    "memo_formula_eta1p3_ms": 220.92655740768924
+   },
+   "fluid_over_muscle_sim": 5.099760133229045,
+   "fluid_over_muscle_memo_formula": 5.020767624237078
+  }
+ },
+ "criterion_g_te_for_factor_2_mT_s_per_m": {
+  "analytic_with_memo_formula": 0.7633451588952226,
+  "memo": 0.76
+ },
+ "memo_statement_check": {
+  "memo_text": "plate, passive ring-down: fluid 80 to 100 ms against muscle 31 to 35 ms",
+  "formula_fluid_ms_at_memo_TE": {
+   "5": 61.2598027321694,
+   "10": 45.5450347781186,
+   "15": 50.58972710320312,
+   "20": 45.08485592018508
+  },
+  "formula_fluid_ms_if_TE_were_300us": 82.47722012584508
+ },
+ "runtime_s": 90.7582848072052
+}

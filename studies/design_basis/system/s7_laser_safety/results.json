@@ -1,0 +1,157 @@
+{
+ "script": "studies/design_basis/system/s7_laser_safety/run.py",
+ "V_validation": [
+  {
+   "check": "He-Ne, 0.25 s: irradiance limit (guideline example: 25 W/m2)",
+   "model": 25.455844122715714,
+   "exact": 25.0,
+   "tolerance": "the guideline rounds 6.36 to 6.3 J/m2",
+   "rel_error": 0.018233764908628602
+  },
+  {
+   "check": "same through a 7 mm aperture (guideline example: 1 mW)",
+   "model": 0.97965568786392,
+   "exact": 1.0,
+   "rel_error": -0.02034431213608001
+  },
+  {
+   "check": "visible, t > 10 s: power through 7 mm (Table 5: 0.39 mW)",
+   "model": 0.3848451000647497,
+   "exact": 0.39,
+   "rel_error": -0.013217692141667459
+  }
+ ],
+ "L_limits": {
+  "520 nm": {
+   "C_B": 25.11886431509581,
+   "limit_0.25s_W_m2": 25.455844122715714,
+   "limit_10s_W_m2": 10.122143853426284,
+   "limit_long_W_m2": 10.0,
+   "thermal_or_photochemical": "thermal",
+   "class1_AEL_mW": 0.3848451000647497
+  },
+  "525 nm": {
+   "C_B": 31.622776601683793,
+   "limit_0.25s_W_m2": 25.455844122715714,
+   "limit_10s_W_m2": 10.122143853426284,
+   "limit_long_W_m2": 10.0,
+   "thermal_or_photochemical": "thermal",
+   "class1_AEL_mW": 0.3848451000647497
+  },
+  "532 nm": {
+   "C_B": 43.65158322401661,
+   "limit_0.25s_W_m2": 25.455844122715714,
+   "limit_10s_W_m2": 10.122143853426284,
+   "limit_long_W_m2": 10.0,
+   "thermal_or_photochemical": "thermal",
+   "class1_AEL_mW": 0.3848451000647497
+  },
+  "700 nm": {
+   "C_B": null,
+   "limit_0.25s_W_m2": 25.455844122715714,
+   "limit_10s_W_m2": 10.122143853426284,
+   "limit_long_W_m2": 10.0,
+   "thermal_or_photochemical": "thermal",
+   "class1_AEL_mW": 0.3848451000647497
+  }
+ },
+ "class_limits_visible_cw_mW": {
+  "Class 1 (derived above)": 0.39,
+  "Class 2": 1.0,
+  "Class 3R": 5.0,
+  "Class 3B": 500.0,
+  "source": "ICNIRP 2013 Table 5 for the first; summary of IEC 60825-1 in the open literature for the others (standard not opened)"
+ },
+ "A_attenuation": {
+  "power_per_head_W": 1.5,
+  "heads": 2,
+  "attenuation_needed_one_beam": 3897.6720757198855,
+  "optical_density_one_beam": 3.590805297660996,
+  "optical_density_both_beams": 3.891835293324977,
+  "class_of_the_embedded_laser": "Class 4 (above 0.5 W)",
+  "joint_leak_estimates": {
+   "slot 0.2 mm wide, 2.0 mm deep, 0.3 m long": {
+    "leak_mW": 0.018000000000000002,
+    "over_class1_limit": 0.04677206490863864
+   },
+   "slot 0.2 mm wide, 10.0 mm deep, 0.3 m long": {
+    "leak_mW": 0.0036000000000000008,
+    "over_class1_limit": 0.009354412981727726
+   },
+   "slot 0.5 mm wide, 2.0 mm deep, 0.3 m long": {
+    "leak_mW": 0.11250000000000002,
+    "over_class1_limit": 0.29232540567899146
+   },
+   "slot 0.5 mm wide, 10.0 mm deep, 0.3 m long": {
+    "leak_mW": 0.022500000000000006,
+    "over_class1_limit": 0.05846508113579829
+   },
+   "slot 1.0 mm wide, 3.0 mm deep, 0.3 m long": {
+    "leak_mW": 0.30000000000000004,
+    "over_class1_limit": 0.7795344151439771
+   }
+  },
+  "joint_rule": "overlapped (labyrinth) joints at least 10 mm deep, or gaskets; no straight line of sight to any scattering surface",
+  "red_fluorescence_W_total": 0.924,
+  "red_fluorescence_W_along_each_beam_path": 0.14784,
+  "transmitted_pump_W_towards_the_opposite_head": 0.11670000000000001,
+  "note": "the transmitted pump and the fluorescence return along the beam tubes: each tube needs a dichroic or tilted absorber ahead of the opposite laser; all of it stays inside the housing"
+ },
+ "H_open_cover": {
+  "0.25 s (blink)": {
+   "eye_limit_W_m2": 25.455844122715714,
+   "nominal_ocular_hazard_distance_direct_m": 207.77646191955165,
+   "diffuse_reflection_hazard_distance_m": {
+    "reflectance 0.1": 0.04330887890483857,
+    "reflectance 0.5": 0.09684159726052567,
+    "reflectance 1.0": 0.1369547002477086
+   }
+  },
+  "10 s": {
+   "eye_limit_W_m2": 10.122143853426284,
+   "nominal_ocular_hazard_distance_direct_m": 331.2112417596817,
+   "diffuse_reflection_hazard_distance_m": {
+    "reflectance 0.1": 0.06868065694529453,
+    "reflectance 0.5": 0.1535746176690216,
+    "reflectance 1.0": 0.2171873071437931
+   }
+  },
+  "long": {
+   "eye_limit_W_m2": 10.0,
+   "nominal_ocular_hazard_distance_direct_m": 333.24567095140895,
+   "diffuse_reflection_hazard_distance_m": {
+    "reflectance 0.1": 0.0690988298942671,
+    "reflectance 0.5": 0.15450968080927585,
+    "reflectance 1.0": 0.2185096861184158
+   }
+  },
+  "beam_irradiance_W_m2": {
+   "3.8 mm beam at the head": 132261.72556113187,
+   "2.5 mm beam at the diamond": 305577.49073643907
+  },
+  "skin": {
+   "limit_10s_W_m2": 2000.0,
+   "ratio_3p8mm_beam": 66.13086278056593,
+   "ratio_2p5mm_beam": 152.78874536821954,
+   "limit_1s_W_m2": 11000.0
+  },
+  "eyewear_optical_density_needed": {
+   "against the direct 1.5 W beam, 10 s criterion": 3.58553279255769,
+   "0.25 s criterion": 3.1850177947256992
+  }
+ },
+ "S_service": {
+  "alignment_power_limit_mW": {
+   "Class 2 (blink reflex protects)": 1.0,
+   "Class 3R": 5.0
+  },
+  "fraction_of_full_power": {
+   "1 mW": 0.0006666666666666666,
+   "5 mW": 0.0033333333333333335
+  },
+  "laser_threshold_current_mA": 260.0,
+  "laser_threshold_current_source": "L, vendor page of the head: threshold 150 to 500 mA, typical 260 mA; polarisation of the output not stated there",
+  "note": "the heads have analogue modulation 0-5 V (L, vendor page); 1 mW is below the lasing threshold region where the output is LED-like and unstable, so alignment at 1 to 5 mW needs a fixed neutral-density filter (OD 3) in a keyed holder, not a current setting (E)"
+ },
+ "runtime_s": 0.42612671852111816
+}

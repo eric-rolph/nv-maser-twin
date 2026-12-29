@@ -1,0 +1,247 @@
+{
+  "validation": {
+    "thermal_photons_rel_err_vs_expansion": 4.6090080640937e-09,
+    "attenuation_rel_err_vs_good_conductor_limit_at_1MHz": 0.001305272611329067,
+    "coil_models": {
+      "skin_thick_rel_err": 0.001507325607950083,
+      "skin_dc_limit": 1.00000000465294,
+      "prox_thin_rel_err": 1.585586146102269e-05,
+      "prox_thick_rel_err": 0.011558196924670416
+    },
+    "loop_field": {
+      "on_axis_rel_err": 2.4424906541753444e-15,
+      "mutual_vs_neumann_rel_err": 6.661338147750939e-16
+    }
+  },
+  "a_nv_as_detector": {
+    "coil_noise_equivalent_field_fT_rthz": {
+      "litz": 0.7163333016763599,
+      "pcb": 1.491866214447126
+    },
+    "field_of_1mm3_voxel_at_surface_aT": 3141.6535218803583,
+    "rows": [
+      {
+        "sensor": "NV ensemble, narrowband AC, Hahn echo (Barry 2023)",
+        "sensitivity_fT_rthz": 210.0,
+        "worse_than_litz_coil_x": 293.1596220761466,
+        "averaging_time_penalty_x": 85942.5640158291
+      },
+      {
+        "sensor": "NV ensemble, broadband near-DC (Barry 2023)",
+        "sensitivity_fT_rthz": 459.99999999999994,
+        "worse_than_litz_coil_x": 642.1591721667972,
+        "averaging_time_penalty_x": 412368.40239794634
+      },
+      {
+        "sensor": "spin-refrigerated cavity-QED NV sensor at 15 kHz (Wang 2024)",
+        "sensitivity_fT_rthz": 580.0,
+        "worse_than_litz_coil_x": 809.6789562103096,
+        "averaging_time_penalty_x": 655580.0121298165
+      },
+      {
+        "sensor": "NV microwave-field sensor at 2.87 GHz (Alsid 2022)",
+        "sensitivity_fT_rthz": 3400.0,
+        "worse_than_litz_coil_x": 4746.39388123285,
+        "averaging_time_penalty_x": 22528254.875804637
+      }
+    ]
+  },
+  "b_maser_oscillator_magnetometer": {
+    "n_thermal": 4251.871269255597,
+    "pulling_factor": 0.3161290322580645,
+    "bad_cavity_factor": 0.46767950052029134,
+    "rows": [
+      {
+        "p_out_nW": 2.45,
+        "schawlow_townes_linewidth_hz": 0.05368753315319375,
+        "dc_sensitivity_pT_rthz": 14.755452913081527,
+        "at_2MHz_sensitivity_pT_rthz_lower_bound": 698.6262951332681,
+        "carrier_noise_floor_dbc_hz": -119.76081529622562
+      },
+      {
+        "p_out_nW": 14.999999999999998,
+        "schawlow_townes_linewidth_hz": 0.00876896374835498,
+        "dc_sensitivity_pT_rthz": 5.963345297967727,
+        "at_2MHz_sensitivity_pT_rthz_lower_bound": 282.3464556907002,
+        "carrier_noise_floor_dbc_hz": -127.6300670431371
+      }
+    ]
+  },
+  "c_mode_cooled_upconverter": {
+    "cold_load_k": 66.0,
+    "rows": [
+      {
+        "case": "PCB coil, 2 pF varactor (s4)",
+        "noise_removed_k": 3.6426000000000003,
+        "snr_gain_pct": 0.5565205839598075
+      },
+      {
+        "case": "PCB coil, 10 pF varactor (s4)",
+        "noise_removed_k": 0.7254,
+        "snr_gain_pct": 0.11009062359843558
+      },
+      {
+        "case": "Litz coil, 2 pF varactor (s4)",
+        "noise_removed_k": 0.1872,
+        "snr_gain_pct": 0.02837570950908752
+      }
+    ]
+  },
+  "d_maser_second_stage": "see s2: against the same chain without a maser, T_sys changes by -0.1 .. +0.7 K of 330 K (SNR +0.01 % .. -0.10 %)",
+  "e_gslac_rf_maser": {
+    "delta_n_m3": 4.4e+22,
+    "field_for_2p13MHz_mT": 102.48470635777025,
+    "field_window_for_plus_minus_100kHz_uT": 3.5682488793646776,
+    "rows": [
+      {
+        "filling_factor": 0.001,
+        "magnetic_q": 11062.20834717876,
+        "cooperativity_with_coil_q_100": 0.009039786348401531
+      },
+      {
+        "filling_factor": 0.03,
+        "magnetic_q": 368.740278239292,
+        "cooperativity_with_coil_q_100": 0.2711935904520459
+      },
+      {
+        "filling_factor": 0.3,
+        "magnetic_q": 36.874027823929204,
+        "cooperativity_with_coil_q_100": 2.7119359045204585
+      }
+    ],
+    "snr_consequence": "by s1: at most +0.7 % as a gain element, <= 0 as a cold absorber"
+  },
+  "f_odmr": {
+    "photon_rate_100um": 35237929477968.86,
+    "odmr": [
+      {
+        "sensor_size_um": 20.0,
+        "gradient_T_per_m": 0.4,
+        "odmr_linewidth_MHz": 1.024824601689164,
+        "sensitivity_nT_rthz": 2.6509565499004335,
+        "ppm_of_50mT_in_1s": 0.053019130998008666
+      },
+      {
+        "sensor_size_um": 20.0,
+        "gradient_T_per_m": 2.0,
+        "odmr_linewidth_MHz": 1.5022105730169262,
+        "sensitivity_nT_rthz": 3.8858307570925774,
+        "ppm_of_50mT_in_1s": 0.07771661514185153
+      },
+      {
+        "sensor_size_um": 20.0,
+        "gradient_T_per_m": 10.0,
+        "odmr_linewidth_MHz": 5.69349761939847,
+        "sensitivity_nT_rthz": 14.727607808311344,
+        "ppm_of_50mT_in_1s": 0.2945521561662269
+      },
+      {
+        "sensor_size_um": 20.0,
+        "gradient_T_per_m": 50.0,
+        "odmr_linewidth_MHz": 28.042786568962814,
+        "sensitivity_nT_rthz": 72.53944588168633,
+        "ppm_of_50mT_in_1s": 1.4507889176337265
+      },
+      {
+        "sensor_size_um": 50.0,
+        "gradient_T_per_m": 0.4,
+        "odmr_linewidth_MHz": 1.1463678080882072,
+        "sensitivity_nT_rthz": 0.7501826850119468,
+        "ppm_of_50mT_in_1s": 0.015003653700238937
+      },
+      {
+        "sensor_size_um": 50.0,
+        "gradient_T_per_m": 2.0,
+        "odmr_linewidth_MHz": 2.975563608045375,
+        "sensitivity_nT_rthz": 1.9472077645219064,
+        "ppm_of_50mT_in_1s": 0.03894415529043812
+      },
+      {
+        "sensor_size_um": 50.0,
+        "gradient_T_per_m": 10.0,
+        "odmr_linewidth_MHz": 14.048112671747056,
+        "sensitivity_nT_rthz": 9.193079925209018,
+        "ppm_of_50mT_in_1s": 0.18386159850418035
+      },
+      {
+        "sensor_size_um": 50.0,
+        "gradient_T_per_m": 50.0,
+        "odmr_linewidth_MHz": 70.06951363433677,
+        "sensitivity_nT_rthz": 45.85346474736612,
+        "ppm_of_50mT_in_1s": 0.9170692949473223
+      },
+      {
+        "sensor_size_um": 100.0,
+        "gradient_T_per_m": 0.4,
+        "odmr_linewidth_MHz": 1.5022105730169262,
+        "sensitivity_nT_rthz": 0.34755926887673905,
+        "ppm_of_50mT_in_1s": 0.0069511853775347816
+      },
+      {
+        "sensor_size_um": 100.0,
+        "gradient_T_per_m": 2.0,
+        "odmr_linewidth_MHz": 5.69349761939847,
+        "sensitivity_nT_rthz": 1.3172772882136345,
+        "ppm_of_50mT_in_1s": 0.026345545764272692
+      },
+      {
+        "sensor_size_um": 100.0,
+        "gradient_T_per_m": 10.0,
+        "odmr_linewidth_MHz": 28.042786568962807,
+        "sensitivity_nT_rthz": 6.488125281664711,
+        "ppm_of_50mT_in_1s": 0.12976250563329422
+      },
+      {
+        "sensor_size_um": 100.0,
+        "gradient_T_per_m": 50.0,
+        "odmr_linewidth_MHz": 140.12832320344813,
+        "sensitivity_nT_rthz": 32.42081931543233,
+        "ppm_of_50mT_in_1s": 0.6484163863086466
+      }
+    ],
+    "nmr_probe_1mm_sample": [
+      {
+        "gradient_T_per_m": 0.4,
+        "nmr_line_spread_kHz": 17.030991407200002,
+        "fid_t2star_us": 18.69003856400411
+      },
+      {
+        "gradient_T_per_m": 2.0,
+        "nmr_line_spread_kHz": 85.15495703600001,
+        "fid_t2star_us": 3.738007712800822
+      },
+      {
+        "gradient_T_per_m": 10.0,
+        "nmr_line_spread_kHz": 425.77478518,
+        "fid_t2star_us": 0.7476015425601645
+      }
+    ],
+    "drift": {
+      "ndfeb_tempco_pct_per_K_E": -0.12,
+      "b0_drift_uT_per_K": 59.99999999999999,
+      "larmor_drift_Hz_per_K": 2554.6487110799994,
+      "nv_zero_field_shift_kHz_per_K_L": -74.2,
+      "nv_apparent_field_error_uT_per_K_single_line": 2.6476406684885907
+    }
+  },
+  "h_overhauser": {
+    "epr_field_for_1p47GHz_mT": 52.45325852666076,
+    "penetration_depth_mm": 34.20464993277217,
+    "b1_for_half_saturation_uT": 40.15690857751662,
+    "local_sar_W_per_kg_cw": 7533.442808510517,
+    "duty_cycle_for_20_W_per_kg_pct": 0.26548286763929546,
+    "same_b1_at_141MHz_sar_W_per_kg": 69.31018394002388,
+    "requires": "exogenous stable radical at mM level"
+  },
+  "i_hyperpolarisation": {
+    "diffusion_length_in_T1_um": 94.86832980505137,
+    "target_depth_mm": [
+      5,
+      25
+    ],
+    "depth_in_diffusion_lengths": [
+      52.70462766947299,
+      263.523138347365
+    ]
+  }
+}

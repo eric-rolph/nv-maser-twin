@@ -1,0 +1,761 @@
+{
+ "script": "studies/design_basis/resonator/s5_sensitivity/run.py",
+ "quick": false,
+ "mesh_h_mm": 0.08,
+ "B_design_XF": {
+  "label": "XF: eps 24 ring in 18 x 12 mm copper can, stepped sapphire rods, silica spacers, 3 mm holes",
+  "ring_od_mm": 6.289765496978721,
+  "ring_id_mm": 3.0,
+  "ring_height_mm": 4.0,
+  "can_id_mm": 18.0,
+  "can_height_mm": 12.0,
+  "f_ghz": 9.799999736716982,
+  "f_ghz_with_wall_reactance": 9.799954470073137,
+  "q0_copper": 27903.35879699284,
+  "q_dielectric": 37555.19666047387,
+  "q_conductor": 108571.66706806741,
+  "loss_budget_1_over_q": {
+   "wall_bottom": 2.542663447472844e-14,
+   "wall_inner": 5.503286177602995e-06,
+   "wall_side": 3.70721986631353e-06,
+   "wall_top": 2.5423000635705293e-14,
+   "diel_spacer": 1.1149457398346482e-06,
+   "diel_ring": 2.512353809566299e-05,
+   "diel_rod": 3.3542791201955326e-07,
+   "diel_sample": 5.3561649592745203e-08
+  },
+  "loss_budget_closure": 1.00000000032109,
+  "pe": {
+   "vacuum": 0.0469911789249211,
+   "spacer": 0.011376324696711123,
+   "bore": 0.002265123001713181,
+   "ring": 0.897275161786306,
+   "rod": 0.03935942735043966,
+   "sample": 0.0027327733085555804,
+   "joint": 1.0931353504411942e-08
+  },
+  "vm_at_max_mm3": 65.0522678843926,
+  "vm_at_centre_mm3": 67.93225867880182,
+  "field_max_over_centre_sq": 1.0445865360175786,
+  "b_zpf_centre_pT": 7.7498438740666655,
+  "g0_centre_hz": 0.1535758055622622,
+  "magnetic_energy_fraction_bore_sample_rods": 0.4502683719239512,
+  "samples": {
+   "strip stack 1.5 x 2.1 x 2.1": {
+    "eta": 0.0900094196933388,
+    "q0_eta": 2511.565132812346,
+    "volume_mm3": 6.615000000000001,
+    "g0_rms_over_sample_hz": 0.14765218765759028,
+    "b1sq_mean_over_centre": 0.9243451522504502,
+    "b1sq_rel_std": 0.05410444971520557,
+    "b1sq_min_over_max": 0.8126295931090904
+   },
+   "Day cuboid 1.8 x 1.9 x 2.0": {
+    "eta": 0.09346925184090418,
+    "q0_eta": 2608.106070603233,
+    "volume_mm3": 6.84,
+    "g0_rms_over_sample_hz": 0.1479677812702832,
+    "b1sq_mean_over_centre": 0.9283007886798794,
+    "b1sq_rel_std": 0.049815633963527776,
+    "b1sq_min_over_max": 0.8231887573345824
+   },
+   "tile 2.0 x 2.0 x 1.0": {
+    "eta": 0.05686527059064763,
+    "q0_eta": 1586.7320483789258,
+    "volume_mm3": 4.0,
+    "g0_rms_over_sample_hz": 0.15092263836276282,
+    "b1sq_mean_over_centre": 0.965746567900984,
+    "b1sq_rel_std": 0.017805686011035285,
+    "b1sq_min_over_max": 0.9149270494820423
+   },
+   "tile 2.0 x 2.0 x 1.5": {
+    "eta": 0.08383070719742644,
+    "q0_eta": 2339.15830113544,
+    "volume_mm3": 6.0,
+    "g0_rms_over_sample_hz": 0.14961900736590672,
+    "b1sq_mean_over_centre": 0.9491348810937443,
+    "b1sq_rel_std": 0.0309904694203096,
+    "b1sq_min_over_max": 0.8707429353738199
+   }
+  },
+  "q0_copper_roughness_1.2": 26543.676513052495,
+  "q0_copper_roughness_1.5": 24737.86334039378,
+  "q0_silver": 28196.04302652303
+ },
+ "A_build_up": [
+  {
+   "step": "bare ring in closed can",
+   "f_ghz": 10.000277097757811,
+   "q0_copper": 29565.984567923482,
+   "eta_strip_stack": 0.08633696497499802,
+   "q0_eta": 2552.6373740921417
+  },
+  {
+   "step": "+ diamond",
+   "f_ghz": 9.989099955537371,
+   "q0_copper": 29583.898534188123,
+   "eta_strip_stack": 0.0889419384870835,
+   "q0_eta": 2631.2492836358797,
+   "f_shift_mhz": -11.177142220439862
+  },
+  {
+   "step": "+ silica spacer tubes",
+   "f_ghz": 9.952942463931304,
+   "q0_copper": 28648.42341551378,
+   "eta_strip_stack": 0.08840682272869699,
+   "q0_eta": 2532.7160903519784,
+   "f_shift_mhz": -36.15749160606718
+  },
+  {
+   "step": "+ straight sapphire rods 2.8 mm",
+   "f_ghz": 9.8833255212716,
+   "q0_copper": 28752.969384636435,
+   "eta_strip_stack": 0.09121190282609791,
+   "q0_eta": 2622.613049473227,
+   "f_shift_mhz": -69.61694265970486
+  },
+  {
+   "step": "+ rods stepped to 4.8 mm outside the ring",
+   "f_ghz": 9.80439054008709,
+   "q0_copper": 28114.840034852987,
+   "eta_strip_stack": 0.09007303621701106,
+   "q0_eta": 2532.3890046947854,
+   "f_shift_mhz": -78.93498118450992
+  },
+  {
+   "step": "+ counterbores and 3 mm holes in the end plates (complete XF)",
+   "f_ghz": 9.799999736716986,
+   "q0_copper": 27903.358796992834,
+   "eta_strip_stack": 0.09001095503812914,
+   "q0_eta": 2511.607974088907,
+   "f_shift_mhz": -4.390803370103669
+  }
+ ],
+ "A_alternative_holders": {
+  "fused-silica tube 2.8/2.2 instead of rods (as in the published masers)": {
+   "ring_od_mm": 6.392136221468902,
+   "q0_copper": 28215.759136420023,
+   "eta_strip_stack": 0.0866309161588322,
+   "q0_eta": 2444.357064105007
+  },
+  "straight sapphire rods 2.8 mm": {
+   "ring_od_mm": 6.351864435847987,
+   "q0_copper": 28617.218870997214,
+   "eta_strip_stack": 0.08981242425976702,
+   "q0_eta": 2570.1818023766127
+  },
+  "polycrystalline diamond rods 2.8 mm, straight": {
+   "ring_od_mm": 6.374814273589736,
+   "q0_copper": 28447.039953865355,
+   "eta_strip_stack": 0.08807826356040689,
+   "q0_eta": 2505.565882569978
+  },
+  "polycrystalline diamond rods, stepped like the sapphire ones": {
+   "ring_od_mm": 6.343012237102863,
+   "q0_copper": 27964.030761066188,
+   "eta_strip_stack": 0.0882926743958639,
+   "q0_eta": 2469.019062782739
+  },
+  "sapphire spacer tubes instead of silica": {
+   "ring_od_mm": 6.223306635060956,
+   "q0_copper": 28255.87988882775,
+   "eta_strip_stack": 0.08962265390955845,
+   "q0_eta": 2532.366944186462
+  },
+  "PTFE spacer tubes": {
+   "ring_od_mm": 6.308927920617686,
+   "q0_copper": 27947.690059170498,
+   "eta_strip_stack": 0.09006389403746762,
+   "q0_eta": 2517.077796081119
+  },
+  "Murata Z support ceramic spacer tubes": {
+   "ring_od_mm": 6.259919091656031,
+   "q0_copper": 20365.120994974244,
+   "eta_strip_stack": 0.08987631390145258,
+   "q0_eta": 1830.3420071853675
+  }
+ },
+ "A_other_ceramics_same_assembly": {
+  "Exxelia E7000 (eps 24)": {
+   "ring_od_mm": 6.28976549697872,
+   "q0_copper": 21792.47713061224,
+   "eta_strip_stack": 0.09001095503812923,
+   "q0_eta": 1961.5616791729976,
+   "q0_eta_relative_to_XF": 0.7810116701916955
+  },
+  "Murata RESOMICS E (eps 24.5)": {
+   "ring_od_mm": 6.221566369500652,
+   "q0_copper": 18341.090430015294,
+   "eta_strip_stack": 0.09148887886276066,
+   "q0_eta": 1678.005800562608,
+   "q0_eta_relative_to_XF": 0.6681116004678912
+  },
+  "Murata RESOMICS B (eps 28)": {
+   "ring_od_mm": 5.8137496950275995,
+   "q0_copper": 14646.96863104516,
+   "eta_strip_stack": 0.10102639025522142,
+   "q0_eta": 1479.7303689759547,
+   "q0_eta_relative_to_XF": 0.5891666314538354
+  },
+  "Murata RESOMICS R (eps 30)": {
+   "ring_od_mm": 5.62409102718828,
+   "q0_copper": 12115.315897989796,
+   "eta_strip_stack": 0.10590343993930065,
+   "q0_eta": 1283.0536295484167,
+   "q0_eta_relative_to_XF": 0.5108581946715062
+  }
+ },
+ "C_sensitivities": {
+  "ring outer diameter": {
+   "df_mhz_per_step": -13.14950850175478,
+   "step": 0.01,
+   "unit": "mm",
+   "dlnf_dlnx": -0.8439523173321296
+  },
+  "ring bore diameter": {
+   "df_mhz_per_step": 5.778350511834063,
+   "step": 0.01,
+   "unit": "mm",
+   "dlnf_dlnx": 0.17688828572672452
+  },
+  "ring height": {
+   "df_mhz_per_step": -4.475769403094354,
+   "step": 0.01,
+   "unit": "mm",
+   "dlnf_dlnx": -0.18268447034035307
+  },
+  "ring permittivity (1 %)": {
+   "df_mhz_per_step": -43.96849582661755,
+   "step": 1.0,
+   "unit": "%",
+   "dlnf_dlnx": -0.4486581327332471
+  },
+  "can inner diameter": {
+   "df_mhz_per_step": -0.27211842924845797,
+   "step": 0.01,
+   "unit": "mm",
+   "dlnf_dlnx": -0.04998093732717921
+  },
+  "can inner height": {
+   "df_mhz_per_step": -0.3651999050422461,
+   "step": 0.01,
+   "unit": "mm",
+   "dlnf_dlnx": -0.04471835692084482
+  },
+  "ring off centre along the axis": {
+   "df_mhz_per_step": 0.1339608103094747,
+   "step": 0.1,
+   "unit": "mm"
+  },
+  "sapphire rod diameter in the bore": {
+   "df_mhz_per_step": -0.8275901888472603,
+   "step": 0.01,
+   "unit": "mm",
+   "dlnf_dlnx": -0.023645434602313695
+  },
+  "sapphire rod diameter outside": {
+   "df_mhz_per_step": -0.6792788589793375,
+   "step": 0.01,
+   "unit": "mm"
+  },
+  "rod step position": {
+   "df_mhz_per_step": 5.232290456461897,
+   "step": 0.1,
+   "unit": "mm"
+  },
+  "optical hole diameter": {
+   "df_mhz_per_step": -0.0005218824608022032,
+   "step": 0.1,
+   "unit": "mm"
+  },
+  "diamond removed": {
+   "df_mhz": 10.814633271685636
+  },
+  "scale ring only": {
+   "dlnf_dlnx": -0.8482149286994797
+  },
+  "scale can only": {
+   "dlnf_dlnx": -0.09444328737935945
+  }
+ },
+ "D_tolerance_budget": {
+  "terms": {
+   "ring outer diameter": {
+    "tolerance": 0.02,
+    "basis": "ground, +-0.02 mm (catalogue standard is +-0.05)",
+    "df_mhz": 26.29901700350956
+   },
+   "ring bore diameter": {
+    "tolerance": 0.05,
+    "basis": "+-0.05 mm (catalogue +-0.1)",
+    "df_mhz": 28.891752559170314
+   },
+   "ring height": {
+    "tolerance": 0.02,
+    "basis": "lapped, +-0.02 mm (catalogue +-0.05)",
+    "df_mhz": 8.951538806188708
+   },
+   "ring permittivity (1 %)": {
+    "tolerance": 2.1,
+    "basis": "+-0.5 in 24 (catalogue)",
+    "df_mhz": 92.33384123589686
+   },
+   "can inner diameter": {
+    "tolerance": 0.02,
+    "basis": "turned, +-0.02 mm",
+    "df_mhz": 0.5442368584969159
+   },
+   "can inner height": {
+    "tolerance": 0.02,
+    "basis": "+-0.02 mm",
+    "df_mhz": 0.7303998100844922
+   },
+   "sapphire rod diameter in the bore": {
+    "tolerance": 0.02,
+    "basis": "centreless ground, +-0.02 mm",
+    "df_mhz": 1.6551803776945206
+   },
+   "sapphire rod diameter outside": {
+    "tolerance": 0.02,
+    "basis": "+-0.02 mm",
+    "df_mhz": 1.358557717958675
+   },
+   "rod step position": {
+    "tolerance": 0.1,
+    "basis": "+-0.1 mm",
+    "df_mhz": 5.232290456461897
+   }
+  },
+  "worst_case_mhz": 165.99681482546194,
+  "rss_mhz": 100.82079045456322,
+  "rss_without_permittivity_mhz": 40.48819025971823,
+  "field_trim_equivalent_mT_per_100MHz": 3.568242640499554,
+  "note": "tolerances treated as limits; E, to be replaced by the supplier's figures"
+ },
+ "E_temperature": {
+  "S_eps": -0.4486581327332471,
+  "S_ring_dimensions": -0.8482149286994797,
+  "S_can_dimensions": -0.09444328737935945,
+  "S_rods_spacers_sample_dimensions_by_sum_rule": -0.05734178392116088,
+  "alpha_ring_ppm": 11.0,
+  "alpha_copper_ppm": 16.5,
+  "codes": {
+   "maker tau_f +0 ppm/K": {
+    "tau_eps_ppm": -22.0,
+    "assembly_tau_f_ppm": -1.0181995373222708,
+    "df_dT_khz_per_K": -9.978355465758256,
+    "ring_only_khz_per_K": 5.29312410348417,
+    "can_only_khz_per_K": -15.271479569242421
+   },
+   "maker tau_f +1 ppm/K": {
+    "tau_eps_ppm": -24.0,
+    "assembly_tau_f_ppm": -0.12088327185577574,
+    "df_dT_khz_per_K": -1.1846560641866024,
+    "ring_only_khz_per_K": 14.086823505055822,
+    "can_only_khz_per_K": -15.271479569242421
+   },
+   "maker tau_f +2 ppm/K": {
+    "tau_eps_ppm": -26.0,
+    "assembly_tau_f_ppm": 0.7764329936107175,
+    "df_dT_khz_per_K": 7.609043337385032,
+    "ring_only_khz_per_K": 22.880522906627455,
+    "can_only_khz_per_K": -15.271479569242421
+   },
+   "maker tau_f +4 ppm/K": {
+    "tau_eps_ppm": -30.0,
+    "assembly_tau_f_ppm": 2.5710655245437057,
+    "df_dT_khz_per_K": 25.196442140528315,
+    "ring_only_khz_per_K": 40.46792170977074,
+    "can_only_khz_per_K": -15.271479569242421
+   }
+  },
+  "alternatives_df_dT_mhz_per_K": {
+   "sapphire": -0.6859999999999999,
+   "rutile": 4.41,
+   "ktao3": 14.014,
+   "srtio3": 16.66
+  }
+ },
+ "F_tuning": {
+  "metal_sleeve": [
+   {
+    "tip_to_ring_mm": 3.99,
+    "f_ghz": 9.800175810635047,
+    "df_mhz": 0.1760739180625137,
+    "q0_copper": 27845.26406502519,
+    "eta": 0.09001219183594249,
+    "q0_eta": 2506.413250743523
+   },
+   {
+    "tip_to_ring_mm": 3.0,
+    "f_ghz": 9.83933276181038,
+    "df_mhz": 39.333025093396756,
+    "q0_copper": 25672.514637221233,
+    "eta": 0.09022762346935591,
+    "q0_eta": 2316.3699841987254
+   },
+   {
+    "tip_to_ring_mm": 2.5,
+    "f_ghz": 9.876794754146529,
+    "df_mhz": 76.79501742954464,
+    "q0_copper": 24077.884439395482,
+    "eta": 0.09033911487791607,
+    "q0_eta": 2175.174768387736
+   },
+   {
+    "tip_to_ring_mm": 2.0,
+    "f_ghz": 9.931928054710529,
+    "df_mhz": 131.92831799354465,
+    "q0_copper": 22058.915200961972,
+    "eta": 0.09039680586149262,
+    "q0_eta": 1994.0554749364878
+   },
+   {
+    "tip_to_ring_mm": 1.5,
+    "f_ghz": 10.013006398725013,
+    "df_mhz": 213.00666200802885,
+    "q0_copper": 19575.21278110645,
+    "eta": 0.09033563944157043,
+    "q0_eta": 1768.3393637860534
+   },
+   {
+    "tip_to_ring_mm": 1.2,
+    "f_ghz": 10.07925358699032,
+    "df_mhz": 279.2538502733368,
+    "q0_copper": 17882.340875051428,
+    "eta": 0.09020138472410477,
+    "q0_eta": 1613.0119090380983
+   },
+   {
+    "tip_to_ring_mm": 1.0,
+    "f_ghz": 10.133012125237357,
+    "df_mhz": 333.0123885203733,
+    "q0_copper": 16710.658132731925,
+    "eta": 0.09005297119185957,
+    "q0_eta": 1504.8444154239219
+   },
+   {
+    "tip_to_ring_mm": 0.8,
+    "f_ghz": 10.196084049472166,
+    "df_mhz": 396.0843127551818,
+    "q0_copper": 15465.800108024838,
+    "eta": 0.08984339823441255,
+    "q0_eta": 1389.5000381190962
+   },
+   {
+    "tip_to_ring_mm": 0.6,
+    "f_ghz": 10.270009362312756,
+    "df_mhz": 470.00962559577175,
+    "q0_copper": 14336.017179917166,
+    "eta": 0.08955757076701074,
+    "q0_eta": 1283.8988731075133
+   }
+  ],
+  "lid": [
+   {
+    "lid_to_ring_mm": 4.0,
+    "f_ghz": 9.883065974716128,
+    "q0_copper": 28719.50841920228,
+    "df_mhz": 0.0
+   },
+   {
+    "lid_to_ring_mm": 3.0,
+    "f_ghz": 9.93026024381122,
+    "q0_copper": 27140.31534921129,
+    "df_mhz": 47.19426909509217
+   },
+   {
+    "lid_to_ring_mm": 2.0,
+    "f_ghz": 10.036586732364103,
+    "q0_copper": 23670.883551510095,
+    "df_mhz": 153.5207576479749
+   },
+   {
+    "lid_to_ring_mm": 1.5,
+    "f_ghz": 10.136350724775395,
+    "q0_copper": 20901.887864889253,
+    "df_mhz": 253.28475005926697
+   },
+   {
+    "lid_to_ring_mm": 1.0,
+    "f_ghz": 10.295060868539835,
+    "q0_copper": 17513.42647422036,
+    "df_mhz": 411.99489382370655
+   }
+  ],
+  "sleeve_range_mhz_at_10pct_q_loss": 39.15695117533424,
+  "sleeve_tip_at_10pct_q_loss_mm": 3.0,
+  "lapping_mhz_per_10um_of_ring_height": 4.475769403094354,
+  "field_trim_mhz_per_mT": 28.025
+ },
+ "G_optical_holes": {
+  "rows": [
+   {
+    "case": "XF: 4.8 mm counterbore 2 mm deep with the rod, then 3.0 mm hole 2 mm long",
+    "f_closed_end_ghz": 9.799999736716982,
+    "f_open_end_ghz": 9.799999736425365,
+    "df_khz": 0.0002916173968969815,
+    "q_radiation_lower_bound": 16802837966.794876
+   },
+   {
+    "case": "straight 2.8 mm sapphire rod through a 3.0 mm hole 4 mm long",
+    "f_closed_end_ghz": 9.883065974716132,
+    "f_open_end_ghz": 9.883065974715148,
+    "df_khz": 9.841016890277388e-07,
+    "q_radiation_lower_bound": 5021364196864.802
+   },
+   {
+    "case": "straight rod, plate only 2 mm thick",
+    "f_closed_end_ghz": 9.883065985893952,
+    "f_open_end_ghz": 9.883065963537353,
+    "df_khz": 0.022356598350370405,
+    "q_radiation_lower_bound": 221032418.05858648
+   },
+   {
+    "case": "3.0 mm hole, 4 mm long, empty (no rods)",
+    "f_closed_end_ghz": 9.952750150669594,
+    "f_open_end_ghz": 9.952750150669207,
+    "df_khz": 3.872457909892546e-07,
+    "q_radiation_lower_bound": 12850688609480.285
+   },
+   {
+    "case": "4.0 mm hole, 4 mm long, empty (no rods)",
+    "f_closed_end_ghz": 9.952197685786826,
+    "f_open_end_ghz": 9.952197685481845,
+    "df_khz": 0.0003049809293997896,
+    "q_radiation_lower_bound": 16316098362.892738
+   }
+  ],
+  "analytic": {
+   "te01_decay_empty_3mm_dB_per_mm": 22.11625789894431,
+   "te11_decay_empty_3mm_dB_per_mm": 10.511453294570257,
+   "te11_decay_sapphire_filled_3mm_dB_per_mm": 9.152823553517152,
+   "te11_decay_sapphire_filled_5mm_counterbore_dB_per_mm": 3.320115524614257,
+   "te01_decay_sapphire_filled_5mm_counterbore_dB_per_mm": 12.138077434615047,
+   "note": "TE01 is the only hole mode driven by an axisymmetric TE0n field; TE11 is the least attenuated mode that an asymmetry (diamond shape, coupling loop) can drive. Amplitude decay, dB per mm of hole length."
+  }
+ },
+ "H_side_wall_slot": [
+  {
+   "slot_width_mm": 0.3,
+   "wall_thickness_mm": 1.0,
+   "f_shift_vs_closed_can_khz": -105.61079220394731,
+   "df_open_closed_khz": 7.283063041541027e-08,
+   "q_radiation_lower_bound": 67278657825892.0,
+   "analytic_decay_dB_per_mm": 90.9420818990746
+  },
+  {
+   "slot_width_mm": 0.5,
+   "wall_thickness_mm": 1.0,
+   "f_shift_vs_closed_can_khz": -338.419450871541,
+   "df_open_closed_khz": 0.0023333797116720234,
+   "q_radiation_lower_bound": 2099885686.8957682,
+   "analytic_decay_dB_per_mm": 54.54658025923862
+  },
+  {
+   "slot_width_mm": 1.0,
+   "wall_thickness_mm": 1.0,
+   "f_shift_vs_closed_can_khz": -1455.5285937678518,
+   "df_open_closed_khz": 6.013288940565076,
+   "q_radiation_lower_bound": 814740.8435692461,
+   "analytic_decay_dB_per_mm": 27.22949228669399
+  },
+  {
+   "slot_width_mm": 1.0,
+   "wall_thickness_mm": 2.0,
+   "f_shift_vs_closed_can_khz": -1454.5990834502477,
+   "df_open_closed_khz": 0.011241535702311012,
+   "q_radiation_lower_bound": 435818797.2315548,
+   "analytic_decay_dB_per_mm": 27.22949228669399
+  },
+  {
+   "slot_width_mm": 2.0,
+   "wall_thickness_mm": 2.0,
+   "f_shift_vs_closed_can_khz": -5925.06802078141,
+   "df_open_closed_khz": 25.907994583462823,
+   "q_radiation_lower_bound": 189016.4566219996,
+   "analytic_decay_dB_per_mm": 13.526795934164136
+  }
+ ],
+ "I_low_frequency_fields": {
+  "shell_time_constant": {
+   "copper can ID 18, wall 1.0 mm": {
+    "tau_ms": 0.3462035104255952,
+    "corner_hz": 459.7149893028029,
+    "skin_depths_at_9p8GHz": 1497.9830628654238
+   },
+   "copper can ID 18, wall 0.3 mm": {
+    "tau_ms": 0.10003459327560618,
+    "corner_hz": 1590.9990522319229,
+    "skin_depths_at_9p8GHz": 449.3949188596271
+   },
+   "copper plating 20 um on a ceramic or polymer body": {
+    "tau_ms": 0.00655964546069549,
+    "corner_hz": 24262.73554653682,
+    "skin_depths_at_9p8GHz": 29.95966125730848
+   }
+  },
+  "formula": "tau = mu0 sigma a t / 2 for a thin cylindrical shell (E)",
+  "static_fields": "copper, sapphire, ceramic and silica are non-magnetic: static shim fields pass unchanged"
+ },
+ "J_compact_can_14x10": {
+  "label": "XF-compact: same ring class in a 14 x 10 mm can",
+  "ring_od_mm": 6.495954266142905,
+  "ring_id_mm": 3.0,
+  "ring_height_mm": 4.0,
+  "can_id_mm": 14.0,
+  "can_height_mm": 10.0,
+  "f_ghz": 9.79999995820399,
+  "f_ghz_with_wall_reactance": 9.799913577412726,
+  "q0_copper": 22393.483176461417,
+  "q_dielectric": 36918.7019678161,
+  "q_conductor": 56917.44429386165,
+  "loss_budget_1_over_q": {
+   "wall_bottom": 5.790590771475467e-14,
+   "wall_inner": 8.247117766004252e-06,
+   "wall_side": 9.322188218869935e-06,
+   "wall_top": 5.789761293463885e-14,
+   "diel_spacer": 8.466748493336709e-07,
+   "diel_ring": 2.5923338855583132e-05,
+   "diel_rod": 2.648958259287402e-07,
+   "diel_sample": 5.163324283459525e-08
+  },
+  "loss_budget_closure": 1.0000000004985359,
+  "pe": {
+   "vacuum": 0.029623098500743933,
+   "spacer": 0.008638651583000444,
+   "bore": 0.0021816356842582285,
+   "ring": 0.9258401600969997,
+   "rod": 0.031082026491171016,
+   "sample": 0.0026344033246288594,
+   "joint": 2.4319197725218705e-08
+  },
+  "vm_at_max_mm3": 66.37729301399663,
+  "vm_at_centre_mm3": 70.29830235627522,
+  "field_max_over_centre_sq": 1.0594159713217965,
+  "b_zpf_centre_pT": 7.618308706761363,
+  "g0_centre_hz": 0.15096922153206302,
+  "magnetic_energy_fraction_bore_sample_rods": 0.4154733055886569,
+  "samples": {
+   "strip stack 1.5 x 2.1 x 2.1": {
+    "eta": 0.08689618293630634,
+    "q0_eta": 1945.9082106828896,
+    "volume_mm3": 6.615000000000001,
+    "g0_rms_over_sample_hz": 0.14507622951848068,
+    "b1sq_mean_over_centre": 0.9234548966988155,
+    "b1sq_rel_std": 0.057537863050270206,
+    "b1sq_min_over_max": 0.8076216711957335
+   },
+   "Day cuboid 1.8 x 1.9 x 2.0": {
+    "eta": 0.09027921456796754,
+    "q0_eta": 2021.6660726119317,
+    "volume_mm3": 6.84,
+    "g0_rms_over_sample_hz": 0.14542084686389603,
+    "b1sq_mean_over_centre": 0.927847298565209,
+    "b1sq_rel_std": 0.05290408458992409,
+    "b1sq_min_over_max": 0.8165931482331193
+   },
+   "tile 2.0 x 2.0 x 1.0": {
+    "eta": 0.055123801008281695,
+    "q0_eta": 1234.4139105015631,
+    "volume_mm3": 4.0,
+    "g0_rms_over_sample_hz": 0.14859370682372108,
+    "b1sq_mean_over_centre": 0.9687774075768338,
+    "b1sq_rel_std": 0.017783778308295244,
+    "b1sq_min_over_max": 0.9078484582841729
+   },
+   "tile 2.0 x 2.0 x 1.5": {
+    "eta": 0.08115998503510989,
+    "q0_eta": 1817.4547594855937,
+    "volume_mm3": 6.0,
+    "g0_rms_over_sample_hz": 0.14721639825630767,
+    "b1sq_mean_over_centre": 0.9509015278714877,
+    "b1sq_rel_std": 0.0323985910176374,
+    "b1sq_min_over_max": 0.8608664548807233
+   }
+  },
+  "q0_copper_roughness_1.2": 20765.870144041244,
+  "q0_copper_roughness_1.5": 18727.185716058237,
+  "q0_silver": 22754.93628427165
+ },
+ "J_Lband_fallback_SrTiO3": {
+  "ring_od_mm": 11.48151440049294,
+  "ring_id_mm": 3.05,
+  "ring_height_mm": 8.0,
+  "can_id_mm": 24.0,
+  "can_height_mm": 20.0,
+  "rods": "sapphire, 2.8 mm in the bore, 6.0 mm outside",
+  "spacers": "fused silica tubes OD 10 / ID 8 mm",
+  "f_ghz": 1.4700001211446123,
+  "q0_copper": 7718.89390014048,
+  "q_dielectric": 8867.456986368697,
+  "q_conductor": 59593.55690823508,
+  "q0_copper_with_Geyer_loss": 4942.121087354536,
+  "vm_at_centre_mm3": 273.7437459666298,
+  "vm_at_max_mm3": 254.90890273140138,
+  "eta_18mm3_bar": 0.061684070452874315,
+  "q0_eta": 476.1327951545272,
+  "b_zpf_centre_pT": 1.4952180497830405,
+  "g0_centre_hz": 0.02963018613253289,
+  "sensitivities": {
+   "ring outer diameter": {
+    "df_mhz_per_10um": -0.9281665745946022
+   },
+   "ring height": {
+    "df_mhz_per_10um": -0.346297341699886
+   },
+   "ring bore diameter": {
+    "df_mhz_per_10um": 0.1332322520966045
+   },
+   "can inner diameter": {
+    "df_mhz_per_10um": -0.05603001035869859
+   },
+   "can inner height": {
+    "df_mhz_per_10um": -0.014949317528323292
+   },
+   "ring permittivity (1 %)": {
+    "df_mhz": -7.275328777903933
+   }
+  },
+  "lid_tuning": [
+   {
+    "lid_to_ring_mm": 6.0,
+    "df_mhz": 0.0,
+    "q0_copper": 7718.89390014048
+   },
+   {
+    "lid_to_ring_mm": 5.0,
+    "df_mhz": 2.097638416619807,
+    "q0_copper": 7649.858262389487
+   },
+   {
+    "lid_to_ring_mm": 4.0,
+    "df_mhz": 6.088174845648053,
+    "q0_copper": 7508.496927018628
+   },
+   {
+    "lid_to_ring_mm": 3.5,
+    "df_mhz": 9.288265929038753,
+    "q0_copper": 7391.991491993626
+   },
+   {
+    "lid_to_ring_mm": 3.0,
+    "df_mhz": 13.7191369985179,
+    "q0_copper": 7230.956628082817
+   }
+  ],
+  "df_dT_mhz_per_K": 2.499,
+  "temperature_stability_for_one_tenth_loaded_linewidth_mK": 15.241440074903515,
+  "loss_budget_1_over_q": {
+   "wall_bottom": 9.479635598590209e-17,
+   "wall_inner": 3.630359674247494e-06,
+   "wall_side": 1.3149978406986015e-05,
+   "wall_top": 9.477626802716425e-17,
+   "diel_spacer": 6.615979354341357e-09,
+   "diel_ring": 0.00011276452339575299,
+   "diel_rod": 5.930682063251221e-10,
+   "diel_sample": 1.706555373328857e-10
+  }
+ },
+ "runtime_s": 706.3565676212311
+}

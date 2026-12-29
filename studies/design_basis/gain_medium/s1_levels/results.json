@@ -1,0 +1,563 @@
+{
+ "script": "studies/design_basis/gain_medium/s1_levels/run.py",
+ "inputs": {
+  "D_MHz": 2870.0,
+  "gamma_MHz_per_mT": 28.025,
+  "D_es_MHz": 1420.0
+ },
+ "validation": {
+  "aligned_vs_analytic_max_abs_err_MHz": 9.094947017729282e-13,
+  "perpendicular_field_max_abs_err_MHz": 6.821210263296962e-13,
+  "shift_coeff": {
+   "50.0 mT": {
+    "analytic_MHz_per_deg2": 0.6906676224837643,
+    "numeric_MHz_per_deg2": 0.6906598229420524,
+    "rel_err": 1.1292757120862085e-05
+   },
+   "154.86 mT": {
+    "analytic_MHz_per_deg2": 2.8443044703509073,
+    "numeric_MHz_per_deg2": 2.844187629472117,
+    "rel_err": 4.107889292737088e-05
+   },
+   "452.1 mT": {
+    "analytic_MHz_per_deg2": 1.4866763111548549,
+    "numeric_MHz_per_deg2": 1.486667184963153,
+    "rel_err": 6.138654146448097e-06
+   }
+  },
+  "audit_angles_max_abs_err_MHz": 0.044454062723616516,
+  "hyperfine_14N_spacing_at_430mT_MHz": [
+   2.140794113758602,
+   2.139694941761263
+  ],
+  "hyperfine_14N_spacing_expected_MHz": 2.14
+ },
+ "B_GSLAC_mT": 102.40856378233721,
+ "B_ESLAC_mT": 50.66904549509367,
+ "operating_fields": {
+  "1470 MHz": {
+   "B_inverted_mT": 154.86173059768066,
+   "df_dB_MHz_per_mT": 28.025,
+   "B_absorbing_mT": 49.95539696699375,
+   "T2star_0.5us": {
+    "fwhm_MHz": 0.6366197723675814,
+    "dB_fwhm_uT": 22.71613817547124,
+    "dB_fwhm_ppm": 146.68658349483445
+   },
+   "T2star_1.0us": {
+    "fwhm_MHz": 0.3183098861837907,
+    "dB_fwhm_uT": 11.35806908773562,
+    "dB_fwhm_ppm": 73.34329174741723
+   },
+   "B_inverted_mT_with_g_2.0029_D_2872.2": 154.8955790621809
+  },
+  "2870 MHz": {
+   "B_inverted_mT": 204.81712756467442,
+   "df_dB_MHz_per_mT": 28.025,
+   "T2star_0.5us": {
+    "fwhm_MHz": 0.6366197723675814,
+    "dB_fwhm_uT": 22.71613817547124,
+    "dB_fwhm_ppm": 110.90936800828946
+   },
+   "T2star_1.0us": {
+    "fwhm_MHz": 0.3183098861837907,
+    "dB_fwhm_uT": 11.35806908773562,
+    "dB_fwhm_ppm": 55.45468400414473
+   },
+   "B_inverted_mT_with_g_2.0029_D_2872.2": 204.83657917434832
+  },
+  "5000 MHz": {
+   "B_inverted_mT": 280.8206958073149,
+   "df_dB_MHz_per_mT": 28.025,
+   "T2star_0.5us": {
+    "fwhm_MHz": 0.6366197723675814,
+    "dB_fwhm_uT": 22.71613817547124,
+    "dB_fwhm_ppm": 80.89196599333945
+   },
+   "T2star_1.0us": {
+    "fwhm_MHz": 0.3183098861837907,
+    "dB_fwhm_uT": 11.35806908773562,
+    "dB_fwhm_ppm": 40.44598299666973
+   },
+   "B_inverted_mT_with_g_2.0029_D_2872.2": 280.81824363071735
+  },
+  "9220 MHz": {
+   "B_inverted_mT": 431.4005352363961,
+   "df_dB_MHz_per_mT": 28.025,
+   "T2star_0.5us": {
+    "fwhm_MHz": 0.6366197723675814,
+    "dB_fwhm_uT": 22.71613817547124,
+    "dB_fwhm_ppm": 52.65672228019699
+   },
+   "T2star_1.0us": {
+    "fwhm_MHz": 0.3183098861837907,
+    "dB_fwhm_uT": 11.35806908773562,
+    "dB_fwhm_ppm": 26.328361140098494
+   },
+   "B_inverted_mT_with_g_2.0029_D_2872.2": 431.35468682596485
+  },
+  "9800 MHz": {
+   "B_inverted_mT": 452.09634255129345,
+   "df_dB_MHz_per_mT": 28.025,
+   "T2star_0.5us": {
+    "fwhm_MHz": 0.6366197723675814,
+    "dB_fwhm_uT": 22.71613817547124,
+    "dB_fwhm_ppm": 50.24623302033004
+   },
+   "T2star_1.0us": {
+    "fwhm_MHz": 0.3183098861837907,
+    "dB_fwhm_uT": 11.35806908773562,
+    "dB_fwhm_ppm": 25.12311651016502
+   },
+   "B_inverted_mT_with_g_2.0029_D_2872.2": 452.04452972957705
+  }
+ },
+ "level_order_aligned": {
+  "50.0 mT": {
+   "f_signed_MHz": -1468.75,
+   "pumped_level_is": "LOWER (absorber)",
+   "M2_perp": 0.5000000000000001
+  },
+  "100.0 mT": {
+   "f_signed_MHz": -67.5,
+   "pumped_level_is": "LOWER (absorber)",
+   "M2_perp": 0.5000000000000001
+  },
+  "102.0 mT": {
+   "f_signed_MHz": -11.450000000000273,
+   "pumped_level_is": "LOWER (absorber)",
+   "M2_perp": 0.5000000000000001
+  },
+  "103.0 mT": {
+   "f_signed_MHz": 16.574999999999818,
+   "pumped_level_is": "UPPER (gain)",
+   "M2_perp": 0.5000000000000001
+  },
+  "110.0 mT": {
+   "f_signed_MHz": 212.74999999999977,
+   "pumped_level_is": "UPPER (gain)",
+   "M2_perp": 0.5000000000000001
+  },
+  "154.86 mT": {
+   "f_signed_MHz": 1469.9515,
+   "pumped_level_is": "UPPER (gain)",
+   "M2_perp": 0.5000000000000001
+  },
+  "452.1 mT": {
+   "f_signed_MHz": 9800.1025,
+   "pumped_level_is": "UPPER (gain)",
+   "M2_perp": 0.5000000000000001
+  }
+ },
+ "misalignment": {
+  "50 mT absorber 1.47 GHz": {
+   "k_MHz_per_deg2": 0.6892887961884931,
+   "by_theta_deg": {
+    "0.05": {
+     "shift_MHz": 0.0017232207776487485,
+     "zero_weight": 0.9999996137085521,
+     "M2_B1_perp_to_both": 0.5000000419553992,
+     "M2_B1_along_Bperp": 0.4999989886026914
+    },
+    "0.1": {
+     "shift_MHz": 0.00689286854844795,
+     "zero_weight": 0.9999984548440646,
+     "M2_B1_perp_to_both": 0.5000001678217243,
+     "M2_B1_along_Bperp": 0.4999959544405016
+    },
+    "0.2": {
+     "shift_MHz": 0.02757124123581889,
+     "zero_weight": 0.999993819533941,
+     "M2_B1_perp_to_both": 0.5000006712889421,
+     "M2_B1_along_Bperp": 0.49998381823776866
+    },
+    "0.3": {
+     "shift_MHz": 0.06203441922298225,
+     "zero_weight": 0.9999860945426345,
+     "M2_B1_perp_to_both": 0.5000015104077867,
+     "M2_B1_along_Bperp": 0.49996359281894653
+    },
+    "0.5": {
+     "shift_MHz": 0.1723100669885298,
+     "zero_weight": 0.9999613789843108,
+     "M2_B1_perp_to_both": 0.5000041956453399,
+     "M2_B1_along_Bperp": 0.49989888479572026
+    },
+    "1.0": {
+     "shift_MHz": 0.6890947517765653,
+     "zero_weight": 0.9998456143878742,
+     "M2_B1_perp_to_both": 0.5000167838593872,
+     "M2_B1_along_Bperp": 0.499595836182708
+    },
+    "2.0": {
+     "shift_MHz": 2.754054849522163,
+     "zero_weight": 0.9993840277464188,
+     "M2_B1_perp_to_both": 0.5000671558939112,
+     "M2_B1_along_Bperp": 0.4983880792257426
+    },
+    "3.0": {
+     "shift_MHz": 6.18794045686036,
+     "zero_weight": 0.9986199108435652,
+     "M2_B1_perp_to_both": 0.5001511775361116,
+     "M2_B1_along_Bperp": 0.4963907937892666
+    },
+    "5.0": {
+     "shift_MHz": 17.1122922502675,
+     "zero_weight": 0.9962174949199043,
+     "M2_B1_perp_to_both": 0.5004206215271488,
+     "M2_B1_along_Bperp": 0.4901278450489598
+    }
+   },
+   "tolerances": {
+    "static_tilt_for_shift_0.1xFWHM_0.318MHz_deg": 0.21478945214185913,
+    "tilt_x_spread_for_0.1xFWHM_0.318MHz_deg2": 0.023067254375699994,
+    "static_tilt_for_shift_0.1xFWHM_0.637MHz_deg": 0.30399686606007187,
+    "tilt_x_spread_for_0.1xFWHM_0.637MHz_deg2": 0.046207047287172634
+   }
+  },
+  "154.86 mT 1.47 GHz": {
+   "k_MHz_per_deg2": 2.844240739432991,
+   "by_theta_deg": {
+    "0.05": {
+     "shift_MHz": 0.0071105835920661775,
+     "zero_weight": 0.9999965430610729,
+     "M2_B1_perp_to_both": 0.5000000456179505,
+     "M2_B1_along_Bperp": 0.4999945318615334
+    },
+    "0.1": {
+     "shift_MHz": 0.028442115298958015,
+     "zero_weight": 0.9999861725166035,
+     "M2_B1_perp_to_both": 0.5000001824718961,
+     "M2_B1_along_Bperp": 0.49997812809306624
+    },
+    "0.2": {
+     "shift_MHz": 0.1137649563117975,
+     "zero_weight": 0.99994469442287,
+     "M2_B1_perp_to_both": 0.5000007298890852,
+     "M2_B1_along_Bperp": 0.4999125227216579
+    },
+    "0.3": {
+     "shift_MHz": 0.25595801043391475,
+     "zero_weight": 0.9998755787839865,
+     "M2_B1_perp_to_both": 0.500001642256072,
+     "M2_B1_along_Bperp": 0.4998032149217638
+    },
+    "0.5": {
+     "shift_MHz": 0.7108777095772894,
+     "zero_weight": 0.9996545305914485,
+     "M2_B1_perp_to_both": 0.500004561872472,
+     "M2_B1_along_Bperp": 0.4994537193698501
+    },
+    "1.0": {
+     "shift_MHz": 2.8413253610049196,
+     "zero_weight": 0.9986208347138307,
+     "M2_B1_perp_to_both": 0.5000182484283462,
+     "M2_B1_along_Bperp": 0.49782131548115527
+    },
+    "2.0": {
+     "shift_MHz": 11.3305849162698,
+     "zero_weight": 0.994526221799397,
+     "M2_B1_perp_to_both": 0.5000730087300854,
+     "M2_B1_along_Bperp": 0.4913867758994793
+    },
+    "3.0": {
+     "shift_MHz": 25.365596019649047,
+     "zero_weight": 0.987840811979532,
+     "M2_B1_perp_to_both": 0.500164325966361,
+     "M2_B1_along_Bperp": 0.4809893675711906
+    },
+    "5.0": {
+     "shift_MHz": 69.36363607656244,
+     "zero_weight": 0.9675320825548275,
+     "M2_B1_perp_to_both": 0.5004569619287883,
+     "M2_B1_along_Bperp": 0.45022728736979534
+    }
+   },
+   "tolerances": {
+    "static_tilt_for_shift_0.1xFWHM_0.318MHz_deg": 0.10573782762636826,
+    "tilt_x_spread_for_0.1xFWHM_0.318MHz_deg2": 0.005590244095571783,
+    "static_tilt_for_shift_0.1xFWHM_0.637MHz_deg": 0.14965338335695524,
+    "tilt_x_spread_for_0.1xFWHM_0.637MHz_deg2": 0.011198067575091905
+   }
+  },
+  "452.1 mT 9.8 GHz": {
+   "k_MHz_per_deg2": 1.4866786574502584,
+   "by_theta_deg": {
+    "0.05": {
+     "shift_MHz": 0.003716695217008237,
+     "zero_weight": 0.9999991104341222,
+     "M2_B1_perp_to_both": 0.5000000286676066,
+     "M2_B1_along_Bperp": 0.4999992480468938
+    },
+    "0.1": {
+     "shift_MHz": 0.014866763758618617,
+     "zero_weight": 0.9999964417419803,
+     "M2_B1_perp_to_both": 0.5000001146704229,
+     "M2_B1_along_Bperp": 0.4999969921963964
+    },
+    "0.2": {
+     "shift_MHz": 0.059466781247465406,
+     "zero_weight": 0.9999857670557682,
+     "M2_B1_perp_to_both": 0.5000004586816278,
+     "M2_B1_along_Bperp": 0.49998796892671044
+    },
+    "0.3": {
+     "shift_MHz": 0.13379923111278913,
+     "zero_weight": 0.9999679762049027,
+     "M2_B1_perp_to_both": 0.5000010320334254,
+     "M2_B1_along_Bperp": 0.49997293061430426
+    },
+    "0.5": {
+     "shift_MHz": 0.37165540500791394,
+     "zero_weight": 0.9999110479416586,
+     "M2_B1_perp_to_both": 0.5000028667574007,
+     "M2_B1_along_Bperp": 0.4999248119656391
+    },
+    "1.0": {
+     "shift_MHz": 1.486450534519463,
+     "zero_weight": 0.9996442466541202,
+     "M2_B1_perp_to_both": 0.5000114669899174,
+     "M2_B1_along_Bperp": 0.4996993360269661
+    },
+    "2.0": {
+     "shift_MHz": 5.943066373263719,
+     "zero_weight": 0.9985778639430944,
+     "M2_B1_perp_to_both": 0.5000458673220097,
+     "M2_B1_along_Bperp": 0.49879875278683755
+    },
+    "3.0": {
+     "shift_MHz": 13.36165302379959,
+     "zero_weight": 0.9968034768807985,
+     "M2_B1_perp_to_both": 0.5001031990616372,
+     "M2_B1_along_Bperp": 0.49730246075398277
+    },
+    "5.0": {
+     "shift_MHz": 37.024921589440055,
+     "zero_weight": 0.9911497901048221,
+     "M2_B1_perp_to_both": 0.5002866421061439,
+     "M2_B1_along_Bperp": 0.4925532931196573
+    }
+   },
+   "tolerances": {
+    "static_tilt_for_shift_0.1xFWHM_0.318MHz_deg": 0.14625307520647415,
+    "tilt_x_spread_for_0.1xFWHM_0.318MHz_deg2": 0.010694981003675292,
+    "static_tilt_for_shift_0.1xFWHM_0.637MHz_deg": 0.20699562325365922,
+    "tilt_x_spread_for_0.1xFWHM_0.637MHz_deg2": 0.021423594023085413
+   }
+  }
+ },
+ "coupling_geometry": {
+  "B1 perpendicular to <111> (rod or {110} plate, B0 transverse)": {
+   "alpha_deg": 90.0,
+   "M2": 0.5,
+   "gain_relative": 1.0
+  },
+  "{100} plate flat in cavity, B0 tilted 54.74 deg from the cavity axis": {
+   "alpha_deg": 54.7356,
+   "M2": 0.3333332484475625,
+   "gain_relative": 0.666666496895125
+  },
+  "{111} plate flat in cavity, B0 along cavity axis (B1 parallel to NV)": {
+   "alpha_deg": 0.0,
+   "M2": 0.0,
+   "gain_relative": 0.0
+  }
+ },
+ "orientation_classes": {
+  "154.86 mT": {
+   "f_on_axis_MHz": 1470.0075499999991,
+   "classes": [
+    {
+     "class": 0,
+     "angle_deg": 0.0,
+     "transitions_MHz": [
+      1470.01,
+      8680.02,
+      7210.01
+     ],
+     "nearest_to_maser_MHz": 0.0
+    },
+    {
+     "class": 1,
+     "angle_deg": 109.47122063449069,
+     "transitions_MHz": [
+      5587.08,
+      9222.56,
+      3635.48
+     ],
+     "nearest_to_maser_MHz": 2165.470906147538
+    },
+    {
+     "class": 2,
+     "angle_deg": 109.47122063449069,
+     "transitions_MHz": [
+      5587.08,
+      9222.56,
+      3635.48
+     ],
+     "nearest_to_maser_MHz": 2165.470906147537
+    },
+    {
+     "class": 3,
+     "angle_deg": 109.47122063449069,
+     "transitions_MHz": [
+      5587.08,
+      9222.56,
+      3635.48
+     ],
+     "nearest_to_maser_MHz": 2165.470906147537
+    }
+   ]
+  },
+  "452.10 mT": {
+   "f_on_axis_MHz": 9799.990399999999,
+   "classes": [
+    {
+     "class": 0,
+     "angle_deg": 0.0,
+     "transitions_MHz": [
+      9799.99,
+      25339.98,
+      15539.99
+     ],
+     "nearest_to_maser_MHz": 0.0
+    },
+    {
+     "class": 1,
+     "angle_deg": 109.47122063449069,
+     "transitions_MHz": [
+      13724.95,
+      25531.76,
+      11806.81
+     ],
+     "nearest_to_maser_MHz": 2006.8213944417967
+    },
+    {
+     "class": 2,
+     "angle_deg": 109.47122063449069,
+     "transitions_MHz": [
+      13724.95,
+      25531.76,
+      11806.81
+     ],
+     "nearest_to_maser_MHz": 2006.8213944417967
+    },
+    {
+     "class": 3,
+     "angle_deg": 109.47122063449069,
+     "transitions_MHz": [
+      13724.95,
+      25531.76,
+      11806.81
+     ],
+     "nearest_to_maser_MHz": 2006.8213944417967
+    }
+   ]
+  },
+  "on_axis_vs_off_axis_crossings_103_to_600_mT": [],
+  "min_separation_MHz_at_154.86": 2165.4175904985823,
+  "min_separation_MHz_at_452.1": 2006.8205955706908
+ },
+ "hyperfine": {
+  "14N at 154.86 mT": {
+   "lines_offset_MHz_strength_mIupper_mIlower": [
+    [
+     -2.1361,
+     0.5,
+     1.0,
+     1.0
+    ],
+    [
+     0.0089,
+     0.5,
+     0.0,
+     0.0
+    ],
+    [
+     2.145,
+     0.5,
+     -1.0,
+     -1.0
+    ]
+   ]
+  },
+  "14N at 452.10 mT": {
+   "lines_offset_MHz_strength_mIupper_mIlower": [
+    [
+     -2.1397,
+     0.5,
+     1.0,
+     1.0
+    ],
+    [
+     0.001,
+     0.5,
+     0.0,
+     0.0
+    ],
+    [
+     2.1407,
+     0.5,
+     -1.0,
+     -1.0
+    ]
+   ]
+  },
+  "15N at 154.86 mT": {
+   "lines_offset_MHz_strength_mIupper_mIlower": [
+    [
+     -1.5105,
+     0.5,
+     -0.5,
+     -0.5
+    ],
+    [
+     1.5186,
+     0.5,
+     0.5,
+     0.5
+    ]
+   ]
+  },
+  "15N at 452.10 mT": {
+   "lines_offset_MHz_strength_mIupper_mIlower": [
+    [
+     -1.5143,
+     0.5,
+     -0.5,
+     -0.5
+    ],
+    [
+     1.5153,
+     0.5,
+     0.5,
+     0.5
+    ]
+   ]
+  },
+  "field_above_which_14N_triplet_is_clean_mT": {
+   "theta_0.0_deg": 103.89999999999992,
+   "theta_0.2_deg": 108.59999999999965,
+   "theta_1.0_deg": 139.3999999999979
+  }
+ },
+ "gslac_gap_vs_tilt": {
+  "0.1": {
+   "min_gap_MHz": 7.083921353470487,
+   "analytic_sqrt2_gamma_B_sin_MHz": 7.083926421583359
+  },
+  "0.5": {
+   "min_gap_MHz": 35.41835801244861,
+   "analytic_sqrt2_gamma_B_sin_MHz": 35.41920053192904
+  },
+  "1.0": {
+   "min_gap_MHz": 70.82896226644971,
+   "analytic_sqrt2_gamma_B_sin_MHz": 70.83570375460656
+  }
+ },
+ "excited_state_0_minus1_gap_MHz": {
+  "50.0 mT": 18.75,
+  "154.862 mT": 2920.0075499999994,
+  "452.096 mT": 11249.990399999999
+ }
+}

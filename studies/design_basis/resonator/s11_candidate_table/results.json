@@ -1,0 +1,1045 @@
+{
+ "script": "studies/design_basis/resonator/s11_candidate_table/run.py",
+ "quick": false,
+ "candidates": {
+  "X: murata_R in can 18 x 12": {
+   "material": "Murata RESOMICS R (eps 30)",
+   "ring_od_mm": 5.733917123970471,
+   "ring_id_mm": 3.0,
+   "ring_height_mm": 4.0,
+   "ring_wall_mm": 1.3669585619852356,
+   "can_mm": [
+    18.0,
+    12.0
+   ],
+   "f_ghz": 9.799999999953945,
+   "q0_copper": 11975.841107488139,
+   "q_dielectric": 12932.170116270856,
+   "q_walls": 161945.9548598242,
+   "check_against_study_3": {
+    "f_diff_mhz": 5.329070518200751e-12,
+    "q0_ratio": 1.0000000000000002
+   },
+   "vm_at_centre_mm3": 59.50996029593126,
+   "b_zpf_centre_pT": 8.280110953147538,
+   "g0_centre_hz": 0.1640839132295022,
+   "eta": 0.10242982451569446,
+   "q0_eta": 1226.6833030678497,
+   "df_dT_mhz_per_K": 0.0,
+   "df_mhz": {
+    "outer diameter +10 um": -16.70603820613259,
+    "height +10 um": -4.775573493125407,
+    "bore +10 um": 8.205445633526764,
+    "permittivity +1 %": -46.035795612596075
+   },
+   "wall_change_pct_per_10um_of_od": 0.36577553548795905,
+   "lid": [
+    {
+     "lid_to_ring_mm": 3.0,
+     "df_mhz": 36.91336205568163,
+     "q0_copper": 11721.00422538858,
+     "q0_ratio": 0.9787207529047612
+    },
+    {
+     "lid_to_ring_mm": 2.0,
+     "df_mhz": 123.51055997652693,
+     "q0_copper": 11088.184433563945,
+     "q0_ratio": 0.9258793878478258
+    }
+   ],
+   "end_loop": {
+    "loop_mm": [
+     2.0,
+     2.0
+    ],
+    "radius_mm": 3.3169585619852358,
+    "reactance_ohm": 218.88456605317018,
+    "q_e_min": 3310.073141589466,
+    "q_e_max": 10905.311987871864,
+    "beta_max": 3.6179989369471914,
+    "positions": 8
+   }
+  },
+  "X: murata_B in can 18 x 12": {
+   "material": "Murata RESOMICS B (eps 28)",
+   "ring_od_mm": 5.93176403780162,
+   "ring_id_mm": 3.0,
+   "ring_height_mm": 4.0,
+   "ring_wall_mm": 1.46588201890081,
+   "can_mm": [
+    18.0,
+    12.0
+   ],
+   "f_ghz": 9.799999998213337,
+   "q0_copper": 14618.848509215972,
+   "q_dielectric": 16170.871631453696,
+   "q_walls": 152317.01078097094,
+   "check_against_study_3": {
+    "f_diff_mhz": -1.2434497875801753e-11,
+    "q0_ratio": 1.0000000000000007
+   },
+   "vm_at_centre_mm3": 62.628218841337294,
+   "b_zpf_centre_pT": 8.07134584069986,
+   "g0_centre_hz": 0.15994689178256244,
+   "eta": 0.09734877908638326,
+   "q0_eta": 1423.1270540209678,
+   "df_dT_mhz_per_K": 0.0,
+   "df_mhz": {
+    "outer diameter +10 um": -15.564087328495901,
+    "height +10 um": -4.852064768220643,
+    "bore +10 um": 7.274728492838278,
+    "permittivity +1 %": -46.013116237842766
+   },
+   "wall_change_pct_per_10um_of_od": 0.34109157050369204,
+   "lid": [
+    {
+     "lid_to_ring_mm": 3.0,
+     "df_mhz": 38.85798177175914,
+     "q0_copper": 14232.693809871991,
+     "q0_ratio": 0.9735851493980157
+    },
+    {
+     "lid_to_ring_mm": 2.0,
+     "df_mhz": 129.72721852072942,
+     "q0_copper": 13287.92385947293,
+     "q0_ratio": 0.9089583116683914
+    }
+   ],
+   "end_loop": {
+    "loop_mm": [
+     2.0,
+     2.0
+    ],
+    "radius_mm": 3.41588201890081,
+    "reactance_ohm": 218.88456601429343,
+    "q_e_min": 3387.483134439931,
+    "q_e_max": 10618.438302599594,
+    "beta_max": 4.3155487212877235,
+    "positions": 8
+   }
+  },
+  "X: murata_E in can 18 x 12": {
+   "material": "Murata RESOMICS E (eps 24.5)",
+   "ring_od_mm": 6.195804251112336,
+   "ring_id_mm": 3.0,
+   "ring_height_mm": 4.5,
+   "ring_wall_mm": 1.597902125556168,
+   "can_mm": [
+    18.0,
+    12.0
+   ],
+   "f_ghz": 9.799999999414338,
+   "q0_copper": 18521.32072954313,
+   "q_dielectric": 21585.55021079919,
+   "q_walls": 130470.93927638547,
+   "check_against_study_3": {
+    "f_diff_mhz": -1.7763568394002505e-12,
+    "q0_ratio": 1.0000000000000009
+   },
+   "vm_at_centre_mm3": 69.14511877251556,
+   "b_zpf_centre_pT": 7.681574078772552,
+   "g0_centre_hz": 0.1522229281394087,
+   "eta": 0.08837879527738136,
+   "q0_eta": 1636.8920130230108,
+   "df_dT_mhz_per_K": 0.0,
+   "df_mhz": {
+    "outer diameter +10 um": -14.411054883783692,
+    "height +10 um": -4.045819849491039,
+    "bore +10 um": 6.218851757397559,
+    "permittivity +1 %": -45.95237812351982
+   },
+   "wall_change_pct_per_10um_of_od": 0.31291027904851765,
+   "lid": [
+    {
+     "lid_to_ring_mm": 3.0,
+     "df_mhz": 30.912822076123447,
+     "q0_copper": 18046.261353844064,
+     "q0_ratio": 0.9743506749526071
+    },
+    {
+     "lid_to_ring_mm": 2.0,
+     "df_mhz": 117.77618737067286,
+     "q0_copper": 16678.42927691656,
+     "q0_ratio": 0.9004989180017277
+    }
+   ],
+   "end_loop": {
+    "loop_mm": [
+     2.0,
+     2.0
+    ],
+    "radius_mm": 3.5479021255561682,
+    "reactance_ohm": 218.88456604111795,
+    "q_e_min": 3754.713640084001,
+    "q_e_max": 9124.942088328733,
+    "beta_max": 4.93281845300159,
+    "positions": 7
+   }
+  },
+  "X: murata_F in can 18 x 12": {
+   "material": "Murata RESOMICS F (eps 24)",
+   "ring_od_mm": 6.262566357996411,
+   "ring_id_mm": 3.0,
+   "ring_height_mm": 4.5,
+   "ring_wall_mm": 1.6312831789982054,
+   "can_mm": [
+    18.0,
+    12.0
+   ],
+   "f_ghz": 9.7999999999503,
+   "q0_copper": 29151.12617841817,
+   "q_dielectric": 37748.33532290962,
+   "q_walls": 127995.77950577707,
+   "check_against_study_3": {
+    "f_diff_mhz": -5.329070518200751e-12,
+    "q0_ratio": 1.0000000000000009
+   },
+   "vm_at_centre_mm3": 70.30468726353153,
+   "b_zpf_centre_pT": 7.617962776643426,
+   "g0_centre_hz": 0.15096236636215335,
+   "eta": 0.08692550197468205,
+   "q0_eta": 2533.9762761862917,
+   "df_dT_mhz_per_K": 0.0,
+   "df_mhz": {
+    "outer diameter +10 um": -14.109981402107508,
+    "height +10 um": -4.0651872927970345,
+    "bore +10 um": 5.9907729143890975,
+    "permittivity +1 %": -45.94722737649626
+   },
+   "wall_change_pct_per_10um_of_od": 0.3065071757235045,
+   "lid": [
+    {
+     "lid_to_ring_mm": 3.0,
+     "df_mhz": 31.4009097448551,
+     "q0_copper": 28009.327114146618,
+     "q0_ratio": 0.9608317340028917
+    },
+    {
+     "lid_to_ring_mm": 2.0,
+     "df_mhz": 119.55186781839444,
+     "q0_copper": 24864.06258289279,
+     "q0_ratio": 0.8529366046002272
+    }
+   ],
+   "end_loop": {
+    "loop_mm": [
+     2.0,
+     2.0
+    ],
+    "radius_mm": 3.5812831789982056,
+    "reactance_ohm": 218.88456605308872,
+    "q_e_min": 3781.294059110111,
+    "q_e_max": 9072.279981082158,
+    "beta_max": 7.709298912679272,
+    "positions": 7
+   }
+  },
+  "X: exxelia_E7000 in can 18 x 12": {
+   "material": "Exxelia E7000 (eps 24)",
+   "ring_od_mm": 6.262566357996415,
+   "ring_id_mm": 3.0,
+   "ring_height_mm": 4.5,
+   "ring_wall_mm": 1.6312831789982076,
+   "can_mm": [
+    18.0,
+    12.0
+   ],
+   "f_ghz": 9.7999999999503,
+   "q0_copper": 22281.651693188614,
+   "q_dielectric": 26978.015482739982,
+   "q_walls": 127995.77956401986,
+   "check_against_study_3": {
+    "f_diff_mhz": -5.329070518200751e-12,
+    "q0_ratio": 1.0000000000000009
+   },
+   "vm_at_centre_mm3": 70.30468726353165,
+   "b_zpf_centre_pT": 7.61796277664342,
+   "g0_centre_hz": 0.15096236636215324,
+   "eta": 0.08692550197468205,
+   "q0_eta": 1936.843758255443,
+   "df_dT_mhz_per_K": 0.0,
+   "df_mhz": {
+    "outer diameter +10 um": -14.109981402107508,
+    "height +10 um": -4.065187292791705,
+    "bore +10 um": 5.9907729143890975,
+    "permittivity +1 %": -45.94722737649448
+   },
+   "wall_change_pct_per_10um_of_od": 0.3065071757235041,
+   "lid": [
+    {
+     "lid_to_ring_mm": 3.0,
+     "df_mhz": 31.400909744853323,
+     "q0_copper": 21597.886612684288,
+     "q0_ratio": 0.9693126393895947
+    },
+    {
+     "lid_to_ring_mm": 2.0,
+     "df_mhz": 119.55186781839622,
+     "q0_copper": 19661.61626797661,
+     "q0_ratio": 0.8824128722013487
+    }
+   ],
+   "end_loop": {
+    "loop_mm": [
+     2.0,
+     2.0
+    ],
+    "radius_mm": 3.581283178998208,
+    "reactance_ohm": 218.88456605308872,
+    "q_e_min": 3781.2940591101146,
+    "q_e_max": 9072.279981082154,
+    "beta_max": 5.892599555833632,
+    "positions": 7
+   }
+  },
+  "X: sapphire in can 18 x 12": {
+   "material": "sapphire, c axis on the resonator axis",
+   "ring_od_mm": 10.4409174179446,
+   "ring_id_mm": 3.0,
+   "ring_height_mm": 6.5,
+   "ring_wall_mm": 3.7204587089723002,
+   "can_mm": [
+    18.0,
+    12.0
+   ],
+   "f_ghz": 9.799999999868497,
+   "q0_copper": 30206.73725503208,
+   "q_dielectric": 122727.31352590432,
+   "q_walls": 40068.83509717234,
+   "check_against_study_3": {
+    "f_diff_mhz": 8.881784197001252e-12,
+    "q0_ratio": 0.9999999999999989
+   },
+   "vm_at_centre_mm3": 189.77337938656558,
+   "b_zpf_centre_pT": 4.636746373072721,
+   "g0_centre_hz": 0.09188469742150769,
+   "eta": 0.03243275332264608,
+   "q0_eta": 979.6876580744398,
+   "df_dT_mhz_per_K": -0.6859999999907941,
+   "df_mhz": {
+    "outer diameter +10 um": -5.516997650591549,
+    "height +10 um": -2.379015330456369,
+    "bore +10 um": 1.0804681324039223,
+    "permittivity +1 %": -46.410609306500206
+   },
+   "wall_change_pct_per_10um_of_od": 0.13439203042199993,
+   "lid": [
+    {
+     "lid_to_ring_mm": 2.0,
+     "df_mhz": 85.74521958072978,
+     "q0_copper": 27374.039042711687,
+     "q0_ratio": 0.9062229664725375
+    }
+   ],
+   "end_loop": {
+    "loop_mm": [
+     2.0,
+     2.0
+    ],
+    "radius_mm": 5.6704587089723,
+    "reactance_ohm": 218.88456605126166,
+    "q_e_min": 6940.594612680831,
+    "q_e_max": 7637.202339017196,
+    "beta_max": 4.352182909493487,
+    "positions": 3
+   }
+  },
+  "X: sapphire in can 36 x 18": {
+   "material": "sapphire, c axis on the resonator axis",
+   "ring_od_mm": 9.022778575400823,
+   "ring_id_mm": 3.0,
+   "ring_height_mm": 6.5,
+   "ring_wall_mm": 3.0113892877004114,
+   "can_mm": [
+    36.0,
+    18.0
+   ],
+   "f_ghz": 9.799999999419242,
+   "q0_copper": 57797.32106186993,
+   "q_dielectric": 150414.49513394898,
+   "q_walls": 93865.47316645819,
+   "check_against_study_3": {
+    "f_diff_mhz": 0.0,
+    "q0_ratio": 1.0000000000000044
+   },
+   "vm_at_centre_mm3": 180.3506059013467,
+   "b_zpf_centre_pT": 4.756332243705454,
+   "g0_centre_hz": 0.09425448663464822,
+   "eta": 0.03417252136788625,
+   "q0_eta": 1975.080188993323,
+   "df_dT_mhz_per_K": -0.6859999999593468,
+   "df_mhz": {
+    "outer diameter +10 um": -7.536324239504566,
+    "height +10 um": -2.4563087711211296,
+    "bore +10 um": 1.1843018803894267,
+    "permittivity +1 %": -37.93748182454593
+   },
+   "wall_change_pct_per_10um_of_od": 0.16603632152182332,
+   "lid": [
+    {
+     "lid_to_ring_mm": 3.0,
+     "df_mhz": 255.3194881784151,
+     "q0_copper": 46682.51663706954,
+     "q0_ratio": 0.8076934324879452
+    },
+    {
+     "lid_to_ring_mm": 2.0,
+     "df_mhz": 432.36112751167434,
+     "q0_copper": 38857.70366981287,
+     "q0_ratio": 0.6723097706936471
+    }
+   ],
+   "end_loop": {
+    "loop_mm": [
+     2.0,
+     2.0
+    ],
+    "radius_mm": 4.9613892877004115,
+    "reactance_ohm": 218.8845660412275,
+    "q_e_min": 7989.580707148629,
+    "q_e_max": 14570.090717123518,
+    "beta_max": 7.234086891463043,
+    "positions": 8
+   }
+  },
+  "X: rutile in can 18 x 12": {
+   "material": "rutile TiO2, c axis on the resonator axis",
+   "ring_od_mm": 4.0629090616024754,
+   "ring_id_mm": 3.0,
+   "ring_height_mm": 3.0,
+   "ring_wall_mm": 0.5314545308012377,
+   "can_mm": [
+    18.0,
+    12.0
+   ],
+   "f_ghz": 9.799996015818481,
+   "q0_copper": 5784.681243261291,
+   "q_dielectric": 5880.188559477637,
+   "q_walls": 356150.89832278446,
+   "check_against_study_3": {
+    "f_diff_mhz": 7.105427357601002e-12,
+    "q0_ratio": 1.0000000000000002
+   },
+   "vm_at_centre_mm3": 35.318835492861155,
+   "b_zpf_centre_pT": 10.748001302189662,
+   "g0_centre_hz": 0.21298918855533852,
+   "eta": 0.1707183753008339,
+   "q0_eta": 987.5513834827752,
+   "df_dT_mhz_per_K": 4.409998207118313,
+   "df_mhz": {
+    "outer diameter +10 um": -42.39090349745922,
+    "height +10 um": -6.40585728852372,
+    "bore +10 um": 33.155602213915,
+    "permittivity +1 %": -46.41018823002874
+   },
+   "wall_change_pct_per_10um_of_od": 0.9408142578936793,
+   "lid": [
+    {
+     "lid_to_ring_mm": 3.0,
+     "df_mhz": 32.61803577539091,
+     "q0_copper": 5719.458839546799,
+     "q0_ratio": 0.9887249787893723
+    },
+    {
+     "lid_to_ring_mm": 2.0,
+     "df_mhz": 96.94554093202257,
+     "q0_copper": 5578.012025438611,
+     "q0_ratio": 0.9642730153777387
+    }
+   ],
+   "end_loop": {
+    "loop_mm": [
+     2.0,
+     2.0
+    ],
+    "radius_mm": 2.481454530801238,
+    "reactance_ohm": 218.8844770668679,
+    "q_e_min": 2144.699376994878,
+    "q_e_max": 15322.667999890351,
+    "beta_max": 2.6971991064625116,
+    "positions": 8
+   }
+  },
+  "X: ktao3 in can 18 x 12": {
+   "material": "KTaO3 single crystal",
+   "ring_od_mm": 3.393685227635223,
+   "ring_id_mm": 3.0,
+   "ring_height_mm": 2.5,
+   "ring_wall_mm": 0.1968426138176116,
+   "can_mm": [
+    18.0,
+    12.0
+   ],
+   "f_ghz": 9.799999818377993,
+   "q0_copper": 2269.4183903062594,
+   "q_dielectric": 2279.0198841968595,
+   "q_walls": 538671.3459385196,
+   "check_against_study_3": {
+    "f_diff_mhz": 1.4210854715202004e-11,
+    "q0_ratio": 0.9999999999999994
+   },
+   "vm_at_centre_mm3": 28.236353762394433,
+   "b_zpf_centre_pT": 12.020614660799717,
+   "g0_centre_hz": 0.23820809939970353,
+   "eta": 0.21160313424124386,
+   "q0_eta": 480.2160442935232,
+   "df_dT_mhz_per_K": 14.013999740280507,
+   "df_mhz": {
+    "outer diameter +10 um": -114.64393819231411,
+    "height +10 um": -7.682048683987475,
+    "bore +10 um": 108.95290319294837,
+    "permittivity +1 %": -46.60411037002454
+   },
+   "wall_change_pct_per_10um_of_od": 2.540100389356163,
+   "lid": [
+    {
+     "lid_to_ring_mm": 3.0,
+     "df_mhz": 28.61270577651176,
+     "q0_copper": 2257.0116543195404,
+     "q0_ratio": 0.9945330768272109
+    },
+    {
+     "lid_to_ring_mm": 2.0,
+     "df_mhz": 82.97062311971892,
+     "q0_copper": 2233.296333561856,
+     "q0_ratio": 0.984083121517523
+    }
+   ],
+   "end_loop": {
+    "loop_mm": [
+     2.0,
+     2.0
+    ],
+    "radius_mm": 2.1468426138176118,
+    "reactance_ohm": 218.88456199764224,
+    "q_e_min": 1670.1142086894881,
+    "q_e_max": 18375.2616584738,
+    "beta_max": 1.3588402388882348,
+    "positions": 8
+   }
+  },
+  "X: srtio3 in can 18 x 12": {
+   "material": "SrTiO3 single crystal",
+   "ring_od_mm": 3.2984145362773862,
+   "ring_id_mm": 3.0,
+   "ring_height_mm": 2.5,
+   "ring_wall_mm": 0.14920726813869312,
+   "can_mm": [
+    18.0,
+    12.0
+   ],
+   "f_ghz": 9.800000110833892,
+   "q0_copper": 1380.9162486100533,
+   "q_dielectric": 1384.3020780101838,
+   "q_walls": 564589.9443236218,
+   "check_against_study_3": {
+    "f_diff_mhz": -5.1514348342607263e-11,
+    "q0_ratio": 0.9999999999999997
+   },
+   "vm_at_centre_mm3": 27.406606616923355,
+   "b_zpf_centre_pT": 12.201222754210349,
+   "g0_centre_hz": 0.2417871435568921,
+   "eta": 0.217973550693633,
+   "q0_eta": 301.0032179200651,
+   "df_dT_mhz_per_K": 16.6600001884177,
+   "df_mhz": {
+    "outer diameter +10 um": -151.07492234974097,
+    "height +10 um": -7.540640160447865,
+    "bore +10 um": 148.46950446801623,
+    "permittivity +1 %": -46.61380321820374
+   },
+   "wall_change_pct_per_10um_of_od": 3.351043191376129,
+   "lid": [
+    {
+     "lid_to_ring_mm": 3.0,
+     "df_mhz": 27.37715619355363,
+     "q0_copper": 1375.2781706313795,
+     "q0_ratio": 0.9959171470504827
+    },
+    {
+     "lid_to_ring_mm": 2.0,
+     "df_mhz": 79.47989635001207,
+     "q0_copper": 1365.3679751670063,
+     "q0_ratio": 0.9887406108381323
+    }
+   ],
+   "end_loop": {
+    "loop_mm": [
+     2.0,
+     2.0
+    ],
+    "radius_mm": 2.0992072681386933,
+    "reactance_ohm": 218.88456852969148,
+    "q_e_min": 1648.195411546496,
+    "q_e_max": 19184.22575773841,
+    "beta_max": 0.8378352705850239,
+    "positions": 8
+   }
+  },
+  "L: SrTiO3 annulus as published by Long 2025 (not retuned), can 40 x 35": {
+   "material": "SrTiO3 single crystal",
+   "ring_od_mm": 10.12,
+   "ring_id_mm": 3.05,
+   "ring_height_mm": 14.52,
+   "ring_wall_mm": 3.5349999999999997,
+   "can_mm": [
+    40.0,
+    35.0
+   ],
+   "f_ghz": 1.4453841453461431,
+   "q0_copper": 8696.602366148047,
+   "q_dielectric": 8879.272766246508,
+   "q_walls": 422725.874071504,
+   "check_against_study_3": {
+    "f_diff_mhz": -4.440892098500626e-13,
+    "q0_ratio": 1.0
+   },
+   "vm_at_centre_mm3": 306.8150181544434,
+   "b_zpf_centre_pT": 1.4004618577386878,
+   "g0_centre_hz": 0.027752437527309996,
+   "eta": 0.05732881566192986,
+   "q0_eta": 498.56591393400447,
+   "df_dT_mhz_per_K": 2.4571530470884437,
+   "df_mhz": {
+    "outer diameter +10 um": -1.2786239458186799,
+    "height +10 um": -0.115294635893326,
+    "bore +10 um": 0.18375369013856613,
+    "permittivity +1 %": -7.144505811738311
+   },
+   "wall_change_pct_per_10um_of_od": 0.14144271570014144,
+   "lid": [
+    {
+     "lid_to_ring_mm": 5.0,
+     "df_mhz": 4.402671857209439,
+     "q0_copper": 8554.16012944895,
+     "q0_ratio": 0.9836209325548148
+    },
+    {
+     "lid_to_ring_mm": 3.0,
+     "df_mhz": 11.225002485744984,
+     "q0_copper": 8302.833348259182,
+     "q0_ratio": 0.9547215106187182
+    }
+   ],
+   "end_loop": {
+    "loop_mm": [
+     4.0,
+     4.0
+    ],
+    "radius_mm": 5.56,
+    "reactance_ohm": 58.080958470987675,
+    "q_e_min": 2646.1285247229116,
+    "q_e_max": 21963.83890591419,
+    "beta_max": 3.2865381574988723,
+    "positions": 17
+   }
+  },
+  "L: srtio3, height 14.52, can 40 x 35": {
+   "material": "SrTiO3 single crystal",
+   "ring_od_mm": 9.931648862179939,
+   "ring_id_mm": 3.05,
+   "ring_height_mm": 14.52,
+   "ring_wall_mm": 3.4408244310899696,
+   "can_mm": [
+    40.0,
+    35.0
+   ],
+   "f_ghz": 1.4700000001481708,
+   "q0_copper": 8705.58803545989,
+   "q_dielectric": 8880.032155551155,
+   "q_walls": 443155.6744212456,
+   "check_against_study_3": {
+    "f_diff_mhz": 2.220446049250313e-13,
+    "q0_ratio": 1.0000000000000004
+   },
+   "vm_at_centre_mm3": 296.7804578703867,
+   "b_zpf_centre_pT": 1.4360149653248184,
+   "g0_centre_hz": 0.028456980383463903,
+   "eta": 0.05925666046636589,
+   "q0_eta": 515.8640743773038,
+   "df_dT_mhz_per_K": 2.49900000025189,
+   "df_mhz": {
+    "outer diameter +10 um": -1.3328990835601573,
+    "height +10 um": -0.11551404703391555,
+    "bore +10 um": 0.1994723783698138,
+    "permittivity +1 %": -7.265564204024466
+   },
+   "wall_change_pct_per_10um_of_od": 0.14531401122422632,
+   "lid": [
+    {
+     "lid_to_ring_mm": 5.0,
+     "df_mhz": 4.329447111817819,
+     "q0_copper": 8568.234955707676,
+     "q0_ratio": 0.984222423667104
+    },
+    {
+     "lid_to_ring_mm": 3.0,
+     "df_mhz": 11.058642783065897,
+     "q0_copper": 8324.091458432698,
+     "q0_ratio": 0.9561779657533451
+    }
+   ],
+   "end_loop": {
+    "loop_mm": [
+     4.0,
+     4.0
+    ],
+    "radius_mm": 5.4658244310899695,
+    "reactance_ohm": 59.07011588293786,
+    "q_e_min": 2646.4052456690783,
+    "q_e_max": 22686.1824954466,
+    "beta_max": 3.289589925695185,
+    "positions": 17
+   }
+  },
+  "L: srtio3, height 8.0, can 24 x 20": {
+   "material": "SrTiO3 single crystal",
+   "ring_od_mm": 11.488170721150018,
+   "ring_id_mm": 3.05,
+   "ring_height_mm": 8.0,
+   "ring_wall_mm": 4.21908536057501,
+   "can_mm": [
+    24.0,
+    20.0
+   ],
+   "f_ghz": 1.4699999999576092,
+   "q0_copper": 7719.549669895425,
+   "q_dielectric": 8861.345989099485,
+   "q_walls": 59910.510617749394,
+   "check_against_study_3": {
+    "f_diff_mhz": -2.220446049250313e-13,
+    "q0_ratio": 0.9999999999999998
+   },
+   "vm_at_centre_mm3": 273.8865106924303,
+   "b_zpf_centre_pT": 1.4948282423934072,
+   "g0_centre_hz": 0.029622461462868593,
+   "eta": 0.061610772922169606,
+   "q0_eta": 475.60742177333645,
+   "df_dT_mhz_per_K": 2.498999999927936,
+   "df_mhz": {
+    "outer diameter +10 um": -0.9279732372278193,
+    "height +10 um": -0.3473616041878014,
+    "bore +10 um": 0.13292907561135436,
+    "permittivity +1 %": -7.280769249161212
+   },
+   "wall_change_pct_per_10um_of_od": 0.11850909788937196,
+   "lid": [
+    {
+     "lid_to_ring_mm": 5.0,
+     "df_mhz": 2.119263830646201,
+     "q0_copper": 7652.9743466934315,
+     "q0_ratio": 0.9913757503936242
+    },
+    {
+     "lid_to_ring_mm": 3.0,
+     "df_mhz": 13.988094573171184,
+     "q0_copper": 7245.863617183094,
+     "q0_ratio": 0.938638123599411
+    }
+   ],
+   "end_loop": {
+    "loop_mm": [
+     4.0,
+     4.0
+    ],
+    "radius_mm": 6.244085360575009,
+    "reactance_ohm": 59.070115875280386,
+    "q_e_min": 1243.236977484363,
+    "q_e_max": 2368.587020800339,
+    "beta_max": 6.209234288957206,
+    "positions": 7
+   }
+  },
+  "L: srtio3_geyer, height 8.0, can 24 x 20": {
+   "material": "SrTiO3, loss of Geyer 2005",
+   "ring_od_mm": 11.488170721149999,
+   "ring_id_mm": 3.05,
+   "ring_height_mm": 8.0,
+   "ring_wall_mm": 4.219085360574999,
+   "can_mm": [
+    24.0,
+    20.0
+   ],
+   "f_ghz": 1.4699999999576094,
+   "q0_copper": 4940.871481160318,
+   "q_dielectric": 5384.974983765691,
+   "q_walls": 59910.514481332335,
+   "check_against_study_3": {
+    "f_diff_mhz": 0.0,
+    "q0_ratio": 1.0
+   },
+   "vm_at_centre_mm3": 273.88651069242997,
+   "b_zpf_centre_pT": 1.4948282423934083,
+   "g0_centre_hz": 0.029622461462868614,
+   "eta": 0.061610772922169633,
+   "q0_eta": 304.41091086339225,
+   "df_dT_mhz_per_K": 2.498999999927936,
+   "df_mhz": {
+    "outer diameter +10 um": -0.9279732372280414,
+    "height +10 um": -0.34736160418824547,
+    "bore +10 um": 0.1329290756115764,
+    "permittivity +1 %": -7.28076924916099
+   },
+   "wall_change_pct_per_10um_of_od": 0.11850909788937225,
+   "lid": [
+    {
+     "lid_to_ring_mm": 5.0,
+     "df_mhz": 2.1192638306457567,
+     "q0_copper": 4913.442193444698,
+     "q0_ratio": 0.9944484919674175
+    },
+    {
+     "lid_to_ring_mm": 3.0,
+     "df_mhz": 13.988094573171628,
+     "q0_copper": 4742.13434259511,
+     "q0_ratio": 0.9597769058914003
+    }
+   ],
+   "end_loop": {
+    "loop_mm": [
+     4.0,
+     4.0
+    ],
+    "radius_mm": 6.244085360574999,
+    "reactance_ohm": 59.07011587528039,
+    "q_e_min": 1243.2369774843526,
+    "q_e_max": 2368.587020800329,
+    "beta_max": 3.974199264212686,
+    "positions": 7
+   }
+  },
+  "L: ktao3, height 9.0, can 24 x 20": {
+   "material": "KTaO3 single crystal",
+   "ring_od_mm": 13.544619583574182,
+   "ring_id_mm": 3.05,
+   "ring_height_mm": 9.0,
+   "ring_wall_mm": 5.247309791787091,
+   "can_mm": [
+    24.0,
+    20.0
+   ],
+   "f_ghz": 1.469999999969768,
+   "q0_copper": 10468.697112339416,
+   "q_dielectric": 14584.896941653715,
+   "q_walls": 37093.64822608562,
+   "check_against_study_3": {
+    "f_diff_mhz": 0.0,
+    "q0_ratio": 1.0000000000000002
+   },
+   "vm_at_centre_mm3": 396.50013433896146,
+   "b_zpf_centre_pT": 1.242381416861511,
+   "g0_centre_hz": 0.02461981557442275,
+   "eta": 0.043124257868507945,
+   "q0_eta": 451.4547938198294,
+   "df_dT_mhz_per_K": 2.102099999956768,
+   "df_mhz": {
+    "outer diameter +10 um": -0.7051981982029165,
+    "height +10 um": -0.30008556016847265,
+    "bore +10 um": 0.07764445053948243,
+    "permittivity +1 %": -7.281878823338195
+   },
+   "wall_change_pct_per_10um_of_od": 0.09528692222109372,
+   "lid": [
+    {
+     "lid_to_ring_mm": 5.0,
+     "df_mhz": 1.312508754711894,
+     "q0_copper": 10397.929873887091,
+     "q0_ratio": 0.9932401102359804
+    },
+    {
+     "lid_to_ring_mm": 3.0,
+     "df_mhz": 13.702008224164786,
+     "q0_copper": 9696.20017380746,
+     "q0_ratio": 0.9262088748731285
+    }
+   ],
+   "end_loop": {
+    "loop_mm": [
+     4.0,
+     4.0
+    ],
+    "radius_mm": 7.272309791787091,
+    "reactance_ohm": 59.07011587576897,
+    "q_e_min": 1612.0332577728564,
+    "q_e_max": 2275.7728330621726,
+    "beta_max": 6.494094995783585,
+    "positions": 5
+   }
+  },
+  "L: rutile, height 14.0, can 40 x 35": {
+   "material": "rutile TiO2, c axis on the resonator axis",
+   "ring_od_mm": 23.189298906945513,
+   "ring_id_mm": 3.05,
+   "ring_height_mm": 14.0,
+   "ring_wall_mm": 10.069649453472756,
+   "can_mm": [
+    40.0,
+    35.0
+   ],
+   "f_ghz": 1.4700000000734026,
+   "q0_copper": 23233.1339699628,
+   "q_dielectric": 37607.64188751264,
+   "q_walls": 60784.22908656317,
+   "check_against_study_3": {
+    "f_diff_mhz": 2.220446049250313e-13,
+    "q0_ratio": 1.0000000000000009
+   },
+   "vm_at_centre_mm3": 1615.4445316663991,
+   "b_zpf_centre_pT": 0.6155035907333363,
+   "g0_centre_hz": 0.012197208267595084,
+   "eta": 0.010930822652608552,
+   "q0_eta": 253.9572670899584,
+   "df_dT_mhz_per_K": 0.6615000000330311,
+   "df_mhz": {
+    "outer diameter +10 um": -0.39050302989340757,
+    "height +10 um": -0.20779728015107857,
+    "bore +10 um": 0.010345446028958705,
+    "permittivity +1 %": -7.258229791007986
+   },
+   "wall_change_pct_per_10um_of_od": 0.04965416147903373,
+   "lid": [
+    {
+     "lid_to_ring_mm": 5.0,
+     "df_mhz": 17.16222410179924,
+     "q0_copper": 20581.98772082303,
+     "q0_ratio": 0.8858894261718055
+    },
+    {
+     "lid_to_ring_mm": 3.0,
+     "df_mhz": 39.238228477280316,
+     "q0_copper": 17765.37030853689,
+     "q0_ratio": 0.7646566464733099
+    }
+   ],
+   "end_loop": {
+    "loop_mm": [
+     4.0,
+     4.0
+    ],
+    "radius_mm": 12.094649453472757,
+    "reactance_ohm": 59.0701158799334,
+    "q_e_min": 4884.231724454208,
+    "q_e_max": 13971.377121433832,
+    "beta_max": 4.756763249712319,
+    "positions": 17
+   }
+  },
+  "L: exxelia_E5000, height 14.0, can 40 x 35": {
+   "material": "Exxelia E5000 (eps 78)",
+   "ring_od_mm": 24.920958804365775,
+   "ring_id_mm": 3.05,
+   "ring_height_mm": 14.0,
+   "ring_wall_mm": 10.935479402182887,
+   "can_mm": [
+    40.0,
+    35.0
+   ],
+   "f_ghz": 1.4700000000351092,
+   "q0_copper": 4929.0895703776405,
+   "q_dielectric": 5468.657420258096,
+   "q_walls": 49957.5767165049,
+   "check_against_study_3": {
+    "f_diff_mhz": -2.220446049250313e-13,
+    "q0_ratio": 0.9999999999999998
+   },
+   "vm_at_centre_mm3": 1879.1360781796955,
+   "b_zpf_centre_pT": 0.5706863707235375,
+   "g0_centre_hz": 0.011309081902998492,
+   "eta": 0.009401380782744034,
+   "q0_eta": 46.340247963372406,
+   "df_dT_mhz_per_K": 0.0,
+   "df_mhz": {
+    "outer diameter +10 um": -0.335897271872998,
+    "height +10 um": -0.21312244512161627,
+    "bore +10 um": 0.00820965573611332,
+    "permittivity +1 %": -7.2602723572157135
+   },
+   "wall_change_pct_per_10um_of_od": 0.04572273254889881,
+   "lid": [
+    {
+     "lid_to_ring_mm": 5.0,
+     "df_mhz": 18.353953621560002,
+     "q0_copper": 4792.354894072923,
+     "q0_ratio": 0.9722596486932492
+    },
+    {
+     "lid_to_ring_mm": 3.0,
+     "df_mhz": 41.732121064822934,
+     "q0_copper": 4618.007061175839,
+     "q0_ratio": 0.9368884446589661
+    }
+   ],
+   "end_loop": {
+    "loop_mm": [
+     4.0,
+     4.0
+    ],
+    "radius_mm": 12.960479402182887,
+    "reactance_ohm": 59.07011587839463,
+    "q_e_min": 5654.145407185156,
+    "q_e_max": 15504.148558788178,
+    "beta_max": 0.8717656189233953,
+    "positions": 17
+   }
+  },
+  "L: murata_K, height 14.0, can 40 x 35": {
+   "material": "Murata K substrate ceramic (eps 92)",
+   "ring_od_mm": 21.792685169011957,
+   "ring_id_mm": 3.05,
+   "ring_height_mm": 14.0,
+   "ring_wall_mm": 9.371342584505978,
+   "can_mm": [
+    40.0,
+    35.0
+   ],
+   "f_ghz": 1.4699999999378104,
+   "q0_copper": 3263.668923067769,
+   "q_dielectric": 3419.4653238050955,
+   "q_walls": 71631.9674780315,
+   "check_against_study_3": {
+    "f_diff_mhz": -4.440892098500626e-13,
+    "q0_ratio": 0.9999999999999997
+   },
+   "vm_at_centre_mm3": 1414.6777569846524,
+   "b_zpf_centre_pT": 0.6577303066030515,
+   "g0_centre_hz": 0.013033999564467666,
+   "eta": 0.012475785160574838,
+   "q0_eta": 40.71683231943815,
+   "df_dT_mhz_per_K": 0.0,
+   "df_mhz": {
+    "outer diameter +10 um": -0.4384308709890483,
+    "height +10 um": -0.20272400613019492,
+    "bore +10 um": 0.012716542389989982,
+    "permittivity +1 %": -7.256996671232585
+   },
+   "wall_change_pct_per_10um_of_od": 0.05335414808403978,
+   "lid": [
+    {
+     "lid_to_ring_mm": 5.0,
+     "df_mhz": 16.050497897085457,
+     "q0_copper": 3206.1538796391787,
+     "q0_ratio": 0.982377182004562
+    },
+    {
+     "lid_to_ring_mm": 3.0,
+     "df_mhz": 36.93261293878103,
+     "q0_copper": 3129.6463976319865,
+     "q0_ratio": 0.9589350119160357
+    }
+   ],
+   "end_loop": {
+    "loop_mm": [
+     4.0,
+     4.0
+    ],
+    "radius_mm": 11.396342584505978,
+    "reactance_ohm": 59.07011587448479,
+    "q_e_min": 4398.4415347403665,
+    "q_e_max": 13170.047246959719,
+    "beta_max": 0.7420057530127926,
+    "positions": 17
+   }
+  }
+ },
+ "runtime_s": 47.61030411720276
+}

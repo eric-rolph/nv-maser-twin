@@ -1,0 +1,1586 @@
+{
+ "crosstalk_memo_protocol": {
+  "5": {
+   "rectangular pulses (the memo's SNR model)": {
+    "protocol": {
+     "scenario": "agile",
+     "pulse_time_constant_us": 0.0,
+     "t180": 1.736559674830052e-05,
+     "te": 0.0003682838529885877,
+     "n_echo": 140,
+     "tr": 0.3991600116625377,
+     "t1": 0.27587323193979,
+     "n_slices": 2,
+     "slice_fwhm_mm": 0.6332549999999992,
+     "pitch_in_fwhm": 1.3,
+     "pitch_mm": 0.823231499999999,
+     "pitch_kHz": 79.49342185268956,
+     "pitch_in_units_of_w1": 2.7609014160726955,
+     "t_train_ms": 51.55973941840228,
+     "slot_ms": 199.58000583126883,
+     "sample_spacing_Hz": 14.943987901038048
+    },
+    "cases": {
+     "neighbours in sequence, back to back": {
+      "order": [
+       0,
+       1
+      ],
+      "amplitude_per_slice_rel_single": [
+       0.962463423991337,
+       0.584627219060022
+      ],
+      "combined_snr_gain": 1.126110486491882,
+      "memo_assumed_gain": 1.4142135623730951,
+      "fraction_of_memo": 0.7962803613636917
+     },
+     "neighbours in sequence, evenly spaced": {
+      "order": [
+       0,
+       1
+      ],
+      "amplitude_per_slice_rel_single": [
+       0.82053061184969,
+       0.8191514934044399
+      ],
+      "combined_snr_gain": 1.159430745723586,
+      "memo_assumed_gain": 1.4142135623730951,
+      "fraction_of_memo": 0.8198413426173232
+     },
+     "interleaved (every second slice first), evenly spaced": {
+      "order": [
+       0,
+       1
+      ],
+      "amplitude_per_slice_rel_single": [
+       0.82053061184969,
+       0.8191514934044399
+      ],
+      "combined_snr_gain": 1.159430745723586,
+      "memo_assumed_gain": 1.4142135623730951,
+      "fraction_of_memo": 0.8198413426173232
+     },
+     "interleaved, back to back": {
+      "order": [
+       0,
+       1
+      ],
+      "amplitude_per_slice_rel_single": [
+       0.962463423991337,
+       0.584627219060022
+      ],
+      "combined_snr_gain": 1.126110486491882,
+      "memo_assumed_gain": 1.4142135623730951,
+      "fraction_of_memo": 0.7962803613636917
+     }
+    },
+    "best_combined_gain": 1.159430745723586,
+    "best_fraction_of_sqrt_n": 0.8198413426173232,
+    "memo_per_slice_snr_rt_s": 35.621878089303,
+    "single_slice_energy_reference": 6336.533878637183,
+    "snr_rt_s_with_crosstalk": 41.30110067715525,
+    "agile_snr_rt_s_memo": 50.376943111093304,
+    "single_snr_rt_s_memo": 42.857755707616256,
+    "single_slice_amplitude_rel_rectangular": 1.0
+   },
+   "tank-shaped pulses, power-matched transmitter (Q_L = Q/2)": {
+    "protocol": {
+     "scenario": "agile",
+     "pulse_time_constant_us": 3.8165856313243687,
+     "t180": 1.736559674830052e-05,
+     "te": 0.0003682838529885877,
+     "n_echo": 140,
+     "tr": 0.3991600116625377,
+     "t1": 0.27587323193979,
+     "n_slices": 2,
+     "slice_fwhm_mm": 0.6332549999999992,
+     "pitch_in_fwhm": 1.3,
+     "pitch_mm": 0.823231499999999,
+     "pitch_kHz": 79.49342185268956,
+     "pitch_in_units_of_w1": 2.7609014160726955,
+     "t_train_ms": 51.55973941840228,
+     "slot_ms": 199.58000583126883,
+     "sample_spacing_Hz": 14.943987901038048
+    },
+    "cases": {
+     "neighbours in sequence, back to back": {
+      "order": [
+       0,
+       1
+      ],
+      "amplitude_per_slice_rel_single": [
+       0.9779736837087404,
+       0.8024355388534613
+      ],
+      "combined_snr_gain": 1.2650436040081339,
+      "memo_assumed_gain": 1.4142135623730951,
+      "fraction_of_memo": 0.894520910890821
+     },
+     "neighbours in sequence, evenly spaced": {
+      "order": [
+       0,
+       1
+      ],
+      "amplitude_per_slice_rel_single": [
+       0.9126086448002607,
+       0.91294830882032
+      ],
+      "combined_snr_gain": 1.2908637236912541,
+      "memo_assumed_gain": 1.4142135623730951,
+      "fraction_of_memo": 0.9127784926098035
+     },
+     "interleaved (every second slice first), evenly spaced": {
+      "order": [
+       0,
+       1
+      ],
+      "amplitude_per_slice_rel_single": [
+       0.9126086448002607,
+       0.91294830882032
+      ],
+      "combined_snr_gain": 1.2908637236912541,
+      "memo_assumed_gain": 1.4142135623730951,
+      "fraction_of_memo": 0.9127784926098035
+     },
+     "interleaved, back to back": {
+      "order": [
+       0,
+       1
+      ],
+      "amplitude_per_slice_rel_single": [
+       0.9779736837087404,
+       0.8024355388534613
+      ],
+      "combined_snr_gain": 1.2650436040081339,
+      "memo_assumed_gain": 1.4142135623730951,
+      "fraction_of_memo": 0.894520910890821
+     }
+    },
+    "best_combined_gain": 1.2908637236912541,
+    "best_fraction_of_sqrt_n": 0.9127784926098035,
+    "memo_per_slice_snr_rt_s": 35.621878089303,
+    "single_slice_energy_reference": 5425.042988287874,
+    "snr_rt_s_with_crosstalk": 45.98299019523357,
+    "agile_snr_rt_s_memo": 50.376943111093304,
+    "single_snr_rt_s_memo": 42.857755707616256,
+    "single_slice_amplitude_rel_rectangular": 0.9252854038994411
+   },
+   "tank-shaped pulses, transmit at the full coil Q": {
+    "protocol": {
+     "scenario": "agile",
+     "pulse_time_constant_us": 7.633171262648737,
+     "t180": 1.736559674830052e-05,
+     "te": 0.0003682838529885877,
+     "n_echo": 140,
+     "tr": 0.3991600116625377,
+     "t1": 0.27587323193979,
+     "n_slices": 2,
+     "slice_fwhm_mm": 0.6332549999999992,
+     "pitch_in_fwhm": 1.3,
+     "pitch_mm": 0.823231499999999,
+     "pitch_kHz": 79.49342185268956,
+     "pitch_in_units_of_w1": 2.7609014160726955,
+     "t_train_ms": 51.55973941840228,
+     "slot_ms": 199.58000583126883,
+     "sample_spacing_Hz": 14.943987901038048
+    },
+    "cases": {
+     "neighbours in sequence, back to back": {
+      "order": [
+       0,
+       1
+      ],
+      "amplitude_per_slice_rel_single": [
+       0.9813304925736663,
+       0.8948328889177884
+      ],
+      "combined_snr_gain": 1.328057014869403,
+      "memo_assumed_gain": 1.4142135623730951,
+      "fraction_of_memo": 0.9390781210165184
+     },
+     "neighbours in sequence, evenly spaced": {
+      "order": [
+       0,
+       1
+      ],
+      "amplitude_per_slice_rel_single": [
+       0.9497064620018855,
+       0.9490402903363053
+      ],
+      "combined_snr_gain": 1.3426167869685517,
+      "memo_assumed_gain": 1.4142135623730951,
+      "fraction_of_memo": 0.9493734346003571
+     },
+     "interleaved (every second slice first), evenly spaced": {
+      "order": [
+       0,
+       1
+      ],
+      "amplitude_per_slice_rel_single": [
+       0.9497064620018855,
+       0.9490402903363053
+      ],
+      "combined_snr_gain": 1.3426167869685517,
+      "memo_assumed_gain": 1.4142135623730951,
+      "fraction_of_memo": 0.9493734346003571
+     },
+     "interleaved, back to back": {
+      "order": [
+       0,
+       1
+      ],
+      "amplitude_per_slice_rel_single": [
+       0.9813304925736663,
+       0.8948328889177884
+      ],
+      "combined_snr_gain": 1.328057014869403,
+      "memo_assumed_gain": 1.4142135623730951,
+      "fraction_of_memo": 0.9390781210165184
+     }
+    },
+    "best_combined_gain": 1.3426167869685517,
+    "best_fraction_of_sqrt_n": 0.9493734346003571,
+    "memo_per_slice_snr_rt_s": 35.621878089303,
+    "single_slice_energy_reference": 4256.644779153057,
+    "snr_rt_s_with_crosstalk": 47.82653150604545,
+    "agile_snr_rt_s_memo": 50.376943111093304,
+    "single_snr_rt_s_memo": 42.857755707616256,
+    "single_slice_amplitude_rel_rectangular": 0.8196110862097978
+   }
+  },
+  "10": {
+   "rectangular pulses (the memo's SNR model)": {
+    "protocol": {
+     "scenario": "agile",
+     "pulse_time_constant_us": 0.0,
+     "t180": 3.526809643364949e-05,
+     "te": 0.00041757653193972265,
+     "n_echo": 111,
+     "tr": 0.37595789075056407,
+     "t1": 0.2615927743692499,
+     "n_slices": 5,
+     "slice_fwhm_mm": 0.3003999999999993,
+     "pitch_in_fwhm": 1.3,
+     "pitch_mm": 0.3905199999999991,
+     "pitch_kHz": 39.14982663527577,
+     "pitch_in_units_of_w1": 2.7614797222671306,
+     "t_train_ms": 46.35099504530921,
+     "slot_ms": 75.19157815011282,
+     "sample_spacing_Hz": 10.294686212974783
+    },
+    "cases": {
+     "neighbours in sequence, back to back": {
+      "order": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "amplitude_per_slice_rel_single": [
+       0.8686946156802358,
+       0.5433708551180405,
+       0.4835238681974569,
+       0.4606461137498237,
+       0.4676103939853068
+      ],
+      "combined_snr_gain": 1.3094013423301827,
+      "memo_assumed_gain": 2.23606797749979,
+      "fraction_of_memo": 0.5855820822559522
+     },
+     "neighbours in sequence, evenly spaced": {
+      "order": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "amplitude_per_slice_rel_single": [
+       0.7673359596832076,
+       0.5530452401666759,
+       0.5363596538160166,
+       0.5479480915727462,
+       0.569175750136751
+      ],
+      "combined_snr_gain": 1.3440808519347154,
+      "memo_assumed_gain": 2.23606797749979,
+      "fraction_of_memo": 0.6010912304363706
+     },
+     "interleaved (every second slice first), evenly spaced": {
+      "order": [
+       0,
+       2,
+       4,
+       1,
+       3
+      ],
+      "amplitude_per_slice_rel_single": [
+       0.6726248220663504,
+       0.6204001358322705,
+       0.5781597480130451,
+       0.5805445490617251,
+       0.6917388854564377
+      ],
+      "combined_snr_gain": 1.4096537990303837,
+      "memo_assumed_gain": 2.23606797749979,
+      "fraction_of_memo": 0.630416343874553
+     },
+     "interleaved, back to back": {
+      "order": [
+       0,
+       2,
+       4,
+       1,
+       3
+      ],
+      "amplitude_per_slice_rel_single": [
+       0.8248196432688354,
+       0.4641983895448798,
+       0.669739471046077,
+       0.41386978564879967,
+       0.6895025040042654
+      ],
+      "combined_snr_gain": 1.411049414569314,
+      "memo_assumed_gain": 2.23606797749979,
+      "fraction_of_memo": 0.6310404821176536
+     }
+    },
+    "best_combined_gain": 1.411049414569314,
+    "best_fraction_of_sqrt_n": 0.6310404821176536,
+    "memo_per_slice_snr_rt_s": 9.650481954235897,
+    "single_slice_energy_reference": 5434.22075802364,
+    "snr_rt_s_with_crosstalk": 13.617306911836291,
+    "agile_snr_rt_s_memo": 21.57913366530648,
+    "single_snr_rt_s_memo": 14.96673457637224,
+    "single_slice_amplitude_rel_rectangular": 1.0
+   },
+   "tank-shaped pulses, power-matched transmitter (Q_L = Q/2)": {
+    "protocol": {
+     "scenario": "agile",
+     "pulse_time_constant_us": 4.064801543383159,
+     "t180": 3.526809643364949e-05,
+     "te": 0.00041757653193972265,
+     "n_echo": 111,
+     "tr": 0.37595789075056407,
+     "t1": 0.2615927743692499,
+     "n_slices": 5,
+     "slice_fwhm_mm": 0.3003999999999993,
+     "pitch_in_fwhm": 1.3,
+     "pitch_mm": 0.3905199999999991,
+     "pitch_kHz": 39.14982663527577,
+     "pitch_in_units_of_w1": 2.7614797222671306,
+     "t_train_ms": 46.35099504530921,
+     "slot_ms": 75.19157815011282,
+     "sample_spacing_Hz": 10.294686212974783
+    },
+    "cases": {
+     "neighbours in sequence, back to back": {
+      "order": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "amplitude_per_slice_rel_single": [
+       0.9177250334515081,
+       0.6590222641411126,
+       0.6212127479692278,
+       0.6171222058992611,
+       0.632843687329255
+      ],
+      "combined_snr_gain": 1.5632548766925973,
+      "memo_assumed_gain": 2.23606797749979,
+      "fraction_of_memo": 0.6991088340885399
+     },
+     "neighbours in sequence, evenly spaced": {
+      "order": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "amplitude_per_slice_rel_single": [
+       0.8758605448368644,
+       0.6729942973389202,
+       0.6551032418417977,
+       0.6664406258025561,
+       0.6932777225470628
+      ],
+      "combined_snr_gain": 1.6043660380425702,
+      "memo_assumed_gain": 2.23606797749979,
+      "fraction_of_memo": 0.7174943043710401
+     },
+     "interleaved (every second slice first), evenly spaced": {
+      "order": [
+       0,
+       2,
+       4,
+       1,
+       3
+      ],
+      "amplitude_per_slice_rel_single": [
+       0.7834498018301846,
+       0.7257431627047541,
+       0.6910005947166519,
+       0.6932365051832515,
+       0.8074984373188587
+      ],
+      "combined_snr_gain": 1.6584960447617318,
+      "memo_assumed_gain": 2.23606797749979,
+      "fraction_of_memo": 0.7417019793003532
+     },
+     "interleaved, back to back": {
+      "order": [
+       0,
+       2,
+       4,
+       1,
+       3
+      ],
+      "amplitude_per_slice_rel_single": [
+       0.8752629990783622,
+       0.6019078067829499,
+       0.7810330462296652,
+       0.560201759259386,
+       0.8288644927726861
+      ],
+      "combined_snr_gain": 1.6550629302782822,
+      "memo_assumed_gain": 2.23606797749979,
+      "fraction_of_memo": 0.7401666438284468
+     }
+    },
+    "best_combined_gain": 1.6584960447617318,
+    "best_fraction_of_sqrt_n": 0.7417019793003532,
+    "memo_per_slice_snr_rt_s": 9.650481954235897,
+    "single_slice_energy_reference": 5218.877724969985,
+    "snr_rt_s_with_crosstalk": 16.005286151144702,
+    "agile_snr_rt_s_memo": 21.57913366530648,
+    "single_snr_rt_s_memo": 14.96673457637224,
+    "single_slice_amplitude_rel_rectangular": 0.9799861148179164
+   },
+   "tank-shaped pulses, transmit at the full coil Q": {
+    "protocol": {
+     "scenario": "agile",
+     "pulse_time_constant_us": 8.129603086766318,
+     "t180": 3.526809643364949e-05,
+     "te": 0.00041757653193972265,
+     "n_echo": 111,
+     "tr": 0.37595789075056407,
+     "t1": 0.2615927743692499,
+     "n_slices": 5,
+     "slice_fwhm_mm": 0.3003999999999993,
+     "pitch_in_fwhm": 1.3,
+     "pitch_mm": 0.3905199999999991,
+     "pitch_kHz": 39.14982663527577,
+     "pitch_in_units_of_w1": 2.7614797222671306,
+     "t_train_ms": 46.35099504530921,
+     "slot_ms": 75.19157815011282,
+     "sample_spacing_Hz": 10.294686212974783
+    },
+    "cases": {
+     "neighbours in sequence, back to back": {
+      "order": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "amplitude_per_slice_rel_single": [
+       0.9237932095732292,
+       0.754866019351276,
+       0.7313356150394688,
+       0.7275884822364417,
+       0.7416023437956867
+      ],
+      "combined_snr_gain": 1.7428216830348398,
+      "memo_assumed_gain": 2.23606797749979,
+      "fraction_of_memo": 0.7794135511852986
+     },
+     "neighbours in sequence, evenly spaced": {
+      "order": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "amplitude_per_slice_rel_single": [
+       0.8993627746721855,
+       0.7631418407465383,
+       0.7519737130086817,
+       0.7578345694199331,
+       0.7806752954420024
+      ],
+      "combined_snr_gain": 1.772137265039445,
+      "memo_assumed_gain": 2.23606797749979,
+      "fraction_of_memo": 0.792523878017752
+     },
+     "interleaved (every second slice first), evenly spaced": {
+      "order": [
+       0,
+       2,
+       4,
+       1,
+       3
+      ],
+      "amplitude_per_slice_rel_single": [
+       0.8376124087628074,
+       0.7909819827743012,
+       0.7730494226786904,
+       0.7750824960836953,
+       0.8590997397142011
+      ],
+      "combined_snr_gain": 1.8065596289088255,
+      "memo_assumed_gain": 2.23606797749979,
+      "fraction_of_memo": 0.8079180271293855
+     },
+     "interleaved, back to back": {
+      "order": [
+       0,
+       2,
+       4,
+       1,
+       3
+      ],
+      "amplitude_per_slice_rel_single": [
+       0.8960234680587598,
+       0.703684808865071,
+       0.8390290653377659,
+       0.679478956652942,
+       0.876750059832936
+      ],
+      "combined_snr_gain": 1.7978827709203709,
+      "memo_assumed_gain": 2.23606797749979,
+      "fraction_of_memo": 0.8040376182707263
+     }
+    },
+    "best_combined_gain": 1.8065596289088255,
+    "best_fraction_of_sqrt_n": 0.8079180271293855,
+    "memo_per_slice_snr_rt_s": 9.650481954235897,
+    "single_slice_energy_reference": 4700.79110967361,
+    "snr_rt_s_with_crosstalk": 17.43417109803572,
+    "agile_snr_rt_s_memo": 21.57913366530648,
+    "single_snr_rt_s_memo": 14.96673457637224,
+    "single_slice_amplitude_rel_rectangular": 0.9300725734857404
+   }
+  },
+  "15": {
+   "rectangular pulses (the memo's SNR model)": {
+    "protocol": {
+     "scenario": "agile",
+     "pulse_time_constant_us": 0.0,
+     "t180": 1.736559674830052e-05,
+     "te": 0.0004118666881103302,
+     "n_echo": 118,
+     "tr": 0.358863251107108,
+     "t1": 0.24624046183340398,
+     "n_slices": 2,
+     "slice_fwhm_mm": 0.6364000000000005,
+     "pitch_in_fwhm": 1.3,
+     "pitch_mm": 0.8273200000000006,
+     "pitch_kHz": 79.40993932761131,
+     "pitch_in_units_of_w1": 2.7580019683406176,
+     "t_train_ms": 48.60026919701897,
+     "slot_ms": 179.431625553554,
+     "sample_spacing_Hz": 14.941900837911092
+    },
+    "cases": {
+     "neighbours in sequence, back to back": {
+      "order": [
+       0,
+       1
+      ],
+      "amplitude_per_slice_rel_single": [
+       0.961903351826761,
+       0.6035313510988171
+      ],
+      "combined_snr_gain": 1.135565123634361,
+      "memo_assumed_gain": 1.4142135623730951,
+      "fraction_of_memo": 0.8029657994007968
+     },
+     "neighbours in sequence, evenly spaced": {
+      "order": [
+       0,
+       1
+      ],
+      "amplitude_per_slice_rel_single": [
+       0.8243393092430985,
+       0.824495839910696
+      ],
+      "combined_snr_gain": 1.1659025202792181,
+      "memo_assumed_gain": 1.4142135623730951,
+      "fraction_of_memo": 0.8244175782919213
+     },
+     "interleaved (every second slice first), evenly spaced": {
+      "order": [
+       0,
+       1
+      ],
+      "amplitude_per_slice_rel_single": [
+       0.8243393092430985,
+       0.824495839910696
+      ],
+      "combined_snr_gain": 1.1659025202792181,
+      "memo_assumed_gain": 1.4142135623730951,
+      "fraction_of_memo": 0.8244175782919213
+     },
+     "interleaved, back to back": {
+      "order": [
+       0,
+       1
+      ],
+      "amplitude_per_slice_rel_single": [
+       0.961903351826761,
+       0.6035313510988171
+      ],
+      "combined_snr_gain": 1.135565123634361,
+      "memo_assumed_gain": 1.4142135623730951,
+      "fraction_of_memo": 0.8029657994007968
+     }
+    },
+    "best_combined_gain": 1.1659025202792181,
+    "best_fraction_of_sqrt_n": 0.8244175782919213,
+    "memo_per_slice_snr_rt_s": 6.6267372424653574,
+    "single_slice_energy_reference": 5533.041949966416,
+    "snr_rt_s_with_crosstalk": 7.726129652218517,
+    "agile_snr_rt_s_memo": 9.371621682577395,
+    "single_snr_rt_s_memo": 6.6267372424653574,
+    "single_slice_amplitude_rel_rectangular": 1.0
+   },
+   "tank-shaped pulses, power-matched transmitter (Q_L = Q/2)": {
+    "protocol": {
+     "scenario": "agile",
+     "pulse_time_constant_us": 4.36137107034615,
+     "t180": 1.736559674830052e-05,
+     "te": 0.0004118666881103302,
+     "n_echo": 118,
+     "tr": 0.358863251107108,
+     "t1": 0.24624046183340398,
+     "n_slices": 2,
+     "slice_fwhm_mm": 0.6364000000000005,
+     "pitch_in_fwhm": 1.3,
+     "pitch_mm": 0.8273200000000006,
+     "pitch_kHz": 79.40993932761131,
+     "pitch_in_units_of_w1": 2.7580019683406176,
+     "t_train_ms": 48.60026919701897,
+     "slot_ms": 179.431625553554,
+     "sample_spacing_Hz": 14.941900837911092
+    },
+    "cases": {
+     "neighbours in sequence, back to back": {
+      "order": [
+       0,
+       1
+      ],
+      "amplitude_per_slice_rel_single": [
+       0.9782437583807223,
+       0.8234887012868881
+      ],
+      "combined_snr_gain": 1.2787081340000956,
+      "memo_assumed_gain": 1.4142135623730951,
+      "fraction_of_memo": 0.904183192709864
+     },
+     "neighbours in sequence, evenly spaced": {
+      "order": [
+       0,
+       1
+      ],
+      "amplitude_per_slice_rel_single": [
+       0.9195665078711253,
+       0.920264428326536
+      ],
+      "combined_snr_gain": 1.3009570248249795,
+      "memo_assumed_gain": 1.4142135623730951,
+      "fraction_of_memo": 0.9199155342860186
+     },
+     "interleaved (every second slice first), evenly spaced": {
+      "order": [
+       0,
+       1
+      ],
+      "amplitude_per_slice_rel_single": [
+       0.9195665078711253,
+       0.920264428326536
+      ],
+      "combined_snr_gain": 1.3009570248249795,
+      "memo_assumed_gain": 1.4142135623730951,
+      "fraction_of_memo": 0.9199155342860186
+     },
+     "interleaved, back to back": {
+      "order": [
+       0,
+       1
+      ],
+      "amplitude_per_slice_rel_single": [
+       0.9782437583807223,
+       0.8234887012868881
+      ],
+      "combined_snr_gain": 1.2787081340000956,
+      "memo_assumed_gain": 1.4142135623730951,
+      "fraction_of_memo": 0.904183192709864
+     }
+    },
+    "best_combined_gain": 1.3009570248249795,
+    "best_fraction_of_sqrt_n": 0.9199155342860186,
+    "memo_per_slice_snr_rt_s": 6.6267372424653574,
+    "single_slice_energy_reference": 4560.518751765163,
+    "snr_rt_s_with_crosstalk": 8.62110036725462,
+    "agile_snr_rt_s_memo": 9.371621682577395,
+    "single_snr_rt_s_memo": 6.6267372424653574,
+    "single_slice_amplitude_rel_rectangular": 0.9078730856823887
+   },
+   "tank-shaped pulses, transmit at the full coil Q": {
+    "protocol": {
+     "scenario": "agile",
+     "pulse_time_constant_us": 8.7227421406923,
+     "t180": 1.736559674830052e-05,
+     "te": 0.0004118666881103302,
+     "n_echo": 118,
+     "tr": 0.358863251107108,
+     "t1": 0.24624046183340398,
+     "n_slices": 2,
+     "slice_fwhm_mm": 0.6364000000000005,
+     "pitch_in_fwhm": 1.3,
+     "pitch_mm": 0.8273200000000006,
+     "pitch_kHz": 79.40993932761131,
+     "pitch_in_units_of_w1": 2.7580019683406176,
+     "t_train_ms": 48.60026919701897,
+     "slot_ms": 179.431625553554,
+     "sample_spacing_Hz": 14.941900837911092
+    },
+    "cases": {
+     "neighbours in sequence, back to back": {
+      "order": [
+       0,
+       1
+      ],
+      "amplitude_per_slice_rel_single": [
+       0.9818831800811744,
+       0.9056522638393218
+      ],
+      "combined_snr_gain": 1.3357771529426639,
+      "memo_assumed_gain": 1.4142135623730951,
+      "fraction_of_memo": 0.9445370829998175
+     },
+     "neighbours in sequence, evenly spaced": {
+      "order": [
+       0,
+       1
+      ],
+      "amplitude_per_slice_rel_single": [
+       0.953749763746428,
+       0.9538014783291834
+      ],
+      "combined_snr_gain": 1.34884241922817,
+      "memo_assumed_gain": 1.4142135623730951,
+      "fraction_of_memo": 0.953775621388307
+     },
+     "interleaved (every second slice first), evenly spaced": {
+      "order": [
+       0,
+       1
+      ],
+      "amplitude_per_slice_rel_single": [
+       0.953749763746428,
+       0.9538014783291834
+      ],
+      "combined_snr_gain": 1.34884241922817,
+      "memo_assumed_gain": 1.4142135623730951,
+      "fraction_of_memo": 0.953775621388307
+     },
+     "interleaved, back to back": {
+      "order": [
+       0,
+       1
+      ],
+      "amplitude_per_slice_rel_single": [
+       0.9818831800811744,
+       0.9056522638393218
+      ],
+      "combined_snr_gain": 1.3357771529426639,
+      "memo_assumed_gain": 1.4142135623730951,
+      "fraction_of_memo": 0.9445370829998175
+     }
+    },
+    "best_combined_gain": 1.34884241922817,
+    "best_fraction_of_sqrt_n": 0.953775621388307,
+    "memo_per_slice_snr_rt_s": 6.6267372424653574,
+    "single_slice_energy_reference": 3384.121989440617,
+    "snr_rt_s_with_crosstalk": 8.938424293716386,
+    "agile_snr_rt_s_memo": 9.371621682577395,
+    "single_snr_rt_s_memo": 6.6267372424653574,
+    "single_slice_amplitude_rel_rectangular": 0.7820617105215344
+   }
+  },
+  "20": {
+   "rectangular pulses (the memo's SNR model)": {
+    "protocol": {
+     "scenario": "agile",
+     "pulse_time_constant_us": 0.0,
+     "t180": 3.526809643364949e-05,
+     "te": 0.0004832161852701798,
+     "n_echo": 96,
+     "tr": 0.3370170133425866,
+     "t1": 0.23065734885448358,
+     "n_slices": 4,
+     "slice_fwhm_mm": 0.3459999999999991,
+     "pitch_in_fwhm": 1.3,
+     "pitch_mm": 0.44979999999999887,
+     "pitch_kHz": 39.18250542874837,
+     "pitch_in_units_of_w1": 2.763784759946185,
+     "t_train_ms": 46.38875378593726,
+     "slot_ms": 84.25425333564665,
+     "sample_spacing_Hz": 9.318391456603333
+    },
+    "cases": {
+     "neighbours in sequence, back to back": {
+      "order": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "amplitude_per_slice_rel_single": [
+       0.8954127322683878,
+       0.5684888448014676,
+       0.5264068938575257,
+       0.5164453006086578
+      ],
+      "combined_snr_gain": 1.2918062912811432,
+      "memo_assumed_gain": 2.0,
+      "fraction_of_memo": 0.6459031456405716
+     },
+     "neighbours in sequence, evenly spaced": {
+      "order": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "amplitude_per_slice_rel_single": [
+       0.7878106346999101,
+       0.6120558295773877,
+       0.6158542845538861,
+       0.6367609516232896
+      ],
+      "combined_snr_gain": 1.3341660106529156,
+      "memo_assumed_gain": 2.0,
+      "fraction_of_memo": 0.6670830053264578
+     },
+     "interleaved (every second slice first), evenly spaced": {
+      "order": [
+       0,
+       2,
+       1,
+       3
+      ],
+      "amplitude_per_slice_rel_single": [
+       0.7387167147723009,
+       0.5867872133527846,
+       0.686917391571023,
+       0.7095059400572202
+      ],
+      "combined_snr_gain": 1.3657510022905073,
+      "memo_assumed_gain": 2.0,
+      "fraction_of_memo": 0.6828755011452536
+     },
+     "interleaved, back to back": {
+      "order": [
+       0,
+       2,
+       1,
+       3
+      ],
+      "amplitude_per_slice_rel_single": [
+       0.8751692961197783,
+       0.4462565864367627,
+       0.735071491241332,
+       0.5634390195476996
+      ],
+      "combined_snr_gain": 1.3501332763077905,
+      "memo_assumed_gain": 2.0,
+      "fraction_of_memo": 0.6750666381538952
+     }
+    },
+    "best_combined_gain": 1.3657510022905073,
+    "best_fraction_of_sqrt_n": 0.6828755011452536,
+    "memo_per_slice_snr_rt_s": 2.074763766396353,
+    "single_slice_energy_reference": 5990.683007358197,
+    "snr_rt_s_with_crosstalk": 2.833610693471847,
+    "agile_snr_rt_s_memo": 4.149527532792706,
+    "single_snr_rt_s_memo": 2.074763766396353,
+    "single_slice_amplitude_rel_rectangular": 1.0
+   },
+   "tank-shaped pulses, power-matched transmitter (Q_L = Q/2)": {
+    "protocol": {
+     "scenario": "agile",
+     "pulse_time_constant_us": 4.699675649836772,
+     "t180": 3.526809643364949e-05,
+     "te": 0.0004832161852701798,
+     "n_echo": 96,
+     "tr": 0.3370170133425866,
+     "t1": 0.23065734885448358,
+     "n_slices": 4,
+     "slice_fwhm_mm": 0.3459999999999991,
+     "pitch_in_fwhm": 1.3,
+     "pitch_mm": 0.44979999999999887,
+     "pitch_kHz": 39.18250542874837,
+     "pitch_in_units_of_w1": 2.763784759946185,
+     "t_train_ms": 46.38875378593726,
+     "slot_ms": 84.25425333564665,
+     "sample_spacing_Hz": 9.318391456603333
+    },
+    "cases": {
+     "neighbours in sequence, back to back": {
+      "order": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "amplitude_per_slice_rel_single": [
+       0.9324651268966535,
+       0.7026395136850656,
+       0.6831380296495099,
+       0.6851102690744207
+      ],
+      "combined_snr_gain": 1.5163268603485915,
+      "memo_assumed_gain": 2.0,
+      "fraction_of_memo": 0.7581634301742958
+     },
+     "neighbours in sequence, evenly spaced": {
+      "order": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "amplitude_per_slice_rel_single": [
+       0.885452984966887,
+       0.7336376061303589,
+       0.7353354718588473,
+       0.7563459100624227
+      ],
+      "combined_snr_gain": 1.5604577910207895,
+      "memo_assumed_gain": 2.0,
+      "fraction_of_memo": 0.7802288955103948
+     },
+     "interleaved (every second slice first), evenly spaced": {
+      "order": [
+       0,
+       2,
+       1,
+       3
+      ],
+      "amplitude_per_slice_rel_single": [
+       0.840487088020354,
+       0.7082850649862542,
+       0.799200062604345,
+       0.8210790674319525
+      ],
+      "combined_snr_gain": 1.587758751653799,
+      "memo_assumed_gain": 2.0,
+      "fraction_of_memo": 0.7938793758268995
+     },
+     "interleaved, back to back": {
+      "order": [
+       0,
+       2,
+       1,
+       3
+      ],
+      "amplitude_per_slice_rel_single": [
+       0.9143339191000908,
+       0.6073607771101455,
+       0.8530787729561592,
+       0.7268348598051997
+      ],
+      "combined_snr_gain": 1.5687338638166775,
+      "memo_assumed_gain": 2.0,
+      "fraction_of_memo": 0.7843669319083387
+     }
+    },
+    "best_combined_gain": 1.587758751653799,
+    "best_fraction_of_sqrt_n": 0.7938793758268995,
+    "memo_per_slice_snr_rt_s": 2.074763766396353,
+    "single_slice_energy_reference": 5635.872698923966,
+    "snr_rt_s_with_crosstalk": 3.2942243277100074,
+    "agile_snr_rt_s_memo": 4.149527532792706,
+    "single_snr_rt_s_memo": 2.074763766396353,
+    "single_slice_amplitude_rel_rectangular": 0.969934523034646
+   },
+   "tank-shaped pulses, transmit at the full coil Q": {
+    "protocol": {
+     "scenario": "agile",
+     "pulse_time_constant_us": 9.399351299673544,
+     "t180": 3.526809643364949e-05,
+     "te": 0.0004832161852701798,
+     "n_echo": 96,
+     "tr": 0.3370170133425866,
+     "t1": 0.23065734885448358,
+     "n_slices": 4,
+     "slice_fwhm_mm": 0.3459999999999991,
+     "pitch_in_fwhm": 1.3,
+     "pitch_mm": 0.44979999999999887,
+     "pitch_kHz": 39.18250542874837,
+     "pitch_in_units_of_w1": 2.763784759946185,
+     "t_train_ms": 46.38875378593726,
+     "slot_ms": 84.25425333564665,
+     "sample_spacing_Hz": 9.318391456603333
+    },
+    "cases": {
+     "neighbours in sequence, back to back": {
+      "order": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "amplitude_per_slice_rel_single": [
+       0.9378961047099166,
+       0.80135178510832,
+       0.7873710881279051,
+       0.7890902428658529
+      ],
+      "combined_snr_gain": 1.6626576402050237,
+      "memo_assumed_gain": 2.0,
+      "fraction_of_memo": 0.8313288201025119
+     },
+     "neighbours in sequence, evenly spaced": {
+      "order": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "amplitude_per_slice_rel_single": [
+       0.9110192058122604,
+       0.8188524550789309,
+       0.8193030138469478,
+       0.83314664557955
+      ],
+      "combined_snr_gain": 1.6928869123738721,
+      "memo_assumed_gain": 2.0,
+      "fraction_of_memo": 0.8464434561869361
+     },
+     "interleaved (every second slice first), evenly spaced": {
+      "order": [
+       0,
+       2,
+       1,
+       3
+      ],
+      "amplitude_per_slice_rel_single": [
+       0.8829189970404937,
+       0.8045881779884665,
+       0.8580809285779641,
+       0.8723419009213702
+      ],
+      "combined_snr_gain": 1.7100267142901957,
+      "memo_assumed_gain": 2.0,
+      "fraction_of_memo": 0.8550133571450979
+     },
+     "interleaved, back to back": {
+      "order": [
+       0,
+       2,
+       1,
+       3
+      ],
+      "amplitude_per_slice_rel_single": [
+       0.9268546083554983,
+       0.7457130525868906,
+       0.8933024738415628,
+       0.8140413441716156
+      ],
+      "combined_snr_gain": 1.6958183987740165,
+      "memo_assumed_gain": 2.0,
+      "fraction_of_memo": 0.8479091993870083
+     }
+    },
+    "best_combined_gain": 1.7100267142901957,
+    "best_fraction_of_sqrt_n": 0.8550133571450979,
+    "memo_per_slice_snr_rt_s": 2.074763766396353,
+    "single_slice_energy_reference": 5037.228338005313,
+    "snr_rt_s_with_crosstalk": 3.5479014663791064,
+    "agile_snr_rt_s_memo": 4.149527532792706,
+    "single_snr_rt_s_memo": 2.074763766396353,
+    "single_slice_amplitude_rel_rectangular": 0.9169753243676585
+   }
+  }
+ },
+ "pitch_scan": {
+  "5": {
+   "rows": [
+    {
+     "protocol": "agile",
+     "t180_us": 17.365596748300522,
+     "slice_fwhm_mm": 0.6332549999999992,
+     "pitch_in_fwhm": 1.3,
+     "n_slices": 2,
+     "combined_gain": 1.2908637236912541,
+     "snr_rt_s": 45.98299019523357
+    }
+   ],
+   "best": {
+    "protocol": "agile",
+    "t180_us": 17.365596748300522,
+    "slice_fwhm_mm": 0.6332549999999992,
+    "pitch_in_fwhm": 1.3,
+    "n_slices": 2,
+    "combined_gain": 1.2908637236912541,
+    "snr_rt_s": 45.98299019523357
+   },
+   "single_frequency_memo": 42.857755707616256,
+   "agile_memo": 50.376943111093304,
+   "best_multislice_over_single": 1.0729210952840895,
+   "best_multislice_over_agile_memo": 0.9127784926098035
+  },
+  "10": {
+   "rows": [
+    {
+     "protocol": "agile",
+     "t180_us": 35.26809643364949,
+     "slice_fwhm_mm": 0.3003999999999993,
+     "pitch_in_fwhm": 1.3,
+     "n_slices": 5,
+     "combined_gain": 1.6584960447617318,
+     "snr_rt_s": 16.005286151144702
+    },
+    {
+     "protocol": "agile",
+     "t180_us": 35.26809643364949,
+     "slice_fwhm_mm": 0.3003999999999993,
+     "pitch_in_fwhm": 1.7,
+     "n_slices": 3,
+     "combined_gain": 1.5170016508346882,
+     "snr_rt_s": 14.639797055926223
+    },
+    {
+     "protocol": "agile",
+     "t180_us": 35.26809643364949,
+     "slice_fwhm_mm": 0.3003999999999993,
+     "pitch_in_fwhm": 2.0,
+     "n_slices": 3,
+     "combined_gain": 1.576609305403391,
+     "snr_rt_s": 15.215039650675816
+    },
+    {
+     "protocol": "agile",
+     "t180_us": 35.26809643364949,
+     "slice_fwhm_mm": 0.3003999999999993,
+     "pitch_in_fwhm": 2.6,
+     "n_slices": 2,
+     "combined_gain": 1.3531589346552237,
+     "snr_rt_s": 13.058635880103308
+    },
+    {
+     "protocol": "agile",
+     "t180_us": 35.26809643364949,
+     "slice_fwhm_mm": 0.3003999999999993,
+     "pitch_in_fwhm": 3.3,
+     "n_slices": 2,
+     "combined_gain": 1.3753518967336813,
+     "snr_rt_s": 13.272808660152505
+    },
+    {
+     "protocol": "single",
+     "t180_us": 17.365596748300522,
+     "slice_fwhm_mm": 0.6092000000000007,
+     "pitch_in_fwhm": 1.3,
+     "n_slices": 2,
+     "combined_gain": 1.2986730756172606,
+     "snr_rt_s": 19.436895224244534
+    }
+   ],
+   "best": {
+    "protocol": "single",
+    "t180_us": 17.365596748300522,
+    "slice_fwhm_mm": 0.6092000000000007,
+    "pitch_in_fwhm": 1.3,
+    "n_slices": 2,
+    "combined_gain": 1.2986730756172606,
+    "snr_rt_s": 19.436895224244534
+   },
+   "single_frequency_memo": 14.96673457637224,
+   "agile_memo": 21.57913366530648,
+   "best_multislice_over_single": 1.2986730756172606,
+   "best_multislice_over_agile_memo": 0.9007263927139904
+  },
+  "15": {
+   "rows": [
+    {
+     "protocol": "agile",
+     "t180_us": 17.365596748300522,
+     "slice_fwhm_mm": 0.6364000000000005,
+     "pitch_in_fwhm": 1.3,
+     "n_slices": 2,
+     "combined_gain": 1.3009570248249795,
+     "snr_rt_s": 8.62110036725462
+    },
+    {
+     "protocol": "single",
+     "t180_us": 17.365596748300522,
+     "slice_fwhm_mm": 0.6364000000000005,
+     "pitch_in_fwhm": 1.3,
+     "n_slices": 2,
+     "combined_gain": 1.3009570248249795,
+     "snr_rt_s": 8.62110036725462
+    }
+   ],
+   "best": {
+    "protocol": "agile",
+    "t180_us": 17.365596748300522,
+    "slice_fwhm_mm": 0.6364000000000005,
+    "pitch_in_fwhm": 1.3,
+    "n_slices": 2,
+    "combined_gain": 1.3009570248249795,
+    "snr_rt_s": 8.62110036725462
+   },
+   "single_frequency_memo": 6.6267372424653574,
+   "agile_memo": 9.371621682577395,
+   "best_multislice_over_single": 1.3009570248249795,
+   "best_multislice_over_agile_memo": 0.9199155342860185
+  },
+  "20": {
+   "rows": [
+    {
+     "protocol": "agile",
+     "t180_us": 35.26809643364949,
+     "slice_fwhm_mm": 0.3459999999999991,
+     "pitch_in_fwhm": 1.3,
+     "n_slices": 4,
+     "combined_gain": 1.587758751653799,
+     "snr_rt_s": 3.2942243277100074
+    },
+    {
+     "protocol": "agile",
+     "t180_us": 35.26809643364949,
+     "slice_fwhm_mm": 0.3459999999999991,
+     "pitch_in_fwhm": 1.7,
+     "n_slices": 3,
+     "combined_gain": 1.5363656597151363,
+     "snr_rt_s": 3.1875958027125937
+    },
+    {
+     "protocol": "agile",
+     "t180_us": 35.26809643364949,
+     "slice_fwhm_mm": 0.3459999999999991,
+     "pitch_in_fwhm": 2.0,
+     "n_slices": 2,
+     "combined_gain": 1.3442591410391422,
+     "snr_rt_s": 2.789020158475097
+    },
+    {
+     "protocol": "agile",
+     "t180_us": 35.26809643364949,
+     "slice_fwhm_mm": 0.3459999999999991,
+     "pitch_in_fwhm": 2.6,
+     "n_slices": 2,
+     "combined_gain": 1.3614412829897908,
+     "snr_rt_s": 2.8246690440233815
+    },
+    {
+     "protocol": "single",
+     "t180_us": 35.26809643364949,
+     "slice_fwhm_mm": 0.3459999999999991,
+     "pitch_in_fwhm": 1.3,
+     "n_slices": 4,
+     "combined_gain": 1.587758751653799,
+     "snr_rt_s": 3.2942243277100074
+    },
+    {
+     "protocol": "single",
+     "t180_us": 35.26809643364949,
+     "slice_fwhm_mm": 0.3459999999999991,
+     "pitch_in_fwhm": 1.7,
+     "n_slices": 3,
+     "combined_gain": 1.5363656597151363,
+     "snr_rt_s": 3.1875958027125937
+    },
+    {
+     "protocol": "single",
+     "t180_us": 35.26809643364949,
+     "slice_fwhm_mm": 0.3459999999999991,
+     "pitch_in_fwhm": 2.0,
+     "n_slices": 2,
+     "combined_gain": 1.3442591410391422,
+     "snr_rt_s": 2.789020158475097
+    },
+    {
+     "protocol": "single",
+     "t180_us": 35.26809643364949,
+     "slice_fwhm_mm": 0.3459999999999991,
+     "pitch_in_fwhm": 2.6,
+     "n_slices": 2,
+     "combined_gain": 1.3614412829897908,
+     "snr_rt_s": 2.8246690440233815
+    }
+   ],
+   "best": {
+    "protocol": "agile",
+    "t180_us": 35.26809643364949,
+    "slice_fwhm_mm": 0.3459999999999991,
+    "pitch_in_fwhm": 1.3,
+    "n_slices": 4,
+    "combined_gain": 1.587758751653799,
+    "snr_rt_s": 3.2942243277100074
+   },
+   "single_frequency_memo": 2.074763766396353,
+   "agile_memo": 4.149527532792706,
+   "best_multislice_over_single": 1.587758751653799,
+   "best_multislice_over_agile_memo": 0.7938793758268995
+  }
+ },
+ "motion": {
+  "10mm_single": {
+   "protocol": {
+    "t180": 1.736559674830052e-05,
+    "te": 0.0003881411259532909,
+    "n_echo": 126,
+    "slice_fwhm_mm": 0.6092000000000007,
+    "grad": 2.35454299189114,
+    "train_ms": 48.90578187011466
+   },
+   "rows": [
+    {
+     "speed_mm_s": 0.0,
+     "displacement_in_train_um": 0.0,
+     "displacement_over_slice_fwhm": 0.0,
+     "snr_incoherent_rel": 1.0,
+     "snr_coherent_template_rel": 1.0000000000000002,
+     "odd_even_phase_rad": 0.0
+    },
+    {
+     "speed_mm_s": 0.5,
+     "displacement_in_train_um": 24.45289093505733,
+     "displacement_over_slice_fwhm": 0.04013934821906977,
+     "snr_incoherent_rel": 0.9856696042846935,
+     "snr_coherent_template_rel": 0.9835307831016404,
+     "odd_even_phase_rad": 0.011861941194656087
+    },
+    {
+     "speed_mm_s": 1.0,
+     "displacement_in_train_um": 48.90578187011466,
+     "displacement_over_slice_fwhm": 0.08027869643813954,
+     "snr_incoherent_rel": 0.9799918726244482,
+     "snr_coherent_template_rel": 0.9756028878394443,
+     "odd_even_phase_rad": 0.023723882389312174
+    },
+    {
+     "speed_mm_s": 2.0,
+     "displacement_in_train_um": 97.81156374022932,
+     "displacement_over_slice_fwhm": 0.16055739287627907,
+     "snr_incoherent_rel": 0.9659610315304212,
+     "snr_coherent_template_rel": 0.9517888062814521,
+     "odd_even_phase_rad": 0.04744776477862435
+    },
+    {
+     "speed_mm_s": 5.0,
+     "displacement_in_train_um": 244.5289093505733,
+     "displacement_over_slice_fwhm": 0.40139348219069765,
+     "snr_incoherent_rel": 0.9133379788792441,
+     "snr_coherent_template_rel": 0.8555250571563562,
+     "odd_even_phase_rad": 0.1186194119465609
+    },
+    {
+     "speed_mm_s": 10.0,
+     "displacement_in_train_um": 489.0578187011466,
+     "displacement_over_slice_fwhm": 0.8027869643813953,
+     "snr_incoherent_rel": 0.7910574460925929,
+     "snr_coherent_template_rel": 0.6917543294622507,
+     "odd_even_phase_rad": 0.2372388238931218
+    }
+   ]
+  },
+  "10mm_agile": {
+   "protocol": {
+    "t180": 3.526809643364949e-05,
+    "te": 0.00041757653193972265,
+    "n_echo": 111,
+    "slice_fwhm_mm": 0.3003999999999993,
+    "grad": 2.35454299189114,
+    "train_ms": 46.35099504530921
+   },
+   "rows": [
+    {
+     "speed_mm_s": 0.0,
+     "displacement_in_train_um": 0.0,
+     "displacement_over_slice_fwhm": 0.0,
+     "snr_incoherent_rel": 1.0,
+     "snr_coherent_template_rel": 0.9999999999999999,
+     "odd_even_phase_rad": 0.0
+    },
+    {
+     "speed_mm_s": 0.5,
+     "displacement_in_train_um": 23.175497522654606,
+     "displacement_over_slice_fwhm": 0.07714879335104748,
+     "snr_incoherent_rel": 0.9714746916284694,
+     "snr_coherent_template_rel": 0.9682299204375335,
+     "odd_even_phase_rad": 0.013729306801788452
+    },
+    {
+     "speed_mm_s": 1.0,
+     "displacement_in_train_um": 46.35099504530921,
+     "displacement_over_slice_fwhm": 0.15429758670209495,
+     "snr_incoherent_rel": 0.9598861629985872,
+     "snr_coherent_template_rel": 0.9528356608284443,
+     "odd_even_phase_rad": 0.027458613603576904
+    },
+    {
+     "speed_mm_s": 2.0,
+     "displacement_in_train_um": 92.70199009061842,
+     "displacement_over_slice_fwhm": 0.3085951734041899,
+     "snr_incoherent_rel": 0.9306596871363481,
+     "snr_coherent_template_rel": 0.9111251648323935,
+     "odd_even_phase_rad": 0.05491722720715381
+    },
+    {
+     "speed_mm_s": 5.0,
+     "displacement_in_train_um": 231.7549752265461,
+     "displacement_over_slice_fwhm": 0.7714879335104748,
+     "snr_incoherent_rel": 0.8057418005047706,
+     "snr_coherent_template_rel": 0.738669397798721,
+     "odd_even_phase_rad": 0.13729306801788455
+    },
+    {
+     "speed_mm_s": 10.0,
+     "displacement_in_train_um": 463.5099504530922,
+     "displacement_over_slice_fwhm": 1.5429758670209497,
+     "snr_incoherent_rel": 0.5731533327286036,
+     "snr_coherent_template_rel": 0.3962479191718171,
+     "odd_even_phase_rad": 0.2745861360357691
+    }
+   ]
+  },
+  "20mm_single": {
+   "protocol": {
+    "t180": 3.526809643364949e-05,
+    "te": 0.0004832161852701798,
+    "n_echo": 96,
+    "slice_fwhm_mm": 0.3459999999999991,
+    "grad": 2.0459396238023397,
+    "train_ms": 46.38875378593726
+   },
+   "rows": [
+    {
+     "speed_mm_s": 0.0,
+     "displacement_in_train_um": 0.0,
+     "displacement_over_slice_fwhm": 0.0,
+     "snr_incoherent_rel": 1.0,
+     "snr_coherent_template_rel": 1.0000000000000002,
+     "odd_even_phase_rad": 0.0
+    },
+    {
+     "speed_mm_s": 0.5,
+     "displacement_in_train_um": 23.19437689296863,
+     "displacement_over_slice_fwhm": 0.06703577136696154,
+     "snr_incoherent_rel": 0.984308834285582,
+     "snr_coherent_template_rel": 0.9812408364606365,
+     "odd_even_phase_rad": 0.015975173284745063
+    },
+    {
+     "speed_mm_s": 1.0,
+     "displacement_in_train_um": 46.38875378593726,
+     "displacement_over_slice_fwhm": 0.13407154273392308,
+     "snr_incoherent_rel": 0.9754790833780923,
+     "snr_coherent_template_rel": 0.968776986828882,
+     "odd_even_phase_rad": 0.031950346569490126
+    },
+    {
+     "speed_mm_s": 2.0,
+     "displacement_in_train_um": 92.77750757187452,
+     "displacement_over_slice_fwhm": 0.26814308546784615,
+     "snr_incoherent_rel": 0.9503700007515868,
+     "snr_coherent_template_rel": 0.9288953360737467,
+     "odd_even_phase_rad": 0.06390069313898025
+    },
+    {
+     "speed_mm_s": 5.0,
+     "displacement_in_train_um": 231.9437689296863,
+     "displacement_over_slice_fwhm": 0.6703577136696154,
+     "snr_incoherent_rel": 0.8272139872741866,
+     "snr_coherent_template_rel": 0.7294853978282946,
+     "odd_even_phase_rad": 0.1597517328474506
+    },
+    {
+     "speed_mm_s": 10.0,
+     "displacement_in_train_um": 463.8875378593726,
+     "displacement_over_slice_fwhm": 1.3407154273392308,
+     "snr_incoherent_rel": 0.6072512959752349,
+     "snr_coherent_template_rel": 0.42291236037114605,
+     "odd_even_phase_rad": 0.3195034656949012
+    }
+   ]
+  },
+  "5mm_single": {
+   "protocol": {
+    "t180": 1.2185505725428416e-05,
+    "te": 0.00035546994361621974,
+    "n_echo": 147,
+    "slice_fwhm_mm": 0.9009962499999993,
+    "grad": 2.267928058879015,
+    "train_ms": 52.2540817115843
+   },
+   "rows": [
+    {
+     "speed_mm_s": 0.0,
+     "displacement_in_train_um": 0.0,
+     "displacement_over_slice_fwhm": 0.0,
+     "snr_incoherent_rel": 1.0,
+     "snr_coherent_template_rel": 1.0000000000000002,
+     "odd_even_phase_rad": 0.0
+    },
+    {
+     "speed_mm_s": 0.5,
+     "displacement_in_train_um": 26.12704085579215,
+     "displacement_over_slice_fwhm": 0.028997946279789924,
+     "snr_incoherent_rel": 0.9861069870471606,
+     "snr_coherent_template_rel": 0.98431632900714,
+     "odd_even_phase_rad": 0.009583074491782835
+    },
+    {
+     "speed_mm_s": 1.0,
+     "displacement_in_train_um": 52.2540817115843,
+     "displacement_over_slice_fwhm": 0.05799589255957985,
+     "snr_incoherent_rel": 0.9824260599082091,
+     "snr_coherent_template_rel": 0.979078267374179,
+     "odd_even_phase_rad": 0.01916614898356567
+    },
+    {
+     "speed_mm_s": 2.0,
+     "displacement_in_train_um": 104.5081634231686,
+     "displacement_over_slice_fwhm": 0.1159917851191597,
+     "snr_incoherent_rel": 0.9722278371879146,
+     "snr_coherent_template_rel": 0.9623788192675701,
+     "odd_even_phase_rad": 0.03833229796713134
+    },
+    {
+     "speed_mm_s": 5.0,
+     "displacement_in_train_um": 261.27040855792154,
+     "displacement_over_slice_fwhm": 0.28997946279789927,
+     "snr_incoherent_rel": 0.9403482841068833,
+     "snr_coherent_template_rel": 0.9021549157565087,
+     "odd_even_phase_rad": 0.09583074491782836
+    },
+    {
+     "speed_mm_s": 10.0,
+     "displacement_in_train_um": 522.5408171158431,
+     "displacement_over_slice_fwhm": 0.5799589255957985,
+     "snr_incoherent_rel": 0.8312629693108802,
+     "snr_coherent_template_rel": 0.7402064286001664,
+     "odd_even_phase_rad": 0.19166148983565673
+    }
+   ]
+  }
+ },
+ "sanity_far_slices_amplitude": [
+  0.9787121418137069,
+  0.9784874707198347
+ ],
+ "runtime_s": 759.3954167366028
+}

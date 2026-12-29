@@ -1,0 +1,330 @@
+{
+ "validation": {
+  "V1_voigt_width_rel_err": -0.00021828690744529755,
+  "V2_stage2_noise_free_vs_bvls": {
+   "quadratic_model_ut": 1.074326414314569,
+   "bvls_ut": 1.0807518210524893
+  }
+ },
+ "hall_sensors": {
+  "map_noise_needed_ut": 1.0,
+  "map_noise_needed_ppm_x_band": 2.2119000221190004,
+  "gain_matching_needed_ppm_x_band": 2.2119000221190004,
+  "sensors": {
+   "Melexis MLX90393 (present BOM)": {
+    "max_field_mt": 50.0,
+    "gain_error_pct": 3.0,
+    "src": "data sheet rev. 012: saturation onset 50 mT; sensitivity thermal drift +-3 % (L)",
+    "X_band_in_range": false,
+    "X_array_error_ut": null,
+    "X_array_error_over_requirement": null,
+    "L_band_in_range": false,
+    "L_array_error_ut": null,
+    "L_array_error_over_requirement": null
+   },
+   "TI TMAG5170A2": {
+    "max_field_mt": 300.0,
+    "gain_error_pct": 2.6,
+    "drift_pct": 2.8,
+    "src": "ti.com product page: +-75/150/300 mT; total error +-2.6 % max at 25 C; drift +-2.8 % (L)",
+    "X_band_in_range": false,
+    "X_array_error_ut": null,
+    "X_array_error_over_requirement": null,
+    "L_band_in_range": true,
+    "L_array_error_ut": 4026.3600000000006,
+    "L_array_error_over_requirement": 4026.3600000000006
+   },
+   "TI TMAG5273x2": {
+    "max_field_mt": 266.0,
+    "gain_error_pct": 5.0,
+    "src": "ti.com product page: +-133/266 mT; 5 % typical sensitivity drift (L)",
+    "X_band_in_range": false,
+    "X_array_error_ut": null,
+    "X_array_error_over_requirement": null,
+    "L_band_in_range": true,
+    "L_array_error_ut": 7743.0,
+    "L_array_error_over_requirement": 7743.0
+   },
+   "Metrolab THM1176-MF (instrument)": {
+    "max_field_mt": 3000.0,
+    "gain_error_pct": 0.5,
+    "resolution_ut": 50.0,
+    "src": "GMW data sheet: range 3 T, resolution 0.05 mT, accuracy +-0.5 % to 1.5 T (L)",
+    "X_band_in_range": true,
+    "X_array_error_ut": 2260.5,
+    "X_array_error_over_requirement": 2260.5,
+    "L_band_in_range": true,
+    "L_array_error_ut": 774.3,
+    "L_array_error_over_requirement": 774.3000000000001,
+    "single_probe_scan_resolution_over_requirement": 50.0
+   }
+  }
+ },
+ "nmr_probe": {
+  "X_grad_0mT_per_m": {
+   "larmor_mhz": 19.2490617,
+   "emf_uv": 0.8985961119366916,
+   "coil_resistance_ohm": 0.34298105257413664,
+   "line_width_hz": 30.0,
+   "bandwidth_hz": 1000.0,
+   "snr_single_shot": 301.70067416466895,
+   "field_precision_ut": 0.0011677232326723138,
+   "field_precision_ppm": 0.0025828870441767615
+  },
+  "X_grad_20mT_per_m": {
+   "larmor_mhz": 19.2490617,
+   "emf_uv": 0.8985961119366916,
+   "coil_resistance_ohm": 0.34298105257413664,
+   "line_width_hz": 608.9023887858017,
+   "bandwidth_hz": 1826.7071663574052,
+   "snr_single_shot": 223.22447712005686,
+   "field_precision_ut": 0.03203323577457421,
+   "field_precision_ppm": 0.07085431491832384
+  },
+  "X_grad_100mT_per_m": {
+   "larmor_mhz": 19.2490617,
+   "emf_uv": 0.8985961119366916,
+   "coil_resistance_ohm": 0.34298105257413664,
+   "line_width_hz": 2924.511943929009,
+   "bandwidth_hz": 8773.535831787027,
+   "snr_single_shot": 101.8565480162152,
+   "field_precision_ut": 0.33717812604062325,
+   "field_precision_ppm": 0.7458043044472976
+  },
+  "X_grad_300mT_per_m": {
+   "larmor_mhz": 19.2490617,
+   "emf_uv": 0.8985961119366916,
+   "coil_resistance_ohm": 0.34298105257413664,
+   "line_width_hz": 8713.535831787027,
+   "bandwidth_hz": 26140.60749536108,
+   "snr_single_shot": 59.00902549624353,
+   "field_precision_ut": 1.734087172625257,
+   "field_precision_ppm": 3.8356274554860814
+  },
+  "L_grad_0mT_per_m": {
+   "larmor_mhz": 6.59347422,
+   "emf_uv": 0.10543238501730433,
+   "coil_resistance_ohm": 0.20073472287067878,
+   "line_width_hz": 30.0,
+   "bandwidth_hz": 1000.0,
+   "snr_single_shot": 46.27107500100265,
+   "field_precision_ut": 0.007613890244117942,
+   "field_precision_ppm": 0.049166280796318886
+  },
+  "L_grad_20mT_per_m": {
+   "larmor_mhz": 6.59347422,
+   "emf_uv": 0.10543238501730433,
+   "coil_resistance_ohm": 0.20073472287067878,
+   "line_width_hz": 608.9023887858017,
+   "bandwidth_hz": 1826.7071663574052,
+   "snr_single_shot": 34.23537766854391,
+   "field_precision_ut": 0.20886588065341924,
+   "field_precision_ppm": 1.3487400274662227
+  },
+  "L_grad_100mT_per_m": {
+   "larmor_mhz": 6.59347422,
+   "emf_uv": 0.10543238501730433,
+   "coil_resistance_ohm": 0.20073472287067878,
+   "line_width_hz": 2924.511943929009,
+   "bandwidth_hz": 8773.535831787027,
+   "snr_single_shot": 15.621483066455292,
+   "field_precision_ut": 2.198498045222235,
+   "field_precision_ppm": 14.196681165066739
+  },
+  "L_grad_300mT_per_m": {
+   "larmor_mhz": 6.59347422,
+   "emf_uv": 0.10543238501730433,
+   "coil_resistance_ohm": 0.20073472287067878,
+   "line_width_hz": 8713.535831787027,
+   "bandwidth_hz": 26140.60749536108,
+   "snr_single_shot": 9.050066102876842,
+   "field_precision_ut": 11.30674549986159,
+   "field_precision_ppm": 73.01269210810791
+  }
+ },
+ "odmr_linewidth": {
+  "intrinsic_fwhm_mhz": 0.64,
+  "table": [
+   {
+    "sigma_ut": 0.0,
+    "fwhm_mhz": 0.6379999999999999,
+    "width_increase_pct": 0.0,
+    "peak_relative": 1.0
+   },
+   {
+    "sigma_ut": 1.0,
+    "fwhm_mhz": 0.6459999999999999,
+    "width_increase_pct": 1.2539184952978122,
+    "peak_relative": 0.9928351216120336
+   },
+   {
+    "sigma_ut": 2.0,
+    "fwhm_mhz": 0.6660000000000004,
+    "width_increase_pct": 4.388714733542387,
+    "peak_relative": 0.9730497105774053
+   },
+   {
+    "sigma_ut": 3.0,
+    "fwhm_mhz": 0.6980000000000004,
+    "width_increase_pct": 9.404388714733614,
+    "peak_relative": 0.9444707516812952
+   },
+   {
+    "sigma_ut": 4.3,
+    "fwhm_mhz": 0.75,
+    "width_increase_pct": 17.554858934169303,
+    "peak_relative": 0.9003974141880501
+   },
+   {
+    "sigma_ut": 6.0,
+    "fwhm_mhz": 0.8339999999999996,
+    "width_increase_pct": 30.7210031347962,
+    "peak_relative": 0.8396934199693015
+   },
+   {
+    "sigma_ut": 10.0,
+    "fwhm_mhz": 1.0659999999999998,
+    "width_increase_pct": 67.0846394984326,
+    "peak_relative": 0.7112511770583417
+   },
+   {
+    "sigma_ut": 20.0,
+    "fwhm_mhz": 1.694,
+    "width_increase_pct": 165.51724137931038,
+    "peak_relative": 0.5131750271044163
+   },
+   {
+    "sigma_ut": 50.0,
+    "fwhm_mhz": 3.654,
+    "width_increase_pct": 472.72727272727286,
+    "peak_relative": 0.41063805505739864
+   },
+   {
+    "sigma_ut": 119.0,
+    "fwhm_mhz": 8.198,
+    "width_increase_pct": 1184.9529780564267,
+    "peak_relative": 0.2836484173123573
+   }
+  ],
+  "note": "a 5 % width change is taken as the smallest step a fitted spectrum resolves (E)",
+  "sigma_resolved_at_5pct_ut": 2.0975
+ },
+ "procedure": {
+  "builds": 200,
+  "design": "XA",
+  "map": {
+   "grid": "5 x 5 x 5 over +-1.2 mm",
+   "noise_ut": 0.5,
+   "position_error_um": 50
+  },
+  "tray": {
+   "sites": 60,
+   "cube_mm": 1.0,
+   "cube_br_t": 1.3,
+   "max_per_site": 4
+  },
+  "odmr": {
+   "modes": 8,
+   "sigma_estimate_noise_ut": 0.3,
+   "unresolved_floor_ut": 2.0,
+   "current_limit_a": 0.25
+  },
+  "tiers": {
+   "T2_specified": {
+    "as_built": {
+     "median_ut": 74.43089542249221,
+     "p90_ut": 119.37546880556543,
+     "yield_10ut": 0.0,
+     "yield_4p3ut": 0.0
+    },
+    "after_map_pass1": {
+     "median_ut": 3.6157321403661484,
+     "p90_ut": 5.022103712443193,
+     "yield_10ut": 1.0,
+     "yield_4p3ut": 0.79
+    },
+    "after_tray": {
+     "median_ut": 3.2081417824934695,
+     "p90_ut": 4.403219314040852,
+     "yield_10ut": 1.0,
+     "yield_4p3ut": 0.89
+    },
+    "after_odmr_coils": {
+     "median_ut": 1.9958206531709828,
+     "p90_ut": 2.8740028513676465,
+     "yield_10ut": 1.0,
+     "yield_4p3ut": 0.99
+    },
+    "ideal_bvls_after_tray": {
+     "median_ut": 1.261599248596907,
+     "p90_ut": 2.398295645698237,
+     "yield_10ut": 1.0,
+     "yield_4p3ut": 1.0
+    },
+    "odmr_only_no_tray": {
+     "median_ut": 55.83447941761584,
+     "p90_ut": 100.58703763817759,
+     "yield_10ut": 0.03,
+     "yield_4p3ut": 0.0
+    },
+    "line_spread_over_gamma_sigma_b_at_0p5deg_tilt": {
+     "median": 1.014737527033344,
+     "max": 1.2424259588622382
+    },
+    "direction_spread_rms_deg_median": 0.006112217964623794,
+    "median_cubes": 26.0,
+    "max_cubes": 54.0,
+    "median_coil_power_w": 0.08096061665536182,
+    "spectra_per_build": 48
+   },
+   "T3_catalogue": {
+    "as_built": {
+     "median_ut": 153.2396746035707,
+     "p90_ut": 262.5983094910945,
+     "yield_10ut": 0.0,
+     "yield_4p3ut": 0.0
+    },
+    "after_map_pass1": {
+     "median_ut": 3.9919617302311883,
+     "p90_ut": 5.689237605395064,
+     "yield_10ut": 1.0,
+     "yield_4p3ut": 0.605
+    },
+    "after_tray": {
+     "median_ut": 3.241682502574673,
+     "p90_ut": 4.448521516668963,
+     "yield_10ut": 1.0,
+     "yield_4p3ut": 0.86
+    },
+    "after_odmr_coils": {
+     "median_ut": 2.1475503618441016,
+     "p90_ut": 3.0255113660794866,
+     "yield_10ut": 1.0,
+     "yield_4p3ut": 0.995
+    },
+    "ideal_bvls_after_tray": {
+     "median_ut": 1.4879323911344466,
+     "p90_ut": 2.5128717124591007,
+     "yield_10ut": 1.0,
+     "yield_4p3ut": 1.0
+    },
+    "odmr_only_no_tray": {
+     "median_ut": 135.05426536599055,
+     "p90_ut": 244.54004344951272,
+     "yield_10ut": 0.0,
+     "yield_4p3ut": 0.0
+    },
+    "line_spread_over_gamma_sigma_b_at_0p5deg_tilt": {
+     "median": 1.034276539472664,
+     "max": 1.469820447182173
+    },
+    "direction_spread_rms_deg_median": 0.012768372299885944,
+    "median_cubes": 48.0,
+    "max_cubes": 95.0,
+    "median_coil_power_w": 0.07283352217475292,
+    "spectra_per_build": 48
+   }
+  }
+ },
+ "run_seconds": 4.257981538772583
+}

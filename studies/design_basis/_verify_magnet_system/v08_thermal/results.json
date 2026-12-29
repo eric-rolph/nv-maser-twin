@@ -1,0 +1,229 @@
+{
+ "validation": {
+  "heated_rod_peak_rel_err": 2.886579864025407e-15,
+  "heated_rod_mean_rel_err": 0.00031250000000260236,
+  "hollow_cylinder_rel_err": -7.618028600053783e-06,
+  "lumped_cooling_at_tau_rel_err": 0.0006594706005256246
+ },
+ "maser_module": {
+  "S0 baseline 1.72 W, 10 um bond, PEEK jig": {
+   "T_diamond_K": 322.5244779151654,
+   "T_can_K": 301.85588539622415,
+   "T_magnet_mean_K": 300.91893428415733,
+   "dT_across_magnet_K": 0.4663926186816525,
+   "cells": 5664,
+   "R_diamond_to_can_K_per_W": 12.016623557523976,
+   "R_can_to_room_K_per_W": 2.058825220124542,
+   "energy_balance_rel_err": 6.423728216020663e-11,
+   "memo": {
+    "T_diamond_K": 322.4,
+    "T_can_K": 301.9,
+    "dT_across_magnet_K": 0.52
+   }
+  },
+  "S3 thin bond 1e5": {
+   "T_diamond_K": 319.261191537932,
+   "T_can_K": 301.85586858342816,
+   "T_magnet_mean_K": 300.91893346234923,
+   "dT_across_magnet_K": 0.4663917859893445,
+   "cells": 5664,
+   "R_diamond_to_can_K_per_W": 10.119373810758049,
+   "R_can_to_room_K_per_W": 2.058815879682325,
+   "energy_balance_rel_err": 1.1475087546841678e-10,
+   "memo": {
+    "T_diamond_K": 319.1
+   }
+  },
+  "S5 no stems": {
+   "T_diamond_K": 411.4442303110522,
+   "T_can_K": 390.71322441960336,
+   "T_magnet_mean_K": 311.8207932953447,
+   "dT_across_magnet_K": 7.599333741781663,
+   "cells": 5664,
+   "R_diamond_to_can_K_per_W": 12.052910402005134,
+   "R_can_to_room_K_per_W": 51.42401356644633,
+   "energy_balance_rel_err": 2.3817881000809393e-10,
+   "memo": {
+    "T_diamond_K": 410.3,
+    "T_can_K": 389.7,
+    "dT_across_magnet_K": 8.49
+   }
+  },
+  "S12 aluminium jig": {
+   "T_diamond_K": 322.5093797185727,
+   "T_can_K": 301.8404465128262,
+   "T_magnet_mean_K": 300.90454121602596,
+   "dT_across_magnet_K": 0.007493462464935874,
+   "cells": 5664,
+   "R_diamond_to_can_K_per_W": 12.016821631247964,
+   "R_can_to_room_K_per_W": 2.0502480626812294,
+   "energy_balance_rel_err": -7.682806613118487e-10,
+   "memo": {
+    "T_diamond_K": 322.4,
+    "dT_across_magnet_K": 0.01
+   }
+  },
+  "S22 recommended 1.26 W, thin bond, aluminium jig": {
+   "T_diamond_K": 314.1451544598273,
+   "T_can_K": 301.3946018770759,
+   "T_magnet_mean_K": 300.785740449471,
+   "dT_across_magnet_K": 0.006836225810047836,
+   "cells": 5664,
+   "R_diamond_to_can_K_per_W": 10.119486176786845,
+   "R_can_to_room_K_per_W": 2.4213446843850166,
+   "energy_balance_rel_err": -1.0267733330238116e-09,
+   "memo": {
+    "T_diamond_K": 314.0,
+    "T_can_K": 301.4
+   }
+  },
+  "S23 recommended at 2.10 W": {
+   "T_diamond_K": 323.45991253520657,
+   "T_can_K": 302.2087222816636,
+   "T_magnet_mean_K": 301.00267952377874,
+   "dT_across_magnet_K": 0.00803638910610971,
+   "cells": 5664,
+   "R_diamond_to_can_K_per_W": 10.119614406449035,
+   "R_can_to_room_K_per_W": 1.8617992117723026,
+   "energy_balance_rel_err": -6.310956202071338e-10,
+   "memo": {
+    "T_diamond_K": 323.3
+   }
+  },
+  "S29 dry bond 5e3": {
+   "T_diamond_K": 345.13079657103424,
+   "T_can_K": 301.85600209624164,
+   "T_magnet_mean_K": 300.91893998858626,
+   "dT_across_magnet_K": 0.4663983985428217,
+   "cells": 5664,
+   "R_diamond_to_can_K_per_W": 25.15976422953058,
+   "R_can_to_room_K_per_W": 2.05889005346759,
+   "energy_balance_rel_err": 1.0264278316185482e-10,
+   "memo": {
+    "T_diamond_K": 344.8
+   }
+  },
+  "S0 with the mesh halved": {
+   "T_diamond_K": 322.4404002675411,
+   "T_can_K": 301.8553403045791,
+   "T_magnet_mean_K": 300.9187815237141,
+   "dT_across_magnet_K": 0.49567554212819687,
+   "cells": 21379,
+   "R_diamond_to_can_K_per_W": 11.968058118001174,
+   "R_can_to_room_K_per_W": 2.0585223914328465,
+   "energy_balance_rel_err": 6.143454633900092e-10
+  },
+  "hand_chain_K_per_W": {
+   "bond_10um": 5.555367407006608,
+   "bond_3um": 1.6666102221019827,
+   "thin_rod": 8.504788849432646,
+   "thick_rod_free": 5.089933304291245,
+   "seat": 2.3405138689984613,
+   "thick_rod_inside_seat_half": 1.454266658368927,
+   "per_side_10um": 22.944870088097886,
+   "diamond_to_can_two_sides_10um": 11.472435044048943,
+   "diamond_to_can_two_sides_3um": 9.528056451596632
+  },
+  "pump_on": {
+   "diamond_rise_K": 22.344915951725966,
+   "t63_s": 0.746841303093388,
+   "t90_s": 7.647456864486076,
+   "line_shift_mhz": 1.6579927636180667,
+   "lock_field_after_10s_ut": -53.882457408818574,
+   "magnet_rise_K": 0.4494692673843588,
+   "memo": {
+    "diamond_rise_K": 22.2,
+    "t63_s": 0.76,
+    "t90_s": 7.8,
+    "line_shift_mhz": 1.646,
+    "lock_field_after_10s_ut": -57.7,
+    "magnet_rise_K": 0.45
+   }
+  }
+ },
+ "head": {
+  "idle on skin": {
+   "face_max_C": 35.5869573411174,
+   "memo_face_C": 35.6,
+   "magnet_C": 33.937649558100304,
+   "cells": 4899
+  },
+  "electronics only 0.7 W": {
+   "face_max_C": 36.747441687725654,
+   "memo_face_C": 36.7,
+   "magnet_C": 36.32318265184722,
+   "cells": 4899
+  },
+  "coil 0.25 W, plastic former": {
+   "face_max_C": 39.102709714199705,
+   "memo_face_C": 39.0,
+   "magnet_C": 36.99070891829905,
+   "cells": 4899
+  },
+  "coil 1 W, plastic former": {
+   "face_max_C": 46.248548699694595,
+   "memo_face_C": 45.7,
+   "magnet_C": 38.99328771765488,
+   "cells": 4899
+  },
+  "coil 1 W, former 2 W/m/K": {
+   "face_max_C": 41.874482345476906,
+   "memo_face_C": 41.7,
+   "magnet_C": 39.98758097497017,
+   "cells": 4899
+  },
+  "coil 1 W, alumina former": {
+   "face_max_C": 40.92607199520501,
+   "memo_face_C": 40.8,
+   "magnet_C": 40.16662421737749,
+   "cells": 4899
+  },
+  "coil 1 W, plastic, poorly perfused": {
+   "face_max_C": 50.1050675491644,
+   "memo_face_C": 49.5,
+   "magnet_C": 40.06641695843314,
+   "cells": 4899
+  },
+  "coil 1 W, plastic former, mesh halved": {
+   "face_max_C": 45.91850933680831,
+   "cells": 17541
+  },
+  "allowable_coil_power": {
+   "plastic": {
+    "coil_power_for_41C_W": 0.4475855610211758,
+    "coil_power_for_43C_W": 0.6580873475477896,
+    "K_per_W": 9.50110701196894,
+    "memo_41C_W": 0.47
+   },
+   "cast 2 W/m/K": {
+    "coil_power_for_41C_W": 0.8323600955037073,
+    "coil_power_for_43C_W": 1.2157638437060085,
+    "K_per_W": 5.216433092732075,
+    "memo_41C_W": 0.78
+   },
+   "alumina": {
+    "coil_power_for_41C_W": 1.0172680683168331,
+    "coil_power_for_43C_W": 1.4844271202814692,
+    "K_per_W": 4.281197146002,
+    "memo_41C_W": 0.93
+   }
+  },
+  "transient_1W_plastic": {
+   "time_to_41C_s": 171.3727659518598,
+   "face_C_at_1min": 39.134792449071995,
+   "time_to_43C_s": 568.6196920770806,
+   "memo": {
+    "time_to_41C_s": 230,
+    "face_C_at_1min": 38.5,
+    "time_to_43C_s": 780
+   }
+  },
+  "transient_1W_plastic_mesh_halved": {
+   "time_to_41C_s": 212.90654797204348,
+   "face_C_at_1min": 38.60401081338114,
+   "time_to_43C_s": 693.1040762230105,
+   "face_C_at_30min": 44.307030014335226
+  }
+ },
+ "run_seconds": 9.84758710861206
+}
