@@ -8,8 +8,11 @@ from __future__ import annotations
 import ast
 import fnmatch
 import re
+import sys
+import tomllib
 from pathlib import Path
 
+import pytest
 import yaml
 
 REPO = Path(__file__).resolve().parent.parent
@@ -57,6 +60,226 @@ def test_package_is_never_imported_through_the_src_directory():
         "import the installed package (`from nv_maser ...`), not the src "
         f"directory: {offenders}"
     )
+
+
+# ── One definition of each check: pyproject, CI, Makefile, pre-commit ────────
+
+CI_WORKFLOW = REPO / ".github" / "workflows" / "ci.yml"
+
+
+def _pyproject() -> dict:
+    return tomllib.loads((REPO / "pyproject.toml").read_text(encoding="utf-8"))
+
+
+def _workflow() -> dict:
+    return yaml.safe_load(CI_WORKFLOW.read_text(encoding="utf-8"))
+
+
+def _ci_commands() -> list[str]:
+    """Every shell line the CI workflow runs."""
+    commands: list[str] = []
+    for job in _workflow()["jobs"].values():
+        for step in job.get("steps", []):
+            for line in str(step.get("run", "")).splitlines():
+                if line.strip():
+                    commands.append(line.strip())
+    return commands
+
+
+def _make_recipes() -> dict[str, list[str]]:
+    """Makefile target -> its recipe lines."""
+    recipes: dict[str, list[str]] = {}
+    target = None
+    for line in (REPO / "Makefile").read_text(encoding="utf-8").splitlines():
+        header = re.match(r"^([A-Za-z0-9_-]+):", line)
+        if header:
+            target = header.group(1)
+            recipes[target] = []
+        elif line.startswith("\t") and target is not None:
+            recipes[target].append(line.strip())
+    return recipes
+
+
+def _requires_python_floor() -> tuple[int, int]:
+    spec = _pyproject()["project"]["requires-python"]
+    match = re.fullmatch(r">=\s*(\d+)\.(\d+)", spec)
+    assert match, f"requires-python should be a plain lower bound, got {spec!r}"
+    return int(match.group(1)), int(match.group(2))
+
+
+def _ci_python_versions(*, required_only: bool) -> list[tuple[int, int]]:
+    matrix = _workflow()["jobs"]["test"]["strategy"]["matrix"]
+    versions = [str(v) for v in matrix["python-version"]]
+    if not required_only:
+        versions += [str(entry["python-version"]) for entry in matrix.get("include", [])]
+    return sorted(tuple(int(part) for part in v.split(".")) for v in versions)  # type: ignore[misc]
+
+
+class TestLintIsDefinedOnce:
+    """CI ran `--select E,F,W --ignore E501` while pyproject selects E,F,W,I.
+
+    `make lint` therefore failed on a branch that CI called clean.
+    """
+
+    def test_no_command_overrides_the_rules_in_pyproject(self):
+        places = {
+            "Makefile": (REPO / "Makefile").read_text(encoding="utf-8"),
+            "ci.yml": CI_WORKFLOW.read_text(encoding="utf-8"),
+            "CONTRIBUTING.md": (REPO / "CONTRIBUTING.md").read_text(encoding="utf-8"),
+            "PULL_REQUEST_TEMPLATE.md": (
+                REPO / ".github" / "PULL_REQUEST_TEMPLATE.md"
+            ).read_text(encoding="utf-8"),
+        }
+        offenders = [
+            f"{name}: {line.strip()}"
+            for name, text in places.items()
+            for line in text.splitlines()
+            if re.search(r"ruff check\b.*--(select|ignore|extend-select)\b", line)
+        ]
+        assert not offenders, "ruff rules belong in pyproject.toml only:\n" + "\n".join(offenders)
+
+    def test_ci_runs_the_makefile_lint_command(self):
+        (recipe,) = _make_recipes()["lint"]
+        assert recipe in _ci_commands()
+        assert recipe.endswith("ruff check src/ tests/ scripts/")
+
+    def test_pyproject_selects_import_sorting(self):
+        assert "I" in _pyproject()["tool"]["ruff"]["lint"]["select"]
+
+    def test_one_ruff_version_everywhere(self):
+        """pre-commit pinned ruff v0.4.4 while CI installed whatever was newest."""
+        lint_extra = _pyproject()["project"]["optional-dependencies"]["lint"]
+        (pinned,) = [r for r in lint_extra if r.startswith("ruff")]
+        assert re.fullmatch(r"ruff==\d+\.\d+\.\d+", pinned), pinned
+        version = pinned.split("==")[1]
+
+        hooks = yaml.safe_load((REPO / ".pre-commit-config.yaml").read_text(encoding="utf-8"))
+        (ruff_repo,) = [r for r in hooks["repos"] if "ruff-pre-commit" in r["repo"]]
+        assert ruff_repo["rev"] == f"v{version}"
+
+    def test_formatting_is_enforced_everywhere_or_nowhere(self):
+        """A ruff-format hook that CI does not run rewrites files on first commit."""
+        hooks = yaml.safe_load((REPO / ".pre-commit-config.yaml").read_text(encoding="utf-8"))
+        hook_ids = {hook["id"] for repo in hooks["repos"] for hook in repo["hooks"]}
+        ci_checks_format = any("ruff format" in command for command in _ci_commands())
+        assert ("ruff-format" in hook_ids) == ci_checks_format
+
+
+class TestChecksAreTheSameLocallyAndInCi:
+    @pytest.mark.parametrize("target", ["lint", "typecheck", "test-cov"])
+    def test_ci_runs_exactly_the_makefile_recipe(self, target):
+        recipe = _make_recipes()[target]
+        assert recipe, f"make {target} has no recipe"
+        missing = [line for line in recipe if line not in _ci_commands()]
+        assert not missing, f"CI does not run the `make {target}` command(s): {missing}"
+
+    def test_coverage_gate_is_configured_once(self):
+        """The CI flag sat 13 points under the measured figure, and two forms of
+        --cov gave 12 % and 93 % for the same run."""
+        coverage = _pyproject()["tool"]["coverage"]
+        assert coverage["run"]["source_pkgs"] == ["nv_maser"]
+        assert coverage["report"]["fail_under"] >= 90
+        text = CI_WORKFLOW.read_text(encoding="utf-8") + (REPO / "Makefile").read_text(
+            encoding="utf-8"
+        )
+        assert "--cov-fail-under" not in text
+        assert not re.search(r"--cov=\S", text), "use bare --cov; the source is in pyproject"
+
+    def test_ci_runs_on_a_schedule(self):
+        """Lower-bound-only dependencies break without any commit."""
+        triggers = _workflow().get("on", _workflow().get(True))  # YAML reads `on` as True
+        assert "schedule" in triggers and triggers["schedule"][0]["cron"]
+
+    def test_ci_installs_cpu_torch(self):
+        """Each job downloaded 2.6 GB of CUDA wheels it never used."""
+        installs = [c for c in _ci_commands() if "pip install" in c and "torch" in c]
+        assert installs, "CI should install torch explicitly"
+        assert all("download.pytorch.org/whl/cpu" in c for c in installs)
+
+    def test_actions_are_pinned_to_commits(self):
+        for job in _workflow()["jobs"].values():
+            for step in job.get("steps", []):
+                uses = step.get("uses")
+                if uses and not uses.startswith("./"):
+                    assert re.search(r"@[0-9a-f]{40}$", uses), f"unpinned action: {uses}"
+
+
+class TestSupportedPythonVersions:
+    """CI tested end-of-life 3.10 and not 3.13, the version development uses."""
+
+    def test_floor_is_tested_and_not_end_of_life(self):
+        floor = _requires_python_floor()
+        assert floor >= (3, 11), "Python 3.10 reached end of life in October 2026"
+        assert _ci_python_versions(required_only=True)[0] == floor
+
+    def test_classifiers_list_exactly_the_tested_versions(self):
+        classifiers = _pyproject()["project"]["classifiers"]
+        listed = sorted(
+            tuple(int(part) for part in c.rsplit(" ", 1)[1].split("."))
+            for c in classifiers
+            if re.fullmatch(r"Programming Language :: Python :: 3\.\d+", c)
+        )
+        assert listed == _ci_python_versions(required_only=True)
+
+    def test_ci_tests_the_development_version(self):
+        assert (3, 13) in _ci_python_versions(required_only=True)
+
+    def test_tools_target_the_floor(self):
+        floor = _requires_python_floor()
+        tool = _pyproject()["tool"]
+        assert tool["ruff"]["target-version"] == f"py{floor[0]}{floor[1]}"
+        assert tool["mypy"]["python_version"] == f"{floor[0]}.{floor[1]}"
+
+    def test_running_interpreter_is_supported(self):
+        assert sys.version_info[:2] >= _requires_python_floor()
+
+    def test_docker_image_uses_a_tested_version(self):
+        dockerfile = (REPO / "Dockerfile").read_text(encoding="utf-8")
+        tags = set(re.findall(r"^FROM python:(\d+)\.(\d+)-slim", dockerfile, re.M))
+        assert len(tags) == 1, f"one Python version for every stage, got {tags}"
+        (tag,) = tags
+        assert (int(tag[0]), int(tag[1])) in _ci_python_versions(required_only=True)
+
+
+class TestExtras:
+    def test_every_extra_dependency_has_a_lower_bound_or_pin(self):
+        extras = _pyproject()["project"]["optional-dependencies"]
+        loose = [
+            f"{extra}: {requirement}"
+            for extra, requirements in extras.items()
+            for requirement in requirements
+            if not requirement.startswith("nv-maser-twin[")
+            and not re.search(r"(>=|==|~=)", requirement)
+        ]
+        assert not loose, f"no lower bound: {loose}"
+
+    def test_test_extra_holds_what_the_test_commands_need(self):
+        """`pytest -n 4` needs pytest-xdist, which no extra declared."""
+        test_extra = " ".join(_pyproject()["project"]["optional-dependencies"]["test"])
+        for package in ("pytest", "pytest-cov", "pytest-xdist", "httpx"):
+            assert re.search(rf"\b{package}\b", test_extra), package
+
+    def test_dev_extra_still_installs_everything(self):
+        """README documents `pip install -e ".[dev,api]"`."""
+        dev = _pyproject()["project"]["optional-dependencies"]["dev"]
+        (bundle,) = [r for r in dev if r.startswith("nv-maser-twin[")]
+        for extra in ("test", "notebook", "lint"):
+            assert extra in bundle
+
+
+def test_numba_has_a_floor():
+    """sigpy needs numba and declares no minimum version for it.
+
+    On Python 3.12 a resolver that met numpy 2.6, which the current numba
+    does not allow, walked numba back to 0.53 from 2021. That release has no
+    wheel for any supported Python and its source build refuses them, so a
+    fresh install failed. With a floor the resolver picks an older numpy.
+    """
+    dependencies = _pyproject()["project"]["dependencies"]
+    (numba,) = [d for d in dependencies if re.match(r"numba\b", d)]
+    floor = re.fullmatch(r"numba>=(\d+)\.(\d+)(?:\.\d+)?", numba)
+    assert floor, numba
+    assert (int(floor.group(1)), int(floor.group(2))) >= (0, 61), numba
 
 
 # ── Container ────────────────────────────────────────────────────────────────
@@ -148,8 +371,30 @@ class TestContainer:
                 f"{name}={env[name]} is not on a writable mount {mounts}"
             )
 
+    def test_compose_and_ci_use_the_same_image_tag(self):
+        image = self.COMPOSE["services"]["api"]["image"]
+        assert f"IMAGE: {image}" in CI_WORKFLOW.read_text(encoding="utf-8")
+
+    def test_ci_builds_and_probes_the_image(self):
+        commands = "\n".join(_ci_commands())
+        assert "docker build" in commands
+        assert "docker compose" in commands
+        assert "/health" in commands and "/shim" in commands
+
+
 def test_gitattributes_pins_lf():
     text = (REPO / ".gitattributes").read_text(encoding="utf-8")
     assert re.search(r"^\* text=auto eol=lf$", text, re.M)
     for suffix in ("png", "npz", "stl", "step", "pdf", "onnx", "pt"):
         assert re.search(rf"^\*\.{suffix}\s+binary$", text, re.M), suffix
+
+
+def test_generated_and_edited_text_files_have_lf_endings():
+    """The same bytes on every platform, whatever git's autocrlf says."""
+    names = [
+        "pyproject.toml", "Makefile", "Dockerfile", "docker-compose.yml", ".dockerignore",
+        ".pre-commit-config.yaml", ".github/workflows/ci.yml", "config/default.yaml",
+        "CHANGELOG.md", "CONTRIBUTING.md",
+    ]
+    crlf = [name for name in names if b"\r\n" in (REPO / name).read_bytes()]
+    assert not crlf, f"CRLF line endings in: {crlf}"

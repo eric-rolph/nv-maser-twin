@@ -13,13 +13,16 @@
 
 ## Checklist
 
-- [ ] Tests pass locally: `pytest -q`
-- [ ] Linting is clean: `ruff check src/ tests/ scripts/ --select E,F,W --ignore E501`
+- [ ] Tests pass locally with the coverage gate: `python -m pytest -q -n 4 --cov`
+- [ ] Linting is clean: `python -m ruff check src/ tests/ scripts/`
+- [ ] Types are clean: `python -m mypy`
 - [ ] New code has tests — or explain why not: <!-- your explanation here -->
+- [ ] A defect fix starts with a test that failed before the fix
 - [ ] ADR created or updated in `docs/adr/` if an architectural decision was made
 - [ ] `CHANGELOG.md` updated under `[Unreleased]`
-- [ ] `config/default.yaml` updated if new `SimConfig` keys were added
-- [ ] Docker image still builds: `docker build .`
+- [ ] `config/default.yaml` regenerated if a `SimConfig` field or default changed:
+      `python -m nv_maser config --defaults --output config/default.yaml`
+- [ ] Docker image still builds: `docker build .` (CI builds and probes it)
 
 ## Notes for reviewer
 
