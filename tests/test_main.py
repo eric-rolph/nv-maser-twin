@@ -697,3 +697,17 @@ class TestArchEndToEnd:
         self._run(*common, "export")
         assert (tmp_path / "checkpoints" / "model.onnx").stat().st_size > 0
         assert f"arch={arch}" in capsys.readouterr().out
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 12. --version
+# ─────────────────────────────────────────────────────────────────────────────
+
+def test_version_flag_prints_the_package_version(capsys):
+    from importlib.metadata import version
+
+    with patch.object(sys, "argv", ["nv_maser", "--version"]):
+        with pytest.raises(SystemExit) as exc_info:
+            main()
+    assert exc_info.value.code == 0
+    assert version("nv-maser-twin") in capsys.readouterr().out

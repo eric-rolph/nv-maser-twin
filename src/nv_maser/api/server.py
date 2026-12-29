@@ -18,6 +18,7 @@ from pydantic import BaseModel, Field
 from starlette.requests import Request
 from starlette.responses import HTMLResponse, PlainTextResponse
 
+from .. import __version__
 from ..config import SimConfig
 from ..model.controller import build_controller
 from ..physics.environment import FieldEnvironment
@@ -126,7 +127,7 @@ async def lifespan(app: FastAPI):
     # Teardown (nothing needed)
 
 
-app = FastAPI(title="NV Maser Shim API", version="1.0.0", lifespan=lifespan)
+app = FastAPI(title="NV Maser Shim API", version=__version__, lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -487,7 +488,7 @@ async def info():
     except ImportError:
         onnx_ok = False
     return InfoResponse(
-        version="1.0.0",
+        version=__version__,
         arch=_config.model.architecture.value if _config else "unknown",
         grid_size=_config.grid.size if _config else 0,
         num_coils=_config.coils.num_coils if _config else 0,
