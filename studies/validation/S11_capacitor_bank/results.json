@@ -1,0 +1,599 @@
+{
+ "id": "S11",
+ "title": "Switched capacitor bank of the optional third build",
+ "quick": false,
+ "seed": null,
+ "inputs": {
+  "PIN diode": {
+   "value": {
+    "part": "MACOM MA4P7470F-1072T (non-magnetic ceramic MELF, sold for MRI coils)",
+    "vbr_min_V": 800.0,
+    "rs_ohm": 0.8,
+    "ct_F": 7e-13,
+    "lifetime_s": 6.5e-06,
+    "p_cw_W": 12.0,
+    "theta_K_per_W": 13.0,
+    "note": "the bias current of the 0.80 ohm figure and the forward voltage are not on the page (UNVERIFIED)"
+   },
+   "source": "L: maker's product page"
+  },
+  "SPICE card of the PIN diode": {
+   "value": {
+    "IS": 4e-10,
+    "N": 1.8,
+    "RS": 0.8,
+    "CJO": 7e-13,
+    "VJ": 0.7,
+    "M": 0.1,
+    "FC": 0.5,
+    "TT": 6.5e-06,
+    "BV": 800.0
+   },
+   "source": "RS, CJO, TT, BV: maker's page; IS, N: E (0.9 V at 100 mA)"
+  },
+  "capacitors": {
+   "value": {
+    "part": "Vishay VJ non-magnetic series, C0G (NP0), 1000 V codes, termination code C (copper barrier)",
+    "df_max": 0.001,
+    "q_used": 2000.0,
+    "tolerance_codes": "F = 1 %, G = 2 %, J = 5 %"
+   },
+   "source": "L: Vishay document 45227, revision 12-Dec-2025"
+  },
+  "bank": {
+   "value": {
+    "coarse_branches": 24,
+    "fine_branches": 7,
+    "feed_resistor_ohm": 3300000.0,
+    "forward_current_A": 0.05,
+    "bias_margin": 1.1
+   },
+   "source": "design choices of this study"
+  },
+  "peak tank voltage (V) and coil current (A) per station": {
+   "value": {
+    "tank_voltage_V": [
+     132.7431859051969,
+     209.1767280495933,
+     316.19747866689005,
+     306.86851107994136
+    ],
+    "coil_current_A": [
+     14.490724998871011,
+     24.86496881697386,
+     41.576314086893966,
+     45.031906348228105
+    ]
+   },
+   "source": "studies/validation/S04_txrx_chain/results.json (simulated 180 degree pulse, matched source)"
+  }
+ },
+ "validation": [
+  {
+   "name": "Q of the tank with all branches conducting (20 mm): poles of the network against the closed form",
+   "reference": "coil resistance plus the sum over conducting branches of (C_b / C_sum)^2 R_s plus the feed resistors",
+   "value": 67.06961951306768,
+   "expected": 67.18792083518589,
+   "error": 0.0017607528354450877,
+   "tolerance": 0.005,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "ring-down time constant with conducting PIN diodes (transient with the diode model) against the linearised network",
+   "reference": "poles at the bias point; the trapezoidal rule adds (w dt)^2 / 4",
+   "value": 9.79001736686826e-06,
+   "expected": 9.784147166662803e-06,
+   "error": 0.0005999705549665279,
+   "tolerance": 0.01,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "storage time of the PIN diode model after 40 us of forward current",
+   "reference": "charge control: t_s = TT ln(1 + Q / (I_R TT))",
+   "value": 3.4650000000000016e-06,
+   "expected": 3.4352874296242654e-06,
+   "error": 0.008649223968716346,
+   "tolerance": 0.03,
+   "relative": true,
+   "passed": true
+  }
+ ],
+ "requirements": [
+  {
+   "id": "REQ-RFC-014",
+   "quantity": "resistance added to the tank by the bank at 5 mm (0 coarse and 0 fine branches conducting)",
+   "value": 0.7867393162697972,
+   "unit": "mohm",
+   "limit": 20.0,
+   "comparison": "<=",
+   "passed": true,
+   "note": "conducting branches 0.00 mohm, feed resistors of the open branches 0.79 mohm"
+  },
+  {
+   "id": "REQ-RFC-014",
+   "quantity": "tank Q with the bank at 5 mm (poles of the network)",
+   "value": 82.85878365382732,
+   "unit": "-",
+   "limit": 65.0,
+   "comparison": ">=",
+   "passed": true,
+   "note": "with capacitor cards 83.7; with all tank capacitors at their data-sheet loss limit (Q 1000 instead of 2000) 79.6"
+  },
+  {
+   "id": "REQ-RFC-014",
+   "quantity": "resistance added to the tank by the bank at 10 mm (5 coarse and 4 fine branches conducting)",
+   "value": 3.4492944461589885,
+   "unit": "mohm",
+   "limit": 20.0,
+   "comparison": "<=",
+   "passed": true,
+   "note": "conducting branches 2.98 mohm, feed resistors of the open branches 0.47 mohm"
+  },
+  {
+   "id": "REQ-RFC-014",
+   "quantity": "tank Q with the bank at 10 mm (poles of the network)",
+   "value": 77.30263499397589,
+   "unit": "-",
+   "limit": 65.0,
+   "comparison": ">=",
+   "passed": true,
+   "note": "with capacitor cards 80.0; with all tank capacitors at their data-sheet loss limit (Q 1000 instead of 2000) 74.4"
+  },
+  {
+   "id": "REQ-RFC-014",
+   "quantity": "resistance added to the tank by the bank at 15 mm (13 coarse and 3 fine branches conducting)",
+   "value": 5.414136091139272,
+   "unit": "mohm",
+   "limit": 20.0,
+   "comparison": "<=",
+   "passed": true,
+   "note": "conducting branches 5.15 mohm, feed resistors of the open branches 0.26 mohm"
+  },
+  {
+   "id": "REQ-RFC-014",
+   "quantity": "tank Q with the bank at 15 mm (poles of the network)",
+   "value": 71.8782779382608,
+   "unit": "-",
+   "limit": 65.0,
+   "comparison": ">=",
+   "passed": true,
+   "note": "with capacitor cards 75.9; with all tank capacitors at their data-sheet loss limit (Q 1000 instead of 2000) 69.4"
+  },
+  {
+   "id": "REQ-RFC-014",
+   "quantity": "resistance added to the tank by the bank at 20 mm (24 coarse and 0 fine branches conducting)",
+   "value": 6.185924799232703,
+   "unit": "mohm",
+   "limit": 20.0,
+   "comparison": "<=",
+   "passed": true,
+   "note": "conducting branches 6.09 mohm, feed resistors of the open branches 0.10 mohm"
+  },
+  {
+   "id": "REQ-RFC-014",
+   "quantity": "tank Q with the bank at 20 mm (poles of the network)",
+   "value": 67.06961951306768,
+   "unit": "-",
+   "limit": 65.0,
+   "comparison": ">=",
+   "passed": true,
+   "note": "with capacitor cards 71.6; with all tank capacitors at their data-sheet loss limit (Q 1000 instead of 2000) 64.9"
+  },
+  {
+   "id": "REQ-RFC-014",
+   "quantity": "equal branches: largest branch capacitance over the smallest of the coarse bank",
+   "value": 1.0,
+   "unit": "-",
+   "limit": 1.0,
+   "comparison": "<=",
+   "passed": true,
+   "note": "24 equal branches of 191 pF and 7 equal fine branches of 23.9 pF; no binary weights"
+  },
+  {
+   "id": "REQ-RFC-014",
+   "quantity": "reverse bias on the open branches over the largest tank voltage (design value of this bank)",
+   "value": 1.1,
+   "unit": "-",
+   "limit": 1.0,
+   "comparison": ">=",
+   "passed": true,
+   "note": "simulation: the pulse is undisturbed (coil current within 1 %, phase within 2 degrees) from 1.00 x the tank voltage upwards; below that the open diodes conduct and store charge"
+  },
+  {
+   "id": "REQ-RFC-014",
+   "quantity": "largest voltage across a diode (reverse bias plus RF peak) over its minimum breakdown voltage",
+   "value": 0.8300183815005863,
+   "unit": "-",
+   "limit": 1.0,
+   "comparison": "<=",
+   "passed": true,
+   "note": "664 V of 800 V; at the 600 V rating of REQ-RFC-007 it would be 1260 V: two diodes in series"
+  },
+  {
+   "id": "REQ-RFC-014",
+   "quantity": "time to switch the bank between two stations over the shortest repetition time of the basis",
+   "value": 0.006747826086956521,
+   "unit": "-",
+   "limit": 1.0,
+   "comparison": "<=",
+   "passed": true,
+   "note": "on 20 us, off 2.9 ms through the 3.3 Mohm feed: between stations only, not inside an echo train"
+  },
+  {
+   "id": "REQ-RFC-014",
+   "quantity": "average heat of the bank in the head, bias gated to the echo train, worst station",
+   "value": 0.19035189574779077,
+   "unit": "W",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "the head budget of REQ-SYS-003 is 2.5 W in total; with the bias left on it would be 1.08 W"
+  }
+ ],
+ "outputs": {
+  "bank": {
+   "c_fixed_F": 5.648e-09,
+   "c_branch_F": 1.9091666666666663e-10,
+   "c_fine_F": 2.386458333333333e-11,
+   "stations": [
+    {
+     "depth_mm": 5,
+     "coarse_on": 0,
+     "fine_on": 0,
+     "switched_F": 0.0,
+     "tuning_error_F": 0.0,
+     "frequency_error_Hz": -0.0
+    },
+    {
+     "depth_mm": 10,
+     "coarse_on": 5,
+     "fine_on": 4,
+     "switched_F": 1.0500416666666665e-09,
+     "tuning_error_F": -7.958333333332983e-12,
+     "frequency_error_Hz": 1524.1225733900844
+    },
+    {
+     "depth_mm": 15,
+     "coarse_on": 13,
+     "fine_on": 3,
+     "switched_F": 2.5535104166666665e-09,
+     "tuning_error_F": 8.510416666667494e-12,
+     "frequency_error_Hz": -1208.7782294819265
+    },
+    {
+     "depth_mm": 20,
+     "coarse_on": 24,
+     "fine_on": 0,
+     "switched_F": 4.581999999999999e-09,
+     "tuning_error_F": 0.0,
+     "frequency_error_Hz": -0.0
+    }
+   ]
+  },
+  "reverse_bias_V": 347.81722653357906,
+  "stations": [
+   {
+    "depth_mm": 5,
+    "coarse_on": 0,
+    "fine_on": 0,
+    "added_resistance_conducting_ohm": 0.0,
+    "added_resistance_feed_resistors_ohm": 0.0007867393162697972,
+    "added_resistance_ohm": 0.0007867393162697972,
+    "q_without_bank": 83.65159536241586,
+    "q_closed_form": 83.05431841830551,
+    "q_network": 82.85878365382732,
+    "resonance_Hz": 2928279.356684395,
+    "q_with_capacitor_q_1000": 79.58247591338163,
+    "branch_current_peak_A": 0.4662151861084917,
+    "rf_charge_per_half_cycle_C": 2.526833012554892e-08,
+    "stored_charge_C": 3.25e-07,
+    "snr_factor": 0.9964235773852437
+   },
+   {
+    "depth_mm": 10,
+    "coarse_on": 5,
+    "fine_on": 4,
+    "added_resistance_conducting_ohm": 0.0029784985376783636,
+    "added_resistance_feed_resistors_ohm": 0.00047079590848062513,
+    "added_resistance_ohm": 0.0034492944461589885,
+    "q_without_bank": 79.95750859830294,
+    "q_closed_form": 77.41675518535807,
+    "q_network": 77.30263499397589,
+    "resonance_Hz": 2691894.941927152,
+    "q_with_capacitor_q_1000": 74.43642753821571,
+    "branch_current_peak_A": 0.6743092277425083,
+    "rf_charge_per_half_cycle_C": 3.979960940763909e-08,
+    "stored_charge_C": 3.25e-07,
+    "snr_factor": 0.9839835895971709
+   },
+   {
+    "depth_mm": 15,
+    "coarse_on": 13,
+    "fine_on": 3,
+    "added_resistance_conducting_ohm": 0.005151022845955278,
+    "added_resistance_feed_resistors_ohm": 0.000263113245183994,
+    "added_resistance_ohm": 0.005414136091139272,
+    "q_without_bank": 75.93027528989114,
+    "q_closed_form": 72.03783381309502,
+    "q_network": 71.8782779382608,
+    "resonance_Hz": 2434974.1002349597,
+    "q_with_capacitor_q_1000": 69.39352396487887,
+    "branch_current_peak_A": 0.9236224456313907,
+    "rf_charge_per_half_cycle_C": 6.021344274479219e-08,
+    "stored_charge_C": 3.25e-07,
+    "snr_factor": 0.9740311258933216
+   },
+   {
+    "depth_mm": 20,
+    "coarse_on": 24,
+    "fine_on": 0,
+    "added_resistance_conducting_ohm": 0.006087476661563149,
+    "added_resistance_feed_resistors_ohm": 9.844813766955397e-05,
+    "added_resistance_ohm": 0.006185924799232703,
+    "q_without_bank": 71.55321256613075,
+    "q_closed_form": 67.18792083518589,
+    "q_network": 67.06961951306768,
+    "resonance_Hz": 2181891.760845046,
+    "q_with_capacitor_q_1000": 64.8980572287121,
+    "branch_current_peak_A": 0.8018412100027247,
+    "rf_charge_per_half_cycle_C": 5.8379227880475825e-08,
+    "stored_charge_C": 3.25e-07,
+    "snr_factor": 0.9690161880009349
+   }
+  ],
+  "branch_count_at_20mm": [
+   {
+    "branches": 8,
+    "added_resistance_ohm": 0.018262429984689448,
+    "q": 60.03732685851985
+   },
+   {
+    "branches": 12,
+    "added_resistance_ohm": 0.012174953323126299,
+    "q": 63.44074432776383
+   },
+   {
+    "branches": 16,
+    "added_resistance_ohm": 0.009131214992344724,
+    "q": 65.2913747354881
+   },
+   {
+    "branches": 20,
+    "added_resistance_ohm": 0.00730497199387578,
+    "q": 66.45450158078657
+   },
+   {
+    "branches": 24,
+    "added_resistance_ohm": 0.006087476661563149,
+    "q": 67.25321886528602
+   },
+   {
+    "branches": 32,
+    "added_resistance_ohm": 0.004565607496172362,
+    "q": 68.27902670181844
+   }
+  ],
+  "forward_bias": {
+   "station_mm": 20,
+   "coil_current_with_ideal_switches_A": 43.43402744835045,
+   "cases": [
+    {
+     "forward_current_A": 0.005,
+     "stored_over_rf_charge": 0.5567048619851515,
+     "coil_current_end_of_pulse_over_ideal_switch": 0.7198346616862815,
+     "diode_voltage_min_V": -88.58366541239654,
+     "diode_voltage_max_V": 1.3739163055890504,
+     "heat_per_conducting_diode_in_pulse_W": 0.1500370627021467
+    },
+    {
+     "forward_current_A": 0.01,
+     "stored_over_rf_charge": 1.113409723970303,
+     "coil_current_end_of_pulse_over_ideal_switch": 0.9998090249882867,
+     "diode_voltage_min_V": 0.17784203525536668,
+     "diode_voltage_max_V": 1.422989775526844,
+     "heat_per_conducting_diode_in_pulse_W": 0.17510162724002842
+    },
+    {
+     "forward_current_A": 0.02,
+     "stored_over_rf_charge": 2.226819447940606,
+     "coil_current_end_of_pulse_over_ideal_switch": 0.9998539992157474,
+     "diode_voltage_min_V": 0.21924348490711054,
+     "diode_voltage_max_V": 1.4622179464745386,
+     "heat_per_conducting_diode_in_pulse_W": 0.17499431039394278
+    },
+    {
+     "forward_current_A": 0.05,
+     "stored_over_rf_charge": 5.567048619851515,
+     "coil_current_end_of_pulse_over_ideal_switch": 0.9998781304006839,
+     "diode_voltage_min_V": 0.28634313742486484,
+     "diode_voltage_max_V": 1.5279344331870561,
+     "heat_per_conducting_diode_in_pulse_W": 0.17487598261729717
+    },
+    {
+     "forward_current_A": 0.1,
+     "stored_over_rf_charge": 11.13409723970303,
+     "coil_current_end_of_pulse_over_ideal_switch": 0.9998954551847192,
+     "diode_voltage_min_V": 0.3584233287447205,
+     "diode_voltage_max_V": 1.5994914202892687,
+     "heat_per_conducting_diode_in_pulse_W": 0.1747452809356643
+    }
+   ]
+  },
+  "reverse_bias": {
+   "station_mm": 15,
+   "tank_voltage_peak_V": 306.81024344131146,
+   "open_coarse_branches": 11,
+   "capacitive_current_of_an_open_diode_A": 0.003294343756678401,
+   "cases": [
+    {
+     "reverse_bias_over_tank_voltage": 0.0,
+     "reverse_bias_V": 0.0,
+     "coil_current_end_of_pulse_over_ideal": 0.380236532213347,
+     "coil_current_phase_shift_deg": -63.04778598774336,
+     "diode_reverse_voltage_peak_V": 166.39778652458364,
+     "diode_forward_voltage_peak_V": 1.0666579509493328,
+     "open_branch_current_peak_A": 0.2625385102535695,
+     "heat_per_open_diode_in_pulse_W": 0.01050200408008058
+    },
+    {
+     "reverse_bias_over_tank_voltage": 0.25,
+     "reverse_bias_V": 76.70256086032786,
+     "coil_current_end_of_pulse_over_ideal": 0.5992305608505627,
+     "coil_current_phase_shift_deg": -46.50335364711984,
+     "diode_reverse_voltage_peak_V": 298.34092633158707,
+     "diode_forward_voltage_peak_V": 1.2445828549097389,
+     "open_branch_current_peak_A": 0.4101253582125473,
+     "heat_per_open_diode_in_pulse_W": 0.016583535908250974
+    },
+    {
+     "reverse_bias_over_tank_voltage": 0.5,
+     "reverse_bias_V": 153.40512172065573,
+     "coil_current_end_of_pulse_over_ideal": 0.7980207869127567,
+     "coil_current_phase_shift_deg": -38.37208744460685,
+     "diode_reverse_voltage_peak_V": 425.39653684332507,
+     "diode_forward_voltage_peak_V": 1.3788726726233005,
+     "open_branch_current_peak_A": 0.4475204953216615,
+     "heat_per_open_diode_in_pulse_W": 0.017766851631371653
+    },
+    {
+     "reverse_bias_over_tank_voltage": 0.75,
+     "reverse_bias_V": 230.10768258098358,
+     "coil_current_end_of_pulse_over_ideal": 0.972770494314189,
+     "coil_current_phase_shift_deg": -15.944296697405733,
+     "diode_reverse_voltage_peak_V": 536.3010558226665,
+     "diode_forward_voltage_peak_V": 1.3469541520950052,
+     "open_branch_current_peak_A": 0.39041097816084097,
+     "heat_per_open_diode_in_pulse_W": 0.01218447904092325
+    },
+    {
+     "reverse_bias_over_tank_voltage": 0.9,
+     "reverse_bias_V": 276.12921909718034,
+     "coil_current_end_of_pulse_over_ideal": 0.9987276930678429,
+     "coil_current_phase_shift_deg": -2.050771323038039,
+     "diode_reverse_voltage_peak_V": 583.4789843046841,
+     "diode_forward_voltage_peak_V": 1.1446706422611745,
+     "open_branch_current_peak_A": 0.26433087627145346,
+     "heat_per_open_diode_in_pulse_W": 0.008573723648577086
+    },
+    {
+     "reverse_bias_over_tank_voltage": 1.0,
+     "reverse_bias_V": 306.81024344131146,
+     "coil_current_end_of_pulse_over_ideal": 1.000581332500328,
+     "coil_current_phase_shift_deg": 0.9855081083907167,
+     "diode_reverse_voltage_peak_V": 613.2275635572239,
+     "diode_forward_voltage_peak_V": -1.0264067197664706,
+     "open_branch_current_peak_A": 0.0018139448678123281,
+     "heat_per_open_diode_in_pulse_W": 0.007564218966895205
+    },
+    {
+     "reverse_bias_over_tank_voltage": 1.1,
+     "reverse_bias_V": 337.49126778544263,
+     "coil_current_end_of_pulse_over_ideal": 1.0005887793419712,
+     "coil_current_phase_shift_deg": 1.002432418600422,
+     "diode_reverse_voltage_peak_V": 643.9131336012215,
+     "diode_forward_voltage_peak_V": -31.67940515822317,
+     "open_branch_current_peak_A": 0.0017940091994863598,
+     "heat_per_open_diode_in_pulse_W": 0.007352870767480523
+    },
+    {
+     "reverse_bias_over_tank_voltage": 1.25,
+     "reverse_bias_V": 383.51280430163933,
+     "coil_current_end_of_pulse_over_ideal": 1.0005976164109092,
+     "coil_current_phase_shift_deg": 1.0221034511199554,
+     "diode_reverse_voltage_peak_V": 689.941015112281,
+     "diode_forward_voltage_peak_V": -77.67773542154589,
+     "open_branch_current_peak_A": 0.0017680703565667525,
+     "heat_per_open_diode_in_pulse_W": 0.007044707058784645
+    }
+   ]
+  },
+  "settling": {
+   "turn_on_time_to_forward_voltage_s": 5.200000000000001e-07,
+   "turn_on_time_to_95_percent_of_the_stored_charge_s": 1.95e-05,
+   "rf_charge_per_half_cycle_at_20mm_C": 5.8379227880475825e-08,
+   "stored_charge_at_the_chosen_bias_C": 3.25e-07,
+   "turn_off_time_to_99_percent_of_bias_s": 0.0029487999999999997,
+   "turn_off_time_to_tank_voltage_s": 0.001555,
+   "feed_time_constant_s": 0.0006300249999999999,
+   "charge_integrated_check_C": 4.472324375337358e-06
+  },
+  "heat": [
+   {
+    "depth_mm": 5,
+    "diodes_conducting": 0,
+    "rf_heat_in_bank_during_pulse_W": 0.0,
+    "rf_heat_in_bank_average_W": 0.0,
+    "rf_heat_per_coarse_diode_during_pulse_W": 0.08694263990327022,
+    "bias_heat_if_always_on_W": 0.0,
+    "bias_heat_gated_to_the_echo_train_W": 0.0,
+    "total_average_gated_W": 0.0,
+    "duty_rf": 0.004350000000000001,
+    "duty_train": 0.1257
+   },
+   {
+    "depth_mm": 10,
+    "diodes_conducting": 9,
+    "rf_heat_in_bank_during_pulse_W": 0.9207531926028637,
+    "rf_heat_in_bank_average_W": 0.003895194795768141,
+    "rf_heat_per_coarse_diode_during_pulse_W": 0.1818771738474792,
+    "bias_heat_if_always_on_W": 0.405,
+    "bias_heat_gated_to_the_echo_train_W": 0.051281733615221994,
+    "total_average_gated_W": 0.05517692841099014,
+    "duty_rf": 0.004230443974630022,
+    "duty_train": 0.1266215644820296
+   },
+   {
+    "depth_mm": 15,
+    "diodes_conducting": 16,
+    "rf_heat_in_bank_during_pulse_W": 4.45200301519927,
+    "rf_heat_in_bank_average_W": 0.020069238207637854,
+    "rf_heat_per_coarse_diode_during_pulse_W": 0.34123136882964455,
+    "bias_heat_if_always_on_W": 0.7200000000000001,
+    "bias_heat_gated_to_the_echo_train_W": 0.09308413186813189,
+    "total_average_gated_W": 0.11315337007576974,
+    "duty_rf": 0.004507912087912088,
+    "duty_train": 0.1292835164835165
+   },
+   {
+    "depth_mm": 20,
+    "diodes_conducting": 24,
+    "rf_heat_in_bank_during_pulse_W": 6.172313530162883,
+    "rf_heat_in_bank_average_W": 0.044618623436577916,
+    "rf_heat_per_coarse_diode_during_pulse_W": 0.2571797304234535,
+    "bias_heat_if_always_on_W": 1.0800000000000003,
+    "bias_heat_gated_to_the_echo_train_W": 0.14573327231121286,
+    "total_average_gated_W": 0.19035189574779077,
+    "duty_rf": 0.00722883295194508,
+    "duty_train": 0.13493821510297482
+   }
+  ],
+  "verdict": {
+   "part": "MACOM MA4P7470F-1072T (non-magnetic ceramic MELF, sold for MRI coils)",
+   "diodes": 31,
+   "reverse_bias_V": 347.81722653357906,
+   "largest_diode_voltage_V": 664.014705200469,
+   "forward_current_per_diode_A": 0.05,
+   "smallest_q": 67.06961951306768,
+   "reverse_bias_fraction_needed_in_simulation": 1.0
+  }
+ },
+ "figures": [
+  "fig_bank.png"
+ ],
+ "notes": [
+  "Every number is from a model; nothing has been built or measured.",
+  "The diode model keeps the stored charge (transit time = carrier lifetime) but not the change of the I-region resistance with bias current; the 0.80 ohm of the maker's page is used at every bias."
+ ],
+ "status": "pass",
+ "basis_sha256": "c46ee68b57e5daf72fc02817061b62ce2c2ac14857e9a230d7c51603a714cf03",
+ "versions": {
+  "python": "3.13.17",
+  "numpy": "2.4.3",
+  "scipy": "1.17.1"
+ },
+ "machine": "local",
+ "runtime_s": 20.3,
+ "command": "python studies/validation/S11_capacitor_bank/run.py"
+}
