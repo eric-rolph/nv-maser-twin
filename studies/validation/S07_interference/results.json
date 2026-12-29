@@ -1,0 +1,1392 @@
+{
+ "id": "S07",
+ "title": "Interference with the body as antenna",
+ "quick": false,
+ "seed": 7,
+ "inputs": {
+  "plate_larmor_Hz": {
+   "value": [
+    2936500.0,
+    2696500.0,
+    2441300.0,
+    2186000.0
+   ],
+   "source": "design_basis.yaml"
+  },
+  "plate_depth_m": {
+   "value": [
+    0.005,
+    0.01,
+    0.015,
+    0.02
+   ],
+   "source": "design_basis.yaml"
+  },
+  "coil_resistance_total_ohm": {
+   "value": [
+    0.1094,
+    0.1051,
+    0.1002,
+    0.09521
+   ],
+   "source": "design_basis.yaml"
+  },
+  "coil_inductance_H": {
+   "value": 4.96e-07,
+   "source": "design_basis.yaml"
+  },
+  "coil_q_model": {
+   "value": [
+    83.7,
+    80.1,
+    76.0,
+    71.6
+   ],
+   "source": "design_basis.yaml"
+  },
+  "seq_slice_bandwidth_Hz": {
+   "value": [
+    54700.0,
+    53800.0,
+    50000.0,
+    34400.0
+   ],
+   "source": "design_basis.yaml"
+  },
+  "seq_echo_spacing_s": {
+   "value": [
+    0.000419,
+    0.000434,
+    0.000456,
+    0.000504
+   ],
+   "source": "design_basis.yaml"
+  },
+  "seq_echo_count": {
+   "value": [
+    147,
+    138,
+    129,
+    117
+   ],
+   "source": "design_basis.yaml"
+  },
+  "seq_repetition_time_s": {
+   "value": [
+    0.49,
+    0.473,
+    0.455,
+    0.437
+   ],
+   "source": "design_basis.yaml"
+  },
+  "rf_dead_time_passive_s": {
+   "value": [
+    0.0001915,
+    0.000199,
+    0.0002081,
+    0.0002186
+   ],
+   "source": "design_basis.yaml"
+  },
+  "rf_pulse_180_s": {
+   "value": [
+    1.45e-05,
+    1.45e-05,
+    1.59e-05,
+    2.7e-05
+   ],
+   "source": "design_basis.yaml"
+  },
+  "rx_system_noise_temperature_max_K": {
+   "value": 325.0,
+   "source": "design_basis.yaml"
+  },
+  "emi_noise_with_subject_max_ratio": {
+   "value": 1.25,
+   "source": "design_basis.yaml"
+  },
+  "emi_noise_with_subject_goal_ratio": {
+   "value": 1.1,
+   "source": "design_basis.yaml"
+  },
+  "emi_hardware_rejection_min_dB": {
+   "value": 40.0,
+   "source": "design_basis.yaml"
+  },
+  "emi_reference_channels_min_count": {
+   "value": 2,
+   "source": "design_basis.yaml"
+  },
+  "emi_standard_frequency_inside_band_Hz": {
+   "value": 2500000.0,
+   "source": "design_basis.yaml"
+  },
+  "coil_turns_count": {
+   "value": 5,
+   "source": "design_basis.yaml"
+  },
+  "coil_radius_inner_m": {
+   "value": 0.009,
+   "source": "design_basis.yaml"
+  },
+  "coil_radius_outer_m": {
+   "value": 0.018,
+   "source": "design_basis.yaml"
+  },
+  "coil_wire_diameter_m": {
+   "value": 0.001,
+   "source": "design_basis.yaml"
+  },
+  "coil_wire_centre_to_skin_m": {
+   "value": 0.0012,
+   "source": "design_basis.yaml"
+  },
+  "head_cover_thickness_m": {
+   "value": 0.0007,
+   "source": "design_basis.yaml"
+  },
+  "rf_shield_behind_coil_m": {
+   "value": 0.0045,
+   "source": "design_basis.yaml"
+  },
+  "sys_tether_length_m": {
+   "value": 2.0,
+   "source": "design_basis.yaml"
+  },
+  "plate_gradient_T_per_m": {
+   "value": [
+    1.061,
+    1.177,
+    1.209,
+    1.181
+   ],
+   "source": "design_basis.yaml"
+  },
+  "ground contact ohm, screen leakage, coil balance, converter guard band Hz": {
+   "value": [
+    50.0,
+    0.03,
+    0.02,
+    100000.0
+   ],
+   "source": "parsed from the texts of REQ-EMI-002 and REQ-EMI-005"
+  },
+  "coil resistance of the second verification ohm": {
+   "value": [
+    0.1163,
+    0.1124,
+    0.1081,
+    0.1036
+   ],
+   "source": "signal report 4.2 (35 um foil); used for the second case of the thermal reference"
+  },
+  "geometry and dielectrics not in the YAML": {
+   "value": {
+    "board": [
+     0.082,
+     0.106
+    ],
+    "former_r": 0.022,
+    "eps_cover": 2.9,
+    "eps_former": 4.5,
+    "screen_gap": 0.00013,
+    "housing_depth": 0.038,
+    "tether_d": 0.013,
+    "base": [
+     0.3,
+     0.25,
+     0.12
+    ],
+    "body": [
+     0.35,
+     0.2,
+     1.75
+    ],
+    "sole": 0.02,
+    "couch": 0.6
+   },
+   "source": "board 82 x 106 mm, former 44 mm, permittivities 2.9 and 4.5, 0.13 mm more for the screen: second verification, safety report 4.6 and 4.7 (E); housing depth, tether 13 mm, base unit 300 x 250 x 120 mm: system memo 4.2 (E); body as a box 0.35 x 0.20 x 1.75 m (E), soles 20 mm, couch 0.6 m (E)"
+  },
+  "man-made noise: c, d of Fam = c - d log10(f/MHz); upper decile with time and with location, dB": {
+   "value": {
+    "business": [
+     76.8,
+     27.7,
+     11.0,
+     8.4
+    ],
+    "residential": [
+     72.5,
+     27.7,
+     10.6,
+     5.8
+    ],
+    "rural": [
+     67.2,
+     27.7,
+     9.2,
+     6.8
+    ]
+   },
+   "source": "L: Rec. ITU-R P.372-7, Table 1 and Table 2, read in the PDF (the rural location decile 6.8 is from memory, UNVERIFIED); later editions keep the table"
+  },
+  "allocations 2065 to 3230 kHz, Region 2 and United States": {
+   "value": [
+    [
+     2065,
+     2107,
+     "maritime mobile"
+    ],
+    [
+     2107,
+     2170,
+     "fixed, mobile"
+    ],
+    [
+     2170,
+     2173.5,
+     "maritime mobile"
+    ],
+    [
+     2173.5,
+     2190.5,
+     "mobile, distress and calling (2182 kHz)"
+    ],
+    [
+     2190.5,
+     2194,
+     "maritime mobile"
+    ],
+    [
+     2194,
+     2300,
+     "fixed, mobile"
+    ],
+    [
+     2300,
+     2495,
+     "fixed, mobile, broadcasting (120 m tropical band)"
+    ],
+    [
+     2495,
+     2505,
+     "standard frequency and time signal (2500 kHz)"
+    ],
+    [
+     2505,
+     2850,
+     "fixed, mobile"
+    ],
+    [
+     2850,
+     3025,
+     "aeronautical mobile (R)"
+    ],
+    [
+     3025,
+     3155,
+     "aeronautical mobile (OR)"
+    ],
+    [
+     3155,
+     3230,
+     "fixed, mobile"
+    ]
+   ],
+   "source": "L: FCC Online Table of Frequency Allocations, 47 CFR 2.106, read in the PDF"
+  },
+  "standard-frequency transmitter on 2.5 MHz, W": {
+   "value": 2500.0,
+   "source": "L: NIST page of radio station WWV, as cited by the design basis (not re-opened here)"
+  },
+  "conducted emission limit of class B equipment, 0.5 to 5 MHz, quasi-peak dB(uV) in 9 kHz": {
+   "value": 56.0,
+   "source": "CISPR 32 / 15 as quoted by two application notes found by search; the standard itself was not opened: UNVERIFIED"
+  },
+  "reference channels: electrode buffer noise V/rtHz; reference coil": {
+   "value": [
+    5e-09,
+    {
+     "turns": 10,
+     "radius": 0.005,
+     "q": 30.0,
+     "preamp": 1e-09
+    }
+   ],
+   "source": "E: junction-FET buffer class; a 10-turn 10 mm coil, tuned (Q 30) or not"
+  },
+  "base unit to earth": {
+   "value": {
+    "floating, 100 pF across the isolation": 1e-10,
+    "floating, 1 nF across the isolation": 1e-09,
+    "base unit earthed": null
+   },
+   "source": "E: capacitance across a supply with two means of patient protection is of the order 0.1 to 1 nF; no data sheet opened"
+  },
+  "published noise with a subject, x thermal: unshielded, and after grounding and shielding": {
+   "value": {
+    "unmitigated": [
+     55.0,
+     85.0
+    ],
+    "mitigated": [
+     1.2,
+     1.25
+    ]
+   },
+   "source": "L via the receive memo 4.6 and VI claim 26 (Lena 2026); not re-opened here"
+  },
+  "motion: breathing and tremor as fractions of the body voltage and of the coil-to-skin coupling": {
+   "value": {
+    "breathing_hz": 0.25,
+    "breathing": 0.05,
+    "tremor_hz": [
+     8.0,
+     12.0
+    ],
+    "tremor": 0.005
+   },
+   "source": "E: no measured data opened; swept below"
+  },
+  "injected test tone between subject and head ground, V r.m.s.": {
+   "value": 0.1,
+   "source": "E: 0.25 mA through the 150 pF between skin and head ground, far below the 10 mA of REQ-SAF-005"
+  }
+ },
+ "validation": [
+  {
+   "name": "capacitance of a sphere, panel method",
+   "reference": "4 pi eps0 R",
+   "value": 1.113328164589056e-11,
+   "expected": 1.1126500554478705e-11,
+   "error": 0.0006094541027210763,
+   "tolerance": 0.01,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "capacitance of a sphere over a ground plane (image charges)",
+   "reference": "image series, Smythe 5.08",
+   "value": 1.3948374478396616e-11,
+   "expected": 1.393767655293783e-11,
+   "error": 0.0007675544355010427,
+   "tolerance": 0.01,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "parallel plates: charge density at the centre of a plate between two earthed plates 5 mm away",
+   "reference": "2 eps0 V / d",
+   "value": 3.5416745927974684e-09,
+   "expected": 3.54167512512e-09,
+   "error": 1.5030247353247327e-07,
+   "tolerance": 0.01,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "coaxial cylinders, finite volumes",
+   "reference": "2 pi eps0 L / ln(b/a)",
+   "value": 4.0107788978135427e-13,
+   "expected": 4.0130367930986824e-13,
+   "error": 0.000562640065753363,
+   "tolerance": 0.01,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "parallel plates with two dielectric layers, finite volumes",
+   "reference": "series capacitors",
+   "value": 7.218535035344125e-12,
+   "expected": 7.218535035344127e-12,
+   "error": 2.2381094307670876e-16,
+   "tolerance": 1e-06,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "ring of round wire over a plane, finite volumes on the cell size of the study",
+   "reference": "wire over a plane, 2 pi eps0 / acosh(h/a) per length",
+   "value": 3.0985577707215892e-12,
+   "expected": 3.1003086797955358e-12,
+   "error": 0.0005647531438908222,
+   "tolerance": 0.01,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "field strength of F_a = 0 dB at 1 MHz in 1 Hz (dB below 1 uV/m)",
+   "reference": "Rec. ITU-R P.372-7 equation (7): E_n = F_a + 20 log f_MHz + B - 95.5",
+   "value": 95.5068040590651,
+   "expected": 95.5,
+   "error": 0.006804059065103729,
+   "tolerance": 0.05,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "cancellation of synthetic interference of known coupling: one interferer, one reference",
+   "reference": "Wiener residual 1 + h^T (I + G^H G / s^2)^-1 h*, times (1 - K/N) for the fit on the same record",
+   "value": 1.3130691962484036,
+   "expected": 1.3123965469820267,
+   "error": 0.0005125350778495321,
+   "tolerance": 0.05,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "cancellation of synthetic interference of known coupling: one interferer, weak reference",
+   "reference": "Wiener residual 1 + h^T (I + G^H G / s^2)^-1 h*, times (1 - K/N) for the fit on the same record",
+   "value": 1.7949980848538416,
+   "expected": 1.8011962463056976,
+   "error": 0.0034411361141622574,
+   "tolerance": 0.05,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "cancellation of synthetic interference of known coupling: two interferers, two references",
+   "reference": "Wiener residual 1 + h^T (I + G^H G / s^2)^-1 h*, times (1 - K/N) for the fit on the same record",
+   "value": 1.241025603606003,
+   "expected": 1.2465310805740382,
+   "error": 0.004416638344468589,
+   "tolerance": 0.05,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "inductance of the five turns over the foil (H)",
+   "reference": "coil_inductance_H of the basis; loops with images, elliptic integrals",
+   "value": 4.964683712179061e-07,
+   "expected": 4.96e-07,
+   "error": 0.0009442968102945131,
+   "tolerance": 0.02,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "field in front of a conducting disc in a uniform field: near-disc expansion against the exact value on the axis",
+   "reference": "oblate-spheroidal solution of a disc broadside to a uniform field",
+   "value": 0.10892754356590398,
+   "expected": 0.10839952239366646,
+   "error": 0.004871065486063161,
+   "tolerance": 0.01,
+   "relative": true,
+   "passed": true
+  }
+ ],
+ "requirements": [
+  {
+   "id": "REQ-EMI-001",
+   "quantity": "noise after all mitigation in a room that gives 85 x thermal with none (hardware at the values of REQ-EMI-002, electrode and tuned reference coil, weights per shot, coupling drifting with breathing and tremor)",
+   "value": 1.0565984660106793,
+   "unit": "x thermal",
+   "limit": 1.25,
+   "comparison": "<=",
+   "passed": true,
+   "note": "goal 1.1; the 85 x is the worst published level with a subject"
+  },
+  {
+   "id": "REQ-EMI-001",
+   "quantity": "the same with the hardware rejection absent (references alone)",
+   "value": 1.131478235911606,
+   "unit": "x thermal",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "information"
+  },
+  {
+   "id": "REQ-EMI-001",
+   "quantity": "the same with the references absent (hardware alone)",
+   "value": 5.9008953637151125,
+   "unit": "x thermal",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "information; the remainder is the magnetic share, which no screen or balance removes"
+  },
+  {
+   "id": "REQ-EMI-002",
+   "quantity": "hardware rejection of the body path with ground contact 50 ohm, screen leakage 0.03 and coil balance 0.02",
+   "value": 79.66135053663861,
+   "unit": "dB",
+   "limit": 40.0,
+   "comparison": ">=",
+   "passed": true,
+   "note": "standing subject, isolated base unit; capacitance-matrix model"
+  },
+  {
+   "id": "REQ-EMI-002",
+   "quantity": "the same with one of the three lost: ground contact / screen / balance",
+   "value": [
+    60.45581402355977,
+    49.18797707000495,
+    51.22711344371793
+   ],
+   "unit": "dB",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "information"
+  },
+  {
+   "id": "REQ-EMI-002",
+   "quantity": "share of the rejection that the 50 ohm ground contact gives on its own",
+   "value": 20.753739977084283,
+   "unit": "dB",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "information: the foil and the screen already tie the head ground to the skin capacitively"
+  },
+  {
+   "id": "REQ-EMI-002",
+   "quantity": "coil balance of a symmetric feed with equal capacitors (the requirement asks for 0.02)",
+   "value": 0.02813123111081896,
+   "unit": "-",
+   "limit": 0.02,
+   "comparison": "<=",
+   "passed": false,
+   "note": "the outer turns carry more capacitance; the null lies at 0.528 of the tank voltage, not at one half"
+  },
+  {
+   "id": "REQ-EMI-003",
+   "quantity": "noise with one coil and one electrode against four far interferers, no hardware rejection",
+   "value": 1.1378759174155313,
+   "unit": "x thermal",
+   "limit": 1.25,
+   "comparison": "<=",
+   "passed": true,
+   "note": "far sources reach the head by two paths only (body voltage, uniform field), so two references serve any number of them"
+  },
+  {
+   "id": "REQ-EMI-003",
+   "quantity": "noise with one coil and one electrode against three near interferers with independent couplings",
+   "value": 29.794177929496314,
+   "unit": "x thermal",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "information: as many references as independent couplings are needed, which is the wording of the requirement"
+  },
+  {
+   "id": "REQ-EMI-003",
+   "quantity": "reference channels used in the reference configuration",
+   "value": 2,
+   "unit": "-",
+   "limit": 2,
+   "comparison": ">=",
+   "passed": true,
+   "note": ""
+  },
+  {
+   "id": "REQ-EMI-004",
+   "quantity": "noise with weights fitted on every shot, no hardware rejection, coil-to-skin coupling moving by 5 %",
+   "value": 1.1187034377869314,
+   "unit": "x thermal",
+   "limit": 1.25,
+   "comparison": "<=",
+   "passed": true,
+   "note": "a lift of 0.1 mm changes that coupling by 23 %"
+  },
+  {
+   "id": "REQ-EMI-004",
+   "quantity": "noise with the weights of the first shot kept, same case (mean over the shots; worst shot)",
+   "value": [
+    3.5842403801111047,
+    7.0291704312177785
+   ],
+   "unit": "x thermal",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "information: this is why the weights are re-fitted; with the full hardware rejection kept weights cost little"
+  },
+  {
+   "id": "REQ-EMI-005",
+   "quantity": "noise with a converter line of class B level 100 kHz from the station centre, no mitigation",
+   "value": 1.0000000001986573,
+   "unit": "x thermal",
+   "limit": 1.1,
+   "comparison": "<=",
+   "passed": true,
+   "note": "the line is taken at the full conducted limit between body and head ground"
+  },
+  {
+   "id": "REQ-EMI-005",
+   "quantity": "noise with the same line at the station centre: no mitigation; hardware as required",
+   "value": [
+    149.9968692092629,
+    1.0144150096337528
+   ],
+   "unit": "x thermal",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "information: inside the band the line must be absent, blanked or cancelled"
+  },
+  {
+   "id": "REQ-EMI-006",
+   "quantity": "noise at the station that contains 2.5 MHz (13.8 mm) with a 1 mV/m carrier, hardware as required and references",
+   "value": 0.9993223152986652,
+   "unit": "x thermal",
+   "limit": 1.25,
+   "comparison": "<=",
+   "passed": true,
+   "note": "1 mV/m is above the free-space field of the 2.5 kW station beyond 350 km"
+  },
+  {
+   "id": "REQ-EMI-006",
+   "quantity": "depth at which the Larmor frequency is 2.5 MHz",
+   "value": 13.849921630094045,
+   "unit": "mm",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "information; the basis says about 13.9 mm"
+  },
+  {
+   "id": "REQ-EMI-006",
+   "quantity": "allocations at the four stations (5 / 10 / 15 / 20 mm)",
+   "value": [
+    "aeronautical mobile (R)",
+    "fixed, mobile",
+    "fixed, mobile, broadcasting (120 m tropical band)",
+    "mobile, distress and calling (2182 kHz)"
+   ],
+   "unit": "-",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "information: the 20 mm station lies in the distress and calling band around 2182 kHz, the 5 mm station in an aeronautical mobile (R) band"
+  }
+ ],
+ "outputs": {
+  "near_field": {
+   "coil_to_skin_pF_per_turn": [
+    4.66126321927932,
+    4.802540091782235,
+    5.7256453496322655,
+    6.767248337247338,
+    9.892188784775078
+   ],
+   "coil_to_skin_pF": 31.848885782716238,
+   "turn_voltage_shares": [
+    0.12342726929496609,
+    0.17984960201658914,
+    0.22194661295903015,
+    0.24466963668028036,
+    0.23010687904913435
+   ],
+   "effective_pF_single_ended_inner_end_earthed": 16.820391257933785,
+   "effective_pF_symmetric_feed": 0.8959483665756667,
+   "balance_single_ended": 0.5281312311108189,
+   "balance_symmetric_feed": 0.02813123111081896,
+   "electrical_zero_that_nulls_the_coil": 0.5281312311108189,
+   "foil_to_skin_pF": {
+    "no screen, hollow front": 15.130969931661573,
+    "no screen, solid front": 35.27627186456793,
+    "comb 2 mm pitch, 0.5 mm slots": 11.74855969643696,
+    "comb 2 mm pitch, 0.2 mm slots": 11.685281759850836,
+    "comb 1 mm pitch, 0.1 mm slots": 11.680571902569557
+   },
+   "screens": {
+    "comb 2 mm pitch, 0.5 mm slots": {
+     "coil_to_skin_pF": 2.088944153284932,
+     "leakage": 0.07895021861728019,
+     "leakage_of_the_total": 0.06558923811452647,
+     "screen_to_skin_pF": 54.95740969373098,
+     "coil_to_screen_pF": 156.6482314098993
+    },
+    "comb 2 mm pitch, 0.2 mm slots": {
+     "coil_to_skin_pF": 0.4180116062076311,
+     "leakage": 0.018001091545918155,
+     "leakage_of_the_total": 0.013124842390388356,
+     "screen_to_skin_pF": 57.699262274245044,
+     "coil_to_screen_pF": 166.45395295543833
+    },
+    "comb 1 mm pitch, 0.1 mm slots": {
+     "coil_to_skin_pF": 0.1942882282484584,
+     "leakage": 0.00797117192680307,
+     "leakage_of_the_total": 0.006100314766863675,
+     "screen_to_skin_pF": 58.01080788591969,
+     "coil_to_screen_pF": 168.39383203811516
+    }
+   },
+   "coil_to_foil_pF": 10.080072294213453,
+   "cells": [
+    608,
+    105
+   ],
+   "effective_capacitance_over_its_value_pressed_on_when_the_head_lifts_by_mm": {
+    "0.05": 0.870177632255451,
+    "0.1": 0.7724908808789338,
+    "0.3": 0.5409095588517396,
+    "1": 0.2774878439971615
+   }
+  },
+  "far_field": {
+   "standing": {
+    "panels": 2260,
+    "maxwell_matrix_pF": [
+     [
+      122.63817571225725,
+      -17.186736104499367,
+      -7.0414623453389344
+     ],
+     [
+      -17.186736104499367,
+      17.834322975645087,
+      -0.5676585046076174
+     ],
+     [
+      -7.0414623453389344,
+      -0.5676585046076174,
+      36.04033714729461
+     ]
+    ],
+    "order": [
+     "body",
+     "head plate",
+     "tether and base unit"
+    ],
+    "body_to_earth_pF": 98.40997726241895,
+    "body_to_head_plate_pF": 17.186736104499367,
+    "body_to_tether_and_base_pF": 7.0414623453389344,
+    "tether_and_base_to_earth_pF": 28.431216297348058,
+    "induced_charge_pC_per_V_per_m": [
+     49.28971569715521,
+     0.08688613027114583,
+     30.181410741411526
+    ],
+    "floating_potentials_V_per_V_per_m": [
+     0.5334393637293087,
+     0.5491891737187377,
+     0.9503061999602807
+    ]
+   },
+   "lying on a couch": {
+    "panels": 2260,
+    "maxwell_matrix_pF": [
+     [
+      85.768592377573,
+      -17.32770528223201,
+      -8.797238794437282
+     ],
+     [
+      -17.32770528223201,
+      17.747594134252797,
+      -0.27819899097501694
+     ],
+     [
+      -8.797238794437282,
+      -0.27819899097501694,
+      38.19790045679784
+     ]
+    ],
+    "order": [
+     "body",
+     "head plate",
+     "tether and base unit"
+    ],
+    "body_to_earth_pF": 59.64364830090371,
+    "body_to_head_plate_pF": 17.32770528223201,
+    "body_to_tether_and_base_pF": 8.797238794437282,
+    "tether_and_base_to_earth_pF": 29.122462671385538,
+    "induced_charge_pC_per_V_per_m": [
+     40.284592553500225,
+     0.20973592269724745,
+     24.457776398085876
+    ],
+    "floating_potentials_V_per_V_per_m": [
+     0.6941418367735555,
+     0.7021597677799964,
+     0.805270647455643
+    ]
+   },
+   "short_circuit_current_of_the_earthed_standing_body_mA_per_V_per_m_per_MHz": {
+    "panel model (box 0.35 x 0.20 x 1.75 m)": 0.3096964174634246,
+    "0.108 h^2 (empirical, Gandhi and others)": 0.33075
+   }
+  },
+  "circuit": {
+   "braid_inductance_uH": 2.168898985280174,
+   "thermal_emf_pV_per_rtHz": [
+    44.312063908150336,
+    43.43248471708704,
+    42.40794014568498,
+    41.33848916893311
+   ],
+   "thermal_emf_second_verification_pV_per_rtHz": [
+    45.68810811469435,
+    44.915524251643774,
+    44.047996999863685,
+    43.121434034595836
+   ],
+   "unmitigated_at_2.5_MHz": {
+    "standing; floating, 100 pF across the isolation": {
+     "body_minus_head_ground_V_per_V_per_m": 0.13241584986473362,
+     "body_V_per_V_per_m": 0.42348064152866266,
+     "emf_nV_per_V_per_m": 279961.0682019699
+    },
+    "standing; floating, 1 nF across the isolation": {
+     "body_minus_head_ground_V_per_V_per_m": 0.2923998846619378,
+     "body_V_per_V_per_m": 0.32998797825901466,
+     "emf_nV_per_V_per_m": 618208.3499498867
+    },
+    "standing; base unit earthed": {
+     "body_minus_head_ground_V_per_V_per_m": 0.32181232266311405,
+     "body_V_per_V_per_m": 0.3127997231059829,
+     "emf_nV_per_V_per_m": 680393.7874911261
+    },
+    "lying on a couch; floating, 100 pF across the isolation": {
+     "body_minus_head_ground_V_per_V_per_m": 0.1997553422108489,
+     "body_V_per_V_per_m": 0.4766390396313414,
+     "emf_nV_per_V_per_m": 422334.02603636123
+    },
+    "lying on a couch; floating, 1 nF across the isolation": {
+     "body_minus_head_ground_V_per_V_per_m": 0.3217797578978801,
+     "body_V_per_V_per_m": 0.3552033803226756,
+     "emf_nV_per_V_per_m": 680324.9372253161
+    },
+    "lying on a couch; base unit earthed": {
+     "body_minus_head_ground_V_per_V_per_m": 0.34339714397212595,
+     "body_V_per_V_per_m": 0.3336903013277583,
+     "emf_nV_per_V_per_m": 726029.6357433754
+    }
+   },
+   "rejection_dB_by_ground_contact_alone": {
+    "open": 0.0,
+    "1000 ohm": 1.1224010000772227,
+    "300 ohm": 6.310934794360338,
+    "100 ohm": 14.84133378564067,
+    "50 ohm": 20.753739977084283,
+    "20 ohm": 28.68174912921593,
+    "5 ohm": 40.71742302922231
+   },
+   "rejection_dB_by_ground_contact_alone_lying_or_earthed_base": {
+    "standing; floating, 100 pF across the isolation": 20.753739977084283,
+    "standing; floating, 1 nF across the isolation": 18.354046250034546,
+    "standing; base unit earthed": 17.83176784561752,
+    "lying on a couch; floating, 100 pF across the isolation": 21.855360899972702,
+    "lying on a couch; floating, 1 nF across the isolation": 20.553514490485334,
+    "lying on a couch; base unit earthed": 20.30130473968697
+   },
+   "rejection_dB_by_screen_alone": {
+    "comb 2 mm pitch, 0.5 mm slots": 23.55351215186189,
+    "comb 2 mm pitch, 0.2 mm slots": 36.45802521408181,
+    "comb 1 mm pitch, 0.1 mm slots": 43.538769151897505,
+    "leakage 0.03 as required": 32.02157693063909
+   },
+   "rejection_dB_by_balance_alone": {
+    "symmetric feed, equal capacitors": 25.47106223283171,
+    "balance 0.02 as required": 28.434237092920675,
+    "balance 0.5 %": 40.475436919479925
+   },
+   "rejection_dB_combined": {
+    "all three at the values of the requirement": 79.66135053663861,
+    "ground contact and screen, single-ended coil": 51.22711344371793,
+    "ground contact and balance, no screen": 49.18797707000495,
+    "screen and balance, ground contact open": 60.45581402355977,
+    "screen absent or its ground lost, contact and balance kept": 49.18797707000495,
+    "all three, base unit earthed": 69.0317671127568,
+    "all three, subject lying": 77.19010745235173
+   },
+   "rejection_dB_grid": {
+    "contact open, leakage 0.1, balance 0.1": 36.018839031232645,
+    "contact open, leakage 0.1, balance 0.02": 49.99823911795302,
+    "contact open, leakage 0.03, balance 0.1": 46.47641393683939,
+    "contact open, leakage 0.03, balance 0.02": 60.45581402355977,
+    "contact open, leakage 0.01, balance 0.1": 56.018839031232645,
+    "contact open, leakage 0.01, balance 0.02": 69.99823911795302,
+    "contact 300 ohm, leakage 0.1, balance 0.1": 41.185099128121045,
+    "contact 300 ohm, leakage 0.1, balance 0.02": 55.16449921484141,
+    "contact 300 ohm, leakage 0.03, balance 0.1": 51.64267403372779,
+    "contact 300 ohm, leakage 0.03, balance 0.02": 65.62207412044816,
+    "contact 300 ohm, leakage 0.01, balance 0.1": 61.185099128121045,
+    "contact 300 ohm, leakage 0.01, balance 0.02": 75.16449921484141,
+    "contact 50 ohm, leakage 0.1, balance 0.1": 55.224375544311485,
+    "contact 50 ohm, leakage 0.1, balance 0.02": 69.20377563103186,
+    "contact 50 ohm, leakage 0.03, balance 0.1": 65.68195044991823,
+    "contact 50 ohm, leakage 0.03, balance 0.02": 79.66135053663861,
+    "contact 50 ohm, leakage 0.01, balance 0.1": 75.22437554431148,
+    "contact 50 ohm, leakage 0.01, balance 0.02": 89.20377563103186
+   }
+  },
+  "share_of_a_uniform_rf_field_that_reaches_the_coil_in_front_of_its_foil": 0.119112651730172,
+  "sources": {
+   "stations": [
+    {
+     "depth_mm": 5.0,
+     "f_MHz": 2.9365,
+     "allocation": "aeronautical mobile (R)",
+     "thermal_nV_in_the_slice_band": 10.36371929987782,
+     "business: field nV/m/rtHz": 76.65583965043481,
+     "business: body path over thermal, unmitigated, standing": 0.6541288952718516,
+     "business: body path over thermal, unmitigated, lying": 0.9862433268366072,
+     "business: magnetic pickup over thermal": 0.03832117705710666,
+     "residential: field nV/m/rtHz": 46.72456265586599,
+     "residential: body path over thermal, unmitigated, standing": 0.3987156972191441,
+     "residential: body path over thermal, unmitigated, lying": 0.6011516973638078,
+     "residential: magnetic pickup over thermal": 0.023358171361979964,
+     "rural: field nV/m/rtHz": 25.38313415163818,
+     "rural: body path over thermal, unmitigated, standing": 0.2166024346855368,
+     "rural: body path over thermal, unmitigated, lying": 0.3265758588701277,
+     "rural: magnetic pickup over thermal": 0.012689334335452681
+    },
+    {
+     "depth_mm": 10.0,
+     "f_MHz": 2.6965,
+     "allocation": "fixed, mobile",
+     "thermal_nV_in_the_slice_band": 10.07408969604996,
+     "business: field nV/m/rtHz": 79.21394337208886,
+     "business: body path over thermal, unmitigated, standing": 0.5795848288820153,
+     "business: body path over thermal, unmitigated, lying": 0.8741458312472993,
+     "business: magnetic pickup over thermal": 0.03709991812327059,
+     "residential: field nV/m/rtHz": 48.28382126118147,
+     "residential: body path over thermal, unmitigated, standing": 0.35327833828421773,
+     "residential: body path over thermal, unmitigated, lying": 0.5328241377139069,
+     "residential: magnetic pickup over thermal": 0.022613768980722655,
+     "rural: field nV/m/rtHz": 26.23020190585825,
+     "rural: body path over thermal, unmitigated, standing": 0.1919185743819974,
+     "rural: body path over thermal, unmitigated, lying": 0.28945688944025,
+     "rural: magnetic pickup over thermal": 0.012284937495070897
+    },
+    {
+     "depth_mm": 15.0,
+     "f_MHz": 2.4413,
+     "allocation": "fixed, mobile, broadcasting (120 m tropical band)",
+     "thermal_nV_in_the_slice_band": 9.482703695149395,
+     "business: field nV/m/rtHz": 82.30489285094481,
+     "business: body path over thermal, unmitigated, standing": 0.5039037504352768,
+     "business: body path over thermal, unmitigated, lying": 0.7602478482052644,
+     "business: magnetic pickup over thermal": 0.035742522168307235,
+     "residential: field nV/m/rtHz": 50.167869016049494,
+     "residential: body path over thermal, unmitigated, standing": 0.3071479285480032,
+     "residential: body path over thermal, unmitigated, lying": 0.46339911452855204,
+     "residential: magnetic pickup over thermal": 0.02178638606200796,
+     "rural: field nV/m/rtHz": 27.25371147323788,
+     "rural: body path over thermal, unmitigated, standing": 0.16685821400091705,
+     "rural: body path over thermal, unmitigated, lying": 0.25174172258093613,
+     "rural: magnetic pickup over thermal": 0.011835461450207961
+    },
+    {
+     "depth_mm": 20.0,
+     "f_MHz": 2.186,
+     "allocation": "mobile, distress and calling (2182 kHz)",
+     "thermal_nV_in_the_slice_band": 7.667147554657338,
+     "business: field nV/m/rtHz": 85.88048459798411,
+     "business: body path over thermal, unmitigated, standing": 0.43122848263546104,
+     "business: body path over thermal, unmitigated, lying": 0.6507901940629226,
+     "business: magnetic pickup over thermal": 0.034259073391650595,
+     "residential: field nV/m/rtHz": 52.347324115337386,
+     "residential: body path over thermal, unmitigated, standing": 0.2628496713072052,
+     "residential: body path over thermal, unmitigated, lying": 0.39668063564344164,
+     "residential: magnetic pickup over thermal": 0.020882169297469947,
+     "rural: field nV/m/rtHz": 28.4377011783989,
+     "rural: body path over thermal, unmitigated, standing": 0.14279317107031644,
+     "rural: body path over thermal, unmitigated, lying": 0.21549688680992893,
+     "rural: magnetic pickup over thermal": 0.011344245393131669
+    }
+   ],
+   "indoor_excess_dB_that_gives_the_published_55_and_85_x_thermal": {
+    "standing": [
+     45.06030197552663,
+     48.84142669992761
+    ],
+    "lying on a couch": [
+     41.488149797945624,
+     45.2692745223466
+    ]
+   },
+   "class_B_converter_on_the_room_wiring": {
+    "voltage_on_the_wiring_mV_in_9_kHz": 0.630957344480193,
+    "field_mV_per_m_at_1_m_if_the_wiring_acts_as_a_1_m_monopole": 0.630957344480193,
+    "body_path_over_thermal_in_9_kHz_unmitigated": 40.719335501143654
+   },
+   "carrier_at_2.5_MHz": {
+    "unmitigated": {
+     "emf_nV_per_mV_per_m": 272.4687283654557,
+     "field_uV_per_m_equal_to_thermal_in_the_slice_band": 34.802906564860805,
+     "field_uV_per_m_equal_to_thermal_in_a_5_kHz_bin": 11.005645393898677
+    },
+    "hardware as required": {
+     "emf_nV_per_mV_per_m": 0.02794411931434102,
+     "field_uV_per_m_equal_to_thermal_in_the_slice_band": 339345.23355269374,
+     "field_uV_per_m_equal_to_thermal_in_a_5_kHz_bin": 107310.38511483047
+    }
+   },
+   "standard_frequency_station_free_space_field_uV_per_m": {
+    "100 km": 3507.135583350036,
+    "300 km": 1169.0451944500119,
+    "1000 km": 350.7135583350036,
+    "3000 km": 116.9045194450012
+   },
+   "depth_of_2.5_MHz_mm": 13.849921630094045
+  },
+  "receiver_model": {
+   "sample_rate_Hz": 250000.0,
+   "station_mm": 10.0,
+   "samples_per_shot": 14904,
+   "samples_in_the_acquisition_windows": 7590,
+   "window_s": 0.00022049999999999994,
+   "echoes": 138
+  },
+  "virtual_receiver": {
+   "reference_sensitivity_over_primary": {
+    "electrode": {
+     "no hardware rejection": 3.6271566725890345,
+     "hardware as required": 3192.691198210447
+    },
+    "reference coil": {
+     "untuned reference coil": 0.0947715871421119,
+     "tuned reference coil": 2.8431476142633567
+    }
+   },
+   "magnetic_share_of_the_unmitigated_interference_far_source": 0.06401119607432465,
+   "noise_after_mitigation_at_85_x_unmitigated": {
+    "no mitigation at all": {
+     "noise_x_thermal": 94.6127671870844,
+     "echo_amplitude_kept": null
+    },
+    "hardware as required, no references": {
+     "noise_x_thermal": 5.9008953637151125,
+     "echo_amplitude_kept": null
+    },
+    "hardware as required, electrode and tuned coil, per shot": {
+     "noise_x_thermal": 1.0565984660106793,
+     "echo_amplitude_kept": 0.9992936836141696
+    },
+    "hardware as required, electrode and untuned coil, per shot": {
+     "noise_x_thermal": 2.6848500388414553,
+     "echo_amplitude_kept": 1.018078549791263
+    },
+    "no hardware rejection, electrode and tuned coil, per shot": {
+     "noise_x_thermal": 1.131478235911606,
+     "echo_amplitude_kept": 0.9999362732309979
+    },
+    "no hardware rejection, electrode only, per shot": {
+     "noise_x_thermal": 3.9679131770119476,
+     "echo_amplitude_kept": 1.0004386896683108
+    },
+    "no hardware rejection, coil only, per shot": {
+     "noise_x_thermal": 50.488664758973876,
+     "echo_amplitude_kept": 0.9697855866448587
+    },
+    "screen only (ground contact open, single-ended), electrode and tuned coil": {
+     "noise_x_thermal": 1.0607067600546796,
+     "echo_amplitude_kept": 1.0001327557390054
+    }
+   },
+   "taps_per_reference_no_hardware_rejection": {
+    "1": 12.518873711449055,
+    "3": 1.1343315394778404,
+    "5": 1.1276155465013302,
+    "9": 1.1246938742758397
+   },
+   "stale_weights": {
+    "hardware 0 dB, coupling of the coil to the skin moves by 0.02": {
+     "weights per shot": 1.1000545860738873,
+     "weights of the first shot kept": 2.1836939323138513,
+     "worst shot with kept weights": 3.829920310342499
+    },
+    "hardware 0 dB, coupling of the coil to the skin moves by 0.05": {
+     "weights per shot": 1.1187034377869314,
+     "weights of the first shot kept": 3.5842403801111047,
+     "worst shot with kept weights": 7.0291704312177785
+    },
+    "hardware 0 dB, coupling of the coil to the skin moves by 0.2": {
+     "weights per shot": 1.5595556718083319,
+     "weights of the first shot kept": 11.657530922666254,
+     "worst shot with kept weights": 22.94871607933599
+    },
+    "hardware 20 dB, coupling of the coil to the skin moves by 0.02": {
+     "weights per shot": 1.0599445402851766,
+     "weights of the first shot kept": 1.0773276149018105,
+     "worst shot with kept weights": 1.1116255014667338
+    },
+    "hardware 20 dB, coupling of the coil to the skin moves by 0.05": {
+     "weights per shot": 1.0612092519452938,
+     "weights of the first shot kept": 1.1215991968166434,
+     "worst shot with kept weights": 1.2587490744052274
+    },
+    "hardware 20 dB, coupling of the coil to the skin moves by 0.2": {
+     "weights per shot": 1.0647602489268675,
+     "weights of the first shot kept": 1.7842837156747644,
+     "worst shot with kept weights": 2.8815430408759313
+    },
+    "hardware 80 dB, coupling of the coil to the skin moves by 0.02": {
+     "weights per shot": 1.058386960500279,
+     "weights of the first shot kept": 1.0612634000993315,
+     "worst shot with kept weights": 1.0679436213663451
+    },
+    "hardware 80 dB, coupling of the coil to the skin moves by 0.05": {
+     "weights per shot": 1.060640567450303,
+     "weights of the first shot kept": 1.0608878706365503,
+     "worst shot with kept weights": 1.0663086169815672
+    },
+    "hardware 80 dB, coupling of the coil to the skin moves by 0.2": {
+     "weights per shot": 1.058317550305268,
+     "weights of the first shot kept": 1.0616148203971514,
+     "worst shot with kept weights": 1.0670336289461897
+    },
+    "no hardware rejection, body voltage moves by 0.2 and the coil coupling not at all, kept weights": {
+     "weights of the first shot kept": 1.0951734326479323
+    }
+   },
+   "references_against_interferers_no_hardware_rejection": {
+    "far sources: 1 interferers, coil": 1.7180127644528667,
+    "far sources: 1 interferers, electrode": 1.0799471548086714,
+    "far sources: 1 interferers, coil and electrode": 1.0799448441693407,
+    "far sources: 2 interferers, coil": 18.04825889741595,
+    "far sources: 2 interferers, electrode": 20.540488866168335,
+    "far sources: 2 interferers, coil and electrode": 1.0871763238451169,
+    "far sources: 3 interferers, coil": 47.79089292465998,
+    "far sources: 3 interferers, electrode": 12.304075824607681,
+    "far sources: 3 interferers, coil and electrode": 1.127462233052114,
+    "far sources: 4 interferers, coil": 72.12696924611257,
+    "far sources: 4 interferers, electrode": 24.50916009554834,
+    "far sources: 4 interferers, coil and electrode": 1.1378759174155313,
+    "near sources: 1 interferers, coil": 1.0700349671631209,
+    "near sources: 1 interferers, electrode": 1.0879954376420307,
+    "near sources: 1 interferers, coil and electrode": 1.0478167814188368,
+    "near sources: 2 interferers, coil": 37.052754400193784,
+    "near sources: 2 interferers, electrode": 41.787075263274644,
+    "near sources: 2 interferers, coil and electrode": 1.059071600891236,
+    "near sources: 3 interferers, coil": 26.099394954793183,
+    "near sources: 3 interferers, electrode": 64.3591242135802,
+    "near sources: 3 interferers, coil and electrode": 29.794177929496314,
+    "near sources: 4 interferers, coil": 72.40066031181692,
+    "near sources: 4 interferers, electrode": 65.45806826950457,
+    "near sources: 4 interferers, coil and electrode": 35.96415769398361
+   },
+   "converter_line_of_class_B_level_between_body_and_head_ground_noise_x_thermal": {
+    "line 0 kHz from the centre, unmitigated": 149.9968692092629,
+    "line 0 kHz from the centre, hardware as required": 1.0144150096337528,
+    "line 20 kHz from the centre, unmitigated": 96.58786479156025,
+    "line 20 kHz from the centre, hardware as required": 1.0060018625403382,
+    "line 50 kHz from the centre, unmitigated": 1.0000000017017094,
+    "line 50 kHz from the centre, hardware as required": 1.0000000000000022,
+    "line 100 kHz from the centre, unmitigated": 1.0000000001986573,
+    "line 100 kHz from the centre, hardware as required": 1.0000000000000002,
+    "line 150 kHz from the centre, unmitigated": 1.0000000000896645,
+    "line 150 kHz from the centre, hardware as required": 1.0
+   },
+   "receive_filter_response_dB": {
+    "20 kHz": -3.823465091742092,
+    "50 kHz": -128.20229661489637,
+    "100 kHz": -137.53010272848053,
+    "150 kHz": -140.98493953843166
+   },
+   "in_band_line_between_body_and_head_ground_that_costs_the_goal_uV": {
+    "unmitigated": 1.9276896011143492,
+    "hardware as required": 1696.7884703934078
+   },
+   "carrier_at_2.5_MHz_in_the_band_of_its_station": {
+    "10 uV/m, unmitigated": {
+     "noise_x_thermal_without_references": 1.0111858632402795,
+     "with_references": 1.004721057955084,
+     "carrier_over_thermal_in_a_5_kHz_bin_without_references": 0.9086245869364292
+    },
+    "10 uV/m, hardware as required": {
+     "noise_x_thermal_without_references": 1.0000000111240586,
+     "with_references": 0.9992844757261683,
+     "carrier_over_thermal_in_a_5_kHz_bin_without_references": 9.447501240234863e-05
+    },
+    "100 uV/m, unmitigated": {
+     "noise_x_thermal_without_references": 1.7904905572985066,
+     "with_references": 1.008935806576157,
+     "carrier_over_thermal_in_a_5_kHz_bin_without_references": 9.08624586936429
+    },
+    "100 uV/m, hardware as required": {
+     "noise_x_thermal_without_references": 1.0000006195859046,
+     "with_references": 0.9993753161166452,
+     "carrier_over_thermal_in_a_5_kHz_bin_without_references": 0.0009447501240234863
+    },
+    "1000 uV/m, unmitigated": {
+     "noise_x_thermal_without_references": 14.880177331216556,
+     "with_references": 1.010735955326596,
+     "carrier_over_thermal_in_a_5_kHz_bin_without_references": 90.86245869364292
+    },
+    "1000 uV/m, hardware as required": {
+     "noise_x_thermal_without_references": 0.9999982803409561,
+     "with_references": 0.9993223152986652,
+     "carrier_over_thermal_in_a_5_kHz_bin_without_references": 0.009447501240234864
+    },
+    "10000 uV/m, unmitigated": {
+     "noise_x_thermal_without_references": 148.47378885431004,
+     "with_references": 1.1059954169074215,
+     "carrier_over_thermal_in_a_5_kHz_bin_without_references": 908.6245869364291
+    },
+    "10000 uV/m, hardware as required": {
+     "noise_x_thermal_without_references": 1.0001555782306462,
+     "with_references": 0.9991642163874119,
+     "carrier_over_thermal_in_a_5_kHz_bin_without_references": 0.09447501240234862
+    }
+   }
+  },
+  "acceptance_test_T_V16": {
+   "no fault": {
+    "hardware_rejection_dB": 79.66135053663861,
+    "quiet room (residential median)": {
+     "noise_x_thermal_references_off": 1.000000000509953,
+     "references_on": 0.9994505332638459,
+     "passes_as_written": true
+    },
+    "typical room (20 dB above it)": {
+     "noise_x_thermal_references_off": 1.0000000509952964,
+     "references_on": 1.0135657084324845,
+     "passes_as_written": true
+    },
+    "published unshielded scanner (85 x thermal with no mitigation)": {
+     "noise_x_thermal_references_off": 1.0000390538920731,
+     "references_on": 1.0561970701530086,
+     "passes_as_written": true
+    }
+   },
+   "ground contact open": {
+    "hardware_rejection_dB": 60.45581402355977,
+    "quiet room (residential median)": {
+     "noise_x_thermal_references_off": 1.0000000424701478,
+     "references_on": 0.9993504576990143,
+     "passes_as_written": true
+    },
+    "typical room (20 dB above it)": {
+     "noise_x_thermal_references_off": 1.0000042470058694,
+     "references_on": 1.009364356738169,
+     "passes_as_written": true
+    },
+    "published unshielded scanner (85 x thermal with no mitigation)": {
+     "noise_x_thermal_references_off": 1.003247296047041,
+     "references_on": 1.059011598152403,
+     "passes_as_written": true
+    }
+   },
+   "screen not connected": {
+    "hardware_rejection_dB": 49.18797707000495,
+    "quiet room (residential median)": {
+     "noise_x_thermal_references_off": 1.000000568679215,
+     "references_on": 0.9995640451298307,
+     "passes_as_written": true
+    },
+    "typical room (20 dB above it)": {
+     "noise_x_thermal_references_off": 1.000056866320785,
+     "references_on": 1.0107171822897385,
+     "passes_as_written": true
+    },
+    "published unshielded scanner (85 x thermal with no mitigation)": {
+     "noise_x_thermal_references_off": 1.0426429926889722,
+     "references_on": 1.0592735121023673,
+     "passes_as_written": true
+    }
+   },
+   "coil single-ended": {
+    "hardware_rejection_dB": 51.22711344371793,
+    "quiet room (residential median)": {
+     "noise_x_thermal_references_off": 1.0000003555934593,
+     "references_on": 0.999649919915206,
+     "passes_as_written": true
+    },
+    "typical room (20 dB above it)": {
+     "noise_x_thermal_references_off": 1.000035558720051,
+     "references_on": 1.0075501984779165,
+     "passes_as_written": true
+    },
+    "published unshielded scanner (85 x thermal with no mitigation)": {
+     "noise_x_thermal_references_off": 1.0268720117862886,
+     "references_on": 1.059146141069947,
+     "passes_as_written": true
+    }
+   },
+   "only the screen works": {
+    "hardware_rejection_dB": 32.02157693063909,
+    "quiet room (residential median)": {
+     "noise_x_thermal_references_off": 1.0000296142720777,
+     "references_on": 0.9994526436291429,
+     "passes_as_written": true
+    },
+    "typical room (20 dB above it)": {
+     "noise_x_thermal_references_off": 1.0029570988412435,
+     "references_on": 1.0083411854146782,
+     "passes_as_written": true
+    },
+    "published unshielded scanner (85 x thermal with no mitigation)": {
+     "noise_x_thermal_references_off": 2.352886373603418,
+     "references_on": 1.0498238981535963,
+     "passes_as_written": true
+    }
+   },
+   "injection": {
+    "tone_V_rms": 0.1,
+    "current_through_the_subject_mA": 0.11755552127583714,
+    "bin_width_Hz": 32.86338690065399,
+    "line_on_a_head_without_mitigation_uV": 239.48502167172893,
+    "by_fault": {
+     "no fault": {
+      "line_nV": 24.900658333380843,
+      "line_over_thermal_in_its_bin": 100.0092093578563,
+      "rejection_read_dB": 79.66135053663861,
+      "relative_error_of_the_reading": 0.007070416671892228
+     },
+     "ground contact open": {
+      "line_nV": 227.24150397524642,
+      "line_over_thermal_in_its_bin": 912.6763976110884,
+      "rejection_read_dB": 60.45581402355977,
+      "relative_error_of_the_reading": 0.0007747617699300484
+     },
+     "screen not connected": {
+      "line_nV": 831.5330257199428,
+      "line_over_thermal_in_its_bin": 3339.70930984243,
+      "rejection_read_dB": 49.18797707000495,
+      "relative_error_of_the_reading": 0.0002117270443576149
+     },
+     "coil single-ended": {
+      "line_nV": 657.5407670539146,
+      "line_over_thermal_in_its_bin": 2640.8993430292135,
+      "rejection_read_dB": 51.22711344371793,
+      "relative_error_of_the_reading": 0.00026775226517170806
+     },
+     "only the screen works": {
+      "line_nV": 6000.666762696045,
+      "line_over_thermal_in_its_bin": 24100.645473806562,
+      "rejection_read_dB": 32.02157693063909,
+      "relative_error_of_the_reading": 2.9339744529044097e-05
+     }
+    }
+   },
+   "ambient_test_passes_every_fault": true,
+   "head_lift_that_changes_the_coupling": {
+    "0.05": 0.870177632255451,
+    "0.1": 0.7724908808789338,
+    "0.3": 0.5409095588517396,
+    "1": 0.2774878439971615
+   },
+   "statistics": {
+    "independent_samples_per_shot": 1633.368,
+    "relative_error_of_a_noise_ratio_from_one_shot": 0.017496169632942406,
+    "shots_to_tell_the_limit_from_the_goal_at_3_sigma": 1.0
+   }
+  }
+ },
+ "figures": [
+  "fig_rejection.png",
+  "fig_cancellation.png",
+  "fig_sources.png"
+ ],
+ "notes": [
+  "Plausibility of the body model, not a solver check: the earthed standing box draws 0.31 mA per V/m per MHz; the empirical expression 0.108 h^2 f E gives 0.33 (known to this study only through a search summary of a National Academies report: UNVERIFIED).",
+  "Model, not measurement. The geometry is simplified (the body is a box, the housing is represented by the foil and the screen), the motion of the coupling and the indoor excess over the outdoor noise median are assumptions that were swept, and the magnetic share of the interference is an estimate."
+ ],
+ "status": "requirement not met",
+ "basis_sha256": "537b3af19fe9f132fa8f5f7cf0e7946ca3c20aeb97ce30dce4d09e4a83a5482e",
+ "versions": {
+  "python": "3.13.17",
+  "numpy": "2.4.3",
+  "scipy": "1.17.1"
+ },
+ "machine": "local",
+ "runtime_s": 26.0,
+ "command": "python studies/validation/S07_interference/run.py"
+}
