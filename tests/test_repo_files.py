@@ -68,12 +68,18 @@ class TestInAGitCheckout:
         (tmp_path / "docs" / "gone.md").unlink()
         assert repo_files(tmp_path, ".md") == ["docs/kept.md"]
 
-    def test_the_walk_would_find_every_file_git_lists_here(self):
-        """The fallback must not skip a directory that holds repository files."""
-        listed = _git_files(REPO)
-        if listed is None:
+    def test_the_walk_would_find_every_tracked_file_here(self):
+        """The fallback must not skip a directory that holds repository files.
+
+        Tracked files only: they do not come and go while other tests run.
+        """
+        if _git_files(REPO) is None:
             pytest.skip("not a git checkout")
-        present = {name for name in listed if (REPO / name).is_file()}
+        tracked = subprocess.run(
+            ["git", "-C", str(REPO), "ls-files", "-z"], capture_output=True, check=True
+        ).stdout.decode("utf-8").split("\0")
+        present = {name for name in tracked if name and (REPO / name).is_file()}
+        assert len(present) > 100
         assert present <= set(_walk_files(REPO))
 
 
