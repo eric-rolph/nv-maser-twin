@@ -268,7 +268,8 @@ def test_the_import_map_resolves_relative_and_package_imports(tmp_path: Path) ->
         "src/nv_maser/physics/cavity.py": "from .grid import G\nfrom ..config import C\n",
         "src/nv_maser/rl/__init__.py": "from .env import E\n",
         "src/nv_maser/rl/env.py": "def f():\n    from ..physics.cavity import x\n",
-        "src/nv_maser/api/server.py": "from nv_maser.physics import cavity\nimport os\n",
+        # Written in two parts so that the text search above does not find this line.
+        "src/nv_maser/api/server.py": "from nv_maser." + "physics import cavity\nimport os\n",
         "scripts/__init__.py": "",
         "scripts/study.py": "import nv_maser.physics.grid\nfrom nv_maser.rl import E\n",
         "tests/test_x.py": "from scripts.study import main\n",

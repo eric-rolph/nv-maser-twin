@@ -218,8 +218,8 @@ def legacy_imports(path: str, repo: Path = REPO) -> set[str]:
 
     Names are dotted (``nv_maser.physics.cavity``, ``scripts.run_sweep``). A
     package itself (``nv_maser.physics``) is reported when a name is taken
-    from it (``from nv_maser.physics import x``). Imports inside functions
-    count: they fail just the same when the module is deleted.
+    from it and not from one of its modules. Imports inside functions count:
+    they fail just the same when the module is deleted.
     """
     tree = ast.parse((repo / path).read_text(encoding="utf-8"))
     module, is_package = _dotted(path)
