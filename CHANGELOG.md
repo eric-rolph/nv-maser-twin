@@ -85,7 +85,9 @@ documentation hygiene. No physics default value was changed by this package.
   declared, which is right for both.
 - **Documentation**: four broken links and three references to files that do not exist.
   ADR-002, -003, -004, -018, -031 and -032 carry a dated status note where they
-  describe something the code does not do.
+  describe something the code does not do. Tests keep both from coming back: relative
+  links are checked in every Markdown file of the repository, and the files that the
+  guides and the ADRs name must exist or be marked `(removed)` where they are named.
 
 #### Changed
 
@@ -119,7 +121,9 @@ documentation hygiene. No physics default value was changed by this package.
   on `src/`, `tests/`, `scripts/` and `benchmarks/` (five files of other work packages
   are exempt from the sorting until they are next edited), mypy for the shell modules,
   and a coverage gate of 90 % for `pytest --cov`. A test compares the CI workflow with
-  the `Makefile`, and another fails if Python code appears outside those directories.
+  the `Makefile`. Another fails on Python code that is neither in those directories nor
+  in a folder listed under `[tool.ruff] extend-exclude`, where `studies/` and `tools/`
+  of the integration branch are recorded as not linted.
 - **CI** installs CPU-only torch, tests Python 3.11 to 3.13, runs every Monday as well
   as on push and pull request, and builds the Docker image, starts it and probes
   `/health`, `/reload` and `/shim`. The lint, test and image jobs run side by side, so
