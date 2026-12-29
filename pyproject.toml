@@ -71,6 +71,11 @@ build-backend = "setuptools.build_meta"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+# The package's copy of the design basis (python -m nv_maser.basis sync), so
+# that a wheel and the container image carry the numbers without a source tree.
+[tool.setuptools.package-data]
+nv_maser = ["basis/design_basis.yaml"]
+
 # ── Lint: the only place ruff rules are chosen ───────────────────────────────
 # CI, `make lint` and pre-commit all run plain `ruff check` on the same five
 # directories: src/, tests/, scripts/, benchmarks/ and studies/validation/.
@@ -110,6 +115,7 @@ warn_unused_ignores = true
 files = [
     "src/nv_maser/__init__.py",
     "src/nv_maser/__main__.py",
+    "src/nv_maser/basis",
     "src/nv_maser/config.py",
     "src/nv_maser/config_loader.py",
     "src/nv_maser/main.py",
