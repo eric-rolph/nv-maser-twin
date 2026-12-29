@@ -49,6 +49,34 @@ def spectral_cfg() -> SpectralConfig:
     )
 
 
+def _bursting_configuration() -> tuple[NVConfig, MaserConfig, CavityConfig, SpectralConfig]:
+    """A configuration in which the solver builds up a field and burns a hole.
+
+    The Kersten-like case of tests/test_physics_regression.py: 1.76e18 NV per
+    cm3, T2* 0.89 us, a 3.1 GHz cavity of loaded Q 7416 and a Gaussian line
+    of 8.65 MHz. It is a test case of this solver, not a device of the
+    design basis.
+    """
+    nv = NVConfig(
+        zero_field_splitting_ghz=2.88,
+        t2_star_us=0.89,
+        nv_density_per_cm3=1.76e18,
+        pump_efficiency=0.3,
+        orientation_fraction=0.25,
+        t1_ms=5.0,
+    )
+    maser = MaserConfig(cavity_q=7416, cavity_frequency_ghz=3.1, coupling_beta=0.5)
+    cavity = CavityConfig(mode_volume_cm3=0.3, fill_factor=0.03)
+    spectral = SpectralConfig(
+        enable=True,
+        n_freq_bins=51,
+        freq_range_mhz=40.0,
+        inhomogeneous_linewidth_mhz=8.65,
+        q_parameter=1.0,
+    )
+    return nv, maser, cavity, spectral
+
+
 @pytest.fixture
 def mb_cfg() -> MaxwellBlochConfig:
     return MaxwellBlochConfig(
@@ -193,44 +221,63 @@ class TestFreeRunningMaser:
         sz0 = nv_cfg.pump_efficiency / 2.0
         assert result.inversion_profile[0].max() == pytest.approx(sz0, rel=0.01)
 
-    def test_spectral_hole_develops(
-        self,
-        nv_cfg: NVConfig,
-        maser_cfg: MaserConfig,
-        cavity_cfg: CavityConfig,
-        spectral_cfg: SpectralConfig,
-    ) -> None:
-        """After masing begins, on-resonance inversion should drop below initial."""
+    def test_spectral_hole_develops(self) -> None:
+        """After masing begins, on-resonance inversion should drop below initial.
+
+        Run on a configuration in which this solver does build up a field
+        (see _bursting_configuration). With the default configuration it does
+        not, and the test asserted nothing
+        (see test_default_configuration_masing_as_its_cooperativity_says).
+        """
+        nv, maser, cavity, spectral = _bursting_configuration()
         mb = MaxwellBlochConfig(enable=True, t_max_us=100.0, n_time_points=500)
-        result = solve_spectral_maxwell_bloch(
-            nv_cfg, maser_cfg, cavity_cfg, mb, spectral_cfg,
-        )
+        result = solve_spectral_maxwell_bloch(nv, maser, cavity, mb, spectral)
+        assert result.photon_number.max() > 1, "premise: a field builds up"
         initial_on_res = result.on_resonance_inversion[0]
         final_on_res = result.on_resonance_inversion[-1]
-        # If above threshold, on-resonance inversion should decrease
-        if result.steady_state_photons > 1:
-            assert final_on_res < initial_on_res
+        assert final_on_res < initial_on_res
 
-    def test_off_resonance_preserved(
-        self,
-        nv_cfg: NVConfig,
-        maser_cfg: MaserConfig,
-        cavity_cfg: CavityConfig,
-        spectral_cfg: SpectralConfig,
-    ) -> None:
+    def test_off_resonance_preserved(self) -> None:
         """Far-off-resonance bins should be less affected than on-resonance."""
+        nv, maser, cavity, spectral = _bursting_configuration()
         mb = MaxwellBlochConfig(enable=True, t_max_us=100.0, n_time_points=500)
-        result = solve_spectral_maxwell_bloch(
-            nv_cfg, maser_cfg, cavity_cfg, mb, spectral_cfg,
-        )
-        centre = spectral_cfg.n_freq_bins // 2
+        result = solve_spectral_maxwell_bloch(nv, maser, cavity, mb, spectral)
+        assert result.photon_number.max() > 1, "premise: a field builds up"
+        centre = spectral.n_freq_bins // 2
         # Compare depletion at centre vs edge
         initial = result.inversion_profile[0]
         final = result.inversion_profile[-1]
         depletion_centre = initial[centre] - final[centre]
         depletion_edge = initial[0] - final[0]
-        if result.steady_state_photons > 1:
-            assert depletion_centre > depletion_edge
+        assert depletion_centre > 0
+        assert depletion_centre > 100 * abs(depletion_edge)
+
+    @pytest.mark.xfail(
+        strict=True,
+        raises=AssertionError,
+        reason="known legacy defect (twin-maser-dynamics): the spectral solver reports "
+        "cooperativity 5.1 for the default configuration while its photon number decays",
+    )
+    def test_default_configuration_masing_as_its_cooperativity_says(
+        self,
+        nv_cfg: NVConfig,
+        maser_cfg: MaserConfig,
+        cavity_cfg: CavityConfig,
+        spectral_cfg: SpectralConfig,
+    ) -> None:
+        """Two tests ran this case and asserted only "if it mases". It does not.
+
+        The result reports a cooperativity above 1, which is the solver's own
+        statement that the field grows. The photon number falls from the seed
+        of 1e-12 to about 4e-22 and the inversion profile does not move.
+        Either the reported cooperativity or the dynamics is wrong.
+        """
+        mb = MaxwellBlochConfig(enable=True, t_max_us=100.0, n_time_points=500)
+        result = solve_spectral_maxwell_bloch(
+            nv_cfg, maser_cfg, cavity_cfg, mb, spectral_cfg,
+        )
+        assert result.cooperativity > 1, "premise: reported as above threshold"
+        assert result.photon_number[-1] > result.photon_number[0]
 
     def test_cooperativity_consistent_with_scalar(
         self,
