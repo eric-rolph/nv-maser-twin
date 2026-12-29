@@ -12,8 +12,9 @@ study code, kept as run under `studies/design_basis/_chief/`:
 `run.py` starts the three scripts again and carries their outcome into a record of the common form.
 It adds no physics of its own.
 
-**Run.** `python -m nv_maser.results run S22` (4 to 6 min on 2 threads, nearly all of it c1; on the
-shared workstation through the job queue). `--quick` reads the committed output of c1 instead of
+**Run.** `python -m nv_maser.results run S22` (4 to 6 min on 2 threads on a free machine, nearly
+all of it c1; the committed record took 11 min beside other jobs; on the shared workstation through
+the job queue). `--quick` reads the committed output of c1 instead of
 running it and takes seconds; a quick record does not count.
 
 **What was left out.** As-built tolerances of the plate (S01), real conductors of the coil (S03),
@@ -24,7 +25,8 @@ are the numbers its own models give. It does not show that a built head reaches 
 `run.py` reads the fresh output and then puts the committed files back byte for byte. c1 also
 writes a cache of its pulse tables under `studies/design_basis/imaging/out/`; `run.py` removes what
 a run wrote there and records whether a cache was present before the run (a run that found one is
-faster and is not a computation from nothing).
+faster and is not a computation from nothing). The committed record must come from a run without a
+cache, and a test holds it to that: delete `studies/design_basis/imaging/out/` first if it exists.
 
 **What the record depends on.** Each script runs in a process of its own that reports the modules
 it loaded. The study libraries among them (the imaging panel's calculator and magnet code for c1,

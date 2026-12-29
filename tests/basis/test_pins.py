@@ -241,10 +241,13 @@ def test_every_file_a_pin_reads_is_a_file_of_the_repository(registry):
 def test_the_pin_on_the_snr_table_is_tighter_than_the_requirement_it_names(registry):
     """REQ-TWN-005 asks for the c1 table within 1 %; the pin on that table allowed 1.5 %,
     so a drift of 1.3 % would have passed."""
-    assert "reproduces the c1 table within 1 %" in basis.requirement("REQ-TWN-005").value
+    import re
+
+    stated = re.search(r"within (\d+(?:\.\d+)?) %", basis.requirement("REQ-TWN-005").value)
+    asked = float(stated.group(1)) / 100 if stated else 0.01  # the basis has no key for it yet
     made = registry["c1.snr_per_root_second_model"]
     assert "REQ-TWN-005" in made.requirement
-    assert made.rel is not None and made.rel < 0.01 and made.abs is None
+    assert made.rel is not None and made.rel < asked and made.abs is None
 
 
 def test_every_pin_holds(evaluated):

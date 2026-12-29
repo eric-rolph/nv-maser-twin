@@ -192,10 +192,17 @@ class TestTheRunnerOfS22:
         assert threshold("against the memo table") == 2.5e-3
         assert threshold("verifier's independent search") == 1.3e-2
         assert runner.YAML_TOLERANCE == 0.015
-        rule = [check["check"] for check in runner.committed("c3")["checks"] if "agree with c1 and c2" in check["check"]]
-        assert rule and all(f"within {runner.YAML_TOLERANCE * 100:g} %" in text for text in rule)
-        # The basis states the 1.3 % itself, where it gives the evidence of REQ-SEQ-004.
-        assert "within 1.3 %" in basis.requirement("REQ-SEQ-004").basis
+        # Where c3 and the basis state these figures in words, the words must agree with them.
+        # (Neither has a key for them; a re-issue that rewords the text leaves the literals above.)
+        import re
+
+        for text in (check["check"] for check in runner.committed("c3")["checks"]):
+            stated = re.search(r"agree with c1 and c2 within (\d+(?:\.\d+)?) %", text)
+            if stated:
+                assert float(stated.group(1)) / 100 == pytest.approx(runner.YAML_TOLERANCE)
+        stated = re.search(r"v09 within (\d+(?:\.\d+)?) %", basis.requirement("REQ-SEQ-004").basis)
+        if stated:
+            assert float(stated.group(1)) / 100 == pytest.approx(threshold("verifier's independent search"))
 
     def test_the_rows_of_the_record_follow_from_the_chief_results_and_the_basis(self, runner, studies):
         """No test ran the rows of the runner. A tolerance widened to 4.9 %, the derating

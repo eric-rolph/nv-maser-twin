@@ -11,11 +11,14 @@ closely. Every work package declares its pins in its own test folder.
 **Run.** `python -m nv_maser.results run S23` (about a minute; there is no shorter run).
 
 **What the record depends on.** The harness (`tests/_pins.py`, `tests/_repo_files.py`), every test
-module that declares a pin, every file a pin reads (`reads=` of the pin, for example the results of
+module that imports the harness (those that declare pins, and the tests of the harness itself),
+every file a pin reads (`reads=` of the pin, for example the results of
 c1), `requirements.yaml`, and every module of `src/` those test modules import (for example
 `src/nv_maser/constants.py`) are hashed into the record. A pin that is loosened, removed or added
 after the run makes the record stale, and the test suite then fails until it has run again. The
-counts of the test run (`outputs.tests`) are those of the moment of the run.
+counts of the test run (`outputs.tests`) are those of the moment of the run; that run leaves out
+`tests/results/test_committed_records.py`, the tests that judge the committed records, this one
+included, because a record that reports on its own judges could never recover once it is unsound.
 
 ## What the harness was checked against
 

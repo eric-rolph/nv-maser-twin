@@ -26,7 +26,7 @@
   "tests/_repo_files.py": "85e74cb707b4c7702cbb4f5a28575c40bc9f9cf1d33fd00382811cd485a2063e",
   "tests/basis/__init__.py": "491ad8a7caac1bd7ee0664d733c3323933388138702cf777bb5ff9aeb2c731a5",
   "tests/basis/test_basis_pins.py": "6f32304ee70b7997fc4aacfc5d785354846c9a6f1d33ce82c3a56f9bf628838b",
-  "tests/basis/test_pins.py": "0a1eca791499ad03d5838a04ef90cec6434e173bd348d433c230773063de2b99"
+  "tests/basis/test_pins.py": "4a81c1dff6c0656cbc05a49e143bcd456147c4435725d3d6e773b7e99bc286d0"
  },
  "validation": [
   {
@@ -460,6 +460,6 @@
   "nv_maser": "2.0.0.dev0"
  },
  "machine": "local",
- "runtime_s": 77.1,
+ "runtime_s": 68.8,
  "command": "python studies/validation/S23_regression/run.py"
 }
