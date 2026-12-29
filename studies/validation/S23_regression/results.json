@@ -18,7 +18,7 @@
  },
  "input_hashes": {
   "src/nv_maser/constants.py": "3485b8016df8a8cd2af1b025030d358975c8b7e27eeec0867e41d75dca959395",
-  "src/nv_maser/imaging/__init__.py": "2b2b17d7c0de1066f9697646780067f2b59e824f90e0618f95a6940d60aea1bd",
+  "src/nv_maser/imaging/__init__.py": "69f3ed54559603e6668b85c9deed64228bb8715512cd44a76afee8be1ff31dd5",
   "src/nv_maser/imaging/_const.py": "04666759eb15d120c175cbd941d1c8706ded1d841e4892ee585e949462f46f48",
   "src/nv_maser/imaging/_inputs.py": "4150975aee087f0ce19b3d6a4b9b3853ce964f392ad6cc03d7535288fb260f72",
   "src/nv_maser/imaging/acceptance.py": "f496f02844d94460e8a04c04ddc00c5cbf649e60bbe6cb11d53f44c51c30d243",
@@ -49,7 +49,7 @@
   "tests/imaging/_reference.py": "d932d3aed73ab73eca1df8ea64e27a5da17d4977bdd277a2032aa8a9f96e94ae",
   "tests/imaging/test_c1_table.py": "de3a054d473c16a4328ea29122fbcc88d0d0ce523bcbacc754addf014bfb0a5d",
   "tests/imaging/test_gradients.py": "b151a01f151590bc7b02f9c402929879e2090e8ec44405096d995922df3b741c",
-  "tests/imaging/test_magnets.py": "f6ead5c00af6827f36a34bfc7b51e2e336598a21db9db725084412f60b067388",
+  "tests/imaging/test_magnets.py": "4a43f95abf01cccf49f9dabcf85d7b5d649a86051b63a54100f72c9e42a15f7a",
   "tests/imaging/test_published.py": "ff82947d4fa1efb2276d7e22ffc7c56e10602da87898609082066311e04454fe"
  },
  "validation": [
@@ -1095,6 +1095,6 @@
   "nv_maser": "2.0.0.dev0"
  },
  "machine": "local",
- "runtime_s": 213.1,
+ "runtime_s": 194.6,
  "command": "python studies/validation/S23_regression/run.py"
 }
