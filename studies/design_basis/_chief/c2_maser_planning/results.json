@@ -222,6 +222,7 @@
     2294.0
    ]
   ],
+  "RF_AVERAGE_POWER_LONG_SESSION_W": 0.6,
   "RF_AVERAGE_POWER_W": 1.0,
   "RF_BRING_UP_LOSS_TO_COIL_DB": 0.1,
   "RF_COIL_CURRENT_MAX_A": 50.0,
@@ -2041,5 +2042,5 @@
   }
  ],
  "V_all_passed": true,
- "runtime_s": 0.9492547512054443
+ "runtime_s": 0.6887955665588379
 }
