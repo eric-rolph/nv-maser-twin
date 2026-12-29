@@ -1,0 +1,1589 @@
+{
+ "id": "S01",
+ "title": "Plate as built: real magnet material, tolerances, slice warp, cube sorting",
+ "quick": false,
+ "seed": 20261229,
+ "inputs": {
+  "recoil_permeability_parallel": {
+   "value": 1.05,
+   "source": "L: Vacuumschmelze brochure PD002 (2015), p. 52: reversible permeability about 1.05 for NdFeB; consistent with the Arnold N52 sheet rev. 210802 (Br max 1480 mT with HcB max 1122 kA/m is a line of slope 1.05)"
+  },
+  "recoil_permeability_perpendicular": {
+   "value": 1.15,
+   "source": "L, not from a manufacturer's sheet: Katter, IEEE Trans. Magn. 41 (2005) 3853, abstract as indexed: 1.12 to 1.17 across the easy axis, 1.03 to 1.05 along; full text not opened. The magnet memo uses 1.15. Range is run as a sensitivity"
+  },
+  "hcj_min_20C_A_per_m": {
+   "value": 875000.0,
+   "source": "L: Arnold N52 sheet rev. 210802 (11,000 Oe, 875 kA/m minimum)"
+  },
+  "hcj_temperature_coefficient_per_K": {
+   "value": -0.0062,
+   "source": "L: Arnold N52 sheet rev. 210802 (-0.62 %/C between 20 and 60 C)"
+  },
+  "opposing_field_allowance_A_per_m": {
+   "value": 150000.0,
+   "source": "L: Vacuumschmelze brochure PD002 (2015), section 5.2: about 150 kA/m of additional opposing field for long-term stability"
+  },
+  "knee_check_temperature_C": {
+   "value": 35.0,
+   "source": "brief of this study: 35 C"
+  },
+  "cube_classes": {
+   "value": {
+    "as bought": {
+     "face": 0.0002,
+     "jig": 5e-05,
+     "flat": 2e-05,
+     "br_lo": 1.42,
+     "br_hi": 1.48,
+     "moment_accept": 0.02,
+     "moment_within": 0.01,
+     "angle": 0.017453292519943295,
+     "size": 0.0001,
+     "place": false
+    },
+    "sorted": {
+     "face": 0.0002,
+     "jig": 5e-05,
+     "flat": 2e-05,
+     "br_lo": 1.42,
+     "br_hi": 1.48,
+     "moment_accept": null,
+     "moment_within": 0.005,
+     "angle": 0.008726646259971648,
+     "size": 5e-05,
+     "place": false
+    },
+    "as bought, placed by measurement": {
+     "face": 0.0002,
+     "jig": 5e-05,
+     "flat": 2e-05,
+     "br_lo": 1.42,
+     "br_hi": 1.48,
+     "moment_accept": 0.02,
+     "moment_within": 0.01,
+     "angle": 0.017453292519943295,
+     "size": 0.0001,
+     "place": true
+    },
+    "sorted, placed by measurement": {
+     "face": 0.0002,
+     "jig": 5e-05,
+     "flat": 2e-05,
+     "br_lo": 1.42,
+     "br_hi": 1.48,
+     "moment_accept": null,
+     "moment_within": 0.005,
+     "angle": 0.008726646259971648,
+     "size": 5e-05,
+     "place": true
+    }
+   },
+   "source": "REQ-PLT-008 and REQ-PLT-004 (limits read from the requirement texts; taken as uniform within the limits). E, not in the basis: spread of the moment inside one lot +-1 % (as bought), chain position in the jig +-0.05 mm, face flatness +-0.02 mm; joints uniform between the nominal 0.05 mm (the film) and the 0.10 mm maximum; lot remanence uniform in plate_remanence_range_T"
+  }
+ },
+ "validation": [
+  {
+   "name": "rigid plate (cubes split into 8 cells, chi = 0): B at 400 points of the sensitive volume against magpylib",
+   "reference": "magpylib Cuboid, largest vector error over largest |B|",
+   "value": 3.0068471027626126e-14,
+   "expected": 0.0,
+   "error": 3.0068471027626126e-14,
+   "tolerance": 0.0001,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "uniformly magnetised cuboid 4 x 6 x 10 mm: B on the axis 3 mm above the pole face against the closed form",
+   "reference": "arctangent formula of the block magnet",
+   "value": 0.14089372348736218,
+   "expected": 0.14089372348736223,
+   "error": 3.939930740508609e-16,
+   "tolerance": 1e-09,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "demagnetising factor at the centre of a cube",
+   "reference": "1/3 by symmetry",
+   "value": 0.3333333333333334,
+   "expected": 0.3333333333333333,
+   "error": 3.3306690738754696e-16,
+   "tolerance": 1e-12,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "permeable sphere in its own field (mu_r = 2, 912 cells): mean magnetisation over remanent magnetisation",
+   "reference": "closed form 1 / (1 + chi / 3)",
+   "value": 0.7523064948603102,
+   "expected": 0.75,
+   "error": 0.003075326480413606,
+   "tolerance": 0.005,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "anisotropic sphere (mu 1.05 along, 1.15 across): magnetisation along the easy axis",
+   "reference": "closed form",
+   "value": 0.9836366013023972,
+   "expected": 0.9836065573770493,
+   "error": 3.0544657437020505e-05,
+   "tolerance": 0.005,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "anisotropic sphere: magnetisation induced across the easy axis by a uniform applied field",
+   "reference": "closed form chi / (1 + chi / 3)",
+   "value": 0.14287073005120457,
+   "expected": 0.14285714285714285,
+   "error": 9.511035843204341e-05,
+   "tolerance": 0.005,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "rigid plate: B0 on the axis at the four depths against the design-basis table",
+   "reference": "plate_b0_on_axis_T (c1, magpylib)",
+   "value": 4.1897196014439864e-05,
+   "expected": 0.0,
+   "error": 4.1897196014439864e-05,
+   "tolerance": 0.0001,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "rigid plate: gradient at the four depths against the design-basis table",
+   "reference": "plate_gradient_T_per_m (c1; the table has four digits)",
+   "value": 0.0002984916587707165,
+   "expected": 0.0,
+   "error": 0.0002984916587707165,
+   "tolerance": 0.001,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "convergence with the subdivision: B0 at 10 mm with 4^3 cells per cube against 6^3",
+   "reference": "finer grid",
+   "value": 0.06319167649943504,
+   "expected": 0.0631919085004506,
+   "error": 3.671372191010265e-06,
+   "tolerance": 0.0001,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "convergence with the subdivision: gradient at 10 mm with 4^3 cells per cube against 6^3",
+   "reference": "finer grid",
+   "value": 1.17859742236881,
+   "expected": 1.1784855698293573,
+   "error": 9.49120993216571e-05,
+   "tolerance": 0.001,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "solver without symmetry (used for as-built plates) against the octant solve, 2^3 cells: B0 at 10 mm",
+   "reference": "same grid, mirror operations",
+   "value": 0.0631896267896643,
+   "expected": 0.06318962678966426,
+   "error": 6.588638917274507e-16,
+   "tolerance": 1e-09,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "rigid cassettes with 7 and 6 cubes along B0: B0 against the chief engineer's results (c1)",
+   "reference": "studies/design_basis/_chief/c1_baseline_head/results.json",
+   "value": 6.661338147750939e-15,
+   "expected": 0.0,
+   "error": 6.661338147750939e-15,
+   "tolerance": 0.0001,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "slice purity at 10 mm of the rigid nominal plate (panel's slice calculator with this field) against c1",
+   "reference": "studies/design_basis/_chief/c1_baseline_head/results.json",
+   "value": 0.5589658893606467,
+   "expected": 0.5592606172673537,
+   "error": 0.000526995639612564,
+   "tolerance": 0.005,
+   "relative": true,
+   "passed": true
+  }
+ ],
+ "requirements": [
+  {
+   "id": "REQ-PLT-002",
+   "quantity": "demagnetising field along the easy axis, worst cell of the 8 x 8 x 1 plate at 35 C (bound: half the magnetisation)",
+   "value": 576936.6687081206,
+   "unit": "A/m",
+   "limit": 643625.0,
+   "comparison": "<=",
+   "passed": true,
+   "note": "largest cell average 515 kA/m with 2.12 mm cells; allowed = minimum HcJ at 35 C less 150 kA/m"
+  },
+  {
+   "id": "REQ-PLT-003",
+   "quantity": "B0 loss when every joint is at the 0.10 mm maximum, against the share of the as-built tolerance left by the remanence band",
+   "value": 0.010975775897344664,
+   "unit": "fraction",
+   "limit": 0.009310344827586185,
+   "comparison": "<=",
+   "passed": false,
+   "note": "largest of the four depths; the basis budget is remanence 2.1 % plus joints 1 %"
+  },
+  {
+   "id": "REQ-PLT-003",
+   "quantity": "B0 and gradient change at 10 mm per 0.1 mm of joint (basis text: -2.0 % and -3.4 %)",
+   "value": [
+    -2.0355608957562055,
+    -3.467605788445316
+   ],
+   "unit": "% per 0.1 mm",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": ""
+  },
+  {
+   "id": "REQ-PLT-005",
+   "quantity": "nominal B0 with real magnet material: largest deviation from the basis table at the four depths",
+   "value": 0.002793883622499993,
+   "unit": "fraction",
+   "limit": 0.03,
+   "comparison": "<=",
+   "passed": true,
+   "note": "recoil permeability 1.05 along and 1.15 across the easy axis"
+  },
+  {
+   "id": "REQ-PLT-005",
+   "quantity": "as built, cubes as bought: largest B0 deviation from the basis table, 95th percentile of plates",
+   "value": 0.03415189662747322,
+   "unit": "fraction",
+   "limit": 0.03,
+   "comparison": "<=",
+   "passed": false,
+   "note": "yield 0.900; 20 C; lot remanence uniform over the data-sheet band"
+  },
+  {
+   "id": "REQ-PLT-005",
+   "quantity": "after one fitted scale factor, cubes as bought: largest B0 deviation, 95th percentile of plates",
+   "value": 0.007804894648859761,
+   "unit": "fraction",
+   "limit": 0.02,
+   "comparison": "<=",
+   "passed": true,
+   "note": "yield 1.000"
+  },
+  {
+   "id": "REQ-PLT-005",
+   "quantity": "after one fitted scale factor, sorted cubes: largest B0 deviation, 95th percentile of plates",
+   "value": 0.004087718132040563,
+   "unit": "fraction",
+   "limit": 0.02,
+   "comparison": "<=",
+   "passed": true,
+   "note": "yield 1.000; as built 0.947"
+  },
+  {
+   "id": "REQ-PLT-006",
+   "quantity": "nominal Larmor frequency with real magnet material: largest deviation from the basis table",
+   "value": 0.002826855964469188,
+   "unit": "fraction",
+   "limit": 0.03,
+   "comparison": "<=",
+   "passed": true,
+   "note": ""
+  },
+  {
+   "id": "REQ-PLT-007",
+   "quantity": "nominal gradient with real magnet material: largest deviation from the basis table at the four depths",
+   "value": 0.0025857144549972233,
+   "unit": "fraction",
+   "limit": 0.05,
+   "comparison": "<=",
+   "passed": true,
+   "note": ""
+  },
+  {
+   "id": "REQ-PLT-007",
+   "quantity": "as built, cubes as bought: largest gradient deviation, 95th percentile of plates",
+   "value": 0.17299026231227846,
+   "unit": "fraction",
+   "limit": 0.05,
+   "comparison": "<=",
+   "passed": false,
+   "note": "yield 0.423; after the scale fit 0.448"
+  },
+  {
+   "id": "REQ-PLT-007",
+   "quantity": "as built, sorted cubes: largest gradient deviation, 95th percentile of plates",
+   "value": 0.09491758830105917,
+   "unit": "fraction",
+   "limit": 0.05,
+   "comparison": "<=",
+   "passed": false,
+   "note": "yield 0.687; the 5 mm station is the worst: the gradient there follows the direction error of the cubes next to the axis"
+  },
+  {
+   "id": "REQ-PLT-007",
+   "quantity": "simulated fix: sorted cubes, the ones with the smallest measured deviations placed nearest to the axis; largest gradient deviation, 95th percentile",
+   "value": 0.060063144615624606,
+   "unit": "fraction",
+   "limit": 0.05,
+   "comparison": "<=",
+   "passed": false,
+   "note": "yield 0.903; by depth, 95th percentile of |deviation| [6.0, 3.7, 3.1, 2.9] %; the same rule with cubes as bought: 95th percentile 9.3 %, yield 0.719"
+  },
+  {
+   "id": "REQ-PLT-008",
+   "quantity": "slice warp over the 15 mm window at 10 mm, rms, median plate: cubes as bought and sorted",
+   "value": [
+    0.10769975755048175,
+    0.05757573848694361
+   ],
+   "unit": "mm",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "95th percentile 0.208 and 0.110 mm; ratio sorted over as bought 0.53 (basis text: half)"
+  },
+  {
+   "id": "REQ-PLT-012",
+   "quantity": "off-axis frequency shift at depth 10 mm with real magnet material: x = 10 mm and y = 10 mm",
+   "value": [
+    114222.0600066348,
+    -38113.29113724269
+   ],
+   "unit": "Hz",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "basis [114900.0, -38500.0]; nominal depth warp within 10 mm of the axis 2.03 mm"
+  },
+  {
+   "id": "REQ-PLT-012",
+   "quantity": "depth error left in the field of view at 10 mm when the nominal map with one scale factor is used, 95th percentile: as bought and sorted",
+   "value": [
+    0.8072957350838278,
+    0.42443614056954954
+   ],
+   "unit": "mm",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "slice thickness 1.07 mm (FWHM); the measured map is needed for cubes as bought"
+  }
+ ],
+ "outputs": {
+  "convergence": {
+   "2": {
+    "b0_mT": [
+     68.84146024223264,
+     63.18962678966426,
+     57.1874586800771,
+     51.19008845971107
+    ],
+    "gradient_T_per_m": [
+     1.064886416579508,
+     1.17917868796516,
+     1.209954445752226,
+     1.1806747581383918
+    ],
+    "dipole_moment_A_m2": 150.40431364466215,
+    "largest_demagnetising_field_in_a_cell_kA_per_m": 374.29702905392276
+   },
+   "4": {
+    "b0_mT": [
+     68.83979938159457,
+     63.19167649943504,
+     57.1917898824322,
+     51.19563790256058
+    ],
+    "gradient_T_per_m": [
+     1.0639394463615726,
+     1.17859742236881,
+     1.2096134936376983,
+     1.180519202054059
+    ],
+    "dipole_moment_A_m2": 150.4050320633886,
+    "largest_demagnetising_field_in_a_cell_kA_per_m": 481.20416450628545
+   },
+   "6": {
+    "b0_mT": [
+     68.83929996737331,
+     63.1919085004506,
+     57.19246485082812,
+     51.19656201482085
+    ],
+    "gradient_T_per_m": [
+     1.063743443036752,
+     1.1784855698293573,
+     1.2095459680463994,
+     1.1804854851787254
+    ],
+    "dipole_moment_A_m2": 150.4051658164176,
+    "largest_demagnetising_field_in_a_cell_kA_per_m": 514.6649126012949
+   }
+  },
+  "nominal_table_real_material": {
+   "depth_mm": [
+    5.0,
+    10.0,
+    15.0,
+    20.0
+   ],
+   "b0_rigid_mT": [
+    68.96928095432207,
+    63.332015738636215,
+    57.337597614780535,
+    51.34188755983364
+   ],
+   "b0_mT": [
+    68.83929996737331,
+    63.1919085004506,
+    57.19246485082812,
+    51.19656201482085
+   ],
+   "larmor_Hz": [
+    2931003.779896238,
+    2690552.0939559485,
+    2435110.9139519073,
+    2179820.4928616704
+   ],
+   "gradient_rigid_T_per_m": [
+    1.0613166996499557,
+    1.1769532445866926,
+    1.2090518330071935,
+    1.1808685221647435
+   ],
+   "gradient_T_per_m": [
+    1.063743443036752,
+    1.1784855698293573,
+    1.2095459680463994,
+    1.1804854851787254
+   ],
+   "b0_change_percent": [
+    -0.18846214597314503,
+    -0.22122655745526743,
+    -0.2531197154919007,
+    -0.28305454263524155
+   ],
+   "gradient_change_percent": [
+    0.22865402830245518,
+    0.1301942324142935,
+    0.04086963236116237,
+    -0.032436886819187105
+   ]
+  },
+  "permeability_variants": {
+   "isotropic 1.05": {
+    "b0_change_percent": [
+     0.08072713378080021,
+     -0.003342985833809653,
+     -0.07634333161423701,
+     -0.13913693551734774
+    ],
+    "gradient_change_percent": [
+     1.2454616411478492,
+     0.8409423635743485,
+     0.5658730070251305,
+     0.36587406135217826
+    ],
+    "dipole_moment_A_m2": 150.40248109454788
+   },
+   "1.03 along, 1.12 across": {
+    "b0_change_percent": [
+     -0.19283517694835828,
+     -0.19788651936299972,
+     -0.20532618649444778,
+     -0.2139787638697377
+    ],
+    "gradient_change_percent": [
+     -0.1542585535557639,
+     -0.12753292077335443,
+     -0.12778235994792553,
+     -0.13553060129781747
+    ],
+    "dipole_moment_A_m2": 150.74817883040433
+   },
+   "1.05 along, 1.17 across": {
+    "b0_change_percent": [
+     -0.2404131222535133,
+     -0.2645989851828401,
+     -0.2895300781924903,
+     -0.3138524152991429
+    ],
+    "gradient_change_percent": [
+     0.053978439385393706,
+     0.003621791082286663,
+     -0.05472977914614541,
+     -0.10696681769611915
+    ],
+    "dipole_moment_A_m2": 150.40550849570226
+   }
+  },
+  "dipole_moment_A_m2": {
+   "rigid": 151.26876982506835,
+   "real_material": 150.4051658164176,
+   "basis": 151.3
+  },
+  "offaxis_shift_at_10mm": {
+   "x_10mm_Hz": 114222.0600066348,
+   "y_10mm_Hz": -38113.29113724269,
+   "x_10mm_rigid_Hz": 114904.45429990301,
+   "y_10mm_rigid_Hz": -38546.232272316236,
+   "basis_Hz": [
+    114900.0,
+    -38500.0
+   ]
+  },
+  "nominal_depth_warp_within_10mm_off_axis_mm": 2.0309178010179845,
+  "demagnetising_field_along_the_easy_axis": {
+   "largest_cell_average_kA_per_m": 514.6649126012949,
+   "mean_kA_per_m": 131.75087505769085,
+   "cell_edge_mm": 2.1166666666666663,
+   "bound_half_magnetisation_kA_per_m": 576.9366687081206,
+   "hcj_min_at_35C_kA_per_m": 793.625,
+   "allowed_at_35C_kA_per_m": 643.625,
+   "fraction_of_volume_above_400_kA_per_m": 0.04513888888888889,
+   "magnet_temperature_at_which_the_worst_cell_reaches_the_allowance_C": 58.771444681788964,
+   "the_same_for_the_bound_C": 47.29277996163676
+  },
+  "sensitivities": {
+   "joints 0.10 mm": {
+    "b0_change_percent": [
+     -1.0975775897344664,
+     -1.0177804478781027,
+     -0.9521338482841979,
+     -0.8861076968110115
+    ],
+    "gradient_change_percent": [
+     -2.5329290100386204,
+     -1.733802894222658,
+     -1.57349916267292,
+     -1.4592554946481928
+    ]
+   },
+   "cubes touching": {
+    "b0_change_percent": [
+     1.1122755253728744,
+     1.031217629290504,
+     0.963799102797358,
+     0.8960057503976104
+    ],
+    "gradient_change_percent": [
+     2.55555445271185,
+     1.7650731587502522,
+     1.6022650613631617,
+     1.4839481407350696
+    ]
+   },
+   "face 1 mm further": {
+    "b0_change_percent": [
+     -1.5689226670049683,
+     -1.8750389071940043,
+     -2.113898144792903,
+     -2.2951457381338414
+    ],
+    "gradient_change_percent": [
+     2.9481073687747994,
+     1.019099410198998,
+     -0.13748462546464557,
+     -0.9543572385661503
+    ]
+   },
+   "remanence 1.42 T": {
+    "b0_change_percent": [
+     -2.0689655172413834,
+     -2.06896551724145,
+     -2.068965517241439,
+     -2.06896551724125
+    ],
+    "gradient_change_percent": [
+     -2.068965517206478,
+     -2.0689655172901,
+     -2.0689655171471366,
+     -2.0689655172282495
+    ]
+   },
+   "remanence 1.48 T": {
+    "b0_change_percent": [
+     2.0689655172413612,
+     2.068965517241339,
+     2.0689655172413834,
+     2.0689655172415167
+    ],
+    "gradient_change_percent": [
+     2.0689655173499633,
+     2.0689655170781585,
+     2.0689655173421917,
+     2.068965517175325
+    ]
+   },
+   "uniform +1 K": {
+    "b0_change_percent": [
+     -0.12,
+     -0.12,
+     -0.12,
+     -0.12
+    ],
+    "gradient_change_percent": [
+     -0.12,
+     -0.12,
+     -0.12,
+     -0.12
+    ],
+    "depth_shift_mm": [
+     -0.07765703328334773,
+     -0.06434553985376402,
+     -0.05674109098296046,
+     -0.05204288844642899
+    ],
+    "note": "the model is linear in the remanence"
+   },
+   "1 K along B0, end to end": {
+    "b0_change_percent": [
+     3.6747359777322686e-05,
+     2.9875810336754682e-05,
+     2.4616913796293716e-05,
+     2.053320335981823e-05
+    ],
+    "depth_error_on_axis_at_10mm_mm": 1.6009798385692744e-05,
+    "slice_tilt_deg": 0.0305088465530117,
+    "warp_over_window_rms_mm": 0.00227450863105668
+   },
+   "1 K across, side to side": {
+    "b0_change_percent": [
+     2.220446049250313e-14,
+     0.0,
+     -1.7763568394002505e-13,
+     8.881784197001252e-14
+    ],
+    "depth_error_on_axis_at_10mm_mm": 0.0,
+    "slice_tilt_deg": 0.016102977657514665,
+    "warp_over_window_rms_mm": 0.0012004301419655794
+   },
+   "1 K through the thickness, skin side warmer": {
+    "b0_change_percent": [
+     -0.0013410880592590324,
+     -0.0016325285667306844,
+     -0.0018640981728768047,
+     -0.0020421421705885123
+    ],
+    "depth_error_on_axis_at_10mm_mm": -0.0008748366291562453,
+    "slice_tilt_deg": 7.501858138870923e-14,
+    "warp_over_window_rms_mm": 2.958699630090863e-07
+   }
+  },
+  "cassettes": {
+   "7 along B0": {
+    "depth_mm": [
+     5.0,
+     10.0,
+     15.0,
+     20.0
+    ],
+    "b0_rigid_mT": [
+     80.76809599295272,
+     72.75793418507813,
+     64.55495131048706,
+     56.63623998472607
+    ],
+    "b0_mT": [
+     80.56932303889668,
+     72.54736876165951,
+     64.34275238000401,
+     56.42997248761638
+    ],
+    "larmor_Hz": [
+     3430438.579163517,
+     3088883.997407445,
+     2739552.123919069,
+     2402645.912132092
+    ],
+    "gradient_rigid_T_per_m": [
+     1.5446331127991209,
+     1.639814783181287,
+     1.6252755121645701,
+     1.5320705502865766
+    ],
+    "gradient_T_per_m": [
+     1.5482314261140717,
+     1.641063783047736,
+     1.6247632878277352,
+     1.530291099163389
+    ],
+    "b0_change_percent": [
+     -0.24610330553461734,
+     -0.2894054452989181,
+     -0.3287105422207337,
+     -0.3641970179611431
+    ],
+    "gradient_change_percent": [
+     0.2329558576165791,
+     0.07616713053566482,
+     -0.03151615421516096,
+     -0.11614681339934263
+    ],
+    "dipole_moment_A_m2": 131.51730952728118,
+    "largest_demagnetising_field_in_a_cell_kA_per_m": 483.95014019361696
+   },
+   "6 along B0": {
+    "depth_mm": [
+     5.0,
+     10.0,
+     15.0,
+     20.0
+    ],
+    "b0_rigid_mT": [
+     94.81496867907181,
+     83.29964297484887,
+     71.9980788879588,
+     61.5708083069163
+    ],
+    "b0_mT": [
+     94.51214493317265,
+     82.98978739588834,
+     71.6961080639962,
+     61.28693553186207
+    ],
+    "larmor_Hz": [
+     4024088.77162497,
+     3533495.847073113,
+     3052639.463780421,
+     2609443.1492952756
+    ],
+    "gradient_rigid_T_per_m": [
+     2.258311160761722,
+     2.310578695826626,
+     2.1883981941742126,
+     1.9723924719391994
+    ],
+    "gradient_T_per_m": [
+     2.2614341615666276,
+     2.3103506554067454,
+     2.1856374761811126,
+     1.9680659259451587
+    ],
+    "b0_change_percent": [
+     -0.3193839012109567,
+     -0.37197707924638834,
+     -0.4194151130511581,
+     -0.4610509149712394
+    ],
+    "gradient_change_percent": [
+     0.13828921625893553,
+     -0.009869407187579338,
+     -0.1261524525312363,
+     -0.21935522750129444
+    ],
+    "dipole_moment_A_m2": 112.63419988039719,
+    "largest_demagnetising_field_in_a_cell_kA_per_m": 487.91446243790443
+   }
+  },
+  "error_budget_cubes_as_bought_one_source_at_a_time": {
+   "lot remanence": {
+    "plates": 300,
+    "b0_mean_percent": [
+     0.030781520303612402,
+     0.03078152030349716,
+     0.030781520302186654,
+     0.030781520302743875
+    ],
+    "b0_std_percent": [
+     0.9909656121417993,
+     0.9909656121417948,
+     0.9909656121417785,
+     0.9909656121417859
+    ],
+    "gradient_mean_percent": [
+     0.030781519433388173,
+     0.03078152045718674,
+     0.03078152017531466,
+     0.030781520423937152
+    ],
+    "gradient_std_percent": [
+     0.9909656121348254,
+     0.9909656121480613,
+     0.9909656121360861,
+     0.9909656121442161
+    ],
+    "warp_window_rms_median_mm": 0.0064914507690020315
+   },
+   "cube moment": {
+    "plates": 300,
+    "b0_mean_percent": [
+     0.0287521709000369,
+     0.014150028279133513,
+     0.006279409355890996,
+     0.0020311410752635504
+    ],
+    "b0_std_percent": [
+     0.4104299666865158,
+     0.28150882909931185,
+     0.2081208602612108,
+     0.1644251607703541
+    ],
+    "gradient_mean_percent": [
+     0.2816754326916092,
+     0.12728184305069262,
+     0.060036194416875986,
+     0.02873871360360495
+    ],
+    "gradient_std_percent": [
+     2.786554088210846,
+     1.4176748174954141,
+     0.8035376251420338,
+     0.5065989259603425
+    ],
+    "warp_window_rms_median_mm": 0.03985801847034974
+   },
+   "cube direction": {
+    "plates": 300,
+    "b0_mean_percent": [
+     -0.08634917280351032,
+     -0.0532468619862286,
+     -0.036100744478645384,
+     -0.026500007010670196
+    ],
+    "b0_std_percent": [
+     0.9626669589997661,
+     0.6317828139064338,
+     0.46385629098855913,
+     0.36494359251206726
+    ],
+    "gradient_mean_percent": [
+     -0.6881374464598294,
+     -0.3001526554970488,
+     -0.1545217776326017,
+     -0.08921450211117447
+    ],
+    "gradient_std_percent": [
+     7.93092984220471,
+     3.3231064997985347,
+     1.7828021502561828,
+     1.1160535380466237
+    ],
+    "warp_window_rms_median_mm": 0.09442843108228559
+   },
+   "cube size": {
+    "plates": 300,
+    "b0_mean_percent": [
+     -0.2854906815139925,
+     -0.2778076958097097,
+     -0.2668092518318562,
+     -0.25399037599975105
+    ],
+    "b0_std_percent": [
+     0.365202221533357,
+     0.2620589050868412,
+     0.20298895202243614,
+     0.16610473035910536
+    ],
+    "gradient_mean_percent": [
+     -0.3533467702353371,
+     -0.381370754071295,
+     -0.3811412484520136,
+     -0.37016133065718765
+    ],
+    "gradient_std_percent": [
+     2.3475893111231407,
+     1.2099485952595628,
+     0.7027619237490504,
+     0.46241827739494246
+    ],
+    "warp_window_rms_median_mm": 0.03547995206330886
+   },
+   "joints": {
+    "plates": 300,
+    "b0_mean_percent": [
+     -0.5509882369072355,
+     -0.5109618239360776,
+     -0.477580504751119,
+     -0.44404730699844536
+    ],
+    "b0_std_percent": [
+     0.11512588939673425,
+     0.07324660993475265,
+     0.05482428845442875,
+     0.04443977495850541
+    ],
+    "gradient_mean_percent": [
+     -1.2608742802758688,
+     -0.8740419360347331,
+     -0.7935003711264753,
+     -0.734590549640376
+    ],
+    "gradient_std_percent": [
+     1.0784405653067433,
+     0.39740935256381393,
+     0.20193931295305534,
+     0.12628871852678242
+    ],
+    "warp_window_rms_median_mm": 0.009925680108562334
+   },
+   "position in the jig": {
+    "plates": 300,
+    "b0_mean_percent": [
+     -0.0016638476584584319,
+     -0.0008325261161856724,
+     -0.00039613350886524845,
+     -0.00018770689215563685
+    ],
+    "b0_std_percent": [
+     0.0884266436889174,
+     0.05338552984699281,
+     0.03385836417453351,
+     0.022987386991189157
+    ],
+    "gradient_mean_percent": [
+     -0.015226305247235674,
+     -0.007339076935554985,
+     -0.003206975665141054,
+     -0.0013820474894409667
+    ],
+    "gradient_std_percent": [
+     0.6982024964052047,
+     0.3472207648533543,
+     0.17772009914035863,
+     0.0988235813111683
+    ],
+    "warp_window_rms_median_mm": 0.012025923657530392
+   },
+   "face distance": {
+    "plates": 300,
+    "b0_mean_percent": [
+     -0.0014068400511852244,
+     -0.0014505309450359623,
+     -0.0014799497338708147,
+     -0.0014860030507537112
+    ],
+    "b0_std_percent": [
+     0.17664373059396488,
+     0.21308815463914263,
+     0.24159141382170723,
+     0.26335964379588606
+    ],
+    "gradient_mean_percent": [
+     -0.0010940100684770915,
+     -0.0009976965305283543,
+     -0.001322983642440434,
+     -0.0015127051244766172
+    ],
+    "gradient_std_percent": [
+     0.3627221425660431,
+     0.13123004251217493,
+     0.005224001668847654,
+     0.10176474518457025
+    ],
+    "warp_window_rms_median_mm": 3.2400655962746494e-06
+   }
+  },
+  "monte_carlo": {
+   "as bought": {
+    "plates": 2000,
+    "b0_deviation_percent": {
+     "mean": [
+      -1.0531278901273453,
+      -1.0237849154177439,
+      -1.0138147383482197,
+      -0.9877121272207343
+     ],
+     "std": [
+      1.455251791650405,
+      1.22263326988185,
+      1.1320865257172015,
+      1.0914928596703277
+     ],
+     "p2_5": [
+      -3.787008904361531,
+      -3.2453464711361026,
+      -3.008855510098374,
+      -2.8562305774904546
+     ],
+     "p97_5": [
+      1.7435191910578935,
+      1.2562306336634605,
+      1.0057214153220777,
+      0.9773759357236119
+     ]
+    },
+    "gradient_deviation_percent": {
+     "mean": [
+      -1.5655412378867857,
+      -1.2230572681099399,
+      -1.1714353450302568,
+      -1.1684440912249388
+     ],
+     "std": [
+      8.786302909312043,
+      3.8390841414595425,
+      2.221857188993427,
+      1.589851493687906
+     ],
+     "p2_5": [
+      -18.808867000851556,
+      -8.699843413553847,
+      -5.518305693551595,
+      -4.168462589565152
+     ],
+     "p97_5": [
+      15.688234661410554,
+      6.070333333375619,
+      3.1855096164151386,
+      1.9034727290713238
+     ]
+    },
+    "gradient_abs_deviation_p95_percent": [
+     17.299026231227845,
+     7.810410122965579,
+     4.852158162019497,
+     3.7607231404922645
+    ],
+    "b0_abs_deviation_p95_percent": [
+     3.414556594190755,
+     2.9778930490887294,
+     2.807377032474983,
+     2.706784786833021
+    ],
+    "gradient_abs_deviation_after_scale_fit_p95_percent": [
+     16.25265204940281,
+     6.1358878234847465,
+     2.638772995464245,
+     1.166663455894682
+    ],
+    "b0_largest_deviation_p95_percent": 3.415189662747322,
+    "b0_largest_deviation_after_scale_fit_p95_percent": 0.780489464885976,
+    "gradient_largest_deviation_p95_percent": 17.299026231227845,
+    "gradient_largest_deviation_after_scale_fit_p95_percent": 16.252652049402812,
+    "yield_b0_as_built": 0.9005,
+    "yield_b0_as_built_if_the_table_is_centred_on_the_mean_plate": 0.9645,
+    "yield_b0_after_scale_fit": 1.0,
+    "yield_gradient_as_built": 0.423,
+    "yield_gradient_after_scale_fit": 0.448,
+    "scale_factor": {
+     "mean": 0.9897541738024157,
+     "std": 0.012278821074781317,
+     "p2_5": 0.9672864135341562,
+     "p97_5": 1.0125154934761242
+    },
+    "dz_axis_raw_mm": {
+     "median": 0.5562447167797242,
+     "p95": 1.4833946861520786,
+     "max": 2.2205151028084096
+    },
+    "dz_window_rms_raw_mm": {
+     "median": 0.5562035944544506,
+     "p95": 1.4523171279411538,
+     "max": 2.150798324252736
+    },
+    "dz_fov_max_raw_mm": {
+     "median": 0.8976008254142486,
+     "p95": 1.71098290881883,
+     "max": 2.3202730921117785
+    },
+    "dz_axis_fit_mm": {
+     "median": 0.01661622939747315,
+     "p95": 0.04705112989041455,
+     "max": 0.07741530175177393
+    },
+    "dz_window_rms_fit_mm": {
+     "median": 0.12109343993002401,
+     "p95": 0.21737199355042308,
+     "max": 0.34605991301634864
+    },
+    "dz_fov_max_fit_mm": {
+     "median": 0.48764266198128703,
+     "p95": 0.8072957350838278,
+     "max": 1.205586669206363
+    },
+    "warp_window_rms_mm": {
+     "median": 0.10769975755048175,
+     "p95": 0.2083402896069437,
+     "max": 0.3241956807196139
+    },
+    "df_fov_max_raw_Hz": {
+     "median": 49237.1015751751,
+     "p95": 92383.72181365915
+    },
+    "df_fov_max_fit_Hz": {
+     "median": 27290.72352065564,
+     "p95": 45821.10808530439
+    },
+    "slice_tilt_deg": {
+     "median": 1.3707248398239456,
+     "p95": 2.7243334965656
+    }
+   },
+   "sorted": {
+    "plates": 2000,
+    "b0_deviation_percent": {
+     "mean": [
+      -0.8989953114111274,
+      -0.8760756245364826,
+      -0.8730869751598415,
+      -0.8539210719648832
+     ],
+     "std": [
+      1.3101863297135534,
+      1.2487319589396517,
+      1.2289789746788449,
+      1.2221330194314517
+     ],
+     "p2_5": [
+      -3.229323499705928,
+      -3.0595403843018087,
+      -3.0268336118829318,
+      -3.0030585662308478
+     ],
+     "p97_5": [
+      1.4888061153249164,
+      1.3975865237442349,
+      1.3375265290648592,
+      1.325821043947492
+     ]
+    },
+    "gradient_deviation_percent": {
+     "mean": [
+      -1.3426930791616616,
+      -1.0009050011442306,
+      -0.9646118153804484,
+      -0.9744750154483182
+     ],
+     "std": [
+      4.696912331707389,
+      2.2649184274549796,
+      1.5697164779828414,
+      1.3475299652154142
+     ],
+     "p2_5": [
+      -10.451525023668497,
+      -5.404020832402365,
+      -3.9473622312511063,
+      -3.4167556025367656
+     ],
+     "p97_5": [
+      8.002301024967549,
+      3.3458447798605753,
+      2.02328335059104,
+      1.5194997372723278
+     ]
+    },
+    "gradient_abs_deviation_p95_percent": [
+     9.491758830105919,
+     4.77821389173085,
+     3.536970032835992,
+     3.1391364099683137
+    ],
+    "b0_abs_deviation_p95_percent": [
+     2.9867590657396312,
+     2.8529898069411397,
+     2.7784928629408667,
+     2.743634701142606
+    ],
+    "gradient_abs_deviation_after_scale_fit_p95_percent": [
+     8.452886470101099,
+     3.2209908735504755,
+     1.4555057389467794,
+     0.6440864538452451
+    ],
+    "b0_largest_deviation_p95_percent": 3.0076105255772343,
+    "b0_largest_deviation_after_scale_fit_p95_percent": 0.4087718132040563,
+    "gradient_largest_deviation_p95_percent": 9.491758830105917,
+    "gradient_largest_deviation_after_scale_fit_p95_percent": 8.452886470101099,
+    "yield_b0_as_built": 0.9465,
+    "yield_b0_as_built_if_the_table_is_centred_on_the_mean_plate": 0.9935,
+    "yield_b0_after_scale_fit": 1.0,
+    "yield_gradient_as_built": 0.687,
+    "yield_gradient_after_scale_fit": 0.7455,
+    "scale_factor": {
+     "mean": 0.9912114689476376,
+     "std": 0.012503056634149329,
+     "p2_5": 0.9693098623987869,
+     "p97_5": 1.0137981459932783
+    },
+    "dz_axis_raw_mm": {
+     "median": 0.5543404257109128,
+     "p95": 1.4150923088618232,
+     "max": 1.9151769735152218
+    },
+    "dz_window_rms_raw_mm": {
+     "median": 0.5532635407341793,
+     "p95": 1.3891309075477511,
+     "max": 1.871677281216573
+    },
+    "dz_fov_max_raw_mm": {
+     "median": 0.7209509696715419,
+     "p95": 1.517136609678372,
+     "max": 1.9301098252348192
+    },
+    "dz_axis_fit_mm": {
+     "median": 0.008881036801461867,
+     "p95": 0.025736550948326834,
+     "max": 0.043099545270402176
+    },
+    "dz_window_rms_fit_mm": {
+     "median": 0.06362058527502748,
+     "p95": 0.11424806898891864,
+     "max": 0.1891901475207743
+    },
+    "dz_fov_max_fit_mm": {
+     "median": 0.2549790535748611,
+     "p95": 0.42443614056954954,
+     "max": 0.6105572168857343
+    },
+    "warp_window_rms_mm": {
+     "median": 0.05757573848694361,
+     "p95": 0.10961803838123285,
+     "max": 0.1828111138418208
+    },
+    "df_fov_max_raw_Hz": {
+     "median": 39834.32337838902,
+     "p95": 82766.42513288226
+    },
+    "df_fov_max_fit_Hz": {
+     "median": 14262.369705334608,
+     "p95": 24205.775039710552
+    },
+    "slice_tilt_deg": {
+     "median": 0.7184880686727968,
+     "p95": 1.454349408824124
+    }
+   },
+   "as bought, placed by measurement": {
+    "plates": 2000,
+    "b0_deviation_percent": {
+     "mean": [
+      -1.0088535397711442,
+      -1.0002988409437632,
+      -1.0022794373140165,
+      -0.9830817658240456
+     ],
+     "std": [
+      1.1914811618359242,
+      1.1188163137620355,
+      1.089928532021766,
+      1.0765515569122364
+     ],
+     "p2_5": [
+      -3.098623850726775,
+      -2.8808935191828007,
+      -2.799431165481299,
+      -2.7448557929936417
+     ],
+     "p97_5": [
+      1.1941089762301136,
+      1.0211051746942494,
+      0.9423008946568262,
+      0.9005154908926745
+     ]
+    },
+    "gradient_deviation_percent": {
+     "mean": [
+      -1.1733805921805758,
+      -1.0318197688962238,
+      -1.0751477378677066,
+      -1.1183297574734226
+     ],
+     "std": [
+      4.556413660155142,
+      2.32025920154612,
+      1.5734174121944184,
+      1.2944539322357518
+     ],
+     "p2_5": [
+      -10.090689940032506,
+      -5.610824814722161,
+      -4.075730009421181,
+      -3.4910604169497637
+     ],
+     "p97_5": [
+      7.912711986208694,
+      3.7169778549463577,
+      2.0845302477817826,
+      1.368833947309309
+     ]
+    },
+    "gradient_abs_deviation_p95_percent": [
+     9.279277612230446,
+     4.923213495757667,
+     3.6575883904743827,
+     3.1694227494296694
+    ],
+    "b0_abs_deviation_p95_percent": [
+     2.884652306660098,
+     2.6793127887213775,
+     2.6215220502085157,
+     2.5921965229604202
+    ],
+    "gradient_abs_deviation_after_scale_fit_p95_percent": [
+     8.359876911844912,
+     3.5041627372284943,
+     1.6924913842417464,
+     0.8127380589096056
+    ],
+    "b0_largest_deviation_p95_percent": 2.8945969088228343,
+    "b0_largest_deviation_after_scale_fit_p95_percent": 0.44100573503109913,
+    "gradient_largest_deviation_p95_percent": 9.279277612230446,
+    "gradient_largest_deviation_after_scale_fit_p95_percent": 8.359876911844912,
+    "yield_b0_as_built": 0.964,
+    "yield_b0_as_built_if_the_table_is_centred_on_the_mean_plate": 0.997,
+    "yield_b0_after_scale_fit": 1.0,
+    "yield_gradient_as_built": 0.719,
+    "yield_gradient_after_scale_fit": 0.763,
+    "scale_factor": {
+     "mean": 0.9899957695045595,
+     "std": 0.01117189115905274,
+     "p2_5": 0.9714118400773362,
+     "p97_5": 1.0099057363388655
+    },
+    "dz_axis_raw_mm": {
+     "median": 0.5432298274345959,
+     "p95": 1.3218191813078883,
+     "max": 2.0546785700527406
+    },
+    "dz_window_rms_raw_mm": {
+     "median": 0.5419967394274927,
+     "p95": 1.3021539243091176,
+     "max": 1.9935908470457988
+    },
+    "dz_fov_max_raw_mm": {
+     "median": 0.7898420631216339,
+     "p95": 1.516582487955014,
+     "max": 2.075550314465673
+    },
+    "dz_axis_fit_mm": {
+     "median": 0.008951195936710548,
+     "p95": 0.02581767685198647,
+     "max": 0.04701559394134379
+    },
+    "dz_window_rms_fit_mm": {
+     "median": 0.07732462819142155,
+     "p95": 0.1470347171121821,
+     "max": 0.2533376864705322
+    },
+    "dz_fov_max_fit_mm": {
+     "median": 0.3485564565482553,
+     "p95": 0.5806542869893695,
+     "max": 0.9900420747713096
+    },
+    "warp_window_rms_mm": {
+     "median": 0.0718585157131868,
+     "p95": 0.14219220630149543,
+     "max": 0.25306444151156476
+    },
+    "df_fov_max_raw_Hz": {
+     "median": 43484.08928000514,
+     "p95": 84058.24579713415
+    },
+    "df_fov_max_fit_Hz": {
+     "median": 19523.837741022537,
+     "p95": 32987.284224699324
+    },
+    "slice_tilt_deg": {
+     "median": 0.9104821624587714,
+     "p95": 1.8802698771901647
+    }
+   },
+   "sorted, placed by measurement": {
+    "plates": 2000,
+    "b0_deviation_percent": {
+     "mean": [
+      -0.8769885839219081,
+      -0.8658314287593529,
+      -0.8690719272039652,
+      -0.8532975731177657
+     ],
+     "std": [
+      1.242177778647731,
+      1.2259258023488337,
+      1.221957812142388,
+      1.2217485360508051
+     ],
+     "p2_5": [
+      -2.9794937711991563,
+      -2.9164142500614045,
+      -2.9263964330489336,
+      -2.9128823650922895
+     ],
+     "p97_5": [
+      1.3408307175161027,
+      1.3179366123603888,
+      1.324910365854081,
+      1.339917226777136
+     ]
+    },
+    "gradient_deviation_percent": {
+     "mean": [
+      -1.1129115201644137,
+      -0.9005170991790278,
+      -0.9178884221740954,
+      -0.95219088195475
+     ],
+     "std": [
+      2.796448426832791,
+      1.6577446439843893,
+      1.3547918931288714,
+      1.2656692266175322
+     ],
+     "p2_5": [
+      -6.793102810399635,
+      -4.076444841029149,
+      -3.3790398631605627,
+      -3.1736744747025454
+     ],
+     "p97_5": [
+      4.396093822765215,
+      2.3548117459585223,
+      1.6100220992123317,
+      1.3312343390412178
+     ]
+    },
+    "gradient_abs_deviation_p95_percent": [
+     6.006314461562462,
+     3.665144495009072,
+     3.0746109303774762,
+     2.9162509512200896
+    ],
+    "b0_abs_deviation_p95_percent": [
+     2.801157077794446,
+     2.7394509869965824,
+     2.726571032001409,
+     2.716132321978356
+    ],
+    "gradient_abs_deviation_after_scale_fit_p95_percent": [
+     4.957271275757087,
+     2.0371459666313183,
+     0.9903430382593325,
+     0.4898630695188177
+    ],
+    "b0_largest_deviation_p95_percent": 2.852693578377867,
+    "b0_largest_deviation_after_scale_fit_p95_percent": 0.25981572819556487,
+    "gradient_largest_deviation_p95_percent": 6.006314461562461,
+    "gradient_largest_deviation_after_scale_fit_p95_percent": 4.957271275757087,
+    "yield_b0_as_built": 0.9725,
+    "yield_b0_as_built_if_the_table_is_centred_on_the_mean_plate": 0.9995,
+    "yield_b0_after_scale_fit": 1.0,
+    "yield_gradient_as_built": 0.903,
+    "yield_gradient_after_scale_fit": 0.952,
+    "scale_factor": {
+     "mean": 0.9913207952027854,
+     "std": 0.012258476168411707,
+     "p2_5": 0.9707526026522995,
+     "p97_5": 1.013100622004928
+    },
+    "dz_axis_raw_mm": {
+     "median": 0.5640816431007794,
+     "p95": 1.35411636084312,
+     "max": 1.816558176918119
+    },
+    "dz_window_rms_raw_mm": {
+     "median": 0.5577322792707292,
+     "p95": 1.3349999459542163,
+     "max": 1.7774744145736727
+    },
+    "dz_fov_max_raw_mm": {
+     "median": 0.6850993611780256,
+     "p95": 1.4384249952761903,
+     "max": 1.889801992319964
+    },
+    "dz_axis_fit_mm": {
+     "median": 0.005704331237449884,
+     "p95": 0.016387623730174074,
+     "max": 0.026667037616212665
+    },
+    "dz_window_rms_fit_mm": {
+     "median": 0.042095353150021234,
+     "p95": 0.07989698559336288,
+     "max": 0.15174062811726322
+    },
+    "dz_fov_max_fit_mm": {
+     "median": 0.18752858894491953,
+     "p95": 0.3100803687994389,
+     "max": 0.5416993277707757
+    },
+    "warp_window_rms_mm": {
+     "median": 0.03946517808773045,
+     "p95": 0.07842491445857484,
+     "max": 0.15144401353798825
+    },
+    "df_fov_max_raw_Hz": {
+     "median": 37524.41077597391,
+     "p95": 78636.73666705501
+    },
+    "df_fov_max_fit_Hz": {
+     "median": 10577.219348873445,
+     "p95": 17647.199445138747
+    },
+    "slice_tilt_deg": {
+     "median": 0.4884340221352418,
+     "p95": 1.0241409651881563
+    }
+   },
+   "sorted_over_as_bought_warp_ratio": 0.5345948755730144
+  },
+  "cube_level_stand_in_error_of_b0_at_10mm": -0.0002661764213087725,
+  "slice_at_10mm": {
+   "nominal, rigid": {
+    "purity": 0.5589658893606467,
+    "z10_mm": 8.034921726619785,
+    "z90_mm": 11.51746826206584,
+    "extent_mm": 3.4825465354460547
+   },
+   "nominal, real material": {
+    "purity": 0.5643332896018682,
+    "z10_mm": 8.071161906331792,
+    "z90_mm": 11.513209056851123,
+    "extent_mm": 3.442047150519331
+   },
+   "as bought, plate with the median warp": {
+    "purity": 0.5544032932626678,
+    "z10_mm": 7.802342633791502,
+    "z90_mm": 11.258861831677411,
+    "extent_mm": 3.4565191978859087
+   },
+   "as bought, plate with the 95th percentile warp": {
+    "purity": 0.5479486667622021,
+    "z10_mm": 7.7535125590000655,
+    "z90_mm": 11.226821113854134,
+    "extent_mm": 3.4733085548540688
+   },
+   "sorted, plate with the median warp": {
+    "purity": 0.5734842079745891,
+    "z10_mm": 8.010851493794297,
+    "z90_mm": 11.324857306304754,
+    "extent_mm": 3.314005812510457
+   },
+   "sorted, plate with the 95th percentile warp": {
+    "purity": 0.5679283257597106,
+    "z10_mm": 7.979956985471078,
+    "z90_mm": 11.340285162218501,
+    "extent_mm": 3.360328176747424
+   }
+  }
+ },
+ "figures": [
+  "fig_nominal.png",
+  "fig_gradient.png",
+  "fig_tolerance.png",
+  "fig_map.png"
+ ],
+ "notes": [
+  "Nothing here has been built or measured; every number is from this model or from the sources named under inputs."
+ ],
+ "status": "requirement not met",
+ "basis_sha256": "c46ee68b57e5daf72fc02817061b62ce2c2ac14857e9a230d7c51603a714cf03",
+ "versions": {
+  "python": "3.13.18",
+  "numpy": "2.4.6",
+  "scipy": "1.18.1",
+  "magpylib": "6.3.0"
+ },
+ "machine": "colab",
+ "runtime_s": 2653.4,
+ "command": "python studies/validation/S01_plate_as_built/run.py"
+}
