@@ -1,0 +1,726 @@
+{
+ "id": "S16",
+ "title": "Spin line on the real field of magnet XA",
+ "quick": false,
+ "seed": 16,
+ "inputs": {
+  "14N hyperfine splitting (Hz)": {
+   "value": 2140000.0,
+   "source": "Felton 2009 as used by the gain-medium memo (L via the memo)"
+  },
+  "miscut of a catalogue plate, largest (rad)": {
+   "value": 0.05235987755982989,
+   "source": "Element Six product page as read by _verify_basis_maser.md (L via the report); drawn with 1 sigma of half this per axis"
+  },
+  "mutual angle of paired plates, largest (rad)": {
+   "value": 0.017453292519943295,
+   "source": "_verify_basis_maser.md C1"
+  },
+  "error of the wedge mount, 1 sigma per axis (rad)": {
+   "value": 0.005235987755982988,
+   "source": "engineering estimate"
+  },
+  "standard deviation of a measured line centre (Hz)": {
+   "value": 5000.0,
+   "source": "engineering estimate: 1 % of the line width"
+  },
+  "turn of the field direction at the 10 degree set point of the rotation trim (rad)": {
+   "value": 0.06127925843846691,
+   "source": "outputs.case_b_set_point of S15 when its results.json exists, otherwise 3.48 degree from _verify_basis_maser.md C5 and C20"
+  },
+  "field maps": {
+   "value": {
+    "nominal": "studies/validation/S15_magnet_xa/maps_nominal.npz",
+    "builds": "S15_magnet_xa/mc/A_specified_000.npz",
+    "builds_used": 48
+   },
+   "source": "S15: the first builds of the Monte Carlo of tier specified, as built, after the tray, after tray and coils"
+  },
+  "results of S15": {
+   "value": {
+    "quick": false,
+    "basis_sha256": "537b3af19fe9f132fa8f5f7cf0e7946ca3c20aeb97ce30dce4d09e4a83a5482e"
+   },
+   "source": "studies/validation/S15_magnet_xa/results.json"
+  }
+ },
+ "validation": [
+  {
+   "name": "line of an aligned spin against gamma B - D (Hz), largest difference at 0.2, 0.452 and 0.6 T",
+   "reference": "closed form above the level crossing",
+   "value": 3.814697265625e-06,
+   "expected": 0.0,
+   "error": 3.814697265625e-06,
+   "tolerance": 1.0,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "tilt coefficient of the line at 0.1 degree against the basis (Hz/rad2)",
+   "reference": "maser_tilt_coefficient_Hz_per_rad2 (+1.487 MHz/deg2)",
+   "value": 4880470647.418214,
+   "expected": 4880548200.0,
+   "error": 1.5890137461639187e-05,
+   "tolerance": 0.001,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "figure of merit [NV-] x T2*_eff of the nominal diamond without field spread against the basis (s)",
+   "reference": "diamond_figure_of_merit_min_s (0.40 ppm us; _verify_basis_maser.md: 0.39993)",
+   "value": 3.9992826648393755e-13,
+   "expected": 4e-13,
+   "error": 0.00017933379015614456,
+   "tolerance": 0.002,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "cooperativity at 2 uT rms from the line model, scaled from the design value at 10 uT, against the basis",
+   "reference": "perf_maser_c0_at_shimmed_field (7.0)",
+   "value": 6.991666378623615,
+   "expected": 7.0,
+   "error": 0.0011905173394836258,
+   "tolerance": 0.02,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "width of one line with a Gaussian spread of 10 uT against the Voigt width formula (Hz)",
+   "reference": "w = 0.5346 wL + sqrt(0.2166 wL^2 + wG^2)",
+   "value": 1063729.9550879723,
+   "expected": 1063733.9558550473,
+   "error": 3.7610598523905664e-06,
+   "tolerance": 0.001,
+   "relative": true,
+   "passed": true
+  }
+ ],
+ "requirements": [
+  {
+   "id": "REQ-GMD-003",
+   "quantity": "rms spread of the line over the diamond after tray and coils, as a field, largest of the builds",
+   "value": 2.6939351900832232e-06,
+   "unit": "T",
+   "limit": 1e-05,
+   "comparison": "<=",
+   "passed": true,
+   "note": "median 1.67 uT; cooperativity over its value without spread: median 0.981, lowest 0.956"
+  },
+  {
+   "id": "REQ-GMD-003",
+   "quantity": "the same held 0.5 degree off the axis, over gamma times the spread of |B| (largest of the builds)",
+   "value": 1.1434759568787811,
+   "unit": "-",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "the spread of the field direction over the diamond adds this much to the line"
+  },
+  {
+   "id": "REQ-GMD-004",
+   "quantity": "tilt of B0 from <111> after the alignment procedure, 95th percentile, plates aligned to each other",
+   "value": 0.0010745708964079793,
+   "unit": "rad",
+   "limit": 0.00872664626,
+   "comparison": "<=",
+   "passed": true,
+   "note": ""
+  },
+  {
+   "id": "REQ-GMD-004",
+   "quantity": "the same for the worse of two plates paired within 1.0 degree",
+   "value": 0.008634916565649733,
+   "unit": "rad",
+   "limit": 0.00872664626,
+   "comparison": "<=",
+   "passed": true,
+   "note": ""
+  },
+  {
+   "id": "REQ-GMD-004",
+   "quantity": "the same for the worse of two catalogue plates that are not paired",
+   "value": 0.03535255699845215,
+   "unit": "rad",
+   "limit": 0.00872664626,
+   "comparison": "<=",
+   "passed": false,
+   "note": "the procedure finds the bisector; each plate keeps half the mutual angle; cooperativity factor median 0.97, lowest tenth 0.79"
+  },
+  {
+   "id": "REQ-SHM-004",
+   "quantity": "increase of the line width from no spread to 2 uT rms",
+   "value": 0.04509431324290469,
+   "unit": "-",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "a 5 % wider line is 2.11 uT rms; between 2 and 3 uT the width changes by 5.2 %"
+  },
+  {
+   "id": "REQ-SHM-004",
+   "quantity": "spread after commissioning when one spectrum gives the width to 5 % (1 sigma), 90th percentile (S15)",
+   "value": 2.378390264997995e-06,
+   "unit": "T",
+   "limit": 3e-06,
+   "comparison": "<=",
+   "passed": true,
+   "note": ""
+  },
+  {
+   "id": "REQ-SHM-004",
+   "quantity": "spread after commissioning when one spectrum gives the width to 10 % (1 sigma), 90th percentile (S15)",
+   "value": 3.116551585393e-06,
+   "unit": "T",
+   "limit": 3e-06,
+   "comparison": "info",
+   "passed": null,
+   "note": ""
+  },
+  {
+   "id": "REQ-SHM-005",
+   "quantity": "rms spread of the line over the diamond after tray and coils, as a field, 90th percentile of the builds",
+   "value": 2.11375068909896e-06,
+   "unit": "T",
+   "limit": 3e-06,
+   "comparison": "<=",
+   "passed": true,
+   "note": "48 builds; width of the central line median 0.690 MHz, 90th percentile 0.702 MHz"
+  },
+  {
+   "id": "REQ-SHM-006",
+   "quantity": "cradle angle needed, 99th percentile (magnet as listed)",
+   "value": 0.05061454830783556,
+   "unit": "rad",
+   "limit": 0.0872664626,
+   "comparison": "<=",
+   "passed": true,
+   "note": ""
+  },
+  {
+   "id": "REQ-SHM-006",
+   "quantity": "insert tilt needed, 99th percentile",
+   "value": 0.050632001600355483,
+   "unit": "rad",
+   "limit": 0.0698131701,
+   "comparison": "<=",
+   "passed": true,
+   "note": ""
+  },
+  {
+   "id": "REQ-SHM-006",
+   "quantity": "cradle angle needed, 99th percentile, magnet at the 10 degree set point of the rotation trim",
+   "value": 0.10646508437165411,
+   "unit": "rad",
+   "limit": 0.0872664626,
+   "comparison": "<=",
+   "passed": false,
+   "note": "the trim turns the field by 3.51 degree, which the cradle has to take out before the miscut; the range is too small in 10 % of the draws"
+  },
+  {
+   "id": "REQ-SHM-006",
+   "quantity": "tilt left by the procedure with 0.1 degree steps, 95th percentile (one axis)",
+   "value": 0.0010745708964079793,
+   "unit": "rad",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "line shift left by it: median 2.4 kHz"
+  },
+  {
+   "id": "REQ-MSR-001",
+   "quantity": "cooperativity on the shimmed field maps (design value scaled by the line), median",
+   "value": 7.051249624476842,
+   "unit": "-",
+   "limit": [
+    1.5,
+    28.0
+   ],
+   "comparison": "within",
+   "passed": true,
+   "note": "lowest build 6.87; planning value at 2 uT 7.0; the chain behind the design value is uncertain by a factor 5 either way, which this study does not change"
+  },
+  {
+   "id": "REQ-MSR-001",
+   "quantity": "cooperativity with two catalogue plates that are not paired, lowest tenth",
+   "value": 5.542775691958183,
+   "unit": "-",
+   "limit": [
+    1.5,
+    28.0
+   ],
+   "comparison": "info",
+   "passed": null,
+   "note": ""
+  }
+ ],
+ "outputs": {
+  "line_without_spread": {
+   "width_Hz": 668988.6994348058,
+   "t2star_eff_s": 1.7388185499301632e-07,
+   "figure_of_merit_s": 3.9992826648393755e-13,
+   "c0": 7.1873395892513425
+  },
+  "nominal_magnet": {
+   "rigid": {
+    "spread_T": 8.099811755051496e-07,
+    "line_rms_Hz": 22699.728727453883,
+    "line_rms_over_gamma_spread": 1.0000002768281455,
+    "width_Hz": 674097.7670440674,
+    "t2star_eff_s": 1.7305591173148472e-07,
+    "figure_of_merit_s": 3.9802859698241485e-13,
+    "c0": 7.153199542250349,
+    "c0_over_c0_without_spread": 0.9952499744061002
+   },
+   "permeable_isotropic": {
+    "spread_T": 3.3721261188841156e-06,
+    "line_rms_Hz": 94503.8030556066,
+    "line_rms_over_gamma_spread": 0.999999667461951,
+    "width_Hz": 749599.8605422974,
+    "t2star_eff_s": 1.6194815794542978e-07,
+    "figure_of_merit_s": 3.7248076327448847e-13,
+    "c0": 6.694064812307564,
+    "c0_over_c0_without_spread": 0.9313689341072083
+   },
+   "permeable_anisotropic": {
+    "spread_T": 5.355821632073381e-06,
+    "line_rms_Hz": 150096.85731512273,
+    "line_rms_over_gamma_spread": 0.9999997073641532,
+    "width_Hz": 851153.0923271179,
+    "t2star_eff_s": 1.4969510055859682e-07,
+    "figure_of_merit_s": 3.442987312847727e-13,
+    "c0": 6.187589398588921,
+    "c0_over_c0_without_spread": 0.8609012168901067
+   },
+   "retuned": {
+    "spread_T": 6.098342542090444e-07,
+    "line_rms_Hz": 17090.608322837474,
+    "line_rms_over_gamma_spread": 1.0000001959339069,
+    "width_Hz": 671902.1682853699,
+    "t2star_eff_s": 1.7340922273802783e-07,
+    "figure_of_merit_s": 3.98841212297464e-13,
+    "c0": 7.167803516798168,
+    "c0_over_c0_without_spread": 0.9972818770825312
+   }
+  },
+  "builds": {
+   "as_built": {
+    "spread_T": {
+     "median": 6.673910005362543e-05,
+     "p10": 3.605340341223514e-05,
+     "p90": 0.00010113411763845632,
+     "min": 2.346841898535629e-05,
+     "max": 0.00017025091311254005
+    },
+    "line_rms_Hz": {
+     "median": 1870365.105092689,
+     "p10": 1010391.0917533449,
+     "p90": 2834287.8863725387,
+     "min": 657707.785992001,
+     "max": 4771255.158730112
+    },
+    "width_Hz": {
+     "median": 6832213.463951111,
+     "p10": 6357184.464862442,
+     "p90": 9196810.408345414,
+     "min": 5693787.507217407,
+     "max": 15184103.31301117
+    },
+    "t2star_eff_s": {
+     "median": 6.870530965343982e-08,
+     "p10": 5.235748079873649e-08,
+     "p90": 7.555350742893382e-08,
+     "min": 3.25400776457961e-08,
+     "max": 9.35152349286319e-08
+    },
+    "figure_of_merit_s": {
+     "median": 1.5802221220291158e-13,
+     "p10": 1.2042220583709394e-13,
+     "p90": 1.737730670865478e-13,
+     "min": 7.484217858533103e-14,
+     "max": 2.1508504033585336e-13
+    },
+    "c0": {
+     "median": 2.8399075457515304,
+     "p10": 2.1641763285383613,
+     "p90": 3.122975166515111,
+     "min": 1.3450315923437566,
+     "max": 3.8654162634030493
+    },
+    "c0_over_c0_without_spread": {
+     "median": 0.39512639002039207,
+     "p10": 0.3011095137030793,
+     "p90": 0.4345105901473636,
+     "min": 0.18713900681070497,
+     "max": 0.5378090481746228
+    },
+    "line_rms_over_gamma_spread": {
+     "median": 0.9999994984226885,
+     "p10": 0.9999873790467597,
+     "p90": 1.000013665844536,
+     "min": 0.9999723677576727,
+     "max": 1.0000419979270243
+    }
+   },
+   "after_tray": {
+    "spread_T": {
+     "median": 2.110937412577913e-06,
+     "p10": 1.58662984251739e-06,
+     "p90": 2.8576523425916676e-06,
+     "min": 1.3504911748776572e-06,
+     "max": 5.692758642115445e-06
+    },
+    "line_rms_Hz": {
+     "median": 59202.5242662894,
+     "p10": 44487.95458676678,
+     "p90": 80084.79820635509,
+     "min": 37849.62395172516,
+     "max": 159544.0653040245
+    },
+    "width_Hz": {
+     "median": 701278.6502132416,
+     "p10": 688109.7648788452,
+     "p90": 728556.866853714,
+     "min": 682643.4164733887,
+     "max": 877085.1327438354
+    },
+    "t2star_eff_s": {
+     "median": 1.6886011056134315e-07,
+     "p10": 1.6484144346484682e-07,
+     "p90": 1.7084689564695051e-07,
+     "min": 1.465751600616226e-07,
+     "max": 1.7170954969618683e-07
+    },
+    "figure_of_merit_s": {
+     "median": 3.883782542910893e-13,
+     "p10": 3.7913531996914766e-13,
+     "p90": 3.929478599879862e-13,
+     "min": 3.3712286814173197e-13,
+     "max": 3.949319643012297e-13
+    },
+    "c0": {
+     "median": 6.979767714875396,
+     "p10": 6.813657656296655,
+     "p90": 7.0618907121351935,
+     "min": 6.058627858289549,
+     "max": 7.097548185424475
+    },
+    "c0_over_c0_without_spread": {
+     "median": 0.971119790320417,
+     "p10": 0.9480083098461733,
+     "p90": 0.9825458536419014,
+     "min": 0.8429583412686134,
+     "max": 0.9875070041269302
+    },
+    "line_rms_over_gamma_spread": {
+     "median": 1.0000428739493958,
+     "p10": 0.99952090167111,
+     "p90": 1.0005954745648975,
+     "min": 0.9988389632042531,
+     "max": 1.0020922014911369
+    }
+   },
+   "final": {
+    "spread_T": {
+     "median": 1.6701548540047163e-06,
+     "p10": 1.2411444250459754e-06,
+     "p90": 2.1118016077991886e-06,
+     "min": 9.144553956645026e-07,
+     "max": 2.694726069488936e-06
+    },
+    "line_rms_Hz": {
+     "median": 46803.974714963886,
+     "p10": 34775.49864882026,
+     "p90": 59237.86306199835,
+     "min": 25628.04309122702,
+     "max": 75497.53370208234
+    },
+    "width_Hz": {
+     "median": 689832.3991565704,
+     "p10": 680793.0499134064,
+     "p90": 701867.4271232606,
+     "min": 675440.7860145569,
+     "max": 719099.8675918579
+    },
+    "t2star_eff_s": {
+     "median": 1.7058945796250544e-07,
+     "p10": 1.6875971838822148e-07,
+     "p90": 1.719930256715328e-07,
+     "min": 1.6627759174993195e-07,
+     "max": 1.7284230121648946e-07
+    },
+    "figure_of_merit_s": {
+     "median": 3.923557533137625e-13,
+     "p10": 3.881473522929094e-13,
+     "p90": 3.955839590445254e-13,
+     "min": 3.824384610248435e-13,
+     "max": 3.9753729279792576e-13
+    },
+    "c0": {
+     "median": 7.051249624476842,
+     "p10": 6.975618043017126,
+     "p90": 7.109265555821101,
+     "min": 6.873020293219539,
+     "max": 7.144370033782272
+    },
+    "c0_over_c0_without_spread": {
+     "median": 0.9810653214468921,
+     "p10": 0.9705424317850729,
+     "p90": 0.9891372833493215,
+     "min": 0.9562676436630505,
+     "max": 0.994021493636765
+    },
+    "line_rms_over_gamma_spread": {
+     "median": 1.0000762591145458,
+     "p10": 0.9993171600936621,
+     "p90": 1.0006918131831106,
+     "min": 0.9983092392604526,
+     "max": 1.002783536396275
+    }
+   }
+  },
+  "line_rms_at_the_tilt_limit_over_gamma_spread": {
+   "median": 1.0221778086283866,
+   "max": 1.1434759568787811
+  },
+  "observable": {
+   "width_without_spread_Hz": 668988.6994348058,
+   "width_single_line_without_spread_Hz": 636619.7826804933,
+   "width_increase_at_2uT": 0.04509431324290469,
+   "width_increase_at_the_shim_limit": 0.09666369304332934,
+   "width_increase_at_the_goal": 0.1844290520914269,
+   "spread_for_a_5_per_cent_wider_line_T": 2.1080397251908594e-06,
+   "width_change_between_2_and_3_uT": 0.051569379800424586
+  },
+  "alignment": {
+   "as listed (no rotation of the outer layer); one axis (plates aligned to each other)": {
+    "draws": 400,
+    "tilt_of_the_worse_plate_rad": {
+     "median": 0.0006998466310948531,
+     "p95": 0.0010745708964079793,
+     "max": 0.001204284429237664
+    },
+    "within_the_tilt_limit": 1.0,
+    "mutual_angle_rad": {
+     "median": 0.0,
+     "p95": 2.580956827951785e-08
+    },
+    "cradle_needed_rad": {
+     "p99_abs": 0.05061454830783556,
+     "max_abs": 0.05585053606381855
+    },
+    "insert_tilt_needed_rad": {
+     "p99_abs": 0.050632001600355483,
+     "max_abs": 0.05585053606381855
+    },
+    "adjuster_range_too_small": 0.0,
+    "line_split_between_the_plates_Hz": {
+     "median": 3657.161817550659,
+     "p95": 13492.774213600156
+    },
+    "c0_factor": {
+     "median": 0.9999971089308819,
+     "p10": 0.9999259312350535,
+     "min": 0.9996644526161773
+    },
+    "line_shift_Hz": {
+     "median": 2391.002172470093,
+     "p95": 5637.22860584259
+    }
+   },
+   "as listed (no rotation of the outer layer); two plates paired within 1.0 degree": {
+    "draws": 400,
+    "tilt_of_the_worse_plate_rad": {
+     "median": 0.004604776925826651,
+     "p95": 0.008634916565649733,
+     "max": 0.009519702897004758
+    },
+    "within_the_tilt_limit": 0.96,
+    "mutual_angle_rad": {
+     "median": 0.008293947414902634,
+     "p95": 0.01656174277553741
+    },
+    "cradle_needed_rad": {
+     "p99_abs": 0.054105206811824215,
+     "max_abs": 0.05585053606381855
+    },
+    "insert_tilt_needed_rad": {
+     "p99_abs": 0.050632001600355483,
+     "max_abs": 0.054105206811824215
+    },
+    "adjuster_range_too_small": 0.0,
+    "line_split_between_the_plates_Hz": {
+     "median": 24235.359120368958,
+     "p95": 109493.70391788482
+    },
+    "c0_factor": {
+     "median": 0.9983312337874952,
+     "p10": 0.9854084480380134,
+     "min": 0.947544778403243
+    },
+    "line_shift_Hz": {
+     "median": 87025.92234325409,
+     "p95": 333994.7854330062
+    }
+   },
+   "as listed (no rotation of the outer layer); two catalogue plates, not paired": {
+    "draws": 400,
+    "tilt_of_the_worse_plate_rad": {
+     "median": 0.01943059396788849,
+     "p95": 0.03535255699845215,
+     "max": 0.049253209689472395
+    },
+    "within_the_tilt_limit": 0.1425,
+    "mutual_angle_rad": {
+     "median": 0.03798364704370933,
+     "p95": 0.06954067933801329
+    },
+    "cradle_needed_rad": {
+     "p99_abs": 0.04363323129985824,
+     "max_abs": 0.05235987755982989
+    },
+    "insert_tilt_needed_rad": {
+     "p99_abs": 0.038414696836395174,
+     "max_abs": 0.059341194567807204
+    },
+    "adjuster_range_too_small": 0.0,
+    "line_split_between_the_plates_Hz": {
+     "median": 119080.87910842896,
+     "p95": 402673.47388572665
+    },
+    "c0_factor": {
+     "median": 0.9688201089238776,
+     "p10": 0.7860699857678661,
+     "min": 0.6252135794880435
+    },
+    "line_shift_Hz": {
+     "median": 1763890.3528957367,
+     "p95": 5904062.345238107
+    }
+   },
+   "10 degree set point of the rotation trim; one axis (plates aligned to each other)": {
+    "draws": 400,
+    "tilt_of_the_worse_plate_rad": {
+     "median": 0.0007602664658098244,
+     "p95": 0.010356556925868454,
+     "max": 0.027533422366660492
+    },
+    "within_the_tilt_limit": 0.9425,
+    "mutual_angle_rad": {
+     "median": 0.0,
+     "p95": 2.580956827951785e-08
+    },
+    "cradle_needed_rad": {
+     "p99_abs": 0.10646508437165411,
+     "max_abs": 0.11519173063162576
+    },
+    "insert_tilt_needed_rad": {
+     "p99_abs": 0.048869219055841226,
+     "max_abs": 0.054105206811824215
+    },
+    "adjuster_range_too_small": 0.1025,
+    "line_split_between_the_plates_Hz": {
+     "median": 4495.3958196640015,
+     "p95": 13637.251835918421
+    },
+    "c0_factor": {
+     "median": 0.9999978592577756,
+     "p10": 0.9998245098147274,
+     "min": 0.9910816591659228
+    },
+    "line_shift_Hz": {
+     "median": 2822.1450748443604,
+     "p95": 523638.00820369355
+    }
+   },
+   "10 degree set point of the rotation trim; two plates paired within 1.0 degree": {
+    "draws": 400,
+    "tilt_of_the_worse_plate_rad": {
+     "median": 0.005242520521058008,
+     "p95": 0.013748400836659215,
+     "max": 0.04076993210013246
+    },
+    "within_the_tilt_limit": 0.85,
+    "mutual_angle_rad": {
+     "median": 0.008298380993655468,
+     "p95": 0.016840108236456833
+    },
+    "cradle_needed_rad": {
+     "p99_abs": 0.10997319616816269,
+     "max_abs": 0.12042771838760874
+    },
+    "insert_tilt_needed_rad": {
+     "p99_abs": 0.052377330852349815,
+     "max_abs": 0.05759586531581288
+    },
+    "adjuster_range_too_small": 0.1275,
+    "line_split_between_the_plates_Hz": {
+     "median": 31604.56826210022,
+     "p95": 501026.48346061655
+    },
+    "c0_factor": {
+     "median": 0.9972442096354026,
+     "p10": 0.963181126590886,
+     "min": 0.5855510376329889
+    },
+    "line_shift_Hz": {
+     "median": 112520.90449047089,
+     "p95": 678609.1100542992
+    }
+   },
+   "10 degree set point of the rotation trim; two catalogue plates, not paired": {
+    "draws": 400,
+    "tilt_of_the_worse_plate_rad": {
+     "median": 0.019756777446225195,
+     "p95": 0.03763867942698686,
+     "max": 0.051415042692631654
+    },
+    "within_the_tilt_limit": 0.105,
+    "mutual_angle_rad": {
+     "median": 0.038041539447156644,
+     "p95": 0.07441215378278679
+    },
+    "cradle_needed_rad": {
+     "p99_abs": 0.09601056215220806,
+     "max_abs": 0.10646508437165411
+    },
+    "insert_tilt_needed_rad": {
+     "p99_abs": 0.04017747938090944,
+     "max_abs": 0.0471238898038469
+    },
+    "adjuster_range_too_small": 0.0525,
+    "line_split_between_the_plates_Hz": {
+     "median": 136888.43588638306,
+     "p95": 603135.6396344184
+    },
+    "c0_factor": {
+     "median": 0.9591083746076579,
+     "p10": 0.7313326627372123,
+     "min": 0.5676622403594533
+    },
+    "line_shift_Hz": {
+     "median": 1765985.0569620132,
+     "p95": 6752662.755968283
+    }
+   }
+  }
+ },
+ "figures": [
+  "fig_line.png",
+  "fig_alignment.png"
+ ],
+ "notes": [
+  "Every number is from a model. Nothing has been built or measured.",
+  "All voxels count alike: the weighting of the gain by the microwave field and by the pump profile over the diamond is left to S13 and S14."
+ ],
+ "status": "requirement not met",
+ "basis_sha256": "537b3af19fe9f132fa8f5f7cf0e7946ca3c20aeb97ce30dce4d09e4a83a5482e",
+ "versions": {
+  "python": "3.13.17",
+  "numpy": "2.4.3",
+  "scipy": "1.17.1"
+ },
+ "machine": "local",
+ "runtime_s": 91.6,
+ "command": "python studies/validation/S16_line_shape/run.py"
+}
