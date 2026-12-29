@@ -1,0 +1,6 @@
+# Figures of the validation studies are evidence: keep them
+# (the repository ignores *.png everywhere else).
+!*.png
+# Caches that a study rebuilds on demand
+out/
+__pycache__/
