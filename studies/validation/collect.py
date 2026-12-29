@@ -16,13 +16,14 @@ branch of a single study, so that branches do not collide in them.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from vp import ROOT, basis, basis_sha256  # noqa: E402
+from vp import BASIS_PATH, ROOT, basis, basis_sha256  # noqa: E402
 
 KEYS = ("id", "title", "status", "quick", "validation", "requirements", "outputs", "basis_sha256", "versions", "runtime_s", "command")
 
@@ -58,6 +59,9 @@ def main() -> int:
         for i in sorted(only - {d["id"] for d in studies}):
             problems.append(f"{i}: no results.json")
     sha = basis_sha256()
+    # A record written in a checkout with CRLF line endings by the first version of vp.py carries the hash of
+    # those bytes; it is the same design basis.
+    same_basis = {sha, hashlib.sha256(BASIS_PATH.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")).hexdigest()}
     rows, covered = [], {}
     for d in studies:
         item = d["id"]
@@ -67,7 +71,7 @@ def main() -> int:
             waived = {}
         if item not in planned:
             problems.append(f"{d['path']}: {item} is not a simulation of the design basis")
-        if d["basis_sha256"] != sha:
+        if d["basis_sha256"] not in same_basis:
             problems.append(f"{d['path']}: computed for another version of design_basis.yaml; run it again")
         if d["quick"]:
             problems.append(f"{d['path']}: only a quick run is recorded")

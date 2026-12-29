@@ -38,7 +38,8 @@ def basis() -> dict:
 
 
 def basis_sha256() -> str:
-    return hashlib.sha256(BASIS_PATH.read_bytes()).hexdigest()
+    """Identity of the design basis: SHA-256 of the file with LF line endings, whatever the checkout holds."""
+    return hashlib.sha256(BASIS_PATH.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def _plain(x):
