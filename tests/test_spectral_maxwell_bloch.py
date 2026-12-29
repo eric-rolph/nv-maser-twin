@@ -192,19 +192,20 @@ class TestSpectralMBResult:
 
 
 class TestFreeRunningMaser:
-    def test_above_threshold_photons(
-        self,
-        nv_cfg: NVConfig,
-        maser_cfg: MaserConfig,
-        cavity_cfg: CavityConfig,
-        spectral_cfg: SpectralConfig,
-    ) -> None:
-        """Above threshold (default config), maser should produce photons."""
+    def test_above_threshold_photons(self) -> None:
+        """Above threshold the field grows from its seed by many orders.
+
+        Run on _bursting_configuration. The test ran on the default
+        configuration and passed on "steady_state_photons > 0" while the
+        photon number fell from the seed of 1e-12 to about 4e-22
+        (see test_default_configuration_masing_as_its_cooperativity_says).
+        """
+        nv, maser, cavity, spectral = _bursting_configuration()
         mb = MaxwellBlochConfig(enable=True, t_max_us=100.0, n_time_points=500)
-        result = solve_spectral_maxwell_bloch(
-            nv_cfg, maser_cfg, cavity_cfg, mb, spectral_cfg,
-        )
-        assert result.steady_state_photons > 0
+        result = solve_spectral_maxwell_bloch(nv, maser, cavity, mb, spectral)
+        assert result.cooperativity > 1
+        assert result.photon_number[0] < 1e-9
+        assert result.photon_number.max() > 1
 
     def test_initial_inversion_matches_pump(
         self,
@@ -270,14 +271,19 @@ class TestFreeRunningMaser:
         The result reports a cooperativity above 1, which is the solver's own
         statement that the field grows. The photon number falls from the seed
         of 1e-12 to about 4e-22 and the inversion profile does not move.
-        Either the reported cooperativity or the dynamics is wrong.
+        Either the reported cooperativity or the dynamics is wrong, so the
+        one assertion is their agreement: it holds whichever side is repaired.
         """
         mb = MaxwellBlochConfig(enable=True, t_max_us=100.0, n_time_points=500)
         result = solve_spectral_maxwell_bloch(
             nv_cfg, maser_cfg, cavity_cfg, mb, spectral_cfg,
         )
-        assert result.cooperativity > 1, "premise: reported as above threshold"
-        assert result.photon_number[-1] > result.photon_number[0]
+        reported_above_threshold = result.cooperativity > 1
+        field_grows = result.photon_number[-1] > result.photon_number[0]
+        assert reported_above_threshold == field_grows, (
+            f"cooperativity {result.cooperativity:.3g}, photons "
+            f"{result.photon_number[0]:.3g} -> {result.photon_number[-1]:.3g}"
+        )
 
     def test_cooperativity_consistent_with_scalar(
         self,

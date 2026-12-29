@@ -266,14 +266,50 @@ def target_problems(entries: list[Entry], modules: list[str], sections: list[str
     return problems
 
 
-def expected_failures(repo: Path = REPO) -> tuple[dict[str, tuple[bool, str]], list[str]]:
+@dataclasses.dataclass(frozen=True)
+class ExpectedFailure:
+    strict: bool
+    reason: str
+    form: tuple[str, ...]  # what else is wrong with the mark or with the test
+
+
+def _form_problems(decorator: ast.expr, test: ast.FunctionDef | ast.AsyncFunctionDef) -> list[str]:
+    """What keeps an expected failure from failing for its defect and nothing else."""
+    problems = []
+    args = decorator.args if isinstance(decorator, ast.Call) else []
+    keywords = (
+        {k.arg: k.value for k in decorator.keywords} if isinstance(decorator, ast.Call) else {}
+    )
+    extra = sorted(str(name) for name in set(keywords) - {"strict", "reason", "raises"})
+    if args or extra:
+        found = ["a condition"] * bool(args) + extra
+        problems.append(
+            "the mark takes strict=True, reason=... and raises=AssertionError and nothing "
+            f"else (found: {', '.join(found)}): a condition or run=False switches the test off"
+        )
+    raises = keywords.get("raises")
+    if not (isinstance(raises, ast.Name) and raises.id == "AssertionError"):
+        problems.append(
+            "the mark needs raises=AssertionError, so that an error is not taken for the defect"
+        )
+    asserts = sum(isinstance(node, ast.Assert) for node in ast.walk(test))
+    if asserts != 1:
+        problems.append(
+            f"an expected failure states its defect in exactly one assert statement (found "
+            f"{asserts}): an assertion that holds today is a premise, and a repair that "
+            "breaks the premise would leave the marker in place"
+        )
+    return problems
+
+
+def expected_failures(repo: Path = REPO) -> tuple[dict[str, ExpectedFailure], list[str]]:
     """The tests marked as expected failures, and every other use of xfail.
 
-    Returns ``{test id: (strict, reason)}`` for ``@pytest.mark.xfail`` on a
+    Returns ``{test id: ExpectedFailure}`` for ``@pytest.mark.xfail`` on a
     test function, and ``file:line`` for uses the registry cannot track (a
     call of ``pytest.xfail``, a mark on a class, a module or a parameter).
     """
-    marked: dict[str, tuple[bool, str]] = {}
+    marked: dict[str, ExpectedFailure] = {}
     other: list[str] = []
     for path in sorted((repo / "tests").rglob("test_*.py")):
         name = path.relative_to(repo).as_posix()
@@ -296,11 +332,12 @@ def expected_failures(repo: Path = REPO) -> tuple[dict[str, tuple[bool, str]], l
                             )
                             strict = keywords.get("strict")
                             reason = keywords.get("reason")
-                            marked[f"{prefix}::{child.name}"] = (
-                                isinstance(strict, ast.Constant) and strict.value is True,
-                                reason.value
+                            marked[f"{prefix}::{child.name}"] = ExpectedFailure(
+                                strict=isinstance(strict, ast.Constant) and strict.value is True,
+                                reason=reason.value
                                 if isinstance(reason, ast.Constant) and isinstance(reason.value, str)
                                 else "",
+                                form=tuple(_form_problems(decorator, child)),
                             )
                     visit(child, f"{prefix}::{child.name}")
 
@@ -320,10 +357,12 @@ def defect_problems(entries: list[Entry], repo: Path = REPO) -> list[str]:
         "on a test function with a defect entry"
         for where in other
     ]
-    for target, (strict, reason) in sorted(marked.items()):
+    for target, found in sorted(marked.items()):
         entry = defects.get(target)
-        if not strict:
+        reason = found.reason
+        if not found.strict:
             problems.append(f"{target}: an expected failure must be strict=True")
+        problems.extend(f"{target}: {problem}" for problem in found.form)
         if entry is None:
             problems.append(
                 f"{target}: expected failure without an entry: add "

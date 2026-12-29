@@ -267,7 +267,8 @@ def test_a_registered_strict_expected_failure_is_accepted(tmp_path: Path) -> Non
     _write_tests(
         tmp_path,
         "import pytest\n\nclass TestA:\n"
-        "    @pytest.mark.xfail(strict=True, reason='known legacy defect (twin-maser-core): x')\n"
+        "    @pytest.mark.xfail(strict=True, raises=AssertionError,\n"
+        "                       reason='known legacy defect (twin-maser-core): x')\n"
         "    def test_b(self):\n        assert False\n",
     )
     assert registry.defect_problems([DEFECT], tmp_path) == []
@@ -277,9 +278,9 @@ def test_an_expected_failure_needs_strictness_an_entry_and_its_package(tmp_path:
     _write_tests(
         tmp_path,
         "import pytest\n\nclass TestA:\n"
-        "    @pytest.mark.xfail(reason='known legacy defect (twin-control): x')\n"
+        "    @pytest.mark.xfail(raises=AssertionError, reason='known legacy defect (twin-control): x')\n"
         "    def test_b(self):\n        assert False\n\n"
-        "@pytest.mark.xfail(strict=True, reason='flaky')\n"
+        "@pytest.mark.xfail(strict=True, raises=AssertionError, reason='flaky')\n"
         "def test_c():\n    assert False\n\n"
         "def test_d():\n    pytest.xfail('later')\n",
     )
@@ -292,6 +293,41 @@ def test_an_expected_failure_needs_strictness_an_entry_and_its_package(tmp_path:
         "tests/test_sample.py::test_c: expected failure without an entry: add "
         "defects/test_sample.test_c.yaml",
     ]
+
+
+MARK = "@pytest.mark.xfail(strict=True, raises=AssertionError, reason='known legacy defect (twin-maser-core): x')"
+
+
+@pytest.mark.parametrize(
+    ("mark", "body", "message"),
+    [
+        (MARK.replace("strict=True, ", "strict=True, run=False, "), "assert False",
+         "nothing else (found: run)"),
+        (MARK.replace("(strict=True", "(True, strict=True"), "assert False",
+         "nothing else (found: a condition)"),
+        (MARK.replace("(strict=True", "('sys.platform == \"win32\"', strict=True"), "assert False",
+         "nothing else (found: a condition)"),
+        (MARK.replace(" raises=AssertionError,", ""), "assert False",
+         "needs raises=AssertionError"),
+        (MARK.replace("AssertionError", "Exception"), "assert False",
+         "needs raises=AssertionError"),
+        (MARK, "assert 1 > 0, 'premise'\n        assert False",
+         "exactly one assert statement (found 2)"),
+        (MARK, "raise AssertionError", "exactly one assert statement (found 0)"),
+    ],
+    ids=["run-false", "condition", "string-condition", "no-raises", "raises-other",
+         "premise", "no-assert"],
+)
+def test_an_expected_failure_can_fail_for_its_defect_only(
+    tmp_path: Path, mark: str, body: str, message: str
+) -> None:
+    """No condition, no run=False, no premise: the marker must not outlive the defect."""
+    _write_tests(
+        tmp_path,
+        f"import pytest\n\nclass TestA:\n    {mark}\n    def test_b(self):\n        {body}\n",
+    )
+    problems = registry.defect_problems([DEFECT], tmp_path)
+    assert len(problems) == 1 and message in problems[0], problems
 
 
 def test_a_defect_entry_whose_test_is_repaired_or_gone_is_reported(tmp_path: Path) -> None:

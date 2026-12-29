@@ -42,10 +42,16 @@ The registry is strict in both directions.
    gone fails.
 3. Every entry names a twin package of the plan.
 4. Every expected failure in `tests/` is
-   `@pytest.mark.xfail(strict=True, reason="known legacy defect (<package>): ...")`
+   `@pytest.mark.xfail(strict=True, raises=AssertionError, reason="known legacy defect (<package>): ...")`
    on a test function and has a defect entry; a defect entry whose test is
    repaired or removed fails. With `strict=True` a test that starts to pass
-   fails the gate, so the marker cannot outlive the defect.
+   fails the gate.
+5. An expected failure can fail for its defect and for nothing else. The mark
+   takes no condition and no `run=False`, and the test holds exactly one
+   `assert` statement, which states the defect. An assertion that holds today
+   is a premise: a repair that breaks the premise would keep the test failing
+   and leave the marker in place. If a defect can be repaired on either of two
+   sides (a report and the behaviour it describes), assert that the two agree.
 
 ## How a package closes an entry
 
