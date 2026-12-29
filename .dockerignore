@@ -1,17 +1,31 @@
+# The image is built from pyproject.toml, README.md, LICENSE and src/ only.
 .git/
+.github/
 .venv/
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
 __pycache__/
 *.pyc
 *.pyo
+*.egg-info/
+build/
+dist/
 .coverage
 coverage.xml
+htmlcov/
 checkpoints/
+experiments/
+dataset_cache/
 notebooks/
 training_curves.png
 tests/
 benchmarks/
 scripts/
 docs/
+config/
 *.md
+# The package metadata reads the README (readme = "README.md" in pyproject.toml).
+!README.md
 .gitignore
+.gitattributes

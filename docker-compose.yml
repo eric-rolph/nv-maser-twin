@@ -1,18 +1,28 @@
-version: "3.9"
+# Inference server.
+#
+#   NV_MASER_API_KEY=<a long random string> docker compose up
+#
+# The container listens on all interfaces, so it does not start without a key:
+# compose stops with a message instead of starting a server that would refuse
+# an empty key and then be restarted forever.
 services:
   api:
     build: .
+    image: nv-maser-twin:local
     ports:
       - "8000:8000"
     volumes:
-      - ./checkpoints:/app/checkpoints:ro   # mount trained model weights read-only
+      # Trained weights, read-only. The server serves /app/checkpoints/best.pt.
+      # Without that file it starts, reports status "no_checkpoint" and answers
+      # /shim with 503 until a checkpoint is put there and POST /reload is called.
+      - ./checkpoints:/app/checkpoints:ro
     environment:
-      - PYTHONUNBUFFERED=1
-      - NV_MASER_API_KEY=${NV_MASER_API_KEY}
+      PYTHONUNBUFFERED: "1"
+      NV_MASER_API_KEY: "${NV_MASER_API_KEY:?set it to a non-empty secret - the container listens on all interfaces}"
     restart: unless-stopped
     read_only: true
     tmpfs:
-      - /tmp
+      - /tmp   # numba and matplotlib caches (see NUMBA_CACHE_DIR in the Dockerfile)
     security_opt:
       - no-new-privileges:true
     cap_drop:
@@ -27,4 +37,4 @@ services:
       interval: 30s
       timeout: 5s
       retries: 3
-      start_period: 10s
+      start_period: 20s
