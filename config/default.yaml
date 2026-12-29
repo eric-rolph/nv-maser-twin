@@ -1,6 +1,7 @@
 # NV Maser Digital Twin: every setting with its built-in default.
 #
-# GENERATED from src/nv_maser/config.py. Do not edit by hand; regenerate with
+# GENERATED from the defaults in src/nv_maser/settings/ (published by
+# src/nv_maser/config.py). Do not edit by hand; regenerate with
 #   python -m nv_maser config --defaults --output config/default.yaml
 # A test fails when this file and the code disagree.
 #

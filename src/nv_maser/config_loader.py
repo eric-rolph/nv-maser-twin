@@ -5,7 +5,8 @@ scripts/train_rl.py and scripts/eval_baseline.py, still read their YAML file
 themselves and know nothing of the environment layer.)
 Layers, from lowest to highest precedence:
 
-1. the built-in defaults declared in :mod:`nv_maser.config` (``SimConfig()``);
+1. the built-in defaults (``SimConfig()``), declared in the modules of
+   :mod:`nv_maser.settings` and published by :mod:`nv_maser.config`;
 2. a YAML file: ``--config PATH``, else the file named by the
    ``NV_MASER_CONFIG`` environment variable;
 3. environment overrides ``NV_MASER__<SECTION>__<KEY>=<value>``, for example
@@ -287,7 +288,8 @@ DEFAULT_YAML_COMMAND = (
 _DEFAULT_YAML_HEADER = f"""\
 # NV Maser Digital Twin: every setting with its built-in default.
 #
-# GENERATED from src/nv_maser/config.py. Do not edit by hand; regenerate with
+# GENERATED from the defaults in src/nv_maser/settings/ (published by
+# src/nv_maser/config.py). Do not edit by hand; regenerate with
 #   {DEFAULT_YAML_COMMAND}
 # A test fails when this file and the code disagree.
 #

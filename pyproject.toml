@@ -120,6 +120,7 @@ files = [
     "src/nv_maser/config_loader.py",
     "src/nv_maser/constants.py",
     "src/nv_maser/main.py",
+    "src/nv_maser/settings",
     "src/nv_maser/api",
     "src/nv_maser/export",
     "src/nv_maser/tracking",
