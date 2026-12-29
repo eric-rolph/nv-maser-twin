@@ -1,0 +1,122 @@
+# S16: the spin line on the real field of magnet XA
+
+Simulation S16 of the design basis (section 11.1): what the spin line of the diamond looks like on the
+field maps of S15, what that means for the gain, what the line width has to resolve, and whether the
+alignment procedure of REQ-SHM-006 works. Nothing here has been built or measured: every number is
+from a model.
+
+```bash
+python studies/validation/S16_line_shape/run.py            # about 90 s on two threads
+python studies/validation/S16_line_shape/run.py --quick    # six builds and 40 alignment draws: about 15 s
+```
+
+Inputs: `../S15_magnet_xa/maps_nominal.npz` (the perfect magnet: rigid bars, permeable bars, re-tuned),
+`../S15_magnet_xa/mc/A_specified_000.npz` (the first 48 builds of the Monte Carlo of S15: as built,
+after the tray, after tray and coils) and `../S15_magnet_xa/results.json`. Files here: `run.py`,
+`results.json`, `waivers.json`, `fig_line.png`, `fig_alignment.png`. The code of the spin line and of
+the line width is in `../S15_magnet_xa/xalib.py` and `commission.py`.
+
+## What was modelled
+
+- **Line frequency of every voxel** of the mount-C diamond (548 voxels of two tilted elliptical
+  plates) by exact diagonalisation of the spin-1 Hamiltonian D (S.n)^2 + gamma B.S for the field vector
+  of the voxel: the magnitude and the tilt against the NV axis both enter.
+- **Line shape.** Every voxel contributes three Lorentzians (intrinsic width 0.637 MHz from T2* of
+  0.5 us) 2.14 MHz apart (14N). From the sum: the full width of the central line, T2*_eff as half the
+  peak of the normalised line, the figure of merit [NV-] x T2*_eff, and the cooperativity as the design
+  value of the basis (5.1 at 10 uT rms) scaled by T2*_eff.
+- **Alignment procedure.** The cradle turns the magnet about the bore axis and the insert tilts the
+  diamond about the transverse axis, in steps of 0.1 degree. Each adjuster is scanned at nine settings,
+  a parabola is put through the measured line centres (5 kHz of noise each) and the adjuster is set to
+  its minimum; two rounds. 400 draws per case on the shimmed maps, with a miscut of up to 3 degrees per
+  plate, a mount error of 0.3 degree and the turn of the field by the rotation trim. Three cases for
+  the two plates: one common axis (what the basis assumes), paired within 1.0 degree (finding C1 of
+  the second verification), and two catalogue plates that are not paired.
+
+## What was left out
+
+- All voxels count alike. The weighting by the microwave field and by the pump profile is S13 and S14.
+- The intrinsic line is a Lorentzian of the catalogue T2*; the real line shape is a measurement (T-M0).
+- The chain from the figure of merit to the cooperativity is taken from the basis. Its uncertainty of
+  a factor 5 either way is not changed by anything here.
+- The tilt of the insert does not move the diamond in the field; power broadening and the 13C
+  structure of the line are not modelled.
+
+## Solver checks
+
+| check | result | limit |
+|---|---|---|
+| line of an aligned spin against gamma B - D at 0.2, 0.452 and 0.6 T | 4e-6 Hz | 1 Hz |
+| tilt coefficient at 0.1 degree against the basis (+1.487 MHz/deg2) | 1.6e-5 | 1e-3 |
+| figure of merit of the nominal diamond without spread against the basis (0.40 ppm us) | 0.39993, 1.8e-4 | 2e-3 |
+| cooperativity at 2 uT rms against the planning value of the basis (7.0) | 6.99 | 2 % |
+| width of one line with 10 uT of Gaussian spread against the Voigt width formula | 4e-6 | 1e-3 |
+
+## Results
+
+| field map | rms spread (uT) | width of the central line (MHz) | figure of merit (ppm us) | C0 with the design chain |
+|---|---|---|---|---|
+| no spread at all | 0 | 0.669 | 0.400 | 7.19 |
+| perfect magnet, rigid bars | 0.81 | 0.674 | 0.398 | 7.15 |
+| perfect magnet, permeable bars | 3.4 to 5.4 | 0.750 to 0.851 | 0.373 to 0.344 | 6.69 to 6.19 |
+| perfect magnet after the re-tune of S15 | 0.61 | 0.672 | 0.399 | 7.17 |
+| 48 builds as built, median | 67 | 6.8 | 0.158 | 2.84 |
+| after the tray, median (90th percentile) | 2.11 (2.86) | 0.701 (0.729) | 0.388 | 6.98 |
+| after tray and coils, median (90th percentile) | 1.67 (2.11) | 0.690 (0.702) | 0.392 | **7.05** (lowest 6.87) |
+
+- After commissioning the cooperativity is 98.1 % of its value without any spread (lowest build
+  95.6 %). The planning value of the basis for 2 uT, 7.0, is reproduced on real maps.
+- The line follows the field magnitude: its rms spread is gamma times the spread of |B| within 0.3 %.
+  Held 0.5 degree off the axis the rms spread of the line is 2 % larger in the median and 14 % in the
+  worst build, because the direction of the field also varies over the diamond.
+- **What the line width has to resolve.** The central line is 0.669 MHz wide without spread (5 % wider
+  than one Lorentzian, because of the two satellites). 2 uT rms makes it 4.5 % wider, 3 uT 9.7 %,
+  4.3 uT 18 %; a 5 % wider line is 2.1 uT. Between 2 and 3 uT the width changes by 5.2 %. In S15 the
+  procedure still reaches 2.4 uT at the 90th percentile when a spectrum gives the width to 5 %, and
+  3.1 uT when it gives it to 10 %.
+
+Alignment (400 draws per case):
+
+| case | tilt of the worse plate, 95th percentile | within 0.5 degree | C0 factor, median / lowest tenth | cradle needed, 99th percentile |
+|---|---|---|---|---|
+| one axis, magnet as listed | 0.06 degree | 100 % | 1.000 / 1.000 | 2.9 degree |
+| plates paired within 1.0 degree | 0.49 degree | 96 % | 0.998 / 0.985 | 3.1 degree |
+| catalogue plates, not paired | 2.0 degree | 14 % | 0.97 / 0.79 | 2.5 degree |
+| one axis, outer layer at the 10 degree set point | 0.59 degree | 94 % | 1.000 / 1.000 | **6.1 degree** |
+
+- The procedure works: minimising the line frequency finds the axis to 0.06 degree with 0.1 degree
+  steps, and the line is left 2.4 kHz high. The insert tilt needs 2.9 degrees of its 4.
+- With two plates it finds the bisector. Each plate keeps half the mutual angle, the line moves up by
+  1.8 MHz in the median for unpaired plates, and the two plates split by 0.12 MHz in the median and
+  0.40 MHz at the 95th percentile, which costs 3 % of the gain in the median and 21 % in the lowest
+  tenth of the draws.
+- At the 10 degree set point of the rotation trim the field is turned by 3.51 degrees. The cradle
+  then needs up to 6.1 degrees; with 5 degrees it runs out in 10 % of the draws and leaves a tilt.
+
+### Requirements
+
+| requirement | result | status |
+|---|---|---|
+| REQ-GMD-003 | line spread after commissioning 1.67 uT median, 2.69 uT largest of 48 builds (limit 10) | met |
+| REQ-GMD-004 | 0.06 degree for one axis; 0.49 degree for plates paired within 1.0 degree; 2.0 degree for unpaired plates | met for one axis and for paired plates; **not met for unpaired plates**, waived, change request |
+| REQ-SHM-004 | a 5 % width change is 2.1 uT; with the width good to 5 % the shim still reaches 2.4 uT | met |
+| REQ-SHM-005 | 2.11 uT at the 90th percentile of 48 builds (limit 3) | met |
+| REQ-SHM-006 | cradle 2.9 and insert tilt 2.9 degrees needed, magnet as listed; 6.1 degrees of cradle at the 10 degree set point | met as listed; **not met at the set point**, waived, change request |
+| REQ-MSR-001 | C0 7.05 on the shimmed maps with the design chain, inside 1.5 to 28 | met (the chain itself is outside this study) |
+
+## What this means for the design
+
+1. The field left by the shim costs 2 % of the gain. Shimming below 2 uT is not worth more effort;
+   the diamond (T2*, NV content) and the chain constant decide C0, not the magnet.
+2. **Pair the two plates** (proposal, as finding C1 of the second verification): measure the <111>
+   axis of both plates before bonding and pair them within 1.0 degree. Unpaired catalogue plates leave
+   each plate 2 degrees off in the worst twentieth of the cases, which REQ-GMD-004 does not allow and
+   no adjuster removes.
+3. **Give the cradle 6.5 degrees**, or set its zero 3.5 degrees off, if the outer layer is run at a
+   10 degree set point (finding C20). The insert tilt of 4 degrees is enough; whether the bore has room
+   for it is finding C4 and belongs to S14 and S17.
+4. Alignment needs the line centre to a few kilohertz and steps of 0.1 degree; both are in
+   REQ-SHM-006 already.
+5. What a builder must measure first, because the simulation could not settle it: the intrinsic line
+   of the delivered diamond (width and shape, T-M0), since everything here scales with it, and the
+   mutual angle of the two plates.

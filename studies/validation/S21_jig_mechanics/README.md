@@ -6,7 +6,7 @@ magnet still under 251 N, through a 10 K temperature cycle, within the stability
 
 ```bash
 python studies/validation/S21_jig_mechanics/run.py            # about two minutes on two threads
-python studies/validation/S21_jig_mechanics/run.py --quick    # coarse mesh, 2,000 draws: about 35 s
+python studies/validation/S21_jig_mechanics/run.py --quick    # coarse mesh, 2,000 draws: under a minute
 ```
 
 Files: `run.py` (the study), `jiglib.py` (mesh, plane-strain elements, plate elements), `results.json`,
