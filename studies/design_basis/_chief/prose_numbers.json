@@ -3515,12 +3515,6 @@
      ]
     ],
     [
-     "1.5 kg",
-     [
-      "sys_head_mass_7_along_same_frame_range_kg"
-     ]
-    ],
-    [
      "2 mm/s",
      [
       "perf_depth_velocity_max_m_per_s"
@@ -3688,8 +3682,8 @@
     ]
    ],
    "typed": [
-    82,
-    "00321cacfff71321"
+    81,
+    "e9d87e923b72fbd5"
    ]
   },
   "Design basis of the NV maser Tricorder": {

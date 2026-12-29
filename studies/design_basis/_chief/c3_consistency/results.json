@@ -377,14 +377,14 @@
   "REQ-TWN-008"
  ],
  "typed_numbers_recorded": {
-  "DESIGN_BASIS.template.md": 1324,
+  "DESIGN_BASIS.template.md": 1323,
   "ADR-035.template.md": 164,
   "ADR-037.template.md": 53,
   "requirements": 853,
   "validation": 108
  },
  "typed_numbers_that_state_a_key": {
-  "DESIGN_BASIS.template.md": 447,
+  "DESIGN_BASIS.template.md": 446,
   "ADR-035.template.md": 23,
   "ADR-037.template.md": 7
  },
