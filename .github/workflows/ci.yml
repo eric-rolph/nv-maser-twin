@@ -31,6 +31,9 @@ defaults:
 
 # torch is installed first, from the PyTorch CPU index: left to pip, the
 # default Linux wheel pulls about 2.6 GB of CUDA libraries that no job uses.
+#
+# No job has `needs:`. The three jobs answer different questions, and a lint
+# or type error must not hide the test results (a skipped job shows nothing).
 
 jobs:
   lint:
@@ -63,7 +66,6 @@ jobs:
     name: Tests (Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    needs: lint
     # 3.14 is not a supported version yet (see requires-python and the
     # classifiers in pyproject.toml). It runs so that breakage shows up
     # before the version is needed, and it may fail without failing the run.
@@ -107,7 +109,6 @@ jobs:
     name: Container image
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    needs: lint
     env:
       # The tag docker-compose.yml gives the image, so compose reuses this build.
       IMAGE: nv-maser-twin:local

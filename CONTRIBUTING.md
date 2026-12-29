@@ -26,7 +26,7 @@ This installs the package in editable mode with the extras a contributor needs:
 | Extra | Holds | Needed for |
 |---|---|---|
 | `test` | pytest, pytest-cov, pytest-xdist, httpx, packaging | Running the tests (what CI installs) |
-| `lint` | ruff (pinned), mypy | `ruff check` and `mypy` |
+| `lint` | ruff and mypy, both pinned to one version | `ruff check` and `mypy` |
 | `notebook` | ipykernel, jupyter | The notebooks |
 | `dev` | `test` + `lint` + `notebook` + pre-commit | Everything above in one name |
 | `api` | fastapi, uvicorn | The HTTP server and its tests |
@@ -63,7 +63,7 @@ python -m pytest -k test_api             # one module
 python -m ruff check --fix src/ tests/ scripts/   # apply safe fixes (make format)
 ```
 
-CI runs the suite on Python 3.11, 3.12 and 3.13, builds the Docker image and probes it, and repeats all of that every Monday so that a new release of a dependency cannot break `main` unnoticed. A Python 3.14 job runs as an early warning and is allowed to fail. All required jobs must pass before a PR can be merged.
+CI runs the suite on Python 3.11, 3.12 and 3.13, builds the Docker image and probes it, and repeats all of that every Monday so that a new release of a dependency cannot break `main` unnoticed. A Python 3.14 job runs as an early warning and is allowed to fail. The lint, test and image jobs do not wait for one another, so a lint or type error never hides the test results. All required jobs must pass before a PR can be merged.
 
 The code base is not formatted with `ruff format`, and nothing enforces it; do not reformat files you are not otherwise changing.
 

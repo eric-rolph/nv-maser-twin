@@ -1,5 +1,5 @@
 # Keeps the pinned versions moving: the SHA-pinned GitHub Actions, the Docker
-# base image, and the ruff pin in pyproject.toml.
+# base image, and the ruff and mypy pins in pyproject.toml (the `lint` extra).
 #
 # After a ruff update, give .pre-commit-config.yaml the same version; a test
 # fails until the two agree.
@@ -27,3 +27,4 @@ updates:
       interval: weekly
     allow:
       - dependency-name: ruff
+      - dependency-name: mypy

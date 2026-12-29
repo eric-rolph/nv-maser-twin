@@ -75,15 +75,43 @@ def _workflow() -> dict:
     return yaml.safe_load(CI_WORKFLOW.read_text(encoding="utf-8"))
 
 
+def _job_commands(job: str) -> list[str]:
+    """Every shell line one CI job runs, in order."""
+    commands: list[str] = []
+    for step in _workflow()["jobs"][job].get("steps", []):
+        for line in str(step.get("run", "")).splitlines():
+            if line.strip():
+                commands.append(line.strip())
+    return commands
+
+
 def _ci_commands() -> list[str]:
     """Every shell line the CI workflow runs."""
-    commands: list[str] = []
-    for job in _workflow()["jobs"].values():
-        for step in job.get("steps", []):
-            for line in str(step.get("run", "")).splitlines():
-                if line.strip():
-                    commands.append(line.strip())
-    return commands
+    return [command for job in _workflow()["jobs"] for command in _job_commands(job)]
+
+
+def _installs_the_package(command: str) -> bool:
+    """True for `pip install .`, `pip install -e ".[extras]"` and the like."""
+    return bool(re.search(r"""pip install\b.*\s["']?\.(\[[^\]]*\])?["']?(\s|$)""", command))
+
+
+def _installs_torch(command: str) -> bool:
+    """True for a pip line that names torch itself (not only the package)."""
+    return "pip install" in command and bool(re.search(r"""[\s"']torch\b""", command))
+
+
+def _lint_requirements() -> list[str]:
+    return _pyproject()["project"]["optional-dependencies"]["lint"]
+
+
+def _lint_pins() -> dict[str, str]:
+    """Tool -> version for the requirements of the `lint` extra pinned with ==."""
+    pins: dict[str, str] = {}
+    for requirement in _lint_requirements():
+        match = re.fullmatch(r"([A-Za-z0-9_.-]+)==(\d+(?:\.\d+)+)", requirement)
+        if match:
+            pins[match.group(1)] = match.group(2)
+    return pins
 
 
 def _make_recipes() -> dict[str, list[str]]:
@@ -148,14 +176,29 @@ class TestLintIsDefinedOnce:
 
     def test_one_ruff_version_everywhere(self):
         """pre-commit pinned ruff v0.4.4 while CI installed whatever was newest."""
-        lint_extra = _pyproject()["project"]["optional-dependencies"]["lint"]
-        (pinned,) = [r for r in lint_extra if r.startswith("ruff")]
-        assert re.fullmatch(r"ruff==\d+\.\d+\.\d+", pinned), pinned
-        version = pinned.split("==")[1]
+        version = _lint_pins()["ruff"]
+        assert re.fullmatch(r"\d+\.\d+\.\d+", version), version
 
         hooks = yaml.safe_load((REPO / ".pre-commit-config.yaml").read_text(encoding="utf-8"))
         (ruff_repo,) = [r for r in hooks["repos"] if "ruff-pre-commit" in r["repo"]]
         assert ruff_repo["rev"] == f"v{version}"
+
+    def test_the_type_checker_is_pinned_like_the_linter(self):
+        """mypy was `>=1.13`, so "types are clean" could change between two runs.
+
+        The lint job installs whatever the requirement allows on the day it runs.
+        """
+        unpinned = [r for r in _lint_requirements() if r.split("==")[0] not in _lint_pins()]
+        assert not unpinned, f"pin with ==: {unpinned}"
+        assert {"ruff", "mypy"} <= set(_lint_pins())
+
+    def test_dependabot_moves_every_pinned_tool(self):
+        """A pin that nothing updates goes stale; one it does not list is never moved."""
+        config = yaml.safe_load(
+            (REPO / ".github" / "dependabot.yml").read_text(encoding="utf-8")
+        )
+        (pip,) = [u for u in config["updates"] if u["package-ecosystem"] == "pip"]
+        assert {rule["dependency-name"] for rule in pip["allow"]} == set(_lint_pins())
 
     def test_formatting_is_enforced_everywhere_or_nowhere(self):
         """A ruff-format hook that CI does not run rewrites files on first commit."""
@@ -190,11 +233,47 @@ class TestChecksAreTheSameLocallyAndInCi:
         triggers = _workflow().get("on", _workflow().get(True))  # YAML reads `on` as True
         assert "schedule" in triggers and triggers["schedule"][0]["cron"]
 
-    def test_ci_installs_cpu_torch(self):
-        """Each job downloaded 2.6 GB of CUDA wheels it never used."""
-        installs = [c for c in _ci_commands() if "pip install" in c and "torch" in c]
-        assert installs, "CI should install torch explicitly"
-        assert all("download.pytorch.org/whl/cpu" in c for c in installs)
+    def test_no_job_waits_for_another(self):
+        """`needs: lint` skipped the test and image jobs whenever lint failed.
+
+        The first run of the workflow would have shown one type error and no
+        test result at all.
+        """
+        waiting = {
+            name: job["needs"] for name, job in _workflow()["jobs"].items() if "needs" in job
+        }
+        assert not waiting, f"jobs that are skipped when another job fails: {waiting}"
+
+    def test_every_job_installs_cpu_torch_before_the_package(self):
+        """Each job downloaded 2.6 GB of CUDA wheels it never used.
+
+        Checked job by job: a job that keeps its CPU line must not cover for
+        one that lost it.
+        """
+        checked = []
+        for job in _workflow()["jobs"]:
+            commands = _job_commands(job)
+            package = [n for n, c in enumerate(commands) if _installs_the_package(c)]
+            if not package:
+                continue
+            torch = [n for n, c in enumerate(commands) if _installs_torch(c)]
+            assert torch and torch[0] < package[0], (
+                f"job {job!r} installs the package before CPU torch: {commands}"
+            )
+            checked.append(job)
+        assert {"lint", "test"} <= set(checked), checked
+        default_wheels = [
+            c for c in _ci_commands()
+            if _installs_torch(c) and "download.pytorch.org/whl/cpu" not in c
+        ]
+        assert not default_wheels, default_wheels
+
+    def test_test_job_installs_the_extras_its_tests_need(self):
+        """Without `onnx` the export tests skip and the run stays green."""
+        (install,) = [c for c in _job_commands("test") if _installs_the_package(c)]
+        extras = re.search(r"\.\[([^\]]+)\]", install)
+        assert extras, install
+        assert {"test", "api", "onnx"} <= set(extras.group(1).split(","))
 
     def test_actions_are_pinned_to_commits(self):
         for job in _workflow()["jobs"].values():

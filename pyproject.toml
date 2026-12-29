@@ -44,9 +44,13 @@ test = [
     "packaging>=23.0",  # version comparisons in tests/test_version.py
 ]
 notebook = ["ipykernel>=6.0", "jupyter>=1.0"]
-# ruff is pinned: a new release must not change what "lint clean" means between
-# two runs. Keep the same version in .pre-commit-config.yaml (a test checks).
-lint = ["ruff==0.17.8", "mypy>=1.13"]
+# Both tools are pinned: a new release must not change what "lint clean" or
+# "types clean" means between two runs. Dependabot proposes the updates. Keep
+# the ruff version in .pre-commit-config.yaml the same (a test checks).
+# The pin does not cover the type stubs that numpy, torch and pydantic ship:
+# those change with the libraries (numpy 2.5 did), and the weekly CI run is
+# what notices.
+lint = ["ruff==0.17.8", "mypy==2.5.0"]
 dev = ["nv-maser-twin[test,notebook,lint]", "pre-commit>=3.7"]
 api = ["fastapi>=0.110.0", "uvicorn[standard]>=0.27.0"]
 viz = ["pyqtgraph>=0.13", "PyQt6>=6.5"]
