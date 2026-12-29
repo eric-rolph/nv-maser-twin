@@ -4,6 +4,8 @@
 **Date**: SS27  
 **Deciders**: Engineering team
 
+> **Status note, 2026-12-29:** Accepted; the reason given for one deferral does not hold. Decision 1 says the exact Kitagawa–Ueda formula "requires numerically challenging evaluation of cos^{N-2}(θ) terms for N ∼ 10¹²". Evaluated in log space (`log1p`, `expm1`) it is stable and about ten lines. At N = 10¹² its minimum is ξ² = 1.04 × 10⁻⁸ (−79.8 dB), equal to the asymptote ½(3/N)^(2/3). The parabolic form that `oat_xi2_ideal` implements gives 1/√(3N), which is −62.4 dB, so the shipped model understates ideal one-axis-twisting squeezing by 17.4 dB at that N. Both figures were recomputed for this note. The code was not changed here; it belongs to the physics work.
+
 ---
 
 ## Context

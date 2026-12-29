@@ -4,6 +4,8 @@
 **Date:** 2026-03-14  
 **Deciders:** AI Engineer, Software Architect
 
+> **Status note, 2026-12-29:** Accepted, but only partly implemented. The `LSTMController` in `src/nv_maser/model/controller.py` has no temporal memory: `forward()` takes one frame `(batch, 1, size, size)`, runs the LSTM on a sequence of length 1 and discards the hidden state, so every call is independent, like the CNN. The sequence input `(batch, seq_len, …)`, the hidden state kept across steps, and the consequences that depend on them ("Temporal context at near-zero API cost", "Disturbance timescale coverage", "Hidden state persistence") describe a design that was not built, and no test exercises temporal behaviour. The parameter counts and latencies were not re-measured for this note.
+
 ---
 
 ## Context

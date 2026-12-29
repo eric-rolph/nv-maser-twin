@@ -10,12 +10,12 @@
 ## Table of Contents
 
 1. [Mission Definition](#1-mission-definition)
-2. [How MRI Actually Works (What We Must Build)](#2-how-mri-actually-works)
+2. [How MRI Actually Works (What We Must Build)](#2-how-mri-actually-works-what-we-must-build)
 3. [The NV Maser Value Proposition](#3-the-nv-maser-value-proposition)
 4. [System Architecture](#4-system-architecture)
-5. [Critical Signal Chain: Tissue → Image](#5-critical-signal-chain)
+5. [Critical Signal Chain: Tissue → Image](#5-critical-signal-chain-tissue--image)
 6. [Subsystem Requirements Flowdown](#6-subsystem-requirements-flowdown)
-7. [Gap Analysis: Current Twin vs. MRI Requirements](#7-gap-analysis)
+7. [Gap Analysis: Current Twin vs. MRI Requirements](#7-gap-analysis-current-twin-vs-mri-requirements)
 8. [Design Trade Studies](#8-design-trade-studies)
 9. [BOM & Cost Analysis](#9-bom--cost-analysis)
 10. [Risk Register](#10-risk-register)

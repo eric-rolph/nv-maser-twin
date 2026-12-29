@@ -4,6 +4,15 @@
 **Date**: SS28  
 **Deciders**: Engineering team
 
+> **Status note, 2026-12-29:** Accepted; the "Remaining Deferred Items" table at the end is stale and is not the list of open items.
+>
+> - "Non-barrel magnet geometries" is listed as open. A single-sided marble magnet (`MarbleMagnetConfig`, `evaluate_marble_sweet_spot`) was added with ADR-033.
+> - "B₀ shimming optimisation" is listed as blocked for want of field maps. A measured field map can be loaded as the reference field (`calibration.reference_map_path`, `load_reference_base_field`), so that blocker is gone.
+> - The ADR column is wrong for three of the four rows: ADR-011, ADR-004 and ADR-010 do not contain the items attributed to them.
+> - "Far-from-threshold stability" was not re-examined for this note.
+>
+> The totals under "Test Coverage" (2626 passed, 75 skipped) are those of that session, not of the current suite.
+
 ---
 
 ## Context
