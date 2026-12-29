@@ -14,10 +14,13 @@ What is simulated (one frequency per depth station, the four stations of the des
 The circuit, the device equations and the analyses are in circuit.py and frontend.py, the parts and
 their sources in parts.py, the spin response in bloch.py.  Nothing here has been built or measured.
 
-Run:   python studies/validation/S04_txrx_chain/run.py            (about 10 min, one thread)
-       python studies/validation/S04_txrx_chain/run.py --quick    (about 30 s: the 10 mm station only)
-The comparison with ngspice is a separate job for the Colab machine (ngspice_check.py); its result
-file ngspice_check.json is read here.
+Run:   python studies/validation/S04_txrx_chain/run.py            (about 20 min, one thread)
+       python studies/validation/S04_txrx_chain/run.py --quick    (under a minute: the 10 mm station only)
+The ngspice runs of the two reference circuits are a separate job for the Colab machine
+(ngspice_check.py).  This script simulates the same two circuits again on every run and compares them
+with the ngspice signatures stored in ngspice_check.json.  The requirement lines that are expected
+not to be met are listed in expected_not_met.json; any other line that fails, and any listed line
+that is met, is recorded as a failed check.
 """
 from __future__ import annotations
 
@@ -42,12 +45,13 @@ sys.path.insert(0, str(HERE))
 import circuit as ck  # noqa: E402
 import frontend as fe  # noqa: E402
 import parts as pt  # noqa: E402
+from linecheck import check_expected  # noqa: E402
 from vp import ROOT, Record, basis  # noqa: E402
 
 SEED = 20261229
 QUICK = "--quick" in sys.argv
 T0 = time.time()
-DEPTHS = (5, 10, 15, 20)
+PLOT: dict = {}                     # arrays for the figures that are not written into results.json
 
 
 def log(msg):
@@ -191,6 +195,55 @@ def check_solver(rec: Record, st_ref: dict):
     i_d = (d["v_dd"] - xdc[c.nodes["dr"]]) / d["r_load"]
     rec.validate("drain current of the JFET pair at the operating point", float(i_d), d["n_jfet"] * d["i_bias"], 1e-4,
                  "square law I = BETA (VGS - VTO)^2 with VGS = -I R_s (the gate leakage of the model shifts it by parts per million)")
+    # 7b the linear (triode) region of the JFET, where the overloaded first stage sits during a pulse: drain held at 0.2 V, gate at 0.1 V
+    c = ck.Circuit("JFET in its linear region")
+    c.model("jfe150", "NJF", **pt.JFE150_MODEL)
+    c.V("d", "dr", "0", dc=0.2)
+    c.V("g", "g", "0", dc=0.1)
+    c.J("1", "dr", "g", "0", "jfe150", 2)
+    c.compile()
+    xdc = c.dc()
+    beta2, vgst = 2 * pt.JFE150_MODEL["BETA"], 0.1 - pt.JFE150_MODEL["VTO"]
+    rec.validate("drain current of the JFET pair in its linear region (drain at 0.2 V, gate at 0.1 V)", float(-c.i(dict(x=xdc[None, :]), "d")[0]),
+                 beta2 * 0.2 * (2 * vgst - 0.2), 1e-6, "Shichman-Hodges: I = BETA V_DS (2 (V_GS - V_TO) - V_DS); the gate junction adds parts per billion")
+    # 8 noise analysis with an active device: two JFETs in parallel as a common-source stage on a resistive source
+    r_s, c_in, r_l, n_dev = 1000.0, 30e-12, 100.0, 2
+    jn = fe.JFET_NOISE["jfe150"]
+    c = ck.Circuit("common-source stage")
+    c.model("jfe150", "NJF", **pt.JFE150_MODEL)
+    c.V("emf", "s", "0")
+    c.R("s", "s", "g", r_s, temp=300.0, group="source")
+    c.C("in", "g", "0", c_in)
+    c.J("1", "dr", "g", "0", "jfe150", n_dev)
+    c.R("l", "dr", "vdd", r_l, temp=None)
+    c.V("dd", "vdd", "0", dc=10.0)
+    c.compile()
+    nz = c.noise([f0], "dr", jfet_noise=fe.JFET_NOISE)
+    t_rx_sim = 300.0 * (float(nz["S"][0]) / float(nz["by_group"]["source"][0]) - 1.0)
+    gm_tot = n_dev * 2.0 * pt.JFE150_MODEL["BETA"] * abs(pt.JFE150_MODEL["VTO"])          # at VGS = 0
+    s_ig = 4 * ck.KB * ck.TNOM * (4.0 / 3.0) * (w0 * n_dev * jn["cgs"]) ** 2 / (5.0 * gm_tot)
+    s_leak = 2 * ck.QE * 2 * n_dev * pt.JFE150_MODEL["IS"]
+    t_rx_cf = (jn["en"] ** 2 / n_dev * (1.0 + (w0 * r_s * c_in) ** 2) + (s_ig + s_leak) * r_s ** 2) / (4 * ck.KB * r_s)
+    rec.validate("noise temperature of a common-source stage of two JFETs on a 1 kohm source with 30 pF (noise analysis with an active device)",
+                 t_rx_sim, t_rx_cf, 1e-3, "closed form: e_n^2 / n (1 + (w R C)^2) / 4kR plus the induced gate noise 4kT (4/3) (w C_gs)^2 / 5 g_m "
+                 "through R^2; the induced part is %.2f K of %.2f K" % (s_ig * r_s ** 2 / (4 * ck.KB * r_s), t_rx_cf))
+    # 9 the detector of the dead time on a synthetic ring-down: tone that decays from a known instant
+    dt = 1.0 / (f0 * fe.PTS_PER_CYCLE)
+    ts = np.arange(int(round(220e-6 / dt))) * dt
+    t_p, tau_s, amp, thr = 14.5e-6, 9.0e-6, 0.7, 4.0e-7
+    v_syn = np.where(ts < t_p, amp, amp * np.exp(-(ts - t_p) / tau_s)) * np.cos(2 * math.pi * f0 * ts + 0.3)
+    syn = {}
+    syn["env_t_v_gate"], syn["env_v_gate"] = ck.envelope(ts, v_syn, f0, fe.GATE_CYCLES, window="bh")
+    syn["env_t_v_gate_wide"], syn["env_v_gate_wide"] = ck.envelope(ts, v_syn, f0, fe.GATE_CYCLES_WIDE, window="bh")
+    for cyc, wide in ((fe.GATE_CYCLES, False), (fe.GATE_CYCLES_WIDE, True)):
+        # closed form: the window averages exp(-(t - s) / tau) over its length, which multiplies the envelope by a constant
+        sw_ = ((np.arange(20000) + 0.5) / 20000 - 0.5) * cyc / f0
+        ph = 2 * math.pi * (sw_ * f0 / cyc + 0.5)
+        win = 0.35875 - 0.48829 * np.cos(ph) + 0.14128 * np.cos(2 * ph) - 0.01168 * np.cos(3 * ph)
+        gain = float(np.sum(win * np.exp(-sw_ / tau_s)) / np.sum(win))
+        rec.validate("dead time read by the detector of %.0f cycles from a synthetic ring-down (tone of 0.7 V that decays with 9 us from 14.5 us on)" % cyc,
+                     fe.dead_time(syn, t_p, thr, wide=wide), tau_s * math.log(amp * gain / thr), 1e-3,
+                     "closed form tau ln(A g / threshold), g = window average of the exponential, counted from the end of the drive")
 
 
 # ================================================================================================ helpers
@@ -212,37 +265,49 @@ def noise_at_gate(d, st, t_acq):
 def main():
     rec = Record("S04", "Transmit and receive chain of the head", __file__, quick=QUICK, seed=SEED)
     b = basis()
+    # coil values of the field solve S03 replace those of the basis when that study has a full result with outputs named like the keys
+    s03_keys = ("coil_inductance_H", "coil_resistance_total_ohm", "coil_q_model")
+    s03_used = "not present, basis values used"
+    for s03 in sorted(HERE.parent.glob("S03_*/results.json")):
+        d3 = json.loads(s03.read_text(encoding="utf-8"))
+        o3 = d3.get("outputs", {})
+        if not d3.get("quick", True) and all(key in o3 for key in s03_keys):
+            b.update({key: o3[key] for key in s03_keys})
+            s03_used = "read from " + s03.relative_to(ROOT).as_posix()
+        else:
+            s03_used = "present, but without a full result that carries the outputs " + ", ".join(s03_keys) + ": basis values used"
     sts_all = fe.stations(b)
-    sel = [1] if QUICK else [0, 1, 2, 3]
-    pts = 96 if QUICK else fe.PTS_PER_CYCLE
+    depths = [st["depth_mm"] for st in sts_all]
+    k_ref = min(1, len(sts_all) - 1)                         # the 10 mm station: reference of the solver checks and the quick run
+    sel = [k_ref] if QUICK else list(range(len(sts_all)))
+    pts = 64 if QUICK else fe.PTS_PER_CYCLE                  # points per carrier cycle of the transients (the solver checks always use the full number)
     rng = np.random.default_rng(SEED)
-    out: dict = {"stations_run_mm": [DEPTHS[k] for k in sel]}
+    out: dict = {"stations_run_mm": [depths[k] for k in sel]}
 
     # ---------------------------------------------------------------------------------- inputs that are not design numbers
     for name, part in (("JFE150", pt.JFE150), ("BAV99", pt.BAV99), ("MA4P7470F", pt.MA4P7470F), ("C0G", pt.C0G), ("RG400", pt.RG400), ("LZY-22+", pt.LZY22),
-                       ("second stage", pt.SECOND_STAGE), ("inverter inductor", pt.INVERTER_L)):
+                       ("second stage", pt.SECOND_STAGE), ("inverter inductor", pt.INVERTER_L), ("drive", pt.DRIVE)):
         rec.input(f"part: {name}", {k: v for k, v in part.items() if k not in ("source",)}, part["source"])
     rec.input("SPICE card of the switching diode", pt.DIODE_MODEL, pt.BAV99["source"])
-    rec.input("SPICE card of the PIN diode", pt.PIN_MODEL, "RS, CJO, TT, BV: maker's page; IS, N: E (0.9 V at 100 mA)")
+    rec.input("SPICE card of the PIN diode", pt.PIN_MODEL, "RS, CJO, TT, BV: data sheet DC-0007026 Rev. V3 (maxima and the typical lifetime); IS, N: E "
+              "(0.98 V at 100 mA; data sheet 1 V maximum)")
     rec.input("SPICE level 1 card of the JFET", pt.JFE150_MODEL, "E: fitted to IDSS 35 mA and GFS 68 mS of the data sheet")
     c1_path = ROOT / "studies" / "design_basis" / "_chief" / "c1_baseline_head" / "results.json"
     c1 = json.loads(c1_path.read_text(encoding="utf-8"))["cassettes"]["8x8x1"]["B_one_frequency_passive"]
     t_acq = [r["t_acq_us"] * 1e-6 for r in c1]
     rec.input("acquisition window of one echo (s) per station", t_acq, "studies/design_basis/_chief/c1_baseline_head/results.json (protocol of the basis)")
-    s03 = HERE.parent / "S03_rf_coil" / "results.json"
-    rec.input("coil inductance, resistance and Q", "design basis (coil_inductance_H, coil_resistance_total_ohm, coil_q_model)",
-              "S03 results used instead when present: " + ("present but not read (no common key agreed)" if s03.exists() else "not present, basis values used"))
+    rec.input("coil inductance, resistance and Q", {key: b[key] for key in s03_keys}, "results of S03 (outputs named like the keys of the basis): " + s03_used)
     import bloch as bl
     import ngspice_check as ngc
     ss = bl.ss
-    probe, coil = bl.plate_probe()
+    probe, coil = bl.plate_probe(b)
     r_body = [float(coil.resistances(st["f0"])["R_body"]) for st in sts_all]
     r_tot_calc = [float(coil.resistances(st["f0"])["R_total"]) for st in sts_all]
     rec.input("tissue part of the coil resistance (ohm) per station, 310 K", r_body, "imaging calculator of the basis (sslib.Coil.resistances)")
     log("inputs read")
 
     # ---------------------------------------------------------------------------------- solver checks
-    check_solver(rec, sts_all[1])
+    check_solver(rec, sts_all[k_ref])
     rec.validate("coil resistance of the imaging calculator against the key of the basis, largest deviation",
                  float(max(abs(a / st["r_tot"] - 1) for a, st in zip(r_tot_calc, sts_all))), 0.0, 2e-3, "coil_resistance_total_ohm", relative=False)
     ref = bl.reference()
@@ -254,7 +319,12 @@ def main():
                  relative=False)
     log("solver checks done")
 
-    base = [dict(r_body=r_body[k], t_acq=t_acq[k]) for k in range(4)]
+    base = [dict(r_body=r_body[k], t_acq=t_acq[k]) for k in range(len(sts_all))]
+    # the reference of all noise temperatures: the coil's total resistance, whose parts are at 300 K except the tissue at 310 K
+    rn_ref = fe.receive_noise(fe.design(sts_all[k_ref], **base[k_ref]), [sts_all[k_ref]["f0"]])
+    rec.validate("noise temperature of the coil's own resistance in the receive network, %d mm" % depths[k_ref], float(rn_ref["t_src"][0]),
+                 300.0 + (310.0 - 300.0) * r_body[k_ref] / sts_all[k_ref]["r_tot"], 1e-3,
+                 "closed form: resistance-weighted mean of 300 K (coil, shield, capacitors) and 310 K (tissue)")
     tol_trim = pct(b["requirements"]["REQ-RFC-006"]["tolerance"])
     tol_l = pct(b["requirements"]["REQ-RFC-001"]["tolerance"])
     derate = b["perf_derating_fraction"]
@@ -297,7 +367,7 @@ def main():
     z0_sweep = {}
     for k in sel:
         st = sts_all[k]
-        d2 = fe.design(st, n_jfet=2, **base[k])
+        d2 = fe.design(st, **base[k])                         # the number of devices of the basis (two)
         d1 = fe.design(st, n_jfet=1, **base[k])
         bw2, r2 = fe.snr_bandwidth(d2)
         bw1, r1 = fe.snr_bandwidth(d1)
@@ -317,7 +387,7 @@ def main():
                    band_t_sys_one_K=r1["t_sys"][::4].tolist(), section_impedance_ohm=d2["z0q"], l_q_H=d2["l_q"], c_q_F=d2["c_q"])
         # the fix for the loss ahead of the transistor: a better inductor in the quarter-wave section
         def loss_at(qv, st=st, k=k):
-            r = fe.receive_noise(fe.design(st, n_jfet=2, q_lq=qv, **base[k]), [st["f0"]])
+            r = fe.receive_noise(fe.design(st, q_lq=qv, **base[k]), [st["f0"]])
             return 10 * math.log10(1 + float(r["t_front_end"][0]) / 300.0), float(r["t_rx"][0])
         from scipy.optimize import brentq
         lim_loss = b["rx_front_end_loss_max_dB"]
@@ -345,7 +415,7 @@ def main():
         trade = {}
         for label, kw in (("as designed", {}), ("source bypass 1 uF instead of 100 nF", dict(c_bypass=1.0e-6)),
                           ("5 kohm from node a to ground", dict(r_mode=5000.0)), ("2 kohm from node a to ground", dict(r_mode=2000.0))):
-            dm = fe.design(st, n_jfet=2, **base[k], **kw)
+            dm = fe.design(st, **base[k], **kw)
             rm = fe.receive_noise(dm, [st["f0"]])
             sm = fe.section_mode(rm["circuit"], st["f0"])
             trade[label] = dict(section_mode_Hz=sm[0], section_mode_q=sm[1], section_mode_time_constant_s=sm[2], tank_q=fe.tank_pole(rm["circuit"], st["f0"])[1],
@@ -355,21 +425,23 @@ def main():
             zs = [120.0, 160.0, 200.0, 240.0, 300.0]
             z0_sweep[str(dp)] = dict(z0q_ohm=zs, t_rx_K=[], t_front_end_K=[])
             for z0q in zs:
-                rz = fe.receive_noise(fe.design(st, n_jfet=2, z0q=z0q, **base[k]), [st["f0"]])
+                rz = fe.receive_noise(fe.design(st, z0q=z0q, **base[k]), [st["f0"]])
                 z0_sweep[str(dp)]["t_rx_K"].append(float(rz["t_rx"][0]))
                 z0_sweep[str(dp)]["t_front_end_K"].append(float(rz["t_front_end"][0]))
     jn = fe.JFET_NOISE["jfe150"]
     gm1 = 2.0 * math.sqrt(pt.JFE150_MODEL["BETA"] * pt.JFE150_BIAS_A)
-    rec.require("REQ-RCV-004", "input voltage noise of one JFE150 at 5 mA (data sheet, 1 kHz; the channel noise is white up to the transit frequency %.0f MHz)"
-                % (gm1 / (2 * math.pi * pt.JFE150["ciss_F"]) / 1e6), jn["en"] * 1e9, "nV/rtHz", b["rx_preamp_voltage_noise_max_V_per_rtHz"] * 1e9, "<=",
-                "L at 1 kHz, E at 2 to 3 MHz; the induced gate noise (E) is counted separately: %.2f K at 10 mm"
-                % rx[min(1, len(rx) - 1)]["split_by_part_K"].get("1.induced_gate", 0.0))
+    rec.require("REQ-RCV-004", "input voltage noise of one JFE150 at 5 mA: the typical value of the data sheet at 1 kHz, an input of this study and not "
+                "a result of it", jn["en"] * 1e9, "nV/rtHz", None, "info",
+                "limit of the requirement %.1f nV/rtHz, set from the same figure; the data sheet gives no maximum and nothing at 2 to 3 MHz. E: the channel "
+                "noise is white up to the transit frequency (%.0f MHz); the induced gate noise (E) is counted separately: %.2f K at 10 mm.  To be measured"
+                % (b["rx_preamp_voltage_noise_max_V_per_rtHz"] * 1e9, gm1 / (2 * math.pi * pt.JFE150["ciss_F"]) / 1e6,
+                   rx[min(1, len(rx) - 1)]["split_by_part_K"].get("1.induced_gate", 0.0)))
     # blanking of the amplifier: how much of its output noise reaches the receiver through the open diode pairs
-    st = sts_all[1]
+    st = sts_all[k_ref]
     blank = {}
     t_pa_on = 290.0 * 10 ** ((pt.LZY22["gain_dB"] + pt.LZY22["noise_figure_dB"]) / 10.0)
     for r_bl in (50.0, 5000.0):
-        rb_ = fe.receive_noise(fe.design(st, pa_r_blank=r_bl, **base[1]), [st["f0"]])
+        rb_ = fe.receive_noise(fe.design(st, pa_r_blank=r_bl, **base[k_ref]), [st["f0"]])
         per_k = float(rb_["groups"]["amplifier output"][0]) / 300.0
         blank["%.0f ohm" % r_bl] = dict(kelvin_at_coil_per_kelvin_at_amplifier_output=per_k,
                                         blanking_needed_for_1K_dB=10 * math.log10(max(t_pa_on * per_k / 1.0, 1e-30)))
@@ -425,11 +497,13 @@ def main():
                            newton_iterations=res["info"]["newton_iterations"])
                 # device stress from the node voltages and currents of the run
                 cc, sol = res["circuit"], res["sol"]
-                i_d1 = cc.i(sol, "cab%d1" % (d["cable_sections"] - 1))          # current out of the head end of the tether = through D1
+                i_d1 = cc.i(sol, ngc.line_inductor(d))                           # current out of the head end of the tether = through D1
                 i_d2 = cc.i(sol, "q")                                            # current of the section inductor: an upper bound for the clamp
                 vg = cc.v(sol, "g")
                 i_drain = (d["v_dd"] - cc.v(sol, "dr")) / d["r_load"]
                 row.update(d1_peak_current_per_diode_A=float(np.max(np.abs(i_d1)) / d["n_d1"]),
+                           d1_peak_during_drive_per_diode_A=float(np.max(np.abs(i_d1[sol["t"] <= t_p])) / d["n_d1"]),
+                           d1_peak_after_drive_per_diode_A=float(np.max(np.abs(i_d1[sol["t"] > t_p])) / d["n_d1"]),
                            d2_peak_current_per_diode_A=float(np.max(np.abs(i_d2)) / d["n_d2"]), d2_peak_current_total_A=float(np.max(np.abs(i_d2))),
                            gate_voltage_peak_V=float(np.max(np.abs(vg))), drain_current_peak_per_device_A=float(np.max(i_drain) / d["n_jfet"]),
                            gate_source_voltage_max_V=float(np.max(vg - cc.v(sol, "sj"))))
@@ -446,6 +520,24 @@ def main():
                     % (st["p_model"], r0["amplifier_power_into_50_ohm_W"]))
         rec.require("REQ-RFC-009", f"peak coil current of the 180 degree pulse, {dp} mm", r0["coil_current_peak_A"], "A", b["rf_coil_peak_current_max_A"], "<=",
                     "model of the basis %.1f A" % st["i_model"])
+        for cname in tx[str(dp)]:
+            if cname == "ideal 50 ohm":
+                continue
+            # an amplifier that is not 50 ohm rounds the pulse more: the same flip angle in the basis length needs a higher peak
+            # current and more than the peak power of the basis; the pulse that the amplifier can deliver is the shortest simulated one
+            # whose power at the connector stays within the limit
+            fit = [lf for lf in len_factors_pa if tx[str(dp)][cname]["%.2f" % lf]["amplifier_power_into_50_ohm_W"] <= b["rf_peak_power_min_W"]]
+            ra = tx[str(dp)][cname]["%.2f" % len_factors_pa[0]]
+            rec.require("REQ-RFC-009", f"peak coil current with an amplifier of {cname} output resistance, pulse of the basis length, {dp} mm",
+                        ra["coil_current_peak_A"], "A", None, "info", "limit %.0f A; this pulse needs %.0f W at the connector, more than the %.0f W of the "
+                        "basis, so it cannot be delivered" % (b["rf_coil_peak_current_max_A"], ra["amplifier_power_into_50_ohm_W"], b["rf_peak_power_min_W"])
+                        if ra["amplifier_power_into_50_ohm_W"] > b["rf_peak_power_min_W"] else "limit %.0f A" % b["rf_coil_peak_current_max_A"])
+            if fit:
+                rb = tx[str(dp)][cname]["%.2f" % fit[0]]
+                rec.require("REQ-RFC-009", f"peak coil current with an amplifier of {cname} output resistance, shortest simulated pulse within the peak "
+                            f"power of the basis, {dp} mm", rb["coil_current_peak_A"], "A", b["rf_coil_peak_current_max_A"], "<=",
+                            "pulse %.1f us (%.2f x the basis length), %.0f W at the connector" % (rb["pulse_length_s"] * 1e6, fit[0],
+                                                                                              rb["amplifier_power_into_50_ohm_W"]))
         rec.require("REQ-RFC-010", f"drive length for 180 degrees at the coil current of the basis with the simulated pulse shape, {dp} mm",
                     r0["pulse_length_for_180_at_the_current_of_the_basis_s"] * 1e6, "us", None, "info",
                     "basis %.1f us; at the basis length the drive needs %.1f %% more amplitude" % (st["t180"] * 1e6,
@@ -455,7 +547,36 @@ def main():
                     r0["loaded_q_over_q_fit"], "-", b["rf_transmit_loaded_q_over_q_max"], "<=",
                     "pole of the linearised transmit network: %.3f" % r0["loaded_q_over_q_pole"])
     out["transmit"] = tx
-
+    # the drive switched in one step (10 ns) instead of with the 0.1 us edge.  A step of the EMF sends an edge down the tether; at the
+    # head it meets the series diodes and the capacitors behind them.  Finer cable ladder and time step than elsewhere, because the edge
+    # is far above the 15 MHz to which the 4-section ladder is checked (a 4-section ladder driven by a step rings on its own).
+    if not QUICK:
+        hard = {}
+        k_v = max(sel, key=lambda k: tx[str(depths[k])]["ideal 50 ohm"]["1.00"]["source_emf_V"])
+        k_m = max(sel, key=lambda k: sts_all[k]["v_model"])
+        for label, k, mode in (("carrier started at a zero crossing, cut where the basis length ends", k_m, "as is"),
+                               ("carrier started at a zero crossing, cut where the basis length ends", k_v, "as is"),
+                               ("carrier started at its peak", k_v, "start at peak"),
+                               ("carrier started at a zero crossing, cut at its peak", k_v, "cut at peak")):
+            st = sts_all[k]
+            v = tx[str(depths[k])]["ideal 50 ohm"]["1.00"]["source_emf_V"]
+            t_p = st["t180"]
+            phase = 0.0
+            if mode == "start at peak":
+                phase = math.pi / 2
+            elif mode == "cut at peak":                       # the pulse ends a fraction of a cycle later, on the next peak of the carrier
+                t_p = (math.ceil(st["f0"] * t_p - 0.25) + 0.25) / st["f0"]
+            d = fe.design(st, **dict(base[k], pa_edge=pt.DRIVE["hard_edge_s"], cable_sections=16))
+            res = fe.run_pulse(d, v, t_p, t_p + 1.5e-6, pts=1024, lin_after=False, phase=phase)
+            i_d1 = np.abs(res["circuit"].i(res["sol"], ngc.line_inductor(d))) / d["n_d1"]
+            t_ = res["sol"]["t"]
+            ph_end = 2 * math.pi * st["f0"] * t_p + phase
+            hard[f"{depths[k]} mm, {label}"] = dict(
+                depth_mm=depths[k], emf_step_at_start_V=abs(v * math.sin(phase)), emf_step_at_end_V=abs(v * math.sin(ph_end)), pulse_length_s=t_p,
+                peak_first_microsecond_per_diode_A=float(i_d1[t_ <= 1e-6].max()), peak_rest_of_the_drive_per_diode_A=float(i_d1[(t_ > 1e-6) & (t_ <= t_p)].max()),
+                peak_after_the_cut_per_diode_A=float(i_d1[t_ > t_p].max()), bound_at_the_start_per_diode_A=abs(v * math.sin(phase)) / d["cable_z0"] / d["n_d1"])
+            log(f"hard gate {depths[k]} mm, {label}")
+        out["hard_gate"] = dict(edge_s=pt.DRIVE["hard_edge_s"], cable_sections=16, points_per_cycle=1024, cases=hard)
     # ---------------------------------------------------------------------------------- spin response to the pulse shapes
     def factor_basis(k, cname, lf, q_rx=None):
         e90, e180, t_p = shapes[(k, cname, lf)]
@@ -471,8 +592,8 @@ def main():
     spin = {}
     for (k, cname, lf), _ in shapes.items():
         kf, wf, _m = factor_basis(k, cname, lf)
-        spin.setdefault(str(DEPTHS[k]), {}).setdefault(cname, {})["%.2f" % lf] = dict(tank_factor=kf, slice_width_relative=wf)
-        tx[str(DEPTHS[k])][cname]["%.2f" % lf]["tank_factor"] = kf
+        spin.setdefault(str(depths[k]), {}).setdefault(cname, {})["%.2f" % lf] = dict(tank_factor=kf, slice_width_relative=wf)
+        tx[str(depths[k])][cname]["%.2f" % lf]["tank_factor"] = kf
     out["spin_response"] = spin
     log("spin response done")
 
@@ -531,10 +652,12 @@ def main():
                        handover_deviation=res["info"]["handover_max_rel_dev"], coil_current_peak_A=pm["i_peak"])
             if d["switch"]:
                 vy = cc.v(sol, "yd")
-                row.update(pin_reverse_voltage_peak_V=float(-vy.min()), pin_breakdown_fraction=float(-vy.min() / pt.MA4P7470F["vbr_min_V"]),
-                           damper_on_q=float(1.0 / (1.0 / st["q"] + w0 * st["L"] * (sw["r_d"] + pt.PIN_MODEL["RS"]) /
-                                                    ((sw["r_d"] + pt.PIN_MODEL["RS"]) ** 2 + 1.0 / (w0 * sw["c_d"]) ** 2))),
-                           damper_noise_K=float(rn["groups"].get("damper", [0.0])[0]))
+                r_on = sw["r_d"] + sw["n_pin"] * pt.PIN_MODEL["RS"]
+                row.update(pin_reverse_voltage_peak_V=float(-vy.min()), pin_reverse_voltage_peak_per_diode_V=float(-vy.min() / sw["n_pin"]),
+                           pin_voltage_over_absolute_maximum=float(-vy.min() / sw["n_pin"] / pt.MA4P7470F["vr_abs_max_V"]),
+                           damper_on_q=float(1.0 / (1.0 / st["q"] + w0 * st["L"] * r_on / (r_on ** 2 + 1.0 / (w0 * sw["c_d"]) ** 2))),
+                           damper_noise_K=float(rn["groups"].get("damper", [0.0])[0]),
+                           damper_noise_by_part_K={g: float(v[0]) for g, v in rn["names"].items() if g in ("d", "drv") or g.startswith(("pp", "bal", "pin"))})
             if cname in ("passive, amplifier stays matched", "feedback damping, amplifier stays matched",
                          "feedback damping and PIN damper, amplifier output open"):
                 tp_ = np.linspace(2e-6, res["env_t_v_gate"][-1], 200)
@@ -553,6 +676,51 @@ def main():
             rec.require("REQ-RFC-012", f"time constant of the second resonance of the receive network (quarter-wave section), {dp} mm", tm * 1e6, "us", None,
                         "info", "at %.3f MHz with Q %.0f; the tank: %.2f us.  A detector of +-f0 / 3 that lets part of it through gives a dead time of "
                         "%.1f us" % (fm / 1e6, qm, dpm["time_constant_s"] * 1e6, dpm["dead_time_wide_detector_s"] * 1e6))
+        # ---- build 2 complete: receiver across the band, two consecutive pulses with the hold voltage of the damper re-armed
+        fs = dd["feedback damping and PIN damper, amplifier output open"]
+        d_b2 = fe.design(st, **cases["feedback damping and PIN damper, amplifier output open"])
+        bw_b2, r_b2 = fe.snr_bandwidth(d_b2)
+        fs["snr_bandwidth_Hz"] = bw_b2
+        rec.require("REQ-RCV-006", f"SNR bandwidth (-1 dB against a noiseless receiver) of build 2 (feedback damping and PIN damper), {dp} mm", bw_b2 / 1e3,
+                    "kHz", b["rx_snr_bandwidth_min_Hz"] / 1e3, ">=", "the feedback leaves the noise match across the band as it is; second stage a JFE150")
+        if k == k_ref:
+            sens = {}
+            for label, r_p in (("no off-state loss", None), ("50 kohm per diode (floor of the data sheet at -10 V and 100 MHz)", pt.MA4P7470F["rp_min_ohm"]),
+                               ("10 kohm per diode", 1.0e4)):
+                dn = fe.design(st, **dict(cases["feedback damping and PIN damper, amplifier output open"], switch=dict(sw, r_p=r_p)))
+                rr = fe.receive_noise(dn, [st["f0"]])
+                sens[label] = dict(t_rx_K=float(rr["t_rx"][0]), damper_K=float(rr["groups"].get("damper", [0.0])[0]))
+            out["damper_off_state_loss"] = dict(depth_mm=dp, diodes_in_series=sw["n_pin"], cases=sens)
+        if not QUICK:
+            te2 = st["t180"] + 2 * fs["dead_time_s"] + t_acq[k]                # echo spacing that this dead time allows
+            d2p = fe.design(st, **cases["feedback damping and PIN damper, amplifier output open"])
+            rn2, vn2 = noise_at_gate(d2p, st, t_acq[k])
+            v2 = tx[str(dp)]["ideal 50 ohm"]["1.00"]["source_emf_V"]
+            res2 = fe.run_pulse(d2p, v2, st["t180"], te2 + st["t180"] + 110e-6, pts=pts, starts=[0.0, te2])
+            cc2, sol2 = res2["circuit"], res2["sol"]
+            t2, vy2 = sol2["t"], cc2.v(sol2, "yd")
+            in2 = (t2 >= te2) & (t2 <= te2 + st["t180"])
+            td2 = fe.dead_time(res2, te2 + st["t180"], res_frac * vn2)
+            e_cycle = sw["c_d"] * sw["v_hold"] ** 2                             # C V^2: half in the charging resistor, half on discharge
+            two = dict(echo_spacing_s=te2, dead_time_after_first_pulse_s=fs["dead_time_s"], dead_time_after_second_pulse_s=td2,
+                       hold_voltage_at_start_of_second_pulse_V=float(-np.interp(te2, t2, vy2)), hold_voltage_design_V=sw["v_hold"],
+                       pin_reverse_voltage_peak_second_pulse_V=float(-vy2[in2].min()), pin_forward_voltage_peak_second_pulse_V=float(vy2[in2].max()),
+                       driver_energy_per_pulse_J=e_cycle, driver_power_during_echo_train_W=e_cycle / te2,
+                       rearm=dict(starts_before_the_pulse_s=sw["t_rearm_before"], ramp_s=sw["t_rearm_ramp"], driver_resistance_ohm=sw["r_rearm"],
+                                  starts_after_the_end_of_the_acquisition_window_s=fs["dead_time_s"] - sw["t_rearm_before"]))
+            fs["two_pulses"] = two
+            rec.require("REQ-RFC-013", f"dead time after the second of two pulses over that after one pulse, hold voltage of the damper re-armed "
+                        f"{sw['t_rearm_before'] * 1e6:.0f} us before the pulse, {dp} mm", td2 / fs["dead_time_s"], "-", None, "info",
+                        "%.1f against %.1f us at an echo spacing of %.0f us; hold at the start of the second pulse %.0f of %.0f V; the driver moves "
+                        "C V^2 = %.2f mJ per pulse: %.2f W during the echo train" % (td2 * 1e6, fs["dead_time_s"] * 1e6, te2 * 1e6,
+                                                                                    two["hold_voltage_at_start_of_second_pulse_V"], sw["v_hold"],
+                                                                                    e_cycle * 1e3, e_cycle / te2))
+            log(f"two pulses {dp} mm: {td2 * 1e6:.1f} us after the second pulse")
+        rec.require("REQ-ELE-002", f"largest reverse voltage on one PIN diode of the damper over {pt.MA4P7470F['voltage_derating']:.1f} x its absolute "
+                    f"maximum, {dp} mm", fs["pin_reverse_voltage_peak_per_diode_V"] / (pt.MA4P7470F["voltage_derating"] * pt.MA4P7470F["vr_abs_max_V"]), "-",
+                    1.0, "<=", "%d diodes in series, %.0f V each of %.0f V; one diode alone would be at %.2f of its absolute maximum"
+                    % (sw["n_pin"], fs["pin_reverse_voltage_peak_per_diode_V"], pt.MA4P7470F["vr_abs_max_V"],
+                       fs["pin_reverse_voltage_peak_V"] / pt.MA4P7470F["vr_abs_max_V"]))
         fb = dd["feedback damping, amplifier stays matched"]
         rec.require("REQ-RFC-013", f"Q of the tank in reception with feedback damping over the passive Q, {dp} mm",
                     fb["receive_q"] / dd["passive, amplifier stays matched"]["receive_q"], "-", 1.0 / b["rf_q_damping_factor_min"], "<=",
@@ -568,28 +736,39 @@ def main():
                     "that follows it; SNR cost against build 1: %.1f %%" % ((1 - math.sqrt(t_sys1 / t_sys2)) * 100))
         rec.require("REQ-RCV-001", f"system noise temperature at the coil of build 2 (feedback damping), {dp} mm", t_sys2, "K",
                     b["rx_system_noise_temperature_max_K"], "<=", "build 1: %.1f K" % t_sys1)
+        t_sys3 = rx1["t_source_K"] + fs["t_rx_K"]
+        rec.require("REQ-RCV-002", f"receiver noise temperature of build 2 complete (feedback damping and PIN damper), {dp} mm", fs["t_rx_K"], "K",
+                    b["rx_receiver_noise_temperature_max_K"], "<=", "the damper adds %.1f K: %d diodes in series, each with the off-state loss of the "
+                    "data-sheet floor (50 kohm at -10 V and 100 MHz; nothing is stated for 2 to 3 MHz), held at -%.0f V each in reception; SNR cost "
+                    "against build 1: %.1f %%" % (fs["damper_noise_K"], sw["n_pin"], sw["v_rev"] / sw["n_pin"], (1 - math.sqrt(t_sys1 / t_sys3)) * 100))
+        rec.require("REQ-RCV-001", f"system noise temperature at the coil of build 2 complete (feedback damping and PIN damper), {dp} mm", t_sys3, "K",
+                    b["rx_system_noise_temperature_max_K"], "<=", "build 1: %.1f K" % t_sys1)
         if "feedback damping, amplifier output open" in dd:
             fo = dd["feedback damping, amplifier output open"]
             rec.require("REQ-RFC-013", f"non-exponential transient with feedback damping, {dp} mm, amplifier output open", fo["transient_s"] * 1e6, "us",
                         b["rf_q_damping_transient_max_s"] * 1e6, "<=", "dead time %.1f us; the basis accepts %.0f us: %s" % (fo["dead_time_s"] * 1e6, t_tr_ok * 1e6,
                                                                               "inside" if fo["transient_s"] <= t_tr_ok else "outside"))
-        fs = dd["feedback damping and PIN damper, amplifier output open"]
         rec.require("REQ-RFC-013", f"non-exponential transient with feedback damping and PIN damper, {dp} mm, amplifier output open", fs["transient_s"] * 1e6,
-                    "us", b["rf_q_damping_transient_max_s"] * 1e6, "<=", "dead time %.1f us; diode sees %.0f V of its %.0f V"
-                    % (fs["dead_time_s"] * 1e6, fs["pin_reverse_voltage_peak_V"], pt.MA4P7470F["vbr_min_V"]))
+                    "us", b["rf_q_damping_transient_max_s"] * 1e6, "<=", "dead time %.1f us; the two diodes see %.0f V together during the pulse"
+                    % (fs["dead_time_s"] * 1e6, fs["pin_reverse_voltage_peak_V"]))
         if "PIN damper alone, amplifier output open" in dd:
             so = dd["PIN damper alone, amplifier output open"]
             rec.require("REQ-RFC-013", f"dead time with the PIN damper alone, {dp} mm (Q while it conducts: Q / %.1f)" % (st["q"] / so["damper_on_q"]),
                         so["dead_time_s"] * 1e6, "us", None, "info", "its turn-off leaves a residue that rings down at the full Q")
     out["dead_time"] = dead
-    out["feedback_design"] = {str(DEPTHS[k]): {kk: float(v) for kk, v in c.items() if isinstance(v, (int, float))} for k, c in cold_designs.items()}
+    out["feedback_design"] = {str(depths[k]): {kk: float(v) for kk, v in c.items() if isinstance(v, (int, float))} for k, c in cold_designs.items()}
     k0 = sel[min(1, len(sel) - 1)]
-    hdev = dead[str(DEPTHS[k0])]["passive, amplifier stays matched"]["handover_deviation"]
-    rec.validate("linearised continuation of the ring-down against the non-linear run at the hand-over (gate node, 3 cycles)", float(hdev or 0.0), 0.0, 5e-3,
-                 "the same step rule with the full device equations", relative=False)
+    hdev = dead[str(depths[k0])]["passive, amplifier stays matched"]["handover_deviation"]
+    rec.validate("linearised continuation of the ring-down against the non-linear run at the hand-over (gate node, 3 cycles)",
+                 1.0 if hdev is None else float(hdev), 0.0, 5e-3,
+                 "the same step rule with the full device equations" if hdev is not None else "no hand-over to the linearised network took place",
+                 relative=False)
+    ratios = [row["threshold_V"] / row["noise_of_one_echo_at_gate_V"] for rows_ in dead.values() for row in rows_.values()]
+    rec.validate("threshold of the dead time over the r.m.s. noise of one echo, the case that deviates most of %d" % len(ratios),
+                 max(ratios, key=lambda x: abs(x - res_frac)), res_frac, 1e-9, "REQ-RFC-012: residual ring-down at most %.1f x the noise of one echo" % res_frac)
     # the feedback variant that was tried first and is unstable
-    st = sts_all[1]
-    d_bad = fe.design(st, feedback=dict(c_ac=10e-9, r_ac=2200.0, r_int=1000.0, c_int=1.5e-9, gain=40.0, v_sat=3.0, r_iso=100.0, c_fb=15e-12), **base[1])
+    st = sts_all[k_ref]
+    d_bad = fe.design(st, feedback=dict(c_ac=10e-9, r_ac=2200.0, r_int=1000.0, c_int=1.5e-9, gain=40.0, v_sat=3.0, r_iso=100.0, c_fb=15e-12), **base[k_ref])
     pol = fe.build(d_bad).poles()
     bad = pol[pol.real > 0]
     out["feedback_into_tank_top"] = dict(unstable_poles=int(len(bad)), frequency_Hz=float(np.max(np.abs(bad.imag)) / (2 * math.pi)) if len(bad) else None,
@@ -598,35 +777,66 @@ def main():
                                               "quarter-wave section sees the feedback with the opposite sign")
     # time-step check
     if not QUICK:
-        st = sts_all[1]
-        d = fe.design(st, **base[1])
-        v0 = tx["10"]["ideal 50 ohm"]["1.00"]["source_emf_V"]
+        st = sts_all[k_ref]
+        dpr = str(depths[k_ref])
+        d = fe.design(st, **base[k_ref])
+        v0 = tx[dpr]["ideal 50 ohm"]["1.00"]["source_emf_V"]
         r_fine = fe.run_pulse(d, v0, st["t180"], st["t180"] + 290e-6, pts=256)
-        rn, vn = noise_at_gate(d, st, t_acq[1])
+        rn, vn = noise_at_gate(d, st, t_acq[k_ref])
         td_fine = fe.dead_time(r_fine, st["t180"], res_frac * vn)
-        rec.validate("dead time at 10 mm with %d against 256 points per cycle" % pts, dead["10"]["passive, amplifier stays matched"]["dead_time_s"], td_fine, 5e-3,
-                     "time-step halving")
+        rec.validate("dead time at %s mm with %d against 256 points per cycle" % (dpr, pts), dead[dpr]["passive, amplifier stays matched"]["dead_time_s"],
+                     td_fine, 5e-3, "time-step halving")
         a1 = fe.pulse_metrics(r_fine, d, st["t180"])["area_inphase_As"]
-        rec.validate("area of the coil-current envelope at 10 mm with %d against 256 points per cycle" % pts,
-                     st["i_model"] * st["t180"] * (1 + tx["10"]["ideal 50 ohm"]["1.00"]["area_error"]), a1, 5e-3, "time-step halving")
+        rec.validate("area of the coil-current envelope at %s mm with %d against 256 points per cycle" % (dpr, pts),
+                     st["i_model"] * st["t180"] * (1 + tx[dpr]["ideal 50 ohm"]["1.00"]["area_error"]), a1, 5e-3, "time-step halving")
+        i_fine = r_fine["circuit"].i(r_fine["sol"], ngc.line_inductor(d))
+        rec.validate("peak current through the series diodes D1 at %s mm with %d against 256 points per cycle" % (dpr, pts),
+                     tx[dpr]["ideal 50 ohm"]["1.00"]["d1_peak_current_per_diode_A"], float(np.max(np.abs(i_fine)) / d["n_d1"]), 1e-2,
+                     "time-step halving, drive with edges of %.1f us" % (d["pa_edge"] * 1e6))
     log("dead time done")
 
-    # ---------------------------------------------------------------------------------- ngspice cross-check (run on the Colab machine)
+    # ---------------------------------------------------------------------------------- ngspice cross-check
+    # ngspice ran once on the Colab machine (ngspice_check.py) and its signatures are stored.  Both reference circuits are simulated
+    # here again with the simulator as it is now, and compared with them: a change in circuit.py, frontend.py or parts.py that
+    # alters the result fails these checks, a change of the circuit itself fails the hash.
     ng_path = HERE / "ngspice_check.json"
-    net_now = hashlib.sha256(ngc.reference_netlist(b)[0].encode()).hexdigest()
+    live = {}
+    tol_ng = 2e-2
     if ng_path.exists():
         ng = json.loads(ng_path.read_text(encoding="utf-8"))
-        same = ng.get("netlist_sha256") == net_now
-        rec.validate("coil-current envelope of the complete front-end against ngspice, largest relative difference (pulse and ring-down)",
-                     ng["envelope_max_rel_diff"] if same else 1.0, 0.0, 2e-2,
-                     "ngspice %s, same netlist" % ng.get("ngspice_version", "?") if same else "ngspice_check.json was made for another netlist: run it again",
-                     relative=False)
-        rec.validate("ring-down time constant of the complete front-end against ngspice", ng["tau_sim_s"] if same else 0.0, ng["tau_ngspice_s"], 2e-2,
-                     "ngspice %s" % ng.get("ngspice_version", "?"))
-        out["ngspice"] = {kk: ({k2: v2 for k2, v2 in v.items() if k2 != "plot"} if isinstance(v, dict) else v) for kk, v in ng.items() if kk != "plot"}
+        ver = ng.get("ngspice_version", "?")
+        refs = ngc.reference_cases(b)
+        for name, stored in (("passive", ng), ("build2", ng.get("build2", {}))):
+            if QUICK and name == "build2":
+                continue
+            case = refs[name]
+            net, sig, _, _ = ngc.simulate_reference(case)
+            same = stored.get("netlist_sha256") == hashlib.sha256(net.encode()).hexdigest() and "ngspice" in stored
+            label = "complete front-end, passive build" if name == "passive" else "build 2 (feedback damping and PIN damper)"
+            why = "ngspice %s, same netlist, simulated again in this run" % ver if same else "ngspice_check.json was made for another netlist: run it again"
+            if same:
+                # build 2: the envelope has a notch of 1e-4 of its peak where the damper switches off; a shift of 10 ns between the two
+                # solvers is some per cent there, so the comparison stops at 1e-3 of the peak
+                cmp = ngc.compare_signatures(sig, stored["ngspice"], case["t_p"], case["d"]["v_dd"], floor=1e-4 if name == "passive" else 1e-3)
+                live[name] = dict(cmp, stored_comparison={k2: v2 for k2, v2 in stored.items() if k2 not in ("ngspice", "build2")})
+                PLOT[name] = dict(sim=sig, ngspice=stored["ngspice"])
+            else:
+                cmp = dict(envelope_max_rel_diff=1.0, tau_sim_s=0.0, tau_ngspice_s=1.0, gate_envelope_max_rel_diff=1.0, drain_slow_max_diff_over_supply=1.0,
+                           line_peak_during_drive_rel_diff=1.0, line_peak_after_drive_rel_diff=1.0)
+            rec.validate(f"{label}: coil-current envelope against ngspice, largest relative difference (pulse and ring-down down to "
+                         f"{'1e-4' if name == 'passive' else '1e-3'} of the peak)", cmp["envelope_max_rel_diff"], 0.0, tol_ng, why, relative=False)
+            rec.validate(f"{label}: ring-down time constant at the gate against ngspice", cmp["tau_sim_s"], cmp["tau_ngspice_s"], tol_ng, why)
+            rec.validate(f"{label}: envelope at the gate during the ring-down from 10 mV to 0.1 mV against ngspice, largest relative difference",
+                         cmp["gate_envelope_max_rel_diff"], 0.0, tol_ng, why, relative=False)
+            rec.validate(f"{label}: drain voltage of the overloaded first stage (slow part) against ngspice, largest difference over the supply voltage",
+                         cmp["drain_slow_max_diff_over_supply"], 0.0, tol_ng, why, relative=False)
+            rec.validate(f"{label}: peak current through the series diodes D1 against ngspice, during and after the drive, larger relative difference",
+                         max(abs(cmp["line_peak_during_drive_rel_diff"]), abs(cmp["line_peak_after_drive_rel_diff"])), 0.0, tol_ng, why, relative=False)
+        out["ngspice"] = dict(ngspice_version=ver, live=live)
     else:
-        rec.validate("coil-current envelope of the complete front-end against ngspice", 1.0, 0.0, 2e-2, "ngspice_check.json is missing: run ngspice_check.py",
-                     relative=False)
+        rec.validate("complete front-end, passive build: coil-current envelope against ngspice", 1.0, 0.0, tol_ng,
+                     "ngspice_check.json is missing: run ngspice_check.py", relative=False)
+    log("comparison with ngspice done")
 
     # ---------------------------------------------------------------------------------- back into the protocol search
     proto = {}
@@ -635,7 +845,7 @@ def main():
     for k in sel:
         st = sts_all[k]
         dp = st["depth_mm"]
-        depth = dp * 1e-3
+        depth = st["depth_m"]
         lim0 = dict(n_slices_max=1, eta_diff=1.3, p_avg=b["rf_average_power_limit_W"], p_peak=b["rf_peak_power_min_W"], t_pre=t_pre_budget)
         # reproduction of the basis: its own dead-time rule and first-order tank
         if k == sel[0] or not QUICK:
@@ -674,7 +884,7 @@ def main():
                 if not per:
                     continue
                 row = per[t_p]
-                kf = factor_basis(k, pa, lf)[0]             # feedback damping leaves the noise match across the band as it is (checked in the receive part)
+                kf = factor_basis(k, pa, lf)[0]             # feedback damping leaves the noise match across the band as it is (REQ-RCV-006 line of build 2)
                 cand = dict(snr_rt_s=row["snr_rt_s"] * kf, snr_rt_s_derated=row["snr_rt_s"] * kf * derate, tank_factor=kf, pulse_length_s=t_p,
                             echo_spacing_s=row["te"], echoes=row["n_echo"], repetition_s=row["tr"], average_power_W=row["p_avg"],
                             gradient_times_echo_spacing_T_s_per_m=abs(r["grad"]) * row["te"], dead_time_s=drow["dead_time_s"],
@@ -691,8 +901,34 @@ def main():
         rows["passive, amplifier stays matched, simulated receiver"] = dict(snr_rt_s=per[st["t180"]]["snr_rt_s"] * kf, tank_factor=kf,
                                                                             snr_rt_s_derated=per[st["t180"]]["snr_rt_s"] * kf * rest_emi,
                                                                             echo_spacing_s=per[st["t180"]]["te"], note="derated by the interference factor only")
+        # the same passive protocol under the average-power limit for long sessions (not in a quick run)
+        lim = ss.Limits(**dict(lim0, p_avg=b["rf_average_power_limit_long_session_W"], n_tau=0.0, t_fix=dd["passive, amplifier stays matched"]["dead_time_s"]))
+        best_ls = None
+        for lf in ([] if QUICK else len_factors):
+            t_p = st["t180"] * lf
+            trow = tx[str(dp)]["ideal 50 ohm"]["%.2f" % lf]
+            scale = trow["power_into_coil_and_tank_peak_W"] / (st["p_model"] * (st["t180"] / t_p) ** 2)
+            per, r = bl.best_per_pulse_length(probe, depth, ss.Limits(**dict(lim.__dict__, p_peak=lim0["p_peak"] / scale)), [t_p])
+            if per:
+                kf = factor_basis(k, "ideal 50 ohm", lf)[0]
+                cand = dict(snr_rt_s=per[t_p]["snr_rt_s"] * kf, snr_rt_s_derated=per[t_p]["snr_rt_s"] * kf * derate, pulse_length_s=t_p,
+                            echo_spacing_s=per[t_p]["te"], echoes=per[t_p]["n_echo"], repetition_s=per[t_p]["tr"], average_power_W=per[t_p]["p_avg"])
+                if best_ls is None or cand["snr_rt_s"] > best_ls["snr_rt_s"]:
+                    best_ls = cand
+        rows["passive, amplifier stays matched, long-session power limit"] = best_ls
         proto[str(dp)] = rows
         p0 = rows["passive, amplifier stays matched"]
+        rec.require("REQ-RFC-011", f"average RF power of the passive protocol behind the SNR line, {dp} mm", p0["average_power_W"], "W", None, "info",
+                    "hardware limit %.2f W (the search stops there), %.2f W for long sessions; protocol of the basis %.3f W; %d echoes, repetition "
+                    "%.0f ms" % (b["rf_average_power_limit_W"], b["rf_average_power_limit_long_session_W"], b["rf_average_power_model_W"][k], p0["echoes"],
+                                 p0["repetition_s"] * 1e3))
+        rec.require("REQ-RFC-011", f"average RF power of the protocol with feedback damping and PIN damper, {dp} mm",
+                    rows["feedback damping and PIN damper, amplifier output open"]["average_power_W"], "W", None, "info",
+                    "hardware limit %.2f W (the search stops there)" % b["rf_average_power_limit_W"])
+        if best_ls:
+            rec.require("REQ-SEQ-004", f"SNR per root second, passive ring-down, {dp} mm, average RF power held to the long-session limit of %.2f W, "
+                        "derated %.3f" % (b["rf_average_power_limit_long_session_W"], derate), best_ls["snr_rt_s_derated"], "1/rt(s)", st["snr_min"], ">=",
+                        "average power %.3f W, repetition %.0f ms" % (best_ls["average_power_W"], best_ls["repetition_s"] * 1e3))
         rec.require("REQ-SEQ-004", f"SNR per root second, passive ring-down, {dp} mm, simulated dead time and pulse shape, derated %.3f" % derate,
                     p0["snr_rt_s_derated"], "1/rt(s)", st["snr_min"], ">=", "echo spacing %.0f us (basis %.0f us), tank-shape factor %.3f (basis %.3f)"
                     % (p0["echo_spacing_s"] * 1e6, st["te"] * 1e6, p0["tank_factor"], st["tank_factor_model"]))
@@ -720,12 +956,20 @@ def main():
         rec.require("REQ-SEQ-010", f"SNR per root second with feedback damping and PIN damper over passive ring-down, {dp} mm, amplifier output open",
                     fsr["gain_over_passive"], "x", b["perf_q_damping_snr_gain_min"], ">=", "echo spacing %.0f us; includes the factor %.3f for the receiver "
                     "noise of build 2" % (fsr["echo_spacing_s"] * 1e6, nfs))
+        if "two_pulses" in dd["feedback damping and PIN damper, amplifier output open"]:
+            two = dd["feedback damping and PIN damper, amplifier output open"]["two_pulses"]
+            two["driver_power_average_W"] = two["driver_energy_per_pulse_J"] * fsr["echoes"] / fsr["repetition_s"]
+            rec.require("REQ-ELE-002", f"average power of the bias driver of the damper in the head, protocol of build 2, {dp} mm", two["driver_power_average_W"],
+                        "W", None, "info", "C V^2 = %.3f mJ per pulse, %d echoes every %.0f ms; %.2f W while the echo train runs; the head budget of "
+                        "REQ-SYS-003 is %.1f W in total" % (two["driver_energy_per_pulse_J"] * 1e3, fsr["echoes"], fsr["repetition_s"] * 1e3,
+                                                            two["driver_power_during_echo_train_W"], b["sys_head_power_avg_max_W"]))
         log(f"protocol {dp} mm done")
     out["protocol"] = proto
 
     # ---------------------------------------------------------------------------------- tolerances
     n_mc = 12 if QUICK else 150
-    n_nl = 0 if QUICK else 10
+    n_nl = 0 if QUICK else 30
+    from scipy.stats import beta as beta_dist
     mc = {}
     q_lo, q_hi = float(b["coil_q_min"]), float(max(b["coil_q_model"]))
     for k in sel:
@@ -748,7 +992,7 @@ def main():
                 else:
                     cp = st["c_par"] * (1 + tol_trim * rng.uniform(-1, 1))
                     cs = st["c_ser"] * (1 + tol_trim * rng.uniform(-1, 1))
-                kw = dict(base[k], L=L_s, r_tot=r_s, c_par=cp, c_ser=cs, cable_len=2.0 + 0.2 * rng.uniform(-1, 1), q_lq=rng.uniform(80.0, 150.0),
+                kw = dict(base[k], L=L_s, r_tot=r_s, c_par=cp, c_ser=cs, cable_len=st["tether"] * (1 + 0.1 * rng.uniform(-1, 1)), q_lq=rng.uniform(80.0, 150.0),
                           pa_r_on=math.exp(rng.uniform(math.log(r_pa_lo), math.log(r_pa_hi))), pa_r_blank=r_open)
                 stm = dict(st, L=L_s, r_tot=r_s, c_par=cp, c_ser=cs)
                 d = fe.design(stm, **kw)
@@ -787,11 +1031,20 @@ def main():
                     tds.append(fe.dead_time(res, st["t180"], res_frac * vn))
                     tds_w.append(fe.dead_time(res, st["t180"], res_frac * vn, wide=True))
                 tds = np.array(tds)
+                n_ok = int(np.sum(tds <= st["t_dead_limit"]))
+                n_ok_w = int(np.sum(np.array(tds_w) <= st["t_dead_limit"]))
                 entry["dead_time_passive_amplifier_open_s"] = tds.tolist()
                 entry["dead_time_wide_detector_s"] = tds_w
-                entry["yield_with_the_wide_detector"] = float(np.mean(np.array(tds_w) <= st["t_dead_limit"]))
-                entry["yield_fraction"]["REQ-RFC-012"] = float(np.mean(tds <= st["t_dead_limit"]))
+                entry["yield_with_the_wide_detector"] = n_ok_w / n_nl
+                entry["yield_fraction"]["REQ-RFC-012"] = n_ok / n_nl
                 entry["samples_dead_time"] = n_nl
+                # one-sided 95 % lower confidence bound of the yield (Clopper-Pearson)
+                entry["dead_time_within_limit"] = dict(passed=n_ok, of=n_nl, lower_bound_95=float(beta_dist.ppf(0.05, n_ok, n_nl - n_ok + 1)) if n_ok else 0.0,
+                                                       passed_wide_detector=n_ok_w, largest_s=float(tds.max()), limit_s=st["t_dead_limit"])
+                rec.require("REQ-RFC-012", f"passive dead time over the component tolerances, amplifier open after the pulse, {dp} mm: runs within the "
+                            f"limit of {n_nl} non-linear runs", n_ok, "runs", None, "info", "95 %% lower bound of the yield %.0f %%; largest %.1f us against "
+                            "%.1f us; with the wide detector %d of %d" % (entry["dead_time_within_limit"]["lower_bound_95"] * 100, tds.max() * 1e6,
+                                                                         st["t_dead_limit"] * 1e6, n_ok_w, n_nl))
             res_sets[sname] = entry
         mc[str(dp)] = res_sets
         log(f"tolerances {dp} mm done")
@@ -799,36 +1052,64 @@ def main():
                                                capacitors_not_selected="uniform +-%.0f %% about the values of the basis" % (tol_trim * 100),
                                                capacitors_matched="exact match for the sampled coil, C_par within +-0.3 %, C_ser within +-2 %",
                                                amplifier_output_resistance="log-uniform %.0f to %.0f ohm (%.0f dB return loss), open after the pulse" % (r_pa_lo, r_pa_hi, rl_pa_db),
-                                               cable_length="uniform 1.8 to 2.2 m", inductor_of_the_section="value +-5 %, Q 80 to 150"), stations=mc)
+                                               cable_length="uniform +-10 % about the tether length of the basis", inductor_of_the_section="value +-5 %, Q 80 to 150"), stations=mc)
 
     # ---------------------------------------------------------------------------------- amplifier and board (REQ-ELE-003, REQ-ELE-002)
-    worst_p = max(tx[str(DEPTHS[k])]["ideal 50 ohm"]["1.00"]["amplifier_power_into_50_ohm_W"] for k in sel)
+    worst_p = max(tx[str(depths[k])]["ideal 50 ohm"]["1.00"]["amplifier_power_into_50_ohm_W"] for k in sel)
     rec.require("REQ-ELE-003", "amplifier power into 50 ohm at its connector that the 180 degree pulse of the basis length needs, largest station", worst_p, "W",
                 None, "info", "the requirement states 100 W at the coil; cable, diode pairs and pulse rounding come on top")
     duty = max(b["seq_echo_count"][k] * b["rf_pulse_180_s"][k] / b["seq_repetition_time_s"][k] for k in range(4))
     rec.require("REQ-ELE-003", "largest duty cycle of the four protocols of the basis", duty * 100, "%", duty_max * 100, "<=")
-    worst_ql = max(tx[str(DEPTHS[k])][c]["1.00"]["loaded_q_over_q_pole"] for k in sel for c in tx[str(DEPTHS[k])] if c in (rl_lo, rl_hi, "ideal 50 ohm"))
+    worst_ql = max(tx[str(depths[k])][c]["1.00"]["loaded_q_over_q_pole"] for k in sel for c in tx[str(depths[k])] if c in (rl_lo, rl_hi, "ideal 50 ohm"))
+    # a quick run simulates the 50 ohm source only, so it cannot judge this line
     rec.require("REQ-ELE-003", "loaded Q over Q with an amplifier output resistance anywhere inside %.0f dB return loss (%.0f to %.0f ohm), worst case"
-                % (rl_pa_db, r_pa_lo, r_pa_hi), worst_ql, "-", b["rf_transmit_loaded_q_over_q_max"], "<=",
+                % (rl_pa_db, r_pa_lo, r_pa_hi), worst_ql, "-", None if QUICK else b["rf_transmit_loaded_q_over_q_max"], "info" if QUICK else "<=",
+                "quick run: the 50 ohm source only, not judged" if QUICK else
                 "a return loss of %.0f dB allows %.0f ohm, which loads the tank less than 50 ohm does" % (rl_pa_db, r_pa_lo))
     rec.require("REQ-ELE-003", "blanking needed to keep the amplifier's output noise below 1 K at the coil (amplifier of gain %.0f dB and noise figure %.1f dB)"
                 % (pt.LZY22["gain_dB"], pt.LZY22["noise_figure_dB"]), need_bl, "dB", blank_db, "<=", "through the open diode pairs only a small part of the amplifier noise reaches the receiver")
-    stress = {}
+    if "hard_gate" in out:
+        for label, h in out["hard_gate"]["cases"].items():
+            worst_h = max(h["peak_first_microsecond_per_diode_A"], h["peak_rest_of_the_drive_per_diode_A"], h["peak_after_the_cut_per_diode_A"])
+            rec.require("REQ-ELE-003", f"peak current per diode of D1 over the repetitive rating when the drive is switched in one step "
+                        f"({out['hard_gate']['edge_s'] * 1e9:.0f} ns) instead of with the {pt.DRIVE['edge_s'] * 1e6:.1f} us edge: {label}",
+                        worst_h / pt.BAV99["ifrm_A"], "-", None, "info",
+                        "first microsecond %.2f, rest of the drive %.2f, after the cut %.2f; EMF step %.0f V at the start (bound EMF step over line "
+                        "impedance: %.2f) and %.0f V at the end; a spike at the start lasts some 30 ns (surge rating %.1f A at 1 us)" % (
+                            h["peak_first_microsecond_per_diode_A"] / pt.BAV99["ifrm_A"], h["peak_rest_of_the_drive_per_diode_A"] / pt.BAV99["ifrm_A"],
+                            h["peak_after_the_cut_per_diode_A"] / pt.BAV99["ifrm_A"], h["emf_step_at_start_V"],
+                            h["bound_at_the_start_per_diode_A"] / pt.BAV99["ifrm_A"], h["emf_step_at_end_V"], pt.BAV99["ifsm_1us_A"]))
+    rec.require("REQ-ELE-002", "parts of the front-end whose data sheet does not state that the package is non-magnetic", 2, "count", None, "info",
+                "BAV99 (SOT-23) and JFE150 (SOT-23-5 or SC70): lead-frame and plating are not given in the opened data sheets (UNVERIFIED; SOT-23 "
+                "frames are often an iron-nickel alloy).  Stated as non-magnetic by their makers: MA4P7470F-1072T, Vishay VJ non-magnetic C0G.  "
+                "To be checked on samples before the board is laid out")
+    stress, stress_ok = {}, {}
+    p_lim = b["rf_peak_power_min_W"] * 1.01                # pulses that an amplifier of the peak power of the basis can deliver (1 % of grace)
     for key in ("d1_peak_current_per_diode_A", "d2_peak_current_per_diode_A"):
-        stress[key] = max((row[key] / pt.BAV99["ifrm_A"], "%s mm, %s, pulse x %s (%.0f W at the connector)" % (dp_, c_, lf_, row["amplifier_power_into_50_ohm_W"]))
-                          for dp_, cs_ in tx.items() for c_, lfs_ in cs_.items() for lf_, row in lfs_.items())
+        every = [(row[key] / pt.BAV99["ifrm_A"], "%s mm, %s, pulse x %s (%.0f W at the connector)" % (dp_, c_, lf_, row["amplifier_power_into_50_ohm_W"]),
+                  row["amplifier_power_into_50_ohm_W"]) for dp_, cs_ in tx.items() for c_, lfs_ in cs_.items() for lf_, row in lfs_.items()]
+        stress[key] = max(every)[:2]
+        stress_ok[key] = max(e for e in every if e[2] <= p_lim)[:2]
     out["diode_stress_worst_simulated_case"] = {key: dict(over_rating=v[0], case=v[1]) for key, v in stress.items()}
+    out["diode_stress_worst_deliverable_case"] = {key: dict(over_rating=v[0], case=v[1]) for key, v in stress_ok.items()}
     rec.require("REQ-ELE-002", "peak current per diode of D1 over the repetitive rating, worst of all simulated amplifiers and pulse lengths",
                 stress["d1_peak_current_per_diode_A"][0], "-", None, "info", stress["d1_peak_current_per_diode_A"][1])
     rec.require("REQ-ELE-002", "peak current per diode of the clamp D2 over the repetitive rating, worst of all simulated amplifiers and pulse lengths",
                 stress["d2_peak_current_per_diode_A"][0], "-", None, "info", stress["d2_peak_current_per_diode_A"][1] +
                 "; an amplifier that opens while the tank still rings puts the tank voltage on the section: up to 2 V_tank / Z0q in the clamp")
+    rec.require("REQ-ELE-002", "peak current per diode of D1 over the repetitive rating, worst of the simulated pulses that need no more than the peak "
+                "power of the basis at the connector", stress_ok["d1_peak_current_per_diode_A"][0], "-", 1.0, "<=", stress_ok["d1_peak_current_per_diode_A"][1])
+    rec.require("REQ-ELE-002", "peak current per diode of the clamp D2 over the repetitive rating, worst of the simulated pulses that need no more than "
+                "the peak power of the basis at the connector", stress_ok["d2_peak_current_per_diode_A"][0], "-", 1.0, "<=",
+                stress_ok["d2_peak_current_per_diode_A"][1])
     for k in sel:
         st = sts_all[k]
         dp = st["depth_mm"]
         r0 = tx[str(dp)]["ideal 50 ohm"]["1.00"]
         rec.require("REQ-ELE-002", f"peak current per diode of the series pairs D1 over the repetitive rating, {dp} mm", r0["d1_peak_current_per_diode_A"] /
-                    pt.BAV99["ifrm_A"], "-", 1.0, "<=", "%.0f BAV99 pairs in parallel" % fe.design(st)["n_d1"])
+                    pt.BAV99["ifrm_A"], "-", 1.0, "<=", "%.0f BAV99 pairs in parallel; during the drive %.3f, after it is switched off %.3f; drive with "
+                    "edges of %.1f us" % (fe.design(st)["n_d1"], r0["d1_peak_during_drive_per_diode_A"] / pt.BAV99["ifrm_A"],
+                                          r0["d1_peak_after_drive_per_diode_A"] / pt.BAV99["ifrm_A"], pt.DRIVE["edge_s"] * 1e6))
         rec.require("REQ-ELE-002", f"peak current per diode of the clamp D2 over the repetitive rating, {dp} mm", r0["d2_peak_current_per_diode_A"] /
                     pt.BAV99["ifrm_A"], "-", 1.0, "<=", "%.0f BAV99 pairs in parallel; current of the section inductor %.2f A; two pairs would carry %.2f x the rating"
                     % (fe.design(st)["n_d2"], r0["d2_peak_current_total_A"], r0["d2_peak_current_total_A"] / 2.0 / pt.BAV99["ifrm_A"]))
@@ -846,16 +1127,22 @@ def main():
     # ---------------------------------------------------------------------------------- figures and results
     if not QUICK:
         import figures
-        for name in figures.make(out, b, sts_all, HERE):
+        for name in figures.make(out, b, sts_all, HERE, PLOT):
             rec.figure(name)
+    # ---------------------------------------------------------------------------------- the lines that are expected not to be met
+    # The gate waives a requirement by its id; this list names every single line that may fail.  Any other failing line, and any
+    # listed line that is met, is a failed check, so that a line of a waived requirement cannot change sides unnoticed.
+    out["expected_not_met"] = check_expected(rec, HERE, QUICK)
     for key, val in out.items():
         rec.output(key, val)
     rec.note("Every number is from a model; nothing has been built or measured.")
     rec.note("Dead time: from the end of the drive until the envelope at the gate, taken with a Blackman-Harris window of %.0f carrier cycles (zero response "
              "beyond +-f0 / 6), stays below %.1f x the r.m.s. noise of one echo (noise density at band centre x 1 / acquisition window, the convention of "
              "the basis)." % (fe.GATE_CYCLES, res_frac))
+    rec.note("The drive is switched on at a zero crossing of the carrier and has linear edges of %.1f us; what a drive switched in one step does to the "
+             "series diodes is in the output hard_gate." % (pt.DRIVE["edge_s"] * 1e6))
     rec.note("Left out: acoustic ringing (S05), the coil field solve (S03), interference (S07), overload recovery inside the operational amplifiers of the "
-             "later stages, parasitic inductance of the board.")
+             "later stages, parasitic inductance of the board, the circuit of the damper's bias driver (its levels, resistances and timing are modelled).")
     rec.write()
 
 

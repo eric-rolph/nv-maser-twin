@@ -1,8 +1,9 @@
 * front-end of the imaging head, 2.6965 MHz
 * Head front-end, build 1 (passive ring-down), 10 mm station.  Model of validation study S04; nothing here was built or measured.
-* PA source: gated sine behind Rpa (50 ohm); cab*: 2 m RG400 as four T sections; D1a/D1b: six BAV99 packages, each wired as an anti-parallel pair, in series
-* with the transmit line; Cser, Cpar (+ loss resistors Rcser, Rcpar): tank card, Vishay VJ non-magnetic C0G 1000 V; Lcoil, Rcoil: the coil;
-* Cq1, Lq, Cq2: lumped quarter-wave section (air-core inductor, Q 100 assumed); D2a/D2b: five BAV99 pairs, gate clamp; J1: two JFE150 in parallel
+* PA source: gated sine (edges of 0.1 us) behind Rpa (50 ohm); cab*: 2 m RG400 as four T sections; D1a/D1b: six BAV99 packages in parallel, each wired
+* as an anti-parallel pair, the group placed in series with the transmit line; Cser, Cpar (+ loss resistors Rcser, Rcpar): tank card, Vishay VJ
+* non-magnetic C0G 1000 V; Lcoil, Rcoil: the coil; Cq1, Lq, Cq2: lumped quarter-wave section (air-core inductor, Q 100 assumed);
+* D2a/D2b: five BAV99 packages in parallel as anti-parallel pairs from gate to ground (clamp); J1: two JFE150 in parallel
 * (cascode above them: their gate-drain capacitance is drawn to ground as Cgd); Rsrc/Csrc: source bias; Rload: drain load; Vemf: 0 V probe of the coil current.
 .model dsw_x5 D(IS=2.176e-08 N=1.906 RS=0.12916 CJO=3.524e-12 VJ=0.869 M=0.03 FC=0.5 TT=3.48e-09 BV=110)
 .model dsw_x6 D(IS=2.6112e-08 N=1.906 RS=0.107633 CJO=4.2288e-12 VJ=0.869 M=0.03 FC=0.5 TT=3.48e-09 BV=110)
@@ -47,7 +48,7 @@ Lcab30 cab_r30 cab_m3 5.9565017e-08
 Lcab31 cab_r31 ce 5.9565017e-08
 Lcoil t lx 4.96e-07
 Lq a qx 1.18045572e-05
-Bpa src 0 V = 0 + 118.321596*sin(6.283185307179586*2696500*time+(0))*u(time-0)*u(1.45e-05-time)
+Bpa src 0 V = 0 + 118.321596*sin(6.283185307179586*2696500*time+(0))*(uramp((time-0)/1e-07)-uramp((time-0)/1e-07-1)-uramp((time-1.45e-05)/1e-07)+uramp((time-1.45e-05)/1e-07-1))
 Vemf ex 0 DC 0
 Vdd vdd 0 DC 5
 D1a ce a dsw_x6
