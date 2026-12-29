@@ -11,7 +11,9 @@ The version is declared once, in `pyproject.toml`; this file has a section for i
 This section becomes **2.0.0**. The package version on the development branch is
 `2.0.0.dev0`. The major version changes because the physics is being re-derived on a
 written design basis and re-baselined: defaults, results and several interfaces of 1.0.0
-will not carry over. Entries are grouped by work package; each package adds its own.
+will not carry over. Entries are grouped by work package. From the design-basis package on,
+a package writes its entries as a fragment in `changelog.d/` (see `changelog.d/README.md`),
+and the release merges the fragments into this section.
 
 ### Engineering shell (quality package)
 
