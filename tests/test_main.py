@@ -154,8 +154,14 @@ class TestMainDispatch:
     def test_export_dispatch(self):
         fake_result = MagicMock()
         with patch.object(sys, "argv", ["nv_maser", "export"]), \
-             patch("nv_maser.export.export_model", return_value=fake_result):
-            main()  # should not raise
+             patch("nv_maser.export.export_model", return_value=fake_result) as mock_export:
+            main()
+        mock_export.assert_called_once()
+        config = mock_export.call_args.args[0]
+        assert isinstance(config, SimConfig)
+        assert set(mock_export.call_args.kwargs) == {
+            "output_path", "checkpoint_path", "opset_version",
+        }
 
     def test_serve_dispatch(self):
         with patch.object(sys, "argv", ["nv_maser", "serve"]), \
