@@ -10,6 +10,7 @@ import re
 from pathlib import Path
 
 import pytest
+import yaml
 
 from . import registry
 from .registry import Entry, RegistryError, parse_entry
@@ -165,9 +166,32 @@ SUPERSEDED_DOCUMENTS = (
 )
 
 
+# The operating point of the retired concept: history, not design numbers.
+RETIRED_CONCEPT = {"50 mT", "1.47 GHz"}
+
+# A number with a unit of the device, as the banners and status notes write it.
+QUANTITY = re.compile(r"(?<![\w.,])(\d[\d,]*(?:\.\d+)?) (mT|T|GHz|MHz|kHz|Hz|mm|m|K|W|dB)\b")
+
+
+@pytest.fixture(scope="module")
+def basis() -> dict:
+    """The design basis, read as plain YAML (the twin's loader arrives with twin-basis)."""
+    path = REPO / "docs" / "design-basis" / "design_basis.yaml"
+    return yaml.safe_load(path.read_text(encoding="utf-8"))
+
+
+def quantities(text: str) -> set[str]:
+    return {f"{number} {unit}" for number, unit in QUANTITY.findall(text)}
+
+
 @pytest.mark.parametrize("name", SUPERSEDED_DOCUMENTS)
-def test_superseded_document_opens_with_the_banner(name: str) -> None:
-    """A reader must learn within the first lines that the numbers are retired."""
+def test_superseded_document_opens_with_the_banner(name: str, basis: dict) -> None:
+    """A reader must learn within the first lines that the numbers are retired.
+
+    The banner states the operating point of the maser module. Those two
+    numbers are read from the design basis here, so that a corrected basis
+    fails this test instead of leaving the documents wrong.
+    """
     head = "\n".join((REPO / name).read_text(encoding="utf-8").splitlines()[:12])
     for phrase in (
         "superseded",
@@ -178,6 +202,30 @@ def test_superseded_document_opens_with_the_banner(name: str) -> None:
         "Nothing has been built or measured",
     ):
         assert phrase in head, f"{name}: the banner lacks {phrase!r}"
+    banner = next(line for line in head.splitlines() if "superseded" in line)
+    from_the_basis = {
+        f"{basis['maser_b0_T'] * 1e3:.2f} mT",
+        f"{basis['maser_frequency_Hz'] / 1e9:.3f} GHz",
+    }
+    assert from_the_basis <= quantities(banner), f"{name}: {from_the_basis} of the basis"
+    assert quantities(banner) == from_the_basis | RETIRED_CONCEPT, (
+        f"{name}: a design number in the banner must be read from the basis in this test"
+    )
+
+
+def test_the_note_of_adr_017_cites_the_distance_of_the_basis(basis: dict) -> None:
+    text = (REPO / "docs/adr/ADR-017-probe-shimming-env-design.md").read_text(encoding="utf-8")
+    note = next(line for line in text.splitlines() if line.startswith("> **Status note"))
+    assert "**Status:** Superseded" in text
+    distance = f"{basis['sys_maser_module_distance_no_can_min_m']:g} m"
+    assert quantities(note) == {distance}
+
+
+def test_quantities_are_found_as_the_documents_write_them() -> None:
+    assert quantities("at 452.10 mT and 9.800 GHz, 3.2 m or more; 35 to 1e6 times; ADR-035") == {
+        "452.10 mT", "9.800 GHz", "3.2 m"
+    }
+    assert quantities("the retired 50 mT, 1.47 GHz concept (note of 2026-12-29)") == RETIRED_CONCEPT
 
 
 # ── The rules themselves ──────────────────────────────────────────────────────
