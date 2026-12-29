@@ -15,7 +15,7 @@ front-end board in the bay) on layered, perfused tissue (Pennes bioheat equation
   M  magnet: temperature of every cube, remanence, drift of the Larmor frequency and of the
      slice depth, and the sensor and table that hold the slice
 
-Run:   python studies/validation/S09_head_thermal/run.py            (about 20 min, one thread)
+Run:   python studies/validation/S09_head_thermal/run.py            (about 35 min, one thread, 1 GB)
        python studies/validation/S09_head_thermal/run.py --quick    (coarse grid, under a minute)
 Writes results.json and fig_*.png next to this file.
 """
@@ -280,7 +280,8 @@ class Model:
                          (0.5 * (rt[1] + rt[2]), 0.0, -s.wire_centre), (0.0, 0.0, -s.cover - 0.2 * MM)]
         px, py = s.n_along * s.pitch / 2, s.n_across * s.pitch / 2
         zb = z["mag_back"] - s.tray_wall / 2
-        self.mag_xyz = [(0.0, 0.0, zb), (px - 3 * MM, py - 3 * MM, zb), (0.0, 0.0, z["mag"] + 0.1 * MM), (px + s.tray_wall / 2, 0.0, 0.5 * (z["mag"] + z["mag_back"])),
+        corner = (px - 3 * MM, py - 3 * MM) if s.shape == "box" else (0.6 * px, 0.6 * py)      # the round plate has no corner
+        self.mag_xyz = [(0.0, 0.0, zb), (corner[0], corner[1], zb), (0.0, 0.0, z["mag"] + 0.1 * MM), (px + s.tray_wall / 2, 0.0, 0.5 * (z["mag"] + z["mag_back"])),
                         (px / 2, py / 2, zb)]
         self.trip_idx = np.array([h.index(p) for p in self.trip_xyz])
         self.mag_idx = np.array([h.index(p) for p in self.mag_xyz])
@@ -334,9 +335,9 @@ class Model:
         return o
 
     def steady(self, names):
-        g = self.h.g
         for n in names:
             if n not in self.resp:
+                g = self.h.g
                 self.resp[n] = self.see(g.steady(g.rhs[n]))
         return self.resp
 
@@ -416,6 +417,18 @@ if QUICK:
     FORMERS = {k: FORMERS[k] for k in ("plastic 0.2", "cast 2", "filled 20")}
 S_ = {}
 models = {}
+K_HOLLOW, K_SOLID = "hollow front, former cast 2", "solid front, former cast 2"
+STEP_KEYS = [K_SOLID] if QUICK else [K_SOLID, "hollow front, former plastic 0.2", "hollow front, former filled 20"]
+worst_res = [0.0]
+
+
+def release(m, keep=False):
+    """Note the solver residual of a model; unless it is needed for the transients, free its grid and matrices (the steady responses stay)."""
+    worst_res[0] = max(worst_res[0], m.h.g.worst_residual)
+    m.h.g.forget_factors()
+    if not keep:
+        m.h = None
+
 
 
 def steady_row(m, **kw):
@@ -436,7 +449,8 @@ for front in ("hollow", "solid"):
         S_[key] = steady_row(m)
         say(f"  {key:32s} face at {P_RF} W {S_[key]['face_at_rf_limit_C']:.2f} C, allowed for 41 C {S_[key]['allowed_W_for_41C']:.2f} W "
             f"(loss shared {S_[key]['allowed_W_for_41C_loss_shared']:.2f} W)")
-K_HOLLOW, K_SOLID = "hollow front, former cast 2", "solid front, former cast 2"
+        if m is not prim:
+            release(m, keep=key in STEP_KEYS)
 solid = models[K_SOLID]
 sens = {}
 variants = [("tissue: " + s, dict(stack=s), {}) for s in STACKS if s != PRIMARY["stack"]] + [("bay that also radiates (0.09 W/m/K effective)", dict(bay_k=0.09), {})]
@@ -452,6 +466,7 @@ for front in ("hollow", "solid"):
         sens[f"{front}: {label}"] = steady_row(m, **ekw)
         if "fat 15" in label:
             sens[f"{front}: fat 15 mm and room 30 C"] = steady_row(m, t_room=30.0)
+        release(m)
         say(f"  {front}: {label:44s} {sens[f'{front}: {label}']['face_at_rf_limit_C']:.2f} C, {sens[f'{front}: {label}']['allowed_W_for_41C']:.2f} W")
 sens = {k: {kk: v[kk] for kk in ("face_at_rf_limit_C", "allowed_W_for_41C", "allowed_W_for_41C_loss_shared", "allowed_W_for_43C")} for k, v in sens.items()}
 rec.output("steady_formers_and_fronts", S_)
@@ -514,7 +529,7 @@ def crossing(t, y, level):
     return float(t[i - 1] + (level - y[i - 1]) / (y[i] - y[i - 1]) * (t[i] - t[i - 1]))
 
 
-T_END = 3 * 3600.0
+T_END = 2 * 3600.0
 LONG = ladder(1.0, T_END)
 SHORT = ladder(0.01, 130.0 if QUICK else 400.0)
 gp = prim.h.g
@@ -539,8 +554,7 @@ say(f"  primary long ladder done ({len(tl)} times, {gp.iterations} CG iterations
 ts, (s_coil, s_gx, s_gy) = march(prim, [(gp.rhs["coil"], None), (gp.rhs["Gx tracks"], None), (gp.rhs["Gy tracks"], None)], SHORT)
 say("  primary short ladder done")
 steps = {K_HOLLOW: (tl, r_coil)}
-for key in ([K_SOLID] if QUICK else [K_SOLID, "hollow front, former plastic 0.2", "hollow front, former filled 20", "solid front, former plastic 0.2",
-                                      "solid front, former filled 20"]):
+for key in STEP_KEYS:
     m = models[key]
     t_, (rc_,) = march(m, [(m.h.g.rhs["coil"], None)], LONG)
     steps[key] = (t_, rc_)
@@ -555,7 +569,7 @@ for key, (t_, rc_) in steps.items():
     face_t = (eq["face"][None, :] + P_RF * rc_["face"]).max(axis=1)
     t41, t43 = crossing(t_, face_t, T_LIMIT), crossing(t_, face_t, T_NEVER)
     T1[key] = {"face_C_at_1_10_30_60_120_min": [float(np.interp(x, t_, face_t)) for x in marks], "seconds_to_41C": t41, "seconds_to_43C": t43,
-               "face_after_3_h_C": float(face_t[-1]), "steady_C": S_[key]["face_at_rf_limit_C"], "curve": [t_.tolist(), face_t.tolist()]}
+               "face_at_the_end_of_the_run_C": float(face_t[-1]), "steady_C": S_[key]["face_at_rf_limit_C"], "curve": [t_.tolist(), face_t.tolist()]}
     say(f"  {key:36s} 41 C after {t41 if t41 is None else round(t41)} s; at 30 min {T1[key]['face_C_at_1_10_30_60_120_min'][2]:.2f} C")
 rec.output("switch_on_of_the_rf_limit_in_a_seated_head", {k: {kk: vv for kk, vv in v.items() if kk != "curve"} for k, v in T1.items()})
 
@@ -765,7 +779,7 @@ for r_, n_ in ((h_, note_h), (s_, note_s)):
 for key, front in ((K_HOLLOW, "hollow front"), (K_SOLID, "solid front")):
     t41 = T1[key]["seconds_to_41C"]
     rec.require("REQ-RFC-011", f"time for which {P_RF:g} W can run in a seated head before the face reaches {T_LIMIT:g} C, {front}",
-                T_END if t41 is None else t41, "s", 3600.0, ">=", "the basis allows the full limit for sessions up to 60 min; value capped at the 3 h simulated")
+                T_END if t41 is None else t41, "s", 3600.0, ">=", "the basis allows the full limit for sessions up to 60 min; value capped at the 2 h simulated")
     rec.require("REQ-RFC-015", f"face after 30 min at {P_RF:g} W with a former of {PRIMARY['former_k']:g} W/m/K (the condition of T-V11), {front}",
                 T1[key]["face_C_at_1_10_30_60_120_min"][2], "C", T_LIMIT, "<=")
 rec.require("REQ-RFC-015", "face in steady state at the RF limit for formers of 0.2 / 2 / 20 W/m/K, hollow front",
@@ -781,6 +795,9 @@ rec.require("REQ-SAF-002", f"face temperature when the trip acts at its upper to
 tr = trip_rows[f"{basis_trip}; trip at its upper tolerance"]
 rec.require("REQ-SAF-002", f"face peak when a transmitter stuck at {P_PEAK:g} W is ended by the trip alone; sensor at the {basis_trip}",
             tr["face_peak_C"] if tr["face_peak_C"] is not None else 99.0, "C", T_NEVER, "<=", f"trip after {tr['trip_after_s']} s; 99 means the sensor never reaches the trip value in 120 s")
+wire_trip = TRIP_SENSORS[3]
+tw = trip_rows[f"{wire_trip}; trip at its upper tolerance"]
+rec.require("REQ-SAF-002", f"the same with the sensor in the {wire_trip}", tw["face_peak_C"], "C", note=f"information; trip after {tw['trip_after_s']:.2f} s")
 rec.require("REQ-SAF-002", "sensor reading minus hottest face point at the RF limit, five positions, hollow front",
             [h_["trip_sensor_minus_face_K"][n] for n in TRIP_SENSORS], "K", note="information; order: " + "; ".join(TRIP_SENSORS))
 for front in ("hollow", "solid"):
@@ -926,7 +943,8 @@ fig.savefig(HERE / "fig_section.png", dpi=110)
 plt.close(fig)
 rec.figure("fig_section.png")
 
-rec.output("linear_solver", {"worst_relative_residual": max(m.h.g.worst_residual for m in models.values()), "method": "conjugate gradients, incomplete Cholesky"})
+rec.output("linear_solver", {"worst_relative_residual": max(worst_res[0], prim.h.g.worst_residual, solid.h.g.worst_residual),
+                             "method": "conjugate gradients with an incomplete Cholesky factor; 1e-10 for steady states, 1e-8 for time steps"})
 rec.note("Model, not measurement. The tissue values are written from memory and UNVERIFIED; the face temperature moves by more with the housing front and "
          "the tissue stack than with the former above 2 W/m/K. T-V11 on a phantom with a fat-like layer, run to steady state, replaces all of this.")
 rec.write()

@@ -273,13 +273,17 @@ class FV3D:
     def steady(self, f):
         return self._solver(None)(f)
 
-    def transient(self, problems, times, record):
+    def forget_factors(self):
+        """Drop the kept factorisations (they are rebuilt on demand)."""
+        self._prec = {}
+
+    def transient(self, problems, times, record, tol=1e-8):
         """March several problems (f, u0) together through the requested times [(t, steps), ...].
 
         dT/dt = M^-1 (f - K T) with f constant (a source switched on at t = 0, or zero for a pure
         cooling from u0).  SDIRK2; the interval up to each requested time is covered by `steps`
         equal steps, and all problems share the factorisation of a step size.  record(i, u, t) is
-        called for problem i at t = 0 and at every requested time.
+        called for problem i at t = 0 and at every requested time.  tol is the relative residual of every linear solve.
         """
         us = [np.zeros(self.n) if u0 is None else np.array(u0, dtype=float) for _, u0 in problems]
         rate = [None] * len(problems)                        # last slope of each problem: the first guess of the next solve
@@ -294,8 +298,8 @@ class FV3D:
                 for _ in range(per):
                     # (M + g dt K) k1 = f - K u ;  (M + g dt K) k2 = f - K (u + (1 - g) dt k1)
                     r1 = f - self.K @ u
-                    k1 = solve(r1 / (GAMMA * dt), rate[i])
-                    k2 = solve((r1 - (1 - GAMMA) * dt * (self.K @ k1)) / (GAMMA * dt), k1)
+                    k1 = solve(r1 / (GAMMA * dt), rate[i], tol)
+                    k2 = solve((r1 - (1 - GAMMA) * dt * (self.K @ k1)) / (GAMMA * dt), k1, tol)
                     u = u + dt * ((1 - GAMMA) * k1 + GAMMA * k2)
                     rate[i] = k2
                 us[i] = u
