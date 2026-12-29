@@ -16,13 +16,18 @@ class ModelArchitecture(str, Enum):
 
 
 class StrictModel(BaseModel):
-    """Base for all config models: unknown keys raise a ValidationError.
+    """Base for all config models: nothing invalid gets in, by any route.
 
-    Without this, a typo in a YAML override (e.g. ``epoch`` instead of
-    ``epochs``) would be silently ignored and the default used instead.
+    ``extra="forbid"``: a typo in a YAML override (``epoch`` instead of
+    ``epochs``) raises instead of being silently ignored.
+
+    ``validate_assignment=True``: ``config.section.key = value`` is checked
+    and coerced exactly like a value read from a file, so an attribute
+    assignment can no longer leave a plain ``str`` where an enum is declared
+    (the cause of the ``--arch`` crash) or a value outside its bounds.
     """
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", validate_assignment=True)
 
 
 class GridConfig(StrictModel):

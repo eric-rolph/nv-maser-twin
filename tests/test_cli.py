@@ -118,6 +118,20 @@ def _run_cli(cwd: Path, *args: str, timeout: int = 180) -> subprocess.CompletedP
     )
 
 
+def test_train_with_arch_flag_saves_that_architecture(tmp_path):
+    """The README's `--arch lstm ... train` crashed on a str where an enum belongs."""
+    import torch
+
+    result = _run_cli(
+        tmp_path, "--device", "cpu", "--arch", "lstm", "--epochs", "1", "--samples", "32", "train"
+    )
+    assert result.returncode == 0, result.stderr
+    saved = torch.load(
+        tmp_path / "checkpoints" / "best.pt", map_location="cpu", weights_only=True
+    )
+    assert saved["meta"]["arch"] == "lstm"
+
+
 def test_train_succeeds_when_the_console_cannot_encode_its_status_lines(tmp_path):
     """Status lines contain an ellipsis and an arrow that a narrow console rejects.
 

@@ -22,7 +22,7 @@ import numpy as np
 import pytest
 import torch
 
-from nv_maser.config import SimConfig
+from nv_maser.config import ModelArchitecture, SimConfig
 from nv_maser.main import (
     _deep_merge_config,
     cmd_dataset,
@@ -39,6 +39,22 @@ from nv_maser.main import (
 def _cfg() -> SimConfig:
     """Return a fresh default SimConfig."""
     return SimConfig()
+
+
+@pytest.fixture(autouse=True)
+def _hermetic(tmp_path, monkeypatch):
+    """Run every test in an empty directory with no NV_MASER settings.
+
+    The CLI resolves checkpoints, caches and plots relative to the working
+    directory and reads NV_MASER_* variables, so a developer's own files and
+    shell must not change the outcome.
+    """
+    import os
+
+    monkeypatch.chdir(tmp_path)
+    for name in list(os.environ):
+        if name.upper().startswith("NV_MASER_"):
+            monkeypatch.delenv(name)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -171,9 +187,18 @@ class TestMainConfigOverrides:
 
     def test_arch_override(self):
         config = self._dispatch_and_capture("--arch", "mlp")
-        # After CLI assignment, architecture is a plain string (not enum)
-        arch_val = getattr(config.model.architecture, "value", config.model.architecture)
-        assert arch_val == "mlp"
+        # The flag must arrive as the enum the rest of the code expects. This
+        # test used to accept a plain string, which is what crashed every
+        # command given --arch ('str' object has no attribute 'value').
+        assert config.model.architecture is ModelArchitecture.MLP
+
+    @pytest.mark.parametrize("arch", ["cnn", "mlp", "lstm"])
+    def test_arch_override_builds_that_controller(self, arch):
+        from nv_maser.model.controller import build_controller
+
+        config = self._dispatch_and_capture("--arch", arch)
+        model = build_controller(config.grid.size, config.model, config.coils)
+        assert type(model).__name__.lower() == f"{arch}controller"
 
     def test_epochs_override(self):
         config = self._dispatch_and_capture("--epochs", "5")
@@ -539,3 +564,41 @@ class TestCmdVisualizeCoils:
         mocks = self._run_with_mocks(config)
         mock_env = mocks["env"]
         mock_env.disturbance_gen.generate.assert_called_once()
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 11. --arch end to end: nothing mocked
+# ─────────────────────────────────────────────────────────────────────────────
+
+class TestArchEndToEnd:
+    """`--arch` crashed train, evaluate, demo and export.
+
+    The mocked tests above could not see it: the crash was in the code they
+    replaced. These run the real commands in the temporary working directory.
+    """
+
+    @staticmethod
+    def _run(*argv: str) -> None:
+        with patch.object(sys, "argv", ["nv_maser", *argv]):
+            main()
+
+    @pytest.mark.parametrize("arch", ["cnn", "mlp", "lstm"])
+    def test_train_evaluate_export(self, arch, tmp_path, capsys):
+        import matplotlib
+
+        matplotlib.use("Agg", force=True)  # cmd_train saves a plot; no display needed
+        common = ("--device", "cpu", "--arch", arch)
+
+        self._run(*common, "--epochs", "1", "--samples", "32", "train")
+        checkpoint = tmp_path / "checkpoints" / "best.pt"
+        saved = torch.load(checkpoint, map_location="cpu", weights_only=True)
+        assert saved["meta"]["arch"] == arch
+        assert (tmp_path / "training_curves.png").stat().st_size > 0
+
+        self._run(*common, "evaluate")
+        assert "improvement factor" in capsys.readouterr().out
+
+        pytest.importorskip("onnxscript")  # the export step needs the onnx extra
+        self._run(*common, "export")
+        assert (tmp_path / "checkpoints" / "model.onnx").stat().st_size > 0
+        assert f"arch={arch}" in capsys.readouterr().out

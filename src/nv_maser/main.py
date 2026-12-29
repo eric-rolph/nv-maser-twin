@@ -14,7 +14,7 @@ from __future__ import annotations
 import argparse
 import sys
 
-from .config import SimConfig
+from .config import ModelArchitecture, SimConfig
 
 
 def _deep_merge_config(base: SimConfig, overrides: dict) -> SimConfig:
@@ -255,7 +255,7 @@ def main() -> None:
 
     config.device = args.device
     if args.arch:
-        config.model.architecture = args.arch  # type: ignore[assignment]
+        config.model.architecture = ModelArchitecture(args.arch)
     if args.epochs:
         config.training.epochs = args.epochs
     if args.samples:
