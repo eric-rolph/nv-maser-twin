@@ -1,0 +1,30 @@
+# Keeps the pinned versions moving: the SHA-pinned GitHub Actions, the Docker
+# base image, and the ruff and mypy pins in pyproject.toml (the `lint` extra).
+#
+# After a ruff update, give .pre-commit-config.yaml the same version; a test
+# fails until the two agree.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    ignore:
+      # The image's Python version is chosen with the CI matrix, by hand.
+      - dependency-name: python
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
+
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+    allow:
+      - dependency-name: ruff
+      - dependency-name: mypy

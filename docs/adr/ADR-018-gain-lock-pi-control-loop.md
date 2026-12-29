@@ -6,6 +6,8 @@
 **Tests**: `tests/test_gain_lock.py` (39 tests)  
 **Risk Mitigated**: R10 — *Maser regenerative mode unstable*
 
+> **Status note, 2026-12-29:** Accepted; the operating point in "Gain-lock linearised stability analysis" is out of date. It quotes P* ≈ 3.57 mW for C* = 1.10. With the code and default configuration of this date, `compute_cooperativity` gives C ≈ 0.28 at 3.57 mW, C = 1.10 needs about 16.3 mW, and `run_gain_lock_simulation` with the default `GainLockConfig` settles at that power. The figures derived from the old operating point (Γ_pump, s*, η*, N_eff*, dC/dP, loop gain) were not recomputed. This note records only that document and code disagree; the physics re-baseline planned for 2.0 replaces the maser model this ADR describes.
+
 ---
 
 ## Context

@@ -87,3 +87,65 @@ def test_onnx_runtime_inference(tmp_path, default_config):
         f"Expected output shape (1, {default_config.coils.num_coils}), "
         f"got {tuple(outputs[0].shape)}"
     )
+
+
+# ---------------------------------------------------------------------------
+# Test 6: all three architectures run in onnxruntime at more than one batch size
+# ---------------------------------------------------------------------------
+@pytest.mark.parametrize("arch", list(ModelArchitecture))
+def test_exported_model_matches_torch_at_batch_1_and_4(tmp_path, arch):
+    ort = pytest.importorskip("onnxruntime")
+    import numpy as np
+    import torch
+
+    from nv_maser.model.controller import build_controller
+
+    config = SimConfig()
+    config.model.architecture = arch
+    torch.manual_seed(0)
+    model = build_controller(config.grid.size, config.model, config.coils)
+    checkpoint = tmp_path / "weights.pt"
+    torch.save(model.state_dict(), checkpoint)
+    out = tmp_path / f"{arch.value}.onnx"
+    result = export_model(config, output_path=out, checkpoint_path=checkpoint)
+    assert result.arch == arch.value
+
+    model.eval()
+    session = ort.InferenceSession(str(out))
+    for batch in (1, 4):
+        x = torch.randn(batch, 1, config.grid.size, config.grid.size)
+        with torch.no_grad():
+            expected = model(x).numpy()
+        (got,) = session.run(None, {"distorted_field": x.numpy()})
+        assert got.shape == (batch, config.coils.num_coils)
+        np.testing.assert_allclose(got, expected, rtol=1e-4, atol=1e-5)
+
+
+# ---------------------------------------------------------------------------
+# Test 7: the export does not depend on a keyword that old torch lacks
+# ---------------------------------------------------------------------------
+def test_export_works_when_torch_has_no_dynamo_switch(tmp_path, default_config, monkeypatch):
+    """`torch.onnx.export(dynamo=...)` exists from torch 2.5; pyproject allows 2.x.
+
+    Passing it unconditionally is a TypeError on the older releases the
+    package says it supports.
+    """
+    import torch
+
+    real_export = torch.onnx.export
+    seen: dict = {}
+
+    def export_like_torch_2_4(model, args, f, *, input_names, output_names,
+                              dynamic_axes, opset_version, do_constant_folding):
+        seen["opset"] = opset_version
+        return real_export(
+            model, args, f, input_names=input_names, output_names=output_names,
+            dynamic_axes=dynamic_axes, opset_version=opset_version,
+            do_constant_folding=do_constant_folding, dynamo=False,
+        )
+
+    monkeypatch.setattr(torch.onnx, "export", export_like_torch_2_4)
+    out = tmp_path / "old_torch.onnx"
+    export_model(default_config, output_path=out, checkpoint_path=None)
+    assert seen == {"opset": 17}
+    assert out.stat().st_size > 0

@@ -1,158 +1,525 @@
-# NV Maser Digital Twin — default configuration
-# Override any value and pass with: python -m nv_maser train --config config/default.yaml
+# NV Maser Digital Twin: every setting with its built-in default.
+#
+# GENERATED from src/nv_maser/config.py. Do not edit by hand; regenerate with
+#   python -m nv_maser config --defaults --output config/default.yaml
+# A test fails when this file and the code disagree.
+#
+# The program does not read this file: it starts from the same defaults,
+# built in. Copy the keys you want to change into a file of your own and
+# pass it with --config (or NV_MASER_CONFIG):
+#   python -m nv_maser --config my_config.yaml train
+# Only the keys in your file change. Unknown keys are rejected.
+#
+# Precedence, lowest to highest: built-in defaults, config file,
+# NV_MASER__SECTION__KEY environment variables, command-line flags.
 
+# Spatial grid parameters.
 grid:
+  # Grid points per axis (size × size)
   size: 64
+  # Physical size of grid in mm
   physical_extent_mm: 10.0
+  # Fraction of grid considered the 'active zone' for loss calc. 0.6 means the central
+  # 60% of each axis.
   active_zone_fraction: 0.6
 
+# Base magnetic field parameters.
 field:
+  # Nominal B₀ field strength in Tesla (Halbach array)
   b0_tesla: 0.05
+  # Optional linear gradient across B₀ in ppm/mm. Set >0 to simulate imperfect Halbach
+  # geometry.
   b0_gradient_ppm_per_mm: 0.0
 
+# Halbach permanent magnet array geometry and tolerances.
 halbach:
-  enabled: false                # set true to use multipole Halbach model
-  num_segments: 8               # discrete magnets (8 common, 16-24 for precision)
-  inner_radius_mm: 7.0          # bore radius (> physical_extent_mm / 2)
-  outer_radius_mm: 15.0         # outer shell radius
-  remanence_tesla: 1.4          # N52 NdFeB Br
-  max_multipole_order: 12       # highest harmonic in expansion
-  br_tolerance_pct: 1.0         # ±% segment Br variation (grade-sorted)
-  angle_tolerance_deg: 0.5      # ±° magnetisation angle error
-  position_tolerance_mm: 0.05   # ±mm segment position error
-  seed: 42                      # reproducible manufacturing realisation
+  # Enable Halbach multipole model. When False, the flat B₀ + optional gradient from
+  # FieldConfig is used (backward compatible).
+  enabled: false
+  # Number of discrete permanent magnet segments. 8 is common for compact designs; 16-24
+  # for high homogeneity.
+  num_segments: 8
+  # Bore inner radius (mm). Must be > physical_extent_mm / 2.
+  inner_radius_mm: 7.0
+  # Outer shell radius (mm). Larger ratio → stronger field.
+  outer_radius_mm: 15.0
+  # NdFeB remanence Br (Tesla). N52: ~1.4 T, N42: ~1.3 T.
+  remanence_tesla: 1.4
+  # Highest multipole order in the expansion. Orders kN±1 carry the segmentation
+  # harmonics; higher orders fall off as (r/r_in)^(n-1).
+  max_multipole_order: 12
+  # RMS segment-to-segment remanence variation (% of Br). Grade-sorted N52: ~0.5-1%.
+  # Unsorted: 2-5%.
+  br_tolerance_pct: 1.0
+  # RMS magnetisation angle error per segment (degrees). Precision magnetised: 0.5°.
+  # Standard: 1-2°.
+  angle_tolerance_deg: 0.5
+  # RMS segment radial position error (mm). Precision assembly: 0.02-0.05 mm. Hand
+  # assembly: 0.1-0.3 mm.
+  position_tolerance_mm: 0.05
+  # Random seed for manufacturing tolerance realisation.
+  seed: null
 
+# Interference generator parameters.
 disturbance:
+  # Number of superimposed spatial harmonic modes
   num_modes: 5
+  # Maximum peak disturbance amplitude in Tesla
   max_amplitude_tesla: 0.005
-  min_spatial_freq: 0.1   # low-freq sinusoids are well-approximated by gradient harmonics
+  # Minimum spatial frequency (cycles across grid). Lower values produce gradient-like
+  # disturbances that the shim coil basis can cancel effectively.
+  min_spatial_freq: 0.1
+  # Maximum spatial frequency (cycles across grid). Kept below ~2 so the 8-coil harmonic
+  # basis captures the dominant disturbance energy.
   max_spatial_freq: 1.5
+  # Rate of temporal evolution for time-varying disturbances (Hz-equivalent)
   temporal_drift_rate: 0.1
-  # realistic interference modes (all off by default)
+  # Enable mains-frequency (50/60 Hz) magnetic interference. Models stray fields from
+  # power lines and transformers.
   mains_hum_enabled: false
-  mains_hum_frequency_hz: 50.0       # 50 Hz EU/Asia, 60 Hz US/JP
-  mains_hum_amplitude_tesla: 1.0e-6  # typical lab: 0.1-10 μT
+  # Mains frequency (Hz). 50 Hz (EU/Asia), 60 Hz (US/JP).
+  mains_hum_frequency_hz: 50.0
+  # Peak amplitude of mains hum interference (Tesla). Typical lab environment: 0.1-10
+  # μT.
+  mains_hum_amplitude_tesla: 1.0e-06
+  # Enable random transient spikes (e.g., elevator motors, door magnets). Models
+  # impulsive interference that decays exponentially.
   transient_enabled: false
-  transient_rate_hz: 0.01            # Poisson rate of spikes
-  transient_amplitude_tesla: 5.0e-4
+  # Mean rate of transient events (Poisson process, Hz).
+  transient_rate_hz: 0.01
+  # Peak amplitude of transient spikes (Tesla).
+  transient_amplitude_tesla: 0.0005
+  # Exponential decay time constant for transients (seconds).
   transient_decay_time_s: 0.1
+  # Enable slow DC drift (e.g., building magnetisation, temperature-driven permeability
+  # changes).
   dc_drift_enabled: false
-  dc_drift_rate_tesla_per_s: 1.0e-6
-  seed: 42  # fixed seed for reproducible training datasets
+  # Linear DC drift rate (Tesla/second).
+  dc_drift_rate_tesla_per_s: 1.0e-06
+  # Random seed for reproducibility (None = random)
+  seed: null
 
+# Shim coil array parameters.
 coils:
+  # Number of shim coils
   num_coils: 8
+  # Physical radius defining coil placement for visualisation. Not used by the
+  # gradient-coil influence model (patterns are analytically defined spatial harmonics).
   coil_radius_mm: 6.0
+  # Maximum allowed current magnitude per coil (physical constraint)
   max_current_amps: 1.0
-  field_scale_factor: 0.005  # = max_amplitude_tesla; each coil at 1A can cancel one full-amplitude mode
+  # Peak field produced by one coil at 1 A (Tesla). Set equal to max_amplitude_tesla so
+  # each coil at 1 A can cancel a full-amplitude disturbance in its spatial mode.
+  # Gradient patterns are L∞-normalised before this scaling.
+  field_scale_factor: 0.005
 
+# NV center spin physics parameters.
 nv:
+  # Zero-field splitting D (GHz) for NV⁻ ground state
   zero_field_splitting_ghz: 2.87
+  # Electron gyromagnetic ratio γe (GHz/T)
   gamma_e_ghz_per_t: 28.025
-  t2_star_us: 1.0             # T2* dephasing time; Γ_h = 1/(π·T2*) ≈ 0.318 MHz
-  nv_density_per_cm3: 1.0e+17  # ~0.6 ppm NV concentration
-  pump_efficiency: 0.5         # fraction of NVs inverted
-  orientation_fraction: 0.25   # 1 of 4 ⟨111⟩ axes resonant with B₀
-  t1_ms: 5.0                   # spin-lattice relaxation at room temp
+  # T2* ensemble dephasing time (μs). Determines homogeneous linewidth Γ_h = 1/(π·T2*).
+  # Good CVD diamond: 1-10 μs. Mediocre: 0.1-1 μs.
+  t2_star_us: 1.0
+  # Hahn-echo homogeneous spin coherence time T₂ (μs). Used in the spectral
+  # Maxwell-Bloch solver where inhomogeneous broadening is resolved explicitly across
+  # detuning bins (avoiding double-counting T₂*).
+  t2_echo_us: 5.0
+  # NV center concentration (per cm³). 1 ppm ≈ 1.76×10¹⁷/cm³ in diamond.
+  nv_density_per_cm3: 1.0e+17
+  # Fraction of NV centers effectively inverted by optical pumping. Ideal saturation:
+  # ~0.5. Realistic with losses: 0.2-0.4.
+  pump_efficiency: 0.5
+  # Fraction of NV centres aligned with B₀. Diamond has 4 equivalent ⟨111⟩ axes; for B₀
+  # along one axis, only 1/4 of NV centres are resonant. Kollarics et al. 2024, Breeze
+  # et al. 2018.
+  orientation_fraction: 0.25
+  # Spin-lattice relaxation time T₁ (ms). NV⁻ at room temperature: ~5 ms. Used by the
+  # Maxwell-Bloch solver for inversion recovery.
+  t1_ms: 5.0
+  # Diamond thickness along cavity axis (mm).
   diamond_thickness_mm: 0.5
 
+# Microwave maser cavity parameters.
 maser:
-  cavity_q: 10000
-  cavity_frequency_ghz: 1.47   # D - γe·B₀ = 2.87 - 28.025×0.05 ≈ 1.47 GHz
-  min_gain_budget: 0.5         # maser needs ≥50% of peak gain
-  coupling_beta: 1.0           # cavity coupling factor β = Q₀/Q_ext (1.0 = critical)
-  q_boost_gain: 0.0            # electronic Q-boost loop gain (0 = off, <1)
-  maser_probe_power_dbm: -120.0  # small-signal probe reference (Wang 2024)
+  # Loaded quality factor of the microwave cavity.
+  cavity_q: 10000.0
+  # Cavity resonant frequency (GHz). Should match one NV transition: D ± γe·B₀. Default:
+  # D - γe·0.05T ≈ 1.47 GHz (lower branch at 50 mT).
+  cavity_frequency_ghz: 1.47
+  # Minimum gain budget (Γ_h/Γ_eff) for maser oscillation. Below this, inhomogeneous
+  # broadening kills the gain. Depends on cavity Q, NV concentration, pump power. 0.5 =
+  # maser needs ≥50%% of peak gain to overcome cavity losses.
+  min_gain_budget: 0.5
+  # Cavity coupling factor β = Q₀ / Q_ext. Output extraction fraction is β / (1 + β).
+  # Critical coupling β = 1.0, over-coupled β > 1.0, under-coupled β < 1.0.
+  coupling_beta: 1.0
+  # Electronic feedback loop gain for Q-boosting (0 to <1). Q_eff = Q_0 / (1 - G_loop).
+  # 0 = no boost (default). Wang et al. 2024 boosted Q_L from 1.1e4 to 6.5e5 (G≈0.983).
+  # Must be < 1 for stability.
+  q_boost_gain: 0.0
+  # Reference probe input power (dBm) for gain-curve and saturation calculations. –120
+  # dBm (1 pW) is the small-signal limit used in Wang et al. (2024) gain measurements.
+  # Set to a higher value to model gain compression.
+  maser_probe_power_dbm: -120.0
 
-feedback:
-  sensor_noise_tesla: 1.0e-7   # 100 nT Hall sensor noise (conservative)
-  num_sensors: 4               # sparse 2×2 sensor grid in active zone (16 recommended for hardware)
-  use_sensor_feedback: false   # true = reconstruct controller input from noisy HallSensorArray readings
-  sensor_bandwidth_hz: 1000.0  # 1 kHz measurement update rate
-  dac_bits: 16                 # 16-bit → 30.5 μA step @ ±1A
-  dac_settling_time_us: 10.0   # DAC output settling delay
-  coil_inductance_uh: 100.0    # flex polyimide micro-coil
-  coil_resistance_ohm: 5.0     # → τ = L/R = 20 μs
-  control_loop_period_us: 1000.0  # 1 kHz control loop
-  computation_latency_us: 100.0   # NN inference on MCU
-
-cavity:
-  mode_volume_cm3: 0.5               # TE011 at ~1.5 GHz in 12 mm bore
-  fill_factor: 0.01                  # V_diamond / V_mode
-
-optical_pump:
-  laser_power_w: 2.0                 # CW 532 nm pump laser
-  laser_wavelength_nm: 532.0         # standard NV pump wavelength
-  beam_waist_mm: 1.5                 # 1/e² Gaussian beam radius
-  absorption_cross_section_m2: 3.1e-21  # NV⁻ at 532 nm
-  quantum_defect_fraction: 0.6       # heat fraction of absorbed power
-  spin_t1_ms: 5.0                    # ground-state T₁ at room temp
-  n_depth_slices: 1                  # >1 enables depth-resolved Beer-Lambert pump
-  pulsed: false                      # true = pulsed pump mode (Long 2025)
-  pulse_duration_us: 100.0           # pump ON time per cycle
-  pulse_period_us: 1000.0            # pulse repetition period
-
+# RF signal chain parameters for SNR budget.
 signal_chain:
-  lna_noise_figure_db: 1.0           # room-temp GaAs LNA
-  lna_gain_db: 30.0                  # LNA power gain
-  physical_temperature_k: 300.0      # room temperature
-  detection_bandwidth_hz: 1000.0     # matches shimming control loop
-  adc_bits: 14                       # RF ADC resolution
-  adc_full_scale_dbm: -10.0          # ADC full-scale input
-  insertion_loss_db: 2.0             # cables + connectors + isolator
+  # LNA noise figure (dB). Sets the added receiver noise. Cryogenic HEMT: 0.1-0.3 dB.
+  # Room-temp GaAs: 0.5-1.5 dB. Default 1.0 dB is a good room-temperature LNA.
+  lna_noise_figure_db: 1.0
+  # LNA power gain (dB). Typical 20-40 dB. High gain reduces noise contribution of
+  # subsequent stages.
+  lna_gain_db: 30.0
+  # Physical temperature of the receiver (K). Room temperature 300 K. Cryogenic: 4-77 K.
+  physical_temperature_k: 300.0
+  # Post-detection bandwidth (Hz). Determines noise floor. Narrower → higher SNR but
+  # slower response. 1 kHz matches the shimming control loop rate.
+  detection_bandwidth_hz: 1000.0
+  # ADC resolution (bits). Determines quantisation noise floor. 14-bit: typical
+  # high-speed RF ADC. 16-bit: precision.
+  adc_bits: 14
+  # ADC full-scale input power (dBm). Sets the reference for quantisation noise.
+  adc_full_scale_dbm: -10.0
+  # Total insertion loss between cavity and LNA (dB). Cables, connectors, isolator. 1-3
+  # dB typical.
+  insertion_loss_db: 2.0
 
+# Microwave cavity geometry for threshold and Purcell calculations.
+cavity:
+  # Effective microwave mode volume (cm³). TE₀₁₁ at ~1.5 GHz in 12 mm bore: ~0.3-1.0
+  # cm³. Smaller → stronger coupling.
+  mode_volume_cm3: 0.5
+  # Overlap fill factor V_diamond / V_mode. Typical 0.005-0.05 for thin diamond in
+  # microwave cavity.
+  fill_factor: 0.01
+
+# 532 nm optical pump parameters for NV population inversion.
+optical_pump:
+  # CW pump laser power at 532 nm (Watts). Breeze et al. used ~4 W for CW masing. 2 W is
+  # a reasonable starting point for threshold estimates.
+  laser_power_w: 2.0
+  # Pump laser wavelength (nm). 532 nm standard for NV.
+  laser_wavelength_nm: 532.0
+  # 1/e² Gaussian beam waist radius (mm). Determines peak intensity at diamond centre.
+  beam_waist_mm: 1.5
+  # NV⁻ absorption cross-section at 532 nm (m²). Literature: 3.1×10⁻²¹ m² (Wee et al.
+  # 2007).
+  absorption_cross_section_m2: 3.1e-21
+  # Fraction of absorbed optical power converted to heat. Accounts for Stokes shift +
+  # non-radiative decay. 0.5-0.7 typical for NV at 532 nm.
+  quantum_defect_fraction: 0.6
+  # NV ground-state spin-lattice relaxation T₁ (ms). Room temperature: 5-6 ms. Sets the
+  # decay rate competing against optical pumping.
+  spin_t1_ms: 5.0
+  # Number of depth slices for spatially-resolved pump model. 1 = uniform (legacy). >1 =
+  # depth-resolved Beer-Lambert. At high NV density (≳10 ppm) pump attenuation is
+  # significant. 20 slices is typically sufficient. Kollarics et al. 2024.
+  n_depth_slices: 1
+  # Enable pulsed pump mode. When True, the pump laser is modulated with
+  # pulse_duration_us ON, then OFF until the next period. Long et al. 2025 used 7–200 µs
+  # LED pulses.
+  pulsed: false
+  # Pump pulse duration (µs). Time the pump is ON per cycle. Long et al. 2025: 7–200 µs
+  # at ~130 W peak.
+  pulse_duration_us: 100.0
+  # Pump pulse repetition period (µs). Duty cycle = pulse_duration_us / pulse_period_us.
+  pulse_period_us: 1000.0
+
+# Maxwell-Bloch time-domain solver settings.
+maxwell_bloch:
+  # Enable Maxwell-Bloch time-domain simulation. When False, MB metrics are omitted from
+  # environment output.
+  enable: false
+  # External drive amplitude V/(2π) in Hz. 0 = free-running maser; >0 = amplifier mode.
+  drive_amplitude_hz: 0.0
+  # Maximum simulation time (μs).
+  t_max_us: 100.0
+  # Number of output time points.
+  n_time_points: 1000
+  # SciPy solve_ivp method: RK45, RK23, DOP853, Radau, BDF, LSODA.
+  solver_method: RK45
+  # Relative tolerance for the ODE solver.
+  rtol: 1.0e-08
+  # Absolute tolerance for the ODE solver.
+  atol: 1.0e-10
+
+# Frequency-resolved inversion profile settings.
+spectral:
+  # Enable spectral dynamics. When True, the solver evolves a frequency-resolved
+  # inversion profile p(Δ,t) instead of a single scalar Sz.
+  enable: false
+  # Number of discrete frequency bins in the detuning grid. Odd value ensures Δ=0 is on
+  # the grid.
+  n_freq_bins: 201
+  # Half-width of the detuning grid (MHz). Grid spans [−freq_range_mhz,
+  # +freq_range_mhz]. Should be several times the inhomogeneous linewidth.
+  freq_range_mhz: 50.0
+  # q-Gaussian shape parameter. q=1 → Gaussian, q→2 → Lorentzian. Controls the wing
+  # weight of the inhomogeneous lineshape.
+  q_parameter: 1.0
+  # Inhomogeneous broadening FWHM W/(2π) in MHz. Kersten et al. 2026: 8.65 MHz for 10
+  # ppm NV. Scales roughly as √(nv_density).
+  inhomogeneous_linewidth_mhz: 8.65
+
+# Spin-spin dipolar interaction model settings.
+dipolar:
+  # Enable dipolar spectral diffusion. Requires spectral.enable = True.
+  enable: false
+  # Characteristic spectral hole refilling time T_r (μs). Kersten et al. 2026: 11.6 μs
+  # at ~10 ppm NV density. Scales as 1/n_NV (inversely with density).
+  refilling_time_us: 11.6
+  # Stretched exponential exponent α. α = 0.5 is the hallmark of 1/r³ dipolar
+  # interactions in 3D. α = 1.0 recovers simple exponential.
+  stretch_exponent: 0.5
+  # Mean-field spectral diffusion coefficient D_ss (MHz²/μs). When > 0, a diffusive term
+  # D_ss · d²p/dΔ² is added. When 0, the stretched-exponential model is used instead.
+  diffusion_coefficient_mhz2_per_us: 0.0
+
+# Closed-loop feedback hardware parameters.
+feedback:
+  # RMS noise floor of Hall-effect sensors (Tesla). Typical AH49E: ~100 nT. High-end
+  # MLX90395: ~10 nT. Default 100 nT is conservative.
+  sensor_noise_tesla: 1.0e-07
+  # Number of point Hall sensors in the active zone. Sensors provide sparse field
+  # measurements for the controller.
+  num_sensors: 4
+  # When True, ClosedLoopSimulator reconstructs the field map seen by the controller
+  # from noisy sparse HallSensorArray measurements instead of passing the noiseless
+  # full-grid field.
+  use_sensor_feedback: false
+  # Sensor measurement bandwidth (Hz). Limits update rate.
+  sensor_bandwidth_hz: 1000.0
+  # DAC resolution in bits. Determines current quantization. 16-bit over ±1A → step =
+  # 30.5 μA.
+  dac_bits: 16
+  # DAC settling time (μs). Adds latency to control loop.
+  dac_settling_time_us: 10.0
+  # Coil inductance (μH). Flex polyimide micro-coils: 10-500 μH. Combined with
+  # resistance, sets the L/R time constant.
+  coil_inductance_uh: 100.0
+  # Coil DC resistance (Ω). Flex polyimide: 1-20 Ω.
+  coil_resistance_ohm: 5.0
+  # Control loop period (μs). How often the NN runs. 1000 μs = 1 kHz update rate.
+  control_loop_period_us: 1000.0
+  # NN inference + data transfer latency (μs). CNN on MCU: ~100-500 μs. On FPGA: ~10 μs.
+  computation_latency_us: 100.0
+  # Eddy-current lag time constant τ_eddy (μs) from conductive copper cavity/shield
+  # walls attenuating high-frequency shim fields. 0.0 = disabled (instant field
+  # transfer).
+  eddy_time_constant_us: 0.0
+
+# Thermal coupling parameters.
 thermal:
-  reference_temperature_c: 25.0      # lab reference temperature
-  ambient_temperature_c: 25.0        # operating ambient (ΔT=0 → no thermal shift)
-  magnet_tempco_pct_per_c: -0.12     # NdFeB remanence tempco
-  t2_star_tempco_exponent: 1.0       # phonon T2* scaling exponent
-  cavity_wall_tempco_per_c: 0.004    # copper wall resistivity tempco
-  coil_tempco_per_c: 0.004           # copper coil resistivity tempco
-  thermal_drift_rate_c_per_s: 0.01   # slow environmental drift
-  thermal_noise_std_c: 0.1           # thermal fluctuation noise σ
-  external_heat_w: 0.0               # pump heat into diamond (closes pump→thermal loop)
-  thermal_resistance_c_per_w: 5.0    # diamond → heat sink (°C/W)
+  # Reference temperature (°C) at which all nominal params are specified.
+  reference_temperature_c: 25.0
+  # Current ambient temperature (°C). Set differently to model drift.
+  ambient_temperature_c: 25.0
+  # NdFeB reversible temperature coefficient (%/°C). Typical N52: -0.12%/°C. Br drops as
+  # temperature rises.
+  magnet_tempco_pct_per_c: -0.12
+  # Temperature exponent for T2* degradation: T2*(T) = T2*(T_ref) × (T_ref/T)^n. n=1 for
+  # single-phonon Raman, n≈2 for Orbach. Conservative default n=1.
+  t2_star_tempco_exponent: 1.0
+  # NV⁻ zero-field splitting temperature coefficient dD/dT (kHz/°C). Acosta et al., PRL
+  # 104, 070801 (2010): -74.2 kHz/K.
+  zfs_tempco_khz_per_c: -74.2
+  # Temperature coefficient of cavity wall resistivity (/°C). Copper: ~0.004/°C,
+  # aluminum: ~0.004/°C. Q ∝ 1/√ρ, so Q(T) = Q_ref × √(1/(1 + α·ΔT)).
+  cavity_wall_tempco_per_c: 0.004
+  # Temperature coefficient of coil DC resistance (/°C). Copper: ~0.00393/°C. Affects
+  # L/R time constant.
+  coil_tempco_per_c: 0.004
+  # Rate of ambient temperature drift (°C/s). Models slow environmental changes. 0.01
+  # °C/s = 36 °C/hr (worst case). Well-insulated lab: ~0.001 °C/s.
+  thermal_drift_rate_c_per_s: 0.01
+  # Standard deviation of fast temperature fluctuations (°C). Models short-term noise on
+  # top of drift. Well-controlled: 0.01 °C. Moderate: 0.1 °C.
+  thermal_noise_std_c: 0.1
+  # External heat deposited into the diamond (Watts). Set from optical pump
+  # thermal_load_w to close the pump → thermal feedback loop. 0 = backward compatible.
+  external_heat_w: 0.0
+  # Thermal resistance from diamond to heat sink (°C/W). Determines steady-state
+  # temperature rise from pump heating: ΔT = P_heat × R_th. Typical 3-10 °C/W for
+  # diamond on Cu heat sink.
+  thermal_resistance_c_per_w: 5.0
+  # Effective diamond + carrier thermal capacitance C_diamond (J/°C).
+  diamond_heat_capacity_j_per_c: 0.015
+  # Cavity/magnet housing thermal capacitance C_housing (J/°C).
+  housing_heat_capacity_j_per_c: 50.0
+  # Thermal resistance from housing to ambient R_housing (°C/W).
+  housing_to_ambient_resistance_c_per_w: 5.0
+  # When True, ThermalModel integrates the two-node (diamond + housing) thermal
+  # capacitance ODE rather than instantaneous steady-state pump rise.
+  use_two_node_ode: false
 
+# Configuration for magnetic susceptibility field-shift modeling.
+susceptibility:
+  # Whether to apply susceptibility-induced ΔB₀ corrections.
+  enabled: true
+  # Tissue geometry model for demagnetisation factor: 'slab' (N=0, infinite plane
+  # perpendicular to B₀), 'sphere' (N=1/3). Use 'slab' for layered soft tissue.
+  geometry: slab
+  # Reference susceptibility against which ΔB₀ shifts are computed (ppm). Default is
+  # water. Shifts at each depth are relative to this baseline.
+  reference_chi_ppm: -9.05
+  # Whether to include signal loss from intravoxel B₀ dephasing at tissue boundaries
+  # (sinc-function model).
+  include_intravoxel_dephasing: true
+
+# Hardware calibration data interface (see nv_maser.calibration).
+calibration:
+  # Path to nv-maser-hardware/calibration/ with measured FieldMap .npz archives. Empty =
+  # no hardware data available yet.
+  calibration_dir: ''
+  # Active zone radius (mm) for the uniformity ppm metric.
+  active_radius_mm: 3.0
+  # .npz FieldMap to use as the training reference field. Empty = use the
+  # simulation-generated base field.
+  reference_map_path: ''
+
+# Neural network controller parameters.
 model:
-  architecture: cnn       # cnn | mlp | lstm
+  architecture: cnn
+  # Channel progression for conv layers
   cnn_channels: [16, 32, 64]
   cnn_kernel_size: 3
+  # Hidden layer sizes for MLP
   mlp_hidden_dims: [512, 256, 128]
-  lstm_hidden_size: 256
-  lstm_num_layers: 2
   dropout: 0.1
-  activation: relu        # relu | gelu | silu
+  # Activation function: relu, gelu, silu
+  activation: relu
+  # Hidden state size for LSTM layers
+  lstm_hidden_size: 256
+  # Number of LSTM layers
+  lstm_num_layers: 2
 
+# Training loop parameters.
 training:
+  # Number of distorted field samples to generate
   num_samples: 10000
   batch_size: 64
   epochs: 50
   learning_rate: 0.001
-  lr_scheduler: cosine    # cosine | step | none
+  # cosine | step | none
+  lr_scheduler: cosine
+  # Step size for StepLR scheduler
   lr_step_size: 15
+  # Gamma for StepLR scheduler
   lr_gamma: 0.5
-  weight_decay: 1.0e-5
+  weight_decay: 1.0e-05
+  # Fraction of data for validation: int(num_samples * val_split) samples, which must be
+  # at least 1 and leave at least 1 to train on
   val_split: 0.1
   checkpoint_dir: checkpoints/
+  # Epochs without improvement before stopping
   early_stopping_patience: 20
-  current_penalty_weight: 1.0e-6  # << field_scale_factor^2 so penalty never dominates
+  # L2 penalty weight on coil currents (A²). Must be field_scale_factor² so the penalty
+  # does not dominate the field-variance term and force zero-current predictions. Rule
+  # of thumb: ≈ (field_scale_factor / max_current)² × 0.01.
+  current_penalty_weight: 1.0e-06
+  # Loss function type: 'variance' (Var(B)+λ||I||²) or 'physics'. 'physics' only LOGS
+  # the gain_budget and cooperativity penalty terms; they have no gradient path, so
+  # training is identical.
+  loss_type: variance
+  # Weight α for −log(gain_budget) penalty in physics loss.
+  gain_budget_penalty_weight: 1.0e-05
+  # Weight β for max(0, 1−C) penalty in physics loss.
+  cooperativity_penalty_weight: 1.0e-05
+  # Enable physics reward shaping in RL environment. Adds gain_budget improvement to
+  # variance-based reward.
+  reward_shaping: false
+  # Weight γ for gain_budget term in shaped RL reward.
+  reward_shaping_weight: 0.1
+  # Automatically export ONNX model after training completes
   auto_export_onnx: false
-  onnx_export_path: "checkpoints/model.onnx"
+  # Output path for automatic ONNX export
+  onnx_export_path: checkpoints/model.onnx
 
+# Visualization parameters.
 viz:
+  # Dashboard refresh interval in ms
   update_interval_ms: 50
+  # Matplotlib/PyQtGraph colormap name
   colormap: RdBu_r
   show_coil_positions: true
+  # Color scale range for field heatmaps
   field_range_tesla: [0.045, 0.055]
 
-calibration:
-  calibration_dir: ""          # path to nv-maser-hardware/calibration/ (empty = not yet available)
-  active_radius_mm: 3.0        # active zone radius for uniformity ppm metric
-  reference_map_path: ""       # .npz FieldMap to use as training reference (empty = simulation-generated)
-
-# Advanced physics sections use their config.py defaults unless overridden here:
-#   maxwell_bloch, spectral, dipolar, susceptibility,
-#   single_sided_magnet, surface_coil, depth_profile
-# Unknown keys are rejected (extra="forbid"), so typos fail loudly.
-
+# 'auto' | 'cpu' | 'cuda' | 'cuda:N' | 'mps'
 device: auto
+
+# Single-sided permanent magnet array for handheld MRI probe.
+single_sided_magnet:
+  # Magnet geometry: 'barrel' (concentric rings, best sweet spot), 'u_shaped' (NMR-MOUSE
+  # style, two anti-parallel blocks), 'halbach_single_sided' (one-sided Halbach array).
+  magnet_type: barrel
+  # NdFeB remanence Br (Tesla). N52: ~1.45 T.
+  remanence_tesla: 1.45
+  # Number of concentric annular rings in the barrel.
+  num_rings: 4
+  # Inner radius of each ring (mm), from centre outward.
+  ring_inner_radii_mm: [5.0, 12.0, 20.0, 28.0]
+  # Outer radius of each ring (mm).
+  ring_outer_radii_mm: [10.0, 18.0, 26.0, 35.0]
+  # Height (thickness) of each ring (mm).
+  ring_heights_mm: [30.0, 25.0, 20.0, 15.0]
+  # Magnetisation direction of each ring: +1 = up, -1 = down. Alternating polarities
+  # create the sweet-spot saddle point.
+  ring_polarities: [1.0, -1.0, 1.0, -1.0]
+  # Optional axial recess below z=0 (mm) for each concentric ring's top face. When
+  # provided (e.g. Marble 2007 concentric barrel), rings sit nested radially at these
+  # recesses instead of stacking axially end-to-end.
+  ring_z_offsets_mm: null
+  # Target depth of the sweet spot below the magnet surface (mm).
+  target_depth_mm: 20.0
+  # Target B₀ field strength at the sweet spot (Tesla).
+  target_b0_tesla: 0.05
+  # Half-extent of the computation volume above the magnet (mm).
+  computation_extent_mm: 60.0
+  # Grid points per axis in the computation volume.
+  computation_resolution: 128
+
+# Surface RF coil for single-sided NMR transmit/receive.
+surface_coil:
+  # Coil topology: 'spiral' (B1 || z) or 'butterfly' (figure-8, B1 || x).
+  coil_geometry: spiral
+  # Mean radius of the spiral coil (mm).
+  coil_radius_mm: 15.0
+  # Number of turns in the flat spiral.
+  n_turns: 5
+  # Copper wire diameter (mm). Determines resistance.
+  wire_diameter_mm: 0.5
+  # Coil physical temperature (K). 300 = room temp. 200 = Peltier-cooled. Determines
+  # thermal noise.
+  temperature_k: 300.0
+  # Loaded quality factor of the tuned coil. Surface coils at 2 MHz: 50–150 typical.
+  q_factor: 80.0
+  # Effective tissue conductivity (S/m) for body noise calculation. Muscle ~0.5 S/m, fat
+  # ~0.05 S/m at low MHz.
+  tissue_conductivity_s_per_m: 0.5
+  # Copper residual resistivity ratio for cryo-cooling (1.0 = fixed 20 C rho; ~6.0 for
+  # OFHC copper cooled to 77 K).
+  copper_rrr: 1.0
+  # Model YBCO HTS surface coil (active when temperature_k <= 90 K).
+  is_superconducting_hts: false
+  # Effective HTS AC resistance (Ohm) at 2 MHz reference.
+  hts_surface_resistance_ohm: 0.002
+
+# Configuration for 1D NMR depth profiling simulation.
+depth_profile:
+  # Maximum simulation depth below coil plane (mm).
+  max_depth_mm: 30.0
+  # Depth step size for profile sampling (mm).
+  depth_resolution_mm: 0.5
+  # Isotropic voxel side length (mm) for SNR calculation.
+  voxel_size_mm: 3.0
+  # Number of signal averages (NEX). SNR scales as sqrt(N).
+  n_averages: 1024
+  # Repetition time TR (ms) between excitations.
+  repetition_time_ms: 100.0
+  # Readout bandwidth (Hz). Sets noise floor.
+  readout_bandwidth_hz: 10000.0
+  # Proton gyromagnetic ratio γ/2π (MHz/T).
+  proton_larmor_mhz_per_t: 42.577

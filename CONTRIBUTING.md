@@ -6,6 +6,8 @@ Thank you for contributing! This document explains how to set up your environmen
 
 ## Getting Started
 
+The package supports Python 3.11, 3.12 and 3.13 (`requires-python` in `pyproject.toml`).
+
 ```bash
 git clone https://github.com/<your-fork>/nv-maser-twin.git
 cd nv-maser-twin
@@ -16,37 +18,68 @@ python -m venv .venv
 # macOS / Linux
 source .venv/bin/activate
 
-pip install -e ".[dev,api]"
+pip install -e ".[dev,api,onnx]"
 ```
 
-This installs the package in editable mode together with all development dependencies (`pytest`, `pytest-cov`, `httpx`, `jupyter`) and the API extras (`fastapi`, `uvicorn`).
+This installs the package in editable mode with the extras a contributor needs:
+
+| Extra | Holds | Needed for |
+|---|---|---|
+| `test` | pytest, pytest-cov, pytest-xdist, httpx, packaging | Running the tests (what CI installs) |
+| `lint` | ruff and mypy, both pinned to one version | `ruff check` and `mypy` |
+| `notebook` | ipykernel, jupyter | The notebooks |
+| `dev` | `test` + `lint` + `notebook` + pre-commit | Everything above in one name |
+| `api` | fastapi, uvicorn | The HTTP server and its tests |
+| `onnx` | onnxscript, onnxruntime | ONNX export and its tests |
+| `viz` | pyqtgraph, PyQt6 | The live `demo` window |
+
+On Linux, plain `pip install` takes the default torch wheel and with it about 2.6 GB of CUDA libraries. If you do not need a GPU, install the CPU build first, as CI and the Docker image do:
+
+```bash
+pip install --index-url https://download.pytorch.org/whl/cpu torch
+```
+
+After changing the version, dependencies or entry points in `pyproject.toml`, reinstall (`pip install --no-deps -e .`): the installed metadata is what `nv_maser.__version__`, the API and `nv-maser --version` report.
 
 ---
 
-## Running Tests
+## Checks
+
+Three commands, and CI runs exactly these (a test compares the CI workflow with the `Makefile`):
 
 ```bash
-# Full suite — quiet output
-pytest -q
-
-# Single module
-pytest -k test_api
-
-# With coverage report
-pytest --cov=nv_maser --cov-report=term-missing
+python -m ruff check src/ tests/ scripts/ benchmarks/                  # make lint
+python -m mypy                                                         # make typecheck
+python -m pytest -q -n 4 --cov --cov-report=term --cov-report=xml      # make test-cov
 ```
 
-The CI runs the complete suite across Python 3.10, 3.11, and 3.12.  All tests must pass before a PR can be merged.
+What they check is configured in `pyproject.toml` and nowhere else: the ruff rules (`[tool.ruff.lint]`), the modules mypy covers (`[tool.mypy] files`), and the coverage source and minimum (`[tool.coverage.*]`, currently 90 %). Do not add `--select`, `--ignore` or `--cov-fail-under` to a command; change the configuration instead.
 
----
-
-## Linting
+Useful variations:
 
 ```bash
-ruff check src/ tests/ scripts/ --select E,F,W --ignore E501
+python -m pytest -q -n 4                 # tests only (make test)
+python -m pytest -k test_api             # one module
+python -m ruff check --fix src/ tests/ scripts/ benchmarks/   # apply safe fixes (make format)
 ```
 
-The same command runs in the `lint` CI job. Fix all reported issues before opening a PR. Auto-fix with `ruff check --fix` where safe.
+CI runs the suite on Python 3.11, 3.12 and 3.13, builds the Docker image and probes it, and repeats all of that every Monday so that a new release of a dependency cannot break `main` unnoticed. A Python 3.14 job runs as an early warning and is allowed to fail. The lint, test and image jobs do not wait for one another, so a lint or type error never hides the test results. All required jobs must pass before a PR can be merged.
+
+The code base is not formatted with `ruff format`, and nothing enforces it; do not reformat files you are not otherwise changing.
+
+The lint command names `src/`, `tests/`, `scripts/` and `benchmarks/`. Python code anywhere else is linted by nothing, and a test fails on it unless its top-level directory is listed in `[tool.ruff] extend-exclude` in `pyproject.toml`: leaving code unlinted is a decision that is written down, not an accident. (`studies/` and `tools/` are listed.)
+
+`pre-commit install` is optional. Its ruff hook is the lint command (same version, rules and directories) and applies the safe fixes; the other hooks only check YAML and TOML syntax, merge-conflict markers and leftover debugger calls. No hook rewrites a file that CI accepts; a test checks the hook file against the lint command.
+
+### Tests
+
+- A defect fix starts with a test that fails on the current code for the right reason. Then fix, then show that it passes.
+- Never weaken or delete a test to get green. A test that pinned a bug is rewritten to assert the correct behaviour.
+- Import the installed package (`from nv_maser ...`), never `src.nv_maser`: that loads a second copy of the package and silently breaks coverage measurement.
+- Tests that start the API server use the helpers in `tests/_api_helpers.py`, which run it in a temporary directory. No test may depend on files in your working copy such as `./checkpoints`.
+- A test that calls the command line runs in a temporary directory, even when the command is expected to refuse: `train` writes its checkpoint and the run database where it stands.
+- A test that scans the repository takes its file list from `tests/_repo_files.py` (what git tracks or does not ignore), not from a directory walk: a virtual environment can have any name.
+- `pytest.approx` has a default absolute tolerance of 1e-12. Fields here are nanotesla and variances 1e-18, where that tolerance accepts 0: pass `abs=0` (or an absolute tolerance that fits) when the expected value is that small.
 
 ---
 
@@ -147,48 +180,69 @@ What was decided?
 What are the trade-offs and follow-on implications?
 ```
 
+An accepted ADR is a record: when the code moves on, its text stays and a dated status note at the top says what changed.
+
+A test fails when a guide or an ADR names a repository file that does not exist. It reads the Markdown files in the root and in `.github/`, the guides directly under `docs/`, and the ADRs. If a file one of them names has been removed or renamed, say so once in that document, right after the path: `` `src/nv_maser/physics/old_module.py` (removed) `` or `` `src/nv_maser/physics/old_module.py` (renamed to ...) ``. Not read for paths: the released sections of `CHANGELOG.md`, which describe earlier versions and are not rewritten, and reports, memos and study notes (`docs/audit/`, `docs/research/`, `docs/design-basis/`, `studies/`), which may name files of the hardware repository or files still to be written. Relative links are checked in every Markdown file except `*.template.md`.
+
 ---
 
-## Agent Workflow
+## Working in Parallel
 
-This project uses VS Code specialist subagent personas for parallel development sprints. Each agent owns a domain area and works independently within a sprint; results are merged at the end. See [AGENTS.md](AGENTS.md) for the full persona list.
+Larger changes are often split into packages that are developed at the same time, by people or by coding agents, and merged at the end. To keep that mergeable:
 
-**Conventions:**
-
-- Each agent opens its own feature branch (`feat/<agent>-<sprint>`)
-- Agents do not modify files outside their declared scope
-- Cross-cutting concerns (config, pyproject.toml) are coordinated by the Architect agent
-- Sprint summaries are committed to `docs/session_logs.md` after each sprint
+- One branch per package (`feat/<scope>`, `fix/<scope>`).
+- A package changes only the files it declared; anything else it finds is reported, not fixed in passing.
+- Changes to shared files (`pyproject.toml`, `src/nv_maser/config.py`, the CI workflow) are agreed before they are made.
 
 ---
 
 ## Docker
 
 ```bash
-# Build the image
-docker build -t nv-maser-twin .
+# Build the image (CPU-only torch, runs as a non-root user)
+docker build -t nv-maser-twin:local .
 
-# Run the inference server
-docker compose up
+# Run the inference server. The key is required: the container listens on all
+# interfaces, and compose stops with a message if the variable is missing.
+NV_MASER_API_KEY=<a long random string> docker compose up
 
-# Run one-off training inside the container
-docker run --rm -v "$(pwd)/checkpoints:/app/checkpoints" nv-maser-twin \
+# Train inside a container. The mount must be writable here, so this is a
+# separate `docker run`; the compose service mounts ./checkpoints read-only.
+mkdir -p checkpoints
+docker run --rm -v "$(pwd)/checkpoints:/app/checkpoints" nv-maser-twin:local \
     python -m nv_maser --arch cnn --epochs 50 train
 ```
 
-The `docker-compose.yml` mounts `./checkpoints` as a volume so trained weights persist between container restarts.
+The server serves `checkpoints/best.pt`. If the file is not there when it starts, `/health` reports `"status": "no_checkpoint"` and `/shim` answers 503; after training, `POST /reload` (with the key) loads the new file without a restart. The checkpoint records the network it was trained as, so no configuration has to be passed to serve it.
+
+Server settings (environment variables):
+
+| Variable | Meaning |
+|---|---|
+| `NV_MASER_API_KEY` | Key required in the `X-API-Key` header for `/shim` and `/reload`. Unset: no authentication. Set but empty: the server refuses to start. |
+| `NV_MASER_CHECKPOINT` | Checkpoint to serve. Default: `<training.checkpoint_dir>/best.pt`. A file named here must exist. |
+| `NV_MASER_ALLOW_UNTRAINED` | `1` lets `/shim` answer from random weights when no checkpoint is loaded. For tests only. |
+| `NV_MASER_FIELD_TOLERANCE` | Largest accepted deviation of a submitted field from B0, as a fraction of B0. |
+| `NV_MASER_CONFIG`, `NV_MASER__SECTION__KEY` | The simulation settings, as for the command line (next section). |
+| `NV_MASER_RATE_LIMIT_RPM`, `LOG_FORMAT` | Requests per minute (default 300); `json` for JSON logs. |
 
 ---
 
-## Config Overrides
+## Configuration
 
-The simulation is fully driven by `config/default.yaml`.  Override any value at runtime:
+Every setting is a field of `SimConfig` in `src/nv_maser/config.py`, and the defaults written there are what the program uses. Settings are layered, lowest to highest precedence:
+
+1. the built-in defaults;
+2. a YAML file: `--config PATH`, else the file named by `NV_MASER_CONFIG`;
+3. environment variables `NV_MASER__<SECTION>__<KEY>`, for example `NV_MASER__TRAINING__EPOCHS=5` (`NV_MASER__DEVICE=cpu` for a top-level key);
+4. the command-line flags that were given (`--device`, `--arch`, `--epochs`, `--samples`), before or after the command.
 
 ```bash
 python -m nv_maser --config my_config.yaml train
+python -m nv_maser --config my_config.yaml config     # print the result and where each value came from
 ```
 
-`my_config.yaml` is **deep-merged** on top of the defaults — you only need to specify the keys you want to change:
+A file or variable changes only the keys it names:
 
 ```yaml
 # my_config.yaml — override grid resolution and training epochs only
@@ -198,4 +252,34 @@ training:
   epochs: 200
 ```
 
-Add new `SimConfig` fields to both `src/nv_maser/config.py` and `config/default.yaml`, and update `CHANGELOG.md` under `[Unreleased]`.
+Unknown keys and invalid values are errors in every layer. The message names the key, the value and the layer it came from, and nothing runs:
+
+```text
+nv-maser: configuration error: 1 invalid setting:
+  training.lr_scheduler = 'cosin' (--config my_config.yaml): Input should be 'cosine', 'step' or 'none'
+```
+
+Some values are only wrong together, for example a sample count and a validation fraction that leave no sample to validate on. The message then names both keys, each with its own origin:
+
+```text
+nv-maser: configuration error: 1 invalid setting:
+  training.num_samples = 5 (--samples) and training.val_split = 0.1 (built-in default): together they leave 0 samples for validation and 5 for training; each set needs at least 1 (validation samples = int(num_samples * val_split))
+```
+
+Such a rule is a field validator that raises `settings_conflict(...)` (see `TrainingConfig` in `config.py`), so it also applies to an assignment, which it refuses before the value is stored.
+
+`config/default.yaml` lists every setting with its default and description. It is generated from the code and the program does not read it. When you add a field or change a default in `config.py`, regenerate it, and update `CHANGELOG.md` under `[Unreleased]`:
+
+```bash
+python -m nv_maser config --defaults --output config/default.yaml    # make config-defaults
+```
+
+A test fails while the file and the code disagree.
+
+---
+
+## Versions and Releases
+
+The version is written once, in `pyproject.toml`. `nv_maser.__version__`, `nv-maser --version`, the API's `/info` and its OpenAPI document all read the installed package metadata; do not type a version number anywhere else.
+
+To release: move the entries under `[Unreleased]` in `CHANGELOG.md` to a new `## [X.Y.Z] - YYYY-MM-DD` section, set that version in `pyproject.toml`, and tag the commit `vX.Y.Z`. Tests check that the changelog has a section for the version in `pyproject.toml` and that no heading carries a placeholder date.

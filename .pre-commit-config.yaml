@@ -1,22 +1,35 @@
 # Pre-commit hooks for NV Maser Digital Twin
 # Install: pip install pre-commit && pre-commit install
 # Run manually: pre-commit run --all-files
+#
+# No hook here rewrites a file that CI accepts. ruff runs with the version,
+# the rules and the directories of `make lint`; the other hooks only check
+# syntax. tests/test_repo_hygiene.py fails when that stops being true.
 repos:
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.4.4
+    # The same ruff as the `lint` extra in pyproject.toml and therefore as CI;
+    # tests/test_repo_hygiene.py fails when the two pins differ. The rules are
+    # the ones in pyproject.toml.
+    rev: v0.17.8
     hooks:
-      - id: ruff
+      - id: ruff-check
         args: [--fix]
         types_or: [python, pyi]
-      - id: ruff-format
-        types_or: [python, pyi]
+        # The directories `make lint` and the CI lint step name.
+        files: ^(src|tests|scripts|benchmarks)/
+      # No ruff-format hook: the code base is not formatted with it (it would
+      # rewrite most files on first touch) and CI does not check formatting.
+      # Add the hook and a CI step together, after one repository-wide format.
 
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v4.6.0
     hooks:
-      - id: trailing-whitespace
-      - id: end-of-file-fixer
+      # Checks only: none of these changes a file.
       - id: check-yaml
       - id: check-toml
       - id: check-merge-conflict
       - id: debug-statements
+      # No trailing-whitespace or end-of-file-fixer hook. CI checks neither,
+      # so they rewrote files that CI accepts, and the first one strips the
+      # two trailing spaces that end a line in the header of most ADRs. For
+      # Python files ruff's W rules enforce both, in CI and in the hook above.

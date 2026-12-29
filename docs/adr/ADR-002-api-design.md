@@ -4,6 +4,14 @@
 **Date:** 2026-03-14  
 **Deciders:** AI Engineer, Software Architect
 
+> **Status note, 2026-12-29 (package 2.0.0.dev0):** Accepted, amended. Three statements below no longer describe the server.
+>
+> - "If absent, the randomly-initialised model is used": without a checkpoint `/shim` now answers 503. Serving random weights is opt-in (`NV_MASER_ALLOW_UNTRAINED=1`) and `/health` then reports the status `untrained`.
+> - The fixed default network: the controller is built from the settings recorded in the checkpoint, so a checkpoint trained with another architecture, grid or coil count is served. `/health` reports `checkpoint_loaded` and `checkpoint_sha256`.
+> - Shape-only validation: a field outside a plausible range around B0 is rejected with a 422 that names the unit (tesla), and values that are not numbers are rejected.
+>
+> The decision table lists two endpoints. The server also has `/metrics`, `/info`, `/reload` and `/ui`.
+
 ---
 
 ## Context

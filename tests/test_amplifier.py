@@ -16,8 +16,8 @@ import math
 
 import pytest
 
-from src.nv_maser.config import CavityConfig, MaserConfig, NVConfig
-from src.nv_maser.physics.amplifier import (
+from nv_maser.config import CavityConfig, MaserConfig, NVConfig
+from nv_maser.physics.amplifier import (
     SIGMA_2,
     AmplifierProperties,
     MaserGainResult,
@@ -32,7 +32,7 @@ from src.nv_maser.physics.amplifier import (
     compute_spin_temperature,
     compute_sql_noise_temperature,
 )
-from src.nv_maser.physics.cavity import (
+from nv_maser.physics.cavity import (
     compute_cavity_properties,
     compute_full_threshold,
 )

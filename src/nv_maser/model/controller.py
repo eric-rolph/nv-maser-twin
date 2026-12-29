@@ -11,7 +11,7 @@ from typing import Protocol, runtime_checkable
 import torch
 import torch.nn as nn
 
-from ..config import CoilConfig, ModelConfig
+from ..config import CoilConfig, ModelArchitecture, ModelConfig
 
 
 @runtime_checkable
@@ -224,7 +224,14 @@ def build_controller(
     grid_size: int, model_cfg: ModelConfig, coil_cfg: CoilConfig
 ) -> nn.Module:
     """Factory function to build the selected controller architecture."""
-    arch = model_cfg.architecture.value
+    # The enum or its plain string: model_copy(update=...) and model_construct()
+    # skip validation, and a str here used to crash on `.value`.
+    try:
+        arch = ModelArchitecture(model_cfg.architecture).value
+    except ValueError:
+        raise ValueError(
+            f"Unknown architecture: {model_cfg.architecture!r}"
+        ) from None
     if arch == "cnn":
         return CNNController(grid_size, model_cfg, coil_cfg)
     elif arch == "mlp":

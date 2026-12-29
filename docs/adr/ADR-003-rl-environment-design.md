@@ -4,6 +4,8 @@
 **Date:** 2026-03-14  
 **Deciders:** AI Engineer, Software Architect
 
+> **Status note, 2026-12-29:** Accepted; References corrected. Two entries named modules that do not exist (an `env.py` and a `simulator.py` at the top of the package). They now point to the files that hold the code. The class this document calls `MagneticShimmingEnv` is named `ShimmingEnv` in the code; the text below was not otherwise revised.
+
 ---
 
 ## Context
@@ -72,7 +74,7 @@ No `gymnasium` import is required at runtime. Consuming code that needs `gymnasi
 ---
 
 ## References
-- `src/nv_maser/env.py` — `MagneticShimmingEnv`
-- `src/nv_maser/simulator.py` — `DisturbanceGenerator`
+- `src/nv_maser/rl/env.py` — `ShimmingEnv`
+- `src/nv_maser/physics/disturbance.py` — `DisturbanceGenerator`
 - `src/nv_maser/model/loss.py` — `FieldUniformityLoss`
 - `scripts/train_rl.py` — RL training loop

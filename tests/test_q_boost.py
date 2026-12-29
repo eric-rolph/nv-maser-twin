@@ -15,7 +15,7 @@ import math
 
 import pytest
 
-from src.nv_maser.physics.q_boost import (
+from nv_maser.physics.q_boost import (
     QBoostResult,
     compute_minimum_boost,
     compute_noise_temperature_boosted,

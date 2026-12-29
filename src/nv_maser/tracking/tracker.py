@@ -8,6 +8,8 @@ from __future__ import annotations
 import hashlib
 import json
 import sqlite3
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -50,7 +52,7 @@ class ExperimentTracker:
     def __init__(self, db_path: "str | Path" = "experiments/runs.db") -> None:
         self.db_path = Path(db_path)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
-        with sqlite3.connect(self.db_path) as conn:
+        with self._connect() as conn:
             tables = {
                 row[0]
                 for row in conn.execute(
@@ -64,6 +66,21 @@ class ExperimentTracker:
             for col in _PHYSICS_COLUMNS:
                 if col not in existing:
                     conn.execute(f"ALTER TABLE metrics ADD COLUMN {col} REAL")
+
+    @contextmanager
+    def _connect(self) -> Iterator[sqlite3.Connection]:
+        """Open the database for one operation: commit on success, always close.
+
+        ``with sqlite3.connect(...)`` on its own only ends the transaction. The
+        connection stays open until it is garbage-collected, which keeps the
+        file locked on Windows and raises a ResourceWarning.
+        """
+        conn = sqlite3.connect(self.db_path)
+        try:
+            with conn:
+                yield conn
+        finally:
+            conn.close()
 
     # ------------------------------------------------------------------
     # Public API
@@ -84,7 +101,7 @@ class ExperimentTracker:
             num_samples = config.training.num_samples
             epochs = config.training.epochs
 
-        with sqlite3.connect(self.db_path) as conn:
+        with self._connect() as conn:
             cur = conn.execute(
                 """
                 INSERT INTO runs (timestamp, arch, config_hash, num_samples, epochs, notes)
@@ -108,7 +125,7 @@ class ExperimentTracker:
         ``physics_penalty``, and ``field_variance`` are persisted when
         provided. Unknown keys are silently ignored.
         """
-        with sqlite3.connect(self.db_path) as conn:
+        with self._connect() as conn:
             conn.execute(
                 """
                 INSERT INTO metrics
@@ -128,7 +145,7 @@ class ExperimentTracker:
     def finish_run(self, run_id: int, best_val_loss: float) -> None:
         """Mark a run as complete, storing best_val_loss and end_timestamp."""
         end_timestamp = datetime.now(timezone.utc).isoformat()
-        with sqlite3.connect(self.db_path) as conn:
+        with self._connect() as conn:
             conn.execute(
                 """
                 UPDATE runs
@@ -140,7 +157,7 @@ class ExperimentTracker:
 
     def list_runs(self, limit: int = 20) -> list[dict[str, Any]]:
         """Return up to *limit* runs ordered by timestamp DESC."""
-        with sqlite3.connect(self.db_path) as conn:
+        with self._connect() as conn:
             conn.row_factory = sqlite3.Row
             rows = conn.execute(
                 "SELECT * FROM runs ORDER BY timestamp DESC LIMIT ?", (limit,)
@@ -149,7 +166,7 @@ class ExperimentTracker:
 
     def get_run_metrics(self, run_id: int) -> list[dict[str, Any]]:
         """Return all metric rows for *run_id* ordered by epoch."""
-        with sqlite3.connect(self.db_path) as conn:
+        with self._connect() as conn:
             conn.row_factory = sqlite3.Row
             rows = conn.execute(
                 "SELECT * FROM metrics WHERE run_id = ? ORDER BY epoch",
@@ -159,7 +176,7 @@ class ExperimentTracker:
 
     def delete_run(self, run_id: int) -> None:
         """Delete a run and all its associated metrics."""
-        with sqlite3.connect(self.db_path) as conn:
+        with self._connect() as conn:
             conn.execute("DELETE FROM metrics WHERE run_id = ?", (run_id,))
             conn.execute("DELETE FROM runs WHERE id = ?", (run_id,))
 
