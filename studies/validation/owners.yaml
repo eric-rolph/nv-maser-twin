@@ -1,0 +1,37 @@
+# Which work package delivers the record of which validation item.
+#
+# `python -m nv_maser.results verify` reports an item without a record as open, with the owner
+# named here.  owner: the package that writes the study and its results.json.  port: the package
+# of the rebuild plan that brings the validated solver into src/nv_maser as tested code (where
+# that is another package).  repository: where the record lives when it is not this repository.
+# The list of items itself is the validation plan of the design basis, never this file; an item
+# that is missing here is reported as an item without an owner.
+items:
+  S01: {owner: vp-plate, port: twin-plate}
+  S02: {owner: vp-scan, port: twin-vscan}
+  S03: {owner: vp-coil, port: twin-rf-emi}
+  S04: {owner: vp-rfchain, port: twin-rx-chain}
+  S05: {owner: vp-coil, port: twin-head-eddy}
+  S06: {owner: vp-scan, port: twin-vscan}
+  S07: {owner: vp-env, port: twin-rf-emi}
+  S08: {owner: vp-scan, port: twin-vscan}
+  S09: {owner: vp-env, port: twin-head-eddy}
+  S10: {owner: vp-plate, port: twin-plate}
+  S11: {owner: vp-rfchain, port: twin-rx-chain}
+  S12: {owner: twin-maser-core}
+  S13: {owner: vp-optics, port: twin-pump-heat}
+  S14: {owner: vp-resonator, port: twin-resonator}
+  S15: {owner: vp-magnet, port: twin-magnet-xa}
+  S16: {owner: vp-magnet, port: twin-magnet-xa}
+  S17: {owner: vp-optics, port: twin-pump-heat}
+  S18: {owner: vp-maserdyn, port: twin-lock}
+  S19: {owner: vp-maserdyn, port: twin-maser-dynamics}
+  S20: {owner: vp-optics, port: twin-pump-heat}
+  S21: {owner: vp-magnet, port: twin-lock}
+  S22: {owner: twin-basis}
+  S23: {owner: twin-basis}
+  S24: {owner: hw-foundation, repository: hardware}
+  S25: {owner: vp-env, port: twin-plate}
+  S26: {owner: vp-plate, port: twin-plate}
+  # Every bench test (T-V.., T-M..): the procedure is written in the hardware repository.
+  default-bench: {owner: hw-procedures, repository: hardware}

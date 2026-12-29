@@ -67,7 +67,7 @@ class TestDefaultYaml:
         stored = DEFAULT_YAML.read_text(encoding="utf-8")
         assert stored == render_default_yaml(), (
             "config/default.yaml no longer matches the defaults in "
-            f"src/nv_maser/config.py. Regenerate it:\n  {DEFAULT_YAML_COMMAND}"
+            f"src/nv_maser/settings/. Regenerate it:\n  {DEFAULT_YAML_COMMAND}"
         )
 
     def test_file_has_lf_line_endings(self):

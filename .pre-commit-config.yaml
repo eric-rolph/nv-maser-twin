@@ -16,7 +16,7 @@ repos:
         args: [--fix]
         types_or: [python, pyi]
         # The directories `make lint` and the CI lint step name.
-        files: ^(src|tests|scripts|benchmarks)/
+        files: ^(src|tests|scripts|benchmarks|studies/validation)/
       # No ruff-format hook: the code base is not formatted with it (it would
       # rewrite most files on first touch) and CI does not check formatting.
       # Add the hook and a CI step together, after one repository-wide format.
