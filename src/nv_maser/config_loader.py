@@ -1,6 +1,8 @@
 """Loading and layering of the simulation configuration.
 
-One mechanism serves the command line, the scripts and the API server.
+One mechanism serves the command line and the API server. (Two scripts,
+scripts/train_rl.py and scripts/eval_baseline.py, still read their YAML file
+themselves and know nothing of the environment layer.)
 Layers, from lowest to highest precedence:
 
 1. the built-in defaults declared in :mod:`nv_maser.config` (``SimConfig()``);
@@ -350,15 +352,6 @@ def render_default_yaml() -> str:
                 lines.extend(_comment(sub.description, "  "))
             lines.append(f"  {key}: {_yaml_scalar(data[name][key])}")
     return "\n".join(lines) + "\n"
-
-
-def write_default_yaml(path: str | os.PathLike[str]) -> Path:
-    """Write :func:`render_default_yaml` to *path* (UTF-8, LF)."""
-    target = Path(path)
-    target.parent.mkdir(parents=True, exist_ok=True)
-    with open(target, "w", encoding="utf-8", newline="\n") as handle:
-        handle.write(render_default_yaml())
-    return target
 
 
 def dump_config_yaml(config: SimConfig) -> str:
