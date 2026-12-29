@@ -1,0 +1,58 @@
+# The requirements that the design basis gives to S23 (the twin regression suite): who closes each,
+# and what is still open.  `complete: true` is set by the owner once every number the requirement
+# lists is pinned through tests/_pins.py; from then on run.py judges the requirement (at least one
+# pin, every pin holds, no +5 % mutant survives).  Until then the record states the pins that exist
+# and does not judge.  A requirement of S23 that is missing here is reported by run.py.
+REQ-SYS-001:
+  owner: twin-release
+  complete: false
+  open: >-
+    the claims test (no maser and no frequency conversion in the imaging path of the configuration
+    and of the documents) is written by the release package
+REQ-SYS-009:
+  owner: twin-release
+  complete: false
+  open: >-
+    the loader exists and both copies of design_basis.yaml are one file; the fields of SimConfig that
+    are design numbers still carry defaults of their own until the configuration owner of each wave
+    moves them to basis_field
+REQ-TWN-001:
+  owner: twin-release
+  complete: false
+  open: >-
+    no field of SimConfig names a basis key yet; the old sections are removed or re-pointed wave by
+    wave (twin-imaging-core, twin-rx-chain, twin-pump-heat, twin-control)
+REQ-TWN-002:
+  owner: twin-maser-core
+  complete: false
+  open: the maser core model is ported and pinned by twin-maser-core (S12)
+REQ-TWN-003:
+  owner: twin-maser-core
+  complete: false
+  open: >-
+    pinned here: the crossing field and the field for the maser frequency; open: the Wang 2024 and
+    Day 2024 benchmarks, the chain constant and the planning table of c2
+REQ-TWN-004:
+  owner: twin-resonator
+  complete: false
+  open: the axisymmetric finite-element resonator model is ported and pinned by twin-resonator (S14)
+REQ-TWN-005:
+  owner: twin-imaging-core
+  complete: false
+  open: >-
+    pinned here: the c1 table against the basis; open: the twin's own calculator reproducing that
+    table within 1 %, and the zero-signal milestone test
+REQ-TWN-006:
+  owner: twin-magnet-xa
+  complete: false
+  open: magnet, shim and environment models are ported and pinned by twin-magnet-xa and twin-lock
+REQ-TWN-007:
+  owner: twin-rx-chain
+  complete: false
+  open: the receive chain model is rebuilt and pinned by twin-rx-chain
+REQ-TWN-008:
+  owner: twin-release
+  complete: false
+  open: >-
+    the harness and the pin-power meta-test exist; every headline number pinned, one masing
+    criterion and the documented command-line calls are closed by the release package

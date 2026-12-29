@@ -1,0 +1,7 @@
+kind: section
+target: halbach
+package: twin-control
+disposition: replace
+software_only: false
+note: >-
+  2D Halbach model with wrong harmonics; replaced by the block list of the magnet XA.

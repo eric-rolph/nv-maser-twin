@@ -1,0 +1,7 @@
+kind: module
+target: src/nv_maser/physics/nv_spin.py
+package: twin-maser-core
+disposition: replace
+note: >-
+  Becomes a wrapper over maser/levels.py with the correct level order; twin-maser-core
+  then hands this entry to twin-magnet-xa, which removes the file.

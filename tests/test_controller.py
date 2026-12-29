@@ -139,8 +139,14 @@ def test_factory_builds_lstm() -> None:
 
 
 def test_backward_pass(cnn_model: CNNController) -> None:
-    """Backward pass runs without error."""
+    """Backward pass reaches every parameter with a finite gradient."""
     x = _dummy_input()
     out = cnn_model(x)
     loss = out.sum()
     loss.backward()
+    parameters = list(cnn_model.parameters())
+    assert parameters, "the controller has no parameters"
+    for parameter in parameters:
+        assert parameter.grad is not None
+        assert torch.isfinite(parameter.grad).all()
+    assert any(parameter.grad.abs().sum() > 0 for parameter in parameters)

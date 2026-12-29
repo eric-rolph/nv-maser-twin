@@ -1,0 +1,7 @@
+kind: module
+target: src/nv_maser/physics/gain_lock.py
+package: twin-maser-core
+disposition: replace
+note: >-
+  Gain lock with a contradictory set-point; its successor is the field-frequency lock on
+  the spin line (twin-lock).

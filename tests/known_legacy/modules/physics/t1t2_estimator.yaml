@@ -1,0 +1,6 @@
+kind: module
+target: src/nv_maser/physics/t1t2_estimator.py
+package: twin-imaging-core
+disposition: re-point
+note: >-
+  The curve fits are kept as imaging/relaxometry.py; the EPG coupling is dropped.

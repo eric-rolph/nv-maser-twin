@@ -1,0 +1,8 @@
+kind: section
+target: signal_chain
+package: twin-rx-chain
+disposition: replace
+software_only: false
+note: >-
+  Budget of the up-converter chain; removed with signal_chain.py, successor
+  receive/chain.py.

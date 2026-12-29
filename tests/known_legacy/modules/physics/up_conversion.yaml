@@ -1,0 +1,7 @@
+kind: module
+target: src/nv_maser/physics/up_conversion.py
+package: twin-rx-chain
+disposition: re-point
+note: >-
+  Kept as receive/upconverter.py for the 9.8 GHz research path; diode-noise term
+  corrected, pump-noise term added.

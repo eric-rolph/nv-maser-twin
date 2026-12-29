@@ -1,0 +1,6 @@
+kind: module
+target: scripts/run_sweep.py
+package: twin-control
+disposition: fix
+note: >-
+  Overwrote best.pt and was unseeded; one checkpoint per run, seeds recorded.

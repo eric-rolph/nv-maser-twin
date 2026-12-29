@@ -1,0 +1,6 @@
+kind: module
+target: src/nv_maser/physics/sigpy_adapter.py
+package: twin-imaging-core
+disposition: retire
+note: >-
+  Adapter with verified defects and no user in the new design.

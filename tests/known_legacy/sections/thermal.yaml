@@ -1,0 +1,8 @@
+kind: section
+target: thermal
+package: twin-pump-heat
+disposition: retire
+software_only: false
+note: >-
+  Two-node heat model that nothing in the package reads since the hub cut; removed with
+  physics/thermal.py.

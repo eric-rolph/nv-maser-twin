@@ -1,0 +1,8 @@
+kind: section
+target: single_sided_magnet
+package: twin-imaging-core
+disposition: retire
+software_only: false
+note: >-
+  Barrel and three-block presets of the old imaging magnet; loses its users with the old
+  imaging stack, then handed to twin-rx-chain, which removes the section.

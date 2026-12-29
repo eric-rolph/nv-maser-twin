@@ -1,0 +1,7 @@
+kind: section
+target: model
+package: twin-control
+disposition: re-point
+software_only: true
+note: >-
+  Controller network; one MLP on the line-width response vector (CNN and LSTM removed).

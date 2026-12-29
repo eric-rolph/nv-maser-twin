@@ -1,0 +1,7 @@
+kind: module
+target: src/nv_maser/physics/cavity.py
+package: twin-maser-core
+disposition: replace
+note: >-
+  Fixed in place as a thin layer over maser/cqed.py; twin-maser-core then hands this entry
+  to twin-release, which removes the file.

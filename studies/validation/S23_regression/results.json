@@ -1,0 +1,465 @@
+{
+ "schema_version": 1,
+ "id": "S23",
+ "title": "Twin regression suite: pinned numbers, pin power, loader and record tests",
+ "package": "twin-basis",
+ "quick": false,
+ "seed": null,
+ "solver": {
+  "name": "pytest with the pin harness tests/_pins.py",
+  "version": "pytest 9.0.2"
+ },
+ "compute": "local-light",
+ "inputs": {
+  "pin registry": {
+   "value": "7 pins in 1 test modules",
+   "source": "tests/**/test_*.py that use @pin"
+  }
+ },
+ "input_hashes": {
+  "src/nv_maser/constants.py": "3485b8016df8a8cd2af1b025030d358975c8b7e27eeec0867e41d75dca959395",
+  "studies/design_basis/_chief/c1_baseline_head/results.json": "0c18a66820d0af57211c2333dedcf1adb692ce4af883497786515d0f77ec9503",
+  "studies/validation/S23_regression/requirements.yaml": "5d7ca3ecf71ec0ce7b1247caa5471959fccac7282a8814ba20f84a0b26a5bf2e",
+  "studies/validation/S23_regression/run.py": "a099106713e2b1702c9fa873c527bdef321683fdad094c26d8b7bb5a658abcb3",
+  "tests/__init__.py": "b554ae8742cde7e5295f04800e472b1e064f4f95390017ddc8f3770aa824cc6b",
+  "tests/_pins.py": "fa8e907d4b1947791a4ce4f0d0d7fc2802a3b0e84843c3a06501461c4e67c585",
+  "tests/_repo_files.py": "85e74cb707b4c7702cbb4f5a28575c40bc9f9cf1d33fd00382811cd485a2063e",
+  "tests/basis/__init__.py": "491ad8a7caac1bd7ee0664d733c3323933388138702cf777bb5ff9aeb2c731a5",
+  "tests/basis/test_basis_pins.py": "6f32304ee70b7997fc4aacfc5d785354846c9a6f1d33ce82c3a56f9bf628838b",
+  "tests/basis/test_pins.py": "4a81c1dff6c0656cbc05a49e143bcd456147c4435725d3d6e773b7e99bc286d0"
+ },
+ "validation": [
+  {
+   "name": "harness: a change of 0.9 % passes a pin of 1 %",
+   "reference": "tests/_pins.py on a made-up quantity",
+   "value": 1.0,
+   "expected": 1.0,
+   "error": 0.0,
+   "tolerance": 0,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "harness: a change of 1.1 % fails a pin of 1 %",
+   "reference": "tests/_pins.py on a made-up quantity",
+   "value": 1.0,
+   "expected": 1.0,
+   "error": 0.0,
+   "tolerance": 0,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "harness: a +5 % mutant is caught by a pin of 1 %",
+   "reference": "tests/_pins.py on a made-up quantity",
+   "value": 1.0,
+   "expected": 1.0,
+   "error": 0.0,
+   "tolerance": 0,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "harness: a +5 % mutant survives a pin of 5 % and is reported",
+   "reference": "tests/_pins.py on a made-up quantity",
+   "value": 1.0,
+   "expected": 1.0,
+   "error": 0.0,
+   "tolerance": 0,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "harness: a pin on zero is reported as having no power",
+   "reference": "tests/_pins.py on a made-up quantity",
+   "value": 1.0,
+   "expected": 1.0,
+   "error": 0.0,
+   "tolerance": 0,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "harness: one entry of a list at zero is reported",
+   "reference": "tests/_pins.py on a made-up quantity",
+   "value": 1.0,
+   "expected": 1.0,
+   "error": 0.0,
+   "tolerance": 0,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "pins that do not hold, of 7",
+   "reference": "every pinned quantity computed once",
+   "value": 0,
+   "expected": 0,
+   "error": 0,
+   "tolerance": 0,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "+5 % mutants that survive, over 7 pins",
+   "reference": "the pin-power meta-test (REQ-TWN-008)",
+   "value": 0,
+   "expected": 0,
+   "error": 0,
+   "tolerance": 0,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "tests of loader, records and pins that fail (tests/basis tests/results, without tests/results/test_committed_records.py)",
+   "reference": "pytest",
+   "value": 0,
+   "expected": 0,
+   "error": 0,
+   "tolerance": 0,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "the same test run ends with exit code 0",
+   "reference": "pytest",
+   "value": 0,
+   "expected": 0,
+   "error": 0,
+   "tolerance": 0,
+   "relative": false,
+   "passed": true
+  }
+ ],
+ "requirements": [
+  {
+   "id": "REQ-SYS-001",
+   "quantity": "pins that name this requirement",
+   "value": 0,
+   "unit": "count",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "not judged: open; owner twin-release; the claims test (no maser and no frequency conversion in the imaging path of the configuration and of the documents) is written by the release package"
+  },
+  {
+   "id": "REQ-SYS-009",
+   "quantity": "pins that name this requirement",
+   "value": 0,
+   "unit": "count",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "not judged: open; owner twin-release; the loader exists and both copies of design_basis.yaml are one file; the fields of SimConfig that are design numbers still carry defaults of their own until the configuration owner of each wave moves them to basis_field"
+  },
+  {
+   "id": "REQ-TWN-001",
+   "quantity": "pins that name this requirement",
+   "value": 0,
+   "unit": "count",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "not judged: open; owner twin-release; no field of SimConfig names a basis key yet; the old sections are removed or re-pointed wave by wave (twin-imaging-core, twin-rx-chain, twin-pump-heat, twin-control)"
+  },
+  {
+   "id": "REQ-TWN-002",
+   "quantity": "pins that name this requirement",
+   "value": 0,
+   "unit": "count",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "not judged: open; owner twin-maser-core; the maser core model is ported and pinned by twin-maser-core (S12)"
+  },
+  {
+   "id": "REQ-TWN-003",
+   "quantity": "pins that name this requirement",
+   "value": 2,
+   "unit": "count",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "not judged: pinned in part; owner twin-maser-core; pinned here: the crossing field and the field for the maser frequency; open: the Wang 2024 and Day 2024 benchmarks, the chain constant and the planning table of c2"
+  },
+  {
+   "id": "REQ-TWN-004",
+   "quantity": "pins that name this requirement",
+   "value": 0,
+   "unit": "count",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "not judged: open; owner twin-resonator; the axisymmetric finite-element resonator model is ported and pinned by twin-resonator (S14)"
+  },
+  {
+   "id": "REQ-TWN-005",
+   "quantity": "pins that name this requirement",
+   "value": 1,
+   "unit": "count",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "not judged: pinned in part; owner twin-imaging-core; pinned here: the c1 table against the basis; open: the twin's own calculator reproducing that table within 1 %, and the zero-signal milestone test"
+  },
+  {
+   "id": "REQ-TWN-006",
+   "quantity": "pins that name this requirement",
+   "value": 0,
+   "unit": "count",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "not judged: open; owner twin-magnet-xa; magnet, shim and environment models are ported and pinned by twin-magnet-xa and twin-lock"
+  },
+  {
+   "id": "REQ-TWN-007",
+   "quantity": "pins that name this requirement",
+   "value": 0,
+   "unit": "count",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "not judged: open; owner twin-rx-chain; the receive chain model is rebuilt and pinned by twin-rx-chain"
+  },
+  {
+   "id": "REQ-TWN-008",
+   "quantity": "pins that name this requirement",
+   "value": 0,
+   "unit": "count",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "not judged: open; owner twin-release; the harness and the pin-power meta-test exist; every headline number pinned, one masing criterion and the documented command-line calls are closed by the release package"
+  },
+  {
+   "id": "REQ-TWN-008",
+   "quantity": "+5 % mutants that survive over the whole pin registry",
+   "value": 0,
+   "unit": "count",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "not judged: REQ-TWN-008 is open; the harness has power over the pins that exist"
+  },
+  {
+   "id": "REQ-TWN-008",
+   "quantity": "basis keys named by a requirement that a pin holds",
+   "value": 7,
+   "unit": "count",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "not judged: of 232 such keys"
+  }
+ ],
+ "bench_predictions": [],
+ "risks": [],
+ "change_requests": [],
+ "outputs": {
+  "pins": [
+   {
+    "name": "basis.maser_field_for_its_frequency_T",
+    "requirement": [
+     "REQ-TWN-003",
+     "REQ-GMD-002"
+    ],
+    "basis_key": "maser_b0_T",
+    "index": null,
+    "source": "",
+    "module": "tests.basis.test_basis_pins",
+    "reads": [],
+    "rel": 0.0001,
+    "abs": null
+   },
+   {
+    "name": "basis.nv_crossing_field_T",
+    "requirement": [
+     "REQ-TWN-003"
+    ],
+    "basis_key": "const_nv_ground_state_crossing_T",
+    "index": null,
+    "source": "",
+    "module": "tests.basis.test_basis_pins",
+    "reads": [],
+    "rel": 0.0001,
+    "abs": null
+   },
+   {
+    "name": "basis.plate_larmor_Hz",
+    "requirement": [
+     "REQ-PLT-006"
+    ],
+    "basis_key": "plate_larmor_Hz",
+    "index": null,
+    "source": "",
+    "module": "tests.basis.test_basis_pins",
+    "reads": [],
+    "rel": 0.001,
+    "abs": null
+   },
+   {
+    "name": "c1.plate_b0_on_axis_T",
+    "requirement": [
+     "REQ-PLT-005"
+    ],
+    "basis_key": "plate_b0_on_axis_T",
+    "index": null,
+    "source": "",
+    "module": "tests.basis.test_basis_pins",
+    "reads": [
+     "studies/design_basis/_chief/c1_baseline_head/results.json"
+    ],
+    "rel": 0.002,
+    "abs": null
+   },
+   {
+    "name": "c1.plate_gradient_T_per_m",
+    "requirement": [
+     "REQ-PLT-007"
+    ],
+    "basis_key": "plate_gradient_T_per_m",
+    "index": null,
+    "source": "",
+    "module": "tests.basis.test_basis_pins",
+    "reads": [
+     "studies/design_basis/_chief/c1_baseline_head/results.json"
+    ],
+    "rel": 0.002,
+    "abs": null
+   },
+   {
+    "name": "c1.plate_mass_kg",
+    "requirement": [
+     "REQ-PLT-001"
+    ],
+    "basis_key": "plate_mass_kg",
+    "index": null,
+    "source": "",
+    "module": "tests.basis.test_basis_pins",
+    "reads": [
+     "studies/design_basis/_chief/c1_baseline_head/results.json"
+    ],
+    "rel": 0.001,
+    "abs": null
+   },
+   {
+    "name": "c1.snr_per_root_second_model",
+    "requirement": [
+     "REQ-SEQ-004",
+     "REQ-TWN-005"
+    ],
+    "basis_key": "perf_snr_per_root_second_model",
+    "index": null,
+    "source": "",
+    "module": "tests.basis.test_basis_pins",
+    "reads": [
+     "studies/design_basis/_chief/c1_baseline_head/results.json"
+    ],
+    "rel": 0.005,
+    "abs": null
+   }
+  ],
+  "pins_failing": [],
+  "pins_with_surviving_mutants": [],
+  "tests": {
+   "exit_code": 0,
+   "passed": 308,
+   "skipped": 0,
+   "failed": 0,
+   "summary": "308 passed"
+  },
+  "basis_keys_named_by_requirements": 232,
+  "basis_keys_with_a_pin": [
+   "const_nv_ground_state_crossing_T",
+   "maser_b0_T",
+   "perf_snr_per_root_second_model",
+   "plate_b0_on_axis_T",
+   "plate_gradient_T_per_m",
+   "plate_larmor_Hz",
+   "plate_mass_kg"
+  ],
+  "requirements": {
+   "REQ-SYS-001": {
+    "owner": "twin-release",
+    "state": "open",
+    "pins": [],
+    "open": "the claims test (no maser and no frequency conversion in the imaging path of the configuration and of the documents) is written by the release package"
+   },
+   "REQ-SYS-009": {
+    "owner": "twin-release",
+    "state": "open",
+    "pins": [],
+    "open": "the loader exists and both copies of design_basis.yaml are one file; the fields of SimConfig that are design numbers still carry defaults of their own until the configuration owner of each wave moves them to basis_field"
+   },
+   "REQ-TWN-001": {
+    "owner": "twin-release",
+    "state": "open",
+    "pins": [],
+    "open": "no field of SimConfig names a basis key yet; the old sections are removed or re-pointed wave by wave (twin-imaging-core, twin-rx-chain, twin-pump-heat, twin-control)"
+   },
+   "REQ-TWN-002": {
+    "owner": "twin-maser-core",
+    "state": "open",
+    "pins": [],
+    "open": "the maser core model is ported and pinned by twin-maser-core (S12)"
+   },
+   "REQ-TWN-003": {
+    "owner": "twin-maser-core",
+    "state": "pinned in part",
+    "pins": [
+     "basis.maser_field_for_its_frequency_T",
+     "basis.nv_crossing_field_T"
+    ],
+    "open": "pinned here: the crossing field and the field for the maser frequency; open: the Wang 2024 and Day 2024 benchmarks, the chain constant and the planning table of c2"
+   },
+   "REQ-TWN-004": {
+    "owner": "twin-resonator",
+    "state": "open",
+    "pins": [],
+    "open": "the axisymmetric finite-element resonator model is ported and pinned by twin-resonator (S14)"
+   },
+   "REQ-TWN-005": {
+    "owner": "twin-imaging-core",
+    "state": "pinned in part",
+    "pins": [
+     "c1.snr_per_root_second_model"
+    ],
+    "open": "pinned here: the c1 table against the basis; open: the twin's own calculator reproducing that table within 1 %, and the zero-signal milestone test"
+   },
+   "REQ-TWN-006": {
+    "owner": "twin-magnet-xa",
+    "state": "open",
+    "pins": [],
+    "open": "magnet, shim and environment models are ported and pinned by twin-magnet-xa and twin-lock"
+   },
+   "REQ-TWN-007": {
+    "owner": "twin-rx-chain",
+    "state": "open",
+    "pins": [],
+    "open": "the receive chain model is rebuilt and pinned by twin-rx-chain"
+   },
+   "REQ-TWN-008": {
+    "owner": "twin-release",
+    "state": "open",
+    "pins": [],
+    "open": "the harness and the pin-power meta-test exist; every headline number pinned, one masing criterion and the documented command-line calls are closed by the release package"
+   }
+  }
+ },
+ "figures": [],
+ "notes": [
+  "Evidence class: test results of this repository. A pin compares a number the code or a committed study computes with the design basis; it says nothing about hardware. Nothing was built or measured.",
+  "A requirement is judged only after its owner has declared it complete in requirements.yaml. Until then the row states how many pins name it and is not a verdict.",
+  "The counts of the test run (outputs.tests) are those of the moment of the run; the test files of tests/basis and tests/results other than the pin modules are not inputs of this record."
+ ],
+ "status": "pass",
+ "basis_sha256": "537b3af19fe9f132fa8f5f7cf0e7946ca3c20aeb97ce30dce4d09e4a83a5482e",
+ "versions": {
+  "python": "3.13.17",
+  "numpy": "2.4.3",
+  "nv_maser": "2.0.0.dev0"
+ },
+ "machine": "local",
+ "runtime_s": 68.8,
+ "command": "python studies/validation/S23_regression/run.py"
+}

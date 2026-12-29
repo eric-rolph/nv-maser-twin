@@ -8,9 +8,7 @@ from nv_maser.config import (
     MaserConfig,
     NVConfig,
     SignalChainConfig,
-    SimConfig,
 )
-from nv_maser.physics.environment import FieldEnvironment
 from nv_maser.physics.signal_chain import (
     _KB,
     _T0,
@@ -268,46 +266,6 @@ class TestSNRvsFieldUniformity:
         assert snr[0] > snr[1]
 
 
-# ── Environment integration ──────────────────────────────────────
-
-
-class TestEnvironmentSNRIntegration:
-    def test_metrics_include_snr(self) -> None:
-        """compute_uniformity_metric() now returns SNR fields."""
-        config = SimConfig()
-        env = FieldEnvironment(config)
-        net_field = env.distorted_field
-        metrics = env.compute_uniformity_metric(net_field)
-        assert "snr_db" in metrics
-        assert "received_power_w" in metrics
-        assert "total_noise_w" in metrics
-        assert "system_noise_temperature_k" in metrics
-
-    def test_snr_is_finite(self) -> None:
-        config = SimConfig()
-        env = FieldEnvironment(config)
-        net_field = env.distorted_field
-        metrics = env.compute_uniformity_metric(net_field)
-        assert np.isfinite(metrics["snr_db"])
-        assert metrics["snr_db"] > 0
-
-    def test_better_field_higher_snr(self) -> None:
-        """Corrected (uniform) field → higher SNR than distorted field."""
-        config = SimConfig()
-        env = FieldEnvironment(config)
-        _ = env.step(0.0)
-
-        # Distorted (uncorrected)
-        distorted = env.distorted_field
-        m_bad = env.compute_uniformity_metric(distorted)
-
-        # "Perfect" correction → uniform base field
-        uniform = env.effective_base_field
-        m_good = env.compute_uniformity_metric(uniform)
-
-        assert m_good["snr_db"] >= m_bad["snr_db"]
-
-
 # ── Maser noise temperature ──────────────────────────────────────
 
 
@@ -340,30 +298,3 @@ class TestMaserNoiseTemperature:
         t_lo = compute_maser_noise_temperature(200, 10_000)
         t_hi = compute_maser_noise_temperature(2000, 10_000)
         assert t_lo < t_hi
-
-
-# ── New environment metrics ───────────────────────────────────────
-
-
-class TestNewEnvironmentMetrics:
-    def test_magnetic_q_in_metrics(self) -> None:
-        config = SimConfig()
-        env = FieldEnvironment(config)
-        metrics = env.compute_uniformity_metric(env.distorted_field)
-        assert "q_magnetic" in metrics
-        assert metrics["q_magnetic"] > 0
-
-    def test_spectral_overlap_in_metrics(self) -> None:
-        config = SimConfig()
-        env = FieldEnvironment(config)
-        metrics = env.compute_uniformity_metric(env.distorted_field)
-        assert "spectral_overlap_R" in metrics
-        assert metrics["spectral_overlap_R"] > 0
-
-    def test_maser_noise_temp_in_metrics(self) -> None:
-        config = SimConfig()
-        env = FieldEnvironment(config)
-        metrics = env.compute_uniformity_metric(env.distorted_field)
-        assert "maser_noise_temperature_k" in metrics
-        assert metrics["maser_noise_temperature_k"] > 10.0
-        assert metrics["q_magnetic"] > 1_000.0

@@ -10,7 +10,6 @@ from nv_maser.config import (
     SimConfig,
     ThermalConfig,
 )
-from nv_maser.physics.environment import FieldEnvironment
 from nv_maser.physics.thermal import (
     ThermalModel,
     ThermalState,
@@ -280,120 +279,6 @@ def test_trajectory_temperature_drift(field, nv, maser, feedback) -> None:
     # Monotonically increasing (no noise)
     for i in range(1, len(temps)):
         assert temps[i] > temps[i - 1]
-
-
-# ═══════════════════════════════════════════════════════════════════
-#  FieldEnvironment — thermal integration
-# ═══════════════════════════════════════════════════════════════════
-
-def test_env_thermal_state_none_before_step() -> None:
-    """Before step(), thermal_state is None."""
-    cfg = SimConfig(grid={"size": 16}, disturbance={"seed": 42})
-    env = FieldEnvironment(cfg)
-    assert env.thermal_state is None
-
-
-def test_env_step_populates_thermal_state() -> None:
-    """After step(), thermal_state is set."""
-    cfg = SimConfig(grid={"size": 16}, disturbance={"seed": 42})
-    env = FieldEnvironment(cfg, thermal_seed=0)
-    env.step(t=0.0)
-    assert env.thermal_state is not None
-    assert isinstance(env.thermal_state, ThermalState)
-
-
-def test_env_effective_base_field_no_shift() -> None:
-    """At default config (ΔT=0), effective_base_field ≈ base_field."""
-    cfg = SimConfig(grid={"size": 16}, disturbance={"seed": 42})
-    env = FieldEnvironment(cfg, thermal_seed=0)
-    env.step(t=0.0)
-    # At default 25°C with noise, shift should be small
-    diff = np.abs(env.effective_base_field - env.base_field)
-    assert np.max(diff) < 1e-4  # sub-100μT shift from noise alone
-
-
-def test_env_effective_base_field_with_thermal_shift() -> None:
-    """With elevated ambient, effective_base_field shifts."""
-    cfg = SimConfig(
-        grid={"size": 16},
-        disturbance={"seed": 42},
-        thermal={"ambient_temperature_c": 45.0, "thermal_noise_std_c": 0.0,
-                 "thermal_drift_rate_c_per_s": 0.0},
-        optical_pump={"laser_power_w": 0.0},  # no pump heating for this test
-    )
-    env = FieldEnvironment(cfg, thermal_seed=0)
-    env.step(t=0.0)
-    # ΔT = 20°C, shift = 0.05 × (-0.0012) × 20 = -1.2e-3 T
-    expected_shift = -1.2e-3
-    actual_shift = float(np.mean(env.effective_base_field - env.base_field))
-    assert actual_shift == pytest.approx(expected_shift, rel=1e-3)
-
-
-def test_env_uniformity_includes_thermal_keys() -> None:
-    """When thermal is active, metrics include temperature_c."""
-    cfg = SimConfig(grid={"size": 16}, disturbance={"seed": 42})
-    env = FieldEnvironment(cfg, thermal_seed=0)
-    env.step(t=0.0)
-    net = env.distorted_field
-    metrics = env.compute_uniformity_metric(net)
-    assert "temperature_c" in metrics
-    assert "b0_shift_tesla" in metrics
-    assert np.isfinite(metrics["temperature_c"])
-
-
-# ═══════════════════════════════════════════════════════════════════
-#  Closed-loop integration with thermal
-# ═══════════════════════════════════════════════════════════════════
-
-def test_closed_loop_with_thermal_drift() -> None:
-    """Closed-loop simulation runs with thermal drift active."""
-    from nv_maser.physics.closed_loop import ClosedLoopSimulator
-
-    cfg = SimConfig(
-        grid={"size": 16},
-        disturbance={"seed": 42, "num_modes": 3, "max_amplitude_tesla": 0.001},
-        coils={"num_coils": 8, "max_current_amps": 1.0, "field_scale_factor": 0.005},
-        thermal={
-            "ambient_temperature_c": 30.0,
-            "thermal_drift_rate_c_per_s": 0.1,
-            "thermal_noise_std_c": 0.0,
-        },
-    )
-
-    def zero_ctrl(field: np.ndarray) -> np.ndarray:
-        return np.zeros(8, dtype=np.float32)
-
-    sim = ClosedLoopSimulator(cfg, zero_ctrl, seed=0)
-    result = sim.run(duration_us=5000.0)
-    assert result.num_steps == 5
-    # Each step should have maser metrics
-    for step in result.steps:
-        assert np.isfinite(step.field_variance)
-
-
-def test_closed_loop_thermal_affects_coil_tau() -> None:
-    """Thermal heating changes effective coil time constant."""
-    from nv_maser.physics.closed_loop import ClosedLoopSimulator
-
-    # Hot environment → higher R → lower tau → faster settling
-    cfg_hot = SimConfig(
-        grid={"size": 16},
-        disturbance={"seed": 42, "num_modes": 3, "max_amplitude_tesla": 0.001},
-        coils={"num_coils": 8, "max_current_amps": 1.0, "field_scale_factor": 0.005},
-        thermal={
-            "ambient_temperature_c": 75.0,
-            "thermal_drift_rate_c_per_s": 0.0,
-            "thermal_noise_std_c": 0.0,
-        },
-    )
-
-    def ctrl(field: np.ndarray) -> np.ndarray:
-        return np.full(8, 0.5, dtype=np.float32)
-
-    sim = ClosedLoopSimulator(cfg_hot, ctrl, seed=0)
-    result = sim.run(duration_us=2000.0)
-    # Should run without error with adjusted tau
-    assert result.num_steps >= 1
 
 
 # ═══════════════════════════════════════════════════════════════════

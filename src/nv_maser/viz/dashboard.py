@@ -108,7 +108,7 @@ class NVMaserDashboard(QtWidgets.QMainWindow):
         self._metric_labels: dict[str, QtWidgets.QLabel] = {}
         for key in (
             "Field Std (μT)", "PPM", "Inference (ms)", "FPS",
-            "SNR (dB)", "Cooperativity", "Gain Budget", "Pump Saturation",
+            "Cooperativity", "Gain Budget",
         ):
             lbl = QtWidgets.QLabel("—")
             lbl.setStyleSheet("font-family: monospace; font-size: 14px;")
@@ -184,10 +184,8 @@ class NVMaserDashboard(QtWidgets.QMainWindow):
         self._metric_labels["PPM"].setText(f"{metrics.ppm:.1f}")
         self._metric_labels["Inference (ms)"].setText(f"{infer_ms:.2f}")
         self._metric_labels["FPS"].setText(f"{fps:.0f}")
-        self._metric_labels["SNR (dB)"].setText(f"{metrics.snr_db:.1f}")
         self._metric_labels["Cooperativity"].setText(f"{metrics.cooperativity:.3f}")
         self._metric_labels["Gain Budget"].setText(f"{metrics.gain_budget:.3f}")
-        self._metric_labels["Pump Saturation"].setText(f"{metrics.pump_saturation:.3f}")
 
         # Update coil bar chart
         self._coil_bars.setOpts(height=currents_np)

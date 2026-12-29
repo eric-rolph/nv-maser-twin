@@ -60,6 +60,22 @@ onnx = [
     "onnxscript>=0.1.0",
     "onnxruntime>=1.16",
 ]
+# Solvers of the validation studies (studies/validation) and of the models
+# ported from them. Not part of `test` or `dev`: a test that needs one of
+# these carries a marker (tests/conftest.py) and is skipped without it, or
+# fails with NV_MASER_REQUIRE_TOOLS=1. The floors of scikit-fem, qutip and
+# trimesh are the versions the studies were run with; gmsh and meshio are
+# declared for the meshes of the 3D studies and were not installed when this
+# was written.
+sim = [
+    "scikit-fem>=13.0",
+    "qutip>=5.4",
+    "gmsh>=4.11",
+    "meshio>=5.3",
+    "trimesh>=5.2",
+]
+# 3D edge-element eigenmodes of the resonator study; used on the cloud machine.
+fem3d = ["ngsolve>=6.2.2404"]
 
 [project.scripts]
 nv-maser = "nv_maser.main:main"
@@ -71,18 +87,26 @@ build-backend = "setuptools.build_meta"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+# The package's copy of the design basis (python -m nv_maser.basis sync), so
+# that a wheel and the container image carry the numbers without a source tree.
+[tool.setuptools.package-data]
+nv_maser = ["basis/design_basis.yaml"]
+
 # ── Lint: the only place ruff rules are chosen ───────────────────────────────
-# CI, `make lint` and pre-commit all run plain `ruff check` on the same four
-# directories: src/, tests/, scripts/ and benchmarks/.
+# CI, `make lint` and pre-commit all run plain `ruff check` on the same five
+# directories: src/, tests/, scripts/, benchmarks/ and studies/validation/.
 [tool.ruff]
 line-length = 100
 target-version = "py311"
-# Top-level directories whose Python is left unlinted on purpose. A test
-# fails on Python code that is neither in the lint command nor listed here.
-# Both entries are for the integration branch, where they hold the design
-# basis study scripts (kept as run) and the cloud runner; nothing linted them
-# before either. Lint a directory by moving it from here to the lint command.
-extend-exclude = ["studies/", "tools/"]
+# Directories whose Python is left unlinted on purpose. A test fails on
+# Python code that is neither in the lint command nor listed here. The two
+# entries hold the study scripts behind the design basis (evidence, kept as
+# it was run) and the cloud runner. `studies/validation/` is linted, so the
+# entry names `studies/design_basis/` and not `studies/`: ruff applies this
+# list to every file the pre-commit hook hands it, and `studies/` would drop
+# the validation runners from the hook while CI lints them. Lint a directory
+# by moving it from here to the lint command.
+extend-exclude = ["studies/design_basis/", "tools/"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I"]
@@ -107,9 +131,13 @@ warn_unused_ignores = true
 files = [
     "src/nv_maser/__init__.py",
     "src/nv_maser/__main__.py",
+    "src/nv_maser/basis",
     "src/nv_maser/config.py",
     "src/nv_maser/config_loader.py",
+    "src/nv_maser/constants.py",
     "src/nv_maser/main.py",
+    "src/nv_maser/results",
+    "src/nv_maser/settings",
     "src/nv_maser/api",
     "src/nv_maser/export",
     "src/nv_maser/tracking",

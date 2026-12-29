@@ -1,0 +1,6 @@
+kind: module
+target: scripts/halbach_tolerance_study.py
+package: twin-magnet-xa
+disposition: replace
+note: >-
+  Replaced by the study S15 (full-rebuild Monte Carlo of the magnet XA).

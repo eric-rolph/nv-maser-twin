@@ -472,7 +472,6 @@ def _compute_physics_metrics(env: FieldEnvironment, corrected_field: np.ndarray)
     """Compute physics metrics for the corrected field."""
     phys = env.compute_uniformity_metric(corrected_field)
     return {
-        "snr_db": phys.snr_db,
         "cooperativity": phys.cooperativity,
         "gain_budget": phys.gain_budget,
         "masing": phys.cooperativity > 1.0,
@@ -492,7 +491,7 @@ class ShimResponse(BaseModel):
     )
     inference_ms: float
     # Physics metrics
-    snr_db: float | None = None
+    snr_db: float | None = None  # always null: the report has no signal chain
     cooperativity: float | None = None
     gain_budget: float | None = None
     masing: bool | None = None

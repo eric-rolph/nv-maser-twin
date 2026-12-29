@@ -1,0 +1,8 @@
+kind: section
+target: cavity
+package: twin-maser-core
+disposition: re-point
+software_only: false
+note: >-
+  Mode volume and filling factor read the basis; twin-maser-core then hands the entry to
+  twin-release.

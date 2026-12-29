@@ -8,7 +8,8 @@
 # CI" mean the same thing. Their rules live in pyproject.toml, not in flags.
 
 .PHONY: help install install-all test test-cov cov-html lint format typecheck check \
-        config-defaults benchmark export sweep serve dataset train clean
+        config-defaults basis-check basis-sync validation-check validation-verify \
+        benchmark export sweep serve dataset train clean
 
 help:   ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
@@ -29,10 +30,10 @@ cov-html:  ## Run the tests and write an HTML coverage report to htmlcov/
 	python -m pytest -q -n 4 --cov --cov-report=html --cov-report=term-missing
 
 lint:  ## Run ruff with the rules in pyproject.toml (the CI command)
-	python -m ruff check src/ tests/ scripts/ benchmarks/
+	python -m ruff check src/ tests/ scripts/ benchmarks/ studies/validation/
 
 format:  ## Auto-fix ruff lint issues
-	python -m ruff check --fix src/ tests/ scripts/ benchmarks/
+	python -m ruff check --fix src/ tests/ scripts/ benchmarks/ studies/validation/
 
 typecheck:  ## Run mypy on the modules listed in pyproject.toml (the CI command)
 	python -m mypy
@@ -41,6 +42,18 @@ check: lint typecheck test-cov  ## Everything CI checks
 
 config-defaults:  ## Regenerate config/default.yaml from the defaults in the code
 	python -m nv_maser config --defaults --output config/default.yaml
+
+basis-check:  ## Check the design basis: consistent with itself, both copies agree
+	python -m nv_maser.basis check
+
+basis-sync:  ## Renew the package copy of the design basis after it was re-issued
+	python -m nv_maser.basis sync
+
+validation-check:  ## Exit 1 unless every validation record is current and sound
+	python -m nv_maser.results check
+
+validation-verify:  ## Every validation item and requirement: proven, open, and who owns it
+	python -m nv_maser.results verify
 
 benchmark:  ## Run inference benchmark
 	python benchmarks/benchmark_inference.py
