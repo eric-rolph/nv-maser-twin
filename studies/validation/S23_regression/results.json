@@ -12,21 +12,45 @@
  "compute": "local-light",
  "inputs": {
   "pin registry": {
-   "value": "7 pins in 1 test modules",
+   "value": "45 pins in 5 test modules",
    "source": "tests/**/test_*.py that use @pin"
   }
  },
  "input_hashes": {
   "src/nv_maser/constants.py": "3485b8016df8a8cd2af1b025030d358975c8b7e27eeec0867e41d75dca959395",
+  "src/nv_maser/imaging/__init__.py": "2b2b17d7c0de1066f9697646780067f2b59e824f90e0618f95a6940d60aea1bd",
+  "src/nv_maser/imaging/_const.py": "04666759eb15d120c175cbd941d1c8706ded1d841e4892ee585e949462f46f48",
+  "src/nv_maser/imaging/_inputs.py": "4150975aee087f0ce19b3d6a4b9b3853ce964f392ad6cc03d7535288fb260f72",
+  "src/nv_maser/imaging/acceptance.py": "f496f02844d94460e8a04c04ddc00c5cbf649e60bbe6cb11d53f44c51c30d243",
+  "src/nv_maser/imaging/calculator.py": "ffd6130afeddf9b2eef676dd1d7f664fb922365fff5c5e32c7614992e4ada9b9",
+  "src/nv_maser/imaging/coil.py": "79a218e26c100b85cd9947655b3e83f49385176e031d7ea41e95a1290d0ad424",
+  "src/nv_maser/imaging/coil_network.py": "8cd740fcff093576d4f483647336f91d371289ecb8c2f8eb6a1b29fa48dc7df0",
+  "src/nv_maser/imaging/cpmg.py": "99bffd7b42201440780beaa0265325787d96319a2f81b4f35e44385438526561",
+  "src/nv_maser/imaging/gradients.py": "e5379a76ed7d03b2f74ae8616c9092210cc34da990076dacec8c4bb3403cbd53",
+  "src/nv_maser/imaging/head.py": "d44a3bdcf6136fb6641623d5ba4b12e32403d88d7d5f0842cbf1c1feee32a608",
+  "src/nv_maser/imaging/magnets.py": "989db2572e5a5a38ec3c5ec61d14aac18dd276924ced3a1c33df75e55c61b996",
+  "src/nv_maser/imaging/plate.py": "683f5b0add92126aba1202a92d4ec7e00f5e417c83433bf042f3843d89fb0ff9",
+  "src/nv_maser/imaging/protocol.py": "20c8db14c65b7acfa7646e66dc2ed083bd3557e6c2067cc661242e23e9a8ee40",
+  "src/nv_maser/imaging/published.py": "a02cded2502a33dde98cefd84b673340fe9fe9cf4519cc8d0c7ee51ae90b8bb9",
+  "src/nv_maser/imaging/tank_shape.py": "c322951fa2707df084e69026d7157756bec10d1b29cccec77e66723c9a4d74e8",
+  "src/nv_maser/imaging/tissue.py": "ce20335a3a167f62e789a359011509096f2ed74fbb19c75f58a5d4d3f4756351",
   "studies/design_basis/_chief/c1_baseline_head/results.json": "0c18a66820d0af57211c2333dedcf1adb692ce4af883497786515d0f77ec9503",
-  "studies/validation/S23_regression/requirements.yaml": "5d7ca3ecf71ec0ce7b1247caa5471959fccac7282a8814ba20f84a0b26a5bf2e",
+  "studies/design_basis/_verify_imaging/v01_fields/results.json": "3681e4e70f098786a784761afaa119480a05007e7e4cfb57e50218495678904e",
+  "studies/design_basis/imaging/s01_validate/results.json": "b9f0436809829cc6d32ea178a765ed0ce8c7db164c525c17202cb6f00af63530",
+  "studies/validation/S23_regression/requirements.yaml": "3c33d295d8cef4ec715edc34abff084013471bac99adb9b1a2c0316ac6483304",
   "studies/validation/S23_regression/run.py": "a099106713e2b1702c9fa873c527bdef321683fdad094c26d8b7bb5a658abcb3",
   "tests/__init__.py": "b554ae8742cde7e5295f04800e472b1e064f4f95390017ddc8f3770aa824cc6b",
   "tests/_pins.py": "fa8e907d4b1947791a4ce4f0d0d7fc2802a3b0e84843c3a06501461c4e67c585",
   "tests/_repo_files.py": "85e74cb707b4c7702cbb4f5a28575c40bc9f9cf1d33fd00382811cd485a2063e",
   "tests/basis/__init__.py": "491ad8a7caac1bd7ee0664d733c3323933388138702cf777bb5ff9aeb2c731a5",
   "tests/basis/test_basis_pins.py": "6f32304ee70b7997fc4aacfc5d785354846c9a6f1d33ce82c3a56f9bf628838b",
-  "tests/basis/test_pins.py": "4a81c1dff6c0656cbc05a49e143bcd456147c4435725d3d6e773b7e99bc286d0"
+  "tests/basis/test_pins.py": "4a81c1dff6c0656cbc05a49e143bcd456147c4435725d3d6e773b7e99bc286d0",
+  "tests/imaging/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "tests/imaging/_reference.py": "d932d3aed73ab73eca1df8ea64e27a5da17d4977bdd277a2032aa8a9f96e94ae",
+  "tests/imaging/test_c1_table.py": "de3a054d473c16a4328ea29122fbcc88d0d0ce523bcbacc754addf014bfb0a5d",
+  "tests/imaging/test_gradients.py": "b151a01f151590bc7b02f9c402929879e2090e8ec44405096d995922df3b741c",
+  "tests/imaging/test_magnets.py": "f6ead5c00af6827f36a34bfc7b51e2e336598a21db9db725084412f60b067388",
+  "tests/imaging/test_published.py": "ff82947d4fa1efb2276d7e22ffc7c56e10602da87898609082066311e04454fe"
  },
  "validation": [
   {
@@ -90,7 +114,7 @@
    "passed": true
   },
   {
-   "name": "pins that do not hold, of 7",
+   "name": "pins that do not hold, of 45",
    "reference": "every pinned quantity computed once",
    "value": 0,
    "expected": 0,
@@ -100,7 +124,7 @@
    "passed": true
   },
   {
-   "name": "+5 % mutants that survive, over 7 pins",
+   "name": "+5 % mutants that survive, over 45 pins",
    "reference": "the pin-power meta-test (REQ-TWN-008)",
    "value": 0,
    "expected": 0,
@@ -193,13 +217,23 @@
   },
   {
    "id": "REQ-TWN-005",
-   "quantity": "pins that name this requirement",
-   "value": 1,
+   "quantity": "pins that name this requirement (declared complete by its owner)",
+   "value": 37,
    "unit": "count",
-   "limit": null,
-   "comparison": "info",
-   "passed": null,
-   "note": "not judged: pinned in part; owner twin-imaging-core; pinned here: the c1 table against the basis; open: the twin's own calculator reproducing that table within 1 %, and the zero-signal milestone test"
+   "limit": 1,
+   "comparison": ">=",
+   "passed": true,
+   "note": "owner twin-imaging-core"
+  },
+  {
+   "id": "REQ-TWN-005",
+   "quantity": "of those, pins that fail or let a +5 % mutant survive",
+   "value": 0,
+   "unit": "count",
+   "limit": 0,
+   "comparison": "<=",
+   "passed": true,
+   "note": "owner twin-imaging-core"
   },
   {
    "id": "REQ-TWN-006",
@@ -244,7 +278,7 @@
   {
    "id": "REQ-TWN-008",
    "quantity": "basis keys named by a requirement that a pin holds",
-   "value": 7,
+   "value": 15,
    "unit": "count",
    "limit": null,
    "comparison": "info",
@@ -357,6 +391,559 @@
     ],
     "rel": 0.005,
     "abs": null
+   },
+   {
+    "name": "imaging.basis.b0_T",
+    "requirement": [
+     "REQ-PLT-005",
+     "REQ-TWN-005"
+    ],
+    "basis_key": "plate_b0_on_axis_T",
+    "index": null,
+    "source": "",
+    "module": "tests.imaging.test_c1_table",
+    "reads": [],
+    "rel": 0.01,
+    "abs": null
+   },
+   {
+    "name": "imaging.basis.coil_q",
+    "requirement": [
+     "REQ-TWN-005"
+    ],
+    "basis_key": "coil_q_model",
+    "index": null,
+    "source": "",
+    "module": "tests.imaging.test_c1_table",
+    "reads": [],
+    "rel": 0.01,
+    "abs": null
+   },
+   {
+    "name": "imaging.basis.echo_count",
+    "requirement": [
+     "REQ-SEQ-001",
+     "REQ-TWN-005"
+    ],
+    "basis_key": "seq_echo_count",
+    "index": null,
+    "source": "",
+    "module": "tests.imaging.test_c1_table",
+    "reads": [],
+    "rel": 0.01,
+    "abs": null
+   },
+   {
+    "name": "imaging.basis.echo_spacing_s",
+    "requirement": [
+     "REQ-SEQ-001",
+     "REQ-TWN-005"
+    ],
+    "basis_key": "seq_echo_spacing_s",
+    "index": null,
+    "source": "",
+    "module": "tests.imaging.test_c1_table",
+    "reads": [],
+    "rel": 0.01,
+    "abs": null
+   },
+   {
+    "name": "imaging.basis.gradient_T_per_m",
+    "requirement": [
+     "REQ-PLT-007",
+     "REQ-TWN-005"
+    ],
+    "basis_key": "plate_gradient_T_per_m",
+    "index": null,
+    "source": "",
+    "module": "tests.imaging.test_c1_table",
+    "reads": [],
+    "rel": 0.01,
+    "abs": null
+   },
+   {
+    "name": "imaging.basis.gradient_times_echo_spacing",
+    "requirement": [
+     "REQ-SEQ-003",
+     "REQ-TWN-005"
+    ],
+    "basis_key": "seq_gradient_times_echo_spacing_model_T_s_per_m",
+    "index": null,
+    "source": "",
+    "module": "tests.imaging.test_c1_table",
+    "reads": [],
+    "rel": 0.01,
+    "abs": null
+   },
+   {
+    "name": "imaging.basis.larmor_Hz",
+    "requirement": [
+     "REQ-PLT-006",
+     "REQ-TWN-005"
+    ],
+    "basis_key": "plate_larmor_Hz",
+    "index": null,
+    "source": "",
+    "module": "tests.imaging.test_c1_table",
+    "reads": [],
+    "rel": 0.01,
+    "abs": null
+   },
+   {
+    "name": "imaging.basis.repetition_time_s",
+    "requirement": [
+     "REQ-SEQ-001",
+     "REQ-TWN-005"
+    ],
+    "basis_key": "seq_repetition_time_s",
+    "index": null,
+    "source": "",
+    "module": "tests.imaging.test_c1_table",
+    "reads": [],
+    "rel": 0.01,
+    "abs": null
+   },
+   {
+    "name": "imaging.basis.snr_bring_up_amplifier",
+    "requirement": [
+     "REQ-SEQ-004",
+     "REQ-TWN-005"
+    ],
+    "basis_key": "perf_snr_per_root_second_bring_up_amplifier_model",
+    "index": null,
+    "source": "",
+    "module": "tests.imaging.test_c1_table",
+    "reads": [],
+    "rel": 0.01,
+    "abs": null
+   },
+   {
+    "name": "imaging.basis.snr_per_root_second",
+    "requirement": [
+     "REQ-SEQ-004",
+     "REQ-TWN-005"
+    ],
+    "basis_key": "perf_snr_per_root_second_model",
+    "index": null,
+    "source": "",
+    "module": "tests.imaging.test_c1_table",
+    "reads": [],
+    "rel": 0.01,
+    "abs": null
+   },
+   {
+    "name": "imaging.basis.snr_rectangular_pulses",
+    "requirement": [
+     "REQ-SEQ-004",
+     "REQ-TWN-005"
+    ],
+    "basis_key": "perf_snr_per_root_second_rectangular_pulses_model",
+    "index": null,
+    "source": "",
+    "module": "tests.imaging.test_c1_table",
+    "reads": [],
+    "rel": 0.01,
+    "abs": null
+   },
+   {
+    "name": "imaging.basis.tank_shape_factor",
+    "requirement": [
+     "REQ-SEQ-004",
+     "REQ-TWN-005"
+    ],
+    "basis_key": "perf_tank_shape_factor_model",
+    "index": null,
+    "source": "",
+    "module": "tests.imaging.test_c1_table",
+    "reads": [],
+    "rel": 0.01,
+    "abs": null
+   },
+   {
+    "name": "imaging.c1.b0_T",
+    "requirement": [
+     "REQ-PLT-005",
+     "REQ-TWN-005"
+    ],
+    "basis_key": null,
+    "index": null,
+    "source": "studies/design_basis/_chief/c1_baseline_head/results.json, rows B_one_frequency_passive of the three cassettes",
+    "module": "tests.imaging.test_c1_table",
+    "reads": [
+     "studies/design_basis/_chief/c1_baseline_head/results.json"
+    ],
+    "rel": 0.01,
+    "abs": null
+   },
+   {
+    "name": "imaging.c1.b1_perp_T_per_A",
+    "requirement": [
+     "REQ-RFC-004",
+     "REQ-TWN-005"
+    ],
+    "basis_key": null,
+    "index": null,
+    "source": "studies/design_basis/_chief/c1_baseline_head/results.json, rows B_one_frequency_passive of the three cassettes",
+    "module": "tests.imaging.test_c1_table",
+    "reads": [
+     "studies/design_basis/_chief/c1_baseline_head/results.json"
+    ],
+    "rel": 0.01,
+    "abs": null
+   },
+   {
+    "name": "imaging.c1.coil_q",
+    "requirement": [
+     "REQ-TWN-005"
+    ],
+    "basis_key": null,
+    "index": null,
+    "source": "studies/design_basis/_chief/c1_baseline_head/results.json, rows B_one_frequency_passive of the three cassettes",
+    "module": "tests.imaging.test_c1_table",
+    "reads": [
+     "studies/design_basis/_chief/c1_baseline_head/results.json"
+    ],
+    "rel": 0.01,
+    "abs": null
+   },
+   {
+    "name": "imaging.c1.echo_count",
+    "requirement": [
+     "REQ-SEQ-001",
+     "REQ-TWN-005"
+    ],
+    "basis_key": null,
+    "index": null,
+    "source": "studies/design_basis/_chief/c1_baseline_head/results.json, rows B_one_frequency_passive of the three cassettes",
+    "module": "tests.imaging.test_c1_table",
+    "reads": [
+     "studies/design_basis/_chief/c1_baseline_head/results.json"
+    ],
+    "rel": 0.01,
+    "abs": null
+   },
+   {
+    "name": "imaging.c1.echo_spacing_s",
+    "requirement": [
+     "REQ-SEQ-001",
+     "REQ-TWN-005"
+    ],
+    "basis_key": null,
+    "index": null,
+    "source": "studies/design_basis/_chief/c1_baseline_head/results.json, rows B_one_frequency_passive of the three cassettes",
+    "module": "tests.imaging.test_c1_table",
+    "reads": [
+     "studies/design_basis/_chief/c1_baseline_head/results.json"
+    ],
+    "rel": 0.01,
+    "abs": null
+   },
+   {
+    "name": "imaging.c1.gradient_T_per_m",
+    "requirement": [
+     "REQ-PLT-007",
+     "REQ-TWN-005"
+    ],
+    "basis_key": null,
+    "index": null,
+    "source": "studies/design_basis/_chief/c1_baseline_head/results.json, rows B_one_frequency_passive of the three cassettes",
+    "module": "tests.imaging.test_c1_table",
+    "reads": [
+     "studies/design_basis/_chief/c1_baseline_head/results.json"
+    ],
+    "rel": 0.01,
+    "abs": null
+   },
+   {
+    "name": "imaging.c1.gradient_times_echo_spacing",
+    "requirement": [
+     "REQ-SEQ-003",
+     "REQ-TWN-005"
+    ],
+    "basis_key": null,
+    "index": null,
+    "source": "studies/design_basis/_chief/c1_baseline_head/results.json, rows B_one_frequency_passive of the three cassettes",
+    "module": "tests.imaging.test_c1_table",
+    "reads": [
+     "studies/design_basis/_chief/c1_baseline_head/results.json"
+    ],
+    "rel": 0.01,
+    "abs": null
+   },
+   {
+    "name": "imaging.c1.larmor_Hz",
+    "requirement": [
+     "REQ-PLT-006",
+     "REQ-TWN-005"
+    ],
+    "basis_key": null,
+    "index": null,
+    "source": "studies/design_basis/_chief/c1_baseline_head/results.json, rows B_one_frequency_passive of the three cassettes",
+    "module": "tests.imaging.test_c1_table",
+    "reads": [
+     "studies/design_basis/_chief/c1_baseline_head/results.json"
+    ],
+    "rel": 0.01,
+    "abs": null
+   },
+   {
+    "name": "imaging.c1.pulse_180_s",
+    "requirement": [
+     "REQ-SEQ-001",
+     "REQ-TWN-005"
+    ],
+    "basis_key": null,
+    "index": null,
+    "source": "studies/design_basis/_chief/c1_baseline_head/results.json, rows B_one_frequency_passive of the three cassettes",
+    "module": "tests.imaging.test_c1_table",
+    "reads": [
+     "studies/design_basis/_chief/c1_baseline_head/results.json"
+    ],
+    "rel": 0.01,
+    "abs": null
+   },
+   {
+    "name": "imaging.c1.repetition_time_s",
+    "requirement": [
+     "REQ-SEQ-001",
+     "REQ-TWN-005"
+    ],
+    "basis_key": null,
+    "index": null,
+    "source": "studies/design_basis/_chief/c1_baseline_head/results.json, rows B_one_frequency_passive of the three cassettes",
+    "module": "tests.imaging.test_c1_table",
+    "reads": [
+     "studies/design_basis/_chief/c1_baseline_head/results.json"
+    ],
+    "rel": 0.01,
+    "abs": null
+   },
+   {
+    "name": "imaging.c1.snr_per_root_second",
+    "requirement": [
+     "REQ-SEQ-004",
+     "REQ-TWN-005"
+    ],
+    "basis_key": null,
+    "index": null,
+    "source": "studies/design_basis/_chief/c1_baseline_head/results.json, rows B_one_frequency_passive of the three cassettes",
+    "module": "tests.imaging.test_c1_table",
+    "reads": [
+     "studies/design_basis/_chief/c1_baseline_head/results.json"
+    ],
+    "rel": 0.01,
+    "abs": null
+   },
+   {
+    "name": "imaging.c1.snr_rectangular_pulses",
+    "requirement": [
+     "REQ-SEQ-004",
+     "REQ-TWN-005"
+    ],
+    "basis_key": null,
+    "index": null,
+    "source": "studies/design_basis/_chief/c1_baseline_head/results.json, rows B_one_frequency_passive of the three cassettes",
+    "module": "tests.imaging.test_c1_table",
+    "reads": [
+     "studies/design_basis/_chief/c1_baseline_head/results.json"
+    ],
+    "rel": 0.01,
+    "abs": null
+   },
+   {
+    "name": "imaging.c1.tank_shape_factor",
+    "requirement": [
+     "REQ-SEQ-004",
+     "REQ-TWN-005"
+    ],
+    "basis_key": null,
+    "index": null,
+    "source": "studies/design_basis/_chief/c1_baseline_head/results.json, rows B_one_frequency_passive of the three cassettes",
+    "module": "tests.imaging.test_c1_table",
+    "reads": [
+     "studies/design_basis/_chief/c1_baseline_head/results.json"
+    ],
+    "rel": 0.01,
+    "abs": null
+   },
+   {
+    "name": "imaging.draft.b1_per_ampere_T_per_A",
+    "requirement": [
+     "REQ-TWN-005"
+    ],
+    "basis_key": null,
+    "index": null,
+    "source": "docs/design-basis/research/_verify_imaging.md, row 1: 45.24 uT/A",
+    "module": "tests.imaging.test_published",
+    "reads": [],
+    "rel": 0.001,
+    "abs": null
+   },
+   {
+    "name": "imaging.draft.emf_of_a_2mm_voxel_V",
+    "requirement": [
+     "REQ-TWN-005"
+    ],
+    "basis_key": null,
+    "index": null,
+    "source": "docs/design-basis/research/_verify_imaging.md, row 1: 0.747 nV",
+    "module": "tests.imaging.test_published",
+    "reads": [],
+    "rel": 0.002,
+    "abs": null
+   },
+   {
+    "name": "imaging.draft.m0_at_50mT_A_per_m",
+    "requirement": [
+     "REQ-TWN-005"
+    ],
+    "basis_key": null,
+    "index": null,
+    "source": "docs/design-basis/research/_verify_imaging.md, row 1 (independent closed form): 1.543e-4 A/m",
+    "module": "tests.imaging.test_published",
+    "reads": [],
+    "rel": 0.001,
+    "abs": null
+   },
+   {
+    "name": "imaging.gradient.gx_efficiency",
+    "requirement": [
+     "REQ-GRD-001"
+    ],
+    "basis_key": "grad_x_efficiency_min_T_per_m_per_A",
+    "index": null,
+    "source": "",
+    "module": "tests.imaging.test_gradients",
+    "reads": [],
+    "rel": 0.01,
+    "abs": null
+   },
+   {
+    "name": "imaging.gradient.gy_efficiency",
+    "requirement": [
+     "REQ-GRD-002"
+    ],
+    "basis_key": "grad_y_efficiency_min_T_per_m_per_A",
+    "index": null,
+    "source": "",
+    "module": "tests.imaging.test_gradients",
+    "reads": [],
+    "rel": 0.01,
+    "abs": null
+   },
+   {
+    "name": "imaging.greer2019.b1_per_ampere",
+    "requirement": [
+     "REQ-TWN-005"
+    ],
+    "basis_key": null,
+    "index": null,
+    "source": "Greer, Chen and Mandal 2019, J. Magn. Reson. 308, 106591: the reported 180 degree pulse of 18 us at 63.1 W into 2 ohm implies 164.3 uT/A",
+    "module": "tests.imaging.test_published",
+    "reads": [],
+    "rel": 0.01,
+    "abs": null
+   },
+   {
+    "name": "imaging.greer2019.snr_per_scan_fov_13p5mm",
+    "requirement": [
+     "REQ-TWN-005"
+    ],
+    "basis_key": null,
+    "index": null,
+    "source": "studies/design_basis/imaging/s01_validate/results.json (V8), the model value for the other reading of the field of view: 2.5",
+    "module": "tests.imaging.test_published",
+    "reads": [
+     "studies/design_basis/imaging/s01_validate/results.json"
+    ],
+    "rel": 0.03,
+    "abs": null
+   },
+   {
+    "name": "imaging.greer2019.snr_per_scan_fov_25mm",
+    "requirement": [
+     "REQ-TWN-005"
+    ],
+    "basis_key": null,
+    "index": null,
+    "source": "studies/design_basis/imaging/s01_validate/results.json (V8), the model value the imaging panel recorded: 8.5 against a reported 'about 10'",
+    "module": "tests.imaging.test_published",
+    "reads": [
+     "studies/design_basis/imaging/s01_validate/results.json"
+    ],
+    "rel": 0.03,
+    "abs": null
+   },
+   {
+    "name": "imaging.mcdaniel2019.inductance_H",
+    "requirement": [
+     "REQ-TWN-005"
+    ],
+    "basis_key": null,
+    "index": null,
+    "source": "studies/design_basis/imaging/s01_validate/results.json (V4), the model value the imaging panel recorded: 3.35 uH against a measured 3.5 uH",
+    "module": "tests.imaging.test_published",
+    "reads": [
+     "studies/design_basis/imaging/s01_validate/results.json"
+    ],
+    "rel": 0.01,
+    "abs": null
+   },
+   {
+    "name": "imaging.mcdaniel2019.resistance_model_over_measured",
+    "requirement": [
+     "REQ-TWN-005"
+    ],
+    "basis_key": null,
+    "index": null,
+    "source": "McDaniel et al. 2019 measured 0.85 ohm at 2.67 MHz; the model gives 0.33 ohm: a recorded disagreement (docs/design-basis/research/imaging.md, section 4.2)",
+    "module": "tests.imaging.test_published",
+    "reads": [],
+    "rel": null,
+    "abs": 0.02
+   },
+   {
+    "name": "imaging.sherman2024.predicted_over_reported_bound",
+    "requirement": [
+     "REQ-TWN-005"
+    ],
+    "basis_key": null,
+    "index": null,
+    "source": "Sherman et al. 2024, Nat. Commun. 15, 440 report an SNR above 150 in 10 minutes; the model gives 109 with an assumed repetition time: a plausibility bound (docs/design-basis/research/imaging.md, section 4.2)",
+    "module": "tests.imaging.test_published",
+    "reads": [],
+    "rel": null,
+    "abs": 0.03
+   },
+   {
+    "name": "imaging.three_block.b0_on_axis_T",
+    "requirement": [
+     "REQ-TWN-005"
+    ],
+    "basis_key": null,
+    "index": null,
+    "source": "studies/design_basis/_verify_imaging/v01_fields/results.json (E_hardware_marble; row 13 of docs/design-basis/research/_verify_imaging.md: 45.5 / 45.1 / 44.5 / 42.2 mT)",
+    "module": "tests.imaging.test_magnets",
+    "reads": [
+     "studies/design_basis/_verify_imaging/v01_fields/results.json"
+    ],
+    "rel": 0.0001,
+    "abs": null
+   },
+   {
+    "name": "imaging.three_block.saddle_depths_m",
+    "requirement": [
+     "REQ-TWN-005"
+    ],
+    "basis_key": null,
+    "index": null,
+    "source": "studies/design_basis/_verify_imaging/v01_fields/results.json (E_hardware_marble): the gradient on the axis changes sign twice near 10 mm",
+    "module": "tests.imaging.test_magnets",
+    "reads": [
+     "studies/design_basis/_verify_imaging/v01_fields/results.json"
+    ],
+    "rel": null,
+    "abs": 0.0001
    }
   ],
   "pins_failing": [],
@@ -370,13 +957,23 @@
   },
   "basis_keys_named_by_requirements": 232,
   "basis_keys_with_a_pin": [
+   "coil_q_model",
    "const_nv_ground_state_crossing_T",
+   "grad_x_efficiency_min_T_per_m_per_A",
+   "grad_y_efficiency_min_T_per_m_per_A",
    "maser_b0_T",
+   "perf_snr_per_root_second_bring_up_amplifier_model",
    "perf_snr_per_root_second_model",
+   "perf_snr_per_root_second_rectangular_pulses_model",
+   "perf_tank_shape_factor_model",
    "plate_b0_on_axis_T",
    "plate_gradient_T_per_m",
    "plate_larmor_Hz",
-   "plate_mass_kg"
+   "plate_mass_kg",
+   "seq_echo_count",
+   "seq_echo_spacing_s",
+   "seq_gradient_times_echo_spacing_model_T_s_per_m",
+   "seq_repetition_time_s"
   ],
   "requirements": {
    "REQ-SYS-001": {
@@ -420,11 +1017,47 @@
    },
    "REQ-TWN-005": {
     "owner": "twin-imaging-core",
-    "state": "pinned in part",
+    "state": "complete",
     "pins": [
-     "c1.snr_per_root_second_model"
+     "c1.snr_per_root_second_model",
+     "imaging.basis.b0_T",
+     "imaging.basis.coil_q",
+     "imaging.basis.echo_count",
+     "imaging.basis.echo_spacing_s",
+     "imaging.basis.gradient_T_per_m",
+     "imaging.basis.gradient_times_echo_spacing",
+     "imaging.basis.larmor_Hz",
+     "imaging.basis.repetition_time_s",
+     "imaging.basis.snr_bring_up_amplifier",
+     "imaging.basis.snr_per_root_second",
+     "imaging.basis.snr_rectangular_pulses",
+     "imaging.basis.tank_shape_factor",
+     "imaging.c1.b0_T",
+     "imaging.c1.b1_perp_T_per_A",
+     "imaging.c1.coil_q",
+     "imaging.c1.echo_count",
+     "imaging.c1.echo_spacing_s",
+     "imaging.c1.gradient_T_per_m",
+     "imaging.c1.gradient_times_echo_spacing",
+     "imaging.c1.larmor_Hz",
+     "imaging.c1.pulse_180_s",
+     "imaging.c1.repetition_time_s",
+     "imaging.c1.snr_per_root_second",
+     "imaging.c1.snr_rectangular_pulses",
+     "imaging.c1.tank_shape_factor",
+     "imaging.draft.b1_per_ampere_T_per_A",
+     "imaging.draft.emf_of_a_2mm_voxel_V",
+     "imaging.draft.m0_at_50mT_A_per_m",
+     "imaging.greer2019.b1_per_ampere",
+     "imaging.greer2019.snr_per_scan_fov_13p5mm",
+     "imaging.greer2019.snr_per_scan_fov_25mm",
+     "imaging.mcdaniel2019.inductance_H",
+     "imaging.mcdaniel2019.resistance_model_over_measured",
+     "imaging.sherman2024.predicted_over_reported_bound",
+     "imaging.three_block.b0_on_axis_T",
+     "imaging.three_block.saddle_depths_m"
     ],
-    "open": "pinned here: the c1 table against the basis; open: the twin's own calculator reproducing that table within 1 %, and the zero-signal milestone test"
+    "open": "nothing open: the calculator of nv_maser.imaging is pinned against the results of c1 and the keys of the basis at the four stations of the three cassettes (tests/imaging/test_c1_table.py); the zero-signal rule is held by tests/imaging/test_zero_signal.py, which cannot be a pin (a zero has no pin power)"
    },
    "REQ-TWN-006": {
     "owner": "twin-magnet-xa",
@@ -457,9 +1090,11 @@
  "versions": {
   "python": "3.13.17",
   "numpy": "2.4.3",
+  "scipy": "1.17.1",
+  "magpylib": "6.3.0",
   "nv_maser": "2.0.0.dev0"
  },
  "machine": "local",
- "runtime_s": 68.8,
+ "runtime_s": 213.1,
  "command": "python studies/validation/S23_regression/run.py"
 }
