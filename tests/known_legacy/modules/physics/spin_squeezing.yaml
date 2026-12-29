@@ -1,0 +1,6 @@
+kind: module
+target: src/nv_maser/physics/spin_squeezing.py
+package: twin-maser-dynamics
+disposition: keep
+note: >-
+  Correct and tested; moved unchanged to the research namespace nv_maser/research/.

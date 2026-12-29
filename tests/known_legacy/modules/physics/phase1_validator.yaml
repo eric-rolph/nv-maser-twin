@@ -1,0 +1,7 @@
+kind: module
+target: src/nv_maser/physics/phase1_validator.py
+package: twin-maser-core
+disposition: replace
+note: >-
+  Milestone that closed on an absorber; its successor is the acceptance function of T-M8
+  (twin-maser-dynamics).

@@ -1,0 +1,8 @@
+kind: section
+target: nv
+package: twin-maser-core
+disposition: re-point
+software_only: false
+note: >-
+  Gain medium: density, T2* and pump efficiency read the basis; twin-maser-core then hands
+  the entry to twin-control.

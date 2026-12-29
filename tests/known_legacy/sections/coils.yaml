@@ -1,0 +1,7 @@
+kind: section
+target: coils
+package: twin-control
+disposition: replace
+software_only: false
+note: >-
+  Eight loop coils of the 2D model; replaced by the eight coil modes of the magnet XA.

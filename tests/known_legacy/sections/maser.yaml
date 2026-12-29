@@ -1,0 +1,8 @@
+kind: section
+target: maser
+package: twin-maser-core
+disposition: re-point
+software_only: false
+note: >-
+  Cavity frequency and Q move from 1.47 GHz to the basis (9.800 GHz); twin-maser-core then
+  hands the entry to twin-control.

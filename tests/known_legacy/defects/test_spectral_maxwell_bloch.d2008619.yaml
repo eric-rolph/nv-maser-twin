@@ -1,0 +1,10 @@
+kind: defect
+target: tests/test_spectral_maxwell_bloch.py::TestFreeRunningMaser::test_default_configuration_masing_as_its_cooperativity_says
+package: twin-maser-dynamics
+audit: >-
+  Four tests execute no assertion and two always skip; they hide a non-masing 'above threshold' run and a limit-cycling gain lock (audit of 2026-12-28, engineering quality 6)
+note: >-
+  physics/spectral_maxwell_bloch.py reports cooperativity 5.1 for the default
+  configuration while the photon number decays from 1e-12 to about 4e-22.
+  twin-maser-dynamics fixes the solver (line shape applied once) when it moves it to
+  maser/dynamics/; the marker and this entry go when the two statements agree.

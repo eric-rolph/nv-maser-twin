@@ -1,0 +1,9 @@
+kind: section
+target: optical_pump
+package: twin-maser-core
+disposition: re-point
+software_only: false
+note: >-
+  Pump of the old concept (532 nm, pulsed option); power and wavelength read the basis
+  (two 520 nm heads) and the pulsed switches go with pulsed_pump.py; twin-maser-core then
+  hands the entry to twin-control.

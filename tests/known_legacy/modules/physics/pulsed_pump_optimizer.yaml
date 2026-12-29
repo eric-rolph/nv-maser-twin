@@ -1,0 +1,6 @@
+kind: module
+target: src/nv_maser/physics/pulsed_pump_optimizer.py
+package: twin-maser-core
+disposition: retire
+note: >-
+  Pulsed pumping belongs to the 50 mT concept; the X-band stage is pumped continuously.

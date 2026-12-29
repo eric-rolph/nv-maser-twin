@@ -484,16 +484,54 @@ class TestRunGainLockSimulation:
         cavity_cfg: CavityConfig,
         pump_tmpl: OpticalPumpConfig,
     ) -> None:
-        """locked_at_step must be the index of the first locked step."""
+        """locked_at_step must be the index of the first locked step.
+
+        Run with the default gains, which lock from this start. The test used
+        kp = 0.2 and ki = 100, never locked, and asserted nothing (see
+        test_high_gain_loop_locks_instead_of_limit_cycling).
+        """
+        cfg = GainLockConfig(dt_us=10.0)
+        result = run_gain_lock_simulation(
+            200, nv_cfg, maser_cfg, cavity_cfg, pump_tmpl, cfg,
+            initial_pump_power_w=0.01,
+        )
+        assert result.locked_at_step > 0, "premise: the loop locks, and not at step 0"
+        assert result.steps[result.locked_at_step].locked is True
+        for step in result.steps[: result.locked_at_step]:
+            assert step.locked is False
+
+    @pytest.mark.xfail(
+        strict=True,
+        raises=AssertionError,
+        reason="known legacy defect (twin-maser-core): the gain lock limit-cycles at "
+        "kp = 0.2, ki = 100 and never locks",
+    )
+    def test_high_gain_loop_locks_instead_of_limit_cycling(
+        self,
+        nv_cfg: NVConfig,
+        maser_cfg: MaserConfig,
+        cavity_cfg: CavityConfig,
+        pump_tmpl: OpticalPumpConfig,
+    ) -> None:
+        """Two tests ran the loop with these gains and asserted only "if locked".
+
+        It never locks: the cooperativity swings between 0.08 and 4.83 and the
+        pump between its 1 mW floor and 204 mW, reversing on almost every
+        step. A lock that is stable only near its design gains is the open
+        "far-from-threshold stability" item of ADR-032.
+        """
         cfg = GainLockConfig(kp=0.2, ki=100.0, dt_us=10.0)
         result = run_gain_lock_simulation(
             200, nv_cfg, maser_cfg, cavity_cfg, pump_tmpl, cfg,
             initial_pump_power_w=0.01,
         )
-        if result.locked_at_step >= 0:
-            assert result.steps[result.locked_at_step].locked is True
-            for step in result.steps[: result.locked_at_step]:
-                assert step.locked is False
+        powers = [step.pump_power_w for step in result.steps]
+        reversals = sum(
+            1
+            for before, here, after in zip(powers, powers[1:], powers[2:])
+            if (here - before) * (after - here) < 0
+        )
+        assert result.locked_at_step >= 0, f"never locks: {reversals} reversals in 200 steps"
 
     def test_never_locked_returns_neg_one(
         self,
@@ -509,9 +547,9 @@ class TestRunGainLockSimulation:
             3, nv_cfg, maser_cfg, cavity_cfg, pump_tmpl, cfg,
             initial_pump_power_w=0.002,  # far from target
         )
-        if not result.converged:
-            assert result.locked_at_step == -1
-            assert math.isnan(result.locked_at_us)
+        assert not result.converged, "premise: gains this small cannot reach the target"
+        assert result.locked_at_step == -1
+        assert math.isnan(result.locked_at_us)
 
     def test_reproducible_with_rng(
         self,
@@ -579,8 +617,8 @@ class TestGainLockResult:
             3, nv_cfg, maser_cfg, cavity_cfg, pump_tmpl, cfg,
             initial_pump_power_w=0.002,
         )
-        if result.locked_at_step < 0:
-            assert math.isnan(result.lock_time_t1_units)
+        assert result.locked_at_step < 0, "premise: gains this small cannot reach the target"
+        assert math.isnan(result.lock_time_t1_units)
 
     def test_lock_time_t1_units_finite_when_locked(
         self,
@@ -589,26 +627,12 @@ class TestGainLockResult:
         cavity_cfg: CavityConfig,
         pump_tmpl: OpticalPumpConfig,
     ) -> None:
-        cfg = GainLockConfig(kp=0.2, ki=100.0)
+        # Default gains: they lock from this start (kp = 0.2, ki = 100 never did).
+        cfg = GainLockConfig()
         result = run_gain_lock_simulation(
             500, nv_cfg, maser_cfg, cavity_cfg, pump_tmpl, cfg,
             initial_pump_power_w=0.01,
         )
-        if result.locked_at_step >= 0:
-            assert math.isfinite(result.lock_time_t1_units)
-            assert result.lock_time_t1_units > 0
-
-
-# ── Public API available from physics package ────────────────────
-
-
-class TestPublicAPI:
-    def test_importable_from_physics_package(self) -> None:
-        from nv_maser.physics import (  # noqa: F401
-            GainLockConfig,
-            GainLockResult,
-            GainLockStep,
-            compute_cooperativity,
-            find_threshold_pump_power,
-            run_gain_lock_simulation,
-        )
+        assert result.locked_at_step >= 0, "premise: the loop locks"
+        assert math.isfinite(result.lock_time_t1_units)
+        assert result.lock_time_t1_units > 0

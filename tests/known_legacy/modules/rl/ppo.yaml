@@ -1,0 +1,7 @@
+kind: module
+target: src/nv_maser/rl/ppo.py
+package: twin-control
+disposition: retire
+note: >-
+  Reinforcement-learning stack: four verified defects, and the shim task has a closed-form
+  solution.

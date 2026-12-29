@@ -1,0 +1,6 @@
+kind: module
+target: src/nv_maser/physics/superradiance.py
+package: twin-maser-dynamics
+disposition: fix
+note: >-
+  Fixed and moved to the research namespace nv_maser/research/; not part of the device.

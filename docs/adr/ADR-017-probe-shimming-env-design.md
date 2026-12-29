@@ -1,9 +1,11 @@
 # ADR-017 — Probe-Aware RL Shimming Environment (ProbeShimmingEnv)
 
-**Status:** Accepted  
+**Status:** Superseded (2026-12-29); the environment is retired  
 **Date:** 2026-03-19  
-**Module:** `src/nv_maser/rl/probe_env.py`  
-**Tests:** `tests/test_probe_env.py` (37 tests)
+**Module:** `src/nv_maser/rl/probe_env.py` (removed in 2.0)  
+**Tests:** `tests/test_probe_env.py` (removed in 2.0; 37 tests)
+
+> **Status note, 2026-12-29:** Superseded by [ADR-035](ADR-035-design-basis-rebaseline.md) and the design basis ([DESIGN_BASIS.md](../design-basis/DESIGN_BASIS.md)). `ProbeShimmingEnv` and `ProbeShimmingConfig` are deleted with their tests. Two reasons come from the audit of 2026-12-28 (magnetics, shimming and control, finding 12): the default task lay outside the authority of the shim coils, and the added reward terms were 35 to 1e6 times larger than the variance reward they were meant to shape. The third reason is the design basis: the maser is a separate research module at 3.2 m or more from the head, so the stray field of the imaging magnet at a maser bay inside the head, which this environment modelled, is not a disturbance of the device. The text below is kept as the record of the decision of 2026-03-19; it does not describe code that exists. The rest of the reinforcement-learning stack is retired by a later package.
 
 ---
 

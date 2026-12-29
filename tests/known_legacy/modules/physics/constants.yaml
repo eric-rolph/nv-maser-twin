@@ -1,0 +1,7 @@
+kind: module
+target: src/nv_maser/physics/constants.py
+package: twin-maser-core
+disposition: replace
+note: >-
+  Becomes a re-export of nv_maser/constants.py; twin-maser-core then hands this entry to
+  twin-release, which removes the file.

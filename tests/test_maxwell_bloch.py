@@ -303,39 +303,3 @@ class TestNumericalVsAnalytical:
                 f"Numerical {numerical.output_power_w:.2e} vs "
                 f"analytical {analytical:.2e}, ratio={ratio:.2f}"
             )
-
-
-# ── Environment integration ───────────────────────────────────────
-
-
-class TestEnvironmentIntegration:
-    """Verify MB metrics appear in environment output when enabled."""
-
-    def test_mb_disabled_no_keys(self) -> None:
-        from nv_maser.config import SimConfig
-        from nv_maser.physics.environment import FieldEnvironment
-
-        config = SimConfig()  # maxwell_bloch.enable defaults to False
-        env = FieldEnvironment(config)
-        env.step(0.0)
-        net = env.apply_correction(np.zeros(config.coils.num_coils, dtype=np.float32))
-        metrics = env.compute_uniformity_metric(net)
-        assert "mb_output_power_w" not in metrics
-
-    def test_mb_enabled_has_keys(self) -> None:
-        from nv_maser.config import SimConfig
-        from nv_maser.physics.environment import FieldEnvironment
-
-        config = SimConfig(
-            maxwell_bloch=MaxwellBlochConfig(
-                enable=True, t_max_us=10.0, n_time_points=100,
-            ),
-        )
-        env = FieldEnvironment(config)
-        env.step(0.0)
-        net = env.apply_correction(np.zeros(config.coils.num_coils, dtype=np.float32))
-        metrics = env.compute_uniformity_metric(net)
-        assert "mb_output_power_w" in metrics
-        assert "mb_steady_state_photons" in metrics
-        assert "mb_cooperativity" in metrics
-        assert "mb_analytical_power_w" in metrics

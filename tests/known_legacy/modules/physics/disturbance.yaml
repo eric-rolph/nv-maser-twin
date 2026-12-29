@@ -1,0 +1,7 @@
+kind: module
+target: src/nv_maser/physics/disturbance.py
+package: twin-control
+disposition: re-point
+note: >-
+  Becomes control/disturbance.py with disturbances that exist (temperature, pump step,
+  head motion, mains).

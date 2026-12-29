@@ -1,0 +1,7 @@
+kind: module
+target: scripts/train_rl.py
+package: twin-control
+disposition: retire
+note: >-
+  Reinforcement-learning stack retired (zero policy gradient, reseeded evaluation, mis-
+  paired log-probabilities).

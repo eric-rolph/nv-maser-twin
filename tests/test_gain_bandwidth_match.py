@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from nv_maser.physics import (
+from nv_maser.physics.gain_bandwidth_match import (
     BandwidthMatchResult,
     GainBandwidthConfig,
     compute_b0_drift_tolerance,
@@ -255,22 +255,3 @@ class TestSweepB0DriftVsOverlap:
         drifts = list(range(0, 2000, 100))
         out = sweep_b0_drift_vs_overlap(drifts, NOMINAL)
         assert all(0.0 <= v <= 1.0 for v in out)
-
-
-# ---------------------------------------------------------------------------
-# TestPublicAPI
-# ---------------------------------------------------------------------------
-
-class TestPublicAPI:
-    def test_all_symbols_importable_from_physics(self):
-        from nv_maser.physics import (  # noqa: F401
-            BandwidthMatchResult,
-            GainBandwidthConfig,
-            compute_b0_drift_tolerance,
-            compute_bandwidth_match,
-            compute_maser_gain_bandwidth,
-            sweep_b0_drift_vs_overlap,
-            sweep_q_vs_gain_bandwidth,
-        )
-        assert GainBandwidthConfig is not None
-        assert BandwidthMatchResult is not None

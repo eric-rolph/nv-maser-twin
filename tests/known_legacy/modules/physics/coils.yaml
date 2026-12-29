@@ -1,0 +1,6 @@
+kind: module
+target: src/nv_maser/physics/coils.py
+package: twin-control
+disposition: replace
+note: >-
+  Replaced by control/plant.py on the XA field map with eight coil modes.

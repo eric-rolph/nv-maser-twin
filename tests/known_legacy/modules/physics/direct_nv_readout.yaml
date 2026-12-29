@@ -1,0 +1,7 @@
+kind: module
+target: src/nv_maser/physics/direct_nv_readout.py
+package: twin-imaging-core
+disposition: replace
+note: >-
+  Assumed a geometry that does not exist; the comparison lives on as
+  receive/nv_alternatives.py (twin-rx-chain).

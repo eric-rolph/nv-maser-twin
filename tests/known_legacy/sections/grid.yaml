@@ -1,0 +1,8 @@
+kind: section
+target: grid
+package: twin-control
+disposition: replace
+software_only: false
+note: >-
+  Grid of the 2D plant of the old shim loop; the new plant works on the 3D map of the
+  magnet XA.

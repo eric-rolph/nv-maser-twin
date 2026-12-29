@@ -1,0 +1,8 @@
+kind: section
+target: depth_profile
+package: twin-imaging-core
+disposition: retire
+software_only: false
+note: >-
+  Depth-profile settings of the old imaging stack; loses its users, then handed to
+  twin-rx-chain, which removes the section.

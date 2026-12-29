@@ -1,0 +1,7 @@
+kind: section
+target: device
+package: twin-control
+disposition: keep
+software_only: true
+note: >-
+  Compute device of torch; no device number.

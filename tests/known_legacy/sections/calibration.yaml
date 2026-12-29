@@ -1,0 +1,8 @@
+kind: section
+target: calibration
+package: twin-control
+disposition: re-point
+software_only: false
+note: >-
+  Field-map calibration of the 50 mT magnet; re-pointed to map format 2 (3D points of the
+  NMR-probe map).

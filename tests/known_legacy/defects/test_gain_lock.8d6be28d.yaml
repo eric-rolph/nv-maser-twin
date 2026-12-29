@@ -1,0 +1,9 @@
+kind: defect
+target: tests/test_gain_lock.py::TestRunGainLockSimulation::test_high_gain_loop_locks_instead_of_limit_cycling
+package: twin-maser-core
+audit: >-
+  Four tests execute no assertion and two always skip; they hide a non-masing 'above threshold' run and a limit-cycling gain lock (audit of 2026-12-28, engineering quality 6)
+note: >-
+  physics/gain_lock.py with kp = 0.2 and ki = 100 never locks: the pump power reverses on
+  almost every step between its 1 mW floor and 204 mW. twin-maser-core deletes the gain
+  lock (its successor is the field-frequency lock of twin-lock) and this entry with it.

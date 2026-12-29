@@ -1,0 +1,8 @@
+kind: section
+target: dipolar
+package: twin-maser-dynamics
+disposition: retire
+software_only: false
+note: >-
+  Refilling switches of the legacy dynamics; orphaned when the modules move to
+  maser/dynamics/, then handed to twin-release, which removes the section.
