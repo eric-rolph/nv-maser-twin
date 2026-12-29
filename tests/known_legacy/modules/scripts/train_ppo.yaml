@@ -1,6 +1,7 @@
 kind: module
 target: scripts/train_ppo.py
-package: twin-control
+package: twin-control-shell
+wave: 11
 disposition: retire
 note: >-
   Reinforcement-learning stack retired (zero policy gradient, reseeded evaluation, mis-

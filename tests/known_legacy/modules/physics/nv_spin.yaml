@@ -1,7 +1,9 @@
 kind: module
 target: src/nv_maser/physics/nv_spin.py
-package: twin-maser-core
+package: twin-control-shell
+wave: 11
 disposition: replace
 note: >-
-  Becomes a wrapper over maser/levels.py with the correct level order; twin-maser-core
-  then hands this entry to twin-magnet-xa, which removes the file.
+  Wrong level order; registered as legacy while the old control stack calls it. Its
+  successor maser/levels.py exists from wave 3 (twin-maser-core); the file is deleted with
+  the old control stack in wave 11.

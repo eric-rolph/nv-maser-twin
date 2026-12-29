@@ -1,6 +1,7 @@
 kind: module
 target: src/nv_maser/physics/optical_pump.py
 package: twin-maser-core
+wave: 3
 disposition: replace
 note: >-
   Replaced by maser/pump.py: Lindblad pumping with T1(T), cycles per polarisation and the

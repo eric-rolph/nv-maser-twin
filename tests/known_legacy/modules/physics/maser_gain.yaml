@@ -1,7 +1,9 @@
 kind: module
 target: src/nv_maser/physics/maser_gain.py
-package: twin-maser-core
+package: twin-control-shell
+wave: 11
 disposition: replace
 note: >-
-  Becomes a wrapper over maser/criterion.py, the one masing criterion; twin-maser-core
-  then hands this entry to twin-control, which removes the file.
+  One of three masing criteria; registered as legacy while the old control stack calls it.
+  Its successor maser/criterion.py, the one criterion, exists from wave 3 (twin-maser-core);
+  the file is deleted with the old control stack in wave 11.

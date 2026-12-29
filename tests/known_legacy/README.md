@@ -29,6 +29,7 @@ that finds an expected failure without an entry prints it.
 kind: module                  # module | section | defect
 target: src/nv_maser/physics/thermal.py
 package: twin-pump-heat       # the twin package that acts on the target next
+wave: 6                       # the wave of that package in the plan
 disposition: replace          # keep | fix | re-point | replace | retire
 note: >-
   One or two sentences: what happens to the target and what succeeds it.
@@ -48,9 +49,15 @@ The registry is strict in both directions.
    has exactly one entry. A new module or section without an entry fails.
 2. Every entry has a target that exists. An entry whose module or section is
    gone fails.
-3. Every entry names a twin package of the plan. The keys in `registry.py` are
-   the 16 twin packages of the first plan; the package that re-points the
-   entries to a revised plan replaces that list in the same commit.
+3. Every entry names a twin package of the plan and the wave of that package. The keys and
+   waves in `registry.py` (`WAVES`) are those of revision 2 of the plan
+   (`docs/design-basis/REBUILD_PLAN.md`, headings of section 6), and a test compares the two.
+   No key of the first plan is left, in a key or in a note. `python
+   tests/known_legacy/repoint.py` sets package and wave of every entry from the plan: a module
+   from the row of its table 10.1 that covers the file, a section to the package that removes
+   the legacy sections (section 2.4 of the plan), a defect from the row of its test file. Run it
+   again after a revision of the plan; `--check` changes nothing and exits 1 if an entry would
+   change.
 4. Every expected failure in `tests/` is
    `@pytest.mark.xfail(strict=True, raises=AssertionError, reason="known legacy defect (<package>): ...")`
    on a test function and has a defect entry; a defect entry whose test is
@@ -67,10 +74,13 @@ The registry is strict in both directions.
 
 - **The target is removed** (module deleted or moved to a new namespace,
   section deleted): delete the entry file in the same commit.
+- **A module is removed and its configuration section stays**: the section
+  entry stays with the package that removes the legacy sections; its note
+  says `Orphaned:` and which package removed the module.
 - **The target stays and another package acts on it later** (a module turned
   into a wrapper, a section whose numbers now come from the design basis):
-  change `package` to that package and bring `disposition` and `note` up to
-  date. If no work is left, hand the entry to `twin-release`.
+  change `package` and `wave` to that package and bring `disposition` and
+  `note` up to date. If no work is left, hand the entry to `twin-release`.
 - **A defect is repaired**: remove the `xfail` marker and delete the entry.
 
 An entry is never deleted while its target exists: a missing entry cannot be

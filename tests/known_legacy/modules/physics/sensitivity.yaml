@@ -1,6 +1,7 @@
 kind: module
 target: src/nv_maser/physics/sensitivity.py
 package: twin-rx-chain
+wave: 4
 disposition: replace
 note: >-
   Replaced by receive/nv_alternatives.py: the magnetometer against the coil with its

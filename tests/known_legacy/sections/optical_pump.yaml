@@ -1,9 +1,11 @@
 kind: section
 target: optical_pump
-package: twin-maser-core
+package: twin-control-shell
+wave: 11
 disposition: re-point
 software_only: false
 note: >-
-  Pump of the old concept (532 nm, pulsed option); power and wavelength read the basis
-  (two 520 nm heads) and the pulsed switches go with pulsed_pump.py; twin-maser-core then
-  hands the entry to twin-control.
+  Pump of the old concept (532 nm, pulsed option). No default of a legacy section is
+  changed: the design values are keys of the basis (two 520 nm heads); the pulsed switches
+  lose their module with pulsed_pump.py. The section itself stays, orphaned once its module
+  is gone, until twin-control-shell removes the legacy sections in wave 11.

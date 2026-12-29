@@ -1,6 +1,7 @@
 kind: module
 target: src/nv_maser/rl/bridge.py
-package: twin-control
+package: twin-control-shell
+wave: 11
 disposition: retire
 note: >-
   Reinforcement-learning stack: four verified defects, and the shim task has a closed-form

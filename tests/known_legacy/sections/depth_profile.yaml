@@ -1,8 +1,12 @@
 kind: section
 target: depth_profile
-package: twin-imaging-core
+package: twin-control-shell
+wave: 11
 disposition: retire
 software_only: false
 note: >-
-  Depth-profile settings of the old imaging stack; loses its users, then handed to
-  twin-rx-chain, which removes the section.
+  Tissue layers and sequence timing of the old depth-profile model. Orphaned: its modules
+  were deleted with the imaging stack (twin-imaging-core, wave 2); protocols come from
+  nv_maser.imaging.protocol, virtual scans from twin-vscan. The section itself stays,
+  orphaned once its module is gone, until twin-control-shell removes the legacy sections in
+  wave 11.

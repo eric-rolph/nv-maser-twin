@@ -1,6 +1,7 @@
 kind: module
 target: src/nv_maser/physics/maser_gain_frequency.py
 package: twin-maser-core
+wave: 3
 disposition: replace
 note: >-
   Replaced by maser/amplifier.py: the exact reflection amplifier with gain narrowing and a

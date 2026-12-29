@@ -1,6 +1,7 @@
 kind: module
 target: src/nv_maser/physics/spectral.py
 package: twin-maser-dynamics
+wave: 10
 disposition: fix
 note: >-
   Fixed (steady state, saturation power, line shape applied once, thermal photons) and

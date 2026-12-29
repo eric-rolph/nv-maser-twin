@@ -1,6 +1,7 @@
 kind: module
 target: src/nv_maser/physics/gain_lock.py
 package: twin-maser-core
+wave: 3
 disposition: replace
 note: >-
   Gain lock with a contradictory set-point; its successor is the field-frequency lock on

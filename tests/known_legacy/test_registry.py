@@ -54,15 +54,111 @@ def test_every_legacy_module_and_section_has_exactly_one_entry(entries: list[Ent
     assert not problems, "\n".join(problems)
 
 
-def test_the_package_keys_are_the_sixteen_twin_packages_of_the_first_plan(
-    entries: list[Entry],
-) -> None:
-    """An entry with another key does not load (see the malformed entries below)."""
-    assert len(registry.PACKAGES) == len(set(registry.PACKAGES)) == 16
-    assert all(re.fullmatch(r"twin-[a-z]+(-[a-z]+)*", key) for key in registry.PACKAGES)
-    in_use = {e.package for e in entries}
-    assert in_use <= set(registry.PACKAGES)
-    assert len(in_use) >= 2, "premise: the entries are spread over packages"
+def test_the_package_keys_are_the_twin_packages_of_the_plan_in_force() -> None:
+    """The keys and waves of the registry are the headings of section 6 of the plan, revision 2."""
+    in_the_plan = registry.plan_packages()
+
+    assert registry.WAVES == in_the_plan, "registry.WAVES and the plan list different packages or waves"
+    assert len(registry.PACKAGES) == len(set(registry.PACKAGES)) == len(in_the_plan) > 16
+    assert all(re.fullmatch(r"[a-z]+(-[a-z]+)+", key) for key in registry.PACKAGES)
+    assert not set(registry.FIRST_PLAN_ONLY) & set(registry.PACKAGES)
+    assert "(twin repository, wave 2)" in registry.PLAN.read_text(encoding="utf-8")
+
+
+def test_every_entry_names_a_package_and_the_wave_of_this_plan(entries: list[Entry]) -> None:
+    """100 % of the entries; no key of the first plan is left, in a key or in a note."""
+    assert entries, "premise: the registry is not empty yet"
+    wrong = [e.path for e in entries if e.package not in registry.WAVES or e.wave != registry.WAVES[e.package]]
+    assert not wrong, wrong
+    assert len({e.package for e in entries}) >= 2, "premise: the entries are spread over packages"
+    named = {
+        e.path: sorted(set(re.findall(r"\btwin-[a-z]+(?:-[a-z]+)*", e.note)) - set(registry.WAVES))
+        for e in entries
+    }
+    stale = {path: keys for path, keys in named.items() if keys}
+    assert not stale, f"notes that name a package the plan does not have: {stale}"
+
+
+def test_the_entries_are_where_the_plan_puts_them(entries: list[Entry]) -> None:
+    """repoint.py has nothing left to do: every owner key follows table 10.1 of the plan."""
+    from . import repoint
+
+    owners = registry.plan_dispositions()
+    for entry in entries:
+        assert entry.package == repoint.wanted_package(entry.kind, entry.target, owners), entry.path
+    assert repoint.main(["--check"]) == 0
+    assert all(e.package == registry.SECTIONS_PACKAGE for e in entries if e.kind == "section")
+    assert registry.plan_package_of("src/nv_maser/model/loss.py", owners) == "twin-control-shell"
+    assert registry.plan_package_of("studies/design_basis/imaging/sslib.py", owners) == "twin-imaging-core"
+    assert registry.plan_package_of("nowhere/at/all.py", owners) is None
+
+
+def test_repointing_rewrites_owner_and_wave_and_nothing_else() -> None:
+    from . import repoint
+
+    owners = {"src/nv_maser/physics/thermal.py": "twin-pump-heat"}
+    waves = {"twin-pump-heat": 6, "twin-control-shell": 11}
+    module = (
+        "kind: module\ntarget: src/nv_maser/physics/thermal.py\npackage: twin-rf-emi\n"
+        "disposition: replace\nnote: >-\n  Replaced by the heat models.\n"
+    )
+    once = repoint.repointed(module, owners, waves)
+    assert once == module.replace("package: twin-rf-emi", "package: twin-pump-heat\nwave: 6")
+    assert repoint.repointed(once, owners, waves) == once, "idempotent"
+    section = (
+        "kind: section\ntarget: thermal\npackage: twin-pump-heat\ndisposition: retire\n"
+        "software_only: false\nnote: >-\n  Old heat model, then handed to twin-rx-chain, which removes the section.\n"
+    )
+    moved = repoint.repointed(section, owners, waves)
+    assert "package: twin-control-shell\nwave: 11\n" in moved
+    assert "twin-rx-chain" not in moved and "orphaned once its module is gone" in " ".join(moved.split())
+    assert repoint.repointed(moved, owners, waves) == moved
+    with pytest.raises(RegistryError, match="no row of table 10.1"):
+        repoint.repointed(module.replace("thermal.py", "unknown.py"), owners, waves)
+    with pytest.raises(RegistryError, match="not a twin package of the plan"):
+        repoint.repointed(module, {"src/nv_maser/physics/thermal.py": "hw-gate"}, waves)
+
+
+# ── The old imaging stack is gone; its sections stay, orphaned ───────────────────
+
+OLD_IMAGING_STACK = (
+    "single_sided_magnet", "surface_coil", "depth_profile", "snr_calculator", "probe",
+    "pulse_sequence", "depth_limit_calculator", "field_tolerance_calculator", "planar_gradient",
+    "phase4_validator", "phase6_validator", "phase9_validator", "magpylib_adapter",
+    "reconstruction", "artifact_characterizer", "mri_forward_3d", "mri_recon_3d", "epg_adapter",
+    "mrzero_adapter", "sigpy_adapter", "susceptibility_adapter", "direct_nv_readout",
+    "t1t2_estimator",
+)
+ORPHANED_SECTIONS = ("depth_profile", "single_sided_magnet", "surface_coil", "susceptibility")
+
+
+def test_the_old_imaging_stack_is_gone_with_its_entries(entries: list[Entry]) -> None:
+    """The 23 modules that set slice, gradient and bandwidth independently (wave 2)."""
+    assert len(OLD_IMAGING_STACK) == len(set(OLD_IMAGING_STACK)) == 23
+    present = [m for m in OLD_IMAGING_STACK if (REPO / "src/nv_maser/physics" / f"{m}.py").exists()]
+    assert not present, present
+    registered = [e.target for e in entries if e.kind == "module" and Path(e.target).stem in OLD_IMAGING_STACK]
+    assert not registered, registered
+    assert not [m for m in OLD_IMAGING_STACK if (registry.HERE / "modules/physics" / f"{m}.yaml").exists()]
+    importers = {
+        name: sorted(imported)
+        for name, imported in registry.import_map().items()
+        if any(i.rsplit(".", 1)[-1] in OLD_IMAGING_STACK and i.startswith("nv_maser.physics.") for i in imported)
+    }
+    assert not importers, importers
+    assert not (REPO / "tests/_smoke_recon.py").exists()
+    assert (REPO / "src/nv_maser/imaging/head.py").is_file(), "its successor is the imaging calculator"
+
+
+def test_the_sections_of_the_old_imaging_stack_are_registered_as_orphaned(entries: list[Entry]) -> None:
+    sections = {e.target: e for e in entries if e.kind == "section"}
+
+    for name in ORPHANED_SECTIONS:
+        entry = sections[name]
+        assert entry.package == "twin-control-shell" and entry.wave == 11
+        assert entry.disposition == "retire" and not entry.software_only
+        assert "Orphaned:" in entry.note and "twin-imaging-core, wave 2" in entry.note
+    assert set(ORPHANED_SECTIONS) <= set(registry.config_sections()), "the sections themselves stay"
 
 
 def test_strict_expected_failures_and_defect_entries_agree(entries: list[Entry]) -> None:
@@ -312,6 +408,7 @@ GOOD = """\
 kind: module
 target: src/nv_maser/physics/thermal.py
 package: twin-pump-heat
+wave: 6
 disposition: replace
 note: Replaced by the finite-element heat models.
 """
@@ -320,6 +417,7 @@ note: Replaced by the finite-element heat models.
 def test_a_good_entry_parses() -> None:
     entry = parse_entry(GOOD, "modules/physics/thermal.yaml")
     assert (entry.kind, entry.package, entry.disposition) == ("module", "twin-pump-heat", "replace")
+    assert entry.wave == registry.WAVES["twin-pump-heat"]
 
 
 @pytest.mark.parametrize(
@@ -329,6 +427,11 @@ def test_a_good_entry_parses() -> None:
          "not a twin package"),
         (GOOD.replace("twin-pump-heat", "someone"), "modules/physics/thermal.yaml",
          "not a twin package"),
+        (GOOD.replace("twin-pump-heat", "twin-rf-emi"), "modules/physics/thermal.yaml",
+         "not a twin package"),
+        (GOOD.replace("wave: 6", "wave: 5"), "modules/physics/thermal.yaml", "'wave' must be 6"),
+        (GOOD.replace("wave: 6", "wave: true"), "modules/physics/thermal.yaml", "'wave' must be 6"),
+        (GOOD.replace("wave: 6\n", ""), "modules/physics/thermal.yaml", "exactly the keys"),
         (GOOD.replace("replace", "postpone"), "modules/physics/thermal.yaml", "disposition"),
         (GOOD + "owner: nobody\n", "modules/physics/thermal.yaml", "exactly the keys"),
         (GOOD.replace("note: Replaced by the finite-element heat models.\n", ""),
@@ -339,11 +442,11 @@ def test_a_good_entry_parses() -> None:
         (GOOD.replace("kind: module", "kind: wish"), "modules/physics/thermal.yaml", "'kind'"),
         ("- a\n- b\n", "modules/physics/thermal.yaml", "expected a mapping"),
         ("kind: [", "modules/physics/thermal.yaml", "not valid YAML"),
-        ("kind: section\ntarget: nv\npackage: twin-maser-core\ndisposition: fix\n"
+        ("kind: section\ntarget: nv\npackage: twin-maser-core\nwave: 3\ndisposition: fix\n"
          "software_only: perhaps\nnote: x\n", "sections/nv.yaml", "software_only"),
-        ("kind: defect\ntarget: tests/test_a.py::test_b\npackage: twin-control\n"
+        ("kind: defect\ntarget: tests/test_a.py::test_b\npackage: twin-control\nwave: 8\n"
          "audit: ''\nnote: x\n", "defects/test_a.a9f6a5ab.yaml", "'audit'"),
-        ("kind: defect\ntarget: tests/test_a.py::test_b\npackage: twin-control\n"
+        ("kind: defect\ntarget: tests/test_a.py::test_b\npackage: twin-control\nwave: 8\n"
          "audit: y\nnote: x\n", "defects/test_a.test_b.yaml",
          "belongs in defects/test_a.a9f6a5ab.yaml"),
     ],

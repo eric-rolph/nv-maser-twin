@@ -1,6 +1,7 @@
 kind: module
 target: src/nv_maser/physics/odmr_simulator.py
 package: twin-magnet-xa
+wave: 5
 disposition: re-point
 note: >-
   Becomes maser/odmr.py: the line of the aligned class at 452 mT, used by commissioning
