@@ -106,6 +106,22 @@ def test_nothing_takes_a_name_from_the_physics_package() -> None:
     assert lines == []
 
 
+# ── What wave 1 retired stays retired ─────────────────────────────────────────
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "src/nv_maser/rl/probe_env.py",
+        "scripts/breakthrough_validation_study.py",
+        "scripts/real_3d_shimming_study.py",
+        "tests/test_probe_env.py",
+    ],
+)
+def test_retired_file_is_absent(name: str) -> None:
+    assert not (REPO / name).exists(), f"{name} was retired with its registry entry"
+
+
 # ── The documents of the old concept say that they are superseded ─────────────
 
 SUPERSEDED_DOCUMENTS = (
