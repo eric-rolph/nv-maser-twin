@@ -1,0 +1,7 @@
+kind: section
+target: viz
+package: twin-control
+disposition: keep
+software_only: true
+note: >-
+  Dashboard settings; no device number.

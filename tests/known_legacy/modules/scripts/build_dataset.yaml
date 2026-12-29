@@ -1,0 +1,7 @@
+kind: module
+target: scripts/build_dataset.py
+package: twin-control
+disposition: re-point
+note: >-
+  Serves the line-width controller of the maser magnet (eight coil modes) instead of the
+  Hall-array loop.

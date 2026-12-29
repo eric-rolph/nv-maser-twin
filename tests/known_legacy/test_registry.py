@@ -1,0 +1,246 @@
+"""The legacy registry is complete, well formed and strict in both directions.
+
+What the rules are and how a package closes an entry is written in the
+README of this folder. The tests below are the rules.
+"""
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+import pytest
+
+from . import registry
+from .registry import Entry, RegistryError, parse_entry
+
+REPO = registry.REPO
+
+
+@pytest.fixture(scope="module")
+def entries() -> list[Entry]:
+    return registry.load()
+
+
+# ── The rules on this repository ──────────────────────────────────────────────
+
+
+def test_every_entry_file_is_well_formed(entries: list[Entry]) -> None:
+    """Loading parses every file strictly; here: nothing else hides in the folders."""
+    assert entries, "the registry is empty: delete tests/known_legacy with its tests"
+    strays = [
+        path.relative_to(registry.HERE).as_posix()
+        for folder in ("modules", "sections", "defects")
+        for path in (registry.HERE / folder).rglob("*")
+        if path.is_file() and path.suffix != ".yaml"
+    ]
+    assert not strays, f"only entry files belong here: {strays}"
+    assert all("\n" not in e.note and e.note for e in entries)
+
+
+def test_every_legacy_module_and_section_has_exactly_one_entry(entries: list[Entry]) -> None:
+    """A module or section without an entry fails; an entry without target fails."""
+    problems = registry.target_problems(
+        entries, registry.legacy_modules(), registry.config_sections()
+    )
+    assert not problems, "\n".join(problems)
+
+
+def test_every_entry_names_a_package_of_the_plan(entries: list[Entry]) -> None:
+    unknown = {e.path: e.package for e in entries if e.package not in registry.PACKAGES}
+    assert not unknown, f"not a twin package of the rebuild plan: {unknown}"
+    assert len(set(registry.PACKAGES)) == 16
+
+
+def test_strict_expected_failures_and_defect_entries_agree(entries: list[Entry]) -> None:
+    """Every xfail is strict and registered; an entry whose test passes or is gone fails."""
+    problems = registry.defect_problems(entries)
+    assert not problems, "\n".join(problems)
+
+
+def test_software_only_sections_hold_no_device_number(entries: list[Entry]) -> None:
+    """The mark means what it says: such a section is kept, fixed or re-pointed, not replaced."""
+    marked = [e for e in entries if e.kind == "section" and e.software_only]
+    wrong = [e.target for e in marked if e.disposition in ("replace", "retire")]
+    assert not wrong, f"software-only sections cannot be replaced by physics: {wrong}"
+
+
+# ── The rules themselves ──────────────────────────────────────────────────────
+
+
+def _entry(kind: str, target: str, package: str = "twin-control") -> Entry:
+    return Entry(
+        path=registry.expected_path(kind, target),
+        kind=kind,
+        target=target,
+        package=package,
+        note="x",
+        disposition="retire",
+    )
+
+
+def test_a_module_without_an_entry_is_reported() -> None:
+    problems = registry.target_problems([], ["src/nv_maser/physics/new.py"], [])
+    assert problems == [
+        "module src/nv_maser/physics/new.py has no entry: add modules/physics/new.yaml "
+        "naming the package that acts on it"
+    ]
+
+
+def test_an_entry_without_its_module_is_reported() -> None:
+    gone = _entry("module", "src/nv_maser/rl/probe_env.py")
+    assert registry.target_problems([gone], [], []) == [
+        "module src/nv_maser/rl/probe_env.py is gone: delete modules/rl/probe_env.yaml"
+    ]
+
+
+def test_sections_are_strict_in_both_directions() -> None:
+    kept = _entry("section", "nv")
+    gone = _entry("section", "thermal")
+    assert registry.target_problems([kept, gone], [], ["nv", "viz"]) == [
+        "section viz has no entry: add sections/viz.yaml naming the package that acts on it",
+        "section thermal is gone: delete sections/thermal.yaml",
+    ]
+
+
+def test_modules_are_found_in_the_three_old_namespaces(tmp_path: Path) -> None:
+    for name in (
+        "src/nv_maser/physics/a.py",
+        "src/nv_maser/physics/__init__.py",
+        "src/nv_maser/rl/b.py",
+        "scripts/c.py",
+        "src/nv_maser/model/not_legacy.py",
+        "src/nv_maser/physics/__pycache__/a.py",
+    ):
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("", encoding="utf-8")
+    assert registry.legacy_modules(tmp_path) == [
+        "scripts/c.py",
+        "src/nv_maser/physics/__init__.py",
+        "src/nv_maser/physics/a.py",
+        "src/nv_maser/rl/b.py",
+    ]
+
+
+GOOD = """\
+kind: module
+target: src/nv_maser/physics/thermal.py
+package: twin-pump-heat
+disposition: replace
+note: Replaced by the finite-element heat models.
+"""
+
+
+def test_a_good_entry_parses() -> None:
+    entry = parse_entry(GOOD, "modules/physics/thermal.yaml")
+    assert (entry.kind, entry.package, entry.disposition) == ("module", "twin-pump-heat", "replace")
+
+
+@pytest.mark.parametrize(
+    ("text", "path", "message"),
+    [
+        (GOOD.replace("twin-pump-heat", "hw-foundation"), "modules/physics/thermal.yaml",
+         "not a twin package"),
+        (GOOD.replace("twin-pump-heat", "someone"), "modules/physics/thermal.yaml",
+         "not a twin package"),
+        (GOOD.replace("replace", "postpone"), "modules/physics/thermal.yaml", "disposition"),
+        (GOOD + "owner: nobody\n", "modules/physics/thermal.yaml", "exactly the keys"),
+        (GOOD.replace("note: Replaced by the finite-element heat models.\n", ""),
+         "modules/physics/thermal.yaml", "exactly the keys"),
+        (GOOD, "modules/physics/heat.yaml", "belongs in modules/physics/thermal.yaml"),
+        (GOOD.replace("src/nv_maser/physics/thermal.py", "src/nv_maser/model/loss.py"),
+         "modules/physics/thermal.yaml", "not a module of"),
+        (GOOD.replace("kind: module", "kind: wish"), "modules/physics/thermal.yaml", "'kind'"),
+        ("- a\n- b\n", "modules/physics/thermal.yaml", "expected a mapping"),
+        ("kind: [", "modules/physics/thermal.yaml", "not valid YAML"),
+        ("kind: section\ntarget: nv\npackage: twin-maser-core\ndisposition: fix\n"
+         "software_only: perhaps\nnote: x\n", "sections/nv.yaml", "software_only"),
+        ("kind: defect\ntarget: tests/test_a.py::test_b\npackage: twin-control\n"
+         "audit: ''\nnote: x\n", "defects/test_a.test_b.yaml", "'audit'"),
+    ],
+)
+def test_a_malformed_entry_is_refused(text: str, path: str, message: str) -> None:
+    with pytest.raises(RegistryError, match=re.escape(message)):
+        parse_entry(text, path)
+
+
+def _write_tests(root: Path, body: str) -> None:
+    path = root / "tests" / "test_sample.py"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(body, encoding="utf-8", newline="\n")
+
+
+DEFECT = Entry(
+    path="defects/test_sample.TestA.test_b.yaml",
+    kind="defect",
+    target="tests/test_sample.py::TestA::test_b",
+    package="twin-maser-core",
+    note="x",
+    audit="y",
+)
+
+
+def test_a_registered_strict_expected_failure_is_accepted(tmp_path: Path) -> None:
+    _write_tests(
+        tmp_path,
+        "import pytest\n\nclass TestA:\n"
+        "    @pytest.mark.xfail(strict=True, reason='known legacy defect (twin-maser-core): x')\n"
+        "    def test_b(self):\n        assert False\n",
+    )
+    assert registry.defect_problems([DEFECT], tmp_path) == []
+
+
+def test_an_expected_failure_needs_strictness_an_entry_and_its_package(tmp_path: Path) -> None:
+    _write_tests(
+        tmp_path,
+        "import pytest\n\nclass TestA:\n"
+        "    @pytest.mark.xfail(reason='known legacy defect (twin-control): x')\n"
+        "    def test_b(self):\n        assert False\n\n"
+        "@pytest.mark.xfail(strict=True, reason='flaky')\n"
+        "def test_c():\n    assert False\n\n"
+        "def test_d():\n    pytest.xfail('later')\n",
+    )
+    assert registry.defect_problems([DEFECT], tmp_path) == [
+        "tests/test_sample.py:13: xfail is allowed only as @pytest.mark.xfail(strict=True, "
+        "reason=...) on a test function with a defect entry",
+        "tests/test_sample.py::TestA::test_b: an expected failure must be strict=True",
+        "tests/test_sample.py::TestA::test_b: the reason must start with "
+        "'known legacy defect (twin-maser-core)'",
+        "tests/test_sample.py::test_c: expected failure without an entry: add "
+        "defects/test_sample.test_c.yaml",
+    ]
+
+
+def test_a_defect_entry_whose_test_is_repaired_or_gone_is_reported(tmp_path: Path) -> None:
+    _write_tests(tmp_path, "class TestA:\n    def test_b(self):\n        assert True\n")
+    assert registry.defect_problems([DEFECT], tmp_path) == [
+        "tests/test_sample.py::TestA::test_b is not an expected failure (repaired or "
+        "removed): delete defects/test_sample.TestA.test_b.yaml"
+    ]
+
+
+def test_the_import_map_resolves_relative_and_package_imports(tmp_path: Path) -> None:
+    files = {
+        "src/nv_maser/physics/__init__.py": "",
+        "src/nv_maser/physics/grid.py": "",
+        "src/nv_maser/physics/cavity.py": "from .grid import G\nfrom ..config import C\n",
+        "src/nv_maser/rl/__init__.py": "from .env import E\n",
+        "src/nv_maser/rl/env.py": "def f():\n    from ..physics.cavity import x\n",
+        "src/nv_maser/api/server.py": "from nv_maser.physics import cavity\nimport os\n",
+        "scripts/__init__.py": "",
+        "scripts/study.py": "import nv_maser.physics.grid\nfrom nv_maser.rl import E\n",
+        "tests/test_x.py": "from scripts.study import main\n",
+    }
+    for name, text in files.items():
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8", newline="\n")
+    found = {name: sorted(v) for name, v in registry.import_map(tmp_path).items() if v}
+    assert found == {
+        "scripts/study.py": ["nv_maser.physics.grid", "nv_maser.rl"],
+        "src/nv_maser/api/server.py": ["nv_maser.physics", "nv_maser.physics.cavity"],
+        "src/nv_maser/physics/cavity.py": ["nv_maser.physics.grid"],
+        "src/nv_maser/rl/__init__.py": ["nv_maser.rl.env"],
+        "src/nv_maser/rl/env.py": ["nv_maser.physics.cavity"],
+        "tests/test_x.py": ["scripts.study"],
+    }

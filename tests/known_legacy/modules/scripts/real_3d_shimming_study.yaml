@@ -1,0 +1,7 @@
+kind: module
+target: scripts/real_3d_shimming_study.py
+package: twin-legacy-cut
+disposition: retire
+note: >-
+  Cross-domain script of the 50 mT concept that crashes in its cavity section; its study
+  returns as S15.

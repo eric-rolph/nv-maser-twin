@@ -1,0 +1,8 @@
+kind: section
+target: disturbance
+package: twin-control
+disposition: re-point
+software_only: false
+note: >-
+  Disturbances of the old loop; re-pointed to those that exist (temperature, pump step,
+  head motion, mains).

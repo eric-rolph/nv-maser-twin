@@ -1,0 +1,6 @@
+kind: module
+target: src/nv_maser/physics/halbach_3d.py
+package: twin-magnet-xa
+disposition: replace
+note: >-
+  Replaced by magnet/ on the block list with permeable bars.

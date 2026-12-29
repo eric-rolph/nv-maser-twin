@@ -1,0 +1,8 @@
+kind: section
+target: field
+package: twin-maser-core
+disposition: re-point
+software_only: false
+note: >-
+  Operating point of the maser magnet: b0 moves from 50 mT to the basis (452.10 mT); twin-
+  maser-core then hands the entry to twin-control.

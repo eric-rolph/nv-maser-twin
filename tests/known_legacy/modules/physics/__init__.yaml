@@ -1,0 +1,6 @@
+kind: module
+target: src/nv_maser/physics/__init__.py
+package: twin-release
+disposition: retire
+note: >-
+  Re-exports emptied in wave 1; the namespace is removed when its last module has gone.

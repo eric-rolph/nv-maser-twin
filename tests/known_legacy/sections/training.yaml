@@ -1,0 +1,8 @@
+kind: section
+target: training
+package: twin-control
+disposition: fix
+software_only: true
+note: >-
+  Training settings; the reward-shaping and physics-loss switches go with the
+  reinforcement-learning stack.

@@ -1,0 +1,6 @@
+kind: module
+target: scripts/breakthrough_validation_study.py
+package: twin-legacy-cut
+disposition: retire
+note: >-
+  Cross-domain script of the 50 mT concept; its studies return as S15 and S19.

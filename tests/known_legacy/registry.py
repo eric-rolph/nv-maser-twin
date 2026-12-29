@@ -1,0 +1,381 @@
+"""The registry of legacy code: what is left of the old concept, and who acts on it.
+
+One small YAML file per entry (see ``README.md`` in this folder), so that the
+packages of one wave delete or re-assign different files:
+
+* ``modules/<namespace>/<name>.yaml``: one module of the old namespaces
+  ``src/nv_maser/physics``, ``src/nv_maser/rl`` and ``scripts``;
+* ``sections/<name>.yaml``: one section of ``SimConfig``;
+* ``defects/<slug>.yaml``: one test that is a strict expected failure because
+  it exposes a defect of legacy code.
+
+The rules are enforced by ``test_registry.py``. This module only reads: it
+finds the targets in the tree, loads the entries and builds the import map of
+the legacy namespaces. Run it for a summary::
+
+    python tests/known_legacy/registry.py                 # counts per package
+    python tests/known_legacy/registry.py --package KEY   # the entries of one package
+    python tests/known_legacy/registry.py --imports       # who imports which legacy module
+"""
+from __future__ import annotations
+
+import argparse
+import ast
+import dataclasses
+import sys
+from collections.abc import Iterator
+from pathlib import Path
+
+import yaml
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parent.parent
+
+# The twin packages of the rebuild plan (docs/design-basis/REBUILD_PLAN.md,
+# section 3.3). An entry names the package that acts on its target next.
+PACKAGES = (
+    "twin-basis",
+    "twin-legacy-cut",
+    "twin-imaging-core",
+    "twin-maser-core",
+    "twin-rx-chain",
+    "twin-resonator",
+    "twin-plate",
+    "twin-magnet-xa",
+    "twin-rf-emi",
+    "twin-pump-heat",
+    "twin-vscan",
+    "twin-lock",
+    "twin-head-eddy",
+    "twin-maser-dynamics",
+    "twin-control",
+    "twin-release",
+)
+
+# Dispositions of the plan (its section 9).
+DISPOSITIONS = ("keep", "fix", "re-point", "replace", "retire")
+
+# Folder of the old namespace -> folder of its entries under modules/.
+NAMESPACES = {
+    "src/nv_maser/physics": "physics",
+    "src/nv_maser/rl": "rl",
+    "scripts": "scripts",
+}
+
+KEYS = {
+    "module": {"kind", "target", "package", "disposition", "note"},
+    "section": {"kind", "target", "package", "disposition", "software_only", "note"},
+    "defect": {"kind", "target", "package", "audit", "note"},
+}
+
+# The reason of a strict expected failure starts with this and the package key.
+XFAIL_REASON_PREFIX = "known legacy defect"
+
+
+class RegistryError(ValueError):
+    """An entry file is malformed."""
+
+
+@dataclasses.dataclass(frozen=True)
+class Entry:
+    path: str  # of the entry file, relative to this folder
+    kind: str
+    target: str
+    package: str
+    note: str
+    disposition: str = ""
+    software_only: bool = False
+    audit: str = ""
+
+
+def expected_path(kind: str, target: str) -> str:
+    """Where the entry of *target* lives: the file name follows from the target."""
+    if kind == "section":
+        return f"sections/{target}.yaml"
+    if kind == "module":
+        for folder, short in NAMESPACES.items():
+            if target.startswith(folder + "/") and target.endswith(".py"):
+                inner = target[len(folder) + 1 : -len(".py")]
+                return f"modules/{short}/{inner.replace('/', '.')}.yaml"
+        raise RegistryError(f"{target}: not a module of {sorted(NAMESPACES)}")
+    if kind == "defect":
+        file_part, _, node = target.partition("::")
+        stem = Path(file_part).stem
+        return f"defects/{stem}.{node.replace('::', '.')}.yaml"
+    raise RegistryError(f"unknown kind {kind!r}")
+
+
+def parse_entry(text: str, path: str) -> Entry:
+    """One entry from the text of its file; strict about keys and values."""
+    try:
+        doc = yaml.safe_load(text)
+    except yaml.YAMLError as exc:
+        raise RegistryError(f"{path}: not valid YAML: {exc}") from exc
+    if not isinstance(doc, dict):
+        raise RegistryError(f"{path}: expected a mapping")
+    kind = doc.get("kind")
+    if kind not in KEYS:
+        raise RegistryError(f"{path}: 'kind' must be one of {sorted(KEYS)}")
+    if set(doc) != KEYS[kind]:
+        raise RegistryError(
+            f"{path}: a {kind} entry has exactly the keys {sorted(KEYS[kind])}, "
+            f"found {sorted(map(str, doc))}"
+        )
+    for key in ("target", "package", "note"):
+        if not isinstance(doc[key], str) or not doc[key].strip():
+            raise RegistryError(f"{path}: '{key}' must be a non-empty string")
+    if doc["package"] not in PACKAGES:
+        raise RegistryError(
+            f"{path}: 'package' {doc['package']!r} is not a twin package of the plan"
+        )
+    if kind in ("module", "section") and doc["disposition"] not in DISPOSITIONS:
+        raise RegistryError(f"{path}: 'disposition' must be one of {list(DISPOSITIONS)}")
+    if kind == "section" and not isinstance(doc["software_only"], bool):
+        raise RegistryError(f"{path}: 'software_only' must be true or false")
+    if kind == "defect" and (not isinstance(doc["audit"], str) or not doc["audit"].strip()):
+        raise RegistryError(f"{path}: 'audit' must cite the finding or the source of the defect")
+    wanted = expected_path(kind, doc["target"])
+    if path != wanted:
+        raise RegistryError(f"{path}: the entry of {doc['target']!r} belongs in {wanted}")
+    return Entry(
+        path=path,
+        kind=kind,
+        target=doc["target"],
+        package=doc["package"],
+        note=" ".join(doc["note"].split()),
+        disposition=doc.get("disposition", ""),
+        software_only=doc.get("software_only", False),
+        audit=" ".join(str(doc.get("audit", "")).split()),
+    )
+
+
+def entry_files(root: Path = HERE) -> list[str]:
+    """The entry files below *root*, as sorted POSIX paths relative to it."""
+    return sorted(p.relative_to(root).as_posix() for p in root.rglob("*.yaml"))
+
+
+def load(root: Path = HERE) -> list[Entry]:
+    """Every entry of the registry at *root*."""
+    return [
+        parse_entry((root / name).read_text(encoding="utf-8"), name)
+        for name in entry_files(root)
+    ]
+
+
+def legacy_modules(repo: Path = REPO) -> list[str]:
+    """The Python modules of the old namespaces, as repository paths."""
+    found = []
+    for folder in NAMESPACES:
+        for path in (repo / folder).rglob("*.py"):
+            if "__pycache__" not in path.parts:
+                found.append(path.relative_to(repo).as_posix())
+    return sorted(found)
+
+
+def config_sections() -> list[str]:
+    """The sections of SimConfig, read from the model (not from the file layout)."""
+    from nv_maser.config import SimConfig
+
+    return sorted(SimConfig.model_fields)
+
+
+# ── Import map ────────────────────────────────────────────────────────────────
+
+
+def _dotted(path: str) -> tuple[str, bool]:
+    """Dotted name of a repository file, and whether it is a package."""
+    parts = list(Path(path).with_suffix("").parts)
+    if parts[:1] == ["src"]:
+        parts = parts[1:]
+    is_package = parts[-1] == "__init__"
+    if is_package:
+        parts = parts[:-1]
+    return ".".join(parts), is_package
+
+
+def _imported_names(tree: ast.AST, module: str, is_package: bool) -> Iterator[str]:
+    """Dotted names that the code of *tree* imports, relative imports resolved."""
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                yield alias.name
+        elif isinstance(node, ast.ImportFrom):
+            if node.level:
+                base = module.split(".")
+                if not is_package:
+                    base = base[:-1]
+                base = base[: len(base) - (node.level - 1)]
+                stem = ".".join(base + ([node.module] if node.module else []))
+            else:
+                stem = node.module or ""
+            yield stem
+            for alias in node.names:
+                yield f"{stem}.{alias.name}"
+
+
+def legacy_imports(path: str, repo: Path = REPO) -> set[str]:
+    """The legacy modules and packages that the file at *path* imports.
+
+    Names are dotted (``nv_maser.physics.cavity``, ``scripts.run_sweep``). A
+    package itself (``nv_maser.physics``) is reported when a name is taken
+    from it (``from nv_maser.physics import x``). Imports inside functions
+    count: they fail just the same when the module is deleted.
+    """
+    tree = ast.parse((repo / path).read_text(encoding="utf-8"))
+    module, is_package = _dotted(path)
+    known = {_dotted(name)[0] for name in legacy_modules(repo)}
+    return {name for name in _imported_names(tree, module, is_package) if name in known} - {
+        module
+    }
+
+
+def import_map(repo: Path = REPO) -> dict[str, set[str]]:
+    """file -> legacy modules it imports, for the package, the scripts and the tests."""
+    files = sorted(
+        p.relative_to(repo).as_posix()
+        for top in ("src", "scripts", "tests", "benchmarks")
+        for p in (repo / top).rglob("*.py")
+        if "__pycache__" not in p.parts
+    )
+    return {name: legacy_imports(name, repo) for name in files}
+
+
+# ── Rules ─────────────────────────────────────────────────────────────────────
+
+
+def target_problems(entries: list[Entry], modules: list[str], sections: list[str]) -> list[str]:
+    """What breaks the rule 'every target has exactly one entry and the reverse'.
+
+    Strict in both directions: a module or section without an entry is
+    reported, and so is an entry whose module or section is gone.
+    """
+    problems = []
+    for kind, present in (("module", modules), ("section", sections)):
+        listed = [e.target for e in entries if e.kind == kind]
+        for target in sorted(set(present) - set(listed)):
+            problems.append(
+                f"{kind} {target} has no entry: add {expected_path(kind, target)} "
+                "naming the package that acts on it"
+            )
+        for target in sorted(set(listed) - set(present)):
+            problems.append(
+                f"{kind} {target} is gone: delete {expected_path(kind, target)}"
+            )
+        for target in sorted({t for t in listed if listed.count(t) > 1}):
+            problems.append(f"{kind} {target} has {listed.count(target)} entries")
+    return problems
+
+
+def expected_failures(repo: Path = REPO) -> tuple[dict[str, tuple[bool, str]], list[str]]:
+    """The tests marked as expected failures, and every other use of xfail.
+
+    Returns ``{test id: (strict, reason)}`` for ``@pytest.mark.xfail`` on a
+    test function, and ``file:line`` for uses the registry cannot track (a
+    call of ``pytest.xfail``, a mark on a class, a module or a parameter).
+    """
+    marked: dict[str, tuple[bool, str]] = {}
+    other: list[str] = []
+    for path in sorted((repo / "tests").rglob("test_*.py")):
+        name = path.relative_to(repo).as_posix()
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        tracked: set[int] = set()
+
+        def visit(node: ast.AST, prefix: str) -> None:
+            for child in ast.iter_child_nodes(node):
+                if isinstance(child, ast.ClassDef):
+                    visit(child, f"{prefix}::{child.name}")
+                elif isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    for decorator in child.decorator_list:
+                        mark = decorator.func if isinstance(decorator, ast.Call) else decorator
+                        if isinstance(mark, ast.Attribute) and mark.attr == "xfail":
+                            tracked.add(id(mark))
+                            keywords = (
+                                {k.arg: k.value for k in decorator.keywords}
+                                if isinstance(decorator, ast.Call)
+                                else {}
+                            )
+                            strict = keywords.get("strict")
+                            reason = keywords.get("reason")
+                            marked[f"{prefix}::{child.name}"] = (
+                                isinstance(strict, ast.Constant) and strict.value is True,
+                                reason.value
+                                if isinstance(reason, ast.Constant) and isinstance(reason.value, str)
+                                else "",
+                            )
+                    visit(child, f"{prefix}::{child.name}")
+
+        visit(tree, name)
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Attribute) and node.attr == "xfail" and id(node) not in tracked:
+                other.append(f"{name}:{node.lineno}")
+    return marked, other
+
+
+def defect_problems(entries: list[Entry], repo: Path = REPO) -> list[str]:
+    """What breaks the rule 'a strict expected failure has an entry and the reverse'."""
+    marked, other = expected_failures(repo)
+    defects = {e.target: e for e in entries if e.kind == "defect"}
+    problems = [
+        f"{where}: xfail is allowed only as @pytest.mark.xfail(strict=True, reason=...) "
+        "on a test function with a defect entry"
+        for where in other
+    ]
+    for target, (strict, reason) in sorted(marked.items()):
+        entry = defects.get(target)
+        if not strict:
+            problems.append(f"{target}: an expected failure must be strict=True")
+        if entry is None:
+            problems.append(
+                f"{target}: expected failure without an entry: add "
+                f"{expected_path('defect', target)}"
+            )
+        elif not reason.startswith(f"{XFAIL_REASON_PREFIX} ({entry.package})"):
+            problems.append(
+                f"{target}: the reason must start with "
+                f"'{XFAIL_REASON_PREFIX} ({entry.package})'"
+            )
+    for target in sorted(set(defects) - set(marked)):
+        problems.append(
+            f"{target} is not an expected failure (repaired or removed): delete "
+            f"{expected_path('defect', target)}"
+        )
+    return problems
+
+
+def _main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--package", help="list the entries of one package")
+    parser.add_argument("--imports", action="store_true", help="print the import map")
+    args = parser.parse_args(argv)
+    entries = load()
+    if args.imports:
+        users: dict[str, list[str]] = {}
+        for name, imported in import_map().items():
+            for target in imported:
+                users.setdefault(target, []).append(name)
+        for target in sorted(users):
+            print(f"{target}: imported by {len(users[target])}")
+            for name in users[target]:
+                print(f"    {name}")
+        return 0
+    if args.package:
+        for entry in entries:
+            if entry.package == args.package:
+                print(f"{entry.kind:8} {entry.disposition:9} {entry.target}")
+        return 0
+    kinds = {kind: sum(e.kind == kind for e in entries) for kind in KEYS}
+    print(", ".join(f"{count} {kind} entries" for kind, count in kinds.items()))
+    for package in PACKAGES:
+        mine = [e for e in entries if e.package == package]
+        if mine:
+            parts = ", ".join(
+                f"{sum(e.kind == kind for e in mine)} {kind}"
+                for kind in KEYS
+                if any(e.kind == kind for e in mine)
+            )
+            print(f"{package:22} {len(mine):3}  ({parts})")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(_main())

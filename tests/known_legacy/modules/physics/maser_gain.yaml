@@ -1,0 +1,7 @@
+kind: module
+target: src/nv_maser/physics/maser_gain.py
+package: twin-maser-core
+disposition: replace
+note: >-
+  Becomes a wrapper over maser/criterion.py, the one masing criterion; twin-maser-core
+  then hands this entry to twin-control, which removes the file.
