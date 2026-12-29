@@ -1,10 +1,10 @@
 """Monte Carlo of magnet XA as built and commissioned (S15): one build, one chunk of builds, the chunk files.
 
 Every build is a full rebuild of the 60 bars with their drawn errors: the field of the rigid bars is exact
-(closed form), the polarisation that the recoil permeability induces is recomputed for the real bars on a
-coarse cell grid (first order), and the difference between that coarse first-order model and the converged
-fine model of the nominal magnet is added as a fixed map (`defect`).  run.py checks this against a direct
-fine solve of single builds.
+(closed form), the polarisation that the recoil permeability induces is recomputed for the real bars by
+iteration on coarse cell grids, and the difference between that coarse model and the fine model of the
+nominal magnet is added as a fixed map (`defect`).  run.py checks this against a direct fine solve of single
+builds.
 
 The Monte Carlo is cut into chunks.  Every chunk has its own random stream (seed, tier, chunk, build), writes
 its own file `mc/<tier>_<chunk>.json`, and is skipped when a valid file is already there, so a run that is
@@ -74,16 +74,16 @@ class Solution:
     """The best model of one magnet: first order of the induced polarisation on the cell grid `fine`, all
     higher orders on the grid `high` (they are 5 to 10 % of the first order and smooth)."""
 
-    def __init__(self, bars, chi, fine, high, tol=1e-6, max_orders=14):
+    def __init__(self, bars, chi, fine, high, tol=1e-6, max_orders=14, high_solution=None):
         self.bars, self.chi = bars, tuple(chi)
         self.fine_cells, t = xa.induced(bars, fine, chi, orders=1)
         self.fine_first = t[0]
-        self.high_cells, self.high_terms = xa.induced(bars, high, chi, orders=max_orders, tol=tol)
+        self.high_cells, self.high_terms = high_solution or xa.induced(bars, high, chi, orders=max_orders, tol=tol)
 
-    def field(self, pts, orders=None):
+    def field(self, pts):
         out = self.bars.field(pts) + xa.cells_field(pts, self.bars, self.fine_cells, self.fine_first)
-        for t in self.high_terms[1:orders]:
-            out += xa.cells_field(pts, self.bars, self.high_cells, t)
+        if len(self.high_terms) > 1:
+            out += xa.cells_field(pts, self.bars, self.high_cells, sum(self.high_terms[1:]))
         return out
 
     def h_parallel(self):
@@ -94,29 +94,34 @@ class Solution:
 class Magnet:
     """The model of the magnet used for every build."""
 
-    def __init__(self, b, su: cm.Setup, chi, coarse=(4, 6), outer_rotation=0.0, radii=None, gap=None, modulation=0.0, pol=None):
-        self.b, self.su, self.chi, self.coarse = b, su, tuple(chi), tuple(coarse)
+    def __init__(self, b, su: cm.Setup, chi, coarse=(4, 6), high=(2, 3), outer_rotation=0.0, radii=None, gap=None, modulation=0.0, pol=None):
+        self.b, self.su, self.chi, self.coarse, self.high = b, su, tuple(chi), tuple(coarse), tuple(high)
         self.nominal = xa.xa_bars(b["mag_bar_m"], b["mag_layer_bars_per_half_stack_count"], radii or b["mag_layer_radii_m"],
                                   b["mag_axial_gap_m"] if gap is None else gap, pol or b["mag_remanence_design_T"],
                                   outer_rotation=outer_rotation, modulation=modulation)
         self.defect = np.zeros((len(su.points), 3))
 
-    def coarse_field(self, bars, pts):
-        """Rigid bars plus the first-order induced polarisation on the coarse grid."""
+    def model_field(self, bars, pts, tol=1e-5):
+        """What is solved for every build: rigid bars, the first order of the induced polarisation on the grid
+        `coarse`, and its higher orders (iterated until a term is below tol) on the grid `high`."""
         cells, terms = xa.induced(bars, self.coarse, self.chi, orders=1)
-        return bars.field(pts) + xa.cells_field(pts, bars, cells, terms[0])
+        out = bars.field(pts) + xa.cells_field(pts, bars, cells, terms[0])
+        cells, terms = xa.induced(bars, self.high, self.chi, orders=14, tol=tol)
+        if len(terms) > 1:
+            out += xa.cells_field(pts, bars, cells, sum(terms[1:]))
+        return out
 
     def set_defect(self, fine, high, cache: Path | None = None, solution: Solution | None = None):
-        """defect = best model - coarse model of the nominal magnet at the points of the set-up."""
+        """defect = best model - per-build model of the nominal magnet at the points of the set-up."""
         key = hashlib.sha256(json.dumps([self.nominal.cen.round(12).tolist(), self.nominal.rot.round(12).tolist(), self.nominal.jloc.tolist(),
-                                         self.chi, self.coarse, list(fine), list(high), self.su.points.round(12).tolist()]).encode()).hexdigest()[:16]
+                                         self.chi, self.coarse, self.high, list(fine), list(high), self.su.points.round(12).tolist()]).encode()).hexdigest()[:16]
         f = cache / f"defect_{key}.npy" if cache else None
         if f is not None and f.exists():
             self.defect = np.load(f)
             return
         pts = self.su.points
         sol = solution or Solution(self.nominal, self.chi, fine, high)
-        self.defect = sol.field(pts) - self.coarse_field(self.nominal, pts)
+        self.defect = sol.field(pts) - self.model_field(self.nominal, pts)
         if f is not None:
             cache.mkdir(parents=True, exist_ok=True)
             tmp = f.with_name(f"{f.stem}.{os.getpid()}.tmp.npy")
@@ -126,7 +131,7 @@ class Magnet:
     def build_field(self, bars):
         """True field of one build at the points of the set-up: (slab (P, 3), map (M, 3), gradient (M, 3, 3))."""
         su = self.su
-        full = self.coarse_field(bars, su.points) + self.defect
+        full = self.model_field(bars, su.points) + self.defect
         b_slab = full[:su.n_slab]
         m = full[su.n_slab:].reshape(7, su.n_map, 3)
         grad = np.stack([(m[1 + 2 * i] - m[2 + 2 * i]) / (2 * su.fd) for i in range(3)], axis=2)        # [m, component, axis]
@@ -197,9 +202,11 @@ def run_chunk(mag: Magnet, tag: str, tier: str, chunk: int, n: int, seed: int, s
         if fields is not None:
             kept.append(np.stack([fields[k] for k in ("as_built", "after_tray", "final")]))
     MC_DIR.mkdir(exist_ok=True)
-    if kept:
-        np.savez_compressed(path.with_suffix(".npz"), fields=np.array(kept), stages=np.array(["as_built", "after_tray", "final"]),
-                            points=mag.su.slab, plate=mag.su.plate, e_b0=mag.su.e_b0)
+    if kept:                                   # field maps of the first builds for S16: mean of the as-built map plus deviations in single precision
+        kept = np.array(kept)
+        mean = kept[:, 0].mean(axis=1)
+        np.savez_compressed(path.with_suffix(".npz"), mean=mean, deviation=(kept - mean[:, None, None, :]).astype(np.float32),
+                            stages=np.array(["as_built", "after_tray", "final"]), points=mag.su.slab, plate=mag.su.plate, e_b0=mag.su.e_b0)
     doc = dict(signature=signature, tag=tag, tier=tier, chunk=chunk, seed=seed, builds=builds,
                machine="colab" if os.environ.get("NVCLOUD") == "1" else "local", seconds=round(time.time() - t0, 1),
                versions=dict(python=platform.python_version(), numpy=np.__version__))
