@@ -2065,6 +2065,6 @@
   "scipy": "1.17.1"
  },
  "machine": "local",
- "runtime_s": 20.8,
+ "runtime_s": 37.9,
  "command": "python studies/validation/S07_interference/run.py"
 }

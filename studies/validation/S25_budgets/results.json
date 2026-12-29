@@ -1157,6 +1157,6 @@
   "numpy": "2.4.3"
  },
  "machine": "local",
- "runtime_s": 0.4,
+ "runtime_s": 0.6,
  "command": "python studies/validation/S25_budgets/run.py"
 }

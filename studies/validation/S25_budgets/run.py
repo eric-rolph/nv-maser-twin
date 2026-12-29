@@ -362,7 +362,7 @@ rec.require("REQ-SYS-008", f"air flow for a {AIR_RISE:g} K rise at the summed po
 rec.require("REQ-SYS-008", "summed power of the maser module (the basis rounds it to its budget)", p_maser, "W", note=f"information; budget {b['sys_maser_module_power_budget_W']:g} W")
 
 # ====================================================================== figure
-fig, axs = plt.subplots(1, 2, figsize=(11.5, 4.6), constrained_layout=True)
+fig, axs = plt.subplots(1, 2, figsize=(13.5, 5.0), constrained_layout=True)
 names = list(head)
 yy = np.arange(len(names))
 axs[0].barh(yy, [head[n][1] for n in names], color="tab:blue", label="recomputed, nominal")
@@ -373,7 +373,7 @@ axs[0].set_yticks(yy, names, fontsize=7)
 axs[0].invert_yaxis()
 axs[0].set_xlabel("g (bars: lightest to heaviest build)")
 axs[0].legend(fontsize=7)
-labels = ["8 along\n(list of the\nbasis)", "8 along", "with missing\nitems,\nplastic front", "with missing\nitems,\ncompound front", "second\nverification,\nits items",
+labels = ["list of\nthe basis", "recomputed", "with missing\nitems,\nplastic front", "with missing\nitems,\ncompound\nfront", "second\nverification,\nits items",
           "7 along,\nsame frame", "6 along,\nsame frame"]
 cf = head_by_front["former compound, whole face"]
 alt = [cass[f"{n} along"]["head_kg_low_nominal_high"] for n in b["plate_alternative_cubes_along_b0_count"]]
@@ -384,8 +384,9 @@ axs[1].bar(labels, vals, color=["tab:orange"] + ["tab:blue"] * 3 + ["tab:gray"] 
 axs[1].errorbar(labels, vals, yerr=[np.array(vals) - np.array(lo_), np.array(hi_) - np.array(vals)], fmt="none", ecolor="k", capsize=3)
 axs[1].axhline(b["sys_head_mass_max_kg"], color="k", lw=0.8)
 axs[1].axhline(b["sys_head_mass_one_hand_guideline_kg"], color="k", lw=0.8, ls=":")
-axs[1].set_ylim(1.1, 1.85)
-axs[1].set_ylabel("head with 0.4 m of tether (kg); lines: limit 1.60 and one-hand guideline 1.40")
+axs[1].set_ylim(1.1, 1.9)
+axs[1].set_ylabel("head with 0.4 m of tether (kg)")
+axs[1].set_title(f"lines: limit {b['sys_head_mass_max_kg']:g} kg and one-hand guideline {b['sys_head_mass_one_hand_guideline_kg']:g} kg", fontsize=9)
 axs[1].tick_params(axis="x", labelsize=6)
 fig.savefig(HERE / "fig_budgets.png", dpi=110)
 plt.close(fig)
