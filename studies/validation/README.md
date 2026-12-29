@@ -102,9 +102,21 @@ the package of `owners.yaml`.
 | `recorded elsewhere` | the record lives in the hardware repository (S24) |
 | `bench test` | waits for hardware; the procedure is written in the hardware repository |
 
-A requirement is `pass` only when every simulation of this repository that the basis names for it
-has a current record with a judged, passing row. With fewer it is `partly proven`, and the manifest
-lists the simulations it still waits for.
+A requirement gets one of these verdicts. Only a row of a simulation that the basis names for the
+requirement (`verified_by`) can judge it.
+
+| verdict of a requirement | meaning |
+|---|---|
+| `pass` | every item the basis names for it has a current record with a judged, passing row. Bench tests have no records yet and the records of the hardware repository cannot be read here, so today only a requirement that names simulations of this repository alone can reach it |
+| `simulated: met` | every simulation of this repository that the basis names has judged it and passes; the bench tests (`awaiting_bench`) and the simulations recorded in the hardware repository (`awaiting_elsewhere`) are outstanding |
+| `simulated: in part` | at least one named simulation passes; `awaiting` lists the simulations of this repository still to judge |
+| `recorded, not judged` | rows exist, but none is a judgement by a simulation the basis names for it |
+| `not met`, `waived` | a counting row fails, without or with a waiver |
+| `open` | no counting row |
+
+A row from a study that the basis does not name for the requirement is extra evidence: it is listed
+(`named: false`, marked "extra" on the page) and closes nothing, but a failing one still counts
+against. No verdict here says that anything was built or measured.
 
 `python -m nv_maser.results build` prints the page; `build --write` writes `MANIFEST.json` and
 `RESULTS.md` here. That is done on the integration branch, never on the branch of a single study.

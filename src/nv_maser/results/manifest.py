@@ -6,6 +6,12 @@ what each simulation found. The manifest joins the two: one line per item
 waits for hardware) and one line per requirement with every recorded value,
 limit and verdict.
 
+A requirement is ``pass`` only when every item the basis names for it has
+evidence here. Nothing has been built, and the records of the other
+repository cannot be read from this one, so a requirement that names a bench
+test or a simulation recorded elsewhere reaches ``simulated: met`` at most,
+and the manifest lists what it still waits for.
+
 It is built on demand and is deterministic: no date, no machine name. The
 files ``MANIFEST.json`` and ``RESULTS.md`` are written on the integration
 branch only, never on the branch of one study, so that branches do not
@@ -30,6 +36,11 @@ TABLE_FILE = "RESULTS.md"
 OPEN = "open"
 BENCH = "bench test"
 ELSEWHERE = "recorded elsewhere"
+#: Verdicts of a requirement (besides ``not met``, ``waived`` and ``open``).
+PASS = "pass"
+SIMULATED = "simulated: met"
+SIMULATED_IN_PART = "simulated: in part"
+NOT_JUDGED = "recorded, not judged"
 
 
 def read_owners(root: Path) -> dict[str, dict[str, str]]:
@@ -92,9 +103,16 @@ def _requirement_rows(
 ) -> list[dict[str, Any]]:
     """One row per requirement.
 
-    ``pass`` needs a passing, counting result from every simulation of this
-    repository that the basis names for the requirement; with fewer it is
-    ``partly proven`` and ``awaiting`` lists the simulations still to judge.
+    Only a row of a simulation that the basis names for the requirement can
+    judge it; a row of any other study is extra evidence (``named`` false)
+    that closes nothing, though a failing one still counts against.
+
+    * ``pass``: every item the basis names has a passing, counting result.
+    * ``simulated: met``: every simulation of this repository that the basis
+      names has one, but a bench test or a simulation recorded in the other
+      repository is outstanding (``awaiting_bench``, ``awaiting_elsewhere``).
+    * ``simulated: in part``: ``awaiting`` lists the simulations of this
+      repository still to judge.
     """
     results: dict[str, list[dict[str, Any]]] = {}
     for study in studies:
@@ -113,22 +131,29 @@ def _requirement_rows(
     rows = []
     for requirement in basis.requirements.values():
         found = results.get(requirement.id, [])
+        for entry in found:
+            entry["named"] = entry["item"] in requirement.verified_by
         counting = [entry for entry in found if entry["counts"]]
         failed = [entry for entry in counting if entry["passed"] is False]
         simulations = [i for i in requirement.verified_by if basis.validation[i].kind == "simulation"]
+        bench = [i for i in requirement.verified_by if basis.validation[i].kind == "bench"]
         elsewhere = [
             i for i in simulations if _owner(owners, i, "simulation").get("repository", "twin") != "twin"
         ]
-        judged = {entry["item"] for entry in counting if entry["passed"] is not None}
+        judging = [entry for entry in counting if entry["named"] and entry["passed"] is not None]
+        judged = {entry["item"] for entry in judging}
         awaiting = [i for i in simulations if i not in elsewhere and i not in judged]
         if any("waiver" not in entry for entry in failed):
             verdict = "not met"
         elif failed:
             verdict = "waived"
-        elif any(entry["passed"] is True for entry in counting):
-            verdict = "partly proven" if awaiting else "pass"
+        elif any(entry["passed"] is True for entry in judging):
+            if awaiting:
+                verdict = SIMULATED_IN_PART
+            else:
+                verdict = SIMULATED if bench or elsewhere else PASS
         elif counting:
-            verdict = "recorded, not judged"
+            verdict = NOT_JUDGED
         else:
             verdict = OPEN
         rows.append(
@@ -136,9 +161,9 @@ def _requirement_rows(
                 id=requirement.id, parameter=requirement.parameter, value=requirement.value,
                 tolerance=requirement.tolerance, unit=requirement.unit,
                 verified_by=list(requirement.verified_by),
-                simulations=simulations,
-                bench_tests=[i for i in requirement.verified_by if basis.validation[i].kind == "bench"],
-                verdict=verdict, awaiting=awaiting, recorded_elsewhere=elsewhere, results=found,
+                simulations=simulations, bench_tests=bench,
+                verdict=verdict, awaiting=awaiting, awaiting_bench=list(bench),
+                awaiting_elsewhere=elsewhere, results=found,
             )
         )
     return rows
@@ -165,6 +190,11 @@ def build(root: Path, only: set[str] | None = None) -> dict[str, Any]:
         requirements_by_verdict={
             verdict: sum(row["verdict"] == verdict for row in requirements) for verdict in verdicts
         },
+        requirements_awaiting_bench=sum(bool(row["awaiting_bench"]) for row in requirements),
+        requirements_awaiting_elsewhere=sum(bool(row["awaiting_elsewhere"]) for row in requirements),
+        results_from_unnamed_studies=sum(
+            entry["counts"] and not entry["named"] for row in requirements for entry in row["results"]
+        ),
     )
     return dict(
         schema_version=SCHEMA_VERSION,
@@ -219,16 +249,30 @@ def table(manifest: dict[str, Any]) -> str:
             )
         else:
             lines.append(f"| {row['id']} | {row['what']} | {row['owner'] or '-'} | {row['status']} | | | | | |")
-    lines += ["", "## Requirements", "", "| id | parameter | verified by | verdict | recorded results |", "|---|---|---|---|---|"]
+    lines += [
+        "", "## Requirements", "",
+        "A requirement is `pass` only when every item the design basis names for it has evidence "
+        "here. `simulated: met` means that the simulations of this repository meet it and that the "
+        "items under \"awaiting\" are outstanding: a bench test waits for hardware, and a simulation "
+        "marked (elsewhere) is recorded in the other repository.", "",
+        "| id | parameter | verified by | verdict | awaiting | recorded results |", "|---|---|---|---|---|---|",
+    ]
     for row in manifest["requirements"]:
         found = "; ".join(
             f"{r['item']}: {r['quantity']} = {r['value']} {r['unit']}"
             + (f" ({r['comparison']} {r['limit']})" if r["comparison"] != "info" else "")
             + ("" if r["counts"] else " [does not count]")
+            + ("" if r["named"] else f" [extra: {r['item']} is not named for it]")
             for r in row["results"]
         )
+        awaiting = ", ".join(
+            row["awaiting"]
+            + [f"{item} (bench)" for item in row["awaiting_bench"]]
+            + [f"{item} (elsewhere)" for item in row["awaiting_elsewhere"]]
+        )
         lines.append(
-            f"| {row['id']} | {row['parameter']} | {', '.join(row['verified_by'])} | {row['verdict']} | {found} |"
+            f"| {row['id']} | {row['parameter']} | {', '.join(row['verified_by'])} | {row['verdict']} | "
+            f"{awaiting} | {found} |"
         )
     if manifest["problems"]:
         lines += ["", "## Open problems", ""] + [f"- {problem}" for problem in manifest["problems"]]
@@ -276,6 +320,16 @@ def verify(root: Path) -> tuple[list[str], list[str]]:
     )
     verdicts = ", ".join(f"{count} {verdict}" for verdict, count in summary["requirements_by_verdict"].items())
     lines.append(f"requirements: {verdicts}")
+    lines.append(
+        f"  {summary['requirements_awaiting_bench']} requirement(s) name a bench test and "
+        f"{summary['requirements_awaiting_elsewhere']} a simulation recorded in another repository: "
+        "those are 'simulated: met' at most, never 'pass'"
+    )
+    if summary["results_from_unnamed_studies"]:
+        lines.append(
+            f"  {summary['results_from_unnamed_studies']} result(s) come from a study the basis does not "
+            "name for the requirement: extra evidence, it closes nothing"
+        )
 
     wrong = list(manifest["problems"])
     if summary["requirements_naming_an_item"] != summary["requirements"]:
@@ -295,6 +349,6 @@ def verify(root: Path) -> tuple[list[str], list[str]]:
 
 
 __all__ = [
-    "BENCH", "BLOCKING", "ELSEWHERE", "MANIFEST_FILE", "OPEN", "OWNERS_FILE", "Problem", "TABLE_FILE",
-    "build", "dumps", "read_owners", "table", "verify", "write",
+    "BENCH", "BLOCKING", "ELSEWHERE", "MANIFEST_FILE", "NOT_JUDGED", "OPEN", "OWNERS_FILE", "PASS",
+    "Problem", "SIMULATED", "SIMULATED_IN_PART", "TABLE_FILE", "build", "dumps", "read_owners", "table", "verify", "write",
 ]
