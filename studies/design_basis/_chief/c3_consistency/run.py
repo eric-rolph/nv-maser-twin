@@ -738,6 +738,8 @@ def relations():
     relation("body current with the balanced feed is inside the limit; switched-gradient dB/dt is inside its share of the threshold", lambda: (
         max(p["safe_body_rf_current_unscreened_balanced_model_A"]) < p["safe_body_rf_current_max_A"] < min(p["safe_body_rf_current_unscreened_model_A"])
         and max(p["safe_dbdt_model_T_per_s"]) <= p["safe_dbdt_max_fraction"] * p["safe_dbdt_threshold_T_per_s"]))
+    relation("a transmitter stuck at the power asked for stays inside the energy limit for the time limit", lambda: (
+        p["rf_peak_power_min_W"] * p["safe_stuck_transmitter_time_max_s"] <= p["safe_stuck_transmitter_energy_max_J"] * (1 + 1e-9)))
     relation("leakage currents: normal below single fault, direct below alternating", lambda: (
         p["safe_patient_leakage_dc_normal_max_A"] < p["safe_patient_leakage_normal_max_A"] < p["safe_patient_leakage_single_fault_max_A"]
         and p["safe_patient_leakage_dc_normal_max_A"] < p["safe_patient_leakage_dc_single_fault_max_A"] < p["safe_patient_leakage_single_fault_max_A"]))
@@ -857,13 +859,25 @@ def prose():
     """numbers typed into prose"""
     recorded = json.loads(committed("studies/design_basis/_chief/prose_numbers.json").decode("utf-8"))
     now = bb.prose_numbers()
-    diff = []
+    diff, unbound = [], []
     for part in sorted(set(recorded) | set(now)):
         a, b = recorded.get(part, {}), now.get(part, {})
-        diff += [f"{part}: {k}" for k in sorted(set(a) | set(b)) if a.get(k) != b.get(k)]
+        for k in sorted(set(a) | set(b)):
+            if part.endswith(".template.md"):
+                was, has = a.get(k, {}), b.get(k, {})
+                if was.get("typed") != has.get("typed"):
+                    diff.append(f"{part}: {k}")
+                lost = [f"{part}: {k}: {x[0]} stated {x[1]}" for x in was.get("states", []) if x not in has.get("states", [])]
+                unbound += lost
+                if not lost and was.get("states") != has.get("states"):
+                    diff.append(f"{part}: {k} (numbers that state a key)")
+            elif a.get(k) != b.get(k):
+                diff.append(f"{part}: {k}")
     check("I", "numbers typed into the templates, the basis columns and the validation texts, and the limit texts of the requirements, are those last accepted (prose_numbers.json)", not diff, diff)
-    check("I", "prose_numbers.json is written as the generator writes it", committed("studies/design_basis/_chief/prose_numbers.json") == bb.manifest_text().encode("utf-8") or bool(diff))
-    info["typed_numbers_recorded"] = {part: sum((v[0] if isinstance(v, list) else v["typed"][0] + len(v["marked"])) for v in rec.values()) for part, rec in now.items()}
+    check("I", "a number with a unit that is typed into a template and stated the value of a key still states it", not unbound, unbound)
+    check("I", "prose_numbers.json is written as the generator writes it", committed("studies/design_basis/_chief/prose_numbers.json") == bb.manifest_text().encode("utf-8") or bool(diff or unbound))
+    info["typed_numbers_recorded"] = {part: sum((v[0] if isinstance(v, list) else v["typed"][0] + len(v.get("marked", []))) for v in rec.values()) for part, rec in now.items()}
+    info["typed_numbers_that_state_a_key"] = {part: sum(len(v["states"]) for v in rec.values()) for part, rec in now.items() if part.endswith(".template.md")}
 
 
 # ------------------------------------------------------------------------------------------- J register and planted errors

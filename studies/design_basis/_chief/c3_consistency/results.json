@@ -377,19 +377,24 @@
   "REQ-TWN-008"
  ],
  "typed_numbers_recorded": {
-  "DESIGN_BASIS.template.md": 1342,
+  "DESIGN_BASIS.template.md": 1324,
   "ADR-035.template.md": 164,
   "ADR-037.template.md": 53,
   "requirements": 853,
   "validation": 108
+ },
+ "typed_numbers_that_state_a_key": {
+  "DESIGN_BASIS.template.md": 447,
+  "ADR-035.template.md": 23,
+  "ADR-037.template.md": 7
  },
  "register_rows": {
   "adopted as proposed": 94,
   "adopted with another value": 28,
   "declined": 3
  },
- "checks_run": 151,
- "checks_passed": 151,
+ "checks_run": 153,
+ "checks_passed": 153,
  "all_passed": true,
  "checks": [
   {
@@ -1030,6 +1035,12 @@
   },
   {
    "net": "G",
+   "check": "a transmitter stuck at the power asked for stays inside the energy limit for the time limit",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
    "check": "leakage currents: normal below single fault, direct below alternating",
    "ok": true,
    "detail": ""
@@ -1247,6 +1258,12 @@
   {
    "net": "I",
    "check": "numbers typed into the templates, the basis columns and the validation texts, and the limit texts of the requirements, are those last accepted (prose_numbers.json)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "I",
+   "check": "a number with a unit that is typed into a template and stated the value of a key still states it",
    "ok": true,
    "detail": ""
   },

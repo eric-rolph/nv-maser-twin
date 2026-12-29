@@ -731,16 +731,26 @@ def _stamp(numbers):
 
 def prose_numbers():
     """Count and hash of the numbers that are typed and not printed from a key: per section of each template,
-    per requirement (basis column and marked literals) and per validation item; and a hash of the limit text of
-    every requirement (value, tolerance, unit and verified-by as typed in basis_data.py)."""
+    per requirement (basis column and marked literals) and per validation item; a hash of the limit text of
+    every requirement (value, tolerance, unit and verified-by as typed in basis_data.py); and, for every number
+    with a unit that is typed into a template and states the value of a key, that number with the keys it states
+    (when such a key changes the typed number has to follow, or c3 fails)."""
     out = {}
+    with_unit = [(k, U.key_unit(k), v if isinstance(v, list) else [v]) for k, v in P.items()
+                 if U.key_unit(k) not in (None, "1") and all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in (v if isinstance(v, list) else [v]))]
     for name in ("DESIGN_BASIS.template.md", "ADR-035.template.md", "ADR-037.template.md"):
-        section, acc = "(head)", {}
+        section, acc, states = "(head)", {}, {}
         for line in template(name).splitlines():
             if re.match(r"^#{1,3} ", line):
                 section = line.strip("# ").strip()
-            acc.setdefault(section, []).extend(_DIGITS.findall(S.DOUBLE.sub(" ", re.sub(r"\{\{[A-Z0-9_]+\}\}", " ", line))))
-        out[name] = {s: _stamp(n) for s, n in acc.items()}
+            bare = S.DOUBLE.sub(" ", re.sub(r"\{\{[A-Z0-9_]+\}\}", " ", line))
+            acc.setdefault(section, []).extend(_DIGITS.findall(bare))
+            for num in U.numbers_in(bare):
+                if num["explicit"] and not num["joined"] and U.DISPLAY[num["unit"]][0] != "1":
+                    keys = sorted(k for k, unit, values in with_unit if any(U.matches(num, x, unit) or U.matches(num, -x, unit) for x in values))
+                    if keys:
+                        states.setdefault(section, []).append([f"{num['text']} {num['unit']}", keys[:8]])
+        out[name] = {s: dict(typed=_stamp(n), states=states.get(s, [])) for s, n in acc.items()}
     out["requirements"] = {r["id"]: dict(limits=hashlib.sha256("|".join(r[c] for c in ("value", "tolerance", "unit", "verified_by")).encode("utf-8")).hexdigest()[:16],
                                          marked=[x for c in ("parameter", "value", "tolerance") for x in S.literals(r[c])],
                                          typed=_stamp([x for c in ("parameter", "basis") for x in _DIGITS.findall(S.SINGLE.sub(" ", S.LITERAL.sub(" ", r[c])))])) for r in bd.REQS}
