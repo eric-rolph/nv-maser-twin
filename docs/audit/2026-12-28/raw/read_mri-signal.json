@@ -1,0 +1,264 @@
+{
+ "area_summary": "Read-only audit of the twin's MRI and receive-chain modules (about 30 files in twin:src/nv_maser/physics) plus the hardware docs that quote their numbers. Nothing in either repo was changed and the full test suite was not run; every finding below was checked with a small targeted snippet against advance/2026-12-28.\n\nThe published numbers in docs/RESULTS.md do reproduce from the code: Track 1 SNR 0.54 / 7.80 / 30.78 / 429.9, Track 3 FFT 13.74 dB and FISTA 20.17 dB, shield 61.2 dB, imaging table 0 / 0.66 / 3.55, direct readout 2.06 fT/rtHz, 132 K. Most of them do not survive a physics check. Four themes account for nearly all of it:\n1. The maser is evaluated in a self-oscillating state while being used as a linear preamplifier; in its stable-amplifier regime the repo's own formula gives at least 300-600 K and a few kHz of bandwidth.\n2. Slice thickness, static gradient, receiver bandwidth and sequence timing are set independently, so depth-profile and pre-polarised SNR figures are overstated and two milestone validators pass on a coil/magnet pair that has zero signal.\n3. The 3D imaging study drops the off-resonance term through an unpacking slip and compares against a mis-registered FFT baseline.\n4. The mu-metal shield saturates, and the stray field it is sized for is far below what the Marble magnet model produces.\n\nChecked and found sound: equilibrium magnetisation and reciprocity EMF (peak signal over rms noise is the usual MRI convention), Friis cascade algebra, Penfield-Rafuse up-converter gain and noise, butterfly-coil elliptic integrals, Lorentzian rejection formula, FISTA step and MoDL data-consistency algebra, white-FM Allan derivation.\n\nRepro snippets are temporary files outside both repos, for example scratch:chk_mri3d_b.py (off-resonance fix and re-run), scratch:chk_depth.py (depth-profile bandwidth) and scratch:chk_stray.py (shield and stray field).",
+ "findings": [
+  {
+   "title": "Maser is modelled outside its stable-amplifier regime: noise temperature, gain bandwidth and gain-lock set-point contradict each other",
+   "repo": "both",
+   "files": [
+    "twin:src/nv_maser/physics/signal_chain.py",
+    "twin:src/nv_maser/physics/amplifier.py",
+    "twin:src/nv_maser/physics/snr_calculator.py",
+    "twin:src/nv_maser/physics/gain_bandwidth_match.py",
+    "twin:src/nv_maser/physics/gain_lock.py",
+    "twin:docs/RESULTS.md",
+    "hardware:docs/SUBSYSTEMS.md"
+   ],
+   "kind": "physics-error",
+   "evidence": "The repo's own Wang Eq. 4 (signal_chain.py:207-241, amplifier.py:242-284) is T_a = Q_m/(Q0-Q_m)*T_bath, and a stable amplifier needs Q_m > Q_L, so T_a > T_bath/beta with beta = Q0/Q_L - 1. Evaluated with the repo function: default MaserConfig (Q_L 10,000, beta 1) gives at least 300 K (367 K at 20 dB gain); the TiO2 and SrTiO3 pucks in RESULTS.md (6,947/4,632 and 3,175/2,117, beta 0.5) give at least 600 K (825 K at 20 dB). The 132 K in RESULTS.md:93 is computed at Q_m = 6,107 < Q_L with cooperativity 1.09, i.e. a self-oscillating maser. snr_calculator.py:348 assumes 5 K and :353 hard-codes 30 dB gain. gain_bandwidth_match.py:142-163 uses the cold-cavity width f0/Q_L = 49 kHz and passes risk R2 against a 20 kHz readout, but the repo's compute_gain_curve gives a 3 dB bandwidth of 1.50 kHz at 30 dB, 4.45 kHz at 20 dB and 11.8 kHz at 10 dB (Q_L 30,000; 4.5 / 13.4 / 35 kHz for Q_L 10,000). GainLockConfig.target_cooperativity = 1.10 (gain_lock.py:95) holds the device in oscillation, where it cannot linearly amplify the up-converted NMR signal; hardware docs/SUBSYSTEMS.md:114 also plans an LO locked to the maser carrier. Docstrings label Q_m >= Q0 as at or above oscillation threshold (it is the no-net-gain side) and snr_calculator.py:344-345 then sets T_maser = 0 K there.",
+   "fix": "Add one operating-point function that returns regime (absorber / amplifier / oscillator), reflection gain, 3 dB bandwidth, T_a and saturation power from (Q_m, Q_L, beta, T_bath), and make snr_calculator, gain_bandwidth_match, rf_rejection, gain_lock and FieldEnvironment consume it. Refuse to report an amplifier noise temperature when Q_m <= Q_L. Lock the gain below threshold on a measurable observable. Then sweep coupling beta, NV density and Q-boost: low noise needs Q_m much smaller than Q0 with strong over-coupling (Q_m = Q0/20 with beta > 19 gives about 16 K and MHz-scale bandwidth), the opposite of the beta = 0.5 cavities now drawn. Update RESULTS.md and the hardware coupling-port design to match. Add a regression test that gain, bandwidth and T_a come from one consistent state.",
+   "effort": "M",
+   "confidence": "high",
+   "severity": "critical"
+  },
+  {
+   "title": "3D MRI forward model never applies the B0 off-resonance term (meshgrid outputs unpacked in the wrong order)",
+   "repo": "nv-maser-twin",
+   "files": [
+    "twin:src/nv_maser/physics/mri_forward_3d.py",
+    "twin:tests/test_mri_3d.py",
+    "twin:docs/RESULTS.md",
+    "twin:docs/adr/ADR-034-breakthrough-quantum-matched-mri-and-superradiant-twin.md"
+   ],
+   "kind": "bug",
+   "evidence": "mri_forward_3d.py:374 reads `_, t_ro_grid = np.meshgrid(t_ro_axis, np.zeros(nk))`, which keeps the all-zero second output, so t_ro_flat is identically 0 and the phase term at :394 vanishes. Check: build_physics_encoding_matrix with include_off_resonance True and False gives max|dE| = 0.0. RESULTS.md:159 says the model includes the Marble field (371.5 kHz peak to peak over 24 mm) and reports FFT 13.74 dB / FISTA 20.17 dB; I reproduce exactly those values with the term absent. With the unpacking corrected and the same noise level: FFT 7.90 dB, FISTA with perfect field knowledge 17.95 dB, and off-resonant data reconstructed with a model that lacks the term 7.28 dB. The readout accumulates up to 12 cycles of off-resonance phase, i.e. pixel shifts of -2.9 to +19.4 mm in a 24 mm field of view. Separately, the assumed k-space grid (2.5 us dwell, dk = 1/24 mm) implies a 0.39 T/m readout gradient, which is 296 A in the modelled Gx coil (1.32 mT/m/A); hardware docs/SUBSYSTEMS.md:122-123 plans about 5 A (7 mT/m). No test exercises include_off_resonance.",
+   "fix": "Use `t_ro_grid, _ = np.meshgrid(t_ro_axis, np.zeros(nk))` (or np.tile along the readout axis). Add tests that include_off_resonance changes E and that reconstructing off-resonant data with a field-free model degrades PSNR. Derive the dwell time from the gradient the coil and driver can deliver and assert the required current is within limits. Re-run Track 3 and update RESULTS.md and ADR-034.",
+   "effort": "S for the fix and tests, M to re-baseline the study",
+   "confidence": "high",
+   "severity": "high"
+  },
+  {
+   "title": "Naive-FFT baseline is mis-registered and the reconstruction study reuses one operator for data and inversion, so 'FISTA/MoDL beats FFT' is not evidence",
+   "repo": "nv-maser-twin",
+   "files": [
+    "twin:src/nv_maser/physics/mri_recon_3d.py",
+    "twin:src/nv_maser/physics/mri_forward_3d.py",
+    "twin:tests/test_mri_3d.py"
+   ],
+   "kind": "bug",
+   "evidence": "Pixel centres sit at (i + 0.5 - n/2)*dx (mri_forward_3d.py:131, :344) while reconstruct_naive_fft (mri_recon_3d.py:107-132) assumes integer centres and returns an nk x nk image (pitch FOV/nk = 0.8 mm) that is centre-cropped onto the n x n truth grid (1.0 mm). With ideal physics and no noise (off-resonance, gradient non-linearity and B1 shading all disabled) it scores PSNR 6.5-6.7 dB and SSIM about 0 for n/nk = 24/30 and 32/40, and 12.3 dB for nk = n. Undoing the half-pixel phase ramp and cropping k-space to n x n gives 120 dB and SSIM 1.000 on the same data. The only assertions are `m_fis.psnr_db > m_fft.psnr_db` (tests/test_mri_3d.py:57) and `m_mod.ssim > m_fft.ssim` (:86), which this baseline guarantees. In addition the same matrix E on the same grid generates and inverts the data (mri_forward_3d.py:420-422), so there is no intravoxel dephasing and no field-map error; MoDL is trained and tested on one phantom family in which only the lesion moves (mri_recon_3d.py:355-357). E is badly conditioned (cond about 1.7e8; 153 of 576 singular values below 10% of the largest). MRI3DConfig.slice_thickness_mm is never used, so noise is calibrated for a 1 mm cube.",
+   "fix": "Make the FFT baseline registration-correct (compensate the half-pixel offset, resample to the truth grid) and add a test that ideal data reconstructs above 40 dB. Generate data on a grid at least 3x finer than the reconstruction grid with intravoxel integration, reconstruct with a perturbed field map (for example 1% B0 error and 0.5 mm shift), and hold out phantom families for MoDL. Report corrected FFT, conjugate-phase, exact-model and mismatched-model results side by side, plus the singular-value spectrum of E. Use the slice thickness in the voxel volume.",
+   "effort": "M",
+   "confidence": "high",
+   "severity": "high"
+  },
+  {
+   "title": "Depth-profile and SNR models set slice thickness, static gradient and receiver bandwidth independently; Phase-4/9 milestones close on that basis and on a coil/magnet pair with zero signal",
+   "repo": "nv-maser-twin",
+   "files": [
+    "twin:src/nv_maser/physics/depth_profile.py",
+    "twin:src/nv_maser/physics/phase4_validator.py",
+    "twin:src/nv_maser/physics/phase9_validator.py",
+    "twin:src/nv_maser/physics/probe.py",
+    "twin:src/nv_maser/physics/depth_limit_calculator.py",
+    "twin:src/nv_maser/config.py"
+   ],
+   "kind": "physics-error",
+   "evidence": "simulate_depth_profile takes signal from a slab depth_resolution_mm thick (depth_profile.py:194-196) but noise in the fixed readout_bandwidth_hz of 10 kHz (:265-271). For the default barrel magnet the on-axis gradient is 1.2-74 T/m, so a 0.5 mm bin spans 26 kHz to 1.57 MHz (217 kHz at the fat bin, 232 kHz at 10 mm muscle) and a 10 kHz band excites only about 22 um of it. The 0-30 mm profile spans 6.2 MHz against a coil bandwidth near 25 kHz, and B0(z) is non-monotonic, so two depths share a frequency. Validators report Phase 4 max SNR 20.75 and Phase 9 fat 20.3 / muscle 3.30 in 102.4 s, both closed. Matching the noise bandwidth to the bin lowers SNR by 4.7x (muscle 3.30 becomes 0.68, below the threshold of 3); keeping 10 kHz lowers it by about 22x; and 102 s covers one of several hundred frequency steps. compute_probe_performance has the same split (its default report prints a 0.066 mm depth resolution next to an SNR for a 3 mm voxel), as does the R7 depth-limit sweep (a 3 mm voxel at 10 mm spans 1.39 MHz). For the Marble rows in RESULTS.md the 2 mm bin at 9 mm spans 86 kHz, so SNR 3.55 is overstated by 2.9-8.6x. All these defaults use barrel magnet + spiral coil with use_vector_reciprocity=False; the same profile with True returns SNR 0.0, which RESULTS.md:125 itself lists. The default barrel also has its sweet spot at 5.18 mm and 147 mT (not 50 mT at 20 mm as the validator docstrings say), and validate_sweet_spot_milestone() on defaults returns False.",
+   "fix": "Derive the excited slice from bandwidth and local gradient, dz = BW/(gamma*|dB0/dz|), capped at the requested bin, or set the noise bandwidth to gamma*|G|*dz; cap bandwidth by the coil's f0/Q; count frequency steps in the scan time; flag depths that share a Larmor frequency. Make vector reciprocity the default, default to a magnet/coil pair that has signal, and pass the flag through snr_vs_depth and compute_depth_limit. Tests: SNR per unit depth invariant under bin refinement at fixed bandwidth; zero SNR when B1 is parallel to B0.",
+   "effort": "M",
+   "confidence": "high",
+   "severity": "high"
+  },
+  {
+   "title": "Mu-metal shield model ignores saturation and is fed a stray field far below the Marble magnet's; the 61.2 dB figure quoted in four hardware documents is not achievable",
+   "repo": "both",
+   "files": [
+    "twin:src/nv_maser/physics/shielding.py",
+    "twin:scripts/real_3d_shimming_study.py",
+    "twin:src/nv_maser/physics/disturbance.py",
+    "twin:src/nv_maser/physics/probe.py",
+    "twin:docs/RESULTS.md",
+    "hardware:docs/SUBSYSTEMS.md",
+    "hardware:assembly/phase1-maser-assembly.md",
+    "hardware:cad/probe-housing/README.md",
+    "hardware:docs/plans/phase0-1-build-plan.md"
+   ],
+   "kind": "physics-error",
+   "evidence": "scripts/real_3d_shimming_study.py:141 calls compute_shielding(0.030, MuMetalShellConfig(inner_radius_mm=27, thickness_mm=1)) and gets S = 1149, 61.2 dB, 26 uT, with constant mu_r = 50,000 (shielding.py:141-163). A thin high-permeability sphere must carry 3*B0*pi*r^2 of flux through 2*pi*r*t of wall, so B_wall = 1.5*B0*r/t = 1.24 T, above mu-metal saturation (about 0.75-0.8 T); the wall stays under 0.6 T only for an external field below 14.5 mT. The incident field is also understated. magpylib on the repo's own Marble magnet (947 g, all three blocks polarised +x, 146 A m2) gives 323 mT at 50 mm along x (the script's stated geometry, where the 54 mm can would overlap the block whose edge is at 38.8 mm), 65 mT at 50 mm along y and 35 mT at 100 mm: wall flux densities of 1.4-13 T. ImagingMagnetDisturbanceConfig defaults to a 150 g z-oriented dipole (20.7 A m2). probe.compute_stray_field_rms ignores magnet_type (56.6 mT for barrel and Marble alike) and ring polarity (summed volume 5.9e-5 m3 against a net 1.05e-5 m3). The multilayer product (shielding.py:216-254) omits the 1-(R1/R2)^3 coupling factor: the default two-layer case reads 129.0 dB against 125.0 dB, and the docstring calls the product conservative. The hardware repo repeats 61.2 dB at docs/SUBSYSTEMS.md:68, assembly/phase1-maser-assembly.md:32-33, cad/probe-housing/README.md:7 and docs/plans/phase0-1-build-plan.md:37-39.",
+   "fix": "Add a wall flux-density check with a B-H curve (mu_r(B) and saturation) and return a saturated flag and effective shielding factor. Compute the incident field and its gradient from the actual magnet model at the actual maser position with magpylib instead of a hard-coded 30 mT. Use the coupled-shell formula for multiple layers. Then size a two-stage shield (outer high-saturation steel, inner mu-metal) or move the maser, and mark the hardware figures as unverified until that is done. Tests: reported attenuation drops once B_wall exceeds saturation.",
+   "effort": "M",
+   "confidence": "high",
+   "severity": "high"
+  },
+  {
+   "title": "Headline Track-1 SNR rows: CPMG saturation uses the full TR, pre-polarisation time is missing from scan time, and the 0.35 T pulse has no feasibility model",
+   "repo": "both",
+   "files": [
+    "twin:src/nv_maser/physics/pulse_sequence.py",
+    "twin:src/nv_maser/physics/snr_calculator.py",
+    "twin:src/nv_maser/physics/depth_profile.py",
+    "twin:docs/RESULTS.md",
+    "hardware:docs/SUBSYSTEMS.md"
+   ],
+   "kind": "physics-error",
+   "evidence": "simulate_cpmg uses sat = 1 - exp(-TR/T1) (pulse_sequence.py:290-291; same in depth_profile.py:217-233), although longitudinal magnetisation only recovers after the last refocusing pulse. For the published case (64 echoes at 1 ms, TR 100 ms, T1 600 ms) recovery lasts 36 ms: 0.058 instead of 0.154, a 2.64x overstatement (7.80 becomes 2.96; 108.9 becomes 41). There is no check that the train fits in TR: n_echoes = 2000 (2 s) with TR = 100 ms is accepted. With prepolarization_tesla set, the 500 ms build-up factor and the TR = 100 ms saturation factor are both applied (snr_calculator.py:268-276, :302-314) and scan_time_s = n_averages*TR (:412), so 25.6 s is reported for 256 shots that each contain a 500 ms pulse (at least 144 s). mri_forward_3d.py:464 does add the 500 ms, so the two modules disagree. A 0.35 T field at 15 mm depth from a single-sided coil needs at least 21,700 ampere-turns (best loop radius 21 mm), a multi-kW load, and nothing models it; RESULTS.md:147 qualifies only the 77 K row and hardware docs/SUBSYSTEMS.md:121 reserves 'space for a coil'.",
+   "fix": "Use sat = 1 - exp(-(TR - t_last_refocus)/T1) and validate te_first + (N-1)*ESP < TR. When pre-polarising, drop the TR saturation factor, define the repetition as pre-pol + ramp + echo train, and report that as scan time in both modules. Add a pre-polarisation coil model (ampere-turns, resistance, I2R, temperature rise, ramp-down time against T1) and make the SNR rows conditional on it. Regenerate the RESULTS.md table.",
+   "effort": "S for timing, M for the coil model",
+   "confidence": "high",
+   "severity": "high"
+  },
+  {
+   "title": "signal_chain budget: ADC noise neither input-referred nor bandwidth-scaled, emission power 2e4 times the Maxwell-Bloch result, coupling beta used as a multiplier",
+   "repo": "nv-maser-twin",
+   "files": [
+    "twin:src/nv_maser/physics/signal_chain.py",
+    "twin:src/nv_maser/physics/sensitivity.py",
+    "twin:docs/RESULTS.md"
+   ],
+   "kind": "physics-error",
+   "evidence": "With defaults, P_quant = P_FS/(1.5*4^bits) = 2.5e-13 W (signal_chain.py:184-204) is added to thermal and amplifier terms of 5e-18 W in 1 kHz (:324-330): it is 4.8e4 times larger and gives T_sys = 1.8e7 K. lna_gain_db is never read. Referred to the LNA input and scaled by BW/(fs/2) the ADC term is 0.4-4 K. compute_maser_emission_power (:92-140, hbar*omega*Gamma_h*N*eta) gives 55 uW (-12.6 dBm), which is 10.5 times the photon-number bound of a fully absorbed 2 W pump (5.2 uW) and 2.2e4 times compute_steady_state_power (2.45 nW). Line 316 multiplies by coupling_beta, so beta = 2 extracts 200% (the config text says beta/(1+beta)). The 78.6 dB in RESULTS.md:93 survives only because a 2.7e4 signal error and a 4.8e4 noise error cancel. The Friis 'gain' is P_out/(k*T_maser*B) (:337-350) and quantum_advantage_db evaluates to 82.3 dB where ADR-010 says about 35 dB. Maser output power differs by five to six orders across the code base: 55 uW here, 10 uW default in direct_nv_readout.py:57, 2.45 nW and 15 nW from Maxwell-Bloch, -69.5 dBm in the hardware build plan.",
+   "fix": "Refer ADC noise to the input: P_FS/(1.5*4^bits) * (2B/fs) / G_chain, with fs and stage gains in SignalChainConfig. Take signal power from the Maxwell-Bloch or amplifier result as the single source of truth and assert it against the pump-photon bound. Use beta/(1+beta). Pass maser gain explicitly. Regression test: budget power equals Maxwell-Bloch power times beta/(1+beta) times insertion loss.",
+   "effort": "M",
+   "confidence": "high",
+   "severity": "high"
+  },
+  {
+   "title": "SNR budget ignores maser and LNA noise in the passive-mixer chain; the Friis system temperature it computes is never used",
+   "repo": "nv-maser-twin",
+   "files": [
+    "twin:src/nv_maser/physics/snr_calculator.py",
+    "twin:src/nv_maser/physics/up_conversion.py"
+   ],
+   "kind": "bug",
+   "evidence": "snr_calculator.py:369-381 sets noise_total_v = sqrt(noise_coil^2 + 4kT_mixer*R*BW). There is no T_maser/G_mixer or T_LNA/(G_mixer*G_maser) term, while t_sys from friis_system_temperature_with_mixer (:372-378) is only reported. Run at 15 mm: SNR per shot is 0.0340 for T_maser of 5 K, 132 K and 5,700 K alike, while the reported T_sys goes from 1,862 K to 27,301 K. The parametric branch (:356-367) includes the maser term but not the LNA. For Q_m >= Q0 the infinite noise temperature is replaced by 0 K (:344-345), which gives the best maser_advantage_db (0.97 dB) where the maser has no gain. maser_advantage_db also leaves out the up-converter the maser cannot work without. The depth-profile path uses coil noise only.",
+   "fix": "Set noise_total^2 = noise_coil^2 + 4k(T_sys - T_coil)*R*BW with T_sys from the Friis function in both branches; propagate infinity (SNR 0) instead of substituting 0 K; redefine or drop maser_advantage_db in favour of the full-chain ratio; use the same receiver noise in simulate_depth_profile. Test: SNR strictly decreases as T_maser rises.",
+   "effort": "S",
+   "confidence": "high",
+   "severity": "medium"
+  },
+  {
+   "title": "Quantum-noise model omits the thermal photons of the 300 K cavity (about 4,250 against n_sp = 1.5)",
+   "repo": "nv-maser-twin",
+   "files": [
+    "twin:src/nv_maser/physics/quantum_noise.py",
+    "twin:src/nv_maser/physics/stability.py",
+    "twin:src/nv_maser/physics/sensitivity.py",
+    "twin:src/nv_maser/physics/signal_chain.py"
+   ],
+   "kind": "physics-error",
+   "evidence": "quantum_noise.py:224-260 and :289-318 use n_sp alone: linewidth = (kappa/2pi)*n_sp/(2N) and T_noise = hbar*omega*n_sp/k = 0.106 K. At 1.47 GHz and 300 K the mode holds n_th = 4,252 thermal photons, and every loss channel at bath temperature injects them (the same physics as Wang Eq. 4 in signal_chain.py, which gives 132 K or more). Including them multiplies the linewidth by 2,836 (default run: 2.0e-5 Hz becomes 0.057 Hz), so the Schawlow-Townes sensitivity and every Allan-deviation curve in stability.py are 53 times too optimistic and phase noise is 34.5 dB too low. Knock-on effects: compute_friis_system_temperature returns 0.106 K, and the default run reports a Friis floor of 1.1 fT/rtHz below the 'fundamental' Schawlow-Townes floor of 64 fT/rtHz. Smaller convention slips in sensitivity.py: fields documented as one-sided spectral densities use the 1 s Allan convention (a factor sqrt 2), and allan_deviation_1s_t is documented as eta/sqrt(2pi) but returns eta.",
+   "fix": "Use n_sp + n_th weighted by the loss channels (or equivalently T_a from Eq. 4) in the linewidth, phase noise and Allan functions, keep the quantum-limited figure as a separately labelled field, and fix the spectral-density convention. Tests: the 300 K result is at least the Eq. 4 value and tends to the n_sp limit as temperature goes to zero.",
+   "effort": "S",
+   "confidence": "high",
+   "severity": "medium"
+  },
+  {
+   "title": "RF-interference and IMD3 models ignore the mixer's frequency translation: co-channel Larmor-band interference is reported as 95 dB rejected",
+   "repo": "nv-maser-twin",
+   "files": [
+    "twin:src/nv_maser/physics/rf_rejection.py",
+    "twin:src/nv_maser/physics/mixer_nonlinearity.py"
+   ],
+   "kind": "physics-error",
+   "evidence": "rf_rejection.py:341-349 compares each interferer's own radio frequency with the maser centre. An interferer at 2.129 MHz, the NMR frequency, which the coil and body pick up and the up-converter places exactly at 1.4699 GHz, returns attenuation 95.5 dB and in_readout_band False. The default interferer list (:87-97) holds only 98 MHz to 5 GHz sources, which a 2 MHz tuned coil barely couples to, and omits both the MHz band (AM and short-wave broadcast, switch-mode supplies, electrosurgery) and the cellular L-band around 1.452-1.496 GHz that covers the maser frequency (a 1.470 GHz carrier gets only 12.5 dB). In mixer_nonlinearity.py:338-352 a pair with 2*f1 - f2 = 2.129 MHz (1.500 and 0.871 MHz) is not flagged, although that product is up-converted into the maser band. Risks R6 and R9 are closed on these outputs.",
+   "fix": "Model the actual path: coil and matching transfer function, up-conversion (f to f_LO +/- f, image, RF-to-IF feed-through), maser passband, down-conversion. Evaluate interferers in the coil band and at the maser, image and LO-leak frequencies, and IMD3 products that land on the Larmor frequency. Add a body-antenna interference level and an optional reference-coil cancellation stage. Test: a 2.129 MHz tone gets 0 dB rejection.",
+   "effort": "M",
+   "confidence": "high",
+   "severity": "medium"
+  },
+  {
+   "title": "Gridding reconstruction shades the image towards the centre (normalised Gaussian kernel, no de-apodisation); Phase-6 and R8 validators cannot see it",
+   "repo": "nv-maser-twin",
+   "files": [
+    "twin:src/nv_maser/physics/reconstruction.py",
+    "twin:src/nv_maser/physics/phase6_validator.py",
+    "twin:src/nv_maser/physics/artifact_characterizer.py"
+   ],
+   "kind": "bug",
+   "evidence": "grid_kspace (reconstruction.py:288-308) forms a weight-normalised Gaussian average with sigma = kernel_width = 3 cells, which smooths k-space, and nothing divides the image by the kernel's transform. A uniform phantom through the Phase-6 pipeline (64 x 64, 64 mm field of view) comes out at 0.77 of peak 4 pixels from centre, 0.27 at 8 pixels and 0.10 at 12 pixels. Exact Cartesian samples passed through grid_kspace alone give 0.26 at 8 pixels. In the 3 mm bar phantom the outer bars reconstruct at about 2% of the central bar (0.020 against 0.89). validate_phase6_milestone() still returns closed (PSF 1.79 mm, Michelson 0.32, SNR 65 dB) because the PSF is measured only at the centre (phase6_validator.py:317-346), contrast is a global mean dominated by the centre (:349-393), and 'SNR' is peak over the spread of the darkest quartile of a noise-free image (reconstruction.py:670-689). Density compensation is also off: np.histogram2d(ix, iy, bins=[nx, ny]) (:279) bins over the data range but is indexed by grid cell; for samples confined to the central half of k-space a sample at cell 20.4 is looked up in a bin covering 26.0-26.5.",
+   "fix": "Use the sigpy NUFFT adjoint (already a dependency) or Kaiser-Bessel gridding with 2x oversampling, de-apodisation and a proper density-compensation function; pass range=[[0,nx],[0,ny]] to the histogram. Make the validator measure per-bar contrast across the field of view, flat-phantom uniformity above 0.9, off-centre PSFs, and inject noise at the SNR-budget level.",
+   "effort": "M",
+   "confidence": "high",
+   "severity": "medium"
+  },
+  {
+   "title": "Surface-coil body noise lacks N-squared scaling, so cryogenic and superconducting SNR rows are overstated by at least 2x; coil Q and bandwidth never enter",
+   "repo": "nv-maser-twin",
+   "files": [
+    "twin:src/nv_maser/physics/surface_coil.py",
+    "twin:src/nv_maser/config.py",
+    "twin:docs/RESULTS.md"
+   ],
+   "kind": "physics-error",
+   "evidence": "surface_coil.py:285 sets R_body = omega^2*mu0^2*sigma*a^3/5 with no n_turns^2 (induced EMF scales with N, dissipation with N^2); body temperature is hard-coded to 310 K. For the default 5-turn coil at 1.92 MHz the code gives 0.078 mOhm; with N^2 it is 1.94 mOhm (about 3.2 mOhm with the 1/3 coefficient usually quoted for a loop on a conducting half-space). That is negligible for 300 K copper (0.107 Ohm, +1%) but dominant for the superconducting coil model (1.8 mOhm at 77 K): total noise rises from 3.03e-10 V to 6.41e-10 V, so the RESULTS.md rows built on it (108.9 and 429.9) are overstated by 2.1x (2.6x with 1/3), before any cryostat lift-off, which is not modelled. SurfaceCoilConfig.q_factor is unused: the superconducting coil's unloaded Q of about 5,400 means a 360 Hz bandwidth and a 0.9 ms ring-down time constant against a 10 kHz readout and 1 ms echo spacing. Two further formula slips: the 'Wheeler' inductance (:234) is a single-loop formula with an extra 1/2 and diameter in place of radius (0.82 uH against 1.97 uH), and sensitivity_off_axis (:180) has the wrong sign for depths under half the radius (0.35 against an exact 1.44 at 2 mm depth, 10 mm off axis).",
+   "fix": "Use R_body = c*sigma*mu0^2*omega^2*N^2*a^3 with c about 1/3 and a lift-off factor, take body temperature from the config, add a lift-off parameter for cooled coils, report loaded Q, bandwidth and ring-down and warn when coil bandwidth is below readout bandwidth or dead time exceeds the echo time. Replace the off-axis approximation with the elliptic-integral loop field already used for the butterfly coil.",
+   "effort": "S",
+   "confidence": "high for the N-squared term, medium for the 1/3 coefficient",
+   "severity": "medium"
+  },
+  {
+   "title": "Pulse-simulation adapters: Bloch profile frequency axis is off by N/2pi, and the 'EPG' CPMG never applies the dephasing operator, so the refocusing angle has no effect",
+   "repo": "nv-maser-twin",
+   "files": [
+    "twin:src/nv_maser/physics/sigpy_adapter.py",
+    "twin:src/nv_maser/physics/epg_adapter.py",
+    "twin:src/nv_maser/physics/t1t2_estimator.py"
+   ],
+   "kind": "bug",
+   "evidence": "sigpy_adapter.py:453-456 passes x = 2*pi*df*dt to sigpy.mri.rf.abrm, which expects cycles over the whole pulse (df*dt*N). A 4 kHz, 1 ms, 256-point SLR pulse shows a 168.8 kHz half-maximum width in bloch_simulate_pulse against 4.0 kHz from a direct Bloch rotation (ratio 42, about N/2pi). In epg_adapter.py the shift operator _epg_grad (:155-180) is never called (:216-242, :278-303), so only the k = 0 state is ever populated. epg_cpmg returns exp(-t/T2) for refocusing angles from 60 to 180 degrees (first echo 0.9048 in every case), whereas EPG with dephasing gives first echoes of 0.844 / 0.679 / 0.452 / 0.226 at 150 / 120 / 90 / 60 degrees (Hennig's sin^2(alpha/2) law) and the usual odd-even oscillation. n_states and refocus_angle_deg (also exposed by t1t2_estimator.map_t2_from_cpmg) are therefore inert and the 'EPG versus analytical' cross-check is circular. In this probe the static gradient and the surface coil's B1 spread make these effects first-order; diffusion in the static gradient is also absent (at 10 T/m and 1 ms echo spacing the free-water decay rate is about 1.4e3 per second).",
+   "fix": "Pass df*dt*len(pulse) to abrm. Apply the shift operator before and after each refocusing pulse, add a flip-angle distribution across the slice and an optional per-echo diffusion factor. Tests: designed pulse bandwidth recovered within 10%; first-echo amplitude follows sin^2(alpha/2).",
+   "effort": "S",
+   "confidence": "high",
+   "severity": "medium"
+  },
+  {
+   "title": "Coil-free NV readout floor assumes 10 uW of maser output and no cavity pulling",
+   "repo": "nv-maser-twin",
+   "files": [
+    "twin:src/nv_maser/physics/direct_nv_readout.py",
+    "twin:docs/RESULTS.md"
+   ],
+   "kind": "physics-error",
+   "evidence": "direct_nv_readout.py:57 defaults maser_output_power_w to 1e-5 W, against 2.45 nW (default) and 15 nW (TiO2, 10 ppm) from the repo's Maxwell-Bloch model and above the 5.2 uW pump-photon bound. The published 2.06 fT/rtHz (reproduced) becomes 39 fT/rtHz at 15 nW and 96 fT/rtHz at 2.45 nW. The discriminator at :150-156 uses a frequency shift of gamma_e*dB, but an oscillator's frequency is pulled between cavity and spin line: d(f_osc)/d(f_spin) = cavity width/(cavity width + spin width) = 0.38 without Q-boost and 0.030 with the 20x boost (9.8 kHz cavity against a 318 kHz spin line). The boost credited with a 20x gain therefore gives about 1.5x; with pulling the thermal term alone is about 51 fT/rtHz at 10 uW and 1.3 pT/rtHz at 15 nW, which would move or remove the 448 kHz crossover in RESULTS.md:178. The thermal-photon omission above also applies to the Schawlow-Townes term. This module borders the maser-physics area and may be covered there too.",
+   "fix": "Take output power and both Q values from the maser model, include the pulling factor and the maser's frequency-modulation response bandwidth, then recompute the crossover sweep. Test: the floor stops improving once the cavity is narrower than the spin line.",
+   "effort": "S",
+   "confidence": "medium",
+   "severity": "medium"
+  },
+  {
+   "title": "'Golay figure-8' gradient efficiency is the coaxial Maxwell-pair formula and has no depth dependence",
+   "repo": "nv-maser-twin",
+   "files": [
+    "twin:src/nv_maser/physics/planar_gradient.py",
+    "twin:src/nv_maser/physics/probe.py"
+   ],
+   "kind": "physics-error",
+   "evidence": "planar_gradient.py:233-257 uses eta = mu0*N*3*a^2*d/(a^2+d^2)^(5/2) = 12.09 mT/m/A for the default spec. magpylib gives exactly 12.093 for dBz/dz at the centre of a coaxial anti-Helmholtz pair, which is what the formula describes. The co-planar counter-wound pair the module claims to model gives dBz/dx of -62 (in the coil plane), -1.5 (5 mm), +11.0 (10 mm), +7.6 (15 mm) and +4.65 mT/m/A (20 mm): 2.6 times lower than the formula at the default 20 mm target, with a sign reversal near 5 mm. The value feeds build_phase_encode_scheme and compute_probe_performance. The docstring's '0.63 mu0 N/R^2' should be 2.12, and dBz/dx is the wrong field component for the Marble magnet, whose B0 lies along x.",
+   "fix": "Evaluate efficiency by Biot-Savart at the imaging depth for the component parallel to B0 (the coil builders in mri_forward_3d.py can be reused), make depth an argument, and test against magpylib.",
+   "effort": "S",
+   "confidence": "high",
+   "severity": "low"
+  },
+  {
+   "title": "Smaller correctness bugs in MRI utilities",
+   "repo": "nv-maser-twin",
+   "files": [
+    "twin:src/nv_maser/physics/reconstruction.py",
+    "twin:src/nv_maser/physics/gain_lock.py",
+    "twin:src/nv_maser/physics/pulse_sequence.py",
+    "twin:src/nv_maser/physics/susceptibility_adapter.py"
+   ],
+   "kind": "bug",
+   "evidence": "(a) reconstruct_depth_profile estimates T2* from the signal after exponential apodisation (reconstruction.py:616-640): a true 10 ms reads 1.46 ms and 2 ms reads 0.92 ms with the default settings; without apodisation both are exact. (b) GainLockResult.lock_time_t1_units (gain_lock.py:153-159) returns microseconds, not multiples of T1. The control law adds the PI output to the previous power every step (:362-371), which is integral plus double-integral action on a static plant, with no anti-windup when the power clips, and the 'measured' quantity is the cooperativity itself. (c) simulate_spin_echo (pulse_sequence.py:227) is only correct for a 90 degree excitation, and the ernst_angle docstring gives (1-E1)/(1+E1) where the value is its square root. (d) susceptibility_adapter.py swaps the slab and sphere factors (a slab normal to B0 has no shift before the Lorentz correction, a sphere has none after it) and applies static dephasing to spin-echo signals, where it refocuses; the effect is about 2 Hz at 45 mT, so only the labels matter.",
+   "fix": "Estimate T2* from the unapodised signal; divide the lock time by T1 and switch to a positional PI with clamped integrator on a measurable observable; restrict or generalise the spin-echo formula and correct the docstring; relabel the susceptibility factors and skip dephasing for refocused sequences. One short test each.",
+   "effort": "S",
+   "confidence": "high",
+   "severity": "low"
+  }
+ ],
+ "new_capabilities": [
+  "First-principles single-sided acquisition simulator: Bloch/EPG evolution over the magpylib 3D B0 and B1 maps with finite-bandwidth pulses, slice selection by the static gradient, CPMG in grossly inhomogeneous fields (stimulated echoes, flip-angle spread, diffusion), coil Q and ring-down, and a pre-polarisation coil power model. It would output the sensitive-volume map and a self-consistent SNR, resolution and scan time, replacing the hand-set voxel, bandwidth and timing numbers and becoming the acceptance test for the Phase 4, 6 and 9 milestones.",
+  "Time-domain virtual receiver: synthesise the coil EMF (NMR signal, coil and body thermal noise, Larmor-band interference), pass it through matching and coil Q, the up-converter (gain, noise, polynomial non-linearity, LO phase noise), a regenerative maser model with regime guard, gain-bandwidth product, compression and gain drift, then LNA, down-conversion and an ADC at its real sample rate, and measure SNR against the analytic Friis budget. Include reference-coil adaptive interference cancellation and a gain lock driven by a measurable pilot tone, so risks R2, R6, R9 and R10 are answered by one model.",
+  "Uncertainty-aware imaging and quantification benchmark: a forward model on a finer grid than the reconstruction, reconstruction with imperfect or jointly estimated field maps, a singular-value encoding-quality metric usable as a design objective for magnet and gradient coils, and Cramer-Rao or Monte-Carlo propagation of the budgeted noise into T1, T2 and proton-density maps and into lesion detectability (ROC against scan time) for the fat, muscle and haemorrhage phantoms."
+ ]
+}

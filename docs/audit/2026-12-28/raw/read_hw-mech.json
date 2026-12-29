@@ -1,0 +1,254 @@
+{
+ "area_summary": "Scope: nv-maser-hardware-advance cad/, bom/, calibration/, assembly/, docs/, cross-checked against the twin (nv-maser-twin-advance). Read-only; nothing in either repo was touched. All work ran single-threaded from copies in the scratchpad.\n\nWhat passes: (a) all five generators reproduce their 12 committed .scad/.csv outputs byte-for-byte on Windows; (b) both Halbach segment tables have 2xN rows with theta = 2*phi exactly, correct radius and z; marble_blocks.csv equals the twin's MarbleMagnetConfig; (c) all four .npz files load with allow_pickle=False and match FORMAT.md keys, dtypes, shapes and axes; README uniformities reproduce (1646.4 / 0.0 / 3356.0 / 2740.1 ppm) and the 3D reference map is bit-identical to what the current twin generates; (d) all five BOM CSVs are structurally valid (7 fields, numeric), extended total $5,701.15; (e) magnet masses (32.4 g, 947 g), shim coil R/L (0.32 ohm, 11.7 uH) and Gx efficiency (1.33 mT/m/A at 15 mm) check out.\n\nWhat does not: the drawings are not yet parts. Rendering every .scad with the installed OpenSCAD nightly and analysing the meshes shows the housing is two unconnected bodies, the imaging-magnet centre pocket and both gradient grooves are sealed internal voids, and the Halbach pockets are blind with a negative inner wall. Three physics-level problems sit underneath: the cavity pucks are sized from a wrong eigen-equation in the twin (an independent validated solver puts them at 1.416 and 1.253 GHz, not 1.470), the Halbach pockets cannot hold standard bars at the 2*phi orientation (46.1 mT and 276 uT std if built as drawn), and neither diamond cut in the sourcing note has an NV axis along the transverse B0. The six items already listed under \"Check before you order parts\" in the hardware README were confirmed and are not repeated, except where the root cause differs.\n\nAlso note: the twin's config/default.yaml, which hardware AGENTS.md:13 calls canonical, still describes a different device (8-segment 7/15 mm ring, 6 mm coils at 5 ohm/100 uH, Q 10,000, 0.5 cm3, 0.6 ppm NV); the values the hardware actually uses live in Python dataclass defaults.\n\nReusable prototypes written during the audit (scratchpad, not in either repo; may be cleared on reboot): scratch:scripts/te01_fd.py (axisymmetric TE0n eigen-solver), scratch:scripts/te01_post.py (Q and mode volume from the field), scratch:scripts/stl_shells.py (connected bodies and enclosed voids from STL), scratch:scripts/sort_place.py (magnet sort-and-place optimiser), scratch:scripts/yield_check.py (tolerance Monte Carlo), scratch:scripts/stray_check.py (stray field and shield numbers).",
+ "findings": [
+  {
+   "title": "Cavity pucks are sized from a wrong TE01-delta eigen-equation: as drawn they resonate near 1.416 GHz (TiO2) and 1.253 GHz (SrTiO3), not 1.470 GHz",
+   "repo": "both (nv-maser-twin code, nv-maser-hardware CAD and docs)",
+   "files": [
+    "twin:src/nv_maser/physics/cavity_geometry.py:11",
+    "twin:src/nv_maser/physics/cavity_geometry.py:185",
+    "twin:src/nv_maser/physics/cavity_geometry.py:255-258",
+    "twin:src/nv_maser/physics/cavity_geometry.py:49-77",
+    "twin:tests/test_cavity_geometry.py:22-43",
+    "hardware:cad/cavity/generate_cavity_cad.py:14",
+    "hardware:cad/cavity/generate_cavity_cad.py:53-55",
+    "hardware:cad/cavity/generate_cavity_cad.py:83",
+    "hardware:cad/cavity/generate_cavity_cad.py:95-116",
+    "hardware:cad/cavity/README.md:6-14",
+    "hardware:docs/SUBSYSTEMS.md:75-80",
+    "hardware:README.md:68-69"
+   ],
+   "kind": "physics-error",
+   "evidence": "(1) The radial condition coded at line 258 is J0(u)/(u*J1(u)) + [K0(w)+R*I0(w)]/(w*[K1(w)-R*I1(w)]) = 0 with u = k_r*a, w = q*a. Continuity of E_phi and H_z at r = a gives the textbook TE0n condition u*J0(u)/J1(u) + w*[K0(w)+R*I0(w)]/[K1(w)-R*I1(w)] = 0; u and w are on the wrong side. (2) Exactly separable test (dielectric rod spanning the full cavity height, beta = pi/H): an independent finite-volume solve of the exact scalar E_phi equation agrees with the textbook form to 0.007% or better, while the coded form is +3.6% (eps 85, a 15.45, b 16.5), +30.4% (eps 300, a 6.885, b 15) and +29.3% (eps 38). (3) The independent solver reproduces the analytic empty TE011 cavity to -3 ppm in frequency, mode volume 2.1940 vs 2.1939 cm3 and Q 25,877 vs 25,824, and the Kajfez-Guillon fit for isolated eps 38-45 resonators to +0.5..+2.1%, where the twin's solver is +18..+25%. (4) Committed parts: TiO2 r 15.45 / h 16 in R16.5 x H24: twin 1.4589 GHz, independent solve 1.4139 GHz solid and 1.4162 GHz with the drawn 4.4 mm bore (54 MHz low, about 170 loaded linewidths). SrTiO3 r 6.885 / h 10 in R15 x H24: twin 1.4794 GHz, independent 1.2355 solid and 1.2534 GHz with bore (217 MHz low, -14.7%). Mode volume with bore is 2.42 and 0.545 cm3 against the documented 1.96 and 0.32, so the SrTiO3 fill factor is 0.0083, not 0.0142. (5) The bore is drawn at r = 2.2 mm (docstring says 3.2 mm diameter) and is not modelled by the twin: +2.3 MHz for TiO2, +18 MHz for SrTiO3. (6) Every .scad header prints \"f0 = 1.4700 GHz\" from a literal string, including the legacy part, while SUBSYSTEMS.md lists 1.459 / 1.479. (7) The twin's cavity tests only compare the solver with itself, so nothing could catch this.",
+   "fix": "Twin: replace line 258 with u*j0a/j1a + w*(k0a + r_term*i0a)/(k1a - r_term*i1a) where u = kr_try*a and w = q*a, and correct both docstrings. Add benchmark tests: full-height rod against the exact case, Kajfez-Guillon cases within 3%, TE011 limit. The corrected separable model is exact for the near-filled TiO2 case but still +2.4% on SrTiO3 (+7% on a flat eps 38 puck), so add an axisymmetric reference solver that also models the bore (prototype is about 60 lines, 3 s per solve) and take final dimensions from it. Re-derived values, bore included: SrTiO3 r_diel about 5.66 mm (h 10, R15 x H24; Q0 about 3250, V_mode 0.39 cm3), or shrink the can to R12 x H20 (26 mm OD) with r_diel about 5.80 mm and Q0 about 3130, which frees 3 mm of radius for the shim former; TiO2 r_diel about 12.87 mm in R16.5 (Q0 about 9100) or 13.53 mm in R16.0 (Q0 about 8000); no TiO2 solution exists in R15 x H24. Hardware: generate_cavity_cad.py should read dimensions and the computed f0 from the solver output instead of literals. Add a tuning element and size it from the solver: -2.2 MHz per 10 um of SrTiO3 radius, -7.3 MHz per +1% eps_r, but only about -1 MHz per +1 mm of lid height, so the lid is not a usable tuner. State SrTiO3 thermal drift in the docs (Curie-Weiss gives roughly +2.8 MHz/K against a 0.69 MHz loaded linewidth).",
+   "effort": "M",
+   "confidence": "high (equation error demonstrated three independent ways; exact re-tuned radii assume the preset permittivities)",
+   "severity": "critical"
+  },
+  {
+   "title": "Halbach jig cannot be assembled and cannot hold standard bars in the Halbach orientation",
+   "repo": "nv-maser-hardware (twin's block model has the same assumption)",
+   "files": [
+    "hardware:cad/maser-halbach/generate_halbach_jig.py:35-46",
+    "hardware:cad/maser-halbach/generate_halbach_jig.py:91-93",
+    "hardware:cad/maser-halbach/generate_halbach_jig.py:118",
+    "hardware:cad/maser-halbach/generate_halbach_jig.py:128-135",
+    "hardware:cad/maser-halbach/generate_halbach_jig.py:161-168",
+    "hardware:cad/maser-halbach/halbach_16seg_jig.scad:23",
+    "hardware:cad/maser-halbach/halbach_16seg_jig.scad:33-40",
+    "hardware:cad/maser-halbach/halbach_24seg_jig.scad:33-40",
+    "hardware:bom/mechanical/maser_halbach_bom.csv:2",
+    "hardware:assembly/phase1-maser-assembly.md:14-17",
+    "twin:src/nv_maser/physics/halbach_3d.py:206-215"
+   ],
+   "kind": "bug",
+   "evidence": "From an OpenSCAD render plus mesh analysis and magpylib. (a) Orientation: pockets are cut as rotate(phi) translate(r_mid) cube, so every pocket is radially aligned. The magnetisation must point at 2*phi, which is phi relative to the bar's own faces (0, 22.5, 45, 67.5 degrees and so on). The twin models exactly that: polarisation at local angle phi in a block rotated by phi. That needs three custom obliquely magnetised part types, but the BOM buys one through-thickness part and the assembly guide tells the builder to align each bar to the table angle, which the pocket does not allow. With the BOM bar in these pockets at the nearest 90-degree orientation the field is 46.13 mT with 275.8 uT std over +/-3 mm (24 times the 11.36 uT masing limit) and the NV line is 108 MHz off. Rotating each pocket to 2*phi with the standard bar gives 49.988 mT and 3.33 uT, the same as the twin (49.986 mT, 3.36 uT). (b) No way in: the top face has vertices only at r = 19.01 and 26.0; pockets sit behind 1.96 mm end walls and a 4.96 mm mid web. (c) No inner wall: bore radius is r_mid - t/2 = 19.01 mm while the pocket inner face is at 18.99 mm, a wall of -0.02 mm. Each pocket breaks into the bore through a 1.2-1.7 mm slit and the lip is at most 0.04 mm. Force calculation: the bars at phi = 0 and 180 degrees are pulled inward with 0.50 N (50 times their weight), torque reaches 7.8 N*mm, the two rings repel with 2.8 N. (d) The generator checks only the tangential web; shim_liner_radius_mm is never used; the 4 mm side ports leave 0.48 mm webs to the pocket ends. (e) The 24-segment variant with standard 2x3 bars rotated to 2*phi gives 12.8-16.4 uT std before any tolerance, already over the limit.",
+   "fix": "Generator: cut each pocket as rotate(phi) translate(r_mid) rotate(phi) cube so the bar's magnetisation axis sits at 2*phi; add a pocket-rotation and polarity-key column to the CSV and an engraved arrow per pocket. Make it two open-top trays plus a spacer ring that carries the ports, with bolted caps. Constrain the bore to r_mid - s/sqrt(2) - 1.0 mm wall (17.3 mm for 3.04 mm pockets) and assert radial wall, end wall and port web of at least 0.8 mm. Twin: build the blocks rotated by 2*phi with polarisation along the block axis so the simulated magnet is the part that gets built. Re-tune r_mid and gap for the 24-segment variant or drop it. The smaller bore fits the re-tuned SrTiO3 cavity in a 26 mm can (see the cavity finding).",
+   "effort": "M",
+   "confidence": "high",
+   "severity": "critical"
+  },
+  {
+   "title": "Stated 76% build yield depends on 0.5 degree magnetisation-angle and 0.02 mm position scatter that the build procedure never controls; sorting on strength alone gives 12-35%",
+   "repo": "both",
+   "files": [
+    "hardware:assembly/phase1-maser-assembly.md:11-13",
+    "hardware:docs/plans/phase0-1-build-plan.md:21-26",
+    "hardware:README.md:66-67",
+    "hardware:cad/maser-halbach/generate_halbach_jig.py:35",
+    "hardware:cad/imaging-magnet/marble_blocks.csv:2-4",
+    "twin:src/nv_maser/physics/halbach_3d.py:69-72",
+    "twin:src/nv_maser/physics/halbach_3d.py:160",
+    "twin:scripts/real_3d_shimming_study.py:66-70"
+   ],
+   "kind": "inconsistency",
+   "evidence": "Monte Carlo with the twin's own magnet model, least-squares shimmer and 11.36 uT criterion, 40 seeds per tier: 0.5% / 0.5 deg / 0.02 mm gives 77.5% (reproduces the README); strength scatter alone at 0.5% gives 100%; position alone at 0.05 mm gives 90%; angle alone gives 40% at 1.0 deg and 5% at 1.5 deg; 0.5% / 1.0 deg / 0.05 mm gives 25%; 0.5% / 1.5 deg / 0.05 mm gives 2.5%; 0.5% / 3 deg / 0.07 mm gives 0%. Angle error dominates, yet assembly step 1.2 sorts only flux magnitude, and calls it \"axial dipole flux\" for bars that are magnetised across 3 mm. The 0.02 mm figure is the pocket clearance, reused as position tolerance; catalogue bars are normally +/-0.1 mm, so oversize bars will not enter a 3.04 mm pocket and undersize ones float by up to 0.07 mm. Separately, B0 is linear in remanence: the ring uses 1.40 T and the imaging magnet 1.45 T for the same N52 grade (grade range 1.43-1.48 T; recoil permeability of about 1.05, which magpylib does not model, takes roughly 2% back). That leaves about +/-2-3% (1-1.5 mT, 30-45 MHz) of uncertainty; 1.45 T gives 51.77 mT and 1419 MHz. All eight shim coils at 1 A (2.6 W) can move the mean field by only 0.445 mT (0.89%). dB0/dr_mid is -5.34 mT/mm, so a 0.1% print-scale error is 3 MHz; magnet temperature moves the NV line by +1.68 MHz/K.",
+   "fix": "Twin: add a commercial tier (1% / 1-1.5 deg / 0.05-0.1 mm) to the study and quote yield per tier in the README; take remanence from a measured-lot parameter and model recoil permeability (magpylib-material-response). Hardware: measure every bar's moment vector on three axes, then assign bars to slots with a sort-and-place optimiser. Prototype result on 24 simulated lots of 45 bars at 1% / 1 deg / 0.05 mm: yield 12.5% with strength sorting, 45.8% with sort-and-place; median shimmed std 16.6 to 11.5 uT; peak shim current 0.70 to 0.26 A (small sample, yields are +/-10 points). Replace the 0.02 mm clearance with datum-face pockets and a wedge or spring. Give the generator a measured-remanence input that re-solves r_mid and gap (20.84 mm for 1.45 T). If more than 90% yield is needed, add a passive shim-magnet tray or more shim terms.",
+   "effort": "L",
+   "confidence": "high for the sensitivity result; medium for the assumed commercial angle and size tolerances",
+   "severity": "high"
+  },
+  {
+   "title": "Diamond cut, B0 direction and pump port are mutually inconsistent: neither offered plate has an NV axis along the transverse B0, and the laser port faces the side of the puck",
+   "repo": "nv-maser-hardware",
+   "files": [
+    "hardware:docs/SUBSYSTEMS.md:139",
+    "hardware:docs/research/diamond-and-cavity-sourcing.md:14-15",
+    "hardware:cad/cavity/generate_cavity_cad.py:70-72",
+    "hardware:cad/cavity/generate_cavity_cad.py:79-85",
+    "hardware:cad/maser-halbach/generate_halbach_jig.py:120-125",
+    "hardware:bom/mechanical/maser_halbach_bom.csv:5",
+    "twin:config/default.yaml:55",
+    "twin:config/default.yaml:86"
+   ],
+   "kind": "inconsistency",
+   "evidence": "The ring's field is across the bore (centre B = 49.98 mT along x), the cavity axis is the bore axis, and SUBSYSTEMS.md puts the plate thickness along the cavity axis, so B0 lies in the plane of the plate. For a {100} plate every in-plane direction is at least 35.3 degrees from all four NV axes; for a {111} plate at least 19.5 degrees. Spin-1 Hamiltonian at 49.986 mT: 0 deg gives 1469.1 MHz; 19.47 deg gives 1706.9 MHz; 35.26 deg gives 2129.3 MHz; 54.74 deg gives 2720.2 MHz. Neither plate named in the sourcing note has a transition within 237 MHz of the cavity. Only a {110} plate with its in-plane <111> clocked to x works, and the clocking matters: 1 deg is +0.7 MHz, 2 deg +2.8 MHz, 3 deg +6.2 MHz. Pump path: the only optical openings are 2.4 mm holes on the midplane along +/-y. They look at the cylindrical side of the puck (13.3 mm of TiO2 or 4.7 mm of SrTiO3 with no radial hole, about 17-21% reflection per surface) and at the 0.5 mm edge of the plate. For the twin's 1.5 mm 1/e2-radius beam a 2.4 mm port passes 72%, so 0.56-1.1 W of a 2-4 W beam lands on copper, and edge-on overlap with the plate is 25% against 91% on the 3x3 face. Absorption length at 10 ppm is 0.18 mm, which fits pumping through the 0.5 mm face, not through 3 mm from the edge. The twin's 3.1 C/W thermal path assumes a copper pedestal that is not drawn.",
+   "fix": "Specify the diamond as {110}-faced (or define a tilted or edge-on mount) with the <111> direction marked, add a clocking feature good to 1 degree, and put this in the RFQ line before quotes go out. Move the pump to an axial hole in the cavity lid and the shield cap, at least 4.6 mm for a 1.5 mm beam radius or state a smaller beam; an on-axis hole costs TE01-delta no Q because wall currents vanish there. Remove or repurpose the midplane optical ports. Draw the diamond mount (sapphire on the axis, not copper) and recompute the thermal resistance.",
+   "effort": "M",
+   "confidence": "high",
+   "severity": "high"
+  },
+  {
+   "title": "Probe housing renders as two unconnected bodies with an uncapped maser bay; the stack-up puts the sweet spot 8 mm under the skin and the drawn parts already weigh 1.68 kg",
+   "repo": "nv-maser-hardware",
+   "files": [
+    "hardware:cad/probe-housing/generate_probe_housing.py:39-49",
+    "hardware:cad/probe-housing/probe_housing.scad:2",
+    "hardware:cad/probe-housing/probe_housing.scad:22-32",
+    "hardware:README.md:70-76",
+    "hardware:docs/SUBSYSTEMS.md:16-18",
+    "twin:src/nv_maser/physics/mri_forward_3d.py:50"
+   ],
+   "kind": "bug",
+   "evidence": "Mesh analysis of the render finds two shells: a box at z 0-50 mm (68.9 cm3) and a tube at z 53-132 mm (85.2 cm3). The bay cut is centred at h_lower/2 + wall with height h_lower, so it removes z 3-53; that swallows the whole r = 34 mm tube cross-section for 3 mm and leaves the box with no top. The maser bore is cut through the full tube height, so there is no rear wall, and the cable-gland cylinder (r = 8 at z 124-136) subtracts from air. Lower bay is 86 x 74 x 47 mm: the imaging-magnet jig (85.69 x 71.5 x 42.9) fits with 0.15 mm per side in x and leaves 4.1 mm in z for a 4 mm gradient plate plus the RF board. Depth: the twin evaluates the field 15 mm from the magnet face with all coils in the face plane. The gradient plate (4 mm) and housing floor (3 mm) put the skin at 7 mm, so the 45.1 mT, 5,270 ppm point is 8 mm deep in tissue. At 15 mm of tissue the field is 44.1 mT with -0.35 T/m and 47,550 ppm over a 6 mm sphere. Mass from rendered volumes: magnets 980 g, housing 185 g (polycarbonate), imaging-magnet jig 160 g, gradient plate 130 g, Halbach jig 44 g, cavity copper 49 g, shield can 110 g, windings 26 g: 1.68 kg before boards, optics and cables, against a 1.5 kg target. The header comment says 88 x 88 x 135; the real envelope is 92 x 80 x 132.",
+   "fix": "Rewrite the generator around an explicit stack-up table (floor, RF board, gradient plate, magnet jig, separation, shield, cap) with assertions. Add the shoulder that joins bay and tube, a rear cap with a real gland, a lid split and fastener bosses. Make depth skin-referenced in README and SUBSYSTEMS, then either thin the front stack (RF coil in the 7.6 mm recess over the centre block, gradient windings on a flex of 1.6 mm or less) or re-optimise the magnet for 15 mm below the skin. Generate a mass and centre-of-gravity table from the rendered volumes and fail the check above 1.5 kg.",
+   "effort": "M",
+   "confidence": "high",
+   "severity": "high"
+  },
+  {
+   "title": "Shield figures are for a sphere and ignore saturation: at the housing's separation the imaging magnet applies 17-54 mT to a 1 mm mu-metal can that saturates near 14 mT",
+   "repo": "both",
+   "files": [
+    "hardware:bom/mechanical/maser_halbach_bom.csv:9",
+    "hardware:docs/SUBSYSTEMS.md:68",
+    "hardware:docs/SUBSYSTEMS.md:105",
+    "hardware:docs/plans/phase0-1-build-plan.md:36-40",
+    "hardware:assembly/phase1-maser-assembly.md:32-33",
+    "twin:src/nv_maser/physics/shielding.py:101",
+    "twin:src/nv_maser/physics/shielding.py:309-352",
+    "twin:scripts/real_3d_shimming_study.py:142"
+   ],
+   "kind": "physics-error",
+   "evidence": "The study script calls MuMetalShellConfig(inner_radius_mm=27, thickness_mm=1) and inherits shell_shape=\"sphere\": attenuation 1149 (61.2 dB) and 82.7 g, exactly the numbers in the hardware BOM and docs. The same module gives 58.9 dB and 110-124 g for the cylinder the BOM actually describes. shielding.py has no saturation term. Field of the twin's imaging magnet on the axis behind it: 55.9 mT at 71 mm from the patient face, 39.3 mT at 80 mm, 27.7 mT at 90 mm, 18.9 mT at 102 mm; the committed housing puts the maser centre 72-106 mm back. Unshielded, the field varies by 1.45 mT std across the 3 mm diamond (29,000 ppm against a 227 ppm limit). A thin high-permeability shell concentrates flux to about 1.5*B*r/t (sphere) or 2*B*r/t (cylinder, transverse field): 30 mT becomes 1.2-1.7 T in a 1 mm wall against a saturation of about 0.75 T, so the shell stops shielding above roughly 14-18 mT. The can's pull on the imaging magnet and its effect on the sweet spot are not modelled anywhere.",
+   "fix": "Twin: make the cylinder the default for the can, add a saturation check that warns or raises when the wall flux density exceeds saturation, and take the incident field from the magnet model instead of a fixed 30 mT. Hardware: correct the BOM and doc numbers; design a two-layer shield (outer 2-3 mm low-carbon steel or cobalt-iron to carry the flux, inner mu-metal) or increase the separation; clock the ring so its B0 is perpendicular to the stray field, which makes the sensitivity second order. Confirm with a nonlinear magnetostatic finite-element run that includes the effect on the sweet spot.",
+   "effort": "L",
+   "confidence": "high for the sphere/cylinder mix-up and the stray-field values; medium for the exact saturation threshold (thin-shell uniform-field estimate)",
+   "severity": "high"
+  },
+  {
+   "title": "Imaging-magnet jig: the centre-block pocket is a sealed internal void, and nothing is designed to hold block forces of 267-399 N",
+   "repo": "nv-maser-hardware",
+   "files": [
+    "hardware:cad/imaging-magnet/generate_marble_jig.py:33-35",
+    "hardware:cad/imaging-magnet/generate_marble_jig.py:53-55",
+    "hardware:cad/imaging-magnet/marble_3block_jig.scad:17-19",
+    "hardware:cad/imaging-magnet/marble_blocks.csv:2-4",
+    "hardware:cad/imaging-magnet/README.md:9-12"
+   ],
+   "kind": "bug",
+   "evidence": "Mesh analysis: an enclosed void at x +/-11.91, y +/-31.8, z -39.4 to -7.1 mm (48.9 cm3) under 7.1 mm of solid material and closed in y by 3.95 mm walls, so the centre block cannot be inserted. Force calculation on the three blocks: the centre block is pushed toward the patient side with 267 N; each outer block is pulled inward with 399 N and downward with 134 N (block weights are 3-3.5 N; forces sum to zero as they should). The outer pockets are open-topped with no lid. There is no BOM for 947 g of custom blocks (18.71 x 63.5 x 33.32 and 23.72 x 63.5 x 31.30 mm, magnetised through the short x dimension) and no assembly procedure for this magnet. The CSV says \"+X (1.45 T)\" and the docs say B0 is along +X; with +X blocks the field at the sweet spot is 45.1 mT along -X.",
+   "fix": "Generator: open the centre pocket through the floor with a bolted base plate, or from the top with a structural recess cap; add a bolted non-magnetic lid; size webs, caps and fasteners for at least twice the computed loads and emit a forces table next to the CSV. Add an imaging-magnet BOM (stacks of catalogue blocks or a custom quote) and an insertion procedure that uses a screw press. Correct the field sign in the docs.",
+   "effort": "M",
+   "confidence": "high",
+   "severity": "high"
+  },
+  {
+   "title": "Gradient plate: winding grooves are sealed voids, the Gy and pre-polarisation features are not drawn, and a 0.35 T pre-polarisation coil is not possible in this plate",
+   "repo": "nv-maser-hardware (Gy routing also in the twin)",
+   "files": [
+    "hardware:cad/gradient-coils/generate_gradient_coils.py:5-8",
+    "hardware:cad/gradient-coils/generate_gradient_coils.py:34-42",
+    "hardware:cad/gradient-coils/planar_gradients.scad:14-22",
+    "hardware:cad/gradient-coils/README.md:6-10",
+    "hardware:docs/SUBSYSTEMS.md:120-124",
+    "hardware:assembly/phase1-maser-assembly.md:53-58",
+    "twin:src/nv_maser/physics/mri_forward_3d.py:62-68",
+    "twin:src/nv_maser/physics/mri_forward_3d.py:279-300"
+   ],
+   "kind": "bug",
+   "evidence": "Mesh analysis: two enclosed annular voids at z -0.8 to +0.8 mm inside the 4 mm plate, because the groove cylinders use center = true; no wire can be laid in them. The docstring promises Gy butterfly channels and a pre-polarisation bay; the drawing has neither. In the twin the four Gy loops have conductors along x = 0 and y = +/-2 mm, straight through the 34 mm RF aperture (12 conductors on the centre line), where the plate has a hole and the RF coil sits. The Gx numbers are right: 1.335 mT/m/A at 15 mm from the coil plane (1.53 at 13 mm); the axial field is nulled at the coil plane, not at depth (38 uT/A at 15 mm, harmless). Pre-polarisation: a flat coil of 25-35 mm mean radius gives 14-16 uT per ampere-turn at 15 mm, so 0.35 T needs 22-25 thousand ampere-turns. Using the whole 4 x 36 mm annulus at 60% copper, that is 270 A/mm2, about 24 kW, and about 360 K/s of adiabatic heating.",
+   "fix": "Cut the grooves from one face, or move to a two-layer board or flex and generate the copper from the same coordinates the twin uses. Add Gy channels routed around the RF aperture and recompute the 10.13 mT/m/A figure in the twin with that routing. Remove the 0.35 T claim from the generator, assembly guide and SUBSYSTEMS, or replace it with what the copper allows (500 ampere-turns is about 7.5 mT). Size the plate to the housing bay.",
+   "effort": "M",
+   "confidence": "high",
+   "severity": "medium"
+  },
+  {
+   "title": "The 4x4 Hall array is specified where the diamond and cavity are, at a pitch smaller than the sensor package, and its assumed accuracy is not reachable with Hall parts",
+   "repo": "both",
+   "files": [
+    "hardware:bom/electronics/shimming_controller_bom.csv:8",
+    "hardware:pcb/shimming-controller/DESIGN.md:8-9",
+    "hardware:pcb/shimming-controller/DESIGN.md:26",
+    "hardware:docs/plans/phase0-1-build-plan.md:28-34",
+    "hardware:docs/SUBSYSTEMS.md:97",
+    "hardware:assembly/phase1-maser-assembly.md:36-37",
+    "twin:config/default.yaml:68-70"
+   ],
+   "kind": "inconsistency",
+   "evidence": "DESIGN.md places 16 sensors across a +/-2.4 mm active zone, a pitch of 1.6 mm. The BOM part MLX90393ELW is a 3 x 3 mm package, so a 4x4 grid needs at least 12 mm. That volume is also the 4.4 mm bore of the dielectric, inside a closed copper can, where the diamond sits. The masing limit of 11.36 uT on 50 mT is 227 ppm: sensor-to-sensor sensitivity would have to be matched and stable to well under 227 ppm, while Hall ICs are percent-class with hundreds of ppm per kelvin, and 50 mT is at or near the top of this part's range (to be confirmed against the datasheet). The twin models only 100 nT of additive noise, no gain or offset error, with sensors inside the active zone, and the 97% closed-loop figure in the build plan rests on that.",
+   "fix": "Twin: place sensors where they can physically exist (a ring at about 17-18 mm radius outside the can, or none), add per-sensor gain, offset and temperature errors, and test whether interior field terms are still recoverable; continuing inward from a ring relaxes the matching requirement to about 0.1% for gradient terms. Hardware: set static shim currents at build time from a map taken with one scanned sensor, which is what FORMAT.md already describes, and trim at run time on the NV signal itself (ODMR or maser frequency and linewidth). Update the BOM, DESIGN.md and assembly guide, and add a bore-insert scanner carrier to cad/.",
+   "effort": "M",
+   "confidence": "medium-high (geometry and the 227 ppm requirement are certain; sensor range and matching figures are from memory of the datasheet class)",
+   "severity": "high"
+  },
+  {
+   "title": "BOM lines contradict the drawings and the electrical ranges, and the largest assemblies have no BOM",
+   "repo": "nv-maser-hardware",
+   "files": [
+    "hardware:bom/mechanical/maser_halbach_bom.csv:2",
+    "hardware:bom/mechanical/maser_halbach_bom.csv:7",
+    "hardware:bom/mechanical/maser_halbach_bom.csv:8",
+    "hardware:bom/mechanical/maser_halbach_bom.csv:9",
+    "hardware:bom/electronics/shimming_controller_bom.csv:5",
+    "hardware:bom/electronics/shimming_controller_bom.csv:6",
+    "hardware:bom/electronics/shimming_controller_bom.csv:7",
+    "hardware:bom/electronics/shimming_controller_bom.csv:12"
+   ],
+   "kind": "inconsistency",
+   "evidence": "All five CSVs parse cleanly and the header matches AGENTS.md; the extended total is $5,701.15 and is recorded nowhere. Mechanical BOM line 7 buys a \"Sapphire or SrTiO3\" ring with part number AL2O3-DR-1470, while the drawings are TiO2 or SrTiO3; a sapphire-filled R16.5 x H24 cavity cannot go below about 4.0 GHz (12.72 GHz divided by sqrt(10)). Line 8 is a board edge-launch SMA used as the cavity coupling port; an SMA body cannot pass the 5.04 mm gap between the rings or the 4 mm jig port, and there is 1 mm between the 52 mm jig and the 54 mm can. Line 9 carries the sphere numbers (see the shield finding). Line 2's part number N52-3X3X15MM follows neither named vendor's scheme, and 45 bars for 32 slots allows 71% acceptance. Shim BOM line 6: INA240A2 is the 50 V/V option, so 1 A x 0.1 ohm x 50 is 5 V of swing each way; on a 5 V rail with a mid reference it clips near +/-0.5 A (near +/-0.33 A into a 3.3 V ADC); the A1 option (20 V/V) gives +/-2 V. Line 7: WSL2512R1000FEA is the 1% tolerance code, described as 0.1%. Lines 5 and 12 still say 5 ohm / 100 uH (already known); the unstated consequence is that with 0.32 ohm coils on +/-12 V rails each OPA548 dissipates about 11.6 W at 1 A and about 3 W at 0.25 A. No BOM exists for the imaging magnet, gradient coils and drivers, housing, shield hardware, non-magnetic fasteners, the puck as drawn, or the diamond mount.",
+   "fix": "Correct the lines: dielectric material and dimensions from the solver output, a semi-rigid coax feed with a formed loop instead of the edge-launch connector, INA240A1, a 0.1% shunt part or a corrected description, lower driver rails or a stated dissipation. Add the missing BOM files and a generated bom/SUMMARY.md with per-subsystem and grand totals. Lint all of this in CI.",
+   "effort": "S",
+   "confidence": "high for the arithmetic and drawing mismatches; medium for the vendor part-number scheme",
+   "severity": "medium"
+  },
+  {
+   "title": "Calibration files are clean and reproducible, but the reference set and the acceptance rule would mislead a first measurement",
+   "repo": "both",
+   "files": [
+    "hardware:calibration/README.md:12-13",
+    "hardware:calibration/README.md:24",
+    "hardware:calibration/FORMAT.md:27",
+    "hardware:calibration/FORMAT.md:124-131",
+    "hardware:calibration/halbach_16seg_precision_ref.npz",
+    "hardware:calibration/halbach_24seg_precision_ref.npz",
+    "twin:src/nv_maser/calibration/field_map.py:119-142",
+    "twin:src/nv_maser/calibration/field_map.py:206-247",
+    "twin:src/nv_maser/physics/halbach_3d.py:237-258"
+   ],
+   "kind": "docs",
+   "evidence": "Structure is fine (see summary). Problems: (a) the README's comparison example loads the 2D-multipole halbach_16seg_precision_ref.npz, not the 3D file the same README calls the primary build target. (b) The two 2D references describe the abandoned 7/15 mm ring and are normalised to exactly 50.000 mT. (c) \"RMS residual vs simulation < 500 ppm\" is computed by compare_maps with the mean included, but the mean field of a good build moves by about 890 ppm (one sigma, 0.5% strength scatter over 32 bars), by -1200 ppm per kelvin, and by 2-3% with the lot's remanence, so a good magnet fails the rule. (d) The 3D reference stores the field magnitude under a key that FORMAT.md describes as the axial Z component (naming already known; the magnitude-versus-component point is new). (e) b0_nominal is the mean over a +/-3 mm square (grid mask) while uniformity uses a 3 mm-radius circle: 2212 against 1646 ppm peak-to-peak for the same map. (f) No fields for temperature, plane height, component, probe, uncertainty or schema version; no checksums or provenance; and no format for per-coil response maps, which the firmware's missing control matrix needs. The manual-write example in FORMAT.md does round-trip through the twin loader.",
+   "fix": "Define FORMAT v2 with optional keys (schema_version, component, z_mm, temperature_c, probe, sigma_b, twin_commit). Make acceptance a mean-removed residual plus a separate B0 window. Point the README example at the 3D reference and move the 2D files to calibration/legacy/. Specify a coil-response file (8 x H x W in T/A). Add a MANIFEST.json with sha256 and the generating command. Pick one active-zone mask convention in the twin.",
+   "effort": "S",
+   "confidence": "high",
+   "severity": "low"
+  },
+  {
+   "title": "No tests, CI, requirements or single source of numbers; generators hard-code text and write platform-dependent line endings",
+   "repo": "nv-maser-hardware",
+   "files": [
+    "hardware:cad/cavity/generate_cavity_cad.py:53-55",
+    "hardware:cad/maser-halbach/generate_halbach_jig.py:53",
+    "hardware:cad/maser-halbach/generate_halbach_jig.py:96-99",
+    "hardware:cad/imaging-magnet/generate_marble_jig.py:26",
+    "hardware:cad/maser-halbach/README.md:14-15",
+    "hardware:AGENTS.md:13",
+    "hardware:AGENTS.md:36",
+    "hardware:AGENTS.md:107",
+    "twin:config/default.yaml:13-17",
+    "twin:config/default.yaml:43-47"
+   ],
+   "kind": "infra",
+   "evidence": "Generators can only write next to themselves, so I ran copies outside the repo: all 12 outputs match the working tree byte for byte on Windows. The index stores LF (core.autocrlf=true, no .gitattributes). csv.writer emits CRLF on every OS, so on Linux the three CSVs regenerate with carriage returns (33 and 4 in the two I compared) and differ from the committed blobs, while the .scad files match; a regenerate-and-diff check would fail there. Geometry constants are retyped from the twin with nothing to detect drift. Header comments are literals: \"f0 = 1.4700 GHz\" on every cavity, \"32.0 mm housing OD\" on the 35 mm can, \"49.96 mT\" against 49.99 mT elsewhere, and the Halbach README says 54 mm jig OD where the drawing is 52 mm. AGENTS.md still names FreeCAD/Fusion, cad/halbach/, a 500 mA shim limit and an undecided MCU, and calls the twin's default.yaml canonical although that file describes an 8-segment 7/15 mm ring with 6 mm, 5 ohm coils.",
+   "fix": "A minimal useful suite, as pytest plus one workflow: (1) regenerate into a temp directory and diff, after adding an --out-dir option, newline=\"/n\" and lineterminator=\"/n\" in the generators, and a .gitattributes with text=auto eol=lf and *.npz binary; (2) parse the segment tables: 2N rows, theta = 2*phi mod 360, radius, z, pocket rotation, minimum walls and webs; (3) headless OpenSCAD render of every .scad, then assert one body, no enclosed voids, bounding box equal to the declared envelope, and volume into a mass budget; (4) stack-up assertions: cavity radius plus coil build inside bore minus wall, jig inside can inside housing bore, lower-bay height, skin-referenced depth; (5) BOM lint: header, seven fields, numeric columns, totals file, sense range I*R*G within the swing, wire length within the spool, magnets at least 2N; (6) npz lint against FORMAT.md plus manifest hashes and the README table values; (7) an optional job with the twin pinned by commit: generator constants equal the twin's dataclass defaults, the 3D reference map regenerates bit-identically, B0 from the CSV within 0.1% of 50 mT, an independent cavity solve within 0.5% of 1.470 GHz, stray field at the maser below the shield limit; (8) requirements-dev.txt (numpy, scipy, magpylib, pytest, skidl) and OpenSCAD in the workflow; (9) one specs file that feeds the generators and the doc tables, with a search for stale numbers. Update AGENTS.md and add a hardware config file to the twin that describes the device actually drawn.",
+   "effort": "M",
+   "confidence": "high",
+   "severity": "medium"
+  }
+ ],
+ "new_capabilities": [
+  "Cavity verification and design-closure solver. An axisymmetric full-wave TE0n eigen-solver as the reference for cavity dimensions, replacing the separable formula for final numbers. The prototype (about 60 lines, 3 s per solve, single thread) is validated to 3 ppm on the analytic TE011 case and within 2% of the textbook dielectric-resonator fit. Extend it with the bore, diamond mount, support, tuning plunger, anisotropic rutile and temperature-dependent SrTiO3 permittivity; run a tolerance Monte Carlo (radius, permittivity, height) to specify the tuner range and thermal stability; write puck and shield dimensions into a shared specs file that generate_cavity_cad.py consumes. Follow with a 3D run (openEMS or Palace, on the GCP credits) for the non-axisymmetric parts: ports, coupling loop and external Q, slots.",
+  "Measured-magnet sort-and-place and passive-shim optimiser, with a yield simulator that uses realistic tolerances. Input is a CSV of each bar's measured 3-axis moment; output is the slot and flip assignment (annotated segment table and jig engraving), the predicted field map in the calibration format, shim currents and pass probability. The prototype, on 24 simulated lots of 45 bars at 1% / 1 degree / 0.05 mm, raised yield from 12.5% to 45.8%, cut median shimmed non-uniformity from 16.6 to 11.5 uT and peak shim current from 0.70 to 0.26 A. Next steps: include recoil permeability and the measured lot remanence, re-solve r_mid and gap from them, and design a passive shim-magnet tray from a measured map so yield can exceed 90%.",
+  "Single-source parametric assembly with automated buildability checks. One specs file drives every generator and an assembly.scad that places all parts. A headless OpenSCAD render feeds mesh checks (one connected body per part, no enclosed voids, minimum wall, zero pairwise interference, an insertion path for every magnet), a mass and centre-of-gravity budget against 1.5 kg, and radial and axial stack-up assertions. A whole-probe magnet model adds the imaging magnet's stray field at the maser, forces on every magnet as jig load cases, and a nonlinear finite-element check of shield saturation and its effect on the sweet spot (GetDP or Elmer on a GCP VM, since magpylib is linear). Most pieces were prototyped in this audit: void and body detection, mass budget, stray field, forces."
+ ]
+}
