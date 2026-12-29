@@ -7,9 +7,9 @@ it found for the requirements it is meant to prove. Nothing here has been built 
 ```text
 studies/validation/
   vp.py            shared helpers: read the design basis, record checks and results
-  collect.py       builds MANIFEST.json and RESULTS.md from every results.json
-  waivers.json     requirements that a study does not meet yet, each with its reason (optional)
-  S04_txrx_chain/  one folder per simulation: run.py, results.json, figures, README.md
+  collect.py       checks every results.json and builds MANIFEST.json and RESULTS.md
+  S04_txrx_chain/  one folder per simulation: run.py, results.json, figures, README.md,
+                   and waivers.json if a requirement is not met yet (each with its reason)
 ```
 
 ## Rules for a study
@@ -34,7 +34,13 @@ studies/validation/Sxx_<name> -- python studies/validation/Sxx_<name>/run.py` (s
 
 ## The manifest
 
-`python studies/validation/collect.py` writes `MANIFEST.json` and `RESULTS.md`. With `--check` it
-exits with code 1 if a results file is malformed or stale (computed for another version of the
-design basis), a solver check failed, only a quick run exists, or a requirement is not met without
-an entry in `waivers.json`.
+`python studies/validation/collect.py` prints the table of all studies and the open problems. With
+`--check` it exits with code 1 if there is an open problem: a results file that is malformed or
+stale (computed for another version of the design basis), a failed solver check, a study with only
+a quick run, or a requirement that is not met without an entry in the study's `waivers.json`.
+`--only S04,S11` looks at the named studies only. `--write` also writes `MANIFEST.json` and
+`RESULTS.md`; that is done on the integration branch, never on the branch of a single study.
+
+A study may read the results of another study (for example the dead time from S04) when that
+`results.json` exists, and falls back to the value of the design basis when it does not; it records
+with `Record.input()` which of the two it used.
