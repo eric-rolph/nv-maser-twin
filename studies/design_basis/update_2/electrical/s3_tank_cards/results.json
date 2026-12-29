@@ -1,0 +1,2034 @@
+{
+ "id": "U2-ELE-s3",
+ "title": "Tank cards: tuning rule, range, receive trim, kit, bench step, second resonance",
+ "quick": false,
+ "seed": 20261229,
+ "evidence_class": "model (M): every number below comes from a simulation or a closed form; nothing was built or measured",
+ "sources": {
+  "design basis, re-issue": {
+   "tree": "worktree nv-maser-twin-pkg-basis-reissue",
+   "branch": "advance/pkg-basis-reissue",
+   "commit": "d81f193",
+   "uncommitted_changes_in_the_files_read": false,
+   "file": "docs/design-basis/design_basis.yaml",
+   "basis_id": "DB-2026-12-29-R1",
+   "sha256": "48af78195e7f2393bfb15d3d9992905f2ac6feb9439605f767a53da7e6e31bc5"
+  },
+  "study S04 (circuit solver, front-end, parts)": {
+   "tree": "this repository",
+   "branch": "advance/pkg-basis-update-2b",
+   "commit": "4dd81fa",
+   "uncommitted_changes_in_the_files_read": false,
+   "folder": "studies/validation/S04_txrx_chain",
+   "sha256": {
+    "circuit.py": "98a258cc0fc2b8cb157a83ff212a281a829a8ff87bd91465395538d4cdd7c75b",
+    "frontend.py": "a5f9014a1973faf9a2c1a95a9f37cf01a7e7d76c7178c256f58729cc8ae5e722",
+    "parts.py": "9c5fac896297f9efc1ed89c92211bf2d29a3d8cbb897b2353173052dc087996f"
+   }
+  },
+  "chief check c1 of the re-issue (stored results)": {
+   "tree": "worktree nv-maser-twin-pkg-basis-reissue",
+   "branch": "advance/pkg-basis-reissue",
+   "commit": "d81f193",
+   "uncommitted_changes_in_the_files_read": false,
+   "file": "studies/design_basis/_chief/c1_baseline_head/results.json",
+   "sha256": "b45c67337fb367a275e0e98620c61186c01f856d71a61834da1275d77db58a77"
+  }
+ },
+ "inputs": [
+  {
+   "name": "Monte Carlo of the card",
+   "value": {
+    "coil_inductance_tolerance": 0.1,
+    "coil_q_range": [
+     55.0,
+     84.86
+    ],
+    "plate_frequency_as_built": 0.035,
+    "plate_frequency_after_scale_factor": 0.02,
+    "inductance_measurement_sigma": 0.003,
+    "frequency_from_hall_map": 0.003,
+    "frequency_from_nmr": 0.0002,
+    "lcr_meter_fraction": 0.002,
+    "lcr_meter_floor_F": 5e-13,
+    "resonance_reading_Hz": 500.0,
+    "pad_tolerance": 0.05,
+    "section_inductor_as_wound": 0.02,
+    "section_capacitor_tolerance": 0.01,
+    "drift_in_use_Hz": 600.0,
+    "populate_low_by": 0.025,
+    "kit_largest_part_F": 4.7e-09,
+    "builds": 3000
+   },
+   "source": "E: tolerances of the basis where it has them (coil inductance, Q range, plate field as built and after the scale factor, the latter two decided by the other part of update 2); instrument figures are engineering values to be confirmed on the bench"
+  },
+  {
+   "name": "proposed window of the receive resonance relative to the transmit resonance, Hz",
+   "value": [
+    -12000.0,
+    0.0
+   ],
+   "source": "this study: the SNR over the slice band stays within 0.3 % of its best value over this window (output snr_against_the_place_of_the_receive_resonance)"
+  }
+ ],
+ "validation": [
+  {
+   "check": "transmit resonance of the 5 mm card, section inductor 0.0% short: closed form against the pole of the S04 circuit (Hz from the station)",
+   "value": -1082.1084028701298,
+   "expected": -1103.2731294846162,
+   "error": 21.164726614486426,
+   "tolerance": 100.0,
+   "relative": false,
+   "reference": "pole of the linearised transmit network of S04",
+   "passed": true
+  },
+  {
+   "check": "receive resonance of the 5 mm card, section inductor 0.0% short: closed form against the pole of the S04 circuit (Hz from the station)",
+   "value": -5402.34633129742,
+   "expected": -5794.228350549936,
+   "error": 391.88201925251633,
+   "tolerance": 500.0,
+   "relative": false,
+   "reference": "pole of the linearised receive network of S04 (JFET, clamp and bias network included)",
+   "passed": true
+  },
+  {
+   "check": "transmit resonance of the 5 mm card, section inductor 6.5% short: closed form against the pole of the S04 circuit (Hz from the station)",
+   "value": -1376.2332600266673,
+   "expected": -1407.1260634278879,
+   "error": 30.89280340122059,
+   "tolerance": 100.0,
+   "relative": false,
+   "reference": "pole of the linearised transmit network of S04",
+   "passed": true
+  },
+  {
+   "check": "receive resonance of the 5 mm card, section inductor 6.5% short: closed form against the pole of the S04 circuit (Hz from the station)",
+   "value": -1113.129288060125,
+   "expected": -1437.3070181328803,
+   "error": 324.17773007275537,
+   "tolerance": 500.0,
+   "relative": false,
+   "reference": "pole of the linearised receive network of S04 (JFET, clamp and bias network included)",
+   "passed": true
+  },
+  {
+   "check": "transmit resonance of the 10 mm card, section inductor 0.0% short: closed form against the pole of the S04 circuit (Hz from the station)",
+   "value": -480.5314411423169,
+   "expected": -501.6281933244318,
+   "error": 21.09675218211487,
+   "tolerance": 100.0,
+   "relative": false,
+   "reference": "pole of the linearised transmit network of S04",
+   "passed": true
+  },
+  {
+   "check": "receive resonance of the 10 mm card, section inductor 0.0% short: closed form against the pole of the S04 circuit (Hz from the station)",
+   "value": -4988.718446072191,
+   "expected": -5400.04117230745,
+   "error": 411.3227262352593,
+   "tolerance": 500.0,
+   "relative": false,
+   "reference": "pole of the linearised receive network of S04 (JFET, clamp and bias network included)",
+   "passed": true
+  },
+  {
+   "check": "transmit resonance of the 10 mm card, section inductor 6.5% short: closed form against the pole of the S04 circuit (Hz from the station)",
+   "value": -758.9623423507437,
+   "expected": -789.1152867046185,
+   "error": 30.152944353874773,
+   "tolerance": 100.0,
+   "relative": false,
+   "reference": "pole of the linearised transmit network of S04",
+   "passed": true
+  },
+  {
+   "check": "receive resonance of the 10 mm card, section inductor 6.5% short: closed form against the pole of the S04 circuit (Hz from the station)",
+   "value": -837.4353182907216,
+   "expected": -1177.5681944587268,
+   "error": 340.13287616800517,
+   "tolerance": 500.0,
+   "relative": false,
+   "reference": "pole of the linearised receive network of S04 (JFET, clamp and bias network included)",
+   "passed": true
+  },
+  {
+   "check": "transmit resonance of the 15 mm card, section inductor 0.0% short: closed form against the pole of the S04 circuit (Hz from the station)",
+   "value": 103.57791362749413,
+   "expected": 85.10656451620162,
+   "error": 18.47134911129251,
+   "tolerance": 100.0,
+   "relative": false,
+   "reference": "pole of the linearised transmit network of S04",
+   "passed": true
+  },
+  {
+   "check": "receive resonance of the 15 mm card, section inductor 0.0% short: closed form against the pole of the S04 circuit (Hz from the station)",
+   "value": -4636.418925246224,
+   "expected": -5072.981187403202,
+   "error": 436.56226215697825,
+   "tolerance": 500.0,
+   "relative": false,
+   "reference": "pole of the linearised receive network of S04 (JFET, clamp and bias network included)",
+   "passed": true
+  },
+  {
+   "check": "transmit resonance of the 15 mm card, section inductor 6.5% short: closed form against the pole of the S04 circuit (Hz from the station)",
+   "value": -156.4948008856736,
+   "expected": -183.20247624861076,
+   "error": 26.707675362937152,
+   "tolerance": 100.0,
+   "relative": false,
+   "reference": "pole of the linearised transmit network of S04",
+   "passed": true
+  },
+  {
+   "check": "receive resonance of the 15 mm card, section inductor 6.5% short: closed form against the pole of the S04 circuit (Hz from the station)",
+   "value": -634.2920730006881,
+   "expected": -995.1693536401726,
+   "error": 360.8772806394845,
+   "tolerance": 500.0,
+   "relative": false,
+   "reference": "pole of the linearised receive network of S04 (JFET, clamp and bias network included)",
+   "passed": true
+  },
+  {
+   "check": "transmit resonance of the 20 mm card, section inductor 0.0% short: closed form against the pole of the S04 circuit (Hz from the station)",
+   "value": 1157.993961519096,
+   "expected": 1146.0046996595338,
+   "error": 11.989261859562248,
+   "tolerance": 100.0,
+   "relative": false,
+   "reference": "pole of the linearised transmit network of S04",
+   "passed": true
+  },
+  {
+   "check": "receive resonance of the 20 mm card, section inductor 0.0% short: closed form against the pole of the S04 circuit (Hz from the station)",
+   "value": -3901.2236395608634,
+   "expected": -4369.818805239629,
+   "error": 468.5951656787656,
+   "tolerance": 500.0,
+   "relative": false,
+   "reference": "pole of the linearised receive network of S04 (JFET, clamp and bias network included)",
+   "passed": true
+  },
+  {
+   "check": "transmit resonance of the 20 mm card, section inductor 6.5% short: closed form against the pole of the S04 circuit (Hz from the station)",
+   "value": 918.4842700720765,
+   "expected": 899.247684456408,
+   "error": 19.236585615668446,
+   "tolerance": 100.0,
+   "relative": false,
+   "reference": "pole of the linearised transmit network of S04",
+   "passed": true
+  },
+  {
+   "check": "receive resonance of the 20 mm card, section inductor 6.5% short: closed form against the pole of the S04 circuit (Hz from the station)",
+   "value": -37.51661903131753,
+   "expected": -424.770889848005,
+   "error": 387.2542708166875,
+   "tolerance": 500.0,
+   "relative": false,
+   "reference": "pole of the linearised receive network of S04 (JFET, clamp and bias network included)",
+   "passed": true
+  },
+  {
+   "check": "receive resonance of the 5 mm card, capacitance at the gate 7 % low: closed form against the pole of the S04 circuit (Hz from the station)",
+   "value": -486.7142177079804,
+   "expected": -828.7330344370566,
+   "error": 342.0188167290762,
+   "tolerance": 500.0,
+   "relative": false,
+   "reference": "pole of the linearised receive network of S04 with its gate capacitor changed",
+   "passed": true
+  },
+  {
+   "check": "receive resonance of the 10 mm card, capacitance at the gate 7 % low: closed form against the pole of the S04 circuit (Hz from the station)",
+   "value": -231.82071543484926,
+   "expected": -590.3152248682454,
+   "error": 358.49450943339616,
+   "tolerance": 500.0,
+   "relative": false,
+   "reference": "pole of the linearised receive network of S04 with its gate capacitor changed",
+   "passed": true
+  },
+  {
+   "check": "receive resonance of the 15 mm card, capacitance at the gate 7 % low: closed form against the pole of the S04 circuit (Hz from the station)",
+   "value": -50.890494557563215,
+   "expected": -430.7857044711709,
+   "error": 379.8952099136077,
+   "tolerance": 500.0,
+   "relative": false,
+   "reference": "pole of the linearised receive network of S04 with its gate capacitor changed",
+   "passed": true
+  },
+  {
+   "check": "receive resonance of the 20 mm card, capacitance at the gate 7 % low: closed form against the pole of the S04 circuit (Hz from the station)",
+   "value": 523.6803648676723,
+   "expected": 116.59595289546996,
+   "error": 407.08441197220236,
+   "tolerance": 500.0,
+   "relative": false,
+   "reference": "pole of the linearised receive network of S04 with its gate capacitor changed",
+   "passed": true
+  },
+  {
+   "check": "capacitor rule of this study against the one of S04, 5 mm (F, parallel)",
+   "value": 5.703627976954472e-09,
+   "expected": 5.703627976954472e-09,
+   "error": 0.0,
+   "tolerance": 1e-12,
+   "relative": true,
+   "reference": "S04 frontend.two_capacitor_match",
+   "passed": true
+  },
+  {
+   "check": "capacitors of the basis table against that rule, 5 mm (F, parallel)",
+   "value": 5.708e-09,
+   "expected": 5.703627976954472e-09,
+   "error": 0.0007665336980590576,
+   "tolerance": 0.002,
+   "relative": true,
+   "reference": "closed form of the two-capacitor match",
+   "passed": true
+  },
+  {
+   "check": "capacitor rule of this study against the one of S04, 10 mm (F, parallel)",
+   "value": 6.771370741686381e-09,
+   "expected": 6.771370741686381e-09,
+   "error": 0.0,
+   "tolerance": 1e-12,
+   "relative": true,
+   "reference": "S04 frontend.two_capacitor_match",
+   "passed": true
+  },
+  {
+   "check": "capacitors of the basis table against that rule, 10 mm (F, parallel)",
+   "value": 6.774e-09,
+   "expected": 6.771370741686381e-09,
+   "error": 0.00038829040882848497,
+   "tolerance": 0.002,
+   "relative": true,
+   "reference": "closed form of the two-capacitor match",
+   "passed": true
+  },
+  {
+   "check": "capacitor rule of this study against the one of S04, 15 mm (F, parallel)",
+   "value": 8.271412264384942e-09,
+   "expected": 8.271412264384942e-09,
+   "error": 0.0,
+   "tolerance": 1e-12,
+   "relative": true,
+   "reference": "S04 frontend.two_capacitor_match",
+   "passed": true
+  },
+  {
+   "check": "capacitors of the basis table against that rule, 15 mm (F, parallel)",
+   "value": 8.271e-09,
+   "expected": 8.271412264384942e-09,
+   "error": 4.984207917155669e-05,
+   "tolerance": 0.002,
+   "relative": true,
+   "reference": "closed form of the two-capacitor match",
+   "passed": true
+  },
+  {
+   "check": "capacitor rule of this study against the one of S04, 20 mm (F, parallel)",
+   "value": 1.0330801026027977e-08,
+   "expected": 1.0330801026027977e-08,
+   "error": 0.0,
+   "tolerance": 1e-12,
+   "relative": true,
+   "reference": "S04 frontend.two_capacitor_match",
+   "passed": true
+  },
+  {
+   "check": "capacitors of the basis table against that rule, 20 mm (F, parallel)",
+   "value": 1.032e-08,
+   "expected": 1.0330801026027977e-08,
+   "error": 0.0010455167997876888,
+   "tolerance": 0.002,
+   "relative": true,
+   "reference": "closed form of the two-capacitor match",
+   "passed": true
+  }
+ ],
+ "outputs": {
+  "receive_trim": {
+   "5": {
+    "states": {
+     "as designed (quarter-wave values)": {
+      "receive_minus_transmit_resonance_Hz": -4690.95522106532,
+      "t_rx_K": 23.60081702136674,
+      "front_end_K": 13.347540800703765,
+      "t_sys_mean_over_the_slice_band_K": 334.7748650855929,
+      "gate_voltage_per_coil_volt": 79.3864551339079,
+      "transmit_return_loss_dB": 29.457318615349713,
+      "transmit_loaded_q": 38.48693165156322,
+      "second_resonance_over_larmor": 1.2274705550185796,
+      "second_resonance_q": 137.94157901667023,
+      "snr_over_the_slice_band_against_as_designed": 1.0
+     },
+     "section inductor short": {
+      "receive_minus_transmit_resonance_Hz": -0.0423972480930388,
+      "t_rx_K": 24.16258059360105,
+      "front_end_K": 12.415296549666207,
+      "t_sys_mean_over_the_slice_band_K": 337.4452306151019,
+      "gate_voltage_per_coil_volt": 73.6246795580714,
+      "transmit_return_loss_dB": 27.871532459769227,
+      "transmit_loaded_q": 38.31559989581708,
+      "second_resonance_over_larmor": 1.2678370510343202,
+      "second_resonance_q": 142.77889774827474,
+      "snr_over_the_slice_band_against_as_designed": 0.9960354018015237
+     },
+     "capacitance at the gate low": {
+      "receive_minus_transmit_resonance_Hz": -0.004865451715886593,
+      "t_rx_K": 23.82866181415344,
+      "front_end_K": 13.273613843421233,
+      "t_sys_mean_over_the_slice_band_K": 336.196429847439,
+      "gate_voltage_per_coil_volt": 78.1563427855074,
+      "transmit_return_loss_dB": 29.457318615349713,
+      "transmit_loaded_q": 38.48693165156322,
+      "second_resonance_over_larmor": 1.2546134322857472,
+      "second_resonance_q": 145.23508843452177,
+      "snr_over_the_slice_band_against_as_designed": 0.9978835725956713
+     }
+    },
+    "basis_model_of_the_offset_Hz": -4955.0,
+    "transmit_resonance_minus_station_with_table_capacitors_Hz": -1103.2731294846162,
+    "inductor_short_by_fraction": 0.06546454070649356,
+    "gate_capacitance_low_by_fraction": 0.06590132518756639,
+    "section_inductance_H": 1.0839771366721972e-05,
+    "section_capacitance_F": 2.7099428416804927e-10,
+    "gate_capacitance_trimmed_F": 2.5313540172311885e-10,
+    "shift_per_percent_of_gate_capacitance_Hz": -672.2271625266876,
+    "shift_per_percent_of_section_inductance_Hz": -648.5128396397922
+   },
+   "10": {
+    "states": {
+     "as designed (quarter-wave values)": {
+      "receive_minus_transmit_resonance_Hz": -4898.412978983019,
+      "t_rx_K": 23.72642881607865,
+      "front_end_K": 13.686918503231915,
+      "t_sys_mean_over_the_slice_band_K": 335.4328770863244,
+      "gate_voltage_per_coil_volt": 81.37329116340962,
+      "transmit_return_loss_dB": 34.50458550103967,
+      "transmit_loaded_q": 36.56846576494255,
+      "second_resonance_over_larmor": 1.2206314279123514,
+      "second_resonance_q": 136.95164966865192,
+      "snr_over_the_slice_band_against_as_designed": 1.0
+     },
+     "section inductor short": {
+      "receive_minus_transmit_resonance_Hz": 0.052551123313605785,
+      "t_rx_K": 24.506660384784844,
+      "front_end_K": 12.645360294815278,
+      "t_sys_mean_over_the_slice_band_K": 338.67559508049425,
+      "gate_voltage_per_coil_volt": 74.29696627286619,
+      "transmit_return_loss_dB": 31.75391269240054,
+      "transmit_loaded_q": 36.37814669013943,
+      "second_resonance_over_larmor": 1.2644414174038885,
+      "second_resonance_q": 142.44264647709733,
+      "snr_over_the_slice_band_against_as_designed": 0.9952011343013869
+     },
+     "capacitance at the gate low": {
+      "receive_minus_transmit_resonance_Hz": 0.008440245874226093,
+      "t_rx_K": 24.16586248112683,
+      "front_end_K": 13.605867482967678,
+      "t_sys_mean_over_the_slice_band_K": 337.3054434197996,
+      "gate_voltage_per_coil_volt": 79.20639818767391,
+      "transmit_return_loss_dB": 34.50458550103967,
+      "transmit_loaded_q": 36.56846576494255,
+      "second_resonance_over_larmor": 1.2502761038422223,
+      "second_resonance_q": 145.09727750948358,
+      "snr_over_the_slice_band_against_as_designed": 0.9972203643341502
+     }
+    },
+    "basis_model_of_the_offset_Hz": -5155.0,
+    "transmit_resonance_minus_station_with_table_capacitors_Hz": -501.6281933244318,
+    "inductor_short_by_fraction": 0.07126205666611274,
+    "gate_capacitance_low_by_fraction": 0.07137900286941959,
+    "section_inductance_H": 1.1804557247683689e-05,
+    "section_capacitance_F": 2.9511393119209223e-10,
+    "gate_capacitance_trimmed_F": 2.740489930507262e-10,
+    "shift_per_percent_of_gate_capacitance_Hz": -642.422419331735,
+    "shift_per_percent_of_section_inductance_Hz": -614.9100304534659
+   },
+   "15": {
+    "states": {
+     "as designed (quarter-wave values)": {
+      "receive_minus_transmit_resonance_Hz": -5158.087751919404,
+      "t_rx_K": 23.88340267462792,
+      "front_end_K": 14.064240689359623,
+      "t_sys_mean_over_the_slice_band_K": 332.7838461200893,
+      "gate_voltage_per_coil_volt": 83.65981733976763,
+      "transmit_return_loss_dB": 45.09103048544294,
+      "transmit_loaded_q": 34.42416339908919,
+      "second_resonance_over_larmor": 1.2124379397749423,
+      "second_resonance_q": 135.60110961139446,
+      "snr_over_the_slice_band_against_as_designed": 1.0
+     },
+     "section inductor short": {
+      "receive_minus_transmit_resonance_Hz": 0.05594075797125697,
+      "t_rx_K": 24.956027187798227,
+      "front_end_K": 12.879818016637671,
+      "t_sys_mean_over_the_slice_band_K": 335.98049901656225,
+      "gate_voltage_per_coil_volt": 74.84563511569253,
+      "transmit_return_loss_dB": 39.2829479665697,
+      "transmit_loaded_q": 34.208743810342185,
+      "second_resonance_over_larmor": 1.2607299384629025,
+      "second_resonance_q": 142.00467570466972,
+      "snr_over_the_slice_band_against_as_designed": 0.9952314303170778
+     },
+     "capacitance at the gate low": {
+      "receive_minus_transmit_resonance_Hz": 0.011209542397409678,
+      "t_rx_K": 24.600178740342848,
+      "front_end_K": 13.973962717796876,
+      "t_sys_mean_over_the_slice_band_K": 334.7757312971891,
+      "gate_voltage_per_coil_volt": 80.22940900271534,
+      "transmit_return_loss_dB": 45.09103048544294,
+      "transmit_loaded_q": 34.42416339908919,
+      "second_resonance_over_larmor": 1.2453439073703942,
+      "second_resonance_q": 144.91496818184126,
+      "snr_over_the_slice_band_against_as_designed": 0.9970206070483719
+     }
+    },
+    "basis_model_of_the_offset_Hz": -5412.0,
+    "transmit_resonance_minus_station_with_table_capacitors_Hz": 85.10656451620162,
+    "inductor_short_by_fraction": 0.07879987548555563,
+    "gate_capacitance_low_by_fraction": 0.07841070583304362,
+    "section_inductance_H": 1.3038540375365202e-05,
+    "section_capacitance_F": 3.2596350938413e-10,
+    "gate_capacitance_trimmed_F": 3.004044805375044e-10,
+    "shift_per_percent_of_gate_capacitance_Hz": -608.4164212490432,
+    "shift_per_percent_of_section_inductance_Hz": -576.4748883161228
+   },
+   "20": {
+    "states": {
+     "as designed (quarter-wave values)": {
+      "receive_minus_transmit_resonance_Hz": -5515.823504899163,
+      "t_rx_K": 24.32418158162499,
+      "front_end_K": 14.869859082978618,
+      "t_sys_mean_over_the_slice_band_K": 328.7749682446836,
+      "gate_voltage_per_coil_volt": 86.92131682573462,
+      "transmit_return_loss_dB": 30.845188579865834,
+      "transmit_loaded_q": 32.149183743348715,
+      "second_resonance_over_larmor": 1.203096744306523,
+      "second_resonance_q": 133.81457134792458,
+      "snr_over_the_slice_band_against_as_designed": 1.0
+     },
+     "section inductor short": {
+      "receive_minus_transmit_resonance_Hz": 0.054520975798368454,
+      "t_rx_K": 25.918381844810728,
+      "front_end_K": 13.456453112027768,
+      "t_sys_mean_over_the_slice_band_K": 331.59225437273136,
+      "gate_voltage_per_coil_volt": 75.04607083012645,
+      "transmit_return_loss_dB": 34.403068657199626,
+      "transmit_loaded_q": 31.899752338582545,
+      "second_resonance_over_larmor": 1.2574091690767968,
+      "second_resonance_q": 141.52493160555852,
+      "snr_over_the_slice_band_against_as_designed": 0.9957428200902975
+     },
+     "capacitance at the gate low": {
+      "receive_minus_transmit_resonance_Hz": 0.014186537358909845,
+      "t_rx_K": 25.58112028179978,
+      "front_end_K": 14.76536692243487,
+      "t_sys_mean_over_the_slice_band_K": 330.78963883249713,
+      "gate_voltage_per_coil_volt": 80.97359819989688,
+      "transmit_return_loss_dB": 30.845188579865834,
+      "transmit_loaded_q": 32.149183743348715,
+      "second_resonance_over_larmor": 1.2403617185458626,
+      "second_resonance_q": 144.77649284572823,
+      "snr_over_the_slice_band_against_as_designed": 0.9969501046732563
+     }
+    },
+    "basis_model_of_the_offset_Hz": -5732.0,
+    "transmit_resonance_minus_station_with_table_capacitors_Hz": 1146.0046996595338,
+    "inductor_short_by_fraction": 0.08884854282140159,
+    "gate_capacitance_low_by_fraction": 0.08765780781153826,
+    "section_inductance_H": 1.4561293969981275e-05,
+    "section_capacitance_F": 3.640323492495319e-10,
+    "gate_capacitance_trimmed_F": 3.321220715418337e-10,
+    "shift_per_percent_of_gate_capacitance_Hz": -572.2174789158162,
+    "shift_per_percent_of_section_inductance_Hz": -535.0903291718569
+   }
+  },
+  "snr_against_the_place_of_the_receive_resonance": {
+   "5": [
+    {
+     "gate_capacitance_low_by": -0.08,
+     "receive_minus_transmit_resonance_Hz": -11159.33510028245,
+     "t_rx_K": 24.93097113154732,
+     "t_sys_mean_over_the_slice_band_K": 334.7299061852512,
+     "snr_over_the_slice_band_against_the_best": 0.9996893831184299
+    },
+    {
+     "gate_capacitance_low_by": -0.06,
+     "receive_minus_transmit_resonance_Hz": -9456.014427874703,
+     "t_rx_K": 24.433244625501317,
+     "t_sys_mean_over_the_slice_band_K": 334.5683514073991,
+     "snr_over_the_slice_band_against_the_best": 0.9999307166211268
+    },
+    {
+     "gate_capacitance_low_by": -0.039999999999999994,
+     "receive_minus_transmit_resonance_Hz": -7811.634268225171,
+     "t_rx_K": 24.045643435234517,
+     "t_sys_mean_over_the_slice_band_K": 334.52199296169056,
+     "snr_over_the_slice_band_against_the_best": 1.0
+    },
+    {
+     "gate_capacitance_low_by": -0.01999999999999999,
+     "receive_minus_transmit_resonance_Hz": -6223.997899764217,
+     "t_rx_K": 23.76816756562249,
+     "t_sys_mean_over_the_slice_band_K": 334.5908308529478,
+     "snr_over_the_slice_band_against_the_best": 0.9998971259432297
+    },
+    {
+     "gate_capacitance_low_by": 1.3877787807814457e-17,
+     "receive_minus_transmit_resonance_Hz": -4690.95522106532,
+     "t_rx_K": 23.60081702136674,
+     "t_sys_mean_over_the_slice_band_K": 334.7748650855929,
+     "snr_over_the_slice_band_against_the_best": 0.9996222537590939
+    },
+    {
+     "gate_capacitance_low_by": 0.020000000000000018,
+     "receive_minus_transmit_resonance_Hz": -3210.4082541693933,
+     "t_rx_K": 23.543591806908598,
+     "t_sys_mean_over_the_slice_band_K": 335.0740956640106,
+     "snr_over_the_slice_band_against_the_best": 0.9991758086906892
+    },
+    {
+     "gate_capacitance_low_by": 0.04000000000000002,
+     "receive_minus_transmit_resonance_Hz": -1780.3154897391796,
+     "t_rx_K": 23.596491926516432,
+     "t_sys_mean_over_the_slice_band_K": 335.48852259239715,
+     "snr_over_the_slice_band_against_the_best": 0.9985584800911301
+    },
+    {
+     "gate_capacitance_low_by": 0.06000000000000001,
+     "receive_minus_transmit_resonance_Hz": -398.69520251546055,
+     "t_rx_K": 23.759517384238162,
+     "t_sys_mean_over_the_slice_band_K": 336.0181458743501,
+     "snr_over_the_slice_band_against_the_best": 0.9977712184741641
+    },
+    {
+     "gate_capacitance_low_by": 0.08000000000000003,
+     "receive_minus_transmit_resonance_Hz": 936.3721416648477,
+     "t_rx_K": 24.03266818382006,
+     "t_sys_mean_over_the_slice_band_K": 336.66296551376774,
+     "snr_over_the_slice_band_against_the_best": 0.9968152314625509
+    },
+    {
+     "gate_capacitance_low_by": 0.10000000000000005,
+     "receive_minus_transmit_resonance_Hz": 2226.742269485723,
+     "t_rx_K": 24.415944328921782,
+     "t_sys_mean_over_the_slice_band_K": 337.42298151372427,
+     "snr_over_the_slice_band_against_the_best": 0.995691978672853
+    },
+    {
+     "gate_capacitance_low_by": 0.12000000000000004,
+     "receive_minus_transmit_resonance_Hz": 3474.2061693877913,
+     "t_rx_K": 24.9093458228778,
+     "t_sys_mean_over_the_slice_band_K": 338.2981938776825,
+     "snr_over_the_slice_band_against_the_best": 0.9944031655724003
+    },
+    {
+     "gate_capacitance_low_by": 0.14,
+     "receive_minus_transmit_resonance_Hz": 4680.489747148007,
+     "t_rx_K": 25.512872668857742,
+     "t_sys_mean_over_the_slice_band_K": 339.2886026084192,
+     "snr_over_the_slice_band_against_the_best": 0.9929507363655028
+    }
+   ],
+   "10": [
+    {
+     "gate_capacitance_low_by": -0.08,
+     "receive_minus_transmit_resonance_Hz": -11218.183983347379,
+     "t_rx_K": 24.925647713601617,
+     "t_sys_mean_over_the_slice_band_K": 335.1174063318339,
+     "snr_over_the_slice_band_against_the_best": 0.9998540198825938
+    },
+    {
+     "gate_capacitance_low_by": -0.06,
+     "receive_minus_transmit_resonance_Hz": -9548.32427185122,
+     "t_rx_K": 24.45821146146641,
+     "t_sys_mean_over_the_slice_band_K": 335.0195725166087,
+     "snr_over_the_slice_band_against_the_best": 1.0
+    },
+    {
+     "gate_capacitance_low_by": -0.039999999999999994,
+     "receive_minus_transmit_resonance_Hz": -7940.029031160753,
+     "t_rx_K": 24.102529557971515,
+     "t_sys_mean_over_the_slice_band_K": 335.03953970086866,
+     "snr_over_the_slice_band_against_the_best": 0.9999702013055232
+    },
+    {
+     "gate_capacitance_low_by": -0.01999999999999999,
+     "receive_minus_transmit_resonance_Hz": -6390.854582541622,
+     "t_rx_K": 23.85860200797367,
+     "t_sys_mean_over_the_slice_band_K": 335.17730788931925,
+     "snr_over_the_slice_band_against_the_best": 0.9997646709203734
+    },
+    {
+     "gate_capacitance_low_by": 1.3877787807814457e-17,
+     "receive_minus_transmit_resonance_Hz": -4898.412978983019,
+     "t_rx_K": 23.72642881607865,
+     "t_sys_mean_over_the_slice_band_K": 335.4328770863244,
+     "snr_over_the_slice_band_against_the_best": 0.9993837336915192
+    },
+    {
+     "gate_capacitance_low_by": 0.020000000000000018,
+     "receive_minus_transmit_resonance_Hz": -3460.3787911986,
+     "t_rx_K": 23.70600998664053,
+     "t_sys_mean_over_the_slice_band_K": 335.8062472962601,
+     "snr_over_the_slice_band_against_the_best": 0.9988279907664831
+    },
+    {
+     "gate_capacitance_low_by": 0.04000000000000002,
+     "receive_minus_transmit_resonance_Hz": -2074.4943662602454,
+     "t_rx_K": 23.797345523874494,
+     "t_sys_mean_over_the_slice_band_K": 336.29741852310525,
+     "snr_over_the_slice_band_against_the_best": 0.9980983169636715
+    },
+    {
+     "gate_capacitance_low_by": 0.06000000000000001,
+     "receive_minus_transmit_resonance_Hz": -738.5737386695109,
+     "t_rx_K": 24.000435431675573,
+     "t_sys_mean_over_the_slice_band_K": 336.9063907705551,
+     "snr_over_the_slice_band_against_the_best": 0.9971958569588323
+    },
+    {
+     "gate_capacitance_low_by": 0.08000000000000003,
+     "receive_minus_transmit_resonance_Hz": 549.4946334245615,
+     "t_rx_K": 24.31527971382342,
+     "t_sys_mean_over_the_slice_band_K": 337.6331640422487,
+     "snr_over_the_slice_band_against_the_best": 0.9961220203207177
+    },
+    {
+     "gate_capacitance_low_by": 0.10000000000000005,
+     "receive_minus_transmit_resonance_Hz": 1791.7461469322443,
+     "t_rx_K": 24.74187837392266,
+     "t_sys_mean_over_the_slice_band_K": 338.4777383417167,
+     "snr_over_the_slice_band_against_the_best": 0.9948784754385133
+    },
+    {
+     "gate_capacitance_low_by": 0.12000000000000004,
+     "receive_minus_transmit_resonance_Hz": 2990.1391989304684,
+     "t_rx_K": 25.28023141520299,
+     "t_sys_mean_over_the_slice_band_K": 339.4401136717671,
+     "snr_over_the_slice_band_against_the_best": 0.993467142392328
+    },
+    {
+     "gate_capacitance_low_by": 0.14,
+     "receive_minus_transmit_resonance_Hz": 4146.555063776206,
+     "t_rx_K": 25.930338840885366,
+     "t_sys_mean_over_the_slice_band_K": 340.52029003551206,
+     "snr_over_the_slice_band_against_the_best": 0.9918901848226318
+    }
+   ],
+   "15": [
+    {
+     "gate_capacitance_low_by": -0.08,
+     "receive_minus_transmit_resonance_Hz": -11324.735524294432,
+     "t_rx_K": 24.953184259518444,
+     "t_sys_mean_over_the_slice_band_K": 332.63709966191095,
+     "snr_over_the_slice_band_against_the_best": 0.999752431794909
+    },
+    {
+     "gate_capacitance_low_by": -0.06,
+     "receive_minus_transmit_resonance_Hz": -9688.321721655317,
+     "t_rx_K": 24.51519303102681,
+     "t_sys_mean_over_the_slice_band_K": 332.4952460928562,
+     "snr_over_the_slice_band_against_the_best": 0.9999656729305227
+    },
+    {
+     "gate_capacitance_low_by": -0.039999999999999994,
+     "receive_minus_transmit_resonance_Hz": -8116.913648823742,
+     "t_rx_K": 24.19089902095147,
+     "t_sys_mean_over_the_slice_band_K": 332.4724193098242,
+     "snr_over_the_slice_band_against_the_best": 1.0
+    },
+    {
+     "gate_capacitance_low_by": -0.01999999999999999,
+     "receive_minus_transmit_resonance_Hz": -6607.737586897798,
+     "t_rx_K": 23.980302233977508,
+     "t_sys_mean_over_the_slice_band_K": 332.5686193174015,
+     "snr_over_the_slice_band_against_the_best": 0.9998553577220063
+    },
+    {
+     "gate_capacitance_low_by": 1.3877787807814457e-17,
+     "receive_minus_transmit_resonance_Hz": -5158.087751919404,
+     "t_rx_K": 23.88340267462792,
+     "t_sys_mean_over_the_slice_band_K": 332.7838461200893,
+     "snr_over_the_slice_band_against_the_best": 0.9995319789285003
+    },
+    {
+     "gate_capacitance_low_by": 0.020000000000000018,
+     "receive_minus_transmit_resonance_Hz": -3765.3351402720436,
+     "t_rx_K": 23.90020034731469,
+     "t_sys_mean_over_the_slice_band_K": 333.11809972215315,
+     "snr_over_the_slice_band_against_the_best": 0.9990303835248157
+    },
+    {
+     "gate_capacitance_low_by": 0.04000000000000002,
+     "receive_minus_transmit_resonance_Hz": -2426.934240868315,
+     "t_rx_K": 24.030695256060028,
+     "t_sys_mean_over_the_slice_band_K": 333.5713801276014,
+     "snr_over_the_slice_band_against_the_best": 0.9983513761714194
+    },
+    {
+     "gate_capacitance_low_by": 0.06000000000000001,
+     "receive_minus_transmit_resonance_Hz": -1140.4278809879906,
+     "t_rx_K": 24.27488740478265,
+     "t_sys_mean_over_the_slice_band_K": 334.1436873401705,
+     "snr_over_the_slice_band_against_the_best": 0.997496042707755
+    },
+    {
+     "gate_capacitance_low_by": 0.08000000000000003,
+     "receive_minus_transmit_resonance_Hz": 96.54953160462901,
+     "t_rx_K": 24.632776797230992,
+     "t_sys_mean_over_the_slice_band_K": 334.8350213634707,
+     "snr_over_the_slice_band_against_the_best": 0.9964657453489973
+    },
+    {
+     "gate_capacitance_low_by": 0.10000000000000005,
+     "receive_minus_transmit_resonance_Hz": 1286.2701393193565,
+     "t_rx_K": 25.104363436857692,
+     "t_sys_mean_over_the_slice_band_K": 335.6453822008596,
+     "snr_over_the_slice_band_against_the_best": 0.9952621166978164
+    },
+    {
+     "gate_capacitance_low_by": 0.12000000000000004,
+     "receive_minus_transmit_resonance_Hz": 2430.911915521603,
+     "t_rx_K": 25.689647327016175,
+     "t_sys_mean_over_the_slice_band_K": 336.5747698555705,
+     "snr_over_the_slice_band_against_the_best": 0.9938870526216167
+    },
+    {
+     "gate_capacitance_low_by": 0.14,
+     "receive_minus_transmit_resonance_Hz": 3532.5589021490887,
+     "t_rx_K": 26.388628470699665,
+     "t_sys_mean_over_the_slice_band_K": 337.6231843303823,
+     "snr_over_the_slice_band_against_the_best": 0.9923427040566419
+    }
+   ],
+   "20": [
+    {
+     "gate_capacitance_low_by": -0.08,
+     "receive_minus_transmit_resonance_Hz": -11556.729984914884,
+     "t_rx_K": 25.159892370162165,
+     "t_sys_mean_over_the_slice_band_K": 328.9710366939267,
+     "snr_over_the_slice_band_against_the_best": 0.9994819491108332
+    },
+    {
+     "gate_capacitance_low_by": -0.06,
+     "receive_minus_transmit_resonance_Hz": -9945.176680631004,
+     "t_rx_K": 24.77356379397686,
+     "t_sys_mean_over_the_slice_band_K": 328.7399758614432,
+     "snr_over_the_slice_band_against_the_best": 0.9998331393860301
+    },
+    {
+     "gate_capacitance_low_by": -0.039999999999999994,
+     "receive_minus_transmit_resonance_Hz": -8403.304945473094,
+     "t_rx_K": 24.50550246735857,
+     "t_sys_mean_over_the_slice_band_K": 328.63027750595694,
+     "snr_over_the_slice_band_against_the_best": 1.0
+    },
+    {
+     "gate_capacitance_low_by": -0.01999999999999999,
+     "receive_minus_transmit_resonance_Hz": -6927.898295537103,
+     "t_rx_K": 24.355708395074885,
+     "t_sys_mean_over_the_slice_band_K": 328.6419416322891,
+     "snr_over_the_slice_band_against_the_best": 0.9999822538934448
+    },
+    {
+     "gate_capacitance_low_by": 1.3877787807814457e-17,
+     "receive_minus_transmit_resonance_Hz": -5515.823504899163,
+     "t_rx_K": 24.32418158162499,
+     "t_sys_mean_over_the_slice_band_K": 328.7749682446836,
+     "snr_over_the_slice_band_against_the_best": 0.9997799305368991
+    },
+    {
+     "gate_capacitance_low_by": 0.020000000000000018,
+     "receive_minus_transmit_resonance_Hz": -4164.043009323534,
+     "t_rx_K": 24.410922031381727,
+     "t_sys_mean_over_the_slice_band_K": 329.02935734772495,
+     "snr_over_the_slice_band_against_the_best": 0.9993933657934744
+    },
+    {
+     "gate_capacitance_low_by": 0.04000000000000002,
+     "receive_minus_transmit_resonance_Hz": -2869.6241323649883,
+     "t_rx_K": 24.61592974842695,
+     "t_sys_mean_over_the_slice_band_K": 329.4051089452924,
+     "snr_over_the_slice_band_against_the_best": 0.9988232003733826
+    },
+    {
+     "gate_capacitance_low_by": 0.06000000000000001,
+     "receive_minus_transmit_resonance_Hz": -1629.745563431643,
+     "t_rx_K": 24.939204736715855,
+     "t_sys_mean_over_the_slice_band_K": 329.90222304136444,
+     "snr_over_the_slice_band_against_the_best": 0.9980703768883862
+    },
+    {
+     "gate_capacitance_low_by": 0.08000000000000003,
+     "receive_minus_transmit_resonance_Hz": -441.70149593474343,
+     "t_rx_K": 25.38074699994284,
+     "t_sys_mean_over_the_slice_band_K": 330.5206996396182,
+     "snr_over_the_slice_band_against_the_best": 0.9971361355372811
+    },
+    {
+     "gate_capacitance_low_by": 0.10000000000000005,
+     "receive_minus_transmit_resonance_Hz": 697.0961997807026,
+     "t_rx_K": 25.940556541631977,
+     "t_sys_mean_over_the_slice_band_K": 331.260538743312,
+     "snr_over_the_slice_band_against_the_best": 0.9960220084587265
+    },
+    {
+     "gate_capacitance_low_by": 0.12000000000000004,
+     "receive_minus_transmit_resonance_Hz": 1789.1174269886687,
+     "t_rx_K": 26.61863336506968,
+     "t_sys_mean_over_the_slice_band_K": 332.1217403560504,
+     "snr_over_the_slice_band_against_the_best": 0.9947298128006645
+    },
+    {
+     "gate_capacitance_low_by": 0.14,
+     "receive_minus_transmit_resonance_Hz": 2836.714635072276,
+     "t_rx_K": 27.414977473370804,
+     "t_sys_mean_over_the_slice_band_K": 333.10430448050494,
+     "snr_over_the_slice_band_against_the_best": 0.9932616425716878
+    }
+   ]
+  },
+  "shift_of_the_resonances_per_percent": {
+   "5": {
+    "coil inductance": {
+     "transmit_Hz_per_percent": -14655.127425822895,
+     "receive_Hz_per_percent": -14013.716291839723
+    },
+    "parallel capacitor": {
+     "transmit_Hz_per_percent": -13974.417376121506,
+     "receive_Hz_per_percent": -13364.204447305761
+    },
+    "series capacitor": {
+     "transmit_Hz_per_percent": -595.1057779500261,
+     "receive_Hz_per_percent": -609.8640391426161
+    },
+    "section inductor": {
+     "transmit_Hz_per_percent": 41.26932185748592,
+     "receive_Hz_per_percent": -585.7284839437343
+    },
+    "section capacitor at the switch node": {
+     "transmit_Hz_per_percent": 41.285355910193175,
+     "receive_Hz_per_percent": -1.210497469175607
+    },
+    "capacitance at the gate": {
+     "transmit_Hz_per_percent": 0.0,
+     "receive_Hz_per_percent": -626.4250117726624
+    },
+    "coil resistance": {
+     "transmit_Hz_per_percent": -0.3863005395978689,
+     "receive_Hz_per_percent": 5.595756209921092
+    }
+   },
+   "10": {
+    "coil inductance": {
+     "transmit_Hz_per_percent": -13466.226564312354,
+     "receive_Hz_per_percent": -12857.694646417163
+    },
+    "parallel capacitor": {
+     "transmit_Hz_per_percent": -12854.346620935947,
+     "receive_Hz_per_percent": -12274.306633491535
+    },
+    "series capacitor": {
+     "transmit_Hz_per_percent": -522.4179840479046,
+     "receive_Hz_per_percent": -540.9927374869585
+    },
+    "section inductor": {
+     "transmit_Hz_per_percent": 39.0198051254265,
+     "receive_Hz_per_percent": -552.652172732167
+    },
+    "section capacitor at the switch node": {
+     "transmit_Hz_per_percent": 39.01771010318771,
+     "receive_Hz_per_percent": -1.5610461779870093
+    },
+    "capacitance at the gate": {
+     "transmit_Hz_per_percent": 0.0,
+     "receive_Hz_per_percent": -594.7635787958279
+    },
+    "coil resistance": {
+     "transmit_Hz_per_percent": -0.4394191079773009,
+     "receive_Hz_per_percent": 5.861590329557657
+    }
+   },
+   "15": {
+    "coil inductance": {
+     "transmit_Hz_per_percent": -12201.717823259998,
+     "receive_Hz_per_percent": -11630.840245371684
+    },
+    "parallel capacitor": {
+     "transmit_Hz_per_percent": -11661.718965589534,
+     "receive_Hz_per_percent": -11116.286223196425
+    },
+    "series capacitor": {
+     "transmit_Hz_per_percent": -446.04798776470125,
+     "receive_Hz_per_percent": -468.9783531050198
+    },
+    "section inductor": {
+     "transmit_Hz_per_percent": 36.3910466437228,
+     "receive_Hz_per_percent": -514.7263890011236
+    },
+    "section capacitor at the switch node": {
+     "transmit_Hz_per_percent": 36.364989484194666,
+     "receive_Hz_per_percent": -2.028613029513508
+    },
+    "capacitance at the gate": {
+     "transmit_Hz_per_percent": 0.0,
+     "receive_Hz_per_percent": -558.5031407345086
+    },
+    "coil resistance": {
+     "transmit_Hz_per_percent": -0.5105944578535855,
+     "receive_Hz_per_percent": 6.196281674783677
+    }
+   },
+   "20": {
+    "coil inductance": {
+     "transmit_Hz_per_percent": -10939.066790146753,
+     "receive_Hz_per_percent": -10408.876481414773
+    },
+    "parallel capacitor": {
+     "transmit_Hz_per_percent": -10469.25680477079,
+     "receive_Hz_per_percent": -9961.27721668221
+    },
+    "series capacitor": {
+     "transmit_Hz_per_percent": -370.7439864766784,
+     "receive_Hz_per_percent": -398.44242389593273
+    },
+    "section inductor": {
+     "transmit_Hz_per_percent": 33.44909769156948,
+     "receive_Hz_per_percent": -473.6696863588877
+    },
+    "section capacitor at the switch node": {
+     "transmit_Hz_per_percent": 33.40899791615084,
+     "receive_Hz_per_percent": -2.6475886129774153
+    },
+    "capacitance at the gate": {
+     "transmit_Hz_per_percent": 0.0,
+     "receive_Hz_per_percent": -519.3458708459511
+    },
+    "coil resistance": {
+     "transmit_Hz_per_percent": -0.6036294898949564,
+     "receive_Hz_per_percent": 6.591167067643255
+    }
+   }
+  },
+  "capacitance_step_for_1_kHz_F": {
+   "5": 4.0916056529882514e-12,
+   "10": 5.28462822176896e-12,
+   "15": 7.122434768361119e-12,
+   "20": 9.919213174748398e-12
+  },
+  "procedures": [
+   "cards with the values of the basis table, 1 % parts",
+   "values from the measured coil and the plate map, parts as bought (1 %)",
+   "values from the measured coil and the plate map, parts as bought (2 %)",
+   "values from the measured coil and the plate map, parts as bought (5 %)",
+   "the same with every part measured before soldering",
+   "bench step: populated 2.5% low, transmit resonance read in the head, pads added; station frequency from the plate map; section at its quarter-wave values",
+   "the same with the capacitance at the gate low by the receive trim; station frequency from the plate map",
+   "bench step: populated 2.5% low, transmit resonance read in the head, pads added; station frequency from the first echo; section at its quarter-wave values",
+   "the same with the capacitance at the gate low by the receive trim; station frequency from the first echo"
+  ],
+  "yield_of_the_tuning_limits": {
+   "5": {
+    "cards with the values of the basis table, 1 % parts": {
+     "yield_transmit": 0.028,
+     "yield_receive_within_5_kHz_of_the_station": 0.03666666666666667,
+     "yield_both_as_the_basis_words_it": 0.017333333333333333,
+     "yield_receive_in_the_window_below_transmit": 0.6713333333333333,
+     "yield_both_with_the_window": 0.024666666666666667,
+     "transmit_offset_p95_Hz": 198656.66270029664,
+     "transmit_offset_max_Hz": 265548.7416942496,
+     "receive_minus_transmit_Hz": [
+      -21229.77383358078,
+      -4192.739918247098,
+      3572.8366757719778
+     ]
+    },
+    "values from the measured coil and the plate map, parts as bought (1 %)": {
+     "yield_transmit": 0.366,
+     "yield_receive_within_5_kHz_of_the_station": 0.37033333333333335,
+     "yield_both_as_the_basis_words_it": 0.188,
+     "yield_receive_in_the_window_below_transmit": 1.0,
+     "yield_both_with_the_window": 0.366,
+     "transmit_offset_p95_Hz": 18991.491455277108,
+     "transmit_offset_max_Hz": 33817.62743165663,
+     "receive_minus_transmit_Hz": [
+      -10842.149483647197,
+      -5081.642353155883,
+      -1313.919289960526
+     ]
+    },
+    "values from the measured coil and the plate map, parts as bought (2 %)": {
+     "yield_transmit": 0.20733333333333334,
+     "yield_receive_within_5_kHz_of_the_station": 0.22433333333333333,
+     "yield_both_as_the_basis_words_it": 0.10533333333333333,
+     "yield_receive_in_the_window_below_transmit": 0.9996666666666667,
+     "yield_both_with_the_window": 0.20733333333333334,
+     "transmit_offset_p95_Hz": 27849.50849446525,
+     "transmit_offset_max_Hz": 47921.84133640972,
+     "receive_minus_transmit_Hz": [
+      -12029.131465132348,
+      -5089.675979529973,
+      -651.4331175684929
+     ]
+    },
+    "values from the measured coil and the plate map, parts as bought (5 %)": {
+     "yield_transmit": 0.07833333333333334,
+     "yield_receive_within_5_kHz_of_the_station": 0.08766666666666667,
+     "yield_both_as_the_basis_words_it": 0.042666666666666665,
+     "yield_receive_in_the_window_below_transmit": 0.9713333333333334,
+     "yield_both_with_the_window": 0.07833333333333334,
+     "transmit_offset_p95_Hz": 62404.57343581547,
+     "transmit_offset_max_Hz": 93585.93658588218,
+     "receive_minus_transmit_Hz": [
+      -17253.17033140501,
+      -5178.696292817825,
+      307.3042321242392
+     ]
+    },
+    "the same with every part measured before soldering": {
+     "yield_transmit": 0.5176666666666667,
+     "yield_receive_within_5_kHz_of_the_station": 0.408,
+     "yield_both_as_the_basis_words_it": 0.236,
+     "yield_receive_in_the_window_below_transmit": 1.0,
+     "yield_both_with_the_window": 0.5176666666666667,
+     "transmit_offset_p95_Hz": 13251.21242769517,
+     "transmit_offset_max_Hz": 22053.234942958556,
+     "receive_minus_transmit_Hz": [
+      -10400.556658579037,
+      -5154.019609447103,
+      -1618.6878246758133
+     ]
+    },
+    "bench step: populated 2.5% low, transmit resonance read in the head, pads added; station frequency from the plate map; section at its quarter-wave values": {
+     "yield_transmit": 0.5686666666666667,
+     "yield_receive_within_5_kHz_of_the_station": 0.434,
+     "yield_both_as_the_basis_words_it": 0.2643333333333333,
+     "yield_receive_in_the_window_below_transmit": 1.0,
+     "yield_both_with_the_window": 0.5686666666666667,
+     "transmit_offset_p95_Hz": 9082.117592957273,
+     "transmit_offset_max_Hz": 12346.94933274633,
+     "receive_minus_transmit_Hz": [
+      -10651.305239529815,
+      -5079.539901218843,
+      -1873.4590175738558
+     ]
+    },
+    "the same with the capacitance at the gate low by the receive trim; station frequency from the plate map": {
+     "yield_transmit": 0.5686666666666667,
+     "yield_receive_within_5_kHz_of_the_station": 0.5996666666666667,
+     "yield_both_as_the_basis_words_it": 0.5396666666666666,
+     "yield_receive_in_the_window_below_transmit": 0.4676666666666667,
+     "yield_both_with_the_window": 0.277,
+     "transmit_offset_p95_Hz": 9082.117592957273,
+     "transmit_offset_max_Hz": 12346.94933274633,
+     "receive_minus_transmit_Hz": [
+      -3365.980683443602,
+      78.21559590683319,
+      2532.7598114260472
+     ]
+    },
+    "bench step: populated 2.5% low, transmit resonance read in the head, pads added; station frequency from the first echo; section at its quarter-wave values": {
+     "yield_transmit": 1.0,
+     "yield_receive_within_5_kHz_of_the_station": 0.31366666666666665,
+     "yield_both_as_the_basis_words_it": 0.31366666666666665,
+     "yield_receive_in_the_window_below_transmit": 1.0,
+     "yield_both_with_the_window": 1.0,
+     "transmit_offset_p95_Hz": 2692.9487954771353,
+     "transmit_offset_max_Hz": 4663.127633274528,
+     "receive_minus_transmit_Hz": [
+      -10399.014876823407,
+      -5077.684558225563,
+      -1884.6671603908762
+     ]
+    },
+    "the same with the capacitance at the gate low by the receive trim; station frequency from the first echo": {
+     "yield_transmit": 1.0,
+     "yield_receive_within_5_kHz_of_the_station": 0.9976666666666667,
+     "yield_both_as_the_basis_words_it": 0.9976666666666667,
+     "yield_receive_in_the_window_below_transmit": 0.468,
+     "yield_both_with_the_window": 0.468,
+     "transmit_offset_p95_Hz": 2692.9487954771353,
+     "transmit_offset_max_Hz": 4663.127633274528,
+     "receive_minus_transmit_Hz": [
+      -3292.065440885257,
+      87.75532170152292,
+      2328.062251846306
+     ]
+    }
+   },
+   "10": {
+    "cards with the values of the basis table, 1 % parts": {
+     "yield_transmit": 0.03966666666666667,
+     "yield_receive_within_5_kHz_of_the_station": 0.04466666666666667,
+     "yield_both_as_the_basis_words_it": 0.023333333333333334,
+     "yield_receive_in_the_window_below_transmit": 0.6923333333333334,
+     "yield_both_with_the_window": 0.037,
+     "transmit_offset_p95_Hz": 180001.6429127011,
+     "transmit_offset_max_Hz": 233180.82910715434,
+     "receive_minus_transmit_Hz": [
+      -20709.439980131574,
+      -4514.315591254272,
+      3249.8824450117536
+     ]
+    },
+    "values from the measured coil and the plate map, parts as bought (1 %)": {
+     "yield_transmit": 0.44166666666666665,
+     "yield_receive_within_5_kHz_of_the_station": 0.441,
+     "yield_both_as_the_basis_words_it": 0.24233333333333335,
+     "yield_receive_in_the_window_below_transmit": 1.0,
+     "yield_both_with_the_window": 0.44166666666666665,
+     "transmit_offset_p95_Hz": 16255.285520409747,
+     "transmit_offset_max_Hz": 31037.949281396955,
+     "receive_minus_transmit_Hz": [
+      -10586.591270031407,
+      -4924.459445565939,
+      -1237.4410922802053
+     ]
+    },
+    "values from the measured coil and the plate map, parts as bought (2 %)": {
+     "yield_transmit": 0.266,
+     "yield_receive_within_5_kHz_of_the_station": 0.2776666666666667,
+     "yield_both_as_the_basis_words_it": 0.13433333333333333,
+     "yield_receive_in_the_window_below_transmit": 1.0,
+     "yield_both_with_the_window": 0.266,
+     "transmit_offset_p95_Hz": 24413.660636831373,
+     "transmit_offset_max_Hz": 41752.37790016239,
+     "receive_minus_transmit_Hz": [
+      -10989.324438743759,
+      -4903.01492506545,
+      -909.4421882024035
+     ]
+    },
+    "values from the measured coil and the plate map, parts as bought (5 %)": {
+     "yield_transmit": 0.10633333333333334,
+     "yield_receive_within_5_kHz_of_the_station": 0.126,
+     "yield_both_as_the_basis_words_it": 0.05733333333333333,
+     "yield_receive_in_the_window_below_transmit": 0.99,
+     "yield_both_with_the_window": 0.10633333333333334,
+     "transmit_offset_p95_Hz": 52585.82616494715,
+     "transmit_offset_max_Hz": 84168.22102230866,
+     "receive_minus_transmit_Hz": [
+      -15594.096221065614,
+      -4916.031825869111,
+      407.8727934323251
+     ]
+    },
+    "the same with every part measured before soldering": {
+     "yield_transmit": 0.55,
+     "yield_receive_within_5_kHz_of_the_station": 0.45,
+     "yield_both_as_the_basis_words_it": 0.2733333333333333,
+     "yield_receive_in_the_window_below_transmit": 1.0,
+     "yield_both_with_the_window": 0.55,
+     "transmit_offset_p95_Hz": 12020.690063427093,
+     "transmit_offset_max_Hz": 20542.760698658924,
+     "receive_minus_transmit_Hz": [
+      -9930.765268848278,
+      -4914.816453523934,
+      -1987.8584803789854
+     ]
+    },
+    "bench step: populated 2.5% low, transmit resonance read in the head, pads added; station frequency from the plate map; section at its quarter-wave values": {
+     "yield_transmit": 0.6136666666666667,
+     "yield_receive_within_5_kHz_of_the_station": 0.44433333333333336,
+     "yield_both_as_the_basis_words_it": 0.295,
+     "yield_receive_in_the_window_below_transmit": 1.0,
+     "yield_both_with_the_window": 0.6136666666666667,
+     "transmit_offset_p95_Hz": 8222.525401253286,
+     "transmit_offset_max_Hz": 11242.04954628322,
+     "receive_minus_transmit_Hz": [
+      -10544.873087042011,
+      -4804.219783886103,
+      -1794.8237530342303
+     ]
+    },
+    "the same with the capacitance at the gate low by the receive trim; station frequency from the plate map": {
+     "yield_transmit": 0.6136666666666667,
+     "yield_receive_within_5_kHz_of_the_station": 0.6446666666666667,
+     "yield_both_as_the_basis_words_it": 0.5843333333333334,
+     "yield_receive_in_the_window_below_transmit": 0.38333333333333336,
+     "yield_both_with_the_window": 0.25,
+     "transmit_offset_p95_Hz": 8222.525401253286,
+     "transmit_offset_max_Hz": 11242.04954628322,
+     "receive_minus_transmit_Hz": [
+      -2824.9298718743958,
+      269.41084208595566,
+      2353.3659241124988
+     ]
+    },
+    "bench step: populated 2.5% low, transmit resonance read in the head, pads added; station frequency from the first echo; section at its quarter-wave values": {
+     "yield_transmit": 1.0,
+     "yield_receive_within_5_kHz_of_the_station": 0.37366666666666665,
+     "yield_both_as_the_basis_words_it": 0.37366666666666665,
+     "yield_receive_in_the_window_below_transmit": 1.0,
+     "yield_both_with_the_window": 1.0,
+     "transmit_offset_p95_Hz": 2388.6976246931526,
+     "transmit_offset_max_Hz": 4317.299251883749,
+     "receive_minus_transmit_Hz": [
+      -9673.415430027992,
+      -4814.750597645761,
+      -1782.611218454782
+     ]
+    },
+    "the same with the capacitance at the gate low by the receive trim; station frequency from the first echo": {
+     "yield_transmit": 1.0,
+     "yield_receive_within_5_kHz_of_the_station": 0.9996666666666667,
+     "yield_both_as_the_basis_words_it": 0.9996666666666667,
+     "yield_receive_in_the_window_below_transmit": 0.3913333333333333,
+     "yield_both_with_the_window": 0.3913333333333333,
+     "transmit_offset_p95_Hz": 2388.6976246931526,
+     "transmit_offset_max_Hz": 4317.299251883749,
+     "receive_minus_transmit_Hz": [
+      -2375.4356739041395,
+      271.7212029513903,
+      2328.7830072226934
+     ]
+    }
+   },
+   "15": {
+    "cards with the values of the basis table, 1 % parts": {
+     "yield_transmit": 0.043,
+     "yield_receive_within_5_kHz_of_the_station": 0.04533333333333334,
+     "yield_both_as_the_basis_words_it": 0.023,
+     "yield_receive_in_the_window_below_transmit": 0.709,
+     "yield_both_with_the_window": 0.041666666666666664,
+     "transmit_offset_p95_Hz": 163355.74778494003,
+     "transmit_offset_max_Hz": 217320.05943950758,
+     "receive_minus_transmit_Hz": [
+      -20046.27734763408,
+      -4758.059087448986,
+      514296.81786657125
+     ]
+    },
+    "values from the measured coil and the plate map, parts as bought (1 %)": {
+     "yield_transmit": 0.47333333333333333,
+     "yield_receive_within_5_kHz_of_the_station": 0.4706666666666667,
+     "yield_both_as_the_basis_words_it": 0.2633333333333333,
+     "yield_receive_in_the_window_below_transmit": 1.0,
+     "yield_both_with_the_window": 0.47333333333333333,
+     "transmit_offset_p95_Hz": 14401.745727277781,
+     "transmit_offset_max_Hz": 26204.916351243395,
+     "receive_minus_transmit_Hz": [
+      -10407.709077091888,
+      -4779.485784892691,
+      -1787.0326740681194
+     ]
+    },
+    "values from the measured coil and the plate map, parts as bought (2 %)": {
+     "yield_transmit": 0.337,
+     "yield_receive_within_5_kHz_of_the_station": 0.338,
+     "yield_both_as_the_basis_words_it": 0.18,
+     "yield_receive_in_the_window_below_transmit": 1.0,
+     "yield_both_with_the_window": 0.337,
+     "transmit_offset_p95_Hz": 21639.189609519737,
+     "transmit_offset_max_Hz": 34801.66351377562,
+     "receive_minus_transmit_Hz": [
+      -11238.024174245074,
+      -4791.724875595188,
+      -1074.5915333926678
+     ]
+    },
+    "values from the measured coil and the plate map, parts as bought (5 %)": {
+     "yield_transmit": 0.145,
+     "yield_receive_within_5_kHz_of_the_station": 0.156,
+     "yield_both_as_the_basis_words_it": 0.07033333333333333,
+     "yield_receive_in_the_window_below_transmit": 0.9956666666666667,
+     "yield_both_with_the_window": 0.145,
+     "transmit_offset_p95_Hz": 46387.91837126133,
+     "transmit_offset_max_Hz": 65621.90562336393,
+     "receive_minus_transmit_Hz": [
+      -13827.095365841407,
+      -4768.7111735052895,
+      379.1469740169123
+     ]
+    },
+    "the same with every part measured before soldering": {
+     "yield_transmit": 0.5786666666666667,
+     "yield_receive_within_5_kHz_of_the_station": 0.4723333333333333,
+     "yield_both_as_the_basis_words_it": 0.298,
+     "yield_receive_in_the_window_below_transmit": 1.0,
+     "yield_both_with_the_window": 0.5786666666666667,
+     "transmit_offset_p95_Hz": 11202.379524533051,
+     "transmit_offset_max_Hz": 18560.62482792972,
+     "receive_minus_transmit_Hz": [
+      -9369.220374148339,
+      -4754.151868499583,
+      -1732.4443784672767
+     ]
+    },
+    "bench step: populated 2.5% low, transmit resonance read in the head, pads added; station frequency from the plate map; section at its quarter-wave values": {
+     "yield_transmit": 0.6813333333333333,
+     "yield_receive_within_5_kHz_of_the_station": 0.4653333333333333,
+     "yield_both_as_the_basis_words_it": 0.35133333333333333,
+     "yield_receive_in_the_window_below_transmit": 1.0,
+     "yield_both_with_the_window": 0.6813333333333333,
+     "transmit_offset_p95_Hz": 7532.076704790123,
+     "transmit_offset_max_Hz": 10110.105818630564,
+     "receive_minus_transmit_Hz": [
+      -9762.227579272352,
+      -4692.123422720237,
+      -1832.6663548923098
+     ]
+    },
+    "the same with the capacitance at the gate low by the receive trim; station frequency from the plate map": {
+     "yield_transmit": 0.6813333333333333,
+     "yield_receive_within_5_kHz_of_the_station": 0.7223333333333334,
+     "yield_both_as_the_basis_words_it": 0.649,
+     "yield_receive_in_the_window_below_transmit": 0.3283333333333333,
+     "yield_both_with_the_window": 0.23266666666666666,
+     "transmit_offset_p95_Hz": 7532.076704790123,
+     "transmit_offset_max_Hz": 10110.105818630564,
+     "receive_minus_transmit_Hz": [
+      -2169.080113310367,
+      395.52628964255564,
+      2320.90952769015
+     ]
+    },
+    "bench step: populated 2.5% low, transmit resonance read in the head, pads added; station frequency from the first echo; section at its quarter-wave values": {
+     "yield_transmit": 1.0,
+     "yield_receive_within_5_kHz_of_the_station": 0.39666666666666667,
+     "yield_both_as_the_basis_words_it": 0.39666666666666667,
+     "yield_receive_in_the_window_below_transmit": 1.0,
+     "yield_both_with_the_window": 1.0,
+     "transmit_offset_p95_Hz": 2192.4964187388223,
+     "transmit_offset_max_Hz": 3530.4939375925246,
+     "receive_minus_transmit_Hz": [
+      -9166.015739640687,
+      -4709.269035084872,
+      -1782.1885523158126
+     ]
+    },
+    "the same with the capacitance at the gate low by the receive trim; station frequency from the first echo": {
+     "yield_transmit": 1.0,
+     "yield_receive_within_5_kHz_of_the_station": 1.0,
+     "yield_both_as_the_basis_words_it": 1.0,
+     "yield_receive_in_the_window_below_transmit": 0.31833333333333336,
+     "yield_both_with_the_window": 0.31833333333333336,
+     "transmit_offset_p95_Hz": 2192.4964187388223,
+     "transmit_offset_max_Hz": 3530.4939375925246,
+     "receive_minus_transmit_Hz": [
+      -2099.9548396985047,
+      415.913255071966,
+      2192.323625189718
+     ]
+    }
+   },
+   "20": {
+    "cards with the values of the basis table, 1 % parts": {
+     "yield_transmit": 0.047,
+     "yield_receive_within_5_kHz_of_the_station": 0.043333333333333335,
+     "yield_both_as_the_basis_words_it": 0.024,
+     "yield_receive_in_the_window_below_transmit": 0.7426666666666667,
+     "yield_both_with_the_window": 0.04533333333333334,
+     "transmit_offset_p95_Hz": 146845.86617367688,
+     "transmit_offset_max_Hz": 195393.67044971103,
+     "receive_minus_transmit_Hz": [
+      -20695.396067425143,
+      -4990.596572428709,
+      512862.3396913293
+     ]
+    },
+    "values from the measured coil and the plate map, parts as bought (1 %)": {
+     "yield_transmit": 0.5323333333333333,
+     "yield_receive_within_5_kHz_of_the_station": 0.5063333333333333,
+     "yield_both_as_the_basis_words_it": 0.31266666666666665,
+     "yield_receive_in_the_window_below_transmit": 1.0,
+     "yield_both_with_the_window": 0.5323333333333333,
+     "transmit_offset_p95_Hz": 13087.232915992836,
+     "transmit_offset_max_Hz": 22850.871704164274,
+     "receive_minus_transmit_Hz": [
+      -9614.160022948403,
+      -4559.81648567738,
+      -1676.7750964234583
+     ]
+    },
+    "values from the measured coil and the plate map, parts as bought (2 %)": {
+     "yield_transmit": 0.36766666666666664,
+     "yield_receive_within_5_kHz_of_the_station": 0.381,
+     "yield_both_as_the_basis_words_it": 0.209,
+     "yield_receive_in_the_window_below_transmit": 1.0,
+     "yield_both_with_the_window": 0.36766666666666664,
+     "transmit_offset_p95_Hz": 19030.261856853165,
+     "transmit_offset_max_Hz": 30157.197619476065,
+     "receive_minus_transmit_Hz": [
+      -9514.112420648802,
+      -4555.446609371109,
+      -1378.4723260211758
+     ]
+    },
+    "values from the measured coil and the plate map, parts as bought (5 %)": {
+     "yield_transmit": 0.17,
+     "yield_receive_within_5_kHz_of_the_station": 0.19966666666666666,
+     "yield_both_as_the_basis_words_it": 0.09633333333333334,
+     "yield_receive_in_the_window_below_transmit": 0.9986666666666667,
+     "yield_both_with_the_window": 0.17,
+     "transmit_offset_p95_Hz": 40230.24788252348,
+     "transmit_offset_max_Hz": 60953.05691090277,
+     "receive_minus_transmit_Hz": [
+      -13672.951142318081,
+      -4619.181929693092,
+      -447.80936014000326
+     ]
+    },
+    "the same with every part measured before soldering": {
+     "yield_transmit": 0.6453333333333333,
+     "yield_receive_within_5_kHz_of_the_station": 0.5093333333333333,
+     "yield_both_as_the_basis_words_it": 0.356,
+     "yield_receive_in_the_window_below_transmit": 1.0,
+     "yield_both_with_the_window": 0.6453333333333333,
+     "transmit_offset_p95_Hz": 10104.493361375784,
+     "transmit_offset_max_Hz": 14697.39249781778,
+     "receive_minus_transmit_Hz": [
+      -9329.793816527352,
+      -4524.1860905392095,
+      -1551.2489692983218
+     ]
+    },
+    "bench step: populated 2.5% low, transmit resonance read in the head, pads added; station frequency from the plate map; section at its quarter-wave values": {
+     "yield_transmit": 0.7463333333333333,
+     "yield_receive_within_5_kHz_of_the_station": 0.4836666666666667,
+     "yield_both_as_the_basis_words_it": 0.405,
+     "yield_receive_in_the_window_below_transmit": 1.0,
+     "yield_both_with_the_window": 0.7463333333333333,
+     "transmit_offset_p95_Hz": 6713.392759229569,
+     "transmit_offset_max_Hz": 8701.827766190352,
+     "receive_minus_transmit_Hz": [
+      -8781.01606641803,
+      -4431.021663983818,
+      -1700.6199583820999
+     ]
+    },
+    "the same with the capacitance at the gate low by the receive trim; station frequency from the plate map": {
+     "yield_transmit": 0.7463333333333333,
+     "yield_receive_within_5_kHz_of_the_station": 0.7723333333333333,
+     "yield_both_as_the_basis_words_it": 0.6986666666666667,
+     "yield_receive_in_the_window_below_transmit": 0.20966666666666667,
+     "yield_both_with_the_window": 0.16,
+     "transmit_offset_p95_Hz": 6713.392759229569,
+     "transmit_offset_max_Hz": 8701.827766190352,
+     "receive_minus_transmit_Hz": [
+      -1818.8780974675901,
+      587.0120332832448,
+      2344.938653515186
+     ]
+    },
+    "bench step: populated 2.5% low, transmit resonance read in the head, pads added; station frequency from the first echo; section at its quarter-wave values": {
+     "yield_transmit": 1.0,
+     "yield_receive_within_5_kHz_of_the_station": 0.4756666666666667,
+     "yield_both_as_the_basis_words_it": 0.4756666666666667,
+     "yield_receive_in_the_window_below_transmit": 1.0,
+     "yield_both_with_the_window": 1.0,
+     "transmit_offset_p95_Hz": 1937.1565145320324,
+     "transmit_offset_max_Hz": 3322.424850508891,
+     "receive_minus_transmit_Hz": [
+      -9105.836353414692,
+      -4452.518548744498,
+      -1886.585787805263
+     ]
+    },
+    "the same with the capacitance at the gate low by the receive trim; station frequency from the first echo": {
+     "yield_transmit": 1.0,
+     "yield_receive_within_5_kHz_of_the_station": 1.0,
+     "yield_both_as_the_basis_words_it": 1.0,
+     "yield_receive_in_the_window_below_transmit": 0.221,
+     "yield_both_with_the_window": 0.221,
+     "transmit_offset_p95_Hz": 1937.1565145320324,
+     "transmit_offset_max_Hz": 3322.424850508891,
+     "receive_minus_transmit_Hz": [
+      -1683.7663697446696,
+      581.6470191141125,
+      2111.550563453231
+     ]
+    }
+   }
+  },
+  "kit": {
+   "5": {
+    "parts_of_the_parallel_group": {
+     "mean": 2.7046666666666668,
+     "most": 3
+    },
+    "parts_of_the_series_group": {
+     "mean": 1.6573333333333333,
+     "most": 2
+    },
+    "pads, station frequency from the plate map": {
+     "largest_total_F": 2.694721542845897e-10,
+     "mean_total_F": 1.5122893742817467e-10,
+     "most_pads": 3
+    },
+    "pads, station frequency from the first echo": {
+     "largest_total_F": 2.8896928278142405e-10,
+     "mean_total_F": 1.5148523693876867e-10,
+     "most_pads": 3
+    }
+   },
+   "10": {
+    "parts_of_the_parallel_group": {
+     "mean": 2.8666666666666667,
+     "most": 4
+    },
+    "parts_of_the_series_group": {
+     "mean": 1.6733333333333333,
+     "most": 2
+    },
+    "pads, station frequency from the plate map": {
+     "largest_total_F": 3.1392060434477e-10,
+     "mean_total_F": 1.8067363895313822e-10,
+     "most_pads": 3
+    },
+    "pads, station frequency from the first echo": {
+     "largest_total_F": 3.74011045412572e-10,
+     "mean_total_F": 1.8028224016004458e-10,
+     "most_pads": 3
+    }
+   },
+   "15": {
+    "parts_of_the_parallel_group": {
+     "mean": 2.9053333333333335,
+     "most": 4
+    },
+    "parts_of_the_series_group": {
+     "mean": 1.7333333333333334,
+     "most": 2
+    },
+    "pads, station frequency from the plate map": {
+     "largest_total_F": 3.8021637808329737e-10,
+     "mean_total_F": 2.2158344738316984e-10,
+     "most_pads": 3
+    },
+    "pads, station frequency from the first echo": {
+     "largest_total_F": 4.4699504234750315e-10,
+     "mean_total_F": 2.2229710440098214e-10,
+     "most_pads": 3
+    }
+   },
+   "20": {
+    "parts_of_the_parallel_group": {
+     "mean": 3.4143333333333334,
+     "most": 4
+    },
+    "parts_of_the_series_group": {
+     "mean": 1.782,
+     "most": 2
+    },
+    "pads, station frequency from the plate map": {
+     "largest_total_F": 4.635771536258067e-10,
+     "mean_total_F": 2.770715525164937e-10,
+     "most_pads": 4
+    },
+    "pads, station frequency from the first echo": {
+     "largest_total_F": 5.325796075632556e-10,
+     "mean_total_F": 2.770254708573327e-10,
+     "most_pads": 4
+    }
+   }
+  },
+  "tuning_range": {
+   "plate within 3.5%": {
+    "5": {
+     "parallel_over_table": [
+      0.8407358573954216,
+      1.1936873472692442
+     ],
+     "series_over_table": [
+      0.8653985530257572,
+      1.3404028028238175
+     ],
+     "parallel_F": [
+      4.798920274013066e-09,
+      6.813567378212845e-09
+     ],
+     "series_F": [
+      2.591868666312143e-10,
+      4.0145063944573336e-10
+     ],
+     "section_inductance_H": [
+      1.047320999823318e-05,
+      1.123284089290191e-05
+     ],
+     "section_capacitance_F": [
+      2.618302499558295e-10,
+      2.8082102232254776e-10
+     ]
+    },
+    "10": {
+     "parallel_over_table": [
+      0.843338226077293,
+      1.1983692191027562
+     ],
+     "series_over_table": [
+      0.8448870257562674,
+      1.3039376311152875
+     ],
+     "parallel_F": [
+      5.712773143447583e-09,
+      8.11775309020207e-09
+     ],
+     "series_F": [
+      2.9655534604044985e-10,
+      4.5768210852146584e-10
+     ],
+     "section_inductance_H": [
+      1.1405398580289814e-05,
+      1.2232692711043446e-05
+     ],
+     "section_capacitance_F": [
+      2.8513496450724537e-10,
+      3.0581731777608614e-10
+     ]
+    },
+    "15": {
+     "parallel_over_table": [
+      0.8445260119441004,
+      1.1946991994348286
+     ],
+     "series_over_table": [
+      0.8150603253881467,
+      1.2757464853275209
+     ],
+     "parallel_F": [
+      6.985074644789655e-09,
+      9.881357078525467e-09
+     ],
+     "series_F": [
+      3.4477051763918603e-10,
+      5.396407632935413e-10
+     ],
+     "section_inductance_H": [
+      1.2597673101673889e-05,
+      1.3511440537891035e-05
+     ],
+     "section_capacitance_F": [
+      3.149418275418472e-10,
+      3.377860134472758e-10
+     ]
+    },
+    "20": {
+     "parallel_over_table": [
+      0.8461014195646773,
+      1.1986312617327772
+     ],
+     "series_over_table": [
+      0.7857845868417594,
+      1.226479611675487
+     ],
+     "parallel_F": [
+      8.731766649907471e-09,
+      1.2369874621082262e-08
+     ],
+     "series_F": [
+      4.099438189553459e-10,
+      6.398544134111016e-10
+     ],
+     "section_inductance_H": [
+      1.406895263891934e-05,
+      1.5089393943412143e-05
+     ],
+     "section_capacitance_F": [
+      3.5172381597298354e-10,
+      3.772348485853036e-10
+     ]
+    }
+   },
+   "plate within 2.0%": {
+    "5": {
+     "parallel_over_table": [
+      0.8661761832514576,
+      1.1583899513433495
+     ],
+     "series_over_table": [
+      0.8881810995185528,
+      1.3112395969898647
+     ],
+     "parallel_F": [
+      4.94413365399932e-09,
+      6.612089842267839e-09
+     ],
+     "series_F": [
+      2.660102393058066e-10,
+      3.9271625929846445e-10
+     ],
+     "section_inductance_H": [
+      1.0627234641693277e-05,
+      1.106096065333843e-05
+     ],
+     "section_capacitance_F": [
+      2.6568086604233193e-10,
+      2.765240163334608e-10
+     ]
+    },
+    "10": {
+     "parallel_over_table": [
+      0.8681191320479291,
+      1.1603173097818698
+     ],
+     "series_over_table": [
+      0.8595128689561254,
+      1.2790340795186455
+     ],
+     "parallel_F": [
+      5.880639000492672e-09,
+      7.859989456462386e-09
+     ],
+     "series_F": [
+      3.016890170036e-10,
+      4.4894096191104456e-10
+     ],
+     "section_inductance_H": [
+      1.1573102386966502e-05,
+      1.204545263030869e-05
+     ],
+     "section_capacitance_F": [
+      2.8932755967416256e-10,
+      3.0113631575771727e-10
+     ]
+    },
+    "15": {
+     "parallel_over_table": [
+      0.8690461336373462,
+      1.1594471208866175
+     ],
+     "series_over_table": [
+      0.8326875075571,
+      1.2446343172153491
+     ],
+     "parallel_F": [
+      7.18788057131449e-09,
+      9.589787136853214e-09
+     ],
+     "series_F": [
+      3.522268156966533e-10,
+      5.264803161820927e-10
+     ],
+     "section_inductance_H": [
+      1.2782935951997497e-05,
+      1.3304557117994534e-05
+     ],
+     "section_capacitance_F": [
+      3.1957339879993744e-10,
+      3.3261392794986334e-10
+     ]
+    },
+    "20": {
+     "parallel_over_table": [
+      0.8720516096417695,
+      1.1641732889293777
+     ],
+     "series_over_table": [
+      0.7986968673641983,
+      1.1992215605680518
+     ],
+     "parallel_F": [
+      8.999572611503062e-09,
+      1.2014268341751179e-08
+     ],
+     "series_F": [
+      4.1668015570390224e-10,
+      6.256338881483526e-10
+     ],
+     "section_inductance_H": [
+      1.4275896630553516e-05,
+      1.4858393708062624e-05
+     ],
+     "section_capacitance_F": [
+      3.568974157638379e-10,
+      3.714598427015656e-10
+     ]
+    }
+   }
+  },
+  "range_over_all_stations": {
+   "parallel_F": [
+    4.798920274013066e-09,
+    1.2369874621082262e-08
+   ],
+   "series_F": [
+    2.591868666312143e-10,
+    6.398544134111016e-10
+   ],
+   "parallel_over_table": [
+    0.8407358573954216,
+    1.1986312617327772
+   ],
+   "series_over_table": [
+    0.7857845868417594,
+    1.3404028028238175
+   ],
+   "section_inductance_H": [
+    1.047320999823318e-05,
+    1.5089393943412143e-05
+   ],
+   "kit": {
+    "values": "E24 from 10 pF to 4.7 nF",
+    "count": 65,
+    "pads": "E12 from 10 pF to 820 pF",
+    "pad_count": 24
+   }
+  },
+  "load_of_the_largest_card_part": {
+   "5": {
+    "tank_voltage_peak_V": 150.2,
+    "current_in_a_4n7_part_peak_A": 13.024997965680921,
+    "current_in_a_4n7_part_at_the_voltage_rating_A": 52.03061770578264,
+    "heat_in_a_4n7_part_during_the_pulse_W": 0.978177347222637,
+    "mean_heat_at_the_duty_limit_W": 0.014672660208339555
+   },
+   "10": {
+    "tank_voltage_peak_V": 242.6,
+    "current_in_a_4n7_part_peak_A": 19.318301840142897,
+    "current_in_a_4n7_part_at_the_voltage_rating_A": 47.77815788988351,
+    "heat_in_a_4n7_part_during_the_pulse_W": 2.3433100132093334,
+    "mean_heat_at_the_duty_limit_W": 0.03514965019814
+   },
+   "15": {
+    "tank_voltage_peak_V": 308.4,
+    "current_in_a_4n7_part_peak_A": 22.23377706815439,
+    "current_in_a_4n7_part_at_the_voltage_rating_A": 43.25637561897742,
+    "heat_in_a_4n7_part_during_the_pulse_W": 3.428448423909406,
+    "mean_heat_at_the_duty_limit_W": 0.05142672635864109
+   },
+   "20": {
+    "tank_voltage_peak_V": 288.8,
+    "current_in_a_4n7_part_peak_A": 18.643398077097476,
+    "current_in_a_4n7_part_at_the_voltage_rating_A": 38.732821489814704,
+    "heat_in_a_4n7_part_during_the_pulse_W": 2.692106682332876,
+    "mean_heat_at_the_duty_limit_W": 0.04038160023499314
+   }
+  },
+  "second_resonance": {
+   "5": {
+    "no damper": {
+     "frequency_over_larmor": 1.2274705550185796,
+     "q": 137.94157901667023,
+     "time_constant_s": 1.2181597125828288e-05,
+     "t_rx_K": 23.60081702136674
+    },
+    "20 kohm across the switch node": {
+     "frequency_over_larmor": 1.2274684984650648,
+     "q": 116.73901470532252,
+     "time_constant_s": 1.0309219589459842e-05,
+     "t_rx_K": 24.44520935785985
+    },
+    "5 kohm across the switch node": {
+     "frequency_over_larmor": 1.2274339482624,
+     "q": 79.89736408165699,
+     "time_constant_s": 7.0559329133347245e-06,
+     "t_rx_K": 26.979447494743273
+    },
+    "2 kohm across the switch node": {
+     "frequency_over_larmor": 1.2272371866510152,
+     "q": 48.99029721343643,
+     "time_constant_s": 4.327147406855903e-06,
+     "t_rx_K": 32.052668726017245
+    }
+   },
+   "10": {
+    "no damper": {
+     "frequency_over_larmor": 1.2206314279123514,
+     "q": 136.95164966865192,
+     "time_constant_s": 1.32444040986499e-05,
+     "t_rx_K": 23.72642881607865
+    },
+    "20 kohm across the switch node": {
+     "frequency_over_larmor": 1.2206295925407205,
+     "q": 116.96284868412755,
+     "time_constant_s": 1.131133188627727e-05,
+     "t_rx_K": 24.557906903385092
+    },
+    "5 kohm across the switch node": {
+     "frequency_over_larmor": 1.22059796826695,
+     "q": 81.34516780956841,
+     "time_constant_s": 7.866994007813038e-06,
+     "t_rx_K": 27.05338058932389
+    },
+    "2 kohm across the switch node": {
+     "frequency_over_larmor": 1.2204172339559605,
+     "q": 50.563747293806955,
+     "time_constant_s": 4.890808102179703e-06,
+     "t_rx_K": 32.048973390969984
+    }
+   },
+   "15": {
+    "no damper": {
+     "frequency_over_larmor": 1.2124379397749423,
+     "q": 135.60110961139446,
+     "time_constant_s": 1.458252405843288e-05,
+     "t_rx_K": 23.88340267462792
+    },
+    "20 kohm across the switch node": {
+     "frequency_over_larmor": 1.2124363432359404,
+     "q": 117.07464765285422,
+     "time_constant_s": 1.2590207550849875e-05,
+     "t_rx_K": 24.70129702433531
+    },
+    "5 kohm across the switch node": {
+     "frequency_over_larmor": 1.212408009360244,
+     "q": 83.03939437198062,
+     "time_constant_s": 8.930265124496022e-06,
+     "t_rx_K": 27.155997301887158
+    },
+    "2 kohm across the switch node": {
+     "frequency_over_larmor": 1.2122454324361218,
+     "q": 52.51753146118236,
+     "time_constant_s": 5.648624742557823e-06,
+     "t_rx_K": 32.069941371814714
+    }
+   },
+   "20": {
+    "no damper": {
+     "frequency_over_larmor": 1.203096744306523,
+     "q": 133.81457134792458,
+     "time_constant_s": 1.6195815673886693e-05,
+     "t_rx_K": 24.32418158162499
+    },
+    "20 kohm across the switch node": {
+     "frequency_over_larmor": 1.2030953938029878,
+     "q": 116.96356374079643,
+     "time_constant_s": 1.415632413006542e-05,
+     "t_rx_K": 25.11508076640926
+    },
+    "5 kohm across the switch node": {
+     "frequency_over_larmor": 1.2030705602249825,
+     "q": 84.89274840784617,
+     "time_constant_s": 1.0274944017042024e-05,
+     "t_rx_K": 27.48875642332226
+    },
+    "2 kohm across the switch node": {
+     "frequency_over_larmor": 1.2029274074128633,
+     "q": 54.83445009469899,
+     "time_constant_s": 6.637645319167091e-06,
+     "t_rx_K": 32.240471464533606
+    }
+   }
+  }
+ },
+ "decisions": [],
+ "figures": [
+  "fig_tank_cards.png"
+ ],
+ "notes": [
+  "Heat in a card capacitor is computed with the data-sheet maximum of the dissipation factor (0.1 %, Q 1000), not with the Q of 2000 used for the noise."
+ ],
+ "all_checks_passed": true,
+ "run": {
+  "command": "python studies/design_basis/update_2/electrical/s3_tank_cards/run.py",
+  "runtime_s": 73.6,
+  "versions": {
+   "python": "3.13.17",
+   "numpy": "2.4.3",
+   "scipy": "1.17.1"
+  },
+  "machine": "Windows AMD64",
+  "threads": "1"
+ }
+}
