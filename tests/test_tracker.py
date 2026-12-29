@@ -183,3 +183,33 @@ def test_reopening_existing_db_does_not_rewrite_bytes(tmp_path):
     assert len(t2.list_runs()) == 1
     after = hashlib.sha256(db_path.read_bytes()).hexdigest()
     assert after == before
+
+
+def test_every_operation_closes_its_database_connection(tmp_path):
+    """`with sqlite3.connect(...)` ends a transaction; it does not close.
+
+    Every tracker call therefore left a connection open until the garbage
+    collector found it: a ResourceWarning per call (most of the test suite's
+    warnings) and, on Windows, a database file that cannot be deleted or
+    replaced in the meantime.
+    """
+    import gc
+    import warnings
+
+    gc.collect()  # connections leaked by earlier tests are not this test's
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        tracker = make_tracker(tmp_path)
+        run_id = tracker.start_run(arch="cnn", config=SimConfig())
+        tracker.log_epoch(run_id, epoch=1, train_loss=1.0, val_loss=2.0)
+        tracker.finish_run(run_id, best_val_loss=2.0)
+        tracker.list_runs()
+        tracker.get_run_metrics(run_id)
+        tracker.delete_run(run_id)
+        del tracker
+        gc.collect()
+    leaked = [str(w.message) for w in caught if issubclass(w.category, ResourceWarning)]
+    assert not leaked, f"unclosed sqlite connections: {leaked}"
+
+    # With every connection closed the file is free, on every platform.
+    (tmp_path / "runs.db").unlink()
