@@ -136,8 +136,8 @@ class ShimmingEnv:
         # Optional physics reward shaping: add gain_budget improvement
         info: dict[str, float] = {"variance": corrected_var}
         if self.config.training.reward_shaping:
-            # Gate: only call the expensive physics metric every 10 steps
-            # to avoid a full ODE/linewidth solve on every step.
+            # Gate: compute the masing metric (gain budget and cavity
+            # threshold, two closed forms) only every 10 steps.
             if self._step_count % 10 == 0 or corrected_var < 1e-14:
                 phys = self._env.compute_reward_metrics(corrected)
                 self._last_gain_budget = phys["gain_budget"]
