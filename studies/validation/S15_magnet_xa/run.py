@@ -35,6 +35,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--quick", action="store_true")
 ap.add_argument("--stage", choices=("all", "mc"), default="all")
 ap.add_argument("--jobs", default="", help="first:last of the Monte Carlo chunk list (last excluded)")
+ap.add_argument("--wait", type=float, default=0.0, help="seconds to wait for chunks that another job is writing before running them here")
 args = ap.parse_args()
 T0 = time.time()
 SEED = 15
@@ -376,6 +377,19 @@ rec.validate("harmonic polynomial fitted to a noise-free map of one build agains
 log("model checks done", check)
 
 # ------------------------------------------------------------------ 5 Monte Carlo
+def chunk_ready(job):
+    tag, tier, chunk = job[:3]
+    p = mc.chunk_path(tag, tier, chunk)
+    try:
+        return p.exists() and json.loads(p.read_text(encoding="utf-8")).get("signature") == signature(
+            [tag, MAGNETS[tag]().nominal.cen.round(10).tolist(), MAGNETS[tag]().nominal.rot.round(10).tolist()])
+    except ValueError:
+        return False
+
+
+deadline = time.time() + args.wait
+while time.time() < deadline and not all(chunk_ready(j) for j in JOBS):
+    time.sleep(30)
 run_jobs(JOBS, MAGNETS)
 
 
