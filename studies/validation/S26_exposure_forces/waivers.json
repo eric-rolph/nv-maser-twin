@@ -1,0 +1,4 @@
+{
+ "REQ-SAF-003": "Met at the nominal remanence of 1.45 T (392 mT behind the 5.0 mm pole-end wall, 398 mT behind the 2.6 mm back wall). At the upper end of the data-sheet band, 1.48 T, the back wall gives 407 mT against 400 mT; 2.69 mm would be needed. Basis change requested: back wall 2.8 mm and pole-end walls 5.1 mm, or an upper limit of 1.46 T on the accepted cubes. Tracked in the report of package vp-plate and in README.md of this study.",
+ "REQ-SAF-004": "The holster distance of 35 mm gives 36.0 N as the requirement states. The 255 N of the requirement is the pull with the skin face on steel; with the back on steel (2.6 mm wall) the pull is 451 N and with a pole end on steel 297 N. Basis change requested: state the pull for every face and give the back the same stand-off as the holster."
+}

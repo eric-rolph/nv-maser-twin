@@ -1,0 +1,744 @@
+{
+ "id": "S26",
+ "title": "Field exposure and forces of the head",
+ "quick": false,
+ "seed": null,
+ "inputs": {
+  "recoil_permeability": {
+   "value": [
+    1.05,
+    1.15
+   ],
+   "source": "studies/validation/S01_plate_as_built/results.json (inputs)"
+  },
+  "steel_B_H_table": {
+   "value": {
+    "H_A_per_m": [
+     0.0,
+     100.0,
+     500.0,
+     1000.0,
+     2000.0,
+     5000.0,
+     10000.0,
+     20000.0,
+     50000.0,
+     100000.0
+    ],
+    "B_T": [
+     0.0,
+     0.32,
+     1.29,
+     1.49,
+     1.61,
+     1.73,
+     1.85,
+     2.0,
+     2.17,
+     2.25
+    ]
+   },
+   "source": "L via the magnet memo: Industeel XC06 sheet as held in studies/design_basis/maser_magnet/mmlib.py (not opened here); above the table dB/dH = mu0"
+  },
+  "steel_object": {
+   "value": {
+    "saturation_magnetisation_A_per_m": 1690493.1097838224,
+    "density_kg_per_m3": 7850.0
+   },
+   "source": "saturation from the B-H table above; density E (handbook value for carbon steel)"
+  },
+  "gradient_board_geometry": {
+   "value": {
+    "turns_per_section": 8,
+    "pitch_m": 0.0008,
+    "x_section_m": [
+     0.01,
+     0.036,
+     -0.03,
+     0.03
+    ],
+    "y_section_m": [
+     0.001,
+     0.036,
+     0.001,
+     0.03
+    ]
+   },
+   "source": "imaging memo s04 as rebuilt in studies/design_basis/system/s8_emf_safety/run.py; the basis holds the plane (grad_board_behind_skin_m) and the efficiencies"
+  },
+  "stimulation_limit": {
+   "value": {
+    "perception_threshold_T_per_s": 259.99999999999994,
+    "normal_mode_fraction": 0.8,
+    "field_step_limit_any_edge_T": 0.00576
+   },
+   "source": "L via the system memo (s8): ICNIRP 2004, dB/dt = 20 (1 + 0.36 ms / tau) T/s, 80 % in normal operation; not opened here. For a ramp of any length the ratio to the limit is at most (field step) / (0.8 x 20 T/s x 0.36 ms)"
+  },
+  "tissue": {
+   "value": {
+    "muscle_conductivity_S_per_m": 0.55,
+    "density_kg_per_m3": 1050.0,
+    "layered_case": [
+     {
+      "tissue": "skin",
+      "thickness_m": 0.0015,
+      "conductivity_S_per_m": 0.3
+     },
+     {
+      "tissue": "fat",
+      "thickness_m": 0.003,
+      "conductivity_S_per_m": 0.04
+     },
+     {
+      "tissue": "muscle",
+      "thickness_m": null,
+      "conductivity_S_per_m": 0.55
+     }
+    ]
+   },
+   "source": "E: muscle value of the imaging memo (0.55 S/m, 1050 kg/m3) as used in system study s8; skin and fat conductivities are estimates for 2 to 3 MHz, not taken from a source opened here. The requirement value uses muscle from the skin down (upper bound, since muscle conducts best)"
+  }
+ },
+ "validation": [
+  {
+   "name": "force between two cubes 0.05 mm apart, offset sideways: closed form against the gradient of the closed-form energy",
+   "reference": "Akoun and Yonnet 1984; central difference of the energy",
+   "value": 3.078987308929771e-10,
+   "expected": 0.0,
+   "error": 3.078987308929771e-10,
+   "tolerance": 1e-05,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "the same force by surface charges on the pole faces (Gauss quadrature)",
+   "reference": "closed form",
+   "value": 61.81488573477303,
+   "expected": 61.81448337306364,
+   "error": 6.509181787742786e-06,
+   "tolerance": 0.01,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "pull of the rigid plate towards an ideal steel half space 7.0 mm from its face: pair forces against the energy gradient",
+   "reference": "virtual work, energy of the magnet with its image",
+   "value": 254.60821456118745,
+   "expected": 254.6082160663765,
+   "error": 5.91178511300675e-09,
+   "tolerance": 0.01,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "the same pull by the Maxwell stress on the steel surface",
+   "reference": "pair forces (closed form)",
+   "value": 254.6081815382712,
+   "expected": 254.60821456118745,
+   "error": 1.2970090659740104e-07,
+   "tolerance": 0.01,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "the same pull against the design-basis value",
+   "reference": "safe_pull_to_steel_table_N (c1)",
+   "value": 254.60821456118745,
+   "expected": 255.0,
+   "error": 0.0015364134855394027,
+   "tolerance": 0.002,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "field of the plate at 3.2 m along B0 against the point dipole",
+   "reference": "mu0 m / (2 pi d^3)",
+   "value": 9.182250664797179e-07,
+   "expected": 9.179994632775182e-07,
+   "error": 0.00024575526590641804,
+   "tolerance": 0.002,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "0.5 mT distances of the rigid plate against the design-basis values",
+   "reference": "plate_stray_0p5mT_distance_m (c1)",
+   "value": 0.0007829216305906828,
+   "expected": 0.0,
+   "error": 0.0007829216305906828,
+   "tolerance": 0.002,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "largest field of the rigid plate on the skin plane against the design-basis value",
+   "reference": "plate_field_on_skin_plane_max_T (c1)",
+   "value": 0.22908278574932137,
+   "expected": 0.229,
+   "error": 0.0003615098223640037,
+   "tolerance": 0.005,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "steel-plate solver: 40 mm plate of constant permeability 2000, 0.32 m square, against the ideal half space",
+   "reference": "image method; the plate is finite and its permeability is finite",
+   "value": 251.6220863245604,
+   "expected": 254.60821456118745,
+   "error": 0.011728326369098459,
+   "tolerance": 0.05,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "pull towards the 3 mm steel plate: surface charges of the magnet against the Maxwell stress on the mid-gap plane",
+   "reference": "two force methods on the same solution",
+   "value": 240.02618476411817,
+   "expected": 240.4467689662543,
+   "error": 0.0017491780153434027,
+   "tolerance": 0.01,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "straight-segment field: centre of a square loop of 0.1 m",
+   "reference": "closed form 2 sqrt(2) mu0 I / (pi a)",
+   "value": 1.1313708498984756e-05,
+   "expected": 1.1313708498984761e-05,
+   "error": 4.492070556689572e-16,
+   "tolerance": 1e-09,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "gradient board, x section: efficiency at the four depths against the design basis",
+   "reference": "grad_x_efficiency_min_T_per_m_per_A (two digits)",
+   "value": 0.003431103467608887,
+   "expected": 0.0,
+   "error": 0.003431103467608887,
+   "tolerance": 0.05,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "gradient board, y section: efficiency at the four depths against the design basis",
+   "reference": "grad_y_efficiency_min_T_per_m_per_A (two digits)",
+   "value": 0.00751852557083299,
+   "expected": 0.0,
+   "error": 0.00751852557083299,
+   "tolerance": 0.05,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "loop potential: B on the axis of a loop from (2 / r) A at small r",
+   "reference": "closed form",
+   "value": 2.4148851917451937e-05,
+   "expected": 2.414885142054183e-05,
+   "error": 2.0576966492539728e-08,
+   "tolerance": 1e-06,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "RF coil over its shield: B1 per ampere on the axis at the four depths against the design basis",
+   "reference": "coil_b1_perp_per_ampere_min_T_per_A (two to three digits)",
+   "value": 0.013760110937117043,
+   "expected": 0.0,
+   "error": 0.013760110937117043,
+   "tolerance": 0.03,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "tissue loss resistance of the coil at 3.68 MHz against the imaging memo (1.6 mohm)",
+   "reference": "imaging memo 4.5.2 as quoted in system study s8 (independent model of the panel)",
+   "value": 0.001585204387262641,
+   "expected": 0.0016,
+   "error": 0.00924725796084942,
+   "tolerance": 0.1,
+   "relative": true,
+   "passed": true
+  }
+ ],
+ "requirements": [
+  {
+   "id": "REQ-PLT-010",
+   "quantity": "0.5 mT distance along B0 from the magnet centre, real material, upper remanence",
+   "value": 0.3965822825119493,
+   "unit": "m",
+   "limit": 0.4,
+   "comparison": "<=",
+   "passed": true,
+   "note": "nominal remanence 0.394 m; rigid model 0.395 m"
+  },
+  {
+   "id": "REQ-PLT-010",
+   "quantity": "0.5 mT distance in the other directions, real material, upper remanence",
+   "value": 0.3143457019232363,
+   "unit": "m",
+   "limit": 0.32,
+   "comparison": "<=",
+   "passed": true,
+   "note": ""
+  },
+  {
+   "id": "REQ-SAF-003",
+   "quantity": "largest field on the accessible surface behind the 5.0 mm wall at the pole ends, nominal remanence",
+   "value": 0.3917214132631034,
+   "unit": "T",
+   "limit": 0.4,
+   "comparison": "<=",
+   "passed": true,
+   "note": "wall needed for 400 mT: 4.81 mm"
+  },
+  {
+   "id": "REQ-SAF-003",
+   "quantity": "largest field on the accessible surface behind the 2.6 mm walls (sides and back), nominal remanence",
+   "value": 0.39848860814603576,
+   "unit": "T",
+   "limit": 0.4,
+   "comparison": "<=",
+   "passed": true,
+   "note": "side 355 mT, back 398 mT; wall needed: side 2.11 mm, back 2.58 mm"
+  },
+  {
+   "id": "REQ-SAF-003",
+   "quantity": "the same at the upper end of the remanence band (1.48 T): pole ends; sides and back",
+   "value": 0.4067332000387124,
+   "unit": "T",
+   "limit": 0.4,
+   "comparison": "<=",
+   "passed": false,
+   "note": "walls needed at 1.48 T: pole end 5.00 mm, side 2.19 mm, back 2.69 mm"
+  },
+  {
+   "id": "REQ-SAF-004",
+   "quantity": "pull towards thick steel 35 mm from the skin face or the back (worst face), rigid magnet",
+   "value": 35.952062671443144,
+   "unit": "N",
+   "limit": 36.5,
+   "comparison": "<=",
+   "passed": true,
+   "note": "basis text: 36 N (rounded); real material 35.7 N; pole end 21.3 N, side 8.5 N; head weight 15.1 N"
+  },
+  {
+   "id": "REQ-SAF-004",
+   "quantity": "pull of the closed head towards a thick steel table, worst face down",
+   "value": 451.3612481184261,
+   "unit": "N",
+   "limit": 256.275,
+   "comparison": "<=",
+   "passed": false,
+   "note": "skin face down (7.0 mm): 255 N; back down (wall 2.6 mm): 451 N; pole end down (wall 5.0 mm): 297 N; side down (wall 2.6 mm): 80 N; the basis value is for the skin face only"
+  },
+  {
+   "id": "REQ-SAF-009",
+   "quantity": "0.5 mT distance along B0 against the marked implant keep-out, real material, upper remanence",
+   "value": 0.3965822825119493,
+   "unit": "m",
+   "limit": 0.4,
+   "comparison": "<=",
+   "passed": true,
+   "note": ""
+  },
+  {
+   "id": "REQ-SAF-009",
+   "quantity": "torque in a 1.5 T scanner, real material: nominal and upper remanence",
+   "value": [
+    225.60754809508296,
+    230.27529046946398
+   ],
+   "unit": "N m",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "basis 227.0 N m (rigid model)"
+  },
+  {
+   "id": "REQ-SYS-007",
+   "quantity": "field swing at the maser module 3.2 m away when the head is reversed, no can, upper remanence",
+   "value": 1.8744456529517e-06,
+   "unit": "T",
+   "limit": 2.3e-06,
+   "comparison": "<=",
+   "passed": true,
+   "note": "limit: maser_drift_locked_max_T; distance for the limit 2.99 m"
+  },
+  {
+   "id": "REQ-SYS-007",
+   "quantity": "the same at 2.0 m inside a can of small-signal factor 4.1",
+   "value": 1.8733342134666407e-06,
+   "unit": "T",
+   "limit": 2.3e-06,
+   "comparison": "<=",
+   "passed": true,
+   "note": "distance for the limit 1.87 m"
+  },
+  {
+   "id": "REQ-SAF-010",
+   "quantity": "switched-gradient dB/dt in tissue at 8 A and 30 us edges over the perception threshold, worse section",
+   "value": 0.33055539225801744,
+   "unit": "fraction",
+   "limit": 0.8,
+   "comparison": "<=",
+   "passed": true,
+   "note": "x section: 71 T/s; y section: 86 T/s against 260 T/s; eddy currents in the RF shield and the magnet are left out (they slow the edge)"
+  },
+  {
+   "id": "REQ-GRD-004",
+   "quantity": "field step in tissue at the 10 A hardware limit over the limit for any edge time, worse section",
+   "value": 0.5595338671034148,
+   "unit": "fraction",
+   "limit": 1.0,
+   "comparison": "<=",
+   "passed": true,
+   "note": "limit 5.76 mT"
+  },
+  {
+   "id": "REQ-SEQ-009",
+   "quantity": "local 10 g SAR at 1 W average coil power, muscle from the skin down, worst station",
+   "value": 0.22167845786794496,
+   "unit": "W/kg",
+   "limit": 1.0,
+   "comparison": "<=",
+   "passed": true,
+   "note": "stations [0.222, 0.195, 0.167, 0.141] W/kg; with a skin and fat layer [0.115, 0.101, 0.087, 0.073] W/kg"
+  }
+ ],
+ "outputs": {
+  "distance_of_0p5mT_from_magnet_centre": {
+   "along B0": {
+    "rigid_m": 0.39469245252711893,
+    "real_material_m": 0.39391157457040676,
+    "real_material_upper_remanence_m": 0.3965822825119493
+   },
+   "across": {
+    "rigid_m": 0.31275494552962513,
+    "real_material_m": 0.31222095753579004,
+    "real_material_upper_remanence_m": 0.3143457019232363
+   },
+   "normal": {
+    "rigid_m": 0.3060785632985874,
+    "real_material_m": 0.3054849135993509,
+    "real_material_upper_remanence_m": 0.307653225816389
+   }
+  },
+  "largest_field_on_accessible_surfaces_T": {
+   "pole end": {
+    "real_material": 0.3917214132631034,
+    "rigid": 0.40059550799198684,
+    "real_material_upper_remanence": 0.3998259942271676,
+    "at_mm": [
+     55.97,
+     6.28,
+     0.0
+    ]
+   },
+   "side": {
+    "real_material": 0.35514497376449977,
+    "rigid": 0.35589416070519325,
+    "real_material_upper_remanence": 0.36249280080790325,
+    "at_mm": [
+     50.83,
+     53.58,
+     0.0
+    ]
+   },
+   "back": {
+    "real_material": 0.39848860814603576,
+    "rigid": 0.40140044797970187,
+    "real_material_upper_remanence": 0.4067332000387124,
+    "at_mm": [
+     50.83,
+     5.61,
+     -8.95
+    ]
+   },
+   "skin face": {
+    "real_material": 0.22760336545322846,
+    "rigid": 0.22908278574932137,
+    "real_material_upper_remanence": 0.23231240060053662,
+    "at_mm": [
+     50.38,
+     0.0,
+     13.35
+    ]
+   }
+  },
+  "wall_needed_for_400mT": {
+   "pole end": {
+    "nominal_remanence_mm": 4.812424895614412,
+    "upper_remanence_mm": 4.99608297741156
+   },
+   "side": {
+    "nominal_remanence_mm": 2.1067187055811836,
+    "upper_remanence_mm": 2.1878603895109148
+   },
+   "back": {
+    "nominal_remanence_mm": 2.579524215065547,
+    "upper_remanence_mm": 2.6915837631957897
+   }
+  },
+  "dipole_moment_A_m2": {
+   "real_material": 150.40503206338863,
+   "rigid": 151.26876982506835,
+   "basis": 151.3
+  },
+  "torque_in_1p5T_scanner_N_m": {
+   "real_material": 225.60754809508296,
+   "upper_remanence": 230.27529046946398,
+   "basis": 227.0
+  },
+  "pull_to_thick_steel_closed_head_N": {
+   "skin face down (7.0 mm)": {
+    "rigid_N": 254.60821456118745,
+    "real_material_N": 255.4136904450542
+   },
+   "back down (wall 2.6 mm)": {
+    "rigid_N": 451.3612481184261,
+    "real_material_N": 455.2339891817997
+   },
+   "pole end down (wall 5.0 mm)": {
+    "rigid_N": 296.61152105396576,
+    "real_material_N": 291.42641923654605
+   },
+   "side down (wall 2.6 mm)": {
+    "rigid_N": 80.07267596370508,
+    "real_material_N": 81.35452174470257
+   }
+  },
+  "pull_at_holster_distance_N": {
+   "rigid": {
+    "skin face or back": 35.952062671443144,
+    "pole end": 21.342836283534165,
+    "side": 8.492131144167242
+   },
+   "real_material_skin_face_or_back": 35.67420757083659,
+   "head_weight_N": 15.053207749999999
+  },
+  "pull_face_to_thick_steel_against_gap": {
+   "gap_mm": [
+    2.6,
+    5.0,
+    7.0,
+    10.0,
+    15.0,
+    20.0,
+    25.0,
+    30.0,
+    35.0,
+    40.0,
+    50.0,
+    60.0
+   ],
+   "rigid_N": [
+    451.36124811853375,
+    320.5276085926194,
+    254.60821456118745,
+    189.78249210834068,
+    125.81695363249668,
+    88.23297778450343,
+    64.01879604387936,
+    47.55066934517047,
+    35.952062671443144,
+    27.580547087073267,
+    16.83186947425619,
+    10.705320732779255
+   ],
+   "gap_at_which_the_pull_equals_the_head_weight_mm": 52.3903761287234
+  },
+  "pull_face_down_on_steel_plate_with_B_H_curve_N": {
+   "1.0 mm": {
+    "pull_N": 145.75925397175797,
+    "iterations": 81,
+    "last_change_of_susceptibility": 0.000960060314560085,
+    "cells": 324,
+    "steel_polarisation_max_T": 2.080498754387206,
+    "fraction_of_cells_above_1p5_T": 0.8858024691358025,
+    "fraction_of_ideal": 0.572484490427661
+   },
+   "1.5 mm": {
+    "pull_N": 194.35775881829565,
+    "iterations": 99,
+    "last_change_of_susceptibility": 0.0009608191665551047,
+    "cells": 324,
+    "steel_polarisation_max_T": 1.9984401097226756,
+    "fraction_of_cells_above_1p5_T": 0.7901234567901234,
+    "fraction_of_ideal": 0.7633601262758456
+   },
+   "2.0 mm": {
+    "pull_N": 224.46500594170703,
+    "iterations": 95,
+    "last_change_of_susceptibility": 0.0009524931930517955,
+    "cells": 648,
+    "steel_polarisation_max_T": 1.883927466365028,
+    "fraction_of_cells_above_1p5_T": 0.6496913580246914,
+    "fraction_of_ideal": 0.8816094418971058
+   },
+   "3.0 mm": {
+    "pull_N": 240.02618476411817,
+    "iterations": 98,
+    "last_change_of_susceptibility": 0.0009789478936941265,
+    "cells": 648,
+    "steel_polarisation_max_T": 1.7506317648503311,
+    "fraction_of_cells_above_1p5_T": 0.4398148148148148,
+    "fraction_of_ideal": 0.9427275752975954
+   },
+   "6.0 mm": {
+    "pull_N": 247.31938247740118,
+    "iterations": 41,
+    "last_change_of_susceptibility": 0.0009934390491341816,
+    "cells": 648,
+    "steel_polarisation_max_T": 1.4820945151751863,
+    "fraction_of_cells_above_1p5_T": 0.0,
+    "fraction_of_ideal": 0.9713723608786604
+   },
+   "12.0 mm": {
+    "pull_N": 251.59300383019,
+    "iterations": 48,
+    "last_change_of_susceptibility": 0.0009444284079982435,
+    "cells": 972,
+    "steel_polarisation_max_T": 1.4737569309688772,
+    "fraction_of_cells_above_1p5_T": 0.0,
+    "fraction_of_ideal": 0.9881574491373183
+   }
+  },
+  "distance_from_magnet_centre_at_which_the_pull_on_a_steel_object_equals_its_weight_m": {
+   "steel ball (demagnetising factor 1/3)": {
+    "along B0": 0.1036638083819133,
+    "along B0, pull over weight on the housing surface": 522.14347677103,
+    "across": 0.053575,
+    "across, pull over weight on the housing surface": 0.6987249452651972,
+    "normal": 0.048379057379574285,
+    "normal, pull over weight on the housing surface": 1.7761733768260501
+   },
+   "needle or paper clip, 20:1 (0.0068)": {
+    "along B0": 0.17474084056228556,
+    "along B0, pull over weight on the housing surface": 945.8721688213536,
+    "across": 0.1400487077445598,
+    "across, pull over weight on the housing surface": 10.616018828566578,
+    "normal": 0.12477035311949951,
+    "normal, pull over weight on the housing surface": 17.09494991219223
+   }
+  },
+  "field_swing_at_maser_module": {
+   "at_3p2_m_no_can_T": 1.8744456529517e-06,
+   "at_2p0_m_in_can_T": 1.8733342134666407e-06,
+   "at_2p0_m_no_can_T": 7.680670275213226e-06,
+   "distance_for_the_limit_no_can_m": 2.989075232209698,
+   "distance_for_the_limit_in_can_m": 1.8678376530696656,
+   "remanence_T": 1.48,
+   "note": "head reversed end for end with its moment pointing at the module (worst direction); upper remanence"
+  },
+  "switched_gradients": {
+   "x section": {
+    "largest_B_in_tissue_T_per_A": 0.00026689203594942743,
+    "at_mm": [
+     24.5,
+     21.5,
+     0.0
+    ],
+    "dBdt_at_operating_current_T_per_s": 71.17120958651398,
+    "fraction_of_perception_threshold": 0.2737354214865923,
+    "field_step_at_hardware_limit_T": 0.002668920359494274,
+    "fraction_of_any_edge_limit_at_hardware_limit": 0.46335422907886703,
+    "largest_B_by_depth_T_per_A": {
+     "0 mm": 0.00026689203594942743,
+     "0.5 mm": 0.0002498865829940147,
+     "1 mm": 0.00023450062731030747,
+     "2 mm": 0.00020763752974751744,
+     "3 mm": 0.0001848666124569989,
+     "5 mm": 0.0001485487998657978,
+     "8 mm": 0.00011030920268770232,
+     "10 mm": 9.218567761767982e-05,
+     "15 mm": 6.134486148111481e-05,
+     "20 mm": 4.290345421575618e-05,
+     "30 mm": 2.375860712143473e-05
+    }
+   },
+   "y section": {
+    "largest_B_in_tissue_T_per_A": 0.0003222915074515669,
+    "at_mm": [
+     18.5,
+     6.0,
+     0.0
+    ],
+    "dBdt_at_operating_current_T_per_s": 85.94440198708452,
+    "fraction_of_perception_threshold": 0.33055539225801744,
+    "field_step_at_hardware_limit_T": 0.0032229150745156695,
+    "fraction_of_any_edge_limit_at_hardware_limit": 0.5595338671034148,
+    "largest_B_by_depth_T_per_A": {
+     "0 mm": 0.0003222915074515669,
+     "0.5 mm": 0.0003022067652221022,
+     "1 mm": 0.00028371900433870354,
+     "2 mm": 0.00025108831206513155,
+     "3 mm": 0.00022348939071115508,
+     "5 mm": 0.00017930744759368623,
+     "8 mm": 0.00012896576313262408,
+     "10 mm": 0.0001033364791338831,
+     "15 mm": 5.9679427854346105e-05,
+     "20 mm": 3.516594180165649e-05,
+     "30 mm": 1.3273998966335056e-05
+    }
+   }
+  },
+  "sar": {
+   "ten_gram_cube_side_m": 0.021196796658966535,
+   "sar10g_muscle_from_the_skin_W_per_kg": [
+    0.22167845786794496,
+    0.1945713698191349,
+    0.16728437724588768,
+    0.1411557432987378
+   ],
+   "sar10g_layered_W_per_kg": [
+    0.11502021077197119,
+    0.10095541164455285,
+    0.08679726715322948,
+    0.07324014927768405
+   ],
+   "point_sar_on_the_skin_W_per_kg": [
+    2.132337506282606,
+    1.8715929076034903,
+    1.6091177972242436,
+    1.3577850033691619
+   ],
+   "average_coil_power_W": 1.0,
+   "tissue_loss_resistance_ohm": [
+    0.0010093682474455962,
+    0.0008511193761060918,
+    0.0006976408949399715,
+    0.000559358115559702
+   ],
+   "share_of_coil_power_absorbed_in_tissue": [
+    0.009226400799319892,
+    0.008098186261713528,
+    0.006962483981436842,
+    0.005874993336411113
+   ],
+   "b1_on_axis_T_per_A": [
+    0.00010802664443769346,
+    6.253475837313036e-05,
+    3.4285541328391666e-05,
+    1.9261442107805224e-05
+   ]
+  }
+ },
+ "figures": [
+  "fig_static.png",
+  "fig_switched.png"
+ ],
+ "notes": [
+  "Nothing here has been built or measured; every number is from this model or from the sources named under inputs."
+ ],
+ "status": "requirement not met",
+ "basis_sha256": "c46ee68b57e5daf72fc02817061b62ce2c2ac14857e9a230d7c51603a714cf03",
+ "versions": {
+  "python": "3.13.17",
+  "numpy": "2.4.3",
+  "scipy": "1.17.1"
+ },
+ "machine": "local",
+ "runtime_s": 741.0,
+ "command": "python studies/validation/S26_exposure_forces/run.py"
+}
