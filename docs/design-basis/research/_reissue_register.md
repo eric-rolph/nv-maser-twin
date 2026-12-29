@@ -16,7 +16,7 @@ The first issue of the design basis (DB-2026-12-29, ADR-035) was checked by four
 | Changes of the chief engineer | 4 | 4 | 0 | 0 | 0 |
 | **all** | **125** | **94** | **28** | **3** | **0** |
 
-**Headline numbers of sections 2.1 and 8.3 that moved by more than 5 %** (10; the full comparison is section 2):
+**Headline numbers of sections 2.1 and 8.3 that moved by more than 5 %** (19; the full comparison is section 2):
 
 - section 2.1, time to SNR 20 (s): 0.49 / 2.6 / 13 / 83 -> 0.48 / 2.5 / 14 / 92 (largest change 11 %)
 - section 2.1, train decay time, muscle (ms): 41.1 / 39.9 / 39.3 / 39.4 -> 40.3 / 39.1 / 38.2 / 37.2 (largest change 5 %)
@@ -25,9 +25,18 @@ The first issue of the design basis (DB-2026-12-29, ADR-035) was checked by four
 - section 2.1, gradient x echo spacing (mT s/m): 0.44 / 0.51 / 0.55 / 0.60 -> 0.41 / 0.47 / 0.52 / 0.56 (largest change 7 %)
 - section 2.1, SNR per root second with damping to Q/4, 10 us: 63.9 / 28.5 / 12.4 / 4.44 -> 64.5 / 28.5 / 11.5 / 4.02 (largest change 9 %)
 - section 2.1, SNR per root second with the 30 W amplifier: 36.3 / 15.3 / 5.65 / 2.05 -> 36.9 / 15.1 / 5.31 / 1.89 (largest change 7 %)
-- section 8.3, bandwidth at 20 dB, design row (kHz): 120 -> 140 (largest change 16 %)
-- section 8.3, bandwidth at 10 dB, design row (kHz): 416 -> 480 (largest change 15 %)
-- section 8.3, bandwidth at 20 dB, conservative (kHz): 84 -> 95 (largest change 13 %)
+- section 8.3, bandwidth at 20 dB (kHz): second-source ceramic, 10 uT, 1,000 /s, central pump map (design row): 120 -> 140 (largest change 16 %)
+- section 8.3, bandwidth at 10 dB (kHz): second-source ceramic, 10 uT, 1,000 /s, central pump map (design row): 416 -> 480 (largest change 15 %)
+- section 8.3, bandwidth at 20 dB (kHz): the same, conservative pump map: 84 -> 95 (largest change 13 %)
+- section 8.3, bandwidth at 10 dB (kHz): the same, conservative pump map: 318 -> 361 (largest change 14 %)
+- section 8.3, bandwidth at 20 dB (kHz): the same at 2 uT, central pump map: 93 -> 100 (largest change 8 %)
+- section 8.3, bandwidth at 10 dB (kHz): the same at 2 uT, central pump map: 297 -> 315 (largest change 6 %)
+- section 8.3, bandwidth at 20 dB (kHz): the same at 2 uT and 1,660 /s: 97 -> 105 (largest change 8 %)
+- section 8.3, bandwidth at 10 dB (kHz): the same at 2 uT and 1,660 /s: 307 -> 325 (largest change 6 %)
+- section 8.3, bandwidth at 20 dB (kHz): class F at its guaranteed fixture Q, 10 uT: 123 -> 142 (largest change 16 %)
+- section 8.3, bandwidth at 10 dB (kHz): class F at its guaranteed fixture Q, 10 uT: 423 -> 487 (largest change 15 %)
+- section 8.3, bandwidth at 20 dB (kHz): class F at its catalogue Q, 10 uT: 126 -> 147 (largest change 16 %)
+- section 8.3, bandwidth at 10 dB (kHz): class F at its catalogue Q, 10 uT: 434 -> 500 (largest change 15 %)
 
 The times to SNR 20 at the two deep stations rise because the coil is lossier than the first issue assumed (VBS S1) and the pulses there are set by the power limit; the shallow stations gain slightly, because a lower Q shortens pulse and dead time. The slices follow the pulses: thicker where the pulse is shorter, thinner where it is longer, and gradient times echo spacing falls with the shorter dead time. The train decay times use the factors of an explicit echo train (VBS S9). The lines with damping and with the 30 W amplifier lose at the deep stations for the same reason as the times to SNR 20, and the depth profile is the sum of those times. The maser bandwidths rise because the model now uses the line the chain itself uses (VBM C6). The cassette masses rise because they are now those in the same frame (VBB K2). No decision DB-01 to DB-29 changes.
 
@@ -65,6 +74,27 @@ Headline numbers of sections 2.1, 8.1, 8.2 and 8.3 from the results of `c1` and 
 | 8.1 | average RF power (W) | 0.05 / 0.15 / 0.42 / 0.70 | 0.07 / 0.20 / 0.49 / 1.00 | 42.8 % |
 | 8.1 | slice bandwidth (kHz) | 54.7 / 53.8 / 50.0 / 34.4 | 59.6 / 58.6 / 48.7 / 32.5 | 9.0 % |
 | 8.1 | SNR per root second before derating | 36.3 / 15.9 / 6.99 / 2.80 | 36.9 / 16.1 / 6.76 / 2.66 | 4.9 % |
+| 8.1 | B0 on the axis (mT) | 68.97 / 63.33 / 57.34 / 51.34 | 68.97 / 63.33 / 57.34 / 51.34 | 0.0 % |
+| 8.1 | Larmor frequency (MHz) | 2.937 / 2.697 / 2.441 / 2.186 | 2.937 / 2.697 / 2.441 / 2.186 | 0.0 % |
+| 8.1 | gradient (T/m) | 1.061 / 1.177 / 1.209 / 1.181 | 1.061 / 1.177 / 1.209 / 1.181 | 0.0 % |
+| 8.1 | coil bandwidth (kHz) | 35.1 / 33.7 / 32.1 / 30.5 | 37.7 / 36.4 / 35.0 / 33.6 | 10.0 % |
+| 8.1 | capacitor across the coil (nF) | 5.65 / 6.71 / 8.19 / 10.23 | 5.71 / 6.77 / 8.27 / 10.32 | 1.1 % |
+| 8.1 | capacitor in series, single-ended equivalent (pF) | 286 / 334 / 401 / 492 | 300 / 351 / 423 / 522 | 6.1 % |
+| 8.1 | peak current (A) | 14.9 / 25.8 / 43.1 / 45.1 | 16.6 / 29.2 / 41.0 / 42.8 | 13.0 % |
+| 8.1 | echoes | 147 / 138 / 129 / 117 | 159 / 151 / 141 / 128 | 9.4 % |
+| 8.1 | repetition (ms) | 490 / 473 / 455 / 437 | 490 / 474 / 456 / 359 | 17.9 % |
+| 8.1 | slice thickness, ideal rectangular pulses (mm) | 1.60 / 1.44 / 1.29 / 0.78 | 1.75 / 1.57 / 1.18 / 0.71 | 9.0 % |
+| 8.1 | SNR per root second, calculator alone | 44.0 / 19.5 / 8.47 / 3.10 | 44.9 / 19.7 / 7.88 / 2.88 | 7.1 % |
+| 8.1 | tank-shape factor | 0.826 / 0.818 / 0.826 / 0.903 | 0.823 / 0.816 / 0.858 / 0.924 | 3.9 % |
+| 8.1 | SNR per root second with a 22 K receiver | 40.1 / 17.6 / 7.72 / 3.06 | 40.8 / 17.8 / 7.43 / 2.90 | 5.1 % |
+| 8.1 | SNR per root second with 60 W at the coil | 36.3 / 15.9 / 6.47 / 2.48 | 36.9 / 16.1 / 6.18 / 2.32 | 6.5 % |
+| 8.1 | 30 W amplifier: 180 degree pulse (us) | 14.5 / 17.4 / 29.5 / 50.3 | 13.3 / 17.4 / 32.3 / 54.9 | 9.3 % |
+| 8.1 | damping to Q/4, transient 30 us: SNR per root second | 56.5 / 25.2 / 11.1 / 4.19 | 56.5 / 25.0 / 10.4 / 3.76 | 10.2 % |
+| 8.1 | damping to Q/2, transient 10 us: SNR per root second | 49.8 / 22.1 / 9.77 / 3.79 | 50.3 / 22.1 / 9.33 / 3.49 | 7.9 % |
+| 8.1 | damping to Q/4, transient 10 us: echo spacing (us) | 147 / 150 / 158 / 180 | 137 / 140 / 154 / 175 | 6.8 % |
+| 8.1 | damping to Q/4, transient 10 us: fluid over muscle | 9.8 / 9.2 / 8.8 / 8.2 | 9.9 / 9.3 / 8.7 / 8.2 | 1.2 % |
+| 8.1 | damping to Q/4, transient 10 us: average RF power (W) | 0.16 / 0.47 / 1.00 / 1.00 | 0.21 / 0.63 / 1.00 / 1.00 | 33.4 % |
+| 8.1 | the panel's method before its derating: SNR per root second | 40.7 / 17.9 / 8.11 / 2.66 | 40.1 / 17.5 / 7.88 / 2.59 | 2.9 % |
 | 8.2 | 7 along: SNR per root second, derated | 28.2 / 12.0 / 5.06 / 1.90 | 28.9 / 11.9 / 4.88 / 1.88 | 3.6 % |
 | 8.2 | 6 along: SNR per root second, derated | 26.3 / 10.7 / 4.33 / 1.64 | 27.1 / 11.0 / 4.29 / 1.54 | 5.8 % |
 | 8.2 | 7 along: fluid over muscle | 2.77 / 2.42 / 2.24 / 2.04 | 2.85 / 2.49 / 2.31 / 2.17 | 6.4 % |
@@ -72,15 +102,58 @@ Headline numbers of sections 2.1, 8.1, 8.2 and 8.3 from the results of `c1` and 
 | 8.2 | head, first-build cassette (g) | 1535 | 1586 | 3.3 % |
 | 8.2 | head, 7 along (g; the first issue shortened the housing) | 1386 | 1471 | 6.1 % |
 | 8.2 | head, 6 along (g; the first issue shortened the housing) | 1237 | 1355 | 9.6 % |
-| 8.3 | C0, design row | 5.11 | 5.08 | 0.7 % |
-| 8.3 | C0, conservative pump map | 2.99 | 2.97 | 0.7 % |
-| 8.3 | C0 at 2 uT | 7.00 | 6.96 | 0.7 % |
-| 8.3 | noise at 20 dB, design row (K) | 71.6 | 74.6 | 4.2 % |
-| 8.3 | noise at 20 dB, conservative (K) | 147.3 | 153.7 | 4.3 % |
-| 8.3 | bandwidth at 20 dB, design row (kHz) | 120 | 140 | 16.3 % |
-| 8.3 | bandwidth at 10 dB, design row (kHz) | 416 | 480 | 15.2 % |
-| 8.3 | bandwidth at 20 dB, conservative (kHz) | 84 | 95 | 12.9 % |
-| 8.3 | external Q for 20 dB, design row | 4,338 | 4,375 | 0.8 % |
+| 8.2 | 7 along: magnet (kg) | 0.861 | 0.861 | 0.0 % |
+| 8.2 | 7 along: Larmor frequency (MHz) | 3.44 / 3.10 / 2.75 / 2.41 | 3.44 / 3.10 / 2.75 / 2.41 | 0.0 % |
+| 8.2 | 7 along: gradient (T/m) | 1.54 / 1.64 / 1.63 / 1.53 | 1.54 / 1.64 / 1.63 / 1.53 | 0.0 % |
+| 8.2 | 7 along: gradient x echo spacing (mT s/m) | 0.60 / 0.67 / 0.71 / 0.75 | 0.57 / 0.63 / 0.67 / 0.70 | 6.8 % |
+| 8.2 | 7 along: slice thickness on the axis (mm) | 0.91 / 0.83 / 0.74 / 0.49 | 0.98 / 0.86 / 0.72 / 0.50 | 7.7 % |
+| 8.2 | 7 along: slice extent at 10 mm (mm) | 3.0 | 3.0 | 0.7 % |
+| 8.2 | 7 along: tank voltage (V) | 175 / 273 / 370 / 310 | 192 / 279 / 347 / 318 | 9.7 % |
+| 8.2 | 7 along: 0.5 mT along B0 (m) | 0.38 | 0.38 | 0.0 % |
+| 8.2 | 6 along: magnet (kg) | 0.738 | 0.738 | 0.0 % |
+| 8.2 | 6 along: Larmor frequency (MHz) | 4.04 / 3.55 / 3.07 / 2.62 | 4.04 / 3.55 / 3.07 / 2.62 | 0.0 % |
+| 8.2 | 6 along: gradient (T/m) | 2.26 / 2.31 / 2.19 / 1.97 | 2.26 / 2.31 / 2.19 / 1.97 | 0.0 % |
+| 8.2 | 6 along: gradient x echo spacing (mT s/m) | 0.81 / 0.89 / 0.92 / 0.94 | 0.77 / 0.84 / 0.86 / 0.89 | 5.8 % |
+| 8.2 | 6 along: slice thickness on the axis (mm) | 0.68 / 0.61 / 0.53 / 0.39 | 0.73 / 0.66 / 0.54 / 0.36 | 7.8 % |
+| 8.2 | 6 along: slice extent at 10 mm (mm) | 2.4 | 2.4 | 2.0 % |
+| 8.2 | 6 along: tank voltage (V) | 225 / 312 / 377 / 338 | 246 / 348 / 387 / 317 | 11.6 % |
+| 8.2 | 6 along: 0.5 mT along B0 (m) | 0.36 | 0.36 | 0.0 % |
+| 8.3 | C0: second-source ceramic, 10 uT, 1,000 /s, central pump map (design row) | 5.11 | 5.08 | 0.7 % |
+| 8.3 | noise at 20 dB (K): second-source ceramic, 10 uT, 1,000 /s, central pump map (design row) | 71.6 | 74.6 | 4.2 % |
+| 8.3 | bandwidth at 20 dB (kHz): second-source ceramic, 10 uT, 1,000 /s, central pump map (design row) | 120 | 140 | 16.3 % |
+| 8.3 | bandwidth at 10 dB (kHz): second-source ceramic, 10 uT, 1,000 /s, central pump map (design row) | 416 | 480 | 15.2 % |
+| 8.3 | external Q for 20 dB: second-source ceramic, 10 uT, 1,000 /s, central pump map (design row) | 4,338 | 4,375 | 0.8 % |
+| 8.3 | oscillation above an external Q of: second-source ceramic, 10 uT, 1,000 /s, central pump map (design row) | 5,303 | 5,347 | 0.8 % |
+| 8.3 | C0: the same, conservative pump map | 2.99 | 2.97 | 0.7 % |
+| 8.3 | noise at 20 dB (K): the same, conservative pump map | 147.3 | 153.7 | 4.3 % |
+| 8.3 | bandwidth at 20 dB (kHz): the same, conservative pump map | 84 | 95 | 12.9 % |
+| 8.3 | bandwidth at 10 dB (kHz): the same, conservative pump map | 318 | 361 | 13.5 % |
+| 8.3 | external Q for 20 dB: the same, conservative pump map | 8,951 | 9,041 | 1.0 % |
+| 8.3 | oscillation above an external Q of: the same, conservative pump map | 10,940 | 11,050 | 1.0 % |
+| 8.3 | C0: the same at 2 uT, central pump map | 7.00 | 6.96 | 0.7 % |
+| 8.3 | noise at 20 dB (K): the same at 2 uT, central pump map | 49.2 | 51.2 | 4.1 % |
+| 8.3 | bandwidth at 20 dB (kHz): the same at 2 uT, central pump map | 93 | 100 | 7.6 % |
+| 8.3 | bandwidth at 10 dB (kHz): the same at 2 uT, central pump map | 297 | 315 | 6.0 % |
+| 8.3 | external Q for 20 dB: the same at 2 uT, central pump map | 2,969 | 2,992 | 0.8 % |
+| 8.3 | oscillation above an external Q of: the same at 2 uT, central pump map | 3,629 | 3,657 | 0.8 % |
+| 8.3 | C0: the same at 2 uT and 1,660 /s | 8.30 | 8.25 | 0.7 % |
+| 8.3 | noise at 20 dB (K): the same at 2 uT and 1,660 /s | 40.5 | 42.2 | 4.1 % |
+| 8.3 | bandwidth at 20 dB (kHz): the same at 2 uT and 1,660 /s | 97 | 105 | 7.8 % |
+| 8.3 | bandwidth at 10 dB (kHz): the same at 2 uT and 1,660 /s | 307 | 325 | 6.0 % |
+| 8.3 | external Q for 20 dB: the same at 2 uT and 1,660 /s | 2,441 | 2,459 | 0.8 % |
+| 8.3 | oscillation above an external Q of: the same at 2 uT and 1,660 /s | 2,983 | 3,006 | 0.8 % |
+| 8.3 | C0: class F at its guaranteed fixture Q, 10 uT | 5.57 | 5.53 | 0.7 % |
+| 8.3 | noise at 20 dB (K): class F at its guaranteed fixture Q, 10 uT | 64.5 | 67.2 | 4.2 % |
+| 8.3 | bandwidth at 20 dB (kHz): class F at its guaranteed fixture Q, 10 uT | 123 | 142 | 16.3 % |
+| 8.3 | bandwidth at 10 dB (kHz): class F at its guaranteed fixture Q, 10 uT | 423 | 487 | 15.2 % |
+| 8.3 | external Q for 20 dB: class F at its guaranteed fixture Q, 10 uT | 4,257 | 4,295 | 0.9 % |
+| 8.3 | oscillation above an external Q of: class F at its guaranteed fixture Q, 10 uT | 5,203 | 5,249 | 0.9 % |
+| 8.3 | C0: class F at its catalogue Q, 10 uT | 6.54 | 6.50 | 0.6 % |
+| 8.3 | noise at 20 dB (K): class F at its catalogue Q, 10 uT | 53.3 | 55.4 | 4.1 % |
+| 8.3 | bandwidth at 20 dB (kHz): class F at its catalogue Q, 10 uT | 126 | 147 | 16.4 % |
+| 8.3 | bandwidth at 10 dB (kHz): class F at its catalogue Q, 10 uT | 434 | 500 | 15.2 % |
+| 8.3 | external Q for 20 dB: class F at its catalogue Q, 10 uT | 4,121 | 4,153 | 0.8 % |
+| 8.3 | oscillation above an external Q of: class F at its catalogue Q, 10 uT | 5,036 | 5,075 | 0.8 % |
 | limits | housing wall, pole ends (mm) | 5.0 | 5.3 | 6.0 % |
 | limits | housing wall, elsewhere (mm) | 2.6 | 2.9 | 11.5 % |
 | limits | average head power (W) | 2.5 | 1.8 | 28.0 % |

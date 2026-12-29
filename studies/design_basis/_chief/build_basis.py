@@ -524,6 +524,27 @@ HEADLINES = [
     ("8.1", "average RF power (W)", "c1", "8/B[]/p_avg_W", "W", ".2f"),
     ("8.1", "slice bandwidth (kHz)", "c1", "8/B[]/slice_bw_kHz", "kHz", ".1f"),
     ("8.1", "SNR per root second before derating", "c1", "8/B[]/snr_rt_s", "", "snr"),
+    ("8.1", "B0 on the axis (mT)", "c1", "8/B[]/b0_mT", "mT", ".2f"),
+    ("8.1", "Larmor frequency (MHz)", "c1", "8/B[]/f0_MHz", "MHz", ".3f"),
+    ("8.1", "gradient (T/m)", "c1", "8/B[]/grad_T_per_m", "T/m", ".3f"),
+    ("8.1", "coil bandwidth (kHz)", "c1", "8/B[]/coil_bandwidth_kHz", "kHz", ".1f"),
+    ("8.1", "capacitor across the coil (nF)", "c1", "8/B[]/C_parallel_nF", "nF", ".2f"),
+    ("8.1", "capacitor in series, single-ended equivalent (pF)", "c1", "8/B[]/C_series_pF", "pF", ".0f"),
+    ("8.1", "peak current (A)", "c1", "8/B[]/i_peak_A", "A", ".1f"),
+    ("8.1", "echoes", "c1", "8/B[]/n_echo", "", ".0f"),
+    ("8.1", "repetition (ms)", "c1", "8/B[]/tr_ms", "ms", ".0f"),
+    ("8.1", "slice thickness, ideal rectangular pulses (mm)", "c1", "8/B[]/slice_fwhm_rectangular_pulses_mm", "mm", ".2f"),
+    ("8.1", "SNR per root second, calculator alone", "c1", "8/B[]/snr_rt_s_rectangular_pulses", "", "snr"),
+    ("8.1", "tank-shape factor", "c1", "8/B[]/tank_factor", "", ".3f"),
+    ("8.1", "SNR per root second with a 22 K receiver", "c1", "8/B_one_frequency_passive_jfet_22K_snr_rt_s", "", "snr"),
+    ("8.1", "SNR per root second with 60 W at the coil", "c1", "8/B_one_frequency_passive_60W_snr_rt_s", "", "snr"),
+    ("8.1", "30 W amplifier: 180 degree pulse (us)", "c1", "8/B_one_frequency_passive_30W_amplifier[]/t180_us", "us", ".1f"),
+    ("8.1", "damping to Q/4, transient 30 us: SNR per root second", "c1", "8/B_one_frequency_Q_over_4_transient_30us[]/snr_rt_s", "", "snr"),
+    ("8.1", "damping to Q/2, transient 10 us: SNR per root second", "c1", "8/B_one_frequency_Q_over_2_transient_10us[]/snr_rt_s", "", "snr"),
+    ("8.1", "damping to Q/4, transient 10 us: echo spacing (us)", "c1", "8/B_one_frequency_Q_over_4_transient_10us[]/te_us", "us", ".0f"),
+    ("8.1", "damping to Q/4, transient 10 us: fluid over muscle", "c1", "8/B_one_frequency_Q_over_4_transient_10us[]/fluid_over_muscle", "", ".1f"),
+    ("8.1", "damping to Q/4, transient 10 us: average RF power (W)", "c1", "8/B_one_frequency_Q_over_4_transient_10us[]/p_avg_W", "W", ".2f"),
+    ("8.1", "the panel's method before its derating: SNR per root second", "c1", "8/B_one_frequency_passive_panel_grid_snr_rt_s", "", "snr"),
     ("8.2", "7 along: SNR per root second, derated", "c1", "7/B[]/snr_rt_s_derated", "", "snr"),
     ("8.2", "6 along: SNR per root second, derated", "c1", "6/B[]/snr_rt_s_derated", "", "snr"),
     ("8.2", "7 along: fluid over muscle", "c1", "7/B[]/fluid_over_muscle", "", ".2f"),
@@ -531,15 +552,6 @@ HEADLINES = [
     ("8.2", "head, first-build cassette (g)", "c1", "8/D_head_mass_g/total", "g", ".0f"),
     ("8.2", "head, 7 along (g; the first issue shortened the housing)", "c1", "7/D_head_mass_g/total", "g", ".0f"),
     ("8.2", "head, 6 along (g; the first issue shortened the housing)", "c1", "6/D_head_mass_g/total", "g", ".0f"),
-    ("8.3", "C0, design row", "c2", bd.ROW + "C0", "", ".2f"),
-    ("8.3", "C0, conservative pump map", "c2", bd.ROW_CONS + "C0", "", ".2f"),
-    ("8.3", "C0 at 2 uT", "c2", bd.ROW_SHIM + "C0", "", ".2f"),
-    ("8.3", "noise at 20 dB, design row (K)", "c2", bd.ROW + "T_noise_20dB_K", "K", ".1f"),
-    ("8.3", "noise at 20 dB, conservative (K)", "c2", bd.ROW_CONS + "T_noise_20dB_K", "K", ".1f"),
-    ("8.3", "bandwidth at 20 dB, design row (kHz)", "c2", bd.ROW + "bandwidth_20dB_kHz", "kHz", ".0f"),
-    ("8.3", "bandwidth at 10 dB, design row (kHz)", "c2", bd.ROW + "bandwidth_10dB_kHz", "kHz", ".0f"),
-    ("8.3", "bandwidth at 20 dB, conservative (kHz)", "c2", bd.ROW_CONS + "bandwidth_20dB_kHz", "kHz", ".0f"),
-    ("8.3", "external Q for 20 dB, design row", "c2", bd.ROW + "Qe_20dB", "", ",.0f"),
     ("limits", "housing wall, pole ends (mm)", "key", "safe_wall_pole_end_min_m", "mm", ".1f"),
     ("limits", "housing wall, elsewhere (mm)", "key", "safe_wall_other_faces_min_m", "mm", ".1f"),
     ("limits", "average head power (W)", "key", "sys_head_power_avg_max_W", "W", ".1f"),
@@ -557,6 +569,27 @@ HEADLINES = [
     ("limits", "mechanical trim (mT)", "key", "lock_mechanical_trim_T", "mT", ".2f"),
     ("limits", "laser leak (mW)", "key", "laser_leak_max_W", "mW", ".2f"),
 ]
+for _n in ("7", "6"):
+    HEADLINES[HEADLINES.index(next(h for h in HEADLINES if h[0] == "limits")):0] = [
+        ("8.2", f"{_n} along: magnet (kg)", "c1", f"{_n}/magnet_mass_kg", "kg", ".3f"),
+        ("8.2", f"{_n} along: Larmor frequency (MHz)", "c1", f"{_n}/B[]/f0_MHz", "MHz", ".2f"),
+        ("8.2", f"{_n} along: gradient (T/m)", "c1", f"{_n}/B[]/grad_T_per_m", "T/m", ".2f"),
+        ("8.2", f"{_n} along: gradient x echo spacing (mT s/m)", "c1", f"{_n}/B[]/g_te_mT_s_per_m", "mT s/m", ".2f"),
+        ("8.2", f"{_n} along: slice thickness on the axis (mm)", "c1", f"{_n}/B[]/slice_fwhm_mm", "mm", ".2f"),
+        ("8.2", f"{_n} along: slice extent at 10 mm (mm)", "c1", f"{_n}/B_slice_at_10mm/extent_10_90_mm", "mm", ".1f"),
+        ("8.2", f"{_n} along: tank voltage (V)", "c1", f"{_n}/B[]/tank_voltage_V", "V", ".0f"),
+        ("8.2", f"{_n} along: 0.5 mT along B0 (m)", "c1", f"{_n}/C_static_field/d_0p5mT_m/along_b0", "m", ".2f"),
+    ]
+_ROWS_83 = (("second-source ceramic, 10 uT, 1,000 /s, central pump map (design row)", "Q0=21790;sigma_uT=10;pump_per_s=1000;pump_model=central"),
+            ("the same, conservative pump map", "Q0=21790;sigma_uT=10;pump_per_s=1000;pump_model=conservative"),
+            ("the same at 2 uT, central pump map", "Q0=21790;sigma_uT=2;pump_per_s=1000;pump_model=central"),
+            ("the same at 2 uT and 1,660 /s", "Q0=21790;sigma_uT=2;pump_per_s=1660;pump_model=central"),
+            ("class F at its guaranteed fixture Q, 10 uT", "Q0=23770;sigma_uT=10;pump_per_s=1000;pump_model=central"),
+            ("class F at its catalogue Q, 10 uT", "Q0=27900;sigma_uT=10;pump_per_s=1000;pump_model=central"))
+_FIELDS_83 = (("C0", "C0", "", ".2f"), ("noise at 20 dB (K)", "T_noise_20dB_K", "K", ".1f"), ("bandwidth at 20 dB (kHz)", "bandwidth_20dB_kHz", "kHz", ".0f"),
+              ("bandwidth at 10 dB (kHz)", "bandwidth_10dB_kHz", "kHz", ".0f"), ("external Q for 20 dB", "Qe_20dB", "", ",.0f"), ("oscillation above an external Q of", "Qe_oscillation_above", "", ",.0f"))
+HEADLINES[HEADLINES.index(next(h for h in HEADLINES if h[0] == "limits")):0] = [
+    ("8.3", f"{_what}: {_label}", "c2", f"planning_table[{_sel}]/{_field}", _unit, _fmt) for _label, _sel in _ROWS_83 for _what, _field, _unit, _fmt in _FIELDS_83]
 
 
 def headline_rows():
