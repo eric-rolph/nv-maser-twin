@@ -23,6 +23,10 @@ python tools/cloud/nvcloud.py run --out studies/validation/S15_magnet_xa --timeo
 Machine time used: 2,783 s, 2,843 s and 2,515 s for the three jobs (four threads each), of which
 4,773 s are the 18 Monte Carlo chunks. A job that is cut off costs one chunk: every chunk has its own
 random stream and its own file in `mc/`, and a chunk whose file exists is not run again.
+Three builds of chunk 3, built again on a Windows computer with another NumPy version, agree with the
+chunk file to seven digits. A `--quick` run keeps its chunks in `out/` and never touches `mc/`, but it
+overwrites `results.json`, the figures and `maps_nominal.npz` with coarse values: restore them with
+Git before S16 is run.
 
 | file | content |
 |---|---|
