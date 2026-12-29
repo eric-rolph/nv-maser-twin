@@ -19,7 +19,9 @@ from ._repo_files import repo_files
 
 REPO = Path(__file__).resolve().parent.parent
 # Where the repository's Python code lives, and so what ruff is pointed at.
-PYTHON_DIRS = ("src", "tests", "scripts", "benchmarks")
+# `studies/validation` holds the runners of the validation items (S01 to S26)
+# and is linted; the rest of `studies/` is evidence kept as it was run.
+PYTHON_DIRS = ("src", "tests", "scripts", "benchmarks", "studies/validation")
 LINTED = " ".join(f"{name}/" for name in PYTHON_DIRS)
 
 
@@ -104,19 +106,26 @@ def _installs_torch(command: str) -> bool:
     return "pip install" in command and bool(re.search(r"""[\s"']torch\b""", command))
 
 
+def _under(name: str, directory: str) -> bool:
+    """True when the file *name* lies in *directory* (both POSIX, repository-relative)."""
+    return name.startswith(directory.rstrip("/") + "/")
+
+
 def _neither_linted_nor_declared(
     names: list[str], linted: tuple[str, ...], declared: list[str]
 ) -> list[str]:
     """Python files that no lint command reaches and no one decided to leave out.
 
-    *declared* are the entries of ``[tool.ruff] extend-exclude``; ``studies/``
-    there leaves the top-level directory ``studies`` unlinted on purpose.
+    *linted* are the directories the lint command names; *declared* are the
+    entries of ``[tool.ruff] extend-exclude``. Both are directories at any
+    depth: ``studies/validation`` is linted while ``studies/design_basis/``
+    is left out on purpose, and a new directory under ``studies/`` is in
+    neither list until somebody decides.
     """
-    left_out = {entry.rstrip("/") for entry in declared}
     return [
         name
         for name in names
-        if name.split("/")[0] not in linted and name.split("/")[0] not in left_out
+        if not any(_under(name, directory) for directory in (*linted, *declared))
     ]
 
 
@@ -212,10 +221,16 @@ class TestLintIsDefinedOnce:
         neither CI nor the hook. That has to be a decision, written down in
         `[tool.ruff] extend-exclude`, not an accident."""
         declared = _pyproject()["tool"]["ruff"].get("extend-exclude", [])
-        assert all(re.fullmatch(r"[\w.-]+/", entry) for entry in declared), (
-            f"name top-level directories as 'name/': {declared}"
+        assert all(re.fullmatch(r"([\w.-]+/)+", entry) for entry in declared), (
+            f"name directories as 'name/' or 'name/sub/': {declared}"
         )
-        assert not {entry.rstrip("/") for entry in declared} & set(PYTHON_DIRS)
+        overlap = [
+            (entry, linted)
+            for entry in declared
+            for linted in PYTHON_DIRS
+            if _under(linted + "/x", entry) or _under(entry + "x", linted)
+        ]
+        assert not overlap, f"a directory is both linted and left out: {overlap}"
         stray = _neither_linted_nor_declared(
             repo_files(REPO, ".py", ".pyi"), PYTHON_DIRS, declared
         )
@@ -228,15 +243,34 @@ class TestLintIsDefinedOnce:
     def test_the_rule_for_python_outside_the_linted_directories(self):
         names = [
             "src/nv_maser/main.py", "tests/test_x.py", "studies/design_basis/a/run.py",
+            "studies/validation/S01_x/run.py", "studies/new_topic/run.py",
             "tools/cloud/runner.py", "notes/scratch.py", "conftest.py",
-            "src/nv_maser/tools/inner.py",
+            "src/nv_maser/tools/inner.py", "studies/validation_old/run.py",
         ]
-        stray = _neither_linted_nor_declared(names, PYTHON_DIRS, ["studies/", "tools/"])
-        assert stray == ["notes/scratch.py", "conftest.py"]
+        declared = ["studies/design_basis/", "tools/"]
+        stray = _neither_linted_nor_declared(names, PYTHON_DIRS, declared)
+        assert stray == [
+            "studies/new_topic/run.py", "notes/scratch.py", "conftest.py",
+            "studies/validation_old/run.py",
+        ]
         assert _neither_linted_nor_declared(names, PYTHON_DIRS, []) == [
-            "studies/design_basis/a/run.py", "tools/cloud/runner.py",
-            "notes/scratch.py", "conftest.py",
+            "studies/design_basis/a/run.py", "studies/new_topic/run.py",
+            "tools/cloud/runner.py", "notes/scratch.py", "conftest.py",
+            "studies/validation_old/run.py",
         ]
+
+    def test_the_validation_runners_are_linted_and_the_other_studies_are_not(self):
+        """`studies/` as a whole was left out, runners of validation items included.
+
+        ruff applies `extend-exclude` to every file the pre-commit hook hands
+        it, so an entry `studies/` would silently drop `studies/validation`
+        from the hook while CI lints it. The entry therefore names the part
+        that stays unlinted.
+        """
+        declared = _pyproject()["tool"]["ruff"]["extend-exclude"]
+        assert "studies/validation" in PYTHON_DIRS
+        assert "studies/" not in declared
+        assert {"studies/design_basis/", "tools/"} <= set(declared)
 
     def test_no_hook_rewrites_files_that_ci_accepts(self):
         """trailing-whitespace and end-of-file-fixer ran on every file; CI checks neither.
