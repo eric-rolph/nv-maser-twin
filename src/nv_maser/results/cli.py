@@ -13,8 +13,25 @@ from .checker import Problem, Study, check, find_runner
 from .record import BASIS_RELATIVE_PATH, ResultsError, repo_root
 
 
-def study_lines(studies: Sequence[Study]) -> list[str]:
-    """One line per record, as the first collector printed them."""
+def tolerant_output() -> None:
+    """Let the console escape what it cannot encode instead of ending the command.
+
+    The text of a record (a title with an ohm sign) is not always in the code
+    page of a Windows console; the exit code of the crash was that of
+    "problems found".
+    """
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            reconfigure(errors="backslashreplace")
+
+
+def study_lines(studies: Sequence[Study], legacy: bool = False) -> list[str]:
+    """One line per record: its verdict as the checker and the manifest give it.
+
+    With *legacy*, the line of the first collector: the ``status`` field of
+    the record, which is "pass" also for a record that judges nothing.
+    """
     lines = []
     for study in studies:
         if not study.data:
@@ -23,7 +40,7 @@ def study_lines(studies: Sequence[Study]) -> list[str]:
         rows = study.data["requirements"]
         status = study.data["status"] + (" (quick run)" if study.data["quick"] else "")
         lines.append(
-            f"{study.item:4s} {status:28s} checks {len(study.data['validation']):2d}  "
+            f"{study.item:4s} {status if legacy else study.verdict:28s} checks {len(study.data['validation']):2d}  "
             f"requirements {len(rows):2d} (met {sum(r['passed'] is True for r in rows)}, "
             f"not met {sum(r['passed'] is False for r in rows)})  {study.data['title']}"
         )
@@ -31,11 +48,16 @@ def study_lines(studies: Sequence[Study]) -> list[str]:
 
 
 def report(studies: Sequence[Study], problems: Sequence[Problem], missing: int | None = None) -> list[str]:
-    lines = study_lines(studies)
+    """The report of the first collector (``studies/validation/collect.py``), line for line."""
+    lines = study_lines(studies, legacy=True)
     tail = "" if missing is None else f", {missing} simulations without results"
     lines.append(f"{len(studies)} studies, {len(problems)} open problems{tail}")
     lines.extend(f"  - {problem}" for problem in problems)
     return lines
+
+
+def _number(value: object) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
 
 
 def detail_lines(study: Study) -> list[str]:
@@ -43,7 +65,10 @@ def detail_lines(study: Study) -> list[str]:
     lines = []
     for row in study.data.get("validation", []):
         mark = "ok  " if row["passed"] else "FAIL"
-        lines.append(f"    {mark} solver check: {row['name']}: error {row['error']:.3g} (tolerance {row['tolerance']:.3g})")
+        # A value that is not finite is stored as null, and so is its error.
+        error = f"error {row['error']:.3g}" if _number(row["error"]) else "no finite error"
+        tolerance = f"{row['tolerance']:.3g}" if _number(row["tolerance"]) else str(row["tolerance"])
+        lines.append(f"    {mark} solver check: {row['name']}: {error} (tolerance {tolerance})")
     for row in study.data.get("requirements", []):
         mark = {True: "ok  ", False: "FAIL", None: "info"}[row["passed"]]
         limit = "" if row["comparison"] == "info" else f" ({row['comparison']} {row['limit']})"
@@ -116,6 +141,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     build.add_argument("--write", action="store_true", help="write MANIFEST.json and RESULTS.md")
     commands.add_parser("verify", help="coverage of items and requirements; who owns what is open")
     args = parser.parse_args(argv)
+    tolerant_output()
     try:
         root = args.root.resolve() if args.root else repo_root()
         if not (root / BASIS_RELATIVE_PATH).is_file():

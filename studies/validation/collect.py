@@ -34,6 +34,7 @@ KEYS = ("id", "title", "status", "quick", "validation", "requirements", "outputs
 
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
+    cli.tolerant_output()
     do_check, write = "--check" in argv, "--write" in argv
     only = set(argv[argv.index("--only") + 1].split(",")) if "--only" in argv else None
     studies, problems = checker.check(ROOT, only)

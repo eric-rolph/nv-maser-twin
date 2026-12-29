@@ -76,7 +76,7 @@ class TestRun:
         _study(tree)
         assert _cli(tree, "run", "S01", "--quick") == 0
         out = capfd.readouterr().out
-        assert "run.py --quick" in out and "(quick run)" in out
+        assert "run.py --quick" in out and "S01  quick run only" in out
         assert _cli(tree, "check", "S01") == 1, "a quick record does not pass the gate"
         assert "only a quick run is recorded" in capfd.readouterr().out
 
@@ -108,7 +108,7 @@ class TestCheck:
         assert _cli(tree, "check") == 1
         lines = capsys.readouterr().out.splitlines()
         assert lines[0].startswith("S01  pass ") and "checks  1  requirements  1 (met 1, not met 0)" in lines[0]
-        assert lines[1].startswith("S02  pass (quick run)")
+        assert lines[1].startswith("S02  quick run only ")
         assert lines[2] == "2 studies, 1 open problems"
         assert lines[3] == "  - studies/validation/S02_second/results.json: only a quick run is recorded"
 
@@ -126,6 +126,34 @@ class TestCheck:
         assert "    ok   REQ-AAA-001: mass = 0.9 kg (<= 1.0)" in out
         assert "    info REQ-AAA-002: field = 0.07 T" in out
         assert "    FAIL REQ-AAA-002: peak = 9.0 T (<= 1.0)  [waived]" in out
+
+    def test_the_listing_shows_the_verdict_that_verify_shows(self, tree, capsys):
+        """`check` listed a record that judges nothing as "pass"; `verify` called it
+        "recorded, nothing judged"."""
+        record = tree.record("S01_first")
+        record.validate("closed form", value=1.0, expected=1.0, tolerance=1e-3)
+        record.require("REQ-AAA-001", "pins that name it", value=2, unit="count")
+        record.write()
+        capsys.readouterr()
+        assert _cli(tree, "check") == 0
+        line = capsys.readouterr().out.splitlines()[0]
+        assert line.startswith("S01  recorded, nothing judged ") and "requirements  1 (met 0, not met 0)" in line
+        assert _cli(tree, "verify") == 0
+        assert any(row.split()[:4] == ["S01", "recorded,", "nothing", "judged"] for row in capsys.readouterr().out.splitlines())
+        # The first collector's line is kept by its shim: status of the record, as before.
+        assert tree.run(tree.studies / "collect.py").stdout.startswith("S01  pass ")
+
+    def test_a_solver_check_without_a_finite_number_is_listed_not_a_crash(self, tree, capsys):
+        """`check S01` ended in a TypeError on the error the record stores as null."""
+        record = tree.record("S01_first")
+        record.validate("closed form", value=float("nan"), expected=1.0, tolerance=1e-3)
+        record.validate("another", value=1.0, expected=1.0, tolerance=1e-3)
+        record.write()
+        assert _cli(tree, "check", "S01") == 1
+        out = capsys.readouterr().out
+        assert "    FAIL solver check: closed form: no finite error (tolerance 0.001)" in out
+        assert "    ok   solver check: another: error 0 (tolerance 0.001)" in out
+        assert "solver check failed: closed form" in out
 
     def test_an_item_without_a_record_exits_1(self, tree, capsys):
         assert _cli(tree, "check", "S02") == 1
@@ -174,6 +202,28 @@ class TestBuildAndVerify:
         monkeypatch.chdir(tree.folder("S01_first"))
         assert main(["check"]) == 0
         assert capsys.readouterr().out.splitlines()[-1] == "1 studies, 0 open problems"
+
+
+@pytest.mark.parametrize("program", [["-m", "nv_maser.results", "--root", "ROOT", "check", "S01"], ["COLLECT"]])
+def test_text_the_console_cannot_encode_is_escaped_not_a_crash(tree, program):
+    """On a console with a legacy code page a title with an ohm sign ended the
+    command in a UnicodeEncodeError, with the exit code of "problems found"."""
+    import os
+
+    record = results.Record("S01", "Coil resistance in \u03a9, limit \u2264 1", tree.folder("S01_first") / "run.py",
+                            root=tree.root)
+    record.require("REQ-AAA-001", "resistance in \u03a9", value=0.9, unit="\u03a9", limit=1.0, comparison="<=")
+    (tree.folder("S01_first") / "run.py").write_text("# the study\n", encoding="utf-8", newline="\n")
+    record.write()
+    arguments = [{"ROOT": str(tree.root), "COLLECT": str(tree.studies / "collect.py")}.get(a, a) for a in program]
+    done = subprocess.run(
+        [sys.executable, *arguments], cwd=tree.root, capture_output=True, timeout=120,
+        env=dict(os.environ, PYTHONIOENCODING="cp1252"),
+    )
+    out = done.stdout.decode("cp1252")
+    assert done.returncode == 0, done.stderr.decode("cp1252", "replace")
+    assert "Coil resistance in \\u03a9, limit \\u2264 1" in out
+    assert out.splitlines()[-1].startswith("1 studies, 0 open problems")
 
 
 def test_the_module_runs_as_a_program():
