@@ -301,21 +301,3 @@ class TestFindThicknessForTargetDb:
     def test_target_40db_cylinder_positive_thickness(self):
         result = find_thickness_for_target_db(40.0, MuMetalShellConfig(shell_shape="cylinder"))
         assert result.thickness_mm > 0.0
-
-
-# ══════════════════════════════════════════════════════════════════════════════
-# TestPublicAPI
-# ══════════════════════════════════════════════════════════════════════════════
-
-
-class TestPublicAPI:
-    def test_all_symbols_importable_from_nv_maser_physics(self):
-        from nv_maser.physics import (  # noqa: F401
-            MuMetalShellConfig,
-            ShieldingResult,
-            compute_multilayer_attenuation,
-            compute_shell_mass_kg,
-            compute_shielding,
-            compute_single_layer_attenuation,
-            find_thickness_for_target_db,
-        )

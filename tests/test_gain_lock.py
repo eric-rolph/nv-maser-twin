@@ -597,18 +597,3 @@ class TestGainLockResult:
         if result.locked_at_step >= 0:
             assert math.isfinite(result.lock_time_t1_units)
             assert result.lock_time_t1_units > 0
-
-
-# ── Public API available from physics package ────────────────────
-
-
-class TestPublicAPI:
-    def test_importable_from_physics_package(self) -> None:
-        from nv_maser.physics import (  # noqa: F401
-            GainLockConfig,
-            GainLockResult,
-            GainLockStep,
-            compute_cooperativity,
-            find_threshold_pump_power,
-            run_gain_lock_simulation,
-        )

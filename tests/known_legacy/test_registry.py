@@ -5,6 +5,7 @@ README of this folder. The tests below are the rules.
 """
 from __future__ import annotations
 
+import importlib
 import re
 from pathlib import Path
 
@@ -62,6 +63,47 @@ def test_software_only_sections_hold_no_device_number(entries: list[Entry]) -> N
     marked = [e for e in entries if e.kind == "section" and e.software_only]
     wrong = [e.target for e in marked if e.disposition in ("replace", "retire")]
     assert not wrong, f"software-only sections cannot be replaced by physics: {wrong}"
+
+
+# ── The physics package re-exports nothing ────────────────────────────────────
+
+
+def test_the_physics_package_exports_no_name() -> None:
+    physics = importlib.import_module("nv_maser.physics")
+
+    assert physics.__all__ == []
+    public = [name for name in vars(physics) if not name.startswith("_")]
+    # Sub-modules that something imported appear as attributes; names do not.
+    assert all(
+        getattr(physics, name).__name__ == f"nv_maser.physics.{name}" for name in public
+    ), public
+
+
+def test_nothing_takes_a_name_from_the_physics_package() -> None:
+    """Deleting a physics module must never break an unrelated import.
+
+    Code and text (docstrings are examples that readers copy) are searched.
+    """
+    through_package = sorted(
+        name
+        for name, imported in registry.import_map().items()
+        if "nv_maser.physics" in imported
+    )
+    assert not through_package, f"import the module, not the package: {through_package}"
+
+    patterns = [
+        re.compile(r"from\s+nv_maser\.physics\s+import"),
+        re.compile(r"from\s+\.physics\s+import"),
+    ]
+    lines = [
+        f"{path.relative_to(REPO).as_posix()}:{number}"
+        for top in ("src", "tests", "scripts")
+        for path in sorted((REPO / top).rglob("*.py"))
+        if "__pycache__" not in path.parts
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1)
+        if any(pattern.search(line) for pattern in patterns)
+    ]
+    assert lines == []
 
 
 # ── The rules themselves ──────────────────────────────────────────────────────

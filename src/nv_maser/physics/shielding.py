@@ -319,13 +319,12 @@ def compute_shielding(
 
     Typical call chain to model the full disturbance path::
 
-        from nv_maser.physics import (
-            compute_imaging_magnet_stray_field,
-            compute_shielding,
-            MuMetalShellConfig,
-            SpatialGrid,
+        from nv_maser.physics.disturbance import (
             ImagingMagnetDisturbanceConfig,
+            compute_imaging_magnet_stray_field,
         )
+        from nv_maser.physics.grid import SpatialGrid
+        from nv_maser.physics.shielding import MuMetalShellConfig, compute_shielding
 
         grid = SpatialGrid(size=1, extent_mm=1.0)          # single-point grid
         disturbance_cfg = ImagingMagnetDisturbanceConfig(offset_x_mm=40.0)
