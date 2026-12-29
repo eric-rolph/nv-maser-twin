@@ -1,0 +1,3977 @@
+{
+ "id": "U2-ELE-s2",
+ "title": "Loss between the coil and the first transistor; the section inductor that meets it",
+ "quick": false,
+ "seed": null,
+ "evidence_class": "model (M): every number below comes from a simulation or a closed form; nothing was built or measured",
+ "sources": {
+  "design basis, re-issue": {
+   "tree": "worktree nv-maser-twin-pkg-basis-reissue",
+   "branch": "advance/pkg-basis-reissue",
+   "commit": "d81f193",
+   "uncommitted_changes_in_the_files_read": false,
+   "file": "docs/design-basis/design_basis.yaml",
+   "basis_id": "DB-2026-12-29-R1",
+   "sha256": "48af78195e7f2393bfb15d3d9992905f2ac6feb9439605f767a53da7e6e31bc5"
+  },
+  "study S04 (circuit and noise solver, front-end, parts)": {
+   "tree": "this repository",
+   "branch": "advance/pkg-basis-update-2b",
+   "commit": "4dd81fa",
+   "uncommitted_changes_in_the_files_read": false,
+   "folder": "studies/validation/S04_txrx_chain",
+   "sha256": {
+    "circuit.py": "98a258cc0fc2b8cb157a83ff212a281a829a8ff87bd91465395538d4cdd7c75b",
+    "frontend.py": "a5f9014a1973faf9a2c1a95a9f37cf01a7e7d76c7178c256f58729cc8ae5e722",
+    "parts.py": "9c5fac896297f9efc1ed89c92211bf2d29a3d8cbb897b2353173052dc087996f",
+    "ngspice_check.py": "1d52b6fdf1a3d40a9285fb8c251be4e9c8f0389a5d14513dcc3a1a8610c3053c"
+   }
+  },
+  "study S03 (ring solver for conductors with skin and proximity effect)": {
+   "tree": "worktree nv-maser-twin-pkg-vp-coil",
+   "branch": "advance/pkg-vp-coil",
+   "commit": "d35b211",
+   "uncommitted_changes_in_the_files_read": false,
+   "folder": "studies/validation/S03_rf_coil_fields",
+   "sha256": {
+    "rflib.py": "f8beacdbb49c2be00ea1e2664f3add445c5d1a32f12ceb75256fadf1d0145ff7"
+   }
+  },
+  "chief check c1 of the re-issue (stored results)": {
+   "tree": "worktree nv-maser-twin-pkg-basis-reissue",
+   "branch": "advance/pkg-basis-reissue",
+   "commit": "d81f193",
+   "uncommitted_changes_in_the_files_read": false,
+   "file": "studies/design_basis/_chief/c1_baseline_head/results.json",
+   "sha256": "b45c67337fb367a275e0e98620c61186c01f856d71a61834da1275d77db58a77"
+  }
+ },
+ "inputs": [
+  {
+   "name": "acquisition window of one echo per station, s",
+   "value": [
+    1.9620475440268676e-05,
+    1.9620475440268676e-05,
+    2.559140573433764e-05,
+    4.3537488532986e-05
+   ],
+   "source": "c1 of the re-issue, B_one_frequency_passive, t_acq_us"
+  },
+  {
+   "name": "tissue part of the coil resistance per station, ohm",
+   "value": [
+    0.000981438769436915,
+    0.0008275579885394784,
+    0.0006783140274524294,
+    0.0005438704660150691
+   ],
+   "source": "c1 of the re-issue, R_terms_mohm.tissue"
+  },
+  {
+   "name": "reference temperature of the loss figure, K",
+   "value": 300.0,
+   "source": "definition used by S04: loss = 10 log10(1 + T_front_end / 300 K)"
+  },
+  {
+   "name": "voltage noise of one JFE150 at 5 mA, V/rtHz",
+   "value": 8e-10,
+   "source": "L: S04 parts.py (data sheet, typical, at 1 kHz); not stated at 2 to 3 MHz"
+  },
+  {
+   "name": "Q of the C0G capacitors",
+   "value": 2000.0,
+   "source": "E: S04 parts.py"
+  },
+  {
+   "name": "section inductor assumed by S04",
+   "value": {
+    "z0_ohm": 200.0,
+    "q": 100.0
+   },
+   "source": "E: S04 parts.py (a target, no part)"
+  },
+  {
+   "name": "drain load of the first stage, ohm",
+   "value": "220 x 2 / number of devices",
+   "source": "S04 uses 220 ohm for two devices at 5 mA each on 5 V; with more devices the same load would take the transistors out of saturation"
+  },
+  {
+   "name": "mesh of a wire cross-section in the ring solver",
+   "value": {
+    "h0": 0.5,
+    "growth": 1.5,
+    "aspect": 2.2,
+    "depth": 5.0
+   },
+   "source": "this study; checked against the fine mesh of S03 below"
+  },
+  {
+   "name": "Litz wire of the wound candidates",
+   "value": {
+    "strands": 100,
+    "d_strand": 4e-05,
+    "d_bundle": 0.0006,
+    "lay": 1.03
+   },
+   "source": "E: 100 strands of 0.040 mm, bundle 0.60 mm (copper fill 0.44), lay factor 1.03; no catalogue part opened"
+  },
+  {
+   "name": "damping factor designed for in build 2",
+   "value": 6.0,
+   "source": "S04 (its build 2 is designed for Q / 6, a margin over the Q / 4 of REQ-RFC-013)"
+  }
+ ],
+ "validation": [
+  {
+   "check": "noise of the section inductor at 10 mm from the noise solver of S04 against the closed form of a pi section (K)",
+   "value": 12.490554742070662,
+   "expected": 12.441392379342576,
+   "error": 0.003951516134939587,
+   "tolerance": 0.02,
+   "relative": true,
+   "reference": "closed form: series noise source in the inductor branch of a C-L-C section between the tank impedance and an open gate",
+   "passed": true
+  },
+  {
+   "check": "the same against the short rule T Z0 / (Q_L R_a) (1 + (R_a / Z0)^2) (K)",
+   "value": 12.490554742070662,
+   "expected": 12.582697365594429,
+   "error": 0.007322962703984083,
+   "tolerance": 0.03,
+   "relative": true,
+   "reference": "closed form, short rule",
+   "passed": true
+  },
+  {
+   "check": "resistance of one turn of 0.4 mm wire, 80 mm across, against the Bessel solution of a straight wire (ohm)",
+   "value": 0.09261202296283556,
+   "expected": 0.09480674161743419,
+   "error": 0.023149394411789728,
+   "tolerance": 0.025,
+   "relative": true,
+   "reference": "closed form (Bessel functions), skin effect of a round wire",
+   "passed": true
+  },
+  {
+   "check": "inductance of the same turn against the loop formula (H)",
+   "value": 2.7537677878361377e-07,
+   "expected": 2.753192826762516e-07,
+   "error": 0.00020883429160231215,
+   "tolerance": 0.005,
+   "relative": true,
+   "reference": "closed form mu0 a (ln(8 a / r_w) - 2) plus the internal part",
+   "passed": true
+  },
+  {
+   "check": "resistance of one turn of 0.8 mm wire, 80 mm across, against the Bessel solution of a straight wire (ohm)",
+   "value": 0.0445416223134277,
+   "expected": 0.0450205802193417,
+   "error": 0.01063864356213315,
+   "tolerance": 0.025,
+   "relative": true,
+   "reference": "closed form (Bessel functions), skin effect of a round wire",
+   "passed": true
+  },
+  {
+   "check": "inductance of the same turn against the loop formula (H)",
+   "value": 2.379758718758226e-07,
+   "expected": 2.3799457186629208e-07,
+   "error": 7.857318056806097e-05,
+   "tolerance": 0.005,
+   "relative": true,
+   "reference": "closed form mu0 a (ln(8 a / r_w) - 2) plus the internal part",
+   "passed": true
+  },
+  {
+   "check": "resistance of a 12-turn coil (12 mm, 0.5 mm wire at 0.75 mm pitch) with the mesh used here against the fine mesh of S03 (ohm)",
+   "value": 0.23667258140805228,
+   "expected": 0.2392701322908905,
+   "error": 0.010856143464159054,
+   "tolerance": 0.03,
+   "relative": true,
+   "reference": "the same solver with the mesh that S03 validated (layers of 0.3 skin depths)",
+   "passed": true
+  },
+  {
+   "check": "inductance of that coil at 100 Hz against Maxwell's sum over the turns with the self-inductance of a round wire (H)",
+   "value": 1.3756716741429594e-06,
+   "expected": 1.3773695214488781e-06,
+   "error": 0.001232673788318408,
+   "tolerance": 0.005,
+   "relative": true,
+   "reference": "closed form: Maxwell's mutual inductance of coaxial circles, mu0 a (ln(8 a / r_w) - 7/4) for each turn",
+   "passed": true
+  },
+  {
+   "check": "strand-loss rule (skin effect plus proximity loss in the field of the other turns) against the solved current: 10 turns of 0.10 mm wire at 0.40 mm (ohm)",
+   "value": 0.7359560123387692,
+   "expected": 0.7318248422039236,
+   "error": 0.0056450258266777815,
+   "tolerance": 0.05,
+   "relative": true,
+   "reference": "the ring solver with every wire meshed",
+   "passed": true
+  }
+ ],
+ "outputs": {
+  "inductance_at_the_larmor_frequency_over_low_frequency_12_turn_coil": 0.9645455300104069,
+  "stations_mm": [
+   5,
+   10,
+   15,
+   20
+  ],
+  "loss_budget_build_1_as_S04_assumed": {
+   "5": {
+    "t_front_end_K": 13.347540800703765,
+    "front_end_loss_dB": 0.18905035920363733,
+    "t_rx_K": 23.60081702136674,
+    "t_sys_K": 323.7258617856397,
+    "t_source_K": 300.12504476427296,
+    "terms_K": {
+     "inductor of the section": 12.173617811872434,
+     "capacitor of the section at the switch node": 0.038716859009920196,
+     "capacitor of the section at the gate": 0.45590549623214444,
+     "gate bias resistor": 0.23427350706634273,
+     "clamp diodes D2": 0.3943874473202037,
+     "series diodes D1": 0.03127903617519684,
+     "amplifier output through the open series diodes": 0.018864316266733044
+    },
+    "share_of_the_inductor": 0.9120494923851865,
+    "tank_impedance_at_the_switch_node_ohm": [
+     51.49247053768052,
+     2.5874900727389445
+    ],
+    "source_resistance_at_the_gate_ohm": 776.812601576949,
+    "jfet_K": 8.599560343068283,
+    "later_stages_K": 0.9453894754197397,
+    "limit_K": 10.542650003803168,
+    "snr_against_a_front_end_at_the_limit": 0.9956583744641964,
+    "snr_against_a_lossless_front_end": 0.9791675038715961
+   },
+   "10": {
+    "t_front_end_K": 13.686918503231915,
+    "front_end_loss_dB": 0.19375153234314524,
+    "t_rx_K": 23.72642881607865,
+    "t_sys_K": 323.8431254743978,
+    "t_source_K": 300.1166966583192,
+    "terms_K": {
+     "inductor of the section": 12.490554742070662,
+     "capacitor of the section at the switch node": 0.03808923165512832,
+     "capacitor of the section at the gate": 0.47344190956092613,
+     "gate bias resistor": 0.2377534461806224,
+     "clamp diodes D2": 0.40024574654627026,
+     "series diodes D1": 0.03077248300581449,
+     "amplifier output through the open series diodes": 0.015650101682445364
+    },
+    "share_of_the_inductor": 0.9125907149312862,
+    "tank_impedance_at_the_switch_node_ohm": [
+     50.75750267712016,
+     1.195381369661476
+    ],
+    "source_resistance_at_the_gate_ohm": 788.0608361378407,
+    "jfet_K": 8.410173786456566,
+    "later_stages_K": 0.9312211534725116,
+    "limit_K": 10.542650003803168,
+    "snr_against_a_front_end_at_the_limit": 0.9951335420794302,
+    "snr_against_a_lossless_front_end": 0.9786398525215959
+   },
+   "15": {
+    "t_front_end_K": 14.064240689359623,
+    "front_end_loss_dB": 0.19897235784604547,
+    "t_rx_K": 23.88340267462792,
+    "t_sys_K": 323.9923575950095,
+    "t_source_K": 300.10895492038156,
+    "terms_K": {
+     "inductor of the section": 12.841192563664269,
+     "capacitor of the section at the switch node": 0.03742744466831207,
+     "capacitor of the section at the gate": 0.4933339107070669,
+     "gate bias resistor": 0.24189471822372768,
+     "clamp diodes D2": 0.4072173658779611,
+     "series diodes D1": 0.03023829091847583,
+     "amplifier output through the open series diodes": 0.012606050986036656
+    },
+    "share_of_the_inductor": 0.9130384531444589,
+    "tank_impedance_at_the_switch_node_ohm": [
+     49.90269742380515,
+     -0.1693355162526018
+    ],
+    "source_resistance_at_the_gate_ohm": 801.5598768197798,
+    "jfet_K": 8.215289308947302,
+    "later_stages_K": 0.9163536624747726,
+    "limit_K": 10.542650003803168,
+    "snr_against_a_front_end_at_the_limit": 0.9945504695905877,
+    "snr_against_a_lossless_front_end": 0.978054612893848
+   },
+   "20": {
+    "t_front_end_K": 14.869859082978618,
+    "front_end_loss_dB": 0.21009835067584437,
+    "t_rx_K": 24.32418158162499,
+    "t_sys_K": 324.4259177538218,
+    "t_source_K": 300.1017361721968,
+    "terms_K": {
+     "inductor of the section": 13.594116713513872,
+     "capacitor of the section at the switch node": 0.03609493437882446,
+     "capacitor of the section at the gate": 0.5252779027849266,
+     "gate bias resistor": 0.25161584435023643,
+     "clamp diodes D2": 0.42358238370329115,
+     "series diodes D1": 0.029162131272284425,
+     "amplifier output through the open series diodes": 0.009748182154789944
+    },
+    "share_of_the_inductor": 0.9142061560674051,
+    "tank_impedance_at_the_switch_node_ohm": [
+     47.99071957588716,
+     -2.5535420800923134
+    ],
+    "source_resistance_at_the_gate_ohm": 833.4944829645337,
+    "jfet_K": 7.9025423948371705,
+    "later_stages_K": 0.886138836798267,
+    "limit_K": 10.542650003803168,
+    "snr_against_a_front_end_at_the_limit": 0.9933085875507625,
+    "snr_against_a_lossless_front_end": 0.9768140177539985
+   }
+  },
+  "map_build_1": {
+   "5": {
+    "2 devices": [
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.1614,
+      "t_rx_K": 38.283
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.1238,
+      "t_rx_K": 35.202
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.1012,
+      "t_rx_K": 33.355
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.086,
+      "t_rx_K": 32.124
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.067,
+      "t_rx_K": 30.587
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.0478,
+      "t_rx_K": 29.051
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.1914,
+      "t_rx_K": 31.169
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.1472,
+      "t_rx_K": 27.67
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.1205,
+      "t_rx_K": 25.572
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.1025,
+      "t_rx_K": 24.174
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.08,
+      "t_rx_K": 22.428
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.0574,
+      "t_rx_K": 20.682
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.245,
+      "t_rx_K": 27.906
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.1891,
+      "t_rx_K": 23.601
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.1552,
+      "t_rx_K": 21.019
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.1324,
+      "t_rx_K": 19.298
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.1038,
+      "t_rx_K": 17.148
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.075,
+      "t_rx_K": 14.999
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.3006,
+      "t_rx_K": 28.818
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.2328,
+      "t_rx_K": 23.64
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.1917,
+      "t_rx_K": 20.535
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.164,
+      "t_rx_K": 18.465
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.1291,
+      "t_rx_K": 15.879
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.094,
+      "t_rx_K": 13.293
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.3574,
+      "t_rx_K": 31.476
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.2778,
+      "t_rx_K": 25.392
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.2293,
+      "t_rx_K": 21.743
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.1967,
+      "t_rx_K": 19.312
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.1556,
+      "t_rx_K": 16.272
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.1141,
+      "t_rx_K": 13.234
+     }
+    ],
+    "3 devices": [
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.1611,
+      "t_rx_K": 30.275
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.1236,
+      "t_rx_K": 27.315
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.1009,
+      "t_rx_K": 25.54
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.0857,
+      "t_rx_K": 24.358
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.0667,
+      "t_rx_K": 22.88
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.0476,
+      "t_rx_K": 21.403
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.191,
+      "t_rx_K": 26.009
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.1468,
+      "t_rx_K": 22.607
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.1201,
+      "t_rx_K": 20.567
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.1021,
+      "t_rx_K": 19.208
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.0796,
+      "t_rx_K": 17.509
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.057,
+      "t_rx_K": 15.811
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.2442,
+      "t_rx_K": 25.035
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.1883,
+      "t_rx_K": 20.803
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.1544,
+      "t_rx_K": 18.265
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.1317,
+      "t_rx_K": 16.574
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.1031,
+      "t_rx_K": 14.46
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.0743,
+      "t_rx_K": 12.346
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.2995,
+      "t_rx_K": 27.087
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.2317,
+      "t_rx_K": 21.968
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.1905,
+      "t_rx_K": 18.899
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.1628,
+      "t_rx_K": 16.852
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.128,
+      "t_rx_K": 14.295
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.0929,
+      "t_rx_K": 11.738
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.3558,
+      "t_rx_K": 30.443
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.2762,
+      "t_rx_K": 24.409
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.2277,
+      "t_rx_K": 20.791
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.1951,
+      "t_rx_K": 18.378
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.1539,
+      "t_rx_K": 15.364
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.1124,
+      "t_rx_K": 12.35
+     }
+    ],
+    "4 devices": [
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.1608,
+      "t_rx_K": 26.279
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.1233,
+      "t_rx_K": 23.38
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.1006,
+      "t_rx_K": 21.641
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.0855,
+      "t_rx_K": 20.482
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.0664,
+      "t_rx_K": 19.034
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.0473,
+      "t_rx_K": 17.587
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.1906,
+      "t_rx_K": 23.453
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.1464,
+      "t_rx_K": 20.101
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.1196,
+      "t_rx_K": 18.09
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.1017,
+      "t_rx_K": 16.75
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.0792,
+      "t_rx_K": 15.075
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.0566,
+      "t_rx_K": 13.401
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.2435,
+      "t_rx_K": 23.664
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.1876,
+      "t_rx_K": 19.47
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.1537,
+      "t_rx_K": 16.954
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.131,
+      "t_rx_K": 15.277
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.1024,
+      "t_rx_K": 13.181
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.0736,
+      "t_rx_K": 11.086
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.2984,
+      "t_rx_K": 26.339
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.2306,
+      "t_rx_K": 21.251
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.1894,
+      "t_rx_K": 18.199
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.1617,
+      "t_rx_K": 16.165
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.1269,
+      "t_rx_K": 13.622
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.0917,
+      "t_rx_K": 11.08
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.3543,
+      "t_rx_K": 30.11
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.2746,
+      "t_rx_K": 24.102
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.2261,
+      "t_rx_K": 20.498
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.1935,
+      "t_rx_K": 18.096
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.1523,
+      "t_rx_K": 15.094
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.1108,
+      "t_rx_K": 12.092
+     }
+    ]
+   },
+   "10": {
+    "2 devices": [
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.1659,
+      "t_rx_K": 38.179
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.1273,
+      "t_rx_K": 35.019
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.104,
+      "t_rx_K": 33.124
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.0884,
+      "t_rx_K": 31.861
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.0688,
+      "t_rx_K": 30.284
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.0491,
+      "t_rx_K": 28.708
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.1965,
+      "t_rx_K": 31.243
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.1511,
+      "t_rx_K": 27.654
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.1237,
+      "t_rx_K": 25.502
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.1053,
+      "t_rx_K": 24.069
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.0821,
+      "t_rx_K": 22.277
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.0589,
+      "t_rx_K": 20.486
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.251,
+      "t_rx_K": 28.138
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.1938,
+      "t_rx_K": 23.726
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.159,
+      "t_rx_K": 21.081
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.1357,
+      "t_rx_K": 19.318
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.1064,
+      "t_rx_K": 17.115
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.0769,
+      "t_rx_K": 14.913
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.3076,
+      "t_rx_K": 29.137
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.2383,
+      "t_rx_K": 23.838
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.1962,
+      "t_rx_K": 20.66
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.1678,
+      "t_rx_K": 18.542
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.1322,
+      "t_rx_K": 15.895
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.0962,
+      "t_rx_K": 13.249
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.3653,
+      "t_rx_K": 31.851
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.284,
+      "t_rx_K": 25.631
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.2345,
+      "t_rx_K": 21.901
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.2011,
+      "t_rx_K": 19.415
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.1591,
+      "t_rx_K": 16.307
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.1167,
+      "t_rx_K": 13.201
+     }
+    ],
+    "3 devices": [
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.1657,
+      "t_rx_K": 30.284
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.1271,
+      "t_rx_K": 27.244
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.1037,
+      "t_rx_K": 25.422
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.0881,
+      "t_rx_K": 24.207
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.0685,
+      "t_rx_K": 22.689
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.0488,
+      "t_rx_K": 21.172
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.1962,
+      "t_rx_K": 26.144
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.1508,
+      "t_rx_K": 22.653
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.1233,
+      "t_rx_K": 20.559
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.1049,
+      "t_rx_K": 19.164
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.0817,
+      "t_rx_K": 17.42
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.0585,
+      "t_rx_K": 15.677
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.2504,
+      "t_rx_K": 25.28
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.1931,
+      "t_rx_K": 20.942
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.1583,
+      "t_rx_K": 18.341
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.135,
+      "t_rx_K": 16.607
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.1057,
+      "t_rx_K": 14.44
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.0762,
+      "t_rx_K": 12.274
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.3066,
+      "t_rx_K": 27.386
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.2373,
+      "t_rx_K": 22.147
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.1951,
+      "t_rx_K": 19.004
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.1668,
+      "t_rx_K": 16.91
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.1311,
+      "t_rx_K": 14.292
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.0951,
+      "t_rx_K": 11.675
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.3638,
+      "t_rx_K": 30.768
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.2825,
+      "t_rx_K": 24.599
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.233,
+      "t_rx_K": 20.898
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.1996,
+      "t_rx_K": 18.432
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.1576,
+      "t_rx_K": 15.349
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.1151,
+      "t_rx_K": 12.267
+     }
+    ],
+    "4 devices": [
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.1654,
+      "t_rx_K": 26.34
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.1268,
+      "t_rx_K": 23.361
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.1035,
+      "t_rx_K": 21.574
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.0879,
+      "t_rx_K": 20.383
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.0683,
+      "t_rx_K": 18.896
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.0486,
+      "t_rx_K": 17.408
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.1958,
+      "t_rx_K": 23.612
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.1504,
+      "t_rx_K": 20.17
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.1229,
+      "t_rx_K": 18.105
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.1045,
+      "t_rx_K": 16.729
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.0814,
+      "t_rx_K": 15.009
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.0581,
+      "t_rx_K": 13.29
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.2497,
+      "t_rx_K": 23.901
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.1924,
+      "t_rx_K": 19.601
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.1577,
+      "t_rx_K": 17.022
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.1343,
+      "t_rx_K": 15.302
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.105,
+      "t_rx_K": 13.154
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.0755,
+      "t_rx_K": 11.006
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.3056,
+      "t_rx_K": 26.605
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.2362,
+      "t_rx_K": 21.396
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.1941,
+      "t_rx_K": 18.271
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.1657,
+      "t_rx_K": 16.189
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.1301,
+      "t_rx_K": 13.586
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.0941,
+      "t_rx_K": 10.983
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.3624,
+      "t_rx_K": 30.376
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.281,
+      "t_rx_K": 24.232
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.2315,
+      "t_rx_K": 20.547
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.1981,
+      "t_rx_K": 18.091
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.1561,
+      "t_rx_K": 15.021
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.1136,
+      "t_rx_K": 11.951
+     }
+    ]
+   },
+   "15": {
+    "2 devices": [
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.1708,
+      "t_rx_K": 38.084
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.1311,
+      "t_rx_K": 34.836
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.107,
+      "t_rx_K": 32.89
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.0909,
+      "t_rx_K": 31.593
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.0707,
+      "t_rx_K": 29.972
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.0504,
+      "t_rx_K": 28.352
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.2022,
+      "t_rx_K": 31.341
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.1555,
+      "t_rx_K": 27.653
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.1272,
+      "t_rx_K": 25.442
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.1082,
+      "t_rx_K": 23.969
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.0844,
+      "t_rx_K": 22.129
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.0605,
+      "t_rx_K": 20.289
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.2578,
+      "t_rx_K": 28.412
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.199,
+      "t_rx_K": 23.883
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.1633,
+      "t_rx_K": 21.168
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.1393,
+      "t_rx_K": 19.358
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.1092,
+      "t_rx_K": 17.097
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.0789,
+      "t_rx_K": 14.836
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.3155,
+      "t_rx_K": 29.515
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.2444,
+      "t_rx_K": 24.081
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.2012,
+      "t_rx_K": 20.822
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.1722,
+      "t_rx_K": 18.65
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.1356,
+      "t_rx_K": 15.935
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.0987,
+      "t_rx_K": 13.222
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.3742,
+      "t_rx_K": 32.301
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.291,
+      "t_rx_K": 25.928
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.2403,
+      "t_rx_K": 22.106
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.2062,
+      "t_rx_K": 19.558
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.1631,
+      "t_rx_K": 16.375
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.1196,
+      "t_rx_K": 13.192
+     }
+    ],
+    "3 devices": [
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.1706,
+      "t_rx_K": 30.309
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.1308,
+      "t_rx_K": 27.182
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.1068,
+      "t_rx_K": 25.308
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.0907,
+      "t_rx_K": 24.058
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.0705,
+      "t_rx_K": 22.497
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.0502,
+      "t_rx_K": 20.937
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.2018,
+      "t_rx_K": 26.309
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.1551,
+      "t_rx_K": 22.719
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.1268,
+      "t_rx_K": 20.566
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.1079,
+      "t_rx_K": 19.131
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.0841,
+      "t_rx_K": 17.339
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.0601,
+      "t_rx_K": 15.547
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.2572,
+      "t_rx_K": 25.571
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.1984,
+      "t_rx_K": 21.116
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.1627,
+      "t_rx_K": 18.445
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.1387,
+      "t_rx_K": 16.664
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.1086,
+      "t_rx_K": 14.439
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.0783,
+      "t_rx_K": 12.215
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.3145,
+      "t_rx_K": 27.747
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.2435,
+      "t_rx_K": 22.373
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.2002,
+      "t_rx_K": 19.149
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.1712,
+      "t_rx_K": 17.001
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.1346,
+      "t_rx_K": 14.315
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.0977,
+      "t_rx_K": 11.631
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.3728,
+      "t_rx_K": 31.171
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.2896,
+      "t_rx_K": 24.849
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.2389,
+      "t_rx_K": 21.057
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.2048,
+      "t_rx_K": 18.529
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.1617,
+      "t_rx_K": 15.37
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.1182,
+      "t_rx_K": 12.212
+     }
+    ],
+    "4 devices": [
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.1704,
+      "t_rx_K": 26.42
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.1306,
+      "t_rx_K": 23.354
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.1066,
+      "t_rx_K": 21.516
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.0905,
+      "t_rx_K": 20.291
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.0703,
+      "t_rx_K": 18.76
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.05,
+      "t_rx_K": 17.229
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.2015,
+      "t_rx_K": 23.802
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.1548,
+      "t_rx_K": 20.261
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.1265,
+      "t_rx_K": 18.138
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.1075,
+      "t_rx_K": 16.722
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.0837,
+      "t_rx_K": 14.954
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.0598,
+      "t_rx_K": 13.186
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.2566,
+      "t_rx_K": 24.186
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.1977,
+      "t_rx_K": 19.769
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.1621,
+      "t_rx_K": 17.119
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.1381,
+      "t_rx_K": 15.354
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.108,
+      "t_rx_K": 13.147
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.0776,
+      "t_rx_K": 10.94
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.3136,
+      "t_rx_K": 26.934
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.2425,
+      "t_rx_K": 21.59
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.1993,
+      "t_rx_K": 18.385
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.1702,
+      "t_rx_K": 16.248
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.1336,
+      "t_rx_K": 13.578
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.0967,
+      "t_rx_K": 10.908
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.3715,
+      "t_rx_K": 30.722
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.2883,
+      "t_rx_K": 24.426
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.2375,
+      "t_rx_K": 20.649
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.2034,
+      "t_rx_K": 18.131
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.1603,
+      "t_rx_K": 14.985
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.1168,
+      "t_rx_K": 11.839
+     }
+    ]
+   },
+   "20": {
+    "2 devices": [
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.1811,
+      "t_rx_K": 37.947
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.1389,
+      "t_rx_K": 34.518
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.1134,
+      "t_rx_K": 32.463
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.0963,
+      "t_rx_K": 31.093
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.0749,
+      "t_rx_K": 29.382
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.0533,
+      "t_rx_K": 27.672
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.2141,
+      "t_rx_K": 31.622
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.1646,
+      "t_rx_K": 27.726
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.1346,
+      "t_rx_K": 25.39
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.1145,
+      "t_rx_K": 23.834
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.0893,
+      "t_rx_K": 21.889
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.0639,
+      "t_rx_K": 19.946
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.2722,
+      "t_rx_K": 29.104
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.2101,
+      "t_rx_K": 24.324
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.1724,
+      "t_rx_K": 21.458
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.1471,
+      "t_rx_K": 19.548
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.1153,
+      "t_rx_K": 17.161
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.0832,
+      "t_rx_K": 14.774
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.3323,
+      "t_rx_K": 30.482
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.2575,
+      "t_rx_K": 24.754
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.212,
+      "t_rx_K": 21.318
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.1814,
+      "t_rx_K": 19.029
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.1428,
+      "t_rx_K": 16.168
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.104,
+      "t_rx_K": 13.307
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.3934,
+      "t_rx_K": 33.485
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.306,
+      "t_rx_K": 26.777
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.2527,
+      "t_rx_K": 22.753
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.2169,
+      "t_rx_K": 20.072
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.1716,
+      "t_rx_K": 16.721
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.1259,
+      "t_rx_K": 13.371
+     }
+    ],
+    "3 devices": [
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.1809,
+      "t_rx_K": 30.423
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.1387,
+      "t_rx_K": 27.116
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.1132,
+      "t_rx_K": 25.133
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.0961,
+      "t_rx_K": 23.812
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.0747,
+      "t_rx_K": 22.16
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.0531,
+      "t_rx_K": 20.51
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.2137,
+      "t_rx_K": 26.743
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.1643,
+      "t_rx_K": 22.945
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.1343,
+      "t_rx_K": 20.667
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.1142,
+      "t_rx_K": 19.15
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.089,
+      "t_rx_K": 17.253
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.0636,
+      "t_rx_K": 15.357
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.2716,
+      "t_rx_K": 26.332
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.2095,
+      "t_rx_K": 21.626
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.1718,
+      "t_rx_K": 18.804
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.1465,
+      "t_rx_K": 16.923
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.1147,
+      "t_rx_K": 14.572
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.0826,
+      "t_rx_K": 12.222
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.3314,
+      "t_rx_K": 28.734
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.2566,
+      "t_rx_K": 23.066
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.2111,
+      "t_rx_K": 19.667
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.1805,
+      "t_rx_K": 17.401
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.1419,
+      "t_rx_K": 14.569
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.103,
+      "t_rx_K": 11.738
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.3921,
+      "t_rx_K": 32.34
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.3047,
+      "t_rx_K": 25.683
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.2515,
+      "t_rx_K": 21.69
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.2156,
+      "t_rx_K": 19.028
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.1703,
+      "t_rx_K": 15.702
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.1246,
+      "t_rx_K": 12.376
+     }
+    ],
+    "4 devices": [
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.1807,
+      "t_rx_K": 26.658
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.1385,
+      "t_rx_K": 23.412
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.113,
+      "t_rx_K": 21.465
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.0959,
+      "t_rx_K": 20.168
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.0744,
+      "t_rx_K": 18.547
+     },
+     {
+      "section_impedance_ohm": 120.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.0529,
+      "t_rx_K": 16.926
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.2134,
+      "t_rx_K": 24.307
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.1639,
+      "t_rx_K": 20.558
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.134,
+      "t_rx_K": 18.31
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.1139,
+      "t_rx_K": 16.812
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.0886,
+      "t_rx_K": 14.939
+     },
+     {
+      "section_impedance_ohm": 150.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.0632,
+      "t_rx_K": 13.067
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.2711,
+      "t_rx_K": 24.97
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.209,
+      "t_rx_K": 20.302
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.1713,
+      "t_rx_K": 17.502
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.146,
+      "t_rx_K": 15.635
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.1141,
+      "t_rx_K": 13.303
+     },
+     {
+      "section_impedance_ohm": 200.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.082,
+      "t_rx_K": 10.971
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.3305,
+      "t_rx_K": 27.913
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.2557,
+      "t_rx_K": 22.276
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.2102,
+      "t_rx_K": 18.894
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.1796,
+      "t_rx_K": 16.641
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.141,
+      "t_rx_K": 13.824
+     },
+     {
+      "section_impedance_ohm": 250.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.1021,
+      "t_rx_K": 11.007
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 75.0,
+      "front_end_loss_dB": 0.3909,
+      "t_rx_K": 31.856
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 100.0,
+      "front_end_loss_dB": 0.3035,
+      "t_rx_K": 25.225
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 125.0,
+      "front_end_loss_dB": 0.2502,
+      "t_rx_K": 21.248
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 150.0,
+      "front_end_loss_dB": 0.2143,
+      "t_rx_K": 18.596
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 200.0,
+      "front_end_loss_dB": 0.169,
+      "t_rx_K": 15.282
+     },
+     {
+      "section_impedance_ohm": 300.0,
+      "inductor_q": 300.0,
+      "front_end_loss_dB": 0.1232,
+      "t_rx_K": 11.969
+     }
+    ]
+   }
+  },
+  "inductor_q_needed_for_the_limit": {
+   "5": {
+    "150 ohm": 97.94376176320839,
+    "200 ohm": 129.92040349956227,
+    "250 ohm": 166.76335926793934
+   },
+   "10": {
+    "150 ohm": 100.83853331700219,
+    "200 ohm": 133.62059799603838,
+    "250 ohm": 171.48311953078468
+   },
+   "15": {
+    "150 ohm": 104.02970049452485,
+    "200 ohm": 137.76184953610917,
+    "250 ohm": 176.83420340159512
+   },
+   "20": {
+    "150 ohm": 110.81772289110084,
+    "200 ohm": 146.6593116514985,
+    "250 ohm": 188.39238464650037
+   }
+  },
+  "least_receiver_noise_at_10_mm": {
+   "2 devices, inductor Q 75": {
+    "section_impedance_ohm": 200.0,
+    "t_rx_K": 28.138,
+    "front_end_loss_dB": 0.251
+   },
+   "2 devices, inductor Q 100": {
+    "section_impedance_ohm": 200.0,
+    "t_rx_K": 23.726,
+    "front_end_loss_dB": 0.1938
+   },
+   "2 devices, inductor Q 125": {
+    "section_impedance_ohm": 250.0,
+    "t_rx_K": 20.66,
+    "front_end_loss_dB": 0.1962
+   },
+   "2 devices, inductor Q 150": {
+    "section_impedance_ohm": 250.0,
+    "t_rx_K": 18.542,
+    "front_end_loss_dB": 0.1678
+   },
+   "2 devices, inductor Q 200": {
+    "section_impedance_ohm": 250.0,
+    "t_rx_K": 15.895,
+    "front_end_loss_dB": 0.1322
+   },
+   "2 devices, inductor Q 300": {
+    "section_impedance_ohm": 300.0,
+    "t_rx_K": 13.201,
+    "front_end_loss_dB": 0.1167
+   },
+   "3 devices, inductor Q 75": {
+    "section_impedance_ohm": 200.0,
+    "t_rx_K": 25.28,
+    "front_end_loss_dB": 0.2504
+   },
+   "3 devices, inductor Q 100": {
+    "section_impedance_ohm": 200.0,
+    "t_rx_K": 20.942,
+    "front_end_loss_dB": 0.1931
+   },
+   "3 devices, inductor Q 125": {
+    "section_impedance_ohm": 200.0,
+    "t_rx_K": 18.341,
+    "front_end_loss_dB": 0.1583
+   },
+   "3 devices, inductor Q 150": {
+    "section_impedance_ohm": 200.0,
+    "t_rx_K": 16.607,
+    "front_end_loss_dB": 0.135
+   },
+   "3 devices, inductor Q 200": {
+    "section_impedance_ohm": 250.0,
+    "t_rx_K": 14.292,
+    "front_end_loss_dB": 0.1311
+   },
+   "3 devices, inductor Q 300": {
+    "section_impedance_ohm": 250.0,
+    "t_rx_K": 11.675,
+    "front_end_loss_dB": 0.0951
+   },
+   "4 devices, inductor Q 75": {
+    "section_impedance_ohm": 150.0,
+    "t_rx_K": 23.612,
+    "front_end_loss_dB": 0.1958
+   },
+   "4 devices, inductor Q 100": {
+    "section_impedance_ohm": 200.0,
+    "t_rx_K": 19.601,
+    "front_end_loss_dB": 0.1924
+   },
+   "4 devices, inductor Q 125": {
+    "section_impedance_ohm": 200.0,
+    "t_rx_K": 17.022,
+    "front_end_loss_dB": 0.1577
+   },
+   "4 devices, inductor Q 150": {
+    "section_impedance_ohm": 200.0,
+    "t_rx_K": 15.302,
+    "front_end_loss_dB": 0.1343
+   },
+   "4 devices, inductor Q 200": {
+    "section_impedance_ohm": 200.0,
+    "t_rx_K": 13.154,
+    "front_end_loss_dB": 0.105
+   },
+   "4 devices, inductor Q 300": {
+    "section_impedance_ohm": 250.0,
+    "t_rx_K": 10.983,
+    "front_end_loss_dB": 0.0941
+   }
+  },
+  "build_2_feedback_damping": {
+   "5": {
+    "2 devices, inductor Q 100, one JFE150 behind the first stage": {
+     "t_front_end_K": 13.377798157319486,
+     "front_end_loss_dB": 0.1894697008899724,
+     "t_rx_K": 31.01038811219701,
+     "t_sys_K": 331.13543287641147,
+     "t_source_K": 300.12504476421446,
+     "receive_q": 13.251410528734857,
+     "damping_factor": 6.000000000006449,
+     "feedback_c_m_F": 3.1076042167585087e-11,
+     "feedback_c_l_F": 3.748504019726515e-10,
+     "first_stage_gain": 5.857649562273568,
+     "jfet_K": 10.509326618303316,
+     "second_stage_K": 6.141182879367752,
+     "all_poles_in_the_left_half_plane": true,
+     "least_damped_pole_q": 512.4563364020189,
+     "snr_bandwidth_Hz": 84539.40371464333,
+     "drain_current_total_A": 0.01
+    },
+    "2 devices, inductor Q 100, two JFE150 in parallel behind the first stage": {
+     "t_front_end_K": 13.377798157319486,
+     "front_end_loss_dB": 0.1894697008899724,
+     "t_rx_K": 27.939796672513136,
+     "t_sys_K": 328.0648414367276,
+     "t_source_K": 300.12504476421446,
+     "receive_q": 13.251410528734857,
+     "damping_factor": 6.000000000006449,
+     "feedback_c_m_F": 3.1076042167585087e-11,
+     "feedback_c_l_F": 3.748504019726515e-10,
+     "first_stage_gain": 5.857649562273568,
+     "jfet_K": 10.509326618303316,
+     "second_stage_K": 3.0705914396838754,
+     "all_poles_in_the_left_half_plane": true,
+     "least_damped_pole_q": 512.4563364020189,
+     "snr_bandwidth_Hz": 87732.75386226084,
+     "drain_current_total_A": 0.01
+    },
+    "2 devices, inductor Q 150, one JFE150 behind the first stage": {
+     "t_front_end_K": 9.317956548614987,
+     "front_end_loss_dB": 0.13283877710337205,
+     "t_rx_K": 27.168678658512846,
+     "t_sys_K": 327.2937234227784,
+     "t_source_K": 300.12504476426557,
+     "receive_q": 13.433951446132873,
+     "damping_factor": 6.000000000223737,
+     "feedback_c_m_F": 3.2042460676016016e-11,
+     "feedback_c_l_F": 3.9357676381617986e-10,
+     "first_stage_gain": 5.655828658764843,
+     "jfet_K": 10.364865153841878,
+     "second_stage_K": 6.517497254312916,
+     "all_poles_in_the_left_half_plane": true,
+     "least_damped_pole_q": 512.4563454495034,
+     "snr_bandwidth_Hz": 92422.67907461617,
+     "drain_current_total_A": 0.01
+    },
+    "2 devices, inductor Q 150, two JFE150 in parallel behind the first stage": {
+     "t_front_end_K": 9.317956548614987,
+     "front_end_loss_dB": 0.13283877710337205,
+     "t_rx_K": 23.90993003135639,
+     "t_sys_K": 324.03497479562196,
+     "t_source_K": 300.12504476426557,
+     "receive_q": 13.433951446132873,
+     "damping_factor": 6.000000000223737,
+     "feedback_c_m_F": 3.2042460676016016e-11,
+     "feedback_c_l_F": 3.9357676381617986e-10,
+     "first_stage_gain": 5.655828658764843,
+     "jfet_K": 10.364865153841878,
+     "second_stage_K": 3.2587486271564576,
+     "all_poles_in_the_left_half_plane": true,
+     "least_damped_pole_q": 512.4563454495034,
+     "snr_bandwidth_Hz": 95961.88170728087,
+     "drain_current_total_A": 0.01
+    },
+    "3 devices, inductor Q 100, one JFE150 behind the first stage": {
+     "t_front_end_K": 13.341057110776621,
+     "front_end_loss_dB": 0.18896049540949084,
+     "t_rx_K": 28.435060609283507,
+     "t_sys_K": 328.56010537353234,
+     "t_source_K": 300.12504476424886,
+     "receive_q": 13.493670128054871,
+     "damping_factor": 5.999999999882231,
+     "feedback_c_m_F": 3.2821359562433185e-11,
+     "feedback_c_l_F": 6.272349967685861e-10,
+     "first_stage_gain": 5.509845581812635,
+     "jfet_K": 7.535336879927729,
+     "second_stage_K": 6.871981380266662,
+     "all_poles_in_the_left_half_plane": true,
+     "least_damped_pole_q": 512.456336494539,
+     "snr_bandwidth_Hz": 99830.84581770003,
+     "drain_current_total_A": 0.015
+    },
+    "3 devices, inductor Q 100, two JFE150 in parallel behind the first stage": {
+     "t_front_end_K": 13.341057110776621,
+     "front_end_loss_dB": 0.18896049540949084,
+     "t_rx_K": 24.999069919150177,
+     "t_sys_K": 325.12411468339906,
+     "t_source_K": 300.12504476424886,
+     "receive_q": 13.493670128054871,
+     "damping_factor": 5.999999999882231,
+     "feedback_c_m_F": 3.2821359562433185e-11,
+     "feedback_c_l_F": 6.272349967685861e-10,
+     "first_stage_gain": 5.509845581812635,
+     "jfet_K": 7.535336879927729,
+     "second_stage_K": 3.4359906901333304,
+     "all_poles_in_the_left_half_plane": true,
+     "least_damped_pole_q": 512.456336494539,
+     "snr_bandwidth_Hz": 104021.29417456966,
+     "drain_current_total_A": 0.015
+    },
+    "3 devices, inductor Q 150, one JFE150 behind the first stage": {
+     "t_front_end_K": 9.28128037929795,
+     "front_end_loss_dB": 0.13232379884217968,
+     "t_rx_K": 24.797646112304708,
+     "t_sys_K": 324.92269087656706,
+     "t_source_K": 300.1250447642623,
+     "receive_q": 13.682629842795723,
+     "damping_factor": 5.999999997712598,
+     "feedback_c_m_F": 3.402710398878149e-11,
+     "feedback_c_l_F": 6.620692386572544e-10,
+     "first_stage_gain": 5.288564631519147,
+     "jfet_K": 7.458412777881053,
+     "second_stage_K": 7.378861387129419,
+     "all_poles_in_the_left_half_plane": true,
+     "least_damped_pole_q": 512.4563455420149,
+     "snr_bandwidth_Hz": 109921.01150395442,
+     "drain_current_total_A": 0.015
+    },
+    "3 devices, inductor Q 150, two JFE150 in parallel behind the first stage": {
+     "t_front_end_K": 9.28128037929795,
+     "front_end_loss_dB": 0.13232379884217968,
+     "t_rx_K": 21.10821541874,
+     "t_sys_K": 321.2332601830023,
+     "t_source_K": 300.1250447642623,
+     "receive_q": 13.682629842795723,
+     "damping_factor": 5.999999997712598,
+     "feedback_c_m_F": 3.402710398878149e-11,
+     "feedback_c_l_F": 6.620692386572544e-10,
+     "first_stage_gain": 5.288564631519147,
+     "jfet_K": 7.458412777881053,
+     "second_stage_K": 3.689430693564709,
+     "all_poles_in_the_left_half_plane": true,
+     "least_damped_pole_q": 512.4563455420149,
+     "snr_bandwidth_Hz": 114836.83838592423,
+     "drain_current_total_A": 0.015
+    },
+    "4 devices, inductor Q 100, one JFE150 behind the first stage": {
+     "t_front_end_K": 13.304316064233285,
+     "front_end_loss_dB": 0.18845123021822094,
+     "t_rx_K": 27.97637843930155,
+     "t_sys_K": 328.10142320346785,
+     "t_source_K": 300.1250447641663,
+     "receive_q": 13.84465794523603,
+     "damping_factor": 5.999999999995128,
+     "feedback_c_m_F": 3.518991820724037e-11,
+     "feedback_c_l_F": 9.365839031999985e-10,
+     "first_stage_gain": 5.093995810183938,
+     "jfet_K": 6.209609157108858,
+     "second_stage_K": 7.924207532804571,
+     "all_poles_in_the_left_half_plane": true,
+     "least_damped_pole_q": 512.4563366084236,
+     "snr_bandwidth_Hz": 109243.62627262063,
+     "drain_current_total_A": 0.02
+    },
+    "4 devices, inductor Q 100, two JFE150 in parallel behind the first stage": {
+     "t_front_end_K": 13.304316064233285,
+     "front_end_loss_dB": 0.18845123021822094,
+     "t_rx_K": 24.014274672899262,
+     "t_sys_K": 324.1393194370656,
+     "t_source_K": 300.1250447641663,
+     "receive_q": 13.84465794523603,
+     "damping_factor": 5.999999999995128,
+     "feedback_c_m_F": 3.518991820724037e-11,
+     "feedback_c_l_F": 9.365839031999985e-10,
+     "first_stage_gain": 5.093995810183938,
+     "jfet_K": 6.209609157108858,
+     "second_stage_K": 3.9621037664022847,
+     "all_poles_in_the_left_half_plane": true,
+     "least_damped_pole_q": 512.4563366084236,
+     "snr_bandwidth_Hz": 114643.64984535147,
+     "drain_current_total_A": 0.02
+    },
+    "4 devices, inductor Q 150, one JFE150 behind the first stage": {
+     "t_front_end_K": 9.244604209980817,
+     "front_end_loss_dB": 0.13180875950858598,
+     "t_rx_K": 24.63134777104598,
+     "t_sys_K": 324.75639253520836,
+     "t_source_K": 300.1250447641624,
+     "receive_q": 14.042905957185365,
+     "damping_factor": 5.99999999996403,
+     "feedback_c_m_F": 3.68075624839796e-11,
+     "feedback_c_l_F": 9.98014690923171e-10,
+     "first_stage_gain": 4.842421695457,
+     "jfet_K": 6.179246575055094,
+     "second_stage_K": 8.672621996442876,
+     "all_poles_in_the_left_half_plane": true,
+     "least_damped_pole_q": 512.4563455812884,
+     "snr_bandwidth_Hz": 121063.69096731953,
+     "drain_current_total_A": 0.02
+    },
+    "4 devices, inductor Q 150, two JFE150 in parallel behind the first stage": {
+     "t_front_end_K": 9.244604209980817,
+     "front_end_loss_dB": 0.13180875950858598,
+     "t_rx_K": 20.295036772824545,
+     "t_sys_K": 320.4200815369869,
+     "t_source_K": 300.1250447641624,
+     "receive_q": 14.042905957185365,
+     "damping_factor": 5.99999999996403,
+     "feedback_c_m_F": 3.68075624839796e-11,
+     "feedback_c_l_F": 9.98014690923171e-10,
+     "first_stage_gain": 4.842421695457,
+     "jfet_K": 6.179246575055094,
+     "second_stage_K": 4.336310998221437,
+     "all_poles_in_the_left_half_plane": true,
+     "least_damped_pole_q": 512.4563455812884,
+     "snr_bandwidth_Hz": 127757.28747892706,
+     "drain_current_total_A": 0.02
+    }
+   },
+   "10": {
+    "2 devices, inductor Q 100, one JFE150 behind the first stage": {
+     "t_front_end_K": 13.715115642226129,
+     "front_end_loss_dB": 0.1941418996423382,
+     "t_rx_K": 30.133791792500585,
+     "t_sys_K": 330.2504884508829,
+     "t_source_K": 300.11669665838235,
+     "receive_q": 12.626391769222828,
+     "damping_factor": 5.999999999961823,
+     "feedback_c_m_F": 3.1759311545824263e-11,
+     "feedback_c_l_F": 3.9773651253470306e-10,
+     "first_stage_gain": 5.980585604480675,
+     "jfet_K": 9.974689908457297,
+     "second_stage_K": 5.509692940385186,
+     "all_poles_in_the_left_half_plane": true,
+     "least_damped_pole_q": 526.2885036941776,
+     "snr_bandwidth_Hz": 82233.68442921527,
+     "drain_current_total_A": 0.01
+    },
+    "2 devices, inductor Q 100, two JFE150 in parallel behind the first stage": {
+     "t_front_end_K": 13.715115642226129,
+     "front_end_loss_dB": 0.1941418996423382,
+     "t_rx_K": 27.37894532230799,
+     "t_sys_K": 327.4956419806903,
+     "t_source_K": 300.11669665838235,
+     "receive_q": 12.626391769222828,
+     "damping_factor": 5.999999999961823,
+     "feedback_c_m_F": 3.1759311545824263e-11,
+     "feedback_c_l_F": 3.9773651253470306e-10,
+     "first_stage_gain": 5.980585604480675,
+     "jfet_K": 9.974689908457297,
+     "second_stage_K": 2.7548464701925925,
+     "all_poles_in_the_left_half_plane": true,
+     "least_damped_pole_q": 526.2885036941776,
+     "snr_bandwidth_Hz": 84975.27057179762,
+     "drain_current_total_A": 0.01
+    },
+    "2 devices, inductor Q 150, one JFE150 behind the first stage": {
+     "t_front_end_K": 9.549612421170542,
+     "front_end_loss_dB": 0.1360900986104187,
+     "t_rx_K": 26.110742459527533,
+     "t_sys_K": 326.22743911779463,
+     "t_source_K": 300.1166966582671,
+     "receive_q": 12.80189582942936,
+     "damping_factor": 6.0000000000423865,
+     "feedback_c_m_F": 3.2702554807496856e-11,
+     "feedback_c_l_F": 4.167474219536298e-10,
+     "first_stage_gain": 5.785965001080209,
+     "jfet_K": 9.813473525775215,
+     "second_stage_K": 5.828456981945779,
+     "all_poles_in_the_left_half_plane": true,
+     "least_damped_pole_q": 526.288509958369,
+     "snr_bandwidth_Hz": 90086.34714925708,
+     "drain_current_total_A": 0.01
+    },
+    "2 devices, inductor Q 150, two JFE150 in parallel behind the first stage": {
+     "t_front_end_K": 9.549612421170542,
+     "front_end_loss_dB": 0.1360900986104187,
+     "t_rx_K": 23.196513968554644,
+     "t_sys_K": 323.31321062682173,
+     "t_source_K": 300.1166966582671,
+     "receive_q": 12.80189582942936,
+     "damping_factor": 6.0000000000423865,
+     "feedback_c_m_F": 3.2702554807496856e-11,
+     "feedback_c_l_F": 4.167474219536298e-10,
+     "first_stage_gain": 5.785965001080209,
+     "jfet_K": 9.813473525775215,
+     "second_stage_K": 2.914228490972889,
+     "all_poles_in_the_left_half_plane": true,
+     "least_damped_pole_q": 526.288509958369,
+     "snr_bandwidth_Hz": 93135.01822564052,
+     "drain_current_total_A": 0.01
+    },
+    "3 devices, inductor Q 100, one JFE150 behind the first stage": {
+     "t_front_end_K": 13.680876288878407,
+     "front_end_loss_dB": 0.19366787805377705,
+     "t_rx_K": 27.59099354085523,
+     "t_sys_K": 327.7076901991203,
+     "t_source_K": 300.1166966582651,
+     "receive_q": 12.858913189842628,
+     "damping_factor": 5.999999999850603,
+     "feedback_c_m_F": 3.352951968402529e-11,
+     "feedback_c_l_F": 6.646549159585962e-10,
+     "first_stage_gain": 5.63090753402905,
+     "jfet_K": 7.1015087480670225,
+     "second_stage_K": 6.157271894395215,
+     "all_poles_in_the_left_half_plane": true,
+     "least_damped_pole_q": 526.2885037443856,
+     "snr_bandwidth_Hz": 96878.69732722314,
+     "drain_current_total_A": 0.015
+    },
+    "3 devices, inductor Q 100, two JFE150 in parallel behind the first stage": {
+     "t_front_end_K": 13.680876288878407,
+     "front_end_loss_dB": 0.19366787805377705,
+     "t_rx_K": 24.512357593657622,
+     "t_sys_K": 324.6290542519227,
+     "t_source_K": 300.1166966582651,
+     "receive_q": 12.858913189842628,
+     "damping_factor": 5.999999999850603,
+     "feedback_c_m_F": 3.352951968402529e-11,
+     "feedback_c_l_F": 6.646549159585962e-10,
+     "first_stage_gain": 5.63090753402905,
+     "jfet_K": 7.1015087480670225,
+     "second_stage_K": 3.0786359471976072,
+     "all_poles_in_the_left_half_plane": true,
+     "least_damped_pole_q": 526.2885037443856,
+     "snr_bandwidth_Hz": 100456.579718919,
+     "drain_current_total_A": 0.015
+    },
+    "3 devices, inductor Q 150, one JFE150 behind the first stage": {
+     "t_front_end_K": 9.515432693015379,
+     "front_end_loss_dB": 0.13561053454964817,
+     "t_rx_K": 23.75039680212265,
+     "t_sys_K": 323.86709346029625,
+     "t_source_K": 300.1166966581736,
+     "receive_q": 13.040595585367369,
+     "damping_factor": 5.999999999941408,
+     "feedback_c_m_F": 3.4697535039331823e-11,
+     "feedback_c_l_F": 6.997507983253912e-10,
+     "first_stage_gain": 5.418290255724372,
+     "jfet_K": 7.009107006404326,
+     "second_stage_K": 6.5833814615459145,
+     "all_poles_in_the_left_half_plane": true,
+     "least_damped_pole_q": 526.2885100484475,
+     "snr_bandwidth_Hz": 107055.49022392789,
+     "drain_current_total_A": 0.015
+    },
+    "3 devices, inductor Q 150, two JFE150 in parallel behind the first stage": {
+     "t_front_end_K": 9.515432693015379,
+     "front_end_loss_dB": 0.13561053454964817,
+     "t_rx_K": 20.45870607134969,
+     "t_sys_K": 320.5754027295233,
+     "t_source_K": 300.1166966581736,
+     "receive_q": 13.040595585367369,
+     "damping_factor": 5.999999999941408,
+     "feedback_c_m_F": 3.4697535039331823e-11,
+     "feedback_c_l_F": 6.997507983253912e-10,
+     "first_stage_gain": 5.418290255724372,
+     "jfet_K": 7.009107006404326,
+     "second_stage_K": 3.291690730772957,
+     "all_poles_in_the_left_half_plane": true,
+     "least_damped_pole_q": 526.2885100484475,
+     "snr_bandwidth_Hz": 111268.69504425349,
+     "drain_current_total_A": 0.015
+    },
+    "4 devices, inductor Q 100, one JFE150 behind the first stage": {
+     "t_front_end_K": 13.646636935534353,
+     "front_end_loss_dB": 0.19319380472134548,
+     "t_rx_K": 27.03859686831105,
+     "t_sys_K": 327.1552935265931,
+     "t_source_K": 300.116696658282,
+     "receive_q": 13.19558548552895,
+     "damping_factor": 5.999999999915325,
+     "feedback_c_m_F": 3.591563766364885e-11,
+     "feedback_c_l_F": 9.906709328810517e-10,
+     "first_stage_gain": 5.215409631470571,
+     "jfet_K": 5.80195759703841,
+     "second_stage_K": 7.081241213703299,
+     "all_poles_in_the_left_half_plane": true,
+     "least_damped_pole_q": 526.2885038835045,
+     "snr_bandwidth_Hz": 105898.56196034886,
+     "drain_current_total_A": 0.02
+    },
+    "4 devices, inductor Q 100, two JFE150 in parallel behind the first stage": {
+     "t_front_end_K": 13.646636935534353,
+     "front_end_loss_dB": 0.19319380472134548,
+     "t_rx_K": 23.497976261459396,
+     "t_sys_K": 323.6146729197414,
+     "t_source_K": 300.116696658282,
+     "receive_q": 13.19558548552895,
+     "damping_factor": 5.999999999915325,
+     "feedback_c_m_F": 3.591563766364885e-11,
+     "feedback_c_l_F": 9.906709328810517e-10,
+     "first_stage_gain": 5.215409631470571,
+     "jfet_K": 5.80195759703841,
+     "second_stage_K": 3.5406206068516486,
+     "all_poles_in_the_left_half_plane": true,
+     "least_damped_pole_q": 526.2885038835045,
+     "snr_bandwidth_Hz": 110484.07181002712,
+     "drain_current_total_A": 0.02
+    },
+    "4 devices, inductor Q 150, one JFE150 behind the first stage": {
+     "t_front_end_K": 9.48125296486363,
+     "front_end_loss_dB": 0.13513091752783543,
+     "t_rx_K": 23.43957450825779,
+     "t_sys_K": 323.55627116652136,
+     "t_source_K": 300.11669665826355,
+     "receive_q": 13.386182193091408,
+     "damping_factor": 5.999999999878377,
+     "feedback_c_m_F": 3.746103117067488e-11,
+     "feedback_c_l_F": 1.0517303772746414e-09,
+     "first_stage_gain": 4.975530256351184,
+     "jfet_K": 5.753507704190976,
+     "second_stage_K": 7.700930350605377,
+     "all_poles_in_the_left_half_plane": true,
+     "least_damped_pole_q": 526.2885101350755,
+     "snr_bandwidth_Hz": 117948.15351859201,
+     "drain_current_total_A": 0.02
+    },
+    "4 devices, inductor Q 150, two JFE150 in parallel behind the first stage": {
+     "t_front_end_K": 9.48125296486363,
+     "front_end_loss_dB": 0.13513091752783543,
+     "t_rx_K": 19.589109332955104,
+     "t_sys_K": 319.70580599121865,
+     "t_source_K": 300.11669665826355,
+     "receive_q": 13.386182193091408,
+     "damping_factor": 5.999999999878377,
+     "feedback_c_m_F": 3.746103117067488e-11,
+     "feedback_c_l_F": 1.0517303772746414e-09,
+     "first_stage_gain": 4.975530256351184,
+     "jfet_K": 5.753507704190976,
+     "second_stage_K": 3.8504651753026877,
+     "all_poles_in_the_left_half_plane": true,
+     "least_damped_pole_q": 526.2885101350755,
+     "snr_bandwidth_Hz": 123642.83065890055,
+     "drain_current_total_A": 0.02
+    }
+   },
+   "15": {
+    "2 devices, inductor Q 100, one JFE150 behind the first stage": {
+     "t_front_end_K": 14.090213882009412,
+     "front_end_loss_dB": 0.19933150563746974,
+     "t_rx_K": 29.33747485299633,
+     "t_sys_K": 329.44642977368466,
+     "t_source_K": 300.10895492068835,
+     "receive_q": 11.928987675749484,
+     "damping_factor": 6.000000000031138,
+     "feedback_c_m_F": 3.268242179733662e-11,
+     "feedback_c_l_F": 4.298049620080359e-10,
+     "first_stage_gain": 6.089045353942309,
+     "jfet_K": 9.456923852626785,
+     "second_stage_K": 4.903039632876184,
+     "all_poles_in_the_left_half_plane": true,
+     "least_damped_pole_q": 543.0381789360453,
+     "snr_bandwidth_Hz": 79506.93528445158,
+     "drain_current_total_A": 0.01
+    },
+    "2 devices, inductor Q 100, two JFE150 in parallel behind the first stage": {
+     "t_front_end_K": 14.090213882009412,
+     "front_end_loss_dB": 0.19933150563746974,
+     "t_rx_K": 26.88595503655824,
+     "t_sys_K": 326.9949099572466,
+     "t_source_K": 300.10895492068835,
+     "receive_q": 11.928987675749484,
+     "damping_factor": 6.000000000031138,
+     "feedback_c_m_F": 3.268242179733662e-11,
+     "feedback_c_l_F": 4.298049620080359e-10,
+     "first_stage_gain": 6.089045353942309,
+     "jfet_K": 9.456923852626785,
+     "second_stage_K": 2.4515198164380916,
+     "all_poles_in_the_left_half_plane": true,
+     "least_damped_pole_q": 543.0381789360453,
+     "snr_bandwidth_Hz": 81832.30100851087,
+     "drain_current_total_A": 0.01
+    },
+    "2 devices, inductor Q 150, one JFE150 behind the first stage": {
+     "t_front_end_K": 9.807814294301888,
+     "front_end_loss_dB": 0.1397111306793775,
+     "t_rx_K": 25.132510524559052,
+     "t_sys_K": 325.24146544539366,
+     "t_source_K": 300.1089549208346,
+     "receive_q": 12.096819859071324,
+     "damping_factor": 6.000000000144324,
+     "feedback_c_m_F": 3.3615111752922455e-11,
+     "feedback_c_l_F": 4.4945253146012467e-10,
+     "first_stage_gain": 5.901653676455042,
+     "jfet_K": 9.281757213626063,
+     "second_stage_K": 5.171860000043686,
+     "all_poles_in_the_left_half_plane": true,
+     "least_damped_pole_q": 543.0381830004933,
+     "snr_bandwidth_Hz": 87347.3319091266,
+     "drain_current_total_A": 0.01
+    },
+    "2 devices, inductor Q 150, two JFE150 in parallel behind the first stage": {
+     "t_front_end_K": 9.807814294301888,
+     "front_end_loss_dB": 0.1397111306793775,
+     "t_rx_K": 22.54658052453721,
+     "t_sys_K": 322.6555354453718,
+     "t_source_K": 300.1089549208346,
+     "receive_q": 12.096819859071324,
+     "damping_factor": 6.000000000144324,
+     "feedback_c_m_F": 3.3615111752922455e-11,
+     "feedback_c_l_F": 4.4945253146012467e-10,
+     "first_stage_gain": 5.901653676455042,
+     "jfet_K": 9.281757213626063,
+     "second_stage_K": 2.5859300000218424,
+     "all_poles_in_the_left_half_plane": true,
+     "least_damped_pole_q": 543.0381830004933,
+     "snr_bandwidth_Hz": 89946.04497294687,
+     "drain_current_total_A": 0.01
+    },
+    "3 devices, inductor Q 100, one JFE150 behind the first stage": {
+     "t_front_end_K": 14.058675035405356,
+     "front_end_loss_dB": 0.1988953941582038,
+     "t_rx_K": 26.84035906138333,
+     "t_sys_K": 326.9493139822165,
+     "t_source_K": 300.1089549208332,
+     "receive_q": 12.15088054886978,
+     "damping_factor": 5.99999999983187,
+     "feedback_c_m_F": 3.4522227231711824e-11,
+     "feedback_c_l_F": 7.178651847229195e-10,
+     "first_stage_gain": 5.733267835955076,
+     "jfet_K": 6.682681617736015,
+     "second_stage_K": 5.4823431747036295,
+     "all_poles_in_the_left_half_plane": true,
+     "least_damped_pole_q": 543.038179058539,
+     "snr_bandwidth_Hz": 93314.48646612279,
+     "drain_current_total_A": 0.015
+    },
+    "3 devices, inductor Q 100, two JFE150 in parallel behind the first stage": {
+     "t_front_end_K": 14.058675035405356,
+     "front_end_loss_dB": 0.1988953941582038,
+     "t_rx_K": 24.099187474031517,
+     "t_sys_K": 324.2081423948647,
+     "t_source_K": 300.1089549208332,
+     "receive_q": 12.15088054886978,
+     "damping_factor": 5.99999999983187,
+     "feedback_c_m_F": 3.4522227231711824e-11,
+     "feedback_c_l_F": 7.178651847229195e-10,
+     "first_stage_gain": 5.733267835955076,
+     "jfet_K": 6.682681617736015,
+     "second_stage_K": 2.7411715873518148,
+     "all_poles_in_the_left_half_plane": true,
+     "least_damped_pole_q": 543.038179058539,
+     "snr_bandwidth_Hz": 96332.2595001976,
+     "drain_current_total_A": 0.015
+    },
+    "3 devices, inductor Q 150, one JFE150 behind the first stage": {
+     "t_front_end_K": 9.776329480518802,
+     "front_end_loss_dB": 0.13926974814759752,
+     "t_rx_K": 22.80161440332493,
+     "t_sys_K": 322.9105693241584,
+     "t_source_K": 300.10895492083347,
+     "receive_q": 12.324631180684342,
+     "damping_factor": 5.999999998954775,
+     "feedback_c_m_F": 3.567258146233393e-11,
+     "feedback_c_l_F": 7.53990494427562e-10,
+     "first_stage_gain": 5.528905426108904,
+     "jfet_K": 6.5776809372549785,
+     "second_stage_K": 5.840819521056528,
+     "all_poles_in_the_left_half_plane": true,
+     "least_damped_pole_q": 543.0381830544263,
+     "snr_bandwidth_Hz": 103598.78035076149,
+     "drain_current_total_A": 0.015
+    },
+    "3 devices, inductor Q 150, two JFE150 in parallel behind the first stage": {
+     "t_front_end_K": 9.776329480518802,
+     "front_end_loss_dB": 0.13926974814759752,
+     "t_rx_K": 19.881204642796668,
+     "t_sys_K": 319.99015956363013,
+     "t_source_K": 300.10895492083347,
+     "receive_q": 12.324631180684342,
+     "damping_factor": 5.999999998954775,
+     "feedback_c_m_F": 3.567258146233393e-11,
+     "feedback_c_l_F": 7.53990494427562e-10,
+     "first_stage_gain": 5.528905426108904,
+     "jfet_K": 6.5776809372549785,
+     "second_stage_K": 2.9204097605282637,
+     "all_poles_in_the_left_half_plane": true,
+     "least_damped_pole_q": 543.0381830544263,
+     "snr_bandwidth_Hz": 107177.26135606272,
+     "drain_current_total_A": 0.015
+    },
+    "4 devices, inductor Q 100, one JFE150 behind the first stage": {
+     "t_front_end_K": 14.02713618879461,
+     "front_end_loss_dB": 0.1984592388808397,
+     "t_rx_K": 26.22243922620929,
+     "t_sys_K": 326.33139414700247,
+     "t_source_K": 300.10895492079317,
+     "receive_q": 12.471856421736016,
+     "damping_factor": 6.000000000094874,
+     "feedback_c_m_F": 3.699322842131026e-11,
+     "feedback_c_l_F": 1.0693790831611058e-09,
+     "first_stage_gain": 5.313019574823969,
+     "jfet_K": 5.410221151538882,
+     "second_stage_K": 6.305006148818308,
+     "all_poles_in_the_left_half_plane": true,
+     "least_damped_pole_q": 543.0381790848803,
+     "snr_bandwidth_Hz": 101753.13523574127,
+     "drain_current_total_A": 0.02
+    },
+    "4 devices, inductor Q 100, two JFE150 in parallel behind the first stage": {
+     "t_front_end_K": 14.02713618879461,
+     "front_end_loss_dB": 0.1984592388808397,
+     "t_rx_K": 23.069936151800135,
+     "t_sys_K": 323.1788910725933,
+     "t_source_K": 300.10895492079317,
+     "receive_q": 12.471856421736016,
+     "damping_factor": 6.000000000094874,
+     "feedback_c_m_F": 3.699322842131026e-11,
+     "feedback_c_l_F": 1.0693790831611058e-09,
+     "first_stage_gain": 5.313019574823969,
+     "jfet_K": 5.410221151538882,
+     "second_stage_K": 3.1525030744091533,
+     "all_poles_in_the_left_half_plane": true,
+     "least_damped_pole_q": 543.0381790848803,
+     "snr_bandwidth_Hz": 105598.93998677563,
+     "drain_current_total_A": 0.02
+    },
+    "4 devices, inductor Q 150, one JFE150 behind the first stage": {
+     "t_front_end_K": 9.744844666736693,
+     "front_end_loss_dB": 0.13882832075264462,
+     "t_rx_K": 22.38930036436348,
+     "t_sys_K": 322.49825528519966,
+     "t_source_K": 300.1089549208362,
+     "receive_q": 12.654112093558231,
+     "damping_factor": 6.000000000024232,
+     "feedback_c_m_F": 3.850335990128653e-11,
+     "feedback_c_l_F": 1.1317638190812963e-09,
+     "first_stage_gain": 5.083423272260904,
+     "jfet_K": 5.3476406154137885,
+     "second_stage_K": 6.822775808494131,
+     "all_poles_in_the_left_half_plane": true,
+     "least_damped_pole_q": 543.0381830721547,
+     "snr_bandwidth_Hz": 114018.93694955297,
+     "drain_current_total_A": 0.02
+    },
+    "4 devices, inductor Q 150, two JFE150 in parallel behind the first stage": {
+     "t_front_end_K": 9.744844666736693,
+     "front_end_loss_dB": 0.13882832075264462,
+     "t_rx_K": 18.97791246011641,
+     "t_sys_K": 319.0868673809526,
+     "t_source_K": 300.1089549208362,
+     "receive_q": 12.654112093558231,
+     "damping_factor": 6.000000000024232,
+     "feedback_c_m_F": 3.850335990128653e-11,
+     "feedback_c_l_F": 1.1317638190812963e-09,
+     "first_stage_gain": 5.083423272260904,
+     "jfet_K": 5.3476406154137885,
+     "second_stage_K": 3.411387904247065,
+     "all_poles_in_the_left_half_plane": true,
+     "least_damped_pole_q": 543.0381830721547,
+     "snr_bandwidth_Hz": 118827.25739827845,
+     "drain_current_total_A": 0.02
+    }
+   },
+   "20": {
+    "2 devices, inductor Q 100, one JFE150 behind the first stage": {
+     "t_front_end_K": 14.894050758163429,
+     "front_end_loss_dB": 0.210432009397208,
+     "t_rx_K": 28.850801554929166,
+     "t_sys_K": 328.9525377270801,
+     "t_source_K": 300.10173617215094,
+     "receive_q": 11.198427412905913,
+     "damping_factor": 6.000000000124135,
+     "feedback_c_m_F": 3.3873883920272644e-11,
+     "feedback_c_l_F": 4.748344693046384e-10,
+     "first_stage_gain": 6.153246760175023,
+     "jfet_K": 8.753639036376166,
+     "second_stage_K": 4.380553085975443,
+     "all_poles_in_the_left_half_plane": true,
+     "least_damped_pole_q": 562.4810782254593,
+     "snr_bandwidth_Hz": 76542.27564944373,
+     "drain_current_total_A": 0.01
+    },
+    "2 devices, inductor Q 100, two JFE150 in parallel behind the first stage": {
+     "t_front_end_K": 14.894050758163429,
+     "front_end_loss_dB": 0.210432009397208,
+     "t_rx_K": 26.660525011941445,
+     "t_sys_K": 326.7622611840924,
+     "t_source_K": 300.10173617215094,
+     "receive_q": 11.198427412905913,
+     "damping_factor": 6.000000000124135,
+     "feedback_c_m_F": 3.3873883920272644e-11,
+     "feedback_c_l_F": 4.748344693046384e-10,
+     "first_stage_gain": 6.153246760175023,
+     "jfet_K": 8.753639036376166,
+     "second_stage_K": 2.190276542987721,
+     "all_poles_in_the_left_half_plane": true,
+     "least_damped_pole_q": 562.4810782254593,
+     "snr_bandwidth_Hz": 78519.57933229441,
+     "drain_current_total_A": 0.01
+    },
+    "2 devices, inductor Q 150, one JFE150 behind the first stage": {
+     "t_front_end_K": 10.36065714945249,
+     "front_end_loss_dB": 0.14745408041016342,
+     "t_rx_K": 24.342627395656915,
+     "t_sys_K": 324.4443635678378,
+     "t_source_K": 300.1017361721809,
+     "receive_q": 11.359055466803138,
+     "damping_factor": 6.000000000152889,
+     "feedback_c_m_F": 3.4817950173168356e-11,
+     "feedback_c_l_F": 4.957150476222752e-10,
+     "first_stage_gain": 5.972063068428756,
+     "jfet_K": 8.565301813399124,
+     "second_stage_K": 4.6113975143024835,
+     "all_poles_in_the_left_half_plane": true,
+     "least_damped_pole_q": 562.4810807099354,
+     "snr_bandwidth_Hz": 84443.25088927615,
+     "drain_current_total_A": 0.01
+    },
+    "2 devices, inductor Q 150, two JFE150 in parallel behind the first stage": {
+     "t_front_end_K": 10.36065714945249,
+     "front_end_loss_dB": 0.14745408041016342,
+     "t_rx_K": 22.036928638505675,
+     "t_sys_K": 322.1386648106866,
+     "t_source_K": 300.1017361721809,
+     "receive_q": 11.359055466803138,
+     "damping_factor": 6.000000000152889,
+     "feedback_c_m_F": 3.4817950173168356e-11,
+     "feedback_c_l_F": 4.957150476222752e-10,
+     "first_stage_gain": 5.972063068428756,
+     "jfet_K": 8.565301813399124,
+     "second_stage_K": 2.3056987571512413,
+     "all_poles_in_the_left_half_plane": true,
+     "least_damped_pole_q": 562.4810807099354,
+     "snr_bandwidth_Hz": 86670.80514663225,
+     "drain_current_total_A": 0.01
+    },
+    "3 devices, inductor Q 100, one JFE150 behind the first stage": {
+     "t_front_end_K": 14.864675183800438,
+     "front_end_loss_dB": 0.210026849473818,
+     "t_rx_K": 26.500927383295434,
+     "t_sys_K": 326.6026635554601,
+     "t_source_K": 300.10173617216464,
+     "receive_q": 11.410170646798088,
+     "damping_factor": 5.999999999983968,
+     "feedback_c_m_F": 3.585388814618074e-11,
+     "feedback_c_l_F": 7.93725337730817e-10,
+     "first_stage_gain": 5.784720861653116,
+     "jfet_K": 6.150115728629614,
+     "second_stage_K": 4.915905624320294,
+     "all_poles_in_the_left_half_plane": true,
+     "least_damped_pole_q": 562.4810782145197,
+     "snr_bandwidth_Hz": 89334.54011709988,
+     "drain_current_total_A": 0.015
+    },
+    "3 devices, inductor Q 100, two JFE150 in parallel behind the first stage": {
+     "t_front_end_K": 14.864675183800438,
+     "front_end_loss_dB": 0.210026849473818,
+     "t_rx_K": 24.042974571135286,
+     "t_sys_K": 324.1447107432999,
+     "t_source_K": 300.10173617216464,
+     "receive_q": 11.410170646798088,
+     "damping_factor": 5.999999999983968,
+     "feedback_c_m_F": 3.585388814618074e-11,
+     "feedback_c_l_F": 7.93725337730817e-10,
+     "first_stage_gain": 5.784720861653116,
+     "jfet_K": 6.150115728629614,
+     "second_stage_K": 2.4579528121601464,
+     "all_poles_in_the_left_half_plane": true,
+     "least_damped_pole_q": 562.4810782145197,
+     "snr_bandwidth_Hz": 91889.04604814947,
+     "drain_current_total_A": 0.015
+    },
+    "3 devices, inductor Q 150, one JFE150 behind the first stage": {
+     "t_front_end_K": 10.331330054800384,
+     "front_end_loss_dB": 0.1470436805451827,
+     "t_rx_K": 22.150212353439528,
+     "t_sys_K": 322.25194852568904,
+     "t_source_K": 300.1017361722495,
+     "receive_q": 11.576495844083292,
+     "damping_factor": 6.000000000123661,
+     "feedback_c_m_F": 3.702054736915733e-11,
+     "feedback_c_l_F": 8.321974870278762e-10,
+     "first_stage_gain": 5.586897167646559,
+     "jfet_K": 6.0337985630372994,
+     "second_stage_K": 5.225642214596084,
+     "all_poles_in_the_left_half_plane": true,
+     "least_damped_pole_q": 562.4810807263525,
+     "snr_bandwidth_Hz": 99792.04393367982,
+     "drain_current_total_A": 0.015
+    },
+    "3 devices, inductor Q 150, two JFE150 in parallel behind the first stage": {
+     "t_front_end_K": 10.331330054800384,
+     "front_end_loss_dB": 0.1470436805451827,
+     "t_rx_K": 19.53739124614149,
+     "t_sys_K": 319.639127418391,
+     "t_source_K": 300.1017361722495,
+     "receive_q": 11.576495844083292,
+     "damping_factor": 6.000000000123661,
+     "feedback_c_m_F": 3.702054736915733e-11,
+     "feedback_c_l_F": 8.321974870278762e-10,
+     "first_stage_gain": 5.586897167646559,
+     "jfet_K": 6.0337985630372994,
+     "second_stage_K": 2.6128211072980414,
+     "all_poles_in_the_left_half_plane": true,
+     "least_damped_pole_q": 562.4810807263525,
+     "snr_bandwidth_Hz": 102855.78605353134,
+     "drain_current_total_A": 0.015
+    },
+    "4 devices, inductor Q 100, one JFE150 behind the first stage": {
+     "t_front_end_K": 14.835299609434824,
+     "front_end_loss_dB": 0.20962165174887953,
+     "t_rx_K": 25.90122987491877,
+     "t_sys_K": 326.0029660470911,
+     "t_source_K": 300.1017361721723,
+     "receive_q": 11.716067823675637,
+     "damping_factor": 6.000000000966662,
+     "feedback_c_m_F": 3.8518136322759034e-11,
+     "feedback_c_l_F": 1.1842298734022919e-09,
+     "first_stage_gain": 5.351388891456919,
+     "jfet_K": 4.9446397702288465,
+     "second_stage_K": 5.67847326527986,
+     "all_poles_in_the_left_half_plane": true,
+     "least_damped_pole_q": 562.4810781681383,
+     "snr_bandwidth_Hz": 97016.80664209509,
+     "drain_current_total_A": 0.02
+    },
+    "4 devices, inductor Q 100, two JFE150 in parallel behind the first stage": {
+     "t_front_end_K": 14.835299609434824,
+     "front_end_loss_dB": 0.20962165174887953,
+     "t_rx_K": 23.06199324227884,
+     "t_sys_K": 323.16372941445115,
+     "t_source_K": 300.1017361721723,
+     "receive_q": 11.716067823675637,
+     "damping_factor": 6.000000000966662,
+     "feedback_c_m_F": 3.8518136322759034e-11,
+     "feedback_c_l_F": 1.1842298734022919e-09,
+     "first_stage_gain": 5.351388891456919,
+     "jfet_K": 4.9446397702288465,
+     "second_stage_K": 2.8392366326399294,
+     "all_poles_in_the_left_half_plane": true,
+     "least_damped_pole_q": 562.4810781681383,
+     "snr_bandwidth_Hz": 100262.65140108019,
+     "drain_current_total_A": 0.02
+    },
+    "4 devices, inductor Q 150, one JFE150 behind the first stage": {
+     "t_front_end_K": 10.302002960140744,
+     "front_end_loss_dB": 0.14663324189444077,
+     "t_rx_K": 21.736897623655004,
+     "t_sys_K": 321.8386337957918,
+     "t_source_K": 300.1017361721368,
+     "receive_q": 11.890538266099428,
+     "damping_factor": 5.999999999984538,
+     "feedback_c_m_F": 4.0052568867503124e-11,
+     "feedback_c_l_F": 1.2508349528474307e-09,
+     "first_stage_gain": 5.128926483075685,
+     "jfet_K": 4.870307695109144,
+     "second_stage_K": 6.128771755047884,
+     "all_poles_in_the_left_half_plane": true,
+     "least_damped_pole_q": 562.4810807443008,
+     "snr_bandwidth_Hz": 109506.09572359966,
+     "drain_current_total_A": 0.02
+    },
+    "4 devices, inductor Q 150, two JFE150 in parallel behind the first stage": {
+     "t_front_end_K": 10.302002960140744,
+     "front_end_loss_dB": 0.14663324189444077,
+     "t_rx_K": 18.67251174613106,
+     "t_sys_K": 318.77424791826786,
+     "t_source_K": 300.1017361721368,
+     "receive_q": 11.890538266099428,
+     "damping_factor": 5.999999999984538,
+     "feedback_c_m_F": 4.0052568867503124e-11,
+     "feedback_c_l_F": 1.2508349528474307e-09,
+     "first_stage_gain": 5.128926483075685,
+     "jfet_K": 4.870307695109144,
+     "second_stage_K": 3.0643858775239416,
+     "all_poles_in_the_left_half_plane": true,
+     "least_damped_pole_q": 562.4810807443008,
+     "snr_bandwidth_Hz": 113615.51944991713,
+     "drain_current_total_A": 0.02
+    }
+   }
+  },
+  "inductance_of_the_section_at_200_ohm_H": {
+   "5": 1.0839771366721972e-05,
+   "10": 1.1804557247683689e-05,
+   "15": 1.3038540375365202e-05,
+   "20": 1.4561293969981275e-05
+  },
+  "section_inductor_candidates": {
+   "10": {
+    "solid 0.4 mm wire on 10 mm (the part S04 assumed)": {
+     "free": {
+      "turns": 71,
+      "inductance_H": 1.1760816638728245e-05,
+      "resistance_ohm": 1.9800372607843477,
+      "q": 100.63392437281979,
+      "length_m": 0.0354,
+      "diameter_m": 0.01,
+      "outer_diameter_m": 0.0104,
+      "wire_length_m": 2.2305307840487534,
+      "unknowns": 4118,
+      "wire_ohm": 1.9800372607843701,
+      "wire_if_straight_and_alone_ohm": 0.8414098318547284,
+      "proximity_factor": 2.353237608859114,
+      "can_ohm": -2.2426505097428162e-14
+     },
+     "in a closed copper can of twice the coil diameter": {
+      "turns": 84,
+      "inductance_H": 1.1188614471650866e-05,
+      "resistance_ohm": 1.9167241791115763,
+      "q": 98.90015701466139,
+      "length_m": 0.0419,
+      "diameter_m": 0.01,
+      "outer_diameter_m": 0.0104,
+      "wire_length_m": 2.6389378290154264,
+      "unknowns": 4992,
+      "wire_ohm": 1.6802498833503574,
+      "wire_if_straight_and_alone_ohm": 0.9954707869830589,
+      "proximity_factor": 1.6878947180787056,
+      "can_ohm": 0.23647429576121892,
+      "can_diameter_m": 0.02,
+      "can_length_m": 0.0519
+     }
+    },
+    "solid 0.6 mm wire on 15 mm": {
+     "free": {
+      "turns": 57,
+      "inductance_H": 1.1786504847281677e-05,
+      "resistance_ohm": 1.331474092952089,
+      "q": 149.97974522542881,
+      "length_m": 0.051000000000000004,
+      "diameter_m": 0.015,
+      "outer_diameter_m": 0.0156,
+      "wire_length_m": 2.686061718819273,
+      "unknowns": 5016,
+      "wire_ohm": 1.331474092952078,
+      "wire_if_straight_and_alone_ohm": 0.6526329942122936,
+      "proximity_factor": 2.0401574924343553,
+      "can_ohm": 1.0880185641326534e-14
+     }
+    },
+    "Litz 100 x 0.04 mm on 12 mm": {
+     "free": {
+      "turns": 64,
+      "inductance_H": 1.192945403588315e-05,
+      "resistance_ohm": 0.7699497582953094,
+      "q": 262.50554051460784,
+      "length_m": 0.04218,
+      "diameter_m": 0.012,
+      "outer_diameter_m": 0.0126,
+      "wire_length_m": 2.412743157956961,
+      "unknowns": 1216,
+      "strands_skin_ohm": 0.34058107609504873,
+      "strands_proximity_ohm": 0.4293686822002607,
+      "can_ohm": 0.0,
+      "q_with_twice_the_ideal_strand_loss": 131.25277025730392
+     },
+     "in a closed copper can of twice the coil diameter": {
+      "turns": 76,
+      "inductance_H": 1.1241305922305954e-05,
+      "resistance_ohm": 0.8802038527647676,
+      "q": 216.37834499964532,
+      "length_m": 0.050100000000000006,
+      "diameter_m": 0.012,
+      "outer_diameter_m": 0.0126,
+      "wire_length_m": 2.865132500073891,
+      "unknowns": 1564,
+      "strands_skin_ohm": 0.40444002786287037,
+      "strands_proximity_ohm": 0.26907936668081006,
+      "can_ohm": 0.20668445822108727,
+      "q_with_twice_the_ideal_strand_loss": 122.58106664329391,
+      "can_diameter_m": 0.024,
+      "can_length_m": 0.0621
+     }
+    },
+    "Litz 100 x 0.04 mm on 16 mm": {
+     "free": {
+      "turns": 40,
+      "inductance_H": 1.1775784700520597e-05,
+      "resistance_ohm": 0.5974817316207977,
+      "q": 333.92237355451647,
+      "length_m": 0.02634,
+      "diameter_m": 0.016,
+      "outer_diameter_m": 0.0166,
+      "wire_length_m": 2.0106192982974678,
+      "unknowns": 760,
+      "strands_skin_ohm": 0.28381756341254066,
+      "strands_proximity_ohm": 0.31366416820825704,
+      "can_ohm": 0.0,
+      "q_with_twice_the_ideal_strand_loss": 166.96118677725823
+     },
+     "in a closed copper can of twice the coil diameter": {
+      "turns": 46,
+      "inductance_H": 1.1374634778440417e-05,
+      "resistance_ohm": 0.7003281730625031,
+      "q": 275.17955015692763,
+      "length_m": 0.0303,
+      "diameter_m": 0.016,
+      "outer_diameter_m": 0.0166,
+      "wire_length_m": 2.312212193042088,
+      "unknowns": 994,
+      "strands_skin_ohm": 0.32639019792442175,
+      "strands_proximity_ohm": 0.23175689486120113,
+      "can_ohm": 0.1421810802768801,
+      "q_with_twice_the_ideal_strand_loss": 153.13450876262172,
+      "can_diameter_m": 0.032,
+      "can_length_m": 0.0463
+     },
+     "two opposed halves, one coil diameter apart, no can": {
+      "turns": 48,
+      "inductance_H": 1.1968947007415958e-05,
+      "resistance_ohm": 0.6589551109356189,
+      "q": 307.73748937851934,
+      "length_m": 0.04696,
+      "diameter_m": 0.016,
+      "outer_diameter_m": 0.0166,
+      "wire_length_m": 2.412743157956961,
+      "unknowns": 912,
+      "strands_skin_ohm": 0.3405810760950488,
+      "strands_proximity_ohm": 0.3183740348405701,
+      "can_ohm": 0.0,
+      "q_with_twice_the_ideal_strand_loss": 153.86874468925967
+     }
+    },
+    "Litz 100 x 0.04 mm on 20 mm": {
+     "free": {
+      "turns": 30,
+      "inductance_H": 1.2060513212187479e-05,
+      "resistance_ohm": 0.5304365770005928,
+      "q": 385.2233626676476,
+      "length_m": 0.01974,
+      "diameter_m": 0.02,
+      "outer_diameter_m": 0.0206,
+      "wire_length_m": 1.8849555921538759,
+      "unknowns": 570,
+      "strands_skin_ohm": 0.2660789656992569,
+      "strands_proximity_ohm": 0.2643576113013359,
+      "can_ohm": 0.0,
+      "q_with_twice_the_ideal_strand_loss": 192.6116813338238
+     },
+     "in a closed copper can of twice the coil diameter": {
+      "turns": 33,
+      "inductance_H": 1.1598075870013139e-05,
+      "resistance_ohm": 0.6133962962191354,
+      "q": 320.350266094226,
+      "length_m": 0.02172,
+      "diameter_m": 0.02,
+      "outer_diameter_m": 0.0206,
+      "wire_length_m": 2.0734511513692637,
+      "unknowns": 747,
+      "strands_skin_ohm": 0.29268686226918256,
+      "strands_proximity_ohm": 0.21949602198031912,
+      "can_ohm": 0.10121341196963378,
+      "q_with_twice_the_ideal_strand_loss": 174.57827056928937,
+      "can_diameter_m": 0.04,
+      "can_length_m": 0.04172
+     },
+     "two opposed halves, one coil diameter apart, no can": {
+      "turns": 36,
+      "inductance_H": 1.1560143637594204e-05,
+      "resistance_ohm": 0.5910379317782191,
+      "q": 331.38143119937206,
+      "length_m": 0.04304000000000001,
+      "diameter_m": 0.02,
+      "outer_diameter_m": 0.0206,
+      "wire_length_m": 2.261946710584651,
+      "unknowns": 684,
+      "strands_skin_ohm": 0.31929475883910824,
+      "strands_proximity_ohm": 0.27174317293911077,
+      "can_ohm": 0.0,
+      "q_with_twice_the_ideal_strand_loss": 165.69071559968603
+     }
+    }
+   },
+   "20": {
+    "solid 0.4 mm wire on 10 mm (the part S04 assumed)": {
+     "free": {
+      "turns": 85,
+      "inductance_H": 1.4364091288077566e-05,
+      "resistance_ohm": 2.1190941729914825,
+      "q": 93.10176734135132,
+      "length_m": 0.0424,
+      "diameter_m": 0.01,
+      "outer_diameter_m": 0.0104,
+      "wire_length_m": 2.670353755551324,
+      "unknowns": 3910,
+      "wire_ohm": 2.119094172991537,
+      "wire_if_straight_and_alone_ohm": 0.9176658442330452,
+      "proximity_factor": 2.309222018350924,
+      "can_ohm": -5.46229728115577e-14
+     },
+     "in a closed copper can of twice the coil diameter": {
+      "turns": 102,
+      "inductance_H": 1.3741289793047328e-05,
+      "resistance_ohm": 2.064083383724452,
+      "q": 91.43875135618188,
+      "length_m": 0.0509,
+      "diameter_m": 0.01,
+      "outer_diameter_m": 0.0104,
+      "wire_length_m": 3.204424506661589,
+      "unknowns": 4812,
+      "wire_ohm": 1.7996671548861114,
+      "wire_if_straight_and_alone_ohm": 1.1011990130796543,
+      "proximity_factor": 1.6342796656283727,
+      "can_ohm": 0.2644162288383405,
+      "can_diameter_m": 0.02,
+      "can_length_m": 0.0609
+     }
+    },
+    "solid 0.6 mm wire on 15 mm": {
+     "free": {
+      "turns": 69,
+      "inductance_H": 1.4574606245909993e-05,
+      "resistance_ohm": 1.461685463990405,
+      "q": 136.953434658161,
+      "length_m": 0.0618,
+      "diameter_m": 0.015,
+      "outer_diameter_m": 0.0156,
+      "wire_length_m": 3.2515483964654357,
+      "unknowns": 5382,
+      "wire_ohm": 1.4616854639904262,
+      "wire_if_straight_and_alone_ohm": 0.7167550638651129,
+      "proximity_factor": 2.039309574052068,
+      "can_ohm": -2.1094237467877974e-14
+     }
+    },
+    "Litz 100 x 0.04 mm on 12 mm": {
+     "free": {
+      "turns": 77,
+      "inductance_H": 1.4638425521585349e-05,
+      "resistance_ohm": 0.7604954866989051,
+      "q": 264.3794850867113,
+      "length_m": 0.05076,
+      "diameter_m": 0.012,
+      "outer_diameter_m": 0.0126,
+      "wire_length_m": 2.902831611916969,
+      "unknowns": 1463,
+      "strands_skin_ohm": 0.4095827846527408,
+      "strands_proximity_ohm": 0.3509127020461643,
+      "can_ohm": 0.0,
+      "q_with_twice_the_ideal_strand_loss": 132.18974254335566
+     },
+     "in a closed copper can of twice the coil diameter": {
+      "turns": 92,
+      "inductance_H": 1.3741917688709345e-05,
+      "resistance_ohm": 0.9331391895420622,
+      "q": 202.26975095687726,
+      "length_m": 0.060660000000000006,
+      "diameter_m": 0.012,
+      "outer_diameter_m": 0.0126,
+      "wire_length_m": 3.4683182895631317,
+      "unknowns": 1868,
+      "strands_skin_ohm": 0.48937163880587187,
+      "strands_proximity_ohm": 0.2136672305504643,
+      "can_ohm": 0.23010032018572607,
+      "q_with_twice_the_ideal_strand_loss": 115.35775733593047,
+      "can_diameter_m": 0.024,
+      "can_length_m": 0.07266
+     }
+    },
+    "Litz 100 x 0.04 mm on 16 mm": {
+     "free": {
+      "turns": 48,
+      "inductance_H": 1.4677182584557071e-05,
+      "resistance_ohm": 0.5996811926795031,
+      "q": 336.1648448788239,
+      "length_m": 0.03162,
+      "diameter_m": 0.016,
+      "outer_diameter_m": 0.0166,
+      "wire_length_m": 2.412743157956961,
+      "unknowns": 912,
+      "strands_skin_ohm": 0.34043244438669434,
+      "strands_proximity_ohm": 0.25924874829280886,
+      "can_ohm": 0.0,
+      "q_with_twice_the_ideal_strand_loss": 168.08242243941194
+     },
+     "in a closed copper can of twice the coil diameter": {
+      "turns": 55,
+      "inductance_H": 1.389611907719066e-05,
+      "resistance_ohm": 0.7318165371960644,
+      "q": 260.80825519751426,
+      "length_m": 0.03624,
+      "diameter_m": 0.016,
+      "outer_diameter_m": 0.0166,
+      "wire_length_m": 2.7646015351590183,
+      "unknowns": 1165,
+      "strands_skin_ohm": 0.3900788425264206,
+      "strands_proximity_ohm": 0.1809292524549808,
+      "can_ohm": 0.1608084422146631,
+      "q_with_twice_the_ideal_strand_loss": 146.49998892928025,
+      "can_diameter_m": 0.032,
+      "can_length_m": 0.05224
+     },
+     "two opposed halves, one coil diameter apart, no can": {
+      "turns": 56,
+      "inductance_H": 1.4671073155845745e-05,
+      "resistance_ohm": 0.6517326604233147,
+      "q": 309.1878527560919,
+      "length_m": 0.05224000000000001,
+      "diameter_m": 0.016,
+      "outer_diameter_m": 0.0166,
+      "wire_length_m": 2.8148670176164545,
+      "unknowns": 1064,
+      "strands_skin_ohm": 0.3971711851178101,
+      "strands_proximity_ohm": 0.25456147530550455,
+      "can_ohm": 0.0,
+      "q_with_twice_the_ideal_strand_loss": 154.59392637804595
+     }
+    },
+    "Litz 100 x 0.04 mm on 20 mm": {
+     "free": {
+      "turns": 35,
+      "inductance_H": 1.4755986101599522e-05,
+      "resistance_ohm": 0.5216620272378287,
+      "q": 388.516116245901,
+      "length_m": 0.02304,
+      "diameter_m": 0.02,
+      "outer_diameter_m": 0.0206,
+      "wire_length_m": 2.199114857512855,
+      "unknowns": 665,
+      "strands_skin_ohm": 0.3102899883732889,
+      "strands_proximity_ohm": 0.21137203886453976,
+      "can_ohm": 0.0,
+      "q_with_twice_the_ideal_strand_loss": 194.2580581229505
+     },
+     "in a closed copper can of twice the coil diameter": {
+      "turns": 39,
+      "inductance_H": 1.4215476440850829e-05,
+      "resistance_ohm": 0.6321311139545613,
+      "q": 308.8760812888768,
+      "length_m": 0.025679999999999998,
+      "diameter_m": 0.02,
+      "outer_diameter_m": 0.0206,
+      "wire_length_m": 2.4504422698000385,
+      "unknowns": 861,
+      "strands_skin_ohm": 0.34575170133023614,
+      "strands_proximity_ohm": 0.16944894941518765,
+      "can_ohm": 0.11693046320913761,
+      "q_with_twice_the_ideal_strand_loss": 170.177613264384,
+      "can_diameter_m": 0.04,
+      "can_length_m": 0.04568
+     },
+     "two opposed halves, one coil diameter apart, no can": {
+      "turns": 42,
+      "inductance_H": 1.440452942252085e-05,
+      "resistance_ohm": 0.5887511159691353,
+      "q": 336.04493787040565,
+      "length_m": 0.047,
+      "diameter_m": 0.02,
+      "outer_diameter_m": 0.0206,
+      "wire_length_m": 2.6389378290154264,
+      "unknowns": 798,
+      "strands_skin_ohm": 0.37234798604794656,
+      "strands_proximity_ohm": 0.21640312992118874,
+      "can_ohm": 0.0,
+      "q_with_twice_the_ideal_strand_loss": 168.02246893520282
+     }
+    }
+   }
+  },
+  "pickup_of_a_uniform_field_by_a_single_unscreened_inductor": {
+   "turns_area_of_the_rf_coil_m2": 0.002862776305583698,
+   "gain_to_the_gate_from_the_coil": 80.53504585998316,
+   "gain_to_the_gate_from_the_inductor": 3.8880060704959654,
+   "inductors": {
+    "solid 0.4 mm wire on 10 mm (the part S04 assumed)": {
+     "turns_area_m2": 0.005576326960121883,
+     "pickup_over_that_of_the_rf_coil": 0.09403788222906417
+    },
+    "solid 0.6 mm wire on 15 mm": {
+     "turns_area_m2": 0.010072731445572273,
+     "pickup_over_that_of_the_rf_coil": 0.1698642027588377
+    },
+    "Litz 100 x 0.04 mm on 12 mm": {
+     "turns_area_m2": 0.007238229473870883,
+     "pickup_over_that_of_the_rf_coil": 0.12206382008775428
+    },
+    "Litz 100 x 0.04 mm on 16 mm": {
+     "turns_area_m2": 0.00804247719318987,
+     "pickup_over_that_of_the_rf_coil": 0.1356264667641714
+    },
+    "Litz 100 x 0.04 mm on 20 mm": {
+     "turns_area_m2": 0.00942477796076938,
+     "pickup_over_that_of_the_rf_coil": 0.15893726573926337
+    }
+   }
+  },
+  "snr_relative_to_a_front_end_at_0p15_dB": {
+   "5": {
+    "0.10 dB": 1.0055847999279515,
+    "0.15 dB": 1.0,
+    "0.20 dB": 0.994444154414223,
+    "0.25 dB": 0.9889171472609655,
+    "0.30 dB": 0.9834188625115012
+   },
+   "10": {
+    "0.10 dB": 1.005588700411301,
+    "0.15 dB": 1.0,
+    "0.20 dB": 0.9944403385009191,
+    "0.25 dB": 0.9889095985683368,
+    "0.30 dB": 0.9834076627589597
+   },
+   "15": {
+    "0.10 dB": 1.0055927115127032,
+    "0.15 dB": 1.0,
+    "0.20 dB": 0.9944364144600993,
+    "0.25 dB": 0.9889018360660107,
+    "0.30 dB": 0.9833961459154308
+   },
+   "20": {
+    "0.10 dB": 1.0055992667516591,
+    "0.15 dB": 1.0,
+    "0.20 dB": 0.9944300017030587,
+    "0.25 dB": 0.9888891506032615,
+    "0.30 dB": 0.983377325404432
+   }
+  },
+  "receiver_temperature_used_by_the_snr_table_of_the_basis_K": 75.0
+ },
+ "decisions": [
+  {
+   "change": "U2-ELE-05",
+   "finding": "With the inductor that S04 assumed (Q 100) the loss is 0.189 to 0.210 dB; 91% of it is the inductor. An inductor Q of 147 or more at 200 ohm meets 0.15 dB at every station computed."
+  }
+ ],
+ "figures": [
+  "fig_front_end_loss.png"
+ ],
+ "notes": [
+  "At 2 to 3 MHz the current of a wound coil sits on the inner side of each wire, so the inductance is 4 to 7 % below the low-frequency value and below Wheeler's formula; the number of turns of every candidate is therefore set on the solved value."
+ ],
+ "all_checks_passed": true,
+ "run": {
+  "command": "python studies/design_basis/update_2/electrical/s2_front_end_loss/run.py",
+  "runtime_s": 102.5,
+  "versions": {
+   "python": "3.13.17",
+   "numpy": "2.4.3",
+   "scipy": "1.17.1"
+  },
+  "machine": "Windows AMD64",
+  "threads": "4"
+ }
+}
