@@ -1,7 +1,7 @@
 """API tests that start a server of their own.
 
-Which controller is served and with which weights, hot reload, and the
-`serve` command. Each test starts its server in
+Which controller is served and with which weights, hot reload, the `serve`
+command, and the reported improvement factor. Each test starts its server in
 a temporary working directory (see tests/_api_helpers.py); only one server is
 alive at a time.
 """
@@ -10,6 +10,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
+import numpy as np
 import pytest
 import torch
 from starlette.testclient import TestClient
@@ -18,9 +19,14 @@ from nv_maser.api import server
 from nv_maser.api.server import app
 from nv_maser.config import ModelArchitecture, SimConfig
 from nv_maser.model.controller import build_controller
+from nv_maser.physics.environment import FieldEnvironment
 
 from ._api_helpers import (
+    B0,
+    GRID,
+    NUM_COILS,
     make_field,
+    payload,
     refill_rate_limit_bucket,
     serving,
     sha256,
@@ -39,6 +45,87 @@ def workdir(tmp_path_factory) -> Path:
     directory = tmp_path_factory.mktemp("served")
     train_checkpoint(directory)
     return directory
+
+
+# ---------------------------------------------------------------------------
+# improvement_factor
+# ---------------------------------------------------------------------------
+
+@pytest.fixture(scope="module")
+def constant_controller_dir(tmp_path_factory) -> tuple[Path, np.ndarray]:
+    """A checkpoint whose controller always returns the same currents.
+
+    All weights are zero and the bias of the last layer is atanh(currents),
+    so the correction is known exactly and a field can be built that it
+    cancels to any chosen degree. Returns the directory and that correction.
+    """
+    directory = tmp_path_factory.mktemp("constant")
+    path = train_checkpoint(directory)
+    config = SimConfig()
+    env = FieldEnvironment(config)
+    mask = env.grid.active_zone_mask
+
+    currents = np.zeros(NUM_COILS)
+    currents[:2] = (1.0e-3, -0.6e-3)
+    pattern = np.asarray(env.coils.compute_field(currents), dtype=np.float64)
+    # The coil model is linear in the currents: scale them so that the
+    # correction has a standard deviation of 4.9 µT in the active zone.
+    currents *= 4.9e-6 / pattern[mask].std()
+
+    saved = torch.load(path, map_location="cpu", weights_only=True)
+    model = build_controller(config.grid.size, config.model, config.coils)
+    state = {}
+    for name, value in model.state_dict().items():
+        keep = name.endswith(("running_var", "num_batches_tracked"))
+        state[name] = value.clone() if keep else torch.zeros_like(value)
+    last_bias = [name for name in state if name.endswith(".bias")][-1]
+    state[last_bias] = torch.atanh(
+        torch.tensor(currents / config.coils.max_current_amps, dtype=torch.float64)
+    ).to(state[last_bias].dtype)
+    saved["model_state"] = state
+    torch.save(saved, path)
+
+    # What the float32 controller really returns, to full precision.
+    model.load_state_dict(state)
+    model.eval()
+    with torch.no_grad():
+        served = model(torch.zeros(1, 1, GRID, GRID)).squeeze(0).numpy()
+    return directory, np.asarray(env.coils.compute_field(served), dtype=np.float64)
+
+
+@pytest.fixture
+def constant_controller(constant_controller_dir):
+    directory, pattern = constant_controller_dir
+    with serving(directory) as c:
+        yield c, pattern
+
+
+def test_improvement_factor_is_not_capped_below_one_microtesla(constant_controller):
+    """5 µT corrected to 0.1 µT is a variance ratio of 2,500, not 25.
+
+    The corrected variance used to be floored at 1e-12 T², which is (1 µT)².
+    Every correction that ends below 1 µT was therefore under-reported, here
+    by a factor of 100.
+    """
+    c, pattern = constant_controller
+    # The controller adds `pattern`; this field leaves 2 % of it uncorrected.
+    field = B0 - pattern / 0.98
+    r = c.post("/shim", json=payload(field))
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert np.sqrt(body["distorted_field_variance"]) == pytest.approx(5.0e-6, rel=1e-3)
+    assert np.sqrt(body["corrected_field_variance"]) == pytest.approx(0.1e-6, rel=1e-2)
+    assert body["improvement_factor"] == pytest.approx(2500.0, rel=2e-2)
+
+
+def test_improvement_factor_is_null_below_float32_resolution(constant_controller):
+    """An exact cancellation has no measurable ratio; it reported 24x."""
+    c, pattern = constant_controller
+    r = c.post("/shim", json=payload(B0 - pattern))
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["corrected_field_variance"] < (B0 * np.finfo(np.float32).eps) ** 2
+    assert body["improvement_factor"] is None
 
 
 # ---------------------------------------------------------------------------
@@ -175,6 +262,22 @@ class TestStartup:
         with serving(tmp_path) as c:
             assert c.get("/health").json()["checkpoint_loaded"] is True
             assert c.post("/shim", json=make_field()).status_code == 200
+
+    def test_field_tolerance_variable_narrows_the_accepted_range(self, workdir):
+        field = np.full((GRID, GRID), B0 * 1.05)
+        with serving(workdir) as c:
+            assert c.post("/shim", json=payload(field)).status_code == 200
+        with serving(workdir, NV_MASER_FIELD_TOLERANCE="0.01") as c:
+            r = c.post("/shim", json=payload(field))
+            assert r.status_code == 422
+            assert f"{0.01 * B0 * 1e3:.4g} mT of B0" in r.json()["detail"]
+
+    @pytest.mark.parametrize("value", ["wide", "0", "-0.2", "nan"])
+    def test_unreadable_field_tolerance_stops_startup(self, workdir, value):
+        with pytest.raises(ValueError, match="NV_MASER_FIELD_TOLERANCE"):
+            with serving(workdir, NV_MASER_FIELD_TOLERANCE=value):
+                pass
+
 
 class TestLegacyCheckpoints:
     """Checkpoints without the recorded settings (older runs, bare state dicts)."""

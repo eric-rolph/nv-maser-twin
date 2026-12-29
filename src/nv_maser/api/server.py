@@ -1,13 +1,16 @@
 """FastAPI inference server for real-time field shimming.
 
 Startup settings come from the same layered configuration as the command
-line (see :mod:`nv_maser.config_loader`) plus two server variables:
+line (see :mod:`nv_maser.config_loader`) plus three server variables:
 
 ``NV_MASER_CHECKPOINT``
     Checkpoint to serve. Default: ``<training.checkpoint_dir>/best.pt``.
 ``NV_MASER_ALLOW_UNTRAINED``
     ``1`` lets ``/shim`` answer from a randomly initialised network when no
     checkpoint is loaded. Off by default: such currents are meaningless.
+``NV_MASER_FIELD_TOLERANCE``
+    Largest accepted ``|B - B0|`` as a fraction of B0. Default: derived from
+    the configured disturbance model (see :func:`default_field_tolerance`).
 
 ``python -m nv_maser serve`` passes its own resolved settings through
 :func:`configure` instead, so ``--config``, ``--arch`` and ``--checkpoint``
@@ -31,7 +34,7 @@ from fastapi import FastAPI, HTTPException, Security
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.security import APIKeyHeader
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StrictFloat
 from starlette.requests import Request
 from starlette.responses import HTMLResponse, PlainTextResponse
 
@@ -48,6 +51,7 @@ from .checkpoint import (
 
 ENV_CHECKPOINT = "NV_MASER_CHECKPOINT"
 ENV_ALLOW_UNTRAINED = "NV_MASER_ALLOW_UNTRAINED"
+ENV_FIELD_TOLERANCE = "NV_MASER_FIELD_TOLERANCE"
 
 
 class _JsonFormatter(logging.Formatter):
@@ -128,6 +132,25 @@ def _env_flag(environ: Mapping[str, str], name: str) -> bool:
     raise ConfigError(f"{name} must be 1 or 0, not {environ.get(name)!r}")
 
 
+def default_field_tolerance(config: SimConfig) -> float:
+    """Largest plausible ``|B - B0| / B0`` for a field sent to ``/shim``.
+
+    The larger of 20 % and 1.1 times the biggest excursion the configured
+    disturbance model can produce (every mode at full amplitude and in
+    phase, plus the optional interference terms). With the built-in defaults
+    that is 55 % of B0: wide enough for every field the controller was
+    trained on, narrow enough to reject a map sent in millitesla, microtesla
+    or gauss, a deviation map centred on zero, and an all-zero field.
+    """
+    disturbance = config.disturbance
+    envelope = disturbance.num_modes * disturbance.max_amplitude_tesla
+    if disturbance.mains_hum_enabled:
+        envelope += disturbance.mains_hum_amplitude_tesla
+    if disturbance.transient_enabled:
+        envelope += disturbance.transient_amplitude_tesla
+    return max(0.2, 1.1 * envelope / abs(config.field.b0_tesla))
+
+
 @dataclass(frozen=True)
 class ServerSettings:
     """Everything the server needs to start, resolved before startup."""
@@ -137,6 +160,8 @@ class ServerSettings:
     checkpoint_required: bool = False
     """True when the operator named the checkpoint: it must then exist."""
     allow_untrained: bool = False
+    field_tolerance: float | None = None
+    """Fraction of B0; ``None`` uses :func:`default_field_tolerance`."""
 
     @classmethod
     def resolve(
@@ -158,11 +183,24 @@ class ServerSettings:
             checkpoint_path = Path(loaded.config.training.checkpoint_dir) / "best.pt"
         if allow_untrained is None:
             allow_untrained = _env_flag(environ, ENV_ALLOW_UNTRAINED)
+        tolerance: float | None = None
+        raw_tolerance = environ.get(ENV_FIELD_TOLERANCE, "").strip()
+        if raw_tolerance:
+            try:
+                tolerance = float(raw_tolerance)
+            except ValueError:
+                tolerance = float("nan")
+            if not (tolerance > 0 and np.isfinite(tolerance)):
+                raise ConfigError(
+                    f"{ENV_FIELD_TOLERANCE} must be a positive fraction of B0 "
+                    f"such as 0.2, not {raw_tolerance!r}"
+                )
         return cls(
             loaded=loaded,
             checkpoint_path=Path(checkpoint_path),
             checkpoint_required=required,
             allow_untrained=allow_untrained,
+            field_tolerance=tolerance,
         )
 
 
@@ -179,6 +217,7 @@ class _ServerState:
     env: FieldEnvironment
     model: torch.nn.Module
     checkpoint_sha256: str | None
+    field_limit_tesla: float
 
     @property
     def checkpoint_loaded(self) -> bool:
@@ -240,12 +279,16 @@ def build_state(
         env = previous.env
     else:
         env = FieldEnvironment(config)
+    tolerance = settings.field_tolerance
+    if tolerance is None:
+        tolerance = default_field_tolerance(config)
     return _ServerState(
         settings=settings,
         config=config,
         env=env,
         model=model,
         checkpoint_sha256=checkpoint.sha256 if checkpoint is not None else None,
+        field_limit_tesla=tolerance * abs(config.field.b0_tesla),
     )
 
 
@@ -308,11 +351,27 @@ _API_KEY: str | None = _raw_api_key  # None → auth disabled; non-empty str →
 _api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
 
 
+def _keys_match(supplied: str, expected: str) -> bool:
+    """Constant-time comparison that accepts any header value.
+
+    ``secrets.compare_digest`` raises TypeError for a non-ASCII ``str``, which
+    turned a wrong key containing such a character into a 500. Bytes compare
+    without that restriction. Starlette decodes header bytes as latin-1, so
+    encoding the same way gives back what the client sent; a client sends a
+    non-ASCII key as UTF-8.
+    """
+    try:
+        supplied_bytes = supplied.encode("latin-1")
+    except UnicodeEncodeError:
+        supplied_bytes = supplied.encode("utf-8")
+    return secrets.compare_digest(supplied_bytes, expected.encode("utf-8"))
+
+
 async def _verify_api_key(api_key: str | None = Security(_api_key_header)) -> str | None:
     """Verify API key when NV_MASER_API_KEY is set; skip when unset."""
     if _API_KEY is None:
         return None  # Auth disabled — NV_MASER_API_KEY not set
-    if not api_key or not secrets.compare_digest(api_key, _API_KEY):
+    if not api_key or not _keys_match(api_key, _API_KEY):
         raise HTTPException(status_code=401, detail="Invalid or missing API key")
     return api_key
 
@@ -362,6 +421,23 @@ async def limit_request_size(request: Request, call_next):
     return await call_next(request)
 
 
+# The interactive API pages load Swagger UI and ReDoc from a CDN, which the
+# strict policy would block. They get their own policy; every other response
+# keeps the strict one.
+CSP_DEFAULT = (
+    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'"
+)
+CSP_API_DOCS = (
+    "default-src 'self'; "
+    "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+    "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; "
+    "font-src 'self' https://fonts.gstatic.com; "
+    "img-src 'self' data: https://fastapi.tiangolo.com https://cdn.redoc.ly; "
+    "worker-src 'self' blob:"
+)
+API_DOCS_PATHS = frozenset({"/docs", "/redoc", "/docs/oauth2-redirect"})
+
+
 @app.middleware("http")
 async def add_security_headers(request: Request, call_next):
     response = await call_next(request)
@@ -369,7 +445,7 @@ async def add_security_headers(request: Request, call_next):
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Cache-Control"] = "no-store"
     response.headers["Content-Security-Policy"] = (
-        "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'"
+        CSP_API_DOCS if request.url.path in API_DOCS_PATHS else CSP_DEFAULT
     )
     return response
 
@@ -381,8 +457,14 @@ async def _global_exception_handler(request: Request, exc: Exception):
 
 
 class FieldRequest(BaseModel):
-    distorted_field: list[list[float]] = Field(
-        ..., description="64x64 distorted field values"
+    distorted_field: list[list[StrictFloat]] = Field(
+        ...,
+        description=(
+            "The measured field map: grid_size rows of grid_size numbers, each "
+            "the absolute field in tesla (not a deviation from B0, and not "
+            "millitesla, microtesla or gauss). Numbers only: strings and "
+            "booleans are rejected."
+        ),
     )
 
 
@@ -401,7 +483,13 @@ class ShimResponse(BaseModel):
     currents: list[float]
     corrected_field_variance: float
     distorted_field_variance: float
-    improvement_factor: float
+    improvement_factor: float | None = Field(
+        None,
+        description=(
+            "Variance before / variance after. Null when the corrected "
+            "variance is below what the float32 controller input can resolve."
+        ),
+    )
     inference_ms: float
     # Physics metrics
     snr_db: float | None = None
@@ -443,16 +531,41 @@ async def health():
     )
 
 
+def _float32_variance_floor(b0_tesla: float) -> float:
+    """Variance below which a float32 field map carries no information.
+
+    The controller reads the map as float32, whose spacing near B0 is about
+    ``B0 * eps``. For 50 mT that is 6 nT, a variance of about 3.6e-17 T².
+    """
+    return float((abs(b0_tesla) * np.finfo(np.float32).eps) ** 2)
+
+
 def _validated_field(rows: list[list[float]], state: _ServerState) -> np.ndarray:
-    """The request field as float32, or a 422 that says what is wrong."""
+    """The request field as float64, or a 422 that says what is wrong."""
     size = state.config.grid.size
     if len(rows) != size:
         raise HTTPException(status_code=422, detail=f"Field must be {size}\u00d7{size}")
     if any(len(row) != size for row in rows):
         raise HTTPException(status_code=422, detail=f"All rows must have {size} columns")
-    field = np.asarray(rows, dtype=np.float32)
+    field = np.asarray(rows, dtype=np.float64)
     if not np.isfinite(field).all():
         raise HTTPException(status_code=422, detail="Field contains NaN or Inf values")
+
+    b0 = state.config.field.b0_tesla
+    limit = state.field_limit_tesla
+    outside = int(np.count_nonzero(np.abs(field - b0) > limit))
+    if outside:
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                "distorted_field must be the absolute field in tesla, within "
+                f"\u00b1{limit * 1e3:.4g} mT of B0 = {b0 * 1e3:.4g} mT. "
+                f"{outside} of {field.size} values are outside that range "
+                f"(received {field.min():.4g} T to {field.max():.4g} T). "
+                "Check the unit (tesla, not mT, \u00b5T or gauss) and that this "
+                "is the full field, not a deviation map."
+            ),
+        )
     return field
 
 
@@ -481,16 +594,22 @@ async def shim(req: FieldRequest, _key: str | None = Security(_verify_api_key)):
         _metrics.record_shim(0.0, error=True)
         raise
 
-    x = torch.from_numpy(field).unsqueeze(0).unsqueeze(0)
+    x = torch.from_numpy(field.astype(np.float32)).unsqueeze(0).unsqueeze(0)
     t0 = time.perf_counter()
     with torch.no_grad():
         currents = state.model(x).squeeze(0).numpy()
     inference_ms = (time.perf_counter() - t0) * 1000
 
-    # Compute corrected field
-    coil_field = state.env.coils.compute_field(currents)
+    # Statistics in float64: float32 cannot resolve sub-microtesla residuals
+    # on a 50 mT field.
+    coil_field = np.asarray(state.env.coils.compute_field(currents), dtype=np.float64)
     corrected = field + coil_field
     mask = state.env.grid.active_zone_mask
+    distorted_variance = float(np.var(field[mask]))
+    corrected_variance = float(np.var(corrected[mask]))
+    improvement: float | None = None
+    if corrected_variance >= _float32_variance_floor(state.config.field.b0_tesla):
+        improvement = distorted_variance / corrected_variance
 
     # Run physics metrics in a thread pool — ODE solvers may block O(ms–100ms)
     loop = asyncio.get_running_loop()
@@ -503,11 +622,9 @@ async def shim(req: FieldRequest, _key: str | None = Security(_verify_api_key)):
 
     return ShimResponse(
         currents=currents.tolist(),
-        corrected_field_variance=float(np.var(corrected[mask])),
-        distorted_field_variance=float(np.var(field[mask])),
-        improvement_factor=float(
-            np.var(field[mask]) / max(np.var(corrected[mask]), 1e-12)
-        ),
+        corrected_field_variance=corrected_variance,
+        distorted_field_variance=distorted_variance,
+        improvement_factor=improvement,
         inference_ms=inference_ms,
         **phys_metrics,
     )

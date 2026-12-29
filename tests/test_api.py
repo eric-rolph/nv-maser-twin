@@ -7,6 +7,7 @@ because only one can be alive at a time.
 from __future__ import annotations
 
 import json
+import re
 import time
 from collections.abc import Iterator
 from importlib.metadata import version as installed_version
@@ -168,6 +169,13 @@ def test_shim_accepts_the_largest_disturbance_the_generator_can_produce(client):
         assert client.post("/shim", json=payload(field)).status_code == 200
 
 
+def test_shim_reads_json_integers_as_numbers(client):
+    """JSON has one number type: 1 is the number 1 (tesla), not a boolean."""
+    r = client.post("/shim", json=make_field(value=1))
+    assert r.status_code == 422  # parsed as 1 T, which is out of range
+    assert "tesla" in r.json()["detail"]
+
+
 # ---------------------------------------------------------------------------
 # /shim tests — error handling
 # ---------------------------------------------------------------------------
@@ -206,6 +214,47 @@ def test_nan_field_422(client):
     assert r.status_code == 422
 
 
+# Each of these was answered with HTTP 200 and a set of coil currents.
+IMPLAUSIBLE_FIELDS = {
+    "alternating +-1e30 T": np.where(np.indices((GRID, GRID)).sum(axis=0) % 2, 1e30, -1e30),
+    "map sent in microtesla": np.full((GRID, GRID), B0 * 1e6) + np.linspace(-5, 5, GRID),
+    "map sent in millitesla": np.full((GRID, GRID), B0 * 1e3),
+    "map sent in gauss": np.full((GRID, GRID), B0 * 1e4),
+    "deviation map centred on zero": np.linspace(-1e-4, 1e-4, GRID * GRID).reshape(GRID, GRID),
+    "all-zero field": np.zeros((GRID, GRID)),
+    "one wild pixel": np.where(np.arange(GRID * GRID).reshape(GRID, GRID) == 77, 60 * B0, B0),
+}
+
+
+@pytest.mark.parametrize("name", sorted(IMPLAUSIBLE_FIELDS))
+def test_shim_rejects_physically_impossible_field(client, name):
+    r = client.post("/shim", json=payload(IMPLAUSIBLE_FIELDS[name]))
+    assert r.status_code == 422, f"{name}: {r.text[:200]}"
+    detail = r.json()["detail"]
+    assert "tesla" in detail  # the expected unit
+    assert f"B0 = {B0 * 1e3:.4g} mT" in detail  # the field the server expects
+
+
+@pytest.mark.parametrize(
+    ("name", "value"),
+    [("booleans", True), ("numeric strings", "0.05"), ("nulls", None)],
+)
+def test_shim_rejects_values_that_are_not_numbers(client, name, value):
+    """`true` was read as 1.0 T and "0.05" as 0.05 T."""
+    r = client.post("/shim", json={"distorted_field": [[value] * GRID] * GRID})
+    assert r.status_code == 422, name
+
+
+def test_shim_errors_are_counted(client):
+    def errors() -> int:
+        text = client.get("/metrics").text
+        return int(re.search(r"^nv_maser_shim_errors_total (\d+)$", text, re.M).group(1))
+
+    before = errors()
+    client.post("/shim", json=payload(np.zeros((GRID, GRID))))
+    assert errors() == before + 1
+
+
 # ---------------------------------------------------------------------------
 # Security hardening tests
 # ---------------------------------------------------------------------------
@@ -214,6 +263,51 @@ def test_security_headers_present(client):
     """GET /health response includes X-Content-Type-Options: nosniff."""
     r = client.get("/health")
     assert r.headers.get("x-content-type-options") == "nosniff"
+
+
+def _csp(response) -> dict[str, list[str]]:
+    policy: dict[str, list[str]] = {}
+    for directive in response.headers["content-security-policy"].split(";"):
+        name, *sources = directive.split()
+        policy[name] = sources
+    return policy
+
+
+def _allows(policy: dict[str, list[str]], directive: str, url: str) -> bool:
+    sources = policy.get(directive, policy.get("default-src", []))
+    origin = "/".join(url.split("/")[:3])
+    return origin in sources
+
+
+@pytest.mark.parametrize("path", ["/docs", "/redoc"])
+def test_api_docs_page_is_not_blocked_by_its_own_csp(client, path):
+    """Swagger UI and ReDoc load from a CDN that the policy did not allow.
+
+    A browser applied `script-src 'self' 'unsafe-inline'` and showed a blank
+    page. Every external script, stylesheet and image the page references must
+    be allowed by the policy sent with it.
+    """
+    r = client.get(path)
+    assert r.status_code == 200
+    policy = _csp(r)
+    html = r.text
+    scripts = re.findall(r'<script[^>]+src="(https?://[^"]+)"', html)
+    links = re.findall(r"<link[^>]+>", html)
+    styles, icons = [], []
+    for link in links:
+        href = re.search(r'href="(https?://[^"]+)"', link)
+        if href is None:
+            continue
+        (icons if "icon" in link else styles).append(href.group(1))
+    assert scripts, "expected the page to load its viewer from a CDN"
+    blocked = (
+        [u for u in scripts if not _allows(policy, "script-src", u)]
+        + [u for u in styles if not _allows(policy, "style-src", u)]
+        + [u for u in icons if not _allows(policy, "img-src", u)]
+    )
+    assert not blocked, f"{path} loads assets its CSP blocks: {blocked}"
+    if re.search(r"<script>\s*\S", html):
+        assert "'unsafe-inline'" in policy["script-src"]
 
 
 @pytest.mark.parametrize("path", ["/health", "/ui", "/info", "/metrics", "/openapi.json"])
@@ -272,6 +366,27 @@ class TestApiKey:
     def test_open_endpoints_need_no_key(self, secured):
         for path in ("/health", "/info", "/metrics", "/ui"):
             assert secured.get(path).status_code == 200
+
+    @pytest.mark.parametrize("wire", [b"k\xe9y", "kéy".encode(), b"\xff\xfe"])
+    def test_non_ascii_key_is_401_not_500(self, secured, wire):
+        """secrets.compare_digest raised TypeError on a non-ASCII str.
+
+        A server answered that with HTTP 500; this in-process client re-raises
+        the TypeError instead, which fails the test just the same.
+        """
+        r = secured.post("/shim", json=make_field(), headers={"X-API-Key": wire})
+        assert r.status_code == 401
+
+    def test_non_ascii_configured_key_is_accepted_as_utf8(self, secured, monkeypatch):
+        monkeypatch.setattr(server, "_API_KEY", "schlüssel-π")
+        good = secured.post(
+            "/shim", json=make_field(), headers={"X-API-Key": "schlüssel-π".encode()}
+        )
+        bad = secured.post(
+            "/shim", json=make_field(), headers={"X-API-Key": "schlussel-π".encode()}
+        )
+        assert (good.status_code, bad.status_code) == (200, 401)
+
 
 # ---------------------------------------------------------------------------
 # /metrics tests
