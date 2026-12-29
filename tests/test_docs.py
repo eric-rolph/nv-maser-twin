@@ -30,8 +30,17 @@ MARKED_AS_GONE = re.compile(rf"`({_PATH}){_LINES}`\s*\((?:removed|renamed)\b", r
 RELEASED_SECTION = re.compile(r"^## \[\d")
 
 
+def _documents(names: list[str]) -> list[str]:
+    """The Markdown files that are read where they lie.
+
+    A ``*.template.md`` file is the source of a document that is generated
+    somewhere else; its relative links are those of the generated file.
+    """
+    return [name for name in names if not name.endswith(".template.md")]
+
+
 def _markdown_files() -> list[Path]:
-    files = [REPO / name for name in repo_files(REPO, ".md")]
+    files = [REPO / name for name in _documents(repo_files(REPO, ".md"))]
     assert len(files) > 10, "expected the repository's Markdown files"
     return files
 
@@ -89,13 +98,32 @@ def test_relative_links_and_anchors_resolve():
     assert not broken, "broken links:\n" + "\n".join(broken)
 
 
+def _describes_this_tree(name: str) -> bool:
+    """True for the documents whose paths are statements about this repository.
+
+    Those are the Markdown files in the root and in ``.github/``, the guides
+    directly under ``docs/``, and the ADRs. Reports, memos and study notes
+    (``docs/audit/``, ``docs/research/``, ``docs/design-basis/``, anything
+    outside ``docs/``) analyse the repository as it was on a date, or the
+    hardware repository, or files that are still to be written: a path in
+    one of them says nothing about what this tree holds today.
+    """
+    parts = name.split("/")
+    if len(parts) == 1 or parts[0] == ".github":
+        return True
+    return parts[0] == "docs" and (len(parts) == 2 or parts[1] == "adr")
+
+
 def _current_lines(name: str, text: str) -> list[tuple[int, str]]:
     """The numbered lines of a document that describe the repository as it is.
 
-    Everything, except the released sections of the changelog: they describe
-    earlier versions. A file one of them names may have been removed since,
-    and history is not rewritten to say so.
+    Nothing of a report, memo or study note (see above). Of the changelog,
+    everything before its released sections: those describe earlier versions,
+    a file one of them names may have been removed since, and history is not
+    rewritten to say so. Of any other document, every line.
     """
+    if not _describes_this_tree(name):
+        return []
     lines = list(enumerate(text.splitlines(), 1))
     if name == "CHANGELOG.md":
         for index, (_, line) in enumerate(lines):
@@ -192,6 +220,35 @@ class TestWhichNamedPathsAreChecked:
         assert self._missing("CHANGELOG.md", text) == [(5, "tests/test_new.py")]
         # The same text under another name is an ordinary document.
         assert len(self._missing("docs/notes.md", text)) == 3
+
+    @pytest.mark.parametrize(
+        "name",
+        [
+            "README.md", "CONTRIBUTING.md", ".github/PULL_REQUEST_TEMPLATE.md",
+            "docs/ARCHITECTURE.md", "docs/adr/ADR-016-x.md",
+        ],
+    )
+    def test_guides_and_decision_records_are_checked(self, name):
+        assert self._missing(name, "See `src/pkg/gone.py`.\n") == [(1, "src/pkg/gone.py")]
+
+    @pytest.mark.parametrize(
+        "name",
+        [
+            "docs/audit/2026-12-28/AUDIT.md",  # recommends files that do not exist yet
+            "docs/design-basis/research/gain_medium.md",  # names hardware-repository files
+            "docs/design-basis/DESIGN_BASIS.md",
+            "docs/research/landscape.md",
+            "studies/design_basis/imaging/README.md",
+        ],
+    )
+    def test_reports_memos_and_study_notes_are_not_statements_about_this_tree(self, name):
+        text = "Add a seeded `tests/conftest.py`; remove the claim from `docs/SUBSYSTEMS.md`.\n"
+        assert self._missing(name, text) == []
+
+    def test_a_template_is_not_read_where_it_lies(self):
+        """Its links are relative to the place the generated document goes."""
+        names = ["README.md", "studies/design_basis/_chief/DESIGN_BASIS.template.md"]
+        assert _documents(names) == ["README.md"]
 
     def test_this_repository_has_released_sections_that_are_skipped(self):
         """The exemption applies to the real changelog, not to a name that drifted."""

@@ -177,7 +177,9 @@ What was decided?
 What are the trade-offs and follow-on implications?
 ```
 
-An accepted ADR is a record: when the code moves on, its text stays and a dated status note at the top says what changed. A test fails on any Markdown file that names a repository file which does not exist. If a file a document names has been removed or renamed, say so once in that document, right after the path: `` `src/nv_maser/physics/old_module.py` (removed) `` or `` `src/nv_maser/physics/old_module.py` (renamed to ...) ``. The released sections of `CHANGELOG.md` are exempt: they describe earlier versions and are not rewritten.
+An accepted ADR is a record: when the code moves on, its text stays and a dated status note at the top says what changed.
+
+A test fails when a guide or an ADR names a repository file that does not exist. It reads the Markdown files in the root and in `.github/`, the guides directly under `docs/`, and the ADRs. If a file one of them names has been removed or renamed, say so once in that document, right after the path: `` `src/nv_maser/physics/old_module.py` (removed) `` or `` `src/nv_maser/physics/old_module.py` (renamed to ...) ``. Not read for paths: the released sections of `CHANGELOG.md`, which describe earlier versions and are not rewritten, and reports, memos and study notes (`docs/audit/`, `docs/research/`, `docs/design-basis/`, `studies/`), which may name files of the hardware repository or files still to be written. Relative links are checked in every Markdown file except `*.template.md`.
 
 ---
 
