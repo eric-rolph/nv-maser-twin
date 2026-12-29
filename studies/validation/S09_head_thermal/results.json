@@ -1,0 +1,1843 @@
+{
+ "id": "S09",
+ "title": "Head temperature and magnet drift",
+ "quick": false,
+ "seed": null,
+ "inputs": {
+  "safe_face_temperature_max_K": {
+   "value": 314.15,
+   "source": "design_basis.yaml"
+  },
+  "safe_face_temperature_never_exceed_K": {
+   "value": 316.15,
+   "source": "design_basis.yaml"
+  },
+  "safe_face_trip_K": {
+   "value": 314.15,
+   "source": "design_basis.yaml"
+  },
+  "rf_average_power_limit_W": {
+   "value": 1.0,
+   "source": "design_basis.yaml"
+  },
+  "rf_average_power_limit_long_session_W": {
+   "value": 0.75,
+   "source": "design_basis.yaml"
+  },
+  "sys_head_power_avg_budget_W": {
+   "value": 1.8,
+   "source": "design_basis.yaml"
+  },
+  "sys_head_power_avg_max_W": {
+   "value": 2.5,
+   "source": "design_basis.yaml"
+  },
+  "rf_peak_power_min_W": {
+   "value": 100.0,
+   "source": "design_basis.yaml"
+  },
+  "rf_average_power_model_W": {
+   "value": [
+    0.053,
+    0.15,
+    0.42,
+    0.7
+   ],
+   "source": "design_basis.yaml"
+  },
+  "grad_current_hardware_limit_A": {
+   "value": 10.0,
+   "source": "design_basis.yaml"
+  },
+  "plate_temperature_coefficient_per_K": {
+   "value": -0.0012,
+   "source": "design_basis.yaml"
+  },
+  "coil_former_conductivity_min_W_per_m_K": {
+   "value": 2.0,
+   "source": "design_basis.yaml"
+  },
+  "plate_cube_edge_m": {
+   "value": 0.0127,
+   "source": "design_basis.yaml"
+  },
+  "plate_pitch_m": {
+   "value": 0.01275,
+   "source": "design_basis.yaml"
+  },
+  "plate_face_to_skin_m": {
+   "value": 0.007,
+   "source": "design_basis.yaml"
+  },
+  "head_cover_thickness_m": {
+   "value": 0.0007,
+   "source": "design_basis.yaml"
+  },
+  "coil_wire_centre_to_skin_m": {
+   "value": 0.0012,
+   "source": "design_basis.yaml"
+  },
+  "rf_shield_behind_coil_m": {
+   "value": 0.0045,
+   "source": "design_basis.yaml"
+  },
+  "rf_shield_copper_thickness_min_m": {
+   "value": 3.5e-05,
+   "source": "design_basis.yaml"
+  },
+  "grad_board_behind_skin_m": {
+   "value": 0.0064,
+   "source": "design_basis.yaml"
+  },
+  "safe_wall_pole_end_min_m": {
+   "value": 0.005,
+   "source": "design_basis.yaml"
+  },
+  "safe_wall_other_faces_min_m": {
+   "value": 0.0026,
+   "source": "design_basis.yaml"
+  },
+  "plate_remanence_T": {
+   "value": 1.45,
+   "source": "design_basis.yaml"
+  },
+  "trip tolerance K; sensor resolution K; table interval min and K; slice to hold m": {
+   "value": [
+    0.5,
+    0.5,
+    2.0,
+    0.5,
+    0.0001
+   ],
+   "source": "parsed from the texts of REQ-SAF-002, REQ-PLT-009 and T-V12 in design_basis.yaml"
+  },
+  "housing outline m": {
+   "value": [
+    0.126,
+    0.118,
+    0.038
+   ],
+   "source": "DESIGN_BASIS.md 3.2 'about 126 x 118 x 38 mm (E)'; not in the YAML"
+  },
+  "former diameter m (5 mm thick: cover to foil)": {
+   "value": 0.044,
+   "source": "DESIGN_BASIS.md 3.2 '44 mm x 5 mm'; not in the YAML"
+  },
+  "gradient board and foil outline m; front-end board m; tray wall m": {
+   "value": [
+    [
+     0.082,
+     0.106
+    ],
+    [
+     0.06,
+     0.045,
+     0.0016
+    ],
+    0.002
+   ],
+   "source": "second verification, safety report 4.2 (82 x 106 mm board, 60 x 45 x 1.6 mm front-end board, 2 mm tray); E"
+  },
+  "gradient sections: Gx x 10..36 mm, y -30..30 mm (two); Gy x 1..36 mm, y 1..30 mm (four); 8 turns at 0.8 mm pitch, track 0.6 x 0.07 mm": {
+   "value": {
+    "turns": 8,
+    "pitch": 0.0008,
+    "track": [
+     0.0006,
+     7e-05
+    ],
+    "rho_cu": 1.72e-08
+   },
+   "source": "imaging memo 4.6 as quoted by the second verification, safety report (b06); not in the YAML"
+  },
+  "dissipation outside the coil: front-end board W, gradient board W": {
+   "value": [
+    0.7,
+    0.1
+   ],
+   "source": "system memo 4.2: diode bias 0.35, preamplifier 0.30, sensors 0.05, gradient board 0.10; their sum with the RF limit is sys_head_power_avg_budget_W"
+  },
+  "shares of the RF loss at the 10 mm station: wire, foil, capacitors and joints, tissue": {
+   "value": {
+    "wire": 0.6690692294002492,
+    "foil": 0.19745506317850153,
+    "tank": 0.12600106780565937,
+    "tissue": 0.007563623420537463
+   },
+   "source": "second verification, signal report 4.2 (60.16 + 15.03, 22.19, 14.16, 0.85 of 112.38 mohm); the basis puts all of it into the wire"
+  },
+  "materials: conductivity W/m/K and heat capacity J/m3/K": {
+   "value": {
+    "plastic": {
+     "k": 0.2,
+     "cap": 1500000.0
+    },
+    "air": {
+     "k": 0.026,
+     "cap": 1200.0
+    },
+    "copper": {
+     "k": 390.0,
+     "cap": 3450000.0
+    },
+    "board": {
+     "k": [
+      10.0,
+      10.0,
+      0.35
+     ],
+     "cap": 2000000.0
+    },
+    "magnet": {
+     "k": [
+      5.9,
+      5.9,
+      6.75
+     ],
+     "cap": 3500000.0
+    },
+    "tray": {
+     "k": 0.4,
+     "cap": 1900000.0
+    },
+    "glue": {
+     "k": 0.3,
+     "cap": 1800000.0
+    }
+   },
+   "source": "E; magnet 5.9 / 6.75 W/m/K and 3.5 MJ/m3/K from the N52 data sheet as read by the safety report (L there); copper, air, polycarbonate, laminate handbook values"
+  },
+  "tissues: conductivity, heat capacity, perfusion coefficient W/m3/K": {
+   "value": {
+    "muscle-like (panel)": {
+     "k": 0.5,
+     "cap": 3780000.0,
+     "perf": 2700.0
+    },
+    "skin": {
+     "k": 0.37,
+     "cap": 3760000.0,
+     "perf": 7400.0
+    },
+    "fat": {
+     "k": 0.21,
+     "cap": 2140000.0,
+     "perf": 1900.0
+    },
+    "muscle": {
+     "k": 0.49,
+     "cap": 3730000.0,
+     "perf": 2700.0
+    },
+    "bone": {
+     "k": 0.32,
+     "cap": 2510000.0,
+     "perf": 700.0
+    },
+    "poorly perfused": {
+     "k": 0.3,
+     "cap": 3000000.0,
+     "perf": 1000.0
+    }
+   },
+   "source": "E, UNVERIFIED: values of the kind tabulated in the IT'IS tissue database, written from memory (the database pages could not be read); 'muscle-like (panel)' is the single tissue of the system memo"
+  },
+  "films W/m2/K: housing to room, free skin to room; blood and room temperature C": {
+   "value": [
+    9.0,
+    8.0,
+    37.0,
+    25.0
+   ],
+   "source": "system memo 4.3 (E)"
+  },
+  "largest working temperature of the cubes C": {
+   "value": 80.0,
+   "source": "vendor rating quoted by the system memo; the vendor page was not opened here: UNVERIFIED"
+  },
+  "effective conductivity of air that also radiates: 14 mm bay between plastic walls; 5 mm front gap with a painted foil": {
+   "value": [
+    0.09,
+    0.054
+   ],
+   "source": "E: 0.026 W/m/K plus 4 sigma T^3 times the gap for emissivity 0.9 (5.5 W/m2/K); bare copper foil radiates a tenth of that, so the front gap of the baseline is still air"
+  },
+  "front-end dissipation without diode bias, W": {
+   "value": 0.35,
+   "source": "E: the 0.35 W of bias belongs to a switched capacitor bank, which the first build does not have"
+  }
+ },
+ "validation": [
+  {
+   "name": "steady flux through two layers with a film on each side",
+   "reference": "series resistance, closed form",
+   "value": 64.44683136410474,
+   "expected": 64.44683136412459,
+   "error": 3.0804561864291225e-13,
+   "tolerance": 1e-08,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "steady perfused layer heated at its surface (bioheat term)",
+   "reference": "q sinh(m (L - z)) / (k m cosh(m L))",
+   "value": 2.7090845489146007,
+   "expected": 2.7081726596953697,
+   "error": 0.00033671753385679465,
+   "tolerance": 0.002,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "steady cube with a uniform source, cold walls (three dimensions, symmetry planes)",
+   "reference": "Fourier series, 0.0562 q L^2 / k",
+   "value": 2.2491896077851394,
+   "expected": 2.2485130723349034,
+   "error": 0.00030088126173690425,
+   "tolerance": 0.005,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "transient cooling of a cube, centre temperature from 0.05 to 1.2 time constants (worst)",
+   "reference": "product of slab series; same time ladder as the study",
+   "value": 1.0033422633171099,
+   "expected": 1.0,
+   "error": 0.0033422633171098504,
+   "tolerance": 0.01,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "transient half space, flux switched on at the surface, 5 s to 1000 s (worst)",
+   "reference": "Carslaw and Jaeger 2.9 (closed form)",
+   "value": 1.0027075348059862,
+   "expected": 1.0,
+   "error": 0.002707534805986178,
+   "tolerance": 0.01,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "transient perfused half space, flux switched on at the surface, 5 s to 6000 s (worst)",
+   "reference": "q [exp(-m z) erfc(z / 2 sqrt(a t) - sqrt(t / tau)) - exp(m z) erfc(z / 2 sqrt(a t) + sqrt(t / tau))] / (2 k m); at z = 0: q erf(sqrt(t / tau)) / sqrt(k w)",
+   "value": 1.0038455570171625,
+   "expected": 1.0,
+   "error": 0.003845557017162493,
+   "tolerance": 0.01,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "head as a body of revolution, former 0.2 W/m/K, face at 1 W (C)",
+   "reference": "independent finite-volume model in (r, z) of the second verification, safety report 4.5 (head of the basis)",
+   "value": 46.012747904868625,
+   "expected": 45.9,
+   "error": 0.11274790486862685,
+   "tolerance": 0.3,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "head as a body of revolution, former 2 W/m/K, face at 1 W (C)",
+   "reference": "independent finite-volume model in (r, z) of the second verification, safety report 4.5 (head of the basis)",
+   "value": 41.99381266516897,
+   "expected": 41.9,
+   "error": 0.09381266516896858,
+   "tolerance": 0.3,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "head as a body of revolution, former 25 W/m/K, face at 1 W (C)",
+   "reference": "independent finite-volume model in (r, z) of the second verification, safety report 4.5 (head of the basis)",
+   "value": 41.07164404251155,
+   "expected": 40.9,
+   "error": 0.1716440425115522,
+   "tolerance": 0.3,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "energy balance of the head model: heat out through films and blood over heat in",
+   "reference": "conservation",
+   "value": 1.0000000000274687,
+   "expected": 1.0,
+   "error": 2.7468693986065773e-11,
+   "tolerance": 1e-06,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "grid: face rise per watt on the study grid against the grid with 2.1 times the cells",
+   "reference": "grid convergence",
+   "value": 7.094519933505733,
+   "expected": 7.083686685963021,
+   "error": 0.001529323362674905,
+   "tolerance": 0.01,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "resistance of the Gx winding from its track length (ohm)",
+   "reference": "second verification, safety report: 0.980 ohm (independent segment model)",
+   "value": 0.9802361904761905,
+   "expected": 0.98,
+   "error": 0.00024101068999030708,
+   "tolerance": 0.005,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "resistance of the Gy winding from its track length (ohm)",
+   "reference": "second verification, safety report: 1.384 ohm",
+   "value": 1.383862857142857,
+   "expected": 1.384,
+   "error": 9.909165978528591e-05,
+   "tolerance": 0.005,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "field of the 64 cubes on the axis at 5 mm (T)",
+   "reference": "plate_b0_on_axis_T of the basis (chief check c1)",
+   "value": 0.06896928095432227,
+   "expected": 0.06897,
+   "error": 1.0425484670662883e-05,
+   "tolerance": 0.002,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "field of the 64 cubes on the axis at 10 mm (T)",
+   "reference": "plate_b0_on_axis_T of the basis (chief check c1)",
+   "value": 0.0633320157386359,
+   "expected": 0.06333,
+   "error": 3.182912736296458e-05,
+   "tolerance": 0.002,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "field of the 64 cubes on the axis at 15 mm (T)",
+   "reference": "plate_b0_on_axis_T of the basis (chief check c1)",
+   "value": 0.057337597614780675,
+   "expected": 0.05734,
+   "error": 4.1897196011985176e-05,
+   "tolerance": 0.002,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "field of the 64 cubes on the axis at 20 mm (T)",
+   "reference": "plate_b0_on_axis_T of the basis (chief check c1)",
+   "value": 0.05134188755983414,
+   "expected": 0.05134,
+   "error": 3.6765871331191055e-05,
+   "tolerance": 0.002,
+   "relative": true,
+   "passed": true
+  }
+ ],
+ "requirements": [
+  {
+   "id": "REQ-SAF-001",
+   "quantity": "face temperature in steady state at the limits of the basis (1 W RF, 1.8 W in the head), hollow front",
+   "value": 44.22551169426403,
+   "unit": "C",
+   "limit": 41.0,
+   "comparison": "<=",
+   "passed": false,
+   "note": "hollow front: air between cover and foil outside the 44 mm former, as the 2.5 mm shell of the mass budget implies; skin 2 mm, fat 5 mm, muscle; room 25 C; all RF loss in the wire"
+  },
+  {
+   "id": "REQ-RFC-011",
+   "quantity": "average RF power that holds 41 C in steady state (sessions over 60 min), hollow front",
+   "value": 0.5453393094366366,
+   "unit": "W",
+   "limit": 0.75,
+   "comparison": ">=",
+   "passed": false,
+   "note": "hollow front: air between cover and foil outside the 44 mm former, as the 2.5 mm shell of the mass budget implies"
+  },
+  {
+   "id": "REQ-SAF-001",
+   "quantity": "face temperature in steady state at the limits of the basis (1 W RF, 1.8 W in the head), solid front",
+   "value": 42.3748207585232,
+   "unit": "C",
+   "limit": 41.0,
+   "comparison": "<=",
+   "passed": false,
+   "note": "solid front: plastic between cover and foil over the whole face, as the panel's thermal models assumed (50 g more than the mass budget); skin 2 mm, fat 5 mm, muscle; room 25 C; all RF loss in the wire"
+  },
+  {
+   "id": "REQ-RFC-011",
+   "quantity": "average RF power that holds 41 C in steady state (sessions over 60 min), solid front",
+   "value": 0.7434296983352251,
+   "unit": "W",
+   "limit": 0.75,
+   "comparison": ">=",
+   "passed": false,
+   "note": "solid front: plastic between cover and foil over the whole face, as the panel's thermal models assumed (50 g more than the mass budget)"
+  },
+  {
+   "id": "REQ-RFC-011",
+   "quantity": "time for which 1 W can run in a seated head before the face reaches 41 C, hollow front",
+   "value": 1162.671648931291,
+   "unit": "s",
+   "limit": 3600.0,
+   "comparison": ">=",
+   "passed": false,
+   "note": "the basis allows the full limit for sessions up to 60 min; value capped at the 2 h simulated"
+  },
+  {
+   "id": "REQ-RFC-015",
+   "quantity": "face after 30 min at 1 W with a former of 2 W/m/K (the condition of T-V11), hollow front",
+   "value": 41.48591249628527,
+   "unit": "C",
+   "limit": 41.0,
+   "comparison": "<=",
+   "passed": false,
+   "note": ""
+  },
+  {
+   "id": "REQ-RFC-011",
+   "quantity": "time for which 1 W can run in a seated head before the face reaches 41 C, solid front",
+   "value": 1640.9590599353194,
+   "unit": "s",
+   "limit": 3600.0,
+   "comparison": ">=",
+   "passed": false,
+   "note": "the basis allows the full limit for sessions up to 60 min; value capped at the 2 h simulated"
+  },
+  {
+   "id": "REQ-RFC-015",
+   "quantity": "face after 30 min at 1 W with a former of 2 W/m/K (the condition of T-V11), solid front",
+   "value": 41.08397799278213,
+   "unit": "C",
+   "limit": 41.0,
+   "comparison": "<=",
+   "passed": false,
+   "note": ""
+  },
+  {
+   "id": "REQ-RFC-015",
+   "quantity": "face in steady state at the RF limit for formers of 0.2 / 2 / 20 W/m/K, hollow front",
+   "value": [
+    48.20276510652752,
+    44.22551169426403,
+    43.42581150933872
+   ],
+   "unit": "C",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "information"
+  },
+  {
+   "id": "REQ-RFC-015",
+   "quantity": "face in steady state at the RF limit for formers of 0.2 / 2 / 20 W/m/K, solid front",
+   "value": [
+    47.2209679693172,
+    42.3748207585232,
+    41.38158340313783
+   ],
+   "unit": "C",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "information"
+  },
+  {
+   "id": "REQ-SAF-001",
+   "quantity": "largest face temperature in the single faults the basis allows (transmitter stuck for the 1 s of T-V14; a gradient channel held at its current limit for 60 s)",
+   "value": 68.05500493831344,
+   "unit": "C",
+   "limit": 43.0,
+   "comparison": "<=",
+   "passed": false,
+   "note": "hollow front, from the hottest state normal use allows; the gradient limit of the basis bounds the current, not its duration"
+  },
+  {
+   "id": "REQ-SAF-002",
+   "quantity": "face temperature when the trip acts at its upper tolerance in slow heating; sensor at the back of the former, under the winding, hollow front",
+   "value": 41.480541661923006,
+   "unit": "C",
+   "limit": 43.0,
+   "comparison": "<=",
+   "passed": true,
+   "note": "'sensor on the former under the coil' read as the back of the former"
+  },
+  {
+   "id": "REQ-SAF-002",
+   "quantity": "face peak when a transmitter stuck at 100 W is ended by the trip alone; sensor at the back of the former, under the winding",
+   "value": 48.11615601052276,
+   "unit": "C",
+   "limit": 43.0,
+   "comparison": "<=",
+   "passed": false,
+   "note": "trip after 1.610110448066669 s; 99 means the sensor never reaches the trip value in 120 s"
+  },
+  {
+   "id": "REQ-SAF-002",
+   "quantity": "the same with the sensor in the wire plane, between two turns",
+   "value": 40.99999999999998,
+   "unit": "C",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "information; trip after 0.00 s"
+  },
+  {
+   "id": "REQ-SAF-002",
+   "quantity": "sensor reading minus hottest face point at the RF limit, five positions, hollow front",
+   "value": [
+    0.01019112982881154,
+    -0.038019619657035264,
+    0.6595494070634942,
+    0.990042912517616,
+    -0.15377419223285926
+   ],
+   "unit": "K",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "information; order: back of the former, under the winding; back of the former, on the axis; in the former 1 mm behind the winding; wire plane, between two turns; front of the former, on the axis"
+  },
+  {
+   "id": "REQ-SYS-003",
+   "quantity": "face temperature with 2.5 W dissipated in the head (1 W RF, the rest in the bay), hollow front",
+   "value": 46.607509372902086,
+   "unit": "C",
+   "limit": 41.0,
+   "comparison": "<=",
+   "passed": false,
+   "note": ""
+  },
+  {
+   "id": "REQ-SYS-003",
+   "quantity": "head dissipation that holds 41 C when it is shared as in the budget of the basis, hollow front",
+   "value": 1.2184971984684143,
+   "unit": "W",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "information"
+  },
+  {
+   "id": "REQ-SYS-003",
+   "quantity": "face temperature with 2.5 W dissipated in the head (1 W RF, the rest in the bay), solid front",
+   "value": 43.81563069756297,
+   "unit": "C",
+   "limit": 41.0,
+   "comparison": "<=",
+   "passed": false,
+   "note": ""
+  },
+  {
+   "id": "REQ-SYS-003",
+   "quantity": "head dissipation that holds 41 C when it is shared as in the budget of the basis, solid front",
+   "value": 1.4513121205230686,
+   "unit": "W",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "information"
+  },
+  {
+   "id": "REQ-PLT-009",
+   "quantity": "largest slice-depth error with a 0.5 K sensor at the back of the plate, centre and a table renewed every 2 min or 0.5 K",
+   "value": 4.7473790053244375e-05,
+   "unit": "m",
+   "limit": 0.0001,
+   "comparison": "<=",
+   "passed": true,
+   "note": "the basis does not say where the magnet sensor sits; worst of three scenarios and four stations"
+  },
+  {
+   "id": "REQ-PLT-009",
+   "quantity": "the same with the sensor at the best of five positions (back of the plate, centre)",
+   "value": 4.7473790053244375e-05,
+   "unit": "m",
+   "limit": 0.0001,
+   "comparison": "<=",
+   "passed": true,
+   "note": ""
+  },
+  {
+   "id": "REQ-PLT-009",
+   "quantity": "largest warming rate of the magnet after the first minute, cold head on skin with RF at the limit",
+   "value": 0.22979710904733608,
+   "unit": "K/min",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "information; the basis quotes 0.24 K/min"
+  }
+ ],
+ "outputs": {
+  "grid_cells": [
+   62,
+   60,
+   61
+  ],
+  "unknowns": 196410,
+  "heat_paths_at_the_basis_limits_W": {
+   "to the room (housing and free skin)": 7.219946260562463,
+   "to the blood": -5.397623766040985,
+   "to the body core": -0.022322494472034802
+  },
+  "grid_study_face_rise_K_per_W": {
+   "refine 0.5": 7.181605985733727,
+   "refine 0.75": 7.094519933505733,
+   "refine 1": 7.083686685963021
+  },
+  "steady_formers_and_fronts": {
+   "hollow front, former plastic 0.2": {
+    "face_idle_C": 36.35375785947296,
+    "face_electronics_only_C": 37.10896402755448,
+    "face_at_rf_limit_C": 48.20276510652752,
+    "face_at_rf_limit_loss_shared_C": 45.715682718568075,
+    "rise_per_W_in_the_wire_K": 11.105119330550803,
+    "allowed_W_for_41C": 0.3514013769566393,
+    "allowed_W_for_41C_loss_shared": 0.4528124270084444,
+    "allowed_W_for_43C": 0.5314984961742386,
+    "magnet_mean_C": 41.14791124411255,
+    "wire_C": 51.02053986655649,
+    "trip_sensor_minus_face_K": {
+     "back of the former, under the winding": -5.084071365344187,
+     "back of the former, on the axis": -5.480926317815872,
+     "in the former 1 mm behind the winding": -0.20350170986416316,
+     "wire plane, between two turns": 1.8526337848100454,
+     "front of the former, on the axis": -4.8016767072655
+    }
+   },
+   "hollow front, former cast 1": {
+    "face_idle_C": 36.4026203412714,
+    "face_electronics_only_C": 37.14619536469411,
+    "face_at_rf_limit_C": 44.89076196420767,
+    "face_at_rf_limit_loss_shared_C": 43.841721890775155,
+    "rise_per_W_in_the_wire_K": 7.762823800616914,
+    "allowed_W_for_41C": 0.49879553315400393,
+    "allowed_W_for_41C_loss_shared": 0.5767331796422237,
+    "allowed_W_for_43C": 0.7564337394779752,
+    "magnet_mean_C": 42.294796747297084,
+    "wire_C": 46.35951822092812,
+    "trip_sensor_minus_face_K": {
+     "back of the former, under the winding": -0.7675356521064032,
+     "back of the former, on the axis": -0.8779570817537845,
+     "in the former 1 mm behind the winding": 0.526355609101465,
+     "wire plane, between two turns": 1.1357562874152762,
+     "front of the former, on the axis": -1.0368299224116555
+    }
+   },
+   "hollow front, former cast 2": {
+    "face_idle_C": 36.41252073948846,
+    "face_electronics_only_C": 37.14827099654182,
+    "face_at_rf_limit_C": 44.22551169426403,
+    "face_at_rf_limit_loss_shared_C": 43.44779635936645,
+    "rise_per_W_in_the_wire_K": 7.094519933505733,
+    "allowed_W_for_41C": 0.5453393094366366,
+    "allowed_W_for_41C_loss_shared": 0.6124827012014311,
+    "allowed_W_for_43C": 0.8272546975419726,
+    "magnet_mean_C": 42.478825983463025,
+    "wire_C": 45.37889531213171,
+    "trip_sensor_minus_face_K": {
+     "back of the former, under the winding": 0.01019112982881154,
+     "back of the former, on the axis": -0.038019619657035264,
+     "in the former 1 mm behind the winding": 0.6595494070634942,
+     "wire plane, between two turns": 0.990042912517616,
+     "front of the former, on the axis": -0.15377419223285926
+    }
+   },
+   "hollow front, former cast 5": {
+    "face_idle_C": 36.419357576273114,
+    "face_electronics_only_C": 37.142782759077676,
+    "face_at_rf_limit_C": 43.7429497552281,
+    "face_at_rf_limit_loss_shared_C": 43.1531447940601,
+    "rise_per_W_in_the_wire_K": 6.613514980255992,
+    "allowed_W_for_41C": 0.5852508441552029,
+    "allowed_W_for_41C_loss_shared": 0.6425490405193823,
+    "allowed_W_for_43C": 0.8876618927384161,
+    "magnet_mean_C": 42.59955477965856,
+    "wire_C": 44.717076414738386,
+    "trip_sensor_minus_face_K": {
+     "back of the former, under the winding": 0.5021475192641489,
+     "back of the former, on the axis": 0.4966973007082842,
+     "in the former 1 mm behind the winding": 0.7453257936566757,
+     "wire plane, between two turns": 0.8882972996046092,
+     "front of the former, on the axis": 0.44454263857654297
+    }
+   },
+   "hollow front, former filled 20": {
+    "face_idle_C": 36.42340133066871,
+    "face_electronics_only_C": 37.12934038811933,
+    "face_at_rf_limit_C": 43.42581150933872,
+    "face_at_rf_limit_loss_shared_C": 42.954997051055074,
+    "rise_per_W_in_the_wire_K": 6.30166084190472,
+    "allowed_W_for_41C": 0.6150520362492973,
+    "allowed_W_for_41C_loss_shared": 0.6646846142654805,
+    "allowed_W_for_43C": 0.9324286850686736,
+    "magnet_mean_C": 42.67336213179903,
+    "wire_C": 44.30145170904333,
+    "trip_sensor_minus_face_K": {
+     "back of the former, under the winding": 0.7358392218909557,
+     "back of the former, on the axis": 0.7441224917098523,
+     "in the former 1 mm behind the winding": 0.7882823341400851,
+     "wire plane, between two turns": 0.828031784675197,
+     "front of the former, on the axis": 0.7312027798409417
+    }
+   },
+   "solid front, former plastic 0.2": {
+    "face_idle_C": 35.88119163300034,
+    "face_electronics_only_C": 37.023863273264155,
+    "face_at_rf_limit_C": 47.2209679693172,
+    "face_at_rf_limit_loss_shared_C": 44.57521384567182,
+    "rise_per_W_in_the_wire_K": 10.212361220732578,
+    "allowed_W_for_41C": 0.39083941168397196,
+    "allowed_W_for_41C_loss_shared": 0.5275010582949324,
+    "allowed_W_for_43C": 0.5866805062919145,
+    "magnet_mean_C": 39.117703073005515,
+    "wire_C": 49.41536180467097,
+    "trip_sensor_minus_face_K": {
+     "back of the former, under the winding": -5.9556941078151056,
+     "back of the former, on the axis": -6.327112471875509,
+     "in the former 1 mm behind the winding": -0.5782321043144734,
+     "wire plane, between two turns": 1.6945700648319928,
+     "front of the former, on the axis": -4.899656698807725
+    }
+   },
+   "solid front, former cast 1": {
+    "face_idle_C": 35.92251639442713,
+    "face_electronics_only_C": 37.037411304715164,
+    "face_at_rf_limit_C": 43.19006177900806,
+    "face_at_rf_limit_loss_shared_C": 42.12140374041474,
+    "rise_per_W_in_the_wire_K": 6.173209648689901,
+    "allowed_W_for_41C": 0.6452312648294889,
+    "allowed_W_for_41C_loss_shared": 0.7803129782845897,
+    "allowed_W_for_43C": 0.9692118379539583,
+    "magnet_mean_C": 39.83630276889982,
+    "wire_C": 44.303259033163506,
+    "trip_sensor_minus_face_K": {
+     "back of the former, under the winding": -1.278652955404219,
+     "back of the former, on the axis": -1.3454893074019765,
+     "in the former 1 mm behind the winding": 0.19925996010305624,
+     "wire plane, between two turns": 0.8900025127497457,
+     "front of the former, on the axis": -1.2366350408472684
+    }
+   },
+   "solid front, former cast 2": {
+    "face_idle_C": 35.9325245730398,
+    "face_electronics_only_C": 37.035176230671965,
+    "face_at_rf_limit_C": 42.3748207585232,
+    "face_at_rf_limit_loss_shared_C": 41.61652981179153,
+    "rise_per_W_in_the_wire_K": 5.358885076621448,
+    "allowed_W_for_41C": 0.7434296983352251,
+    "allowed_W_for_41C_loss_shared": 0.8659765987409695,
+    "allowed_W_for_43C": 1.1166700656078365,
+    "magnet_mean_C": 39.96888710474751,
+    "wire_C": 43.243088504672826,
+    "trip_sensor_minus_face_K": {
+     "back of the former, under the winding": -0.39450283816885445,
+     "back of the former, on the axis": -0.40042367177087357,
+     "in the former 1 mm behind the winding": 0.35159621743018477,
+     "wire plane, between two turns": 0.7274439347705695,
+     "front of the former, on the axis": -0.37434571358728874
+    }
+   },
+   "solid front, former cast 5": {
+    "face_idle_C": 35.939801943985735,
+    "face_electronics_only_C": 37.02595721248137,
+    "face_at_rf_limit_C": 41.781371375928465,
+    "face_at_rf_limit_loss_shared_C": 41.239998640168075,
+    "rise_per_W_in_the_wire_K": 4.769843466942801,
+    "allowed_W_for_41C": 0.8361851114520302,
+    "allowed_W_for_41C_loss_shared": 0.9432422132194862,
+    "allowed_W_for_43C": 1.2554860830375691,
+    "magnet_mean_C": 40.05701054109797,
+    "wire_C": 42.471514746284136,
+    "trip_sensor_minus_face_K": {
+     "back of the former, under the winding": 0.17043843015569138,
+     "back of the former, on the axis": 0.19848951364878076,
+     "in the former 1 mm behind the winding": 0.45109591000975513,
+     "wire plane, between two turns": 0.6142217646208934,
+     "front of the former, on the axis": 0.20287662995916378
+    }
+   },
+   "solid front, former filled 20": {
+    "face_idle_C": 35.94413987597595,
+    "face_electronics_only_C": 37.008873425545154,
+    "face_at_rf_limit_C": 41.38158340313783,
+    "face_at_rf_limit_loss_shared_C": 40.97763556070681,
+    "rise_per_W_in_the_wire_K": 4.378217157856243,
+    "allowed_W_for_41C": 0.9128450258678722,
+    "allowed_W_for_41C_loss_shared": 1.0056273084479717,
+    "allowed_W_for_43C": 1.3696519698567489,
+    "magnet_mean_C": 40.10732812094034,
+    "wire_C": 41.968926703530265,
+    "trip_sensor_minus_face_K": {
+     "back of the former, under the winding": 0.44334960660805933,
+     "back of the former, on the axis": 0.46697552762553585,
+     "in the former 1 mm behind the winding": 0.5040606920930344,
+     "wire plane, between two turns": 0.5495858656405588,
+     "front of the former, on the axis": 0.46717064250915996
+    }
+   }
+  },
+  "steady_sensitivities_former_2_W_per_m_K": {
+   "hollow: baseline": {
+    "face_at_rf_limit_C": 44.22551169426403,
+    "allowed_W_for_41C": 0.5453393094366366,
+    "allowed_W_for_41C_loss_shared": 0.6124827012014311,
+    "allowed_W_for_43C": 0.8272546975419726
+   },
+   "hollow: room 20 C": {
+    "face_at_rf_limit_C": 43.07600035251971,
+    "allowed_W_for_41C": 0.7073717774563004,
+    "allowed_W_for_41C_loss_shared": 0.7944649679804971,
+    "allowed_W_for_43C": 0.9892871655616364
+   },
+   "hollow: room 30 C": {
+    "face_at_rf_limit_C": 45.375023036008336,
+    "allowed_W_for_41C": 0.3833068414169727,
+    "allowed_W_for_41C_loss_shared": 0.4305004344223473,
+    "allowed_W_for_43C": 0.6652222295223087
+   },
+   "hollow: no diode bias (0.45 W outside the coil)": {
+    "face_at_rf_limit_C": 43.03461632457516,
+    "allowed_W_for_41C": 0.7132129666778209,
+    "allowed_W_for_41C_loss_shared": 0.8010329665529969,
+    "allowed_W_for_43C": 0.9951206952831715
+   },
+   "hollow: tissue: muscle-like (panel)": {
+    "face_at_rf_limit_C": 43.586041698593455,
+    "allowed_W_for_41C": 0.6015516633755613,
+    "allowed_W_for_41C_loss_shared": 0.6748344658923333,
+    "allowed_W_for_43C": 0.9097087589386366
+   },
+   "hollow: tissue: skin 2 mm, fat 15 mm, muscle": {
+    "face_at_rf_limit_C": 44.554928511099746,
+    "allowed_W_for_41C": 0.5214631643168754,
+    "allowed_W_for_41C_loss_shared": 0.585186555342192,
+    "allowed_W_for_43C": 0.7906876138038132
+   },
+   "hollow: fat 15 mm and room 30 C": {
+    "face_at_rf_limit_C": 45.76813767304876,
+    "allowed_W_for_41C": 0.358150379947757,
+    "allowed_W_for_41C_loss_shared": 0.4018892140274577,
+    "allowed_W_for_43C": 0.6273748294346948
+   },
+   "hollow: tissue: skin 2 mm, muscle (lean)": {
+    "face_at_rf_limit_C": 43.344817350636674,
+    "allowed_W_for_41C": 0.6229991759718256,
+    "allowed_W_for_41C_loss_shared": 0.7004460916225685,
+    "allowed_W_for_43C": 0.9445601060168141
+   },
+   "hollow: tissue: skin 3 mm over bone": {
+    "face_at_rf_limit_C": 44.03347470773446,
+    "allowed_W_for_41C": 0.5633394735480213,
+    "allowed_W_for_41C_loss_shared": 0.6322303283662922,
+    "allowed_W_for_43C": 0.8512340950779862
+   },
+   "hollow: tissue: poorly perfused": {
+    "face_at_rf_limit_C": 46.021813815131935,
+    "allowed_W_for_41C": 0.44928446796617116,
+    "allowed_W_for_41C_loss_shared": 0.5018722693456379,
+    "allowed_W_for_43C": 0.6686137988841789
+   },
+   "hollow: bay that also radiates": {
+    "face_at_rf_limit_C": 41.298638852003364,
+    "allowed_W_for_41C": 0.9501102799684968,
+    "allowed_W_for_41C_loss_shared": 1.080530172346057,
+    "allowed_W_for_43C": 1.28422434246791
+   },
+   "hollow: bay and front gap radiate (foil painted)": {
+    "face_at_rf_limit_C": 41.14395500121954,
+    "allowed_W_for_41C": 0.9742412710221249,
+    "allowed_W_for_41C_loss_shared": 1.119304557273102,
+    "allowed_W_for_43C": 1.3321132276705239
+   },
+   "solid: baseline": {
+    "face_at_rf_limit_C": 42.3748207585232,
+    "allowed_W_for_41C": 0.7434296983352251,
+    "allowed_W_for_41C_loss_shared": 0.8659765987409695,
+    "allowed_W_for_43C": 1.1166700656078365
+   },
+   "solid: room 20 C": {
+    "face_at_rf_limit_C": 41.657198891828536,
+    "allowed_W_for_41C": 0.8773529444585026,
+    "allowed_W_for_41C_loss_shared": 1.0219757435557053,
+    "allowed_W_for_43C": 1.25058615898463
+   },
+   "solid: room 30 C": {
+    "face_at_rf_limit_C": 43.09244262521787,
+    "allowed_W_for_41C": 0.6095064522119475,
+    "allowed_W_for_41C_loss_shared": 0.709977453926216,
+    "allowed_W_for_43C": 0.9827482731172044
+   },
+   "solid: no diode bias (0.45 W outside the coil)": {
+    "face_at_rf_limit_C": 41.65454042026591,
+    "allowed_W_for_41C": 0.8778554693419327,
+    "allowed_W_for_41C_loss_shared": 1.0225807441567536,
+    "allowed_W_for_43C": 1.2510777391245842
+   },
+   "solid: tissue: muscle-like (panel)": {
+    "face_at_rf_limit_C": 41.9740580433539,
+    "allowed_W_for_41C": 0.8051021541091519,
+    "allowed_W_for_41C_loss_shared": 0.9366732435717839,
+    "allowed_W_for_43C": 1.2052792220378183
+   },
+   "solid: tissue: skin 2 mm, fat 15 mm, muscle": {
+    "face_at_rf_limit_C": 42.60813254356458,
+    "allowed_W_for_41C": 0.7134903740408394,
+    "allowed_W_for_41C_loss_shared": 0.8293266803019339,
+    "allowed_W_for_43C": 1.0698162591250249
+   },
+   "solid: fat 15 mm and room 30 C": {
+    "face_at_rf_limit_C": 43.37901795069944,
+    "allowed_W_for_41C": 0.5761471615429326,
+    "allowed_W_for_41C_loss_shared": 0.6696855770340537,
+    "allowed_W_for_43C": 0.932473046627118
+   },
+   "solid: tissue: skin 2 mm, muscle (lean)": {
+    "face_at_rf_limit_C": 41.78531748947723,
+    "allowed_W_for_41C": 0.8347420743654776,
+    "allowed_W_for_41C_loss_shared": 0.9753753855797331,
+    "allowed_W_for_43C": 1.2556111568674577
+   },
+   "solid: tissue: skin 3 mm over bone": {
+    "face_at_rf_limit_C": 42.267342210209506,
+    "allowed_W_for_41C": 0.7613619030942775,
+    "allowed_W_for_41C_loss_shared": 0.8853904872878982,
+    "allowed_W_for_43C": 1.1379580505014975
+   },
+   "solid: tissue: poorly perfused": {
+    "face_at_rf_limit_C": 43.69489503297419,
+    "allowed_W_for_41C": 0.6192082496667961,
+    "allowed_W_for_41C_loss_shared": 0.7107817884545309,
+    "allowed_W_for_43C": 0.9018105370835006
+   },
+   "solid: bay that also radiates": {
+    "face_at_rf_limit_C": 40.8444986567374,
+    "allowed_W_for_41C": 1.0316683947876282,
+    "allowed_W_for_41C_loss_shared": 1.2099319669333664,
+    "allowed_W_for_43C": 1.4389754202215332
+   },
+   "solid: front cast in the former compound over the whole face": {
+    "face_at_rf_limit_C": 41.24455675850272,
+    "allowed_W_for_41C": 0.9450092357470918,
+    "allowed_W_for_41C_loss_shared": 1.1269362738676225,
+    "allowed_W_for_43C": 1.3947270402321
+   },
+   "solid: front in the former compound, bay radiates, no diode bias": {
+    "face_at_rf_limit_C": 39.811343839745746,
+    "allowed_W_for_41C": 1.2800125878681623,
+    "allowed_W_for_41C_loss_shared": 1.5294240994138075,
+    "allowed_W_for_43C": 1.751154028481663
+   }
+  },
+  "allowed_rf_power_for_41C_range_W": [
+   0.358150379947757,
+   1.2800125878681623
+  ],
+  "face_at_protocol_powers_C": {
+   "hollow front": [
+    37.50843077264865,
+    38.195333592156146,
+    40.11080193047277,
+    42.09721354057889
+   ],
+   "solid front": [
+    37.301916305578345,
+    37.82025125317369,
+    39.26691608378301,
+    40.76728385779552
+   ]
+  },
+  "face_with_the_largest_head_dissipation_the_basis_allows_C": {
+   "hollow": 46.607509372902086,
+   "solid": 43.81563069756297
+  },
+  "head_dissipation_that_holds_41C_shared_as_in_the_budget_W": {
+   "hollow": 1.2184971984684143,
+   "solid": 1.4513121205230686
+  },
+  "free_skin_temperature_C": 34.76060628694499,
+  "switch_on_of_the_rf_limit_in_a_seated_head": {
+   "hollow front, former cast 2": {
+    "face_C_at_1_10_30_60_120_min": [
+     38.63381329447151,
+     40.45709528041401,
+     41.48591249628527,
+     42.48694341261216,
+     43.524189548699056
+    ],
+    "seconds_to_41C": 1162.671648931291,
+    "seconds_to_43C": 4991.513249767956,
+    "face_at_the_end_of_the_run_C": 43.60328656399195,
+    "steady_C": 44.22551169426403
+   },
+   "solid front, former cast 2": {
+    "face_C_at_1_10_30_60_120_min": [
+     38.50174980710873,
+     40.244184288749906,
+     41.08397799278213,
+     41.737773489948935,
+     42.218873441384964
+    ],
+    "seconds_to_41C": 1640.9590599353194,
+    "seconds_to_43C": null,
+    "face_at_the_end_of_the_run_C": 42.24533672026752,
+    "steady_C": 42.3748207585232
+   },
+   "hollow front, former plastic 0.2": {
+    "face_C_at_1_10_30_60_120_min": [
+     40.492468550121764,
+     45.68901321056162,
+     46.6649018478942,
+     47.194760095843854,
+     47.74816242277485
+    ],
+    "seconds_to_41C": 74.06889433404217,
+    "seconds_to_43C": 159.81704314641723,
+    "face_at_the_end_of_the_run_C": 47.793259319685745,
+    "steady_C": 48.20276510652752
+   },
+   "hollow front, former filled 20": {
+    "face_C_at_1_10_30_60_120_min": [
+     37.922585463311286,
+     39.330852040902016,
+     40.44084048081709,
+     41.54441989672219,
+     42.67797669808416
+    ],
+    "seconds_to_41C": 2609.3466171025607,
+    "seconds_to_43C": null,
+    "face_at_the_end_of_the_run_C": 42.763614418958205,
+    "steady_C": 43.42581150933872
+   }
+  },
+  "faults": {
+   "transmitter stuck at peak power": {
+    "hollow front, former cast 2": {
+     "start": "steady state at 0.55 W of RF, face 41.00 C",
+     "peak_W": 100.0,
+     "fixed cut-off": {
+      "cut after 0.1 s": {
+       "face_peak_C": 41.39618007206121,
+       "face_rise_K": 0.3961800720612345,
+       "seconds_above_43C": 0.0,
+       "wire_peak_C": 47.1097996390898,
+       "energy_J": 10.0
+      },
+      "cut after 0.3 s": {
+       "face_peak_C": 42.274281529877996,
+       "face_rise_K": 1.2742815298780172,
+       "seconds_above_43C": 0.0,
+       "wire_peak_C": 53.86186650009241,
+       "energy_J": 30.0
+      },
+      "cut after 1.0 s": {
+       "face_peak_C": 45.39154960265879,
+       "face_rise_K": 4.391549602658813,
+       "seconds_above_43C": 25.194247171453437,
+       "wire_peak_C": 68.78564498674342,
+       "energy_J": 100.0
+      },
+      "not cut": {
+       "seconds_to_43C": 1.110672160657172
+      },
+      "longest stuck pulse that keeps 43 C": {
+       "seconds": 0.4640960693359375,
+       "energy_J": 46.40960693359375
+      }
+     },
+     "ended by the face-temperature trip alone": {
+      "back of the former, under the winding; trip at its nominal value": {
+       "trip_after_s": 0.0,
+       "face_peak_C": 40.99999999999998,
+       "wire_peak_C": 41.66914119344342,
+       "sensor_reads_at_start_C": 41.02108067988769
+      },
+      "back of the former, under the winding; trip at its upper tolerance": {
+       "trip_after_s": 1.610110448066669,
+       "face_peak_C": 48.11615601052276,
+       "wire_peak_C": 78.57856641200965,
+       "sensor_reads_at_start_C": 41.02108067988769
+      },
+      "back of the former, on the axis; trip at its nominal value": {
+       "trip_after_s": 0.0,
+       "face_peak_C": 40.99999999999998,
+       "wire_peak_C": 41.66914119344342,
+       "sensor_reads_at_start_C": 41.007512526879914
+      },
+      "back of the former, on the axis; trip at its upper tolerance": {
+       "trip_after_s": 3.815024739156037,
+       "face_peak_C": 57.73750888016346,
+       "wire_peak_C": 104.16817062976915,
+       "sensor_reads_at_start_C": 41.007512526879914
+      },
+      "in the former 1 mm behind the winding; trip at its nominal value": {
+       "trip_after_s": 0.0,
+       "face_peak_C": 40.99999999999998,
+       "wire_peak_C": 41.66914119344342,
+       "sensor_reads_at_start_C": 41.368293912955956
+      },
+      "in the former 1 mm behind the winding; trip at its upper tolerance": {
+       "trip_after_s": 0.13446233386546355,
+       "face_peak_C": 41.54714630710443,
+       "wire_peak_C": 48.348685256359126,
+       "sensor_reads_at_start_C": 41.368293912955956
+      },
+      "wire plane, between two turns; trip at its nominal value": {
+       "trip_after_s": 0.0,
+       "face_peak_C": 40.99999999999998,
+       "wire_peak_C": 41.66914119344342,
+       "sensor_reads_at_start_C": 41.54716050820226
+      },
+      "wire plane, between two turns; trip at its upper tolerance": {
+       "trip_after_s": 0.0,
+       "face_peak_C": 40.99999999999998,
+       "wire_peak_C": 41.66914119344342,
+       "sensor_reads_at_start_C": 41.54716050820226
+      },
+      "front of the former, on the axis; trip at its nominal value": {
+       "trip_after_s": 3.590499680434099,
+       "face_peak_C": 56.78212439130465,
+       "wire_peak_C": 101.9645165317097,
+       "sensor_reads_at_start_C": 40.93420110977793
+      },
+      "front of the former, on the axis; trip at its upper tolerance": {
+       "trip_after_s": 5.562911519660538,
+       "face_peak_C": 65.01816539288119,
+       "wire_peak_C": 119.63386074916039,
+       "sensor_reads_at_start_C": 40.93420110977793
+      }
+     }
+    },
+    "solid front, former cast 2": {
+     "start": "steady state at 0.70 W of RF, face 40.77 C",
+     "peak_W": 100.0,
+     "fixed cut-off": {
+      "cut after 0.1 s": {
+       "face_peak_C": 41.15309449021985,
+       "face_rise_K": 0.3858106324243309,
+       "seconds_above_43C": 0.0,
+       "wire_peak_C": 46.821439573725364,
+       "energy_J": 10.0
+      },
+      "cut after 0.3 s": {
+       "face_peak_C": 42.02682568602003,
+       "face_rise_K": 1.2595418282245134,
+       "seconds_above_43C": 0.0,
+       "wire_peak_C": 53.56300638057059,
+       "energy_J": 30.0
+      },
+      "cut after 1.0 s": {
+       "face_peak_C": 45.13229157270004,
+       "face_rise_K": 4.365007714904522,
+       "seconds_above_43C": 19.72189730200174,
+       "wire_peak_C": 68.46357705142594,
+       "energy_J": 100.0
+      },
+      "not cut": {
+       "seconds_to_43C": 1.1786056799037485
+      },
+      "longest stuck pulse that keeps 43 C": {
+       "seconds": 0.5206298828125,
+       "energy_J": 52.06298828125
+      }
+     },
+     "ended by the face-temperature trip alone": {
+      "back of the former, under the winding; trip at its nominal value": {
+       "trip_after_s": 1.6362770719350999,
+       "face_peak_C": 47.96873974307241,
+       "wire_peak_C": 78.5330927017248,
+       "sensor_reads_at_start_C": 40.4945780569952
+      },
+      "back of the former, under the winding; trip at its upper tolerance": {
+       "trip_after_s": 2.008951690216544,
+       "face_peak_C": 49.620088540863,
+       "wire_peak_C": 83.69207034292754,
+       "sensor_reads_at_start_C": 40.4945780569952
+      },
+      "back of the former, on the axis; trip at its nominal value": {
+       "trip_after_s": 3.8316305992820014,
+       "face_peak_C": 57.53480453863629,
+       "wire_peak_C": 103.98717023908179,
+       "sensor_reads_at_start_C": 40.49937780838737
+      },
+      "back of the former, on the axis; trip at its upper tolerance": {
+       "trip_after_s": 4.611008260219248,
+       "face_peak_C": 60.82028755590951,
+       "wire_peak_C": 111.32679234663273,
+       "sensor_reads_at_start_C": 40.49937780838737
+      },
+      "in the former 1 mm behind the winding; trip at its nominal value": {
+       "trip_after_s": 0.0,
+       "face_peak_C": 40.76728385779552,
+       "wire_peak_C": 41.389241827522156,
+       "sensor_reads_at_start_C": 41.01385247297631
+      },
+      "in the former 1 mm behind the winding; trip at its upper tolerance": {
+       "trip_after_s": 0.23933767305961207,
+       "face_peak_C": 41.7611982847824,
+       "wire_peak_C": 51.78741440900984,
+       "sensor_reads_at_start_C": 41.01385247297631
+      },
+      "wire plane, between two turns; trip at its nominal value": {
+       "trip_after_s": 0.0,
+       "face_peak_C": 40.76728385779552,
+       "wire_peak_C": 41.389241827522156,
+       "sensor_reads_at_start_C": 41.276775817607174
+      },
+      "wire plane, between two turns; trip at its upper tolerance": {
+       "trip_after_s": 0.035249270811416634,
+       "face_peak_C": 40.88252483047324,
+       "wire_peak_C": 43.57274593216245,
+       "sensor_reads_at_start_C": 41.276775817607174
+      },
+      "front of the former, on the axis; trip at its nominal value": {
+       "trip_after_s": 5.3630037050560295,
+       "face_peak_C": 63.92320998443161,
+       "wire_peak_C": 117.60140870554268,
+       "sensor_reads_at_start_C": 40.51342320770755
+      },
+      "front of the former, on the axis; trip at its upper tolerance": {
+       "trip_after_s": 6.37655944724807,
+       "face_peak_C": 67.99729091601527,
+       "wire_peak_C": 125.35856021397491,
+       "sensor_reads_at_start_C": 40.51342320770755
+      }
+     }
+    }
+   },
+   "gradient channel stuck": {
+    "Gx at 10 A": {
+     "power_W": 98.02361904761905,
+     "face_41C_after_s": 0.21,
+     "face_43C_after_s": 14.538672336020053,
+     "board_100C_after_s": 15.093749936857797,
+     "magnet_face_80C_after_s": 112.39172030896697,
+     "face_after_60_s_C": 57.0138098632406,
+     "ended by a trip that also cuts the gradients": {
+      "back of the former, under the winding": {
+       "trip_after_s": 0.37955050690262293,
+       "face_peak_C": 41.105641275041464,
+       "board_peak_C": 49.24593259645641
+      },
+      "back of the former, on the axis": {
+       "trip_after_s": 2.9010041746193145,
+       "face_peak_C": 41.85161750195782,
+       "board_peak_C": 75.5459813960598
+      },
+      "in the former 1 mm behind the winding": {
+       "trip_after_s": 1.5624138052655985,
+       "face_peak_C": 41.44584083963754,
+       "board_peak_C": 65.31741099952063
+      },
+      "wire plane, between two turns": {
+       "trip_after_s": 0.0,
+       "face_peak_C": 40.999999999999986,
+       "board_peak_C": 40.93562494450501
+      },
+      "front of the former, on the axis": {
+       "trip_after_s": 8.716286470180775,
+       "face_peak_C": 43.72202830713772,
+       "board_peak_C": 93.08255210310446
+      }
+     }
+    },
+    "Gx at 8 A": {
+     "power_W": 62.73511619047619,
+     "face_41C_after_s": 0.22,
+     "face_43C_after_s": 18.40233238706648,
+     "board_100C_after_s": null,
+     "magnet_face_80C_after_s": null,
+     "face_after_60_s_C": 51.11776007011195,
+     "ended by a trip that also cuts the gradients": {
+      "back of the former, under the winding": {
+       "trip_after_s": 0.4924662139476361,
+       "face_peak_C": 41.087127410742596,
+       "board_peak_C": 47.417743855434246
+      },
+      "back of the former, on the axis": {
+       "trip_after_s": 3.6039688921321544,
+       "face_peak_C": 41.669511224285685,
+       "board_peak_C": 65.08305200051407
+      },
+      "in the former 1 mm behind the winding": {
+       "trip_after_s": 1.8059933900667782,
+       "face_peak_C": 41.3289062193102,
+       "board_peak_C": 57.64628680271207
+      },
+      "wire plane, between two turns": {
+       "trip_after_s": 0.0,
+       "face_peak_C": 40.999999999999986,
+       "board_peak_C": 40.93562494450501
+      },
+      "front of the former, on the axis": {
+       "trip_after_s": 10.212477473459089,
+       "face_peak_C": 42.998089225620134,
+       "board_peak_C": 75.32165683407909
+      }
+     }
+    },
+    "Gy at 10 A": {
+     "power_W": 138.38628571428572,
+     "face_41C_after_s": 0.13,
+     "face_43C_after_s": 11.581398436788415,
+     "board_100C_after_s": 7.92161593332255,
+     "magnet_face_80C_after_s": 62.65931484278655,
+     "face_after_60_s_C": 68.05500493831344,
+     "ended by a trip that also cuts the gradients": {
+      "back of the former, under the winding": {
+       "trip_after_s": 0.45180268657991235,
+       "face_peak_C": 41.25080235670199,
+       "board_peak_C": 51.070628548775545
+      },
+      "back of the former, on the axis": {
+       "trip_after_s": 0.5795381891811023,
+       "face_peak_C": 41.3217102243143,
+       "board_peak_C": 53.27365284309573
+      },
+      "in the former 1 mm behind the winding": {
+       "trip_after_s": 1.5662839837515832,
+       "face_peak_C": 41.870214076252694,
+       "board_peak_C": 67.22468781482753
+      },
+      "wire plane, between two turns": {
+       "trip_after_s": 0.0,
+       "face_peak_C": 40.999999999999986,
+       "board_peak_C": 40.93562494450501
+      },
+      "front of the former, on the axis": {
+       "trip_after_s": 4.262710525756196,
+       "face_peak_C": 43.371486389007096,
+       "board_peak_C": 87.16054557591164
+      }
+     }
+    },
+    "Gy at 8 A": {
+     "power_W": 88.56722285714285,
+     "face_41C_after_s": 0.14,
+     "face_43C_after_s": 14.122399289421496,
+     "board_100C_after_s": 59.662646366728,
+     "magnet_face_80C_after_s": null,
+     "face_after_60_s_C": 58.299610788534984,
+     "ended by a trip that also cuts the gradients": {
+      "back of the former, under the winding": {
+       "trip_after_s": 0.567354854769227,
+       "face_peak_C": 41.2015661280665,
+       "board_peak_C": 48.6906306131906
+      },
+      "back of the former, on the axis": {
+       "trip_after_s": 0.7251905396415687,
+       "face_peak_C": 41.257640959546336,
+       "board_peak_C": 50.193934799729824
+      },
+      "in the former 1 mm behind the winding": {
+       "trip_after_s": 1.783283495356262,
+       "face_peak_C": 41.63355331567594,
+       "board_peak_C": 59.0068847110689
+      },
+      "wire plane, between two turns": {
+       "trip_after_s": 0.0,
+       "face_peak_C": 40.999999999999986,
+       "board_peak_C": 40.93562494450501
+      },
+      "front of the former, on the axis": {
+       "trip_after_s": 4.885686491463077,
+       "face_peak_C": 42.73821578272049,
+       "board_peak_C": 72.10764216917146
+      }
+     }
+    }
+   },
+   "gradient r.m.s. current that keeps the face at 43 C in steady state, on top of the hottest protocol": {
+    "Gx": {
+     "steady_power_for_43C_W": 0.38532539823585843,
+     "rms_current_A": 0.626972441109375
+    },
+    "Gy": {
+     "steady_power_for_43C_W": 0.3757884072165929,
+     "rms_current_A": 0.52110490689615
+    }
+   }
+  },
+  "trip_sensor_in_slow_heating": {
+   "hollow front, former cast 2": {
+    "back of the former, under the winding": {
+     "reads_when_the_face_is_at_41C": 41.02108067988769,
+     "face_when_it_reads_41.5C": 41.480541661923006,
+     "face_when_it_reads_41.0C": 40.978847909194
+    },
+    "back of the former, on the axis": {
+     "reads_when_the_face_is_at_41C": 41.007512526879914,
+     "face_when_it_reads_41.5C": 41.499539094508464,
+     "face_when_it_reads_41.0C": 40.99237990592665
+    },
+    "in the former 1 mm behind the winding": {
+     "reads_when_the_face_is_at_41C": 41.368293912955956,
+     "face_when_it_reads_41.5C": 41.120798307425886,
+     "face_when_it_reads_41.0C": 40.662207857519284
+    },
+    "wire plane, between two turns": {
+     "reads_when_the_face_is_at_41C": 41.54716050820226,
+     "face_when_it_reads_41.5C": 40.95853314376095,
+     "face_when_it_reads_41.0C": 40.51889776004997
+    },
+    "front of the former, on the axis": {
+     "reads_when_the_face_is_at_41C": 40.93420110977793,
+     "face_when_it_reads_41.5C": 41.58166367138205,
+     "face_when_it_reads_41.0C": 41.06764386555159
+    }
+   },
+   "solid front, former cast 2": {
+    "back of the former, under the winding": {
+     "reads_when_the_face_is_at_41C": 40.709662170562886,
+     "face_when_it_reads_41.5C": 41.855127641247144,
+     "face_when_it_reads_41.0C": 41.31413895932094
+    },
+    "back of the former, on the axis": {
+     "reads_when_the_face_is_at_41C": 40.712909949380816,
+     "face_when_it_reads_41.5C": 41.857803229506565,
+     "face_when_it_reads_41.0C": 41.312882588703296
+    },
+    "in the former 1 mm behind the winding": {
+     "reads_when_the_face_is_at_41C": 41.26177300545601,
+     "face_when_it_reads_41.5C": 41.22361708642981,
+     "face_when_it_reads_41.0C": 40.75428092480405
+    },
+    "wire plane, between two turns": {
+     "reads_when_the_face_is_at_41C": 41.54104392155843,
+     "face_when_it_reads_41.5C": 40.963856466432254,
+     "face_when_it_reads_41.0C": 40.52355334485809
+    },
+    "front of the former, on the axis": {
+     "reads_when_the_face_is_at_41C": 40.72869725003978,
+     "face_when_it_reads_41.5C": 41.83379583761164,
+     "face_when_it_reads_41.0C": 41.293284451094
+    }
+   }
+  },
+  "magnet": {
+   "gradient_on_axis_T_per_m": [
+    -1.0613099435117268,
+    -1.1769491596371888,
+    -1.2090488234033914,
+    -1.1808664997228977
+   ],
+   "depth_shift_mm_per_K": [
+    -0.07798206136779896,
+    -0.06457238892951897,
+    -0.0569084687118383,
+    -0.05217377670232701
+   ],
+   "larmor_shift_Hz_per_K": [
+    -3523.7999999999997,
+    -3235.7999999999997,
+    -2929.56,
+    -2623.2
+   ],
+   "scenarios": {
+    "cold head on skin, electronics on, no RF": {
+     "magnet_mean_C_at_0_10_30_120_min": [
+      24.999999999999993,
+      26.49717575845611,
+      29.17889473874503,
+      34.914253464283625
+     ],
+     "largest_warming_rate_K_per_min": 0.15967174523690453,
+     "largest_rate_after_the_first_minute_K_per_min": 0.15967174523690453,
+     "largest_difference_between_cubes_K": 0.8781247533802663,
+     "difference_between_cubes_at_30_min_K": 0.877396938025008,
+     "effective_minus_mean_temperature_K_largest": [
+      0.699021895283412,
+      0.5527921182325031,
+      0.4445474276023873,
+      0.36351362839469203
+     ],
+     "larmor_drift_in_30_min_Hz": [
+      -16955.847274252643,
+      -15133.06004015438,
+      -13405.130244040161,
+      -11803.329521271708
+     ],
+     "depth_drift_in_30_min_mm": [
+      -0.3752346678823419,
+      -0.30198956629167767,
+      -0.2604027345646025,
+      -0.23476070402059107
+     ],
+     "cube_temperatures_at_30_min_C": [
+      [
+       29.661368500535914,
+       29.480799103479473,
+       29.205071311214823,
+       29.022314659396613
+      ],
+      [
+       29.517976649922577,
+       29.359192995841052,
+       29.124481052578457,
+       28.967181355332315
+      ],
+      [
+       29.274375241466092,
+       29.16256770217618,
+       28.997260404937297,
+       28.878335057504003
+      ],
+      [
+       29.067119876824545,
+       28.990907425045776,
+       28.877876030957758,
+       28.783971562510906
+      ]
+     ]
+    },
+    "cold head on skin, RF at 1 W": {
+     "magnet_mean_C_at_0_10_30_120_min": [
+      24.999999999999993,
+      27.19919334878659,
+      31.154655890274377,
+      39.578109986553024
+     ],
+     "largest_warming_rate_K_per_min": 0.22979710904733608,
+     "largest_rate_after_the_first_minute_K_per_min": 0.22979710904733608,
+     "largest_difference_between_cubes_K": 1.8016471916980379,
+     "difference_between_cubes_at_30_min_K": 1.8006865104916336,
+     "effective_minus_mean_temperature_K_largest": [
+      1.5080485611317336,
+      1.1836952540718926,
+      0.9460558101163485,
+      0.7697912846451764
+     ],
+     "larmor_drift_in_30_min_Hz": [
+      -26689.674862822525,
+      -23502.70534797036,
+      -20608.37711710593,
+      -18006.287092960523
+     ],
+     "depth_drift_in_30_min_mm": [
+      -0.5906452872010975,
+      -0.46901101138050183,
+      -0.40033014663314187,
+      -0.35813357808253865
+     ],
+     "cube_temperatures_at_30_min_C": [
+      [
+       32.194483920046686,
+       31.80094069367706,
+       31.242716632728033,
+       30.88094317222684
+      ],
+      [
+       31.841058237431962,
+       31.510933132963675,
+       31.061416068147786,
+       30.76183887627229
+      ],
+      [
+       31.318849036498676,
+       31.102514946690402,
+       30.799391473733348,
+       30.578948868420696
+      ],
+      [
+       30.919580566191808,
+       30.776743204338498,
+       30.568428199275562,
+       30.393797409555052
+      ]
+     ]
+    },
+    "seated head, RF at 1 W switched on": {
+     "magnet_mean_C_at_0_10_30_120_min": [
+      36.88872981542814,
+      37.59074740575862,
+      38.86449096695749,
+      41.55258633769754
+     ],
+     "largest_warming_rate_K_per_min": 0.07683462409532105,
+     "largest_rate_after_the_first_minute_K_per_min": 0.07683462409532105,
+     "largest_difference_between_cubes_K": 1.7623461060085148,
+     "difference_between_cubes_at_30_min_K": 1.762113240157369,
+     "effective_minus_mean_temperature_K_largest": [
+      1.3067602126731472,
+      1.0385965165337367,
+      0.8393089516308194,
+      0.6894366823722322
+     ],
+     "larmor_drift_in_30_min_Hz": [
+      -9733.827588569882,
+      -8369.64530781597,
+      -7203.246873065777,
+      -6202.957571688817
+     ],
+     "depth_drift_in_30_min_mm": [
+      -0.21541061931875566,
+      -0.16702144508882388,
+      -0.13992741206853962,
+      -0.1233728740619476
+     ],
+     "cube_temperatures_at_30_min_C": [
+      [
+       39.82852349306688,
+       39.49296078340667,
+       38.99696851398478,
+       38.62828255616289
+      ],
+      [
+       39.53922537892723,
+       39.25178591390909,
+       38.834935494282846,
+       38.51096725591767
+      ],
+      [
+       39.091875784355466,
+       38.888715942227286,
+       38.58109279105728,
+       38.31290192500187
+      ],
+      [
+       38.70339698512852,
+       38.5553641953436,
+       38.31805528964328,
+       38.06641025290951
+      ]
+     ]
+    }
+   },
+   "sensor_positions": {
+    "back of the plate, centre": {
+     "largest_sensor_minus_effective_temperature_K": {
+      "cold head on skin, electronics on, no RF": 0.5340584388333198,
+      "cold head on skin, RF at 1 W": 0.6623051988243134,
+      "seated head, RF at 1 W switched on": 0.6443358539400563
+     },
+     "largest_depth_error_mm_with_the_table_of_the_basis": {
+      "cold head on skin, electronics on, no RF": 0.041480684198655346,
+      "cold head on skin, RF at 1 W": 0.047473790053244376,
+      "seated head, RF at 1 W switched on": 0.046523669509188986
+     },
+     "largest_depth_error_mm_ideal_sensor_and_table": {
+      "cold head on skin, electronics on, no RF": 0.027863835536480194,
+      "cold head on skin, RF at 1 W": 0.03455487877342383,
+      "seated head, RF at 1 W switched on": 0.033617403435814854
+     }
+    },
+    "back of the plate, corner": {
+     "largest_sensor_minus_effective_temperature_K": {
+      "cold head on skin, electronics on, no RF": 1.1536262440688958,
+      "cold head on skin, RF at 1 W": 2.372297102168993,
+      "seated head, RF at 1 W switched on": 2.3739440502948668
+     },
+     "largest_depth_error_mm_with_the_table_of_the_basis": {
+      "cold head on skin, electronics on, no RF": 0.10938043718885919,
+      "cold head on skin, RF at 1 W": 0.20438201397134786,
+      "seated head, RF at 1 W switched on": 0.20450691254652925
+     },
+     "largest_depth_error_mm_ideal_sensor_and_table": {
+      "cold head on skin, electronics on, no RF": 0.0899620466960482,
+      "cold head on skin, RF at 1 W": 0.1849965498216865,
+      "seated head, RF at 1 W switched on": 0.18512505541962365
+     }
+    },
+    "front of the plate, centre": {
+     "largest_sensor_minus_effective_temperature_K": {
+      "cold head on skin, electronics on, no RF": 0.45511112376290086,
+      "cold head on skin, RF at 1 W": 0.9002477698993161,
+      "seated head, RF at 1 W switched on": 0.6215190475960171
+     },
+     "largest_depth_error_mm_with_the_table_of_the_basis": {
+      "cold head on skin, electronics on, no RF": 0.04003460637820318,
+      "cold head on skin, RF at 1 W": 0.05957819175576398,
+      "seated head, RF at 1 W switched on": 0.045191575228107135
+     },
+     "largest_depth_error_mm_ideal_sensor_and_table": {
+      "cold head on skin, electronics on, no RF": 0.023742789077571613,
+      "cold head on skin, RF at 1 W": 0.046969312993060605,
+      "seated head, RF at 1 W switched on": 0.03242661109806805
+     }
+    },
+    "side of the plate, pole end": {
+     "largest_sensor_minus_effective_temperature_K": {
+      "cold head on skin, electronics on, no RF": 0.8361067912499855,
+      "cold head on skin, RF at 1 W": 1.8086028857545635,
+      "seated head, RF at 1 W switched on": 1.6460873870596586
+     },
+     "largest_depth_error_mm_with_the_table_of_the_basis": {
+      "cold head on skin, electronics on, no RF": 0.08422007955826794,
+      "cold head on skin, RF at 1 W": 0.16034603946779735,
+      "seated head, RF at 1 W switched on": 0.1475549054049844
+     },
+     "largest_depth_error_mm_ideal_sensor_and_table": {
+      "cold head on skin, electronics on, no RF": 0.06520020214469088,
+      "cold head on skin, RF at 1 W": 0.14103726880733594,
+      "seated head, RF at 1 W switched on": 0.12836495888917676
+     }
+    },
+    "back of the plate, half way out": {
+     "largest_sensor_minus_effective_temperature_K": {
+      "cold head on skin, electronics on, no RF": 0.590687001551867,
+      "cold head on skin, RF at 1 W": 1.3872763266218158,
+      "seated head, RF at 1 W switched on": 1.099380220942919
+     },
+     "largest_depth_error_mm_with_the_table_of_the_basis": {
+      "cold head on skin, electronics on, no RF": 0.06533223832228424,
+      "cold head on skin, RF at 1 W": 0.12708982394150084,
+      "seated head, RF at 1 W switched on": 0.10509726964491509
+     },
+     "largest_depth_error_mm_ideal_sensor_and_table": {
+      "cold head on skin, electronics on, no RF": 0.046061218929015095,
+      "cold head on skin, RF at 1 W": 0.10818018545475783,
+      "seated head, RF at 1 W switched on": 0.08573145563023056
+     }
+    }
+   },
+   "best_sensor_position": "back of the plate, centre",
+   "depth_error_mm_at_the_best_position_for_other_tables": {
+    "resolution 0.5 K, table every 2.0 min or 0.5 K": 0.047473790053244376,
+    "resolution 0.5 K, table every 1.0 min or 0.25 K": 0.047473790053244376,
+    "resolution 0.5 K, table every 0.5 min or 0.1 K": 0.047473790053244376,
+    "resolution 0.25 K, table every 2.0 min or 0.5 K": 0.054807658893586596,
+    "resolution 0.25 K, table every 1.0 min or 0.25 K": 0.04100689418703936,
+    "resolution 0.25 K, table every 0.5 min or 0.1 K": 0.04100689418703936,
+    "resolution 0.1 K, table every 2.0 min or 0.5 K": 0.05830270239035257,
+    "resolution 0.1 K, table every 1.0 min or 0.25 K": 0.0435111473299373,
+    "resolution 0.1 K, table every 0.5 min or 0.1 K": 0.037139349773674564,
+    "resolution 0.05 K, table every 2.0 min or 0.5 K": 0.06269171356932138,
+    "resolution 0.05 K, table every 1.0 min or 0.25 K": 0.043865252241915016,
+    "resolution 0.05 K, table every 0.5 min or 0.1 K": 0.03579159435035367
+   }
+  },
+  "linear_solver": {
+   "worst_relative_residual": 9.998612114161323e-09,
+   "method": "conjugate gradients with an incomplete Cholesky factor; 1e-10 for steady states, 1e-8 for time steps"
+  }
+ },
+ "figures": [
+  "fig_face_map.png",
+  "fig_face_vs_time.png",
+  "fig_allowed_power.png",
+  "fig_faults.png",
+  "fig_magnet_drift.png",
+  "fig_section.png"
+ ],
+ "notes": [
+  "Model, not measurement. The tissue values are written from memory and UNVERIFIED; the face temperature moves by more with the housing front and the tissue stack than with the former above 2 W/m/K. T-V11 on a phantom with a fat-like layer, run to steady state, replaces all of this."
+ ],
+ "status": "requirement not met",
+ "basis_sha256": "537b3af19fe9f132fa8f5f7cf0e7946ca3c20aeb97ce30dce4d09e4a83a5482e",
+ "versions": {
+  "python": "3.13.17",
+  "numpy": "2.4.3",
+  "scipy": "1.17.1",
+  "magpylib": "6.3.0"
+ },
+ "machine": "local",
+ "runtime_s": 1740.5,
+ "command": "python studies/validation/S09_head_thermal/run.py"
+}
