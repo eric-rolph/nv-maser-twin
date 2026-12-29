@@ -1,5 +1,8 @@
 # Architecture
 
+> [!WARNING]
+> **This guide is superseded (note of 2026-12-29).** It describes the retired 50 mT, 1.47 GHz concept with the maser inside the probe, and the numbers below belong to that concept. The design basis, [DESIGN_BASIS.md](design-basis/DESIGN_BASIS.md), replaces it (decision record: [ADR-035](adr/ADR-035-design-basis-rebaseline.md)). In the basis the imaging instrument is a single-sided NMR probe with a conventional receiver, and the maser is not in the imaging path: it is a separate research module at 452.10 mT and 9.800 GHz that cannot improve the imaging signal-to-noise ratio. At 50 mT the optically pumped level is the lower level of the 1.47 GHz line, so the maser described below would absorb, not amplify. Nothing has been built or measured; the numbers of the basis are also model and literature values.
+
 > NV Maser "Tricorder" Digital Twin — system architecture overview.
 
 ## System Diagram

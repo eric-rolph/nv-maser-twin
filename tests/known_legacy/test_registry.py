@@ -106,6 +106,31 @@ def test_nothing_takes_a_name_from_the_physics_package() -> None:
     assert lines == []
 
 
+# ── The documents of the old concept say that they are superseded ─────────────
+
+SUPERSEDED_DOCUMENTS = (
+    "README.md",
+    "docs/RESULTS.md",
+    "docs/ARCHITECTURE.md",
+    "docs/research/handheld-maser-probe-architecture.md",
+)
+
+
+@pytest.mark.parametrize("name", SUPERSEDED_DOCUMENTS)
+def test_superseded_document_opens_with_the_banner(name: str) -> None:
+    """A reader must learn within the first lines that the numbers are retired."""
+    head = "\n".join((REPO / name).read_text(encoding="utf-8").splitlines()[:12])
+    for phrase in (
+        "superseded",
+        "DESIGN_BASIS.md",
+        "2026-12-29",
+        "retired 50 mT",
+        "the maser is not in the imaging path",
+        "Nothing has been built or measured",
+    ):
+        assert phrase in head, f"{name}: the banner lacks {phrase!r}"
+
+
 # ── The rules themselves ──────────────────────────────────────────────────────
 
 
