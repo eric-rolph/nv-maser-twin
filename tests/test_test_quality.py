@@ -63,6 +63,9 @@ ALLOWED_RUNTIME_SKIPS = {
     "tests/basis/test_loader.py::TestRequirementLimits::test_a_requirement_without_keys_says_so_instead_of_guessing": (
         "needs a requirement without keys in the generated design basis; a later basis may have none"
     ),
+    "tests/results/test_committed_records.py::TestTheRunnerOfS22::test_the_rows_of_the_record_follow_from_the_chief_results_and_the_basis": (
+        "judges the committed S22 record; a record for an earlier issue of the design basis is re-run, not judged"
+    ),
 }
 
 
