@@ -67,7 +67,7 @@ class TestWithRecords:
         assert item["status"] == "pass" and item["package"] == "pkg-study"
         assert (item["solver_checks"], item["results"], item["met"], item["not_met"]) == (1, 1, 1, 0)
         row = _requirements(built)["REQ-AAA-001"]
-        assert row["verdict"] == "pass"
+        assert row["verdict"] == "pass" and row["awaiting"] == []
         assert row["results"] == [{
             "item": "S01", "quantity": "the quantity", "value": 0.9, "unit": "kg", "limit": 1.0,
             "comparison": "<=", "passed": True, "counts": True,
@@ -86,6 +86,37 @@ class TestWithRecords:
         two.require("REQ-AAA-002", "field in S02", unit="T", **second)
         two.write()
         return _requirements(results.build(tree.root))["REQ-AAA-002"]
+
+    def test_a_requirement_is_proven_only_when_every_simulation_that_verifies_it_has_judged(self, tree):
+        """REQ-AAA-002 is verified by S01 and S02. One passing row from S01 alone
+        showed the requirement as "pass" while S02 had not run."""
+        record = tree.record("S01_first")
+        record.require("REQ-AAA-002", "field in S01", value=1.0, unit="T", limit=2.0, comparison="<=")
+        record.write()
+        row = _requirements(results.build(tree.root))["REQ-AAA-002"]
+        assert row["verdict"] == "partly proven"
+        assert row["awaiting"] == ["S02"]
+        # A row that only informs is not a judgement either.
+        other = tree.record("S02_second")
+        other.require("REQ-AAA-002", "field in S02", value=1.5, unit="T")
+        other.write()
+        row = _requirements(results.build(tree.root))["REQ-AAA-002"]
+        assert (row["verdict"], row["awaiting"]) == ("partly proven", ["S02"])
+        other.require("REQ-AAA-002", "field in S02, judged", value=1.5, unit="T", limit=2.0, comparison="<=")
+        other.write()
+        row = _requirements(results.build(tree.root))["REQ-AAA-002"]
+        assert (row["verdict"], row["awaiting"]) == ("pass", [])
+
+    def test_a_simulation_recorded_in_the_other_repository_is_not_awaited_here(self, tree):
+        owners = copy.deepcopy(OWNERS)
+        owners["items"]["S02"] = {"owner": "hw-pkg", "repository": "hardware"}
+        tree.write_owners(owners)
+        record = tree.record("S01_first")
+        record.require("REQ-AAA-002", "field in S01", value=1.0, unit="T", limit=2.0, comparison="<=")
+        record.write()
+        row = _requirements(results.build(tree.root))["REQ-AAA-002"]
+        assert (row["verdict"], row["awaiting"]) == ("pass", [])
+        assert row["recorded_elsewhere"] == ["S02"]
 
     def test_one_failing_result_outweighs_a_passing_one(self, tree):
         row = self._two_results(

@@ -53,6 +53,8 @@ NOT_MET = "requirement not met"
 UNKNOWN = "unknown identifier"
 MISSING = "no record"
 BLOCKING = (MALFORMED, STALE, QUICK, SOLVER, INCONSISTENT)
+#: Verdict of a sound record whose requirement rows only inform: it proves nothing yet.
+NOTHING_JUDGED = "recorded, nothing judged"
 
 
 @dataclass(frozen=True)
@@ -88,8 +90,11 @@ class Study:
         for kind in (MALFORMED, STALE, SOLVER, INCONSISTENT, QUICK, UNKNOWN, NOT_MET):
             if kind in kinds:
                 return {SOLVER: "solver not validated", QUICK: "quick run only"}.get(kind, kind)
-        if any(row["passed"] is False for row in self.data["requirements"]):
+        verdicts = [row["passed"] for row in self.data["requirements"]]
+        if any(verdict is False for verdict in verdicts):
             return "pass with waivers"
+        if not any(verdict is True for verdict in verdicts):
+            return NOTHING_JUDGED
         return "pass"
 
 

@@ -37,6 +37,20 @@ class TestASoundRecord:
         assert study.counts and study.verdict == "pass"
         assert study.item == "S01" and study.path == "studies/validation/S01_first/results.json"
 
+    def test_a_record_that_judges_nothing_does_not_read_as_a_pass(self, tree):
+        """A status report with rows that only inform showed up as "pass"."""
+        record = tree.record()
+        record.validate("closed form", value=1.0, expected=1.0, tolerance=1e-3)
+        record.require("REQ-AAA-001", "pins that name it", value=2, unit="count")
+        record.write()
+        study, problems = _one(tree)
+        assert problems == [] and study.counts
+        assert study.verdict == "recorded, nothing judged"
+        assert results.build(tree.root)["summary"]["simulations_passing"] == 0
+        # A record without any requirement row has judged nothing either.
+        tree.record("S02_second").write()
+        assert _one(tree, "S02")[0].verdict == "recorded, nothing judged"
+
     def test_every_record_is_read_when_no_item_is_named(self, tree):
         tree.passing("S01_first")
         tree.passing("S02_second")

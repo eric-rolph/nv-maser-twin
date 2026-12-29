@@ -87,7 +87,15 @@ def _item_rows(basis: Basis, studies: list[Study], owners: dict[str, dict[str, s
     return rows
 
 
-def _requirement_rows(basis: Basis, studies: list[Study]) -> list[dict[str, Any]]:
+def _requirement_rows(
+    basis: Basis, studies: list[Study], owners: dict[str, dict[str, str]]
+) -> list[dict[str, Any]]:
+    """One row per requirement.
+
+    ``pass`` needs a passing, counting result from every simulation of this
+    repository that the basis names for the requirement; with fewer it is
+    ``partly proven`` and ``awaiting`` lists the simulations still to judge.
+    """
     results: dict[str, list[dict[str, Any]]] = {}
     for study in studies:
         for result in study.data.get("requirements", []):
@@ -107,12 +115,18 @@ def _requirement_rows(basis: Basis, studies: list[Study]) -> list[dict[str, Any]
         found = results.get(requirement.id, [])
         counting = [entry for entry in found if entry["counts"]]
         failed = [entry for entry in counting if entry["passed"] is False]
+        simulations = [i for i in requirement.verified_by if basis.validation[i].kind == "simulation"]
+        elsewhere = [
+            i for i in simulations if _owner(owners, i, "simulation").get("repository", "twin") != "twin"
+        ]
+        judged = {entry["item"] for entry in counting if entry["passed"] is not None}
+        awaiting = [i for i in simulations if i not in elsewhere and i not in judged]
         if any("waiver" not in entry for entry in failed):
             verdict = "not met"
         elif failed:
             verdict = "waived"
         elif any(entry["passed"] is True for entry in counting):
-            verdict = "pass"
+            verdict = "partly proven" if awaiting else "pass"
         elif counting:
             verdict = "recorded, not judged"
         else:
@@ -122,9 +136,9 @@ def _requirement_rows(basis: Basis, studies: list[Study]) -> list[dict[str, Any]
                 id=requirement.id, parameter=requirement.parameter, value=requirement.value,
                 tolerance=requirement.tolerance, unit=requirement.unit,
                 verified_by=list(requirement.verified_by),
-                simulations=[i for i in requirement.verified_by if basis.validation[i].kind == "simulation"],
+                simulations=simulations,
                 bench_tests=[i for i in requirement.verified_by if basis.validation[i].kind == "bench"],
-                verdict=verdict, results=found,
+                verdict=verdict, awaiting=awaiting, recorded_elsewhere=elsewhere, results=found,
             )
         )
     return rows
@@ -136,7 +150,7 @@ def build(root: Path, only: set[str] | None = None) -> dict[str, Any]:
     studies, problems = check(root, only)
     owners = read_owners(root)
     items = _item_rows(basis, studies, owners)
-    requirements = _requirement_rows(basis, studies)
+    requirements = _requirement_rows(basis, studies, owners)
     usable = [study for study in studies if study.data]
     simulations = [row for row in items if row["kind"] == "simulation"]
     verdicts = sorted({row["verdict"] for row in requirements})
