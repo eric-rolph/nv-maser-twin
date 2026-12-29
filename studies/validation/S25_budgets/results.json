@@ -1,0 +1,907 @@
+{
+ "id": "S25",
+ "title": "Partition budgets",
+ "quick": false,
+ "seed": null,
+ "inputs": {
+  "densities kg/m3": {
+   "value": {
+    "NdFeB, vendor": 7500.0,
+    "NdFeB, data sheet": 7600.0,
+    "copper": 8960.0,
+    "polycarbonate": 1200.0,
+    "laminate": 1850.0,
+    "glass-filled plastic": 1500.0,
+    "filled epoxy": [
+     2000.0,
+     2300.0,
+     2700.0
+    ],
+    "brass": 8500.0,
+    "PTFE": 2200.0,
+    "FEP": 2150.0,
+    "PVC": 1350.0,
+    "air": 1.2
+   },
+   "source": "NdFeB 7.5 g/cm3 (the cube vendor, via the system memo: 15.37 g per cube) and 7.6 g/cm3 (N52 data sheet read by the safety report); the others are handbook values (E)"
+  },
+  "plate_cube_edge_m": {
+   "value": 0.0127,
+   "source": "design_basis.yaml"
+  },
+  "plate_cube_count": {
+   "value": 64,
+   "source": "design_basis.yaml"
+  },
+  "plate_cubes_along_b0_count": {
+   "value": 8,
+   "source": "design_basis.yaml"
+  },
+  "plate_cubes_across_count": {
+   "value": 8,
+   "source": "design_basis.yaml"
+  },
+  "plate_pitch_m": {
+   "value": 0.01275,
+   "source": "design_basis.yaml"
+  },
+  "plate_mass_kg": {
+   "value": 0.9837,
+   "source": "design_basis.yaml"
+  },
+  "plate_mass_max_kg": {
+   "value": 1.0,
+   "source": "design_basis.yaml"
+  },
+  "sys_head_mass_max_kg": {
+   "value": 1.6,
+   "source": "design_basis.yaml"
+  },
+  "sys_head_mass_budget_kg": {
+   "value": 1.535,
+   "source": "design_basis.yaml"
+  },
+  "sys_head_mass_one_hand_guideline_kg": {
+   "value": 1.4,
+   "source": "design_basis.yaml"
+  },
+  "sys_head_power_avg_max_W": {
+   "value": 2.5,
+   "source": "design_basis.yaml"
+  },
+  "sys_head_power_avg_budget_W": {
+   "value": 1.8,
+   "source": "design_basis.yaml"
+  },
+  "sys_tether_length_m": {
+   "value": 2.0,
+   "source": "design_basis.yaml"
+  },
+  "sys_tether_mass_per_length_max_kg_per_m": {
+   "value": 0.3,
+   "source": "design_basis.yaml"
+  },
+  "sys_base_power_avg_max_W": {
+   "value": 50.0,
+   "source": "design_basis.yaml"
+  },
+  "sys_base_power_peak_max_W": {
+   "value": 600.0,
+   "source": "design_basis.yaml"
+  },
+  "sys_maser_module_power_budget_W": {
+   "value": 74.0,
+   "source": "design_basis.yaml"
+  },
+  "sys_maser_module_air_flow_min_m3_per_s": {
+   "value": 0.0125,
+   "source": "design_basis.yaml"
+  },
+  "sys_units": {
+   "value": [
+    "head",
+    "base_unit",
+    "maser_module"
+   ],
+   "source": "design_basis.yaml"
+  },
+  "sys_maser_in_imaging_path": {
+   "value": false,
+   "source": "design_basis.yaml"
+  },
+  "rf_average_power_limit_W": {
+   "value": 1.0,
+   "source": "design_basis.yaml"
+  },
+  "rf_peak_power_min_W": {
+   "value": 100.0,
+   "source": "design_basis.yaml"
+  },
+  "plate_larmor_Hz": {
+   "value": [
+    2936500.0,
+    2696500.0,
+    2441300.0,
+    2186000.0
+   ],
+   "source": "design_basis.yaml"
+  },
+  "grad_current_operating_max_A": {
+   "value": 8.0,
+   "source": "design_basis.yaml"
+  },
+  "grad_pulse_length_s": {
+   "value": 0.0003,
+   "source": "design_basis.yaml"
+  },
+  "grad_rise_time_max_s": {
+   "value": 3e-05,
+   "source": "design_basis.yaml"
+  },
+  "grad_driver_voltage_min_V": {
+   "value": 20.0,
+   "source": "design_basis.yaml"
+  },
+  "seq_repetition_time_s": {
+   "value": [
+    0.49,
+    0.473,
+    0.455,
+    0.437
+   ],
+   "source": "design_basis.yaml"
+  },
+  "mag_mass_kg": {
+   "value": 0.878,
+   "source": "design_basis.yaml"
+  },
+  "coil_turns_count": {
+   "value": 5,
+   "source": "design_basis.yaml"
+  },
+  "coil_radius_inner_m": {
+   "value": 0.009,
+   "source": "design_basis.yaml"
+  },
+  "coil_radius_outer_m": {
+   "value": 0.018,
+   "source": "design_basis.yaml"
+  },
+  "coil_wire_diameter_m": {
+   "value": 0.001,
+   "source": "design_basis.yaml"
+  },
+  "head_cover_thickness_m": {
+   "value": 0.0007,
+   "source": "design_basis.yaml"
+  },
+  "safe_wall_pole_end_min_m": {
+   "value": 0.005,
+   "source": "design_basis.yaml"
+  },
+  "safe_wall_other_faces_min_m": {
+   "value": 0.0026,
+   "source": "design_basis.yaml"
+  },
+  "rf_shield_copper_thickness_min_m": {
+   "value": 3.5e-05,
+   "source": "design_basis.yaml"
+  },
+  "rx_adc_bits_count": {
+   "value": 16,
+   "source": "design_basis.yaml"
+  },
+  "dimensions not in the YAML": {
+   "value": {
+    "housing": [
+     0.126,
+     0.118,
+     0.038
+    ],
+    "former": [
+     0.044,
+     0.005
+    ],
+    "board": [
+     0.082,
+     0.106
+    ],
+    "board_t": [
+     0.0006,
+     0.001,
+     0.001
+    ],
+    "fe_board": [
+     0.06,
+     0.045,
+     0.0016
+    ],
+    "tray_wall": 0.002,
+    "tether_on_hand": 0.4,
+    "tether_od": 0.013,
+    "base": [
+     0.3,
+     0.25,
+     0.12
+    ],
+    "maser": [
+     0.3,
+     0.45,
+     0.18
+    ]
+   },
+   "source": "housing about 126 x 118 x 38 mm and former 44 x 5 mm (DESIGN_BASIS.md 3.2); board 82 x 106 mm, front-end board 60 x 45 x 1.6 mm, tray 2 mm (safety report 4.2); 0.4 m of tether on the hand (REQ-SYS-002); base unit 300 x 250 x 120 mm and maser plate 300 x 450 mm (system memo 4.2)"
+  },
+  "RG400/U cable": {
+   "value": {
+    "mass": 0.0625,
+    "od": 0.00495,
+    "dielectric": 0.00295,
+    "shield": 0.00396,
+    "volts": 1900.0,
+    "loss_db_per_100ft_at_400MHz": 9.0
+   },
+   "source": "L: Fairview Microwave data sheet RG400-U, read in the PDF: 0.195 in, 0.042 lbs/ft [0.06 kg/m], 1,900 Vrms, PTFE 0.116 in, shield 0.156 in, 9 dB/100 ft at 0.4 GHz; other makers list 0.064 and 0.068 kg/m (search summaries)"
+  },
+  "console board": {
+   "value": {
+    "volts": 5.0,
+    "amps_max": 2.0,
+    "size": [
+     0.1068,
+     0.06,
+     0.0211
+    ],
+    "adc_msps": 122.88
+   },
+   "source": "L: Red Pitaya documentation page of the SDRlab 122-16: 5 V, 2 A maximum, 106.8 x 60.0 x 21.1 mm, 16 bit at 122.88 MS/s; no mass stated"
+  },
+  "head item list of the basis, g": {
+   "value": {
+    "magnet": 983.7,
+    "tray and lid": 85.3,
+    "joint film and adhesive": 8.0,
+    "coil": 3.0,
+    "former": 15.0,
+    "screen and cover insert": 6.0,
+    "RF foil and gradient board": 27.0,
+    "front-end board with can": 35.0,
+    "housing": 177.6,
+    "fasteners": 25.0,
+    "strain relief, wiring, sensors": 50.0,
+    "tether on the hand": 119.7
+   },
+   "source": "chief check c1 as printed in the safety report 4.2 and in DESIGN_BASIS.md 3.2"
+  },
+  "gradient windings: resistance ohm, inductance H": {
+   "value": [
+    {
+     "Gx": 0.98,
+     "Gy": 1.384
+    },
+    {
+     "Gx": 8.65e-06,
+     "Gy": 1.29e-05
+    }
+   ],
+   "source": "second verification, safety report (b06); the resistances are recomputed in S09"
+  },
+  "head dissipation outside the gradient board, W": {
+   "value": {
+    "coil and tank (the hardware limit)": 1.0,
+    "diode bias and loss of the passive switch": 0.35,
+    "preamplifier and line driver": 0.3,
+    "sensors": 0.05
+   },
+   "source": "system memo 4.2 (E); the first line is rf_average_power_limit_W"
+  },
+  "base unit items: mass kg, average W, peak W": {
+   "value": [
+    [
+     "console board",
+     0.25,
+     6.0,
+     10.0,
+     "L for the 10 W maximum; mass E"
+    ],
+    [
+     "RF power amplifier with blanking",
+     2.0,
+     15.0,
+     null,
+     "E: system memo for the 30 W part; the peak is computed below"
+    ],
+    [
+     "gradient amplifier, two channels used",
+     1.2,
+     10.0,
+     null,
+     "E: open GPA-FHDO design; the peak is computed below"
+    ],
+    [
+     "bias drivers",
+     0.1,
+     2.0,
+     2.0,
+     "E"
+    ],
+    [
+     "regulators and logic",
+     0.2,
+     2.0,
+     2.0,
+     "E"
+    ],
+    [
+     "isolated mains supplies, losses",
+     1.5,
+     6.0,
+     null,
+     "E: 88 % efficiency"
+    ],
+    [
+     "fan, inlet, filter, isolation of the data link",
+     0.4,
+     2.0,
+     2.0,
+     "E"
+    ],
+    [
+     "enclosure with holster",
+     2.2,
+     0.0,
+     0.0,
+     "E: 2 mm aluminium sheet"
+    ]
+   ],
+   "source": "system memo 4.2"
+  },
+  "RF amplifier efficiency at the peak, supply efficiency, gradient rail V": {
+   "value": [
+    0.45,
+    0.88,
+    16.0
+   ],
+   "source": "E: 45 % as the basis uses for the 100 W part (REQ-SYS-006); 16 V rail from the system memo"
+  },
+  "maser module items: mass kg, power W": {
+   "value": [
+    [
+     "magnet XA",
+     0.878,
+     0.0,
+     "basis"
+    ],
+    [
+     "jig and cradle",
+     0.45,
+     0.0,
+     "E"
+    ],
+    [
+     "shim tray",
+     0.05,
+     0.08,
+     "E"
+    ],
+    [
+     "lock coils",
+     0.48,
+     0.1,
+     "E"
+    ],
+    [
+     "copper can and stems",
+     0.126,
+     0.0,
+     "E"
+    ],
+    [
+     "two sinks with fans",
+     0.3,
+     2.0,
+     "E"
+    ],
+    [
+     "two pump heads with drivers",
+     0.7,
+     39.0,
+     "L via the system memo"
+    ],
+    [
+     "optics",
+     0.6,
+     0.0,
+     "E"
+    ],
+    [
+     "controller and driver board",
+     0.35,
+     6.0,
+     "E"
+    ],
+    [
+     "microwave chain",
+     0.9,
+     12.0,
+     "E"
+    ],
+    [
+     "second digitiser",
+     0.25,
+     6.0,
+     "E"
+    ],
+    [
+     "supply",
+     0.9,
+     9.0,
+     "E"
+    ],
+    [
+     "base plate and light-tight cover",
+     5.3,
+     0.0,
+     "E"
+    ]
+   ],
+   "source": "system memo 4.2, without the steel can that the basis removed from the first build"
+  },
+  "air: heat capacity J/kg/K, allowed rise K": {
+   "value": [
+    1005.0,
+    5.0
+   ],
+   "source": "handbook; 5 K from REQ-SYS-008"
+  }
+ },
+ "validation": [
+  {
+   "name": "mass of one cube from its volume and the vendor density (g)",
+   "reference": "vendor value 15.37 g quoted by the system memo",
+   "value": 15.3628725,
+   "expected": 15.37,
+   "error": 0.00046372804163951123,
+   "tolerance": 0.005,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "resistance of AWG 18 copper wire (mohm/m)",
+   "reference": "wire table",
+   "value": 20.885200662083435,
+   "expected": 20.95,
+   "error": 0.0030930471559219466,
+   "tolerance": 0.005,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "mass per metre of RG400 built up from its layers (kg/m)",
+   "reference": "data sheet 0.0625 kg/m; the same build-up is used for the braid and jacket of the tether",
+   "value": 0.06253650299289282,
+   "expected": 0.0625,
+   "error": 0.0005840478862850773,
+   "tolerance": 0.1,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "item list of the basis adds up to its head budget (kg)",
+   "reference": "sys_head_mass_budget_kg",
+   "value": 1.5352999999999999,
+   "expected": 1.535,
+   "error": 0.00019543973941365926,
+   "tolerance": 0.002,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "air flow for a 5 K rise at the power budget of the maser module (m3/s)",
+   "reference": "P / (rho c dT) against sys_maser_module_air_flow_min_m3_per_s",
+   "value": 0.012271973466003316,
+   "expected": 0.0125,
+   "error": 0.01824212271973477,
+   "tolerance": 0.03,
+   "relative": true,
+   "passed": true
+  }
+ ],
+ "requirements": [
+  {
+   "id": "REQ-SYS-001",
+   "quantity": "units of the partition",
+   "value": 3,
+   "unit": "-",
+   "limit": [
+    3,
+    3
+   ],
+   "comparison": "within",
+   "passed": true,
+   "note": "head, base unit, maser module; sys_maser_in_imaging_path is False"
+  },
+  {
+   "id": "REQ-SYS-001",
+   "quantity": "Nyquist frequency of the console over the highest Larmor frequency (direct sampling needs more than 1)",
+   "value": 20.92286735910097,
+   "unit": "-",
+   "limit": 1.0,
+   "comparison": ">=",
+   "passed": true,
+   "note": "no frequency conversion is needed between coil and digitiser"
+  },
+  {
+   "id": "REQ-SYS-002",
+   "quantity": "mass of the head with 0.4 m of tether, nominal, items of the basis recomputed from volumes and densities",
+   "value": 1.48065521015288,
+   "unit": "kg",
+   "limit": 1.6,
+   "comparison": "<=",
+   "passed": true,
+   "note": "lightest and heaviest build 1.368 and 1.593 kg"
+  },
+  {
+   "id": "REQ-SYS-002",
+   "quantity": "the same with the items the list of the basis leaves out, and a solid front as the thermal models assumed",
+   "value": 1.5850408250868553,
+   "unit": "kg",
+   "limit": 1.6,
+   "comparison": "<=",
+   "passed": true,
+   "note": "capacitor card, solid front, contact frame, ground electrode"
+  },
+  {
+   "id": "REQ-SYS-002",
+   "quantity": "head with the 7-along and the 6-along cassette in the same frame, nominal",
+   "value": [
+    1.37385567140288,
+    1.26705613265288
+   ],
+   "unit": "kg",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "information; the basis prints 1.39 and 1.24 kg, the one-hand guideline is 1.4 kg"
+  },
+  {
+   "id": "REQ-SYS-003",
+   "quantity": "sum of the average dissipation in the head",
+   "value": 1.8038645308924486,
+   "unit": "W",
+   "limit": 2.5,
+   "comparison": "<=",
+   "passed": true,
+   "note": "as a sum the limit is met; whether the face stays at 41 C with 2.5 W is the question of S09"
+  },
+  {
+   "id": "REQ-SYS-005",
+   "quantity": "mass per metre of the tether from its conductors, braid and jacket, nominal",
+   "value": 0.357341100784362,
+   "unit": "kg/m",
+   "limit": 0.3,
+   "comparison": "<=",
+   "passed": false,
+   "note": "0.302 kg/m without the overall braid"
+  },
+  {
+   "id": "REQ-SYS-005",
+   "quantity": "voltage the gradient driver needs for a 30 us edge at 8 A through the tether pair, larger of Gx and Gy",
+   "value": 15.455411548616164,
+   "unit": "V",
+   "limit": 20.0,
+   "comparison": "<=",
+   "passed": true,
+   "note": ""
+  },
+  {
+   "id": "REQ-SYS-005",
+   "quantity": "loss of one coaxial line at the highest station",
+   "value": 0.05059907171116992,
+   "unit": "dB",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "information"
+  },
+  {
+   "id": "REQ-SYS-006",
+   "quantity": "average power of the base unit",
+   "value": 43.0,
+   "unit": "W",
+   "limit": 50.0,
+   "comparison": "<=",
+   "passed": true,
+   "note": "RF amplifier gated off between pulses"
+  },
+  {
+   "id": "REQ-SYS-006",
+   "quantity": "peak power of the base unit with RF pulse and both gradient channels at once, 100 W amplifier at 45 %",
+   "value": 561.6161616161617,
+   "unit": "W",
+   "limit": 600.0,
+   "comparison": "<=",
+   "passed": true,
+   "note": "326 W if RF and gradient pulses never coincide, which is how the sequence of the basis runs"
+  },
+  {
+   "id": "REQ-SYS-008",
+   "quantity": "air flow for a 5 K rise at the summed power of the maser module",
+   "value": 44.28656716417911,
+   "unit": "m3/h",
+   "limit": 45.0,
+   "comparison": "<=",
+   "passed": true,
+   "note": "at 1.2 kg/m3; thinner air at altitude needs more"
+  },
+  {
+   "id": "REQ-SYS-008",
+   "quantity": "summed power of the maser module (the basis rounds it to its budget)",
+   "value": 74.18,
+   "unit": "W",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "information; budget 74 W"
+  }
+ ],
+ "outputs": {
+  "tether": {
+   "items_kg_per_m_low_nominal_high": {
+    "3 x RG400": [
+     0.1875,
+     0.1875,
+     0.20550000000000002
+    ],
+    "2 x twisted pair AWG 18": [
+     0.034919245183550995,
+     0.039179056326259544,
+     0.042443045429633196
+    ],
+    "small cores AWG 26 (ten signal, three supply)": [
+     0.018487597323955406,
+     0.024033876521142028,
+     0.024033876521142028
+    ],
+    "overall braid": [
+     0.0,
+     0.05573436694880579,
+     0.0866979041425868
+    ],
+    "jacket": [
+     0.04139362480369912,
+     0.050893800988154644,
+     0.06005468516602248
+    ]
+   },
+   "kg_per_m_low_nominal_high": [
+    0.2823004673112055,
+    0.357341100784362,
+    0.4187295112593845
+   ],
+   "kg_per_m_without_the_overall_braid": 0.3016067338355562,
+   "coax_loss_dB_at_the_highest_station": 0.05059907171116992,
+   "coax_peak_voltage_at_the_peak_power_V": 100.0,
+   "gradient_pair_resistance_ohm": 0.08354080264833373,
+   "gradient_pair_inductance_uH": 1.0315692278606055,
+   "voltage_for_the_gradient_edge_V": {
+    "Gx": 11.090078215282832,
+    "Gy": 15.455411548616164
+   },
+   "gradient_pair_peak_loss_W": 5.346611369493359
+  },
+  "head": {
+   "items_g_low_nominal_high": {
+    "magnet, 64 cubes": [
+     983.22384,
+     983.22384,
+     996.3334911999999,
+     "volume times 7.5 and 7.6 g/cm3"
+    ],
+    "tray and lid": [
+     42.123960000000025,
+     55.33182000000002,
+     68.80500000000004,
+     "2 mm floor and rim; lid of 0.3 or 1.0 mm laminate"
+    ],
+    "joint film and adhesive": [
+     2.5,
+     2.5,
+     8.0,
+     "E"
+    ],
+    "coil": [
+     2.9845683708894213,
+     2.9845683708894213,
+     2.9845683708894213,
+     "wire length times cross-section"
+    ],
+    "former, cast": [
+     14.539110146301066,
+     16.719976668246225,
+     19.62779869750644,
+     "44 x 5 mm disc at 2.0 to 2.7 g/cm3"
+    ],
+    "screen and cover insert": [
+     2.1,
+     2.1,
+     6.0,
+     "E"
+    ],
+    "RF foil and gradient board": [
+     14.545297599999998,
+     20.9773776,
+     20.9773776,
+     "35 um foil, tracks, 0.6 or 1.0 mm laminate"
+    ],
+    "front-end board with can": [
+     30.781999999999996,
+     30.781999999999996,
+     37.782,
+     "board, parts, 0.3 mm brass can"
+    ],
+    "housing": [
+     110.58416639999993,
+     153.09918719999985,
+     179.72513279999987,
+     "shell of 2.6 mm (pole ends 5.0 mm), cover 0.7 mm; 15 to 35 % more for grip, bosses and ribs"
+    ],
+    "fasteners": [
+     12.0,
+     20.0,
+     25.0,
+     "E, non-magnetic"
+    ],
+    "strain relief, wiring, sensors, reference coil": [
+     40.0,
+     50.0,
+     60.0,
+     "E"
+    ],
+    "tether on the hand": [
+     112.92018692448221,
+     142.9364403137448,
+     167.4918045037538,
+     "0.4 m of the tether computed above"
+    ]
+   },
+   "total_kg_low_nominal_high": [
+    1.3683031294416723,
+    1.48065521015288,
+    1.5927271731721493
+   ],
+   "basis_items_g": {
+    "magnet": 983.7,
+    "tray and lid": 85.3,
+    "joint film and adhesive": 8.0,
+    "coil": 3.0,
+    "former": 15.0,
+    "screen and cover insert": 6.0,
+    "RF foil and gradient board": 27.0,
+    "front-end board with can": 35.0,
+    "housing": 177.6,
+    "fasteners": 25.0,
+    "strain relief, wiring, sensors": 50.0,
+    "tether on the hand": 119.7
+   },
+   "not_in_the_list_of_the_basis_g_low_nominal_high": {
+    "capacitor card with contacts (one per depth station is plugged in)": [
+     8.0,
+     10.0,
+     17.0
+    ],
+    "solid front between cover and foil, whole face (what the thermal models assumed)": [
+     0.0,
+     69.38561493397525,
+     69.38561493397525
+    ],
+    "solid front over the board outline only": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "connector pair if the tether unplugs at the head": [
+     0.0,
+     0.0,
+     60.0
+    ],
+    "strap or contact frame against motion (risk R4)": [
+     0.0,
+     20.0,
+     40.0
+    ],
+    "ground-contact electrode and its lead (IF-01)": [
+     3.0,
+     5.0,
+     10.0
+    ]
+   },
+   "solid_front_over_the_board_outline_only_g": 43.02881493397524,
+   "total_with_the_missing_items_kg_low_nominal_high": [
+    1.3793031294416724,
+    1.5850408250868553,
+    1.7891127881061248
+   ],
+   "nominal_with_a_hollow_front_and_the_other_missing_items_kg": 1.51565521015288,
+   "cassettes_in_the_same_frame": {
+    "8 along": {
+     "magnet_kg": 0.98322384,
+     "head_kg_low_nominal_high": [
+      1.3683031294416723,
+      1.48065521015288,
+      1.5927271731721493
+     ],
+     "head_kg_if_housing_and_tray_shrink_with_the_cassette": 1.48065521015288
+    },
+    "7 along": {
+     "magnet_kg": 0.8603208600000001,
+     "head_kg_low_nominal_high": [
+      1.2528325069416724,
+      1.37385567140288,
+      1.4945987181721494
+     ],
+     "head_kg_if_housing_and_tray_shrink_with_the_cassette": 1.3323522301528798
+    },
+    "6 along": {
+     "magnet_kg": 0.73741788,
+     "head_kg_low_nominal_high": [
+      1.1373618844416724,
+      1.26705613265288,
+      1.3964702631721495
+     ],
+     "head_kg_if_housing_and_tray_shrink_with_the_cassette": 1.18404925015288
+    }
+   },
+   "volume_L": 0.5649839999999999,
+   "magnet_margin_to_its_limit_g": [
+    16.776160000000004,
+    3.666508800000088
+   ],
+   "power_W": {
+    "coil and tank (the hardware limit)": 1.0,
+    "diode bias and loss of the passive switch": 0.35,
+    "preamplifier and line driver": 0.3,
+    "sensors": 0.05,
+    "gradient board (one pulse of each axis per repetition, at the operating current)": 0.10386453089244851
+   },
+   "power_total_W": 1.8038645308924486,
+   "gradient_rms_current_A": 0.20960898543110068
+  },
+  "base_unit": {
+   "mass_kg": 7.8500000000000005,
+   "average_W": 43.0,
+   "peak_W_rf_and_gradients_together": 561.6161616161617,
+   "peak_W_rf_and_gradients_never_together": 326.1363636363636,
+   "rf_amplifier_peak_input_W": 222.22222222222223,
+   "gradient_amplifier_peak_input_W": 256.0,
+   "volume_L": 9.0,
+   "console_board_share_of_the_volume": 0.015023200000000004,
+   "average_W_if_the_rf_amplifier_is_a_class_A_part_that_is_not_gated": 172.0,
+   "head_and_base_W": 44.80386453089245
+  },
+  "maser_module": {
+   "mass_kg": 11.283999999999999,
+   "power_W": 74.18,
+   "volume_L": 24.3,
+   "air_flow_m3_per_h_for_5_K": 44.28656716417911,
+   "air_flow_m3_per_h_at_1600_m_altitude": 53.14388059701493,
+   "all_three_units_W": 118.98386453089246
+  }
+ },
+ "figures": [
+  "fig_budgets.png"
+ ],
+ "notes": [
+  "Budget, not measurement: densities and data-sheet values are literature, most masses of the base unit and of the maser module are engineering estimates taken from the system memo, and nothing has been weighed.",
+  "The 150 W of a class A amplifier that is not gated (24 V, about 6 A) is a figure from memory of the bring-up part's data sheet, which could not be opened: UNVERIFIED."
+ ],
+ "status": "requirement not met",
+ "basis_sha256": "537b3af19fe9f132fa8f5f7cf0e7946ca3c20aeb97ce30dce4d09e4a83a5482e",
+ "versions": {
+  "python": "3.13.17",
+  "numpy": "2.4.3"
+ },
+ "machine": "local",
+ "runtime_s": 0.5,
+ "command": "python studies/validation/S25_budgets/run.py"
+}
