@@ -56,12 +56,12 @@ before; a field is added, never renamed or dropped.
 | `outputs`, `figures`, `notes` | further numbers, the figure files, remarks |
 | `status` | `pass`, `requirement not met` or `solver not validated` |
 | `basis_sha256` | SHA-256 of `design_basis.yaml` with LF line endings |
-| `versions`, `machine`, `runtime_s`, `command` | how it was run |
+| `versions`, `machine`, `runtime_s`, `command` | how it was run; `rec.version(name, version)` adds a library or program that ran in another process |
 | `schema_version` (new) | 1 |
 | `package` (new) | the work package that wrote the study: `Record(..., package="vp-rfchain")` |
 | `solver` (new) | name and version: `rec.solver("ngspice", "42")` |
 | `compute` (new) | the compute class the basis plans for the item |
-| `input_hashes` (new) | SHA-256 of the script, of every study module it imported and of every file named with `rec.input_file(path)` |
+| `input_hashes` (new) | SHA-256 of the script, of every module it imported from `studies/`, `tests/` or `src/` of this tree (a solver ported into the package included; not the record keeping itself: `vp.py`, `collect.py`, `nv_maser.basis`, `nv_maser.results`) and of every file named with `rec.input_file(path)`. Name what the interpreter cannot see: data files, and the code of a program started as another process |
 | `bench_predictions` (new) | what the model predicts for a bench test: `rec.predict("T-V6", quantity, value, unit, tolerance)` |
 | `risks` (new) | what the study says about a risk of the register: `rec.risk("R3", "reduced", note)` |
 | `change_requests` (new) | change requests to the basis that the study gave rise to: `rec.change_request("CR-vp-rfchain-01", summary)` |
@@ -73,10 +73,12 @@ problem; `check S04 S11` looks at the named items and prints every row. A proble
 
 - a record that is malformed, sits in the folder of another item, or names a requirement, a key or
   a bench test the basis does not have;
-- a stale record: computed for another version of the design basis, or the script, a study module it
-  imported or a named input file changed since the run;
+- a stale record: computed for another version of the design basis, or the script, a module it
+  imported from `studies/`, `tests/` or `src/`, or a named input file changed since the run;
 - a record with only a quick run, or with a failed solver check;
-- a verdict that does not follow from the numbers beside it (the checker recomputes every row);
+- a verdict that does not follow from the numbers beside it (the checker recomputes every row), or a
+  `<=` or `>=` limit with a `limit_key` that is not the value of that key in the basis (one entry of
+  it, for a list). Record such a limit in the unit of the key;
 - a requirement that is not met without an entry in the study's `waivers.json`.
 
 `waivers.json` maps a requirement to the reason why the gate may pass meanwhile and where it is

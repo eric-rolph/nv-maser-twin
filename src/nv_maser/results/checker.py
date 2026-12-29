@@ -2,14 +2,16 @@
 
 A record counts only when it is well formed, was computed for the design
 basis and the input files as they are now, is a full run, its solver checks
-passed, its verdicts follow from its own numbers, and every requirement it
-does not meet has a reason in the study's ``waivers.json``. Anything else is
+passed, its verdicts follow from its own numbers, a limit that names a key
+of the basis is the value of that key, and every requirement it does not
+meet has a reason in the study's ``waivers.json``. Anything else is
 an open problem, and :func:`check` lists them all.
 """
 from __future__ import annotations
 
 import hashlib
 import json
+import math
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -45,14 +47,17 @@ _REQUIREMENT_ROW = ("id", "quantity", "value", "unit", "limit", "comparison", "p
 
 # Kinds of problem. A record with one of the first group proves nothing.
 MALFORMED = "malformed"
+#: An input file of the record (its script, a module it imported, a named file) changed or is gone.
 STALE = "stale"
+#: The record was computed for another issue of the design basis.
+STALE_BASIS = "stale basis"
 QUICK = "quick run"
 SOLVER = "solver check"
 INCONSISTENT = "inconsistent"
 NOT_MET = "requirement not met"
 UNKNOWN = "unknown identifier"
 MISSING = "no record"
-BLOCKING = (MALFORMED, STALE, QUICK, SOLVER, INCONSISTENT)
+BLOCKING = (MALFORMED, STALE, STALE_BASIS, QUICK, SOLVER, INCONSISTENT)
 #: Verdict of a sound record whose requirement rows only inform: it proves nothing yet.
 NOTHING_JUDGED = "recorded, nothing judged"
 
@@ -87,9 +92,10 @@ class Study:
     def verdict(self) -> str:
         """One word for the manifest."""
         kinds = {problem.kind for problem in self.problems}
-        for kind in (MALFORMED, STALE, SOLVER, INCONSISTENT, QUICK, UNKNOWN, NOT_MET):
+        for kind in (MALFORMED, STALE, STALE_BASIS, SOLVER, INCONSISTENT, QUICK, UNKNOWN, NOT_MET):
             if kind in kinds:
-                return {SOLVER: "solver not validated", QUICK: "quick run only"}.get(kind, kind)
+                words = {SOLVER: "solver not validated", QUICK: "quick run only", STALE_BASIS: STALE}
+                return words.get(kind, kind)
         verdicts = [row["passed"] for row in self.data["requirements"]]
         if any(verdict is False for verdict in verdicts):
             return "pass with waivers"
@@ -201,6 +207,25 @@ def _consistency_problems(data: dict[str, Any]) -> list[str]:
     return problems
 
 
+def _limit_problem(row: dict[str, Any], basis: Basis) -> str | None:
+    """A limit that names a key of the basis must be the value of that key.
+
+    Compared for ``<=`` and ``>=`` rows with one number as the limit: it is
+    the value of the key, or one entry of it when the key holds a list. A
+    ``within`` range is built around a key and is not compared.
+    """
+    key, limit = row.get("limit_key"), row["limit"]
+    if key is None or key not in basis or row["comparison"] not in ("<=", ">=") or not _is_number(limit):
+        return None
+    value = basis[key]
+    entries = list(value) if isinstance(value, tuple) else [value]
+    if not all(_is_number(entry) for entry in entries):
+        return None
+    if any(math.isclose(limit, entry, rel_tol=1e-9, abs_tol=0.0) for entry in entries):
+        return None
+    return f"{row['id']}: the limit {limit} is said to be {key}, which is {value} in the design basis"
+
+
 def _read_waivers(folder: Path) -> tuple[dict[str, str], str | None]:
     path = folder / "waivers.json"
     try:
@@ -249,8 +274,9 @@ def read_study(path: Path, root: Path, basis: Basis, same_basis: set[str] | None
     planned = basis.validation.get(study.item)
     if planned is None or planned.kind != "simulation":
         problem(UNKNOWN, f"{study.item} is not a simulation of the design basis")
-    if data["basis_sha256"] not in (same_basis or _same_basis_hashes(root)):
-        problem(STALE, "computed for another version of design_basis.yaml; run it again")
+    current_basis = data["basis_sha256"] in (same_basis or _same_basis_hashes(root))
+    if not current_basis:
+        problem(STALE_BASIS, "computed for another version of design_basis.yaml; run it again")
     for name, recorded in sorted(study.data["input_hashes"].items()):
         file = root / name
         if not file.is_file():
@@ -276,6 +302,10 @@ def read_study(path: Path, root: Path, basis: Basis, same_basis: set[str] | None
         key = row.get("limit_key")
         if key is not None and key not in basis:
             problem(UNKNOWN, f"{row['id']}: the limit names the key {key!r}, which is not a parameter")
+        # The limits of a record for another issue of the basis are those of that issue.
+        wrong_limit = _limit_problem(row, basis) if current_basis else None
+        if wrong_limit:
+            problem(INCONSISTENT, wrong_limit)
         if row["passed"] is False and row["id"] not in waivers:
             problem(
                 NOT_MET,

@@ -69,9 +69,10 @@ class TestStaleness:
         changed["plate_mass_max_kg"] = 1.1
         tree.write_basis(changed)
         study, problems = _one(tree)
-        assert _kinds(problems) == [checker.STALE]
+        assert _kinds(problems) == [checker.STALE_BASIS]
         assert "another version of design_basis.yaml" in str(problems[0])
         assert not study.counts and study.verdict == "stale"
+        assert checker.STALE_BASIS in checker.BLOCKING and checker.STALE_BASIS != checker.STALE
 
     def test_only_the_line_endings_of_the_basis_changed_is_not_stale(self, tree):
         tree.passing()
@@ -227,6 +228,47 @@ class TestVerdictsMustFollowFromTheNumbers:
         assert "REQ-BBB-001: unknown comparison '<'" not in texts  # the row is REQ-AAA-001 in S01
         assert "REQ-AAA-001: unknown comparison '<'" in texts
         assert "REQ-AAA-001: value 0.9 cannot be compared with 3.0" in texts
+
+
+class TestALimitIsTheValueOfTheKeyItNames:
+    """A row said its limit was plate_mass_max_kg and carried the value of another key."""
+
+    def _record(self, tree, **row):
+        record = tree.record()
+        arguments = dict(value=0.9, unit="kg", limit=1.0, comparison="<=", key="plate_mass_max_kg")
+        arguments.update(row)
+        record.require("REQ-AAA-001", "the quantity", **arguments)
+        record.write()
+        return _one(tree)
+
+    def test_the_value_of_the_key_is_accepted(self, tree):
+        assert self._record(tree)[1] == []
+        assert self._record(tree, limit=1, comparison=">=", value=2)[1] == []
+
+    def test_another_number_under_the_name_of_the_key_is_caught(self, tree):
+        study, (problem,) = self._record(tree, limit=1.5)
+        assert problem.kind == checker.INCONSISTENT and not study.counts
+        assert problem.text == (
+            "REQ-AAA-001: the limit 1.5 is said to be plate_mass_max_kg, which is 1.0 in the design basis"
+        )
+
+    def test_a_limit_from_a_list_must_be_one_of_its_entries(self, tree):
+        assert self._record(tree, value=0.004, unit="m", limit=0.01, key="plate_depth_m")[1] == []
+        (problem,) = self._record(tree, value=0.004, unit="m", limit=0.02, key="plate_depth_m")[1]
+        assert problem.kind == checker.INCONSISTENT
+        assert "the limit 0.02 is said to be plate_depth_m, which is (0.005, 0.01)" in problem.text
+
+    def test_a_range_built_around_a_key_is_not_compared(self, tree):
+        """`within` limits are derived from the key (a tolerance band), not equal to it."""
+        assert self._record(tree, limit=(0.8, 0.95), comparison="within")[1] == []
+
+    def test_a_record_for_another_issue_of_the_basis_is_stale_and_nothing_more(self, tree):
+        """Its limits are those of the basis it was computed for."""
+        self._record(tree)
+        changed = copy.deepcopy(BASIS)
+        changed["plate_mass_max_kg"] = 1.1
+        tree.write_basis(changed)
+        assert _kinds(_one(tree)[1]) == [checker.STALE_BASIS]
 
 
 class TestMalformedRecords:

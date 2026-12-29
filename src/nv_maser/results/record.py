@@ -46,8 +46,11 @@ COMPARISONS = ("<=", ">=", "within", "info")
 #: The folder of the validation studies, relative to the root of the source tree.
 STUDIES = "studies/validation"
 BASIS_RELATIVE_PATH = _basis_loader.SOURCE_RELATIVE_PATH
-#: Shared helpers of the study folder: infrastructure, not an input of any one study.
-_INFRASTRUCTURE = ("vp.py", "collect.py")
+#: Folders of the source tree whose modules, once a study has imported them, are inputs of its result.
+HASHED_FOLDERS = ("studies", "tests", "src")
+#: What the record keeping itself loads in every study: infrastructure, not an input of any one of them.
+_INFRASTRUCTURE_FILES = (f"{STUDIES}/vp.py", f"{STUDIES}/collect.py", "src/nv_maser/__init__.py")
+_INFRASTRUCTURE_FOLDERS = ("src/nv_maser/basis/", "src/nv_maser/results/")
 _T0 = time.time()
 
 
@@ -97,6 +100,16 @@ def basis_sha256(root: Path | None = None) -> str:
 def file_sha256(path: Path) -> str:
     """SHA-256 of a file with LF line endings, the same in every checkout."""
     return lf_sha256(path.read_bytes())
+
+
+def is_infrastructure(relative_path: str) -> bool:
+    """True for the modules every study loads through the record keeping.
+
+    The helpers of the study folder, the loader of the design basis and this
+    package are the same for every study; the design basis itself is in the
+    record by its hash. Hashing them would make every record stale at once.
+    """
+    return relative_path in _INFRASTRUCTURE_FILES or relative_path.startswith(_INFRASTRUCTURE_FOLDERS)
 
 
 def plain(x: Any) -> Any:
@@ -160,6 +173,7 @@ class Record:
         self.folder = self.script.parent
         self.root = root if root is not None else repo_root(self.folder)
         self._input_files: dict[str, Path] = {}
+        self._versions: dict[str, str] = {}
         self.data: dict[str, Any] = dict(
             schema_version=SCHEMA_VERSION, id=item, title=title, package=package, quick=bool(quick),
             seed=seed, solver=None, compute=None, inputs={}, input_hashes={}, validation=[],
@@ -176,8 +190,10 @@ class Record:
         """A file the result depends on. Its hash goes into the record; when the
         file changes, the record is stale and the study has to run again.
 
-        The script itself and the study modules it imports are added without
-        being named.
+        The script itself and every module it imported from ``studies/``,
+        ``tests/`` or ``src/`` of this source tree are added without being
+        named. Name what the interpreter cannot see: data files, and the
+        code of a program started as another process.
         """
         file = Path(path).resolve()
         if not file.is_file():
@@ -187,6 +203,14 @@ class Record:
     def solver(self, name: str, version: str = "") -> None:
         """The solver behind the numbers, with its version."""
         self.data["solver"] = dict(name=name, version=str(version))
+
+    def version(self, name: str, version: Any) -> None:
+        """The version of a library or program that ran in another process.
+
+        What this process imported (numpy, scipy, magpylib, ...) is recorded
+        without being named.
+        """
+        self._versions[name] = str(version)
 
     # ── what was checked and found ───────────────────────────────────────────
     def validate(self, name: str, value: float, expected: float, tolerance: float, reference: str = "",
@@ -246,17 +270,25 @@ class Record:
         except ValueError:
             raise ResultsError(f"{path} is outside the source tree {self.root}") from None
 
-    def _imported_study_modules(self) -> dict[str, Path]:
-        """Modules loaded from studies/ of this tree: the study's own libraries."""
-        studies = (self.root / "studies").resolve()
+    def _imported_modules(self) -> dict[str, Path]:
+        """Modules loaded from studies/, tests/ or src/ of this tree: the code behind the result.
+
+        A solver that was ported into the package is as much an input of a
+        record as a library beside the study's script.
+        """
+        root = self.root.resolve()
+        folders = [root / name for name in HASHED_FOLDERS]
         found: dict[str, Path] = {}
         for module in list(sys.modules.values()):
             name = getattr(module, "__file__", None)
             if not name or not str(name).endswith(".py"):
                 continue
             file = Path(name).resolve()
-            if studies in file.parents and file.is_file() and file.name not in _INFRASTRUCTURE:
-                found[self._relative(file)] = file
+            if not file.is_file() or not any(folder in file.parents for folder in folders):
+                continue
+            relative = file.relative_to(root).as_posix()
+            if not is_infrastructure(relative):
+                found[relative] = file
         return found
 
     def _compute_class(self) -> str | None:
@@ -271,7 +303,8 @@ class Record:
         for mod in ("numpy", "scipy", "magpylib", "skfem", "qutip", "nv_maser"):
             if mod in sys.modules:
                 versions[mod] = getattr(sys.modules[mod], "__version__", "?")
-        files = {**self._imported_study_modules(), **self._input_files}
+        versions.update(self._versions)
+        files = {**self._imported_modules(), **self._input_files}
         if self.script.is_file():
             files[self._relative(self.script)] = self.script
         try:

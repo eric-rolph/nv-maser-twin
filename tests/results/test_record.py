@@ -117,6 +117,79 @@ class TestWhatIsWritten:
         assert _read(tree.record().write(machine="workstation"))["machine"] == "workstation"
 
 
+PACKAGE_STUDY = """
+    import sys
+    from pathlib import Path
+
+    ROOT = Path(__file__).resolve().parents[3]
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    sys.path.insert(0, str(ROOT / "src"))
+    sys.path.insert(0, str(ROOT))
+    from solverpkg import model
+    from tests import shared_reference
+    from vp import Record
+
+    rec = Record("S01", "A study that uses a solver of the package", __file__)
+    rec.version("ngspice", "42")
+    rec.validate("closed form", value=model.TWO, expected=shared_reference.TWO, tolerance=1e-3)
+    rec.write()
+"""
+
+
+class TestTheCodeAResultDependsOn:
+    """A record hashed the modules it imported from studies/ only. A study that used a
+    solver of the package, or a module of the tests, stayed current when that code changed."""
+
+    def _study(self, tree):
+        for folder in ("src/solverpkg", "tests"):
+            (tree.root / folder).mkdir(parents=True)
+            (tree.root / folder / "__init__.py").write_text("", encoding="utf-8")
+        (tree.root / "src/solverpkg/model.py").write_text("TWO = 2.0\n", encoding="utf-8", newline="\n")
+        (tree.root / "tests/shared_reference.py").write_text("TWO = 2.0\n", encoding="utf-8", newline="\n")
+        script = tree.script("S01_first", PACKAGE_STUDY)
+        done = tree.run(script)
+        assert done.returncode == 0, done.stderr
+        return script
+
+    def test_imported_modules_of_the_package_and_of_the_tests_are_inputs(self, tree):
+        script = self._study(tree)
+        assert sorted(_read(script.parent / "results.json")["input_hashes"]) == [
+            "src/solverpkg/__init__.py", "src/solverpkg/model.py",
+            "studies/validation/S01_first/run.py",
+            "tests/__init__.py", "tests/shared_reference.py",
+        ]
+        assert results.check(tree.root)[1] == []
+
+    @pytest.mark.parametrize("changed", ["src/solverpkg/model.py", "tests/shared_reference.py"])
+    def test_a_change_of_such_a_module_makes_the_record_stale(self, tree, changed):
+        self._study(tree)
+        (tree.root / changed).write_text("TWO = 2.0  # a faster formula\n", encoding="utf-8", newline="\n")
+        (problem,) = results.check(tree.root)[1]
+        assert problem.kind == "stale"
+        assert problem.text == f"input {changed} changed since the run; run it again"
+
+    def test_what_the_record_keeping_itself_loads_is_not_an_input(self):
+        """Every study loads these; hashing them would make every record stale at once."""
+        for path in (
+            "studies/validation/vp.py", "studies/validation/collect.py", "src/nv_maser/__init__.py",
+            "src/nv_maser/results/record.py", "src/nv_maser/basis/_loader.py",
+        ):
+            assert record_module.is_infrastructure(path), path
+        for path in (
+            "src/nv_maser/constants.py", "src/nv_maser/physics/__init__.py",
+            "studies/validation/S01_first/helper.py", "tests/_pins.py", "src/nv_maser/results_extra.py",
+        ):
+            assert not record_module.is_infrastructure(path), path
+
+    def test_versions_of_what_ran_in_another_process_can_be_named(self, tree):
+        record = tree.record()
+        record.version("magpylib", "5.1.1")
+        record.version("ngspice", 42)
+        versions = _read(record.write())["versions"]
+        assert (versions["magpylib"], versions["ngspice"]) == ("5.1.1", "42")
+        assert versions["python"]
+
+
 class TestSolverChecks:
     def test_relative_error_against_the_expected_value(self, tree):
         record = tree.record()
