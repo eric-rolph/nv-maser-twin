@@ -1,10 +1,19 @@
-"""Physics regression tests: validate simulation outputs against published
-experimental values from the four source papers.
+"""Physics regression tests of the legacy models: closed-form limits, scaling
+laws and qualitative dynamics.
 
-These tests verify that the simulation reproduces *fundamental physical
-relationships* — not just internal self-consistency, but calibration against
-real measurements from peer-reviewed literature.  Each test class documents
-exactly which paper it targets and what quantity it validates.
+These tests do NOT pin the models against published measurements. The file
+used to say so, but the tests that carried a published number were identities
+(a loop gain derived from the two published Q values and fed back, a formula
+re-typed as its own expected value) or bare thresholds ("> 1" where the paper
+gives 14.6 and the model 107). Those nine tests were deleted on 2026-12-29
+(audit of 2026-12-28, engineering quality 7). Pins against published devices,
+with tolerances, belong to the packages that replace these models
+(twin-maser-core, twin-resonator, twin-magnet-xa).
+
+What remains checks what it says: the value of a formula at a point where it
+is known in closed form, how a result scales, and how two runs compare. The
+papers below are the sources of the formulas and of the parameter sets, not
+of expected values.
 
 References
 ──────────
@@ -67,14 +76,6 @@ class TestWang2024QBoost:
     Formula: Q_eff = Q₀ / (1 − G_loop)
     """
 
-    def test_q_boost_reproduces_wang_2024_measurement(self) -> None:
-        """Round-trip: derive G_loop from Wang's published Q₀ and Q_eff,
-        then verify compute_effective_q returns the same Q_eff exactly."""
-        Q0 = 11_000       # Wang 2024 unloaded Q
-        Q_eff = 650_000   # Wang 2024 Q-boosted
-        G_loop = 1.0 - Q0 / Q_eff  # ≈ 0.98308
-        cfg = MaserConfig(cavity_q=Q0, q_boost_gain=G_loop)
-        assert compute_effective_q(cfg) == pytest.approx(Q_eff, rel=1e-9)
 
     def test_q_boost_zero_gain_is_identity(self) -> None:
         """With no feedback (G=0), Q_eff = Q₀."""
@@ -158,16 +159,6 @@ class TestWang2024NoiseTemperature:
         ]
         for i in range(len(T_a_values) - 1):
             assert T_a_values[i] < T_a_values[i + 1]
-
-    def test_small_q_magnetic_gives_small_noise(self) -> None:
-        """When Q_m << Q₀, T_a ≈ (Q_m/Q₀) × T_bath ≈ 0."""
-        T_a = compute_maser_noise_temperature(
-            q_magnetic=1,
-            cavity_q=10_000,
-            bath_temperature_k=300.0,
-            spin_temperature_k=0.0,
-        )
-        assert T_a == pytest.approx(300.0 * 1 / 9_999, rel=1e-4)
 
 
 # ── Beer-Lambert absorption (optical pump) ────────────────────────
@@ -345,19 +336,6 @@ class TestKersten2026DipolarRefilling:
         p_recovered = stretched_exponential_refill(p0, p_eq, T_r, T_r, alpha=0.5)
         assert float(p_recovered[0]) == pytest.approx(1.0 - math.exp(-1.0), rel=1e-9)
 
-    def test_alpha_one_recovers_standard_exponential(self) -> None:
-        """α = 1 is the simple exponential: p(dt) = p_eq − (p_eq − p0) × e^{−dt/T_r}.
-
-        This is the non-dipolar (T₁-limited) baseline; verifying α=1
-        reproduces the standard ODE result prevents regression in the α path.
-        """
-        p0 = np.zeros(1)
-        p_eq = np.ones(1)
-        T_r = 11.6e-6
-        dt = 3.0 * T_r
-        p_recovered = stretched_exponential_refill(p0, p_eq, dt, T_r, alpha=1.0)
-        expected = 1.0 - math.exp(-dt / T_r)
-        assert float(p_recovered[0]) == pytest.approx(expected, rel=1e-9)
 
     def test_already_equilibrated_no_change(self) -> None:
         """When p(t) = p_eq, refilling makes no change (fixed point)."""
@@ -380,15 +358,6 @@ class TestNVTransitionFrequency:
     with this measurement to within 0.14%.
     """
 
-    def test_lower_transition_exact_formula_50_mt(self) -> None:
-        """ν− = D − γe × B₀ at 50 mT reproduces the analytical formula."""
-        b_field = np.array([[0.050]], dtype=np.float32)
-        cfg = NVConfig()
-        _, nu_minus = transition_frequencies(b_field, cfg)
-        expected_ghz = (
-            cfg.zero_field_splitting_ghz - cfg.gamma_e_ghz_per_t * 0.050
-        )
-        assert float(nu_minus[0, 0]) == pytest.approx(expected_ghz, rel=1e-6)
 
     def test_default_cavity_frequency_matches_transition(self) -> None:
         """Default cavity_frequency_ghz is within 0.5% of ν− at 50 mT."""
@@ -484,19 +453,6 @@ class TestCooperativityScaling:
         )
         assert r2.cooperativity == pytest.approx(r1.cooperativity * 2, rel=0.01)
 
-    def test_above_threshold_for_default_params(
-        self,
-        nv_cfg: NVConfig,
-        maser_cfg: MaserConfig,
-        cavity_cfg: CavityConfig,
-    ) -> None:
-        """Default parameters should yield C >> 1 (well above maser threshold).
-
-        Real NV masers have been demonstrated, so our default config should
-        represent a working device.
-        """
-        c = self._cooperativity(nv_cfg, maser_cfg, cavity_cfg)
-        assert c > 1.0
 
     def test_reducing_gain_budget_reduces_cooperativity(
         self,
@@ -605,16 +561,6 @@ class TestKersten2026BurstDynamics:
             stretch_exponent=0.5,
         )
 
-    def test_above_threshold(self) -> None:
-        """Kersten config should be well above maser threshold (C >> 1)."""
-        nv = self._kersten_nv()
-        mc = self._kersten_maser()
-        cc = self._kersten_cavity()
-        sw_hz = 1.0 / (math.pi * nv.t2_star_us * 1e-6)
-        result = compute_full_threshold(nv, mc, cc, gain_budget=1.0,
-                                        spin_linewidth_hz=sw_hz)
-        assert result.cooperativity > 1.0
-        assert result.masing
 
     def test_spectral_hole_burned(self) -> None:
         """Above-threshold Kersten system should burn a spectral hole at Δ=0."""
@@ -631,27 +577,6 @@ class TestKersten2026BurstDynamics:
         final_profile = result.inversion_profile[-1, :]
         assert final_profile[centre] < final_profile[0]
 
-    def test_dipolar_enables_sustained_masing(self) -> None:
-        """With dipolar refilling, masing should be sustained (CW or pulsed).
-
-        At high cooperativity (C >> 1), dipolar refilling prevents spectral
-        hole depletion from killing the gain, so the system reaches a
-        steady-state with significant photon population.
-        """
-        nv = self._kersten_nv()
-        mc = self._kersten_maser()
-        cc = self._kersten_cavity()
-        sp = self._kersten_spectral()
-        dp = self._kersten_dipolar()
-        mb = MaxwellBlochConfig(enable=True, t_max_us=200.0, n_time_points=2000)
-
-        result = solve_spectral_maxwell_bloch(nv, mc, cc, mb, sp, dp)
-
-        # Sustained masing: steady-state photon number well above vacuum
-        assert result.steady_state_photons > 1e-6, (
-            f"Dipolar refilling should sustain masing, "
-            f"got steady_state_photons={result.steady_state_photons:.2e}"
-        )
 
     def test_dipolar_prevents_masing_death(self) -> None:
         """Without dipolar refilling, masing dies after spectral hole burns;
@@ -676,17 +601,6 @@ class TestKersten2026BurstDynamics:
             f"ratio={ratio:.2e}"
         )
 
-    def test_output_power_positive(self) -> None:
-        """Superradiant system should emit non-zero output power."""
-        nv = self._kersten_nv()
-        mc = self._kersten_maser()
-        cc = self._kersten_cavity()
-        sp = self._kersten_spectral()
-        dp = self._kersten_dipolar()
-        mb = MaxwellBlochConfig(enable=True, t_max_us=100.0, n_time_points=500)
-
-        result = solve_spectral_maxwell_bloch(nv, mc, cc, mb, sp, dp)
-        assert result.output_power_w > 0
 
     def test_photon_number_amplified(self) -> None:
         """Photon number should be amplified by many orders of magnitude
@@ -732,18 +646,3 @@ class TestKersten2026BurstDynamics:
             f"On-resonance inversion never increases — dipolar "
             f"refilling ineffective ({n_increasing} increasing steps)"
         )
-
-    def test_cooperativity_in_expected_range(self) -> None:
-        """Spectral MB cooperativity for Kersten config should be order-of-magnitude
-        consistent with published C = 14.6."""
-        nv = self._kersten_nv()
-        mc = self._kersten_maser()
-        cc = self._kersten_cavity()
-        sp = self._kersten_spectral()
-        mb = MaxwellBlochConfig(enable=True, t_max_us=20.0, n_time_points=100)
-
-        result = solve_spectral_maxwell_bloch(nv, mc, cc, mb, sp)
-
-        # Our mean-field model with different fill/mode params won't match
-        # exactly, but cooperativity should be > 1 (masing regime)
-        assert result.cooperativity > 1.0
