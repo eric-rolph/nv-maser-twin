@@ -182,14 +182,14 @@ With the silver shield, the concentrator, a 20× Q-boost and 10 K system noise, 
 
 ## Physics regression tests
 
-`tests/test_physics_regression.py` checks closed-form limits, scaling laws and qualitative dynamics of the models. It does not pin them against published numbers: the nine tests that claimed to were identities or bare thresholds and were removed on 2026-12-29. It has 26 tests in 7 classes:
+`tests/test_physics_regression.py` checks closed-form limits, scaling laws and qualitative dynamics of the models. It does not pin them against published numbers: the eight tests that claimed to were identities or bare thresholds and were removed on 2026-12-29. It has 27 tests in 7 classes:
 
 | Quantity checked | Source | Test class |
 |---|---|---|
 | Electronic feedback: Q₀/(1−G) scales with Q₀ and rises with the loop gain | Wang et al. 2024 | `TestWang2024QBoost` |
 | Amplifier noise at its analytical limits | Wang et al. 2024, Eq. 4 | `TestWang2024NoiseTemperature` |
 | Absorbed light follows P·(1−e^(−αd)) | General | `TestBeerLambertAbsorption` |
-| Dipolar refilling is a stretched exponential, α = 0.5 | Kersten et al. 2026 | `TestKersten2026DipolarRefilling` |
+| Dipolar refilling is a stretched exponential, α = 0.5, and a plain exponential at α = 1 | Kersten et al. 2026 | `TestKersten2026DipolarRefilling` |
 | ν₋ = D − γₑB₀ matches the default cavity at 50 mT | Long et al. 2025 | `TestNVTransitionFrequency` |
 | Cooperativity scales with Q and T₂*, and with the gain budget | All | `TestCooperativityScaling` |
 | Hole burning and dipolar refilling in a parameter set like that of the paper | Kersten et al. 2026 | `TestKersten2026BurstDynamics` |

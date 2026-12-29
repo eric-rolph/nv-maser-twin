@@ -5,7 +5,7 @@ These tests do NOT pin the models against published measurements. The file
 used to say so, but the tests that carried a published number were identities
 (a loop gain derived from the two published Q values and fed back, a formula
 re-typed as its own expected value) or bare thresholds ("> 1" where the paper
-gives 14.6 and the model 107). Those nine tests were deleted on 2026-12-29
+gives 14.6 and the model 107). Those eight tests were deleted on 2026-12-29
 (audit of 2026-12-28, engineering quality 7). Pins against published devices,
 with tolerances, belong to the packages that replace these models
 (twin-maser-core, twin-resonator, twin-magnet-xa).
@@ -75,7 +75,6 @@ class TestWang2024QBoost:
 
     Formula: Q_eff = Q₀ / (1 − G_loop)
     """
-
 
     def test_q_boost_zero_gain_is_identity(self) -> None:
         """With no feedback (G=0), Q_eff = Q₀."""
@@ -336,6 +335,19 @@ class TestKersten2026DipolarRefilling:
         p_recovered = stretched_exponential_refill(p0, p_eq, T_r, T_r, alpha=0.5)
         assert float(p_recovered[0]) == pytest.approx(1.0 - math.exp(-1.0), rel=1e-9)
 
+    def test_alpha_one_recovers_standard_exponential(self) -> None:
+        """alpha = 1 is the plain exponential: after three refilling times
+        1 - e^-3 = 0.950213 of the hole is refilled.
+
+        The only pin of the alpha = 1 limit away from dt = T_r, where every
+        exponent gives the same value. Restored after the review: a mutant
+        that capped the exponent at 0.9 passed the whole suite without it.
+        """
+        p0 = np.zeros(1)
+        p_eq = np.ones(1)
+        T_r = 11.6e-6
+        p_recovered = stretched_exponential_refill(p0, p_eq, 3.0 * T_r, T_r, alpha=1.0)
+        assert float(p_recovered[0]) == pytest.approx(0.950212931632136, rel=1e-9)
 
     def test_already_equilibrated_no_change(self) -> None:
         """When p(t) = p_eq, refilling makes no change (fixed point)."""
@@ -357,7 +369,6 @@ class TestNVTransitionFrequency:
     The default cavity_frequency_ghz = 1.47 GHz (50 mT) is consistent
     with this measurement to within 0.14%.
     """
-
 
     def test_default_cavity_frequency_matches_transition(self) -> None:
         """Default cavity_frequency_ghz is within 0.5% of ν− at 50 mT."""
