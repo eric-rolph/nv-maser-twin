@@ -22,10 +22,13 @@ SI units; z = 0 is the skin.
 """
 from __future__ import annotations
 
+import hashlib
+
 import numpy as np
 from scipy import linalg, sparse
 
 MU0 = 1.25663706127e-6
+_NULL_SPACES: dict = {}
 
 
 # --------------------------------------------------------------------------- box potential and the table
@@ -159,10 +162,10 @@ class Body:
             div = np.zeros((len(cells), len(fidx)))
             div[rows[:, 0], np.arange(len(fidx))] = -1.0  # current leaves the lower cell
             div[rows[:, 1], np.arange(len(fidx))] = 1.0
-            key = (div.shape, div.tobytes())
-            if not hasattr(self, "_ns") or self._ns[0] != key:
-                self._ns = (key, linalg.null_space(div))
-            ns = self._ns[1]
+            key = (div.shape, hashlib.sha256(div.tobytes()).hexdigest())
+            if key not in _NULL_SPACES:                   # the same for every cube, and for every body of the same shape
+                _NULL_SPACES[key] = linalg.null_space(div)
+            ns = _NULL_SPACES[key]
             cols.append((fidx, ns))
         n_loop = sum(ns.shape[1] for _, ns in cols)
         rows, colsi, vals, j0 = [], [], [], 0

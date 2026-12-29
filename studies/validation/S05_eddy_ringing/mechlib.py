@@ -47,7 +47,9 @@ def plate_modes(lx, ly, thickness, young, poisson, density, n_modes=12, support=
         free_dofs = np.setdiff1d(free_dofs, basis.get_dofs().nodal["u"])
     kf, mf = k[free_dofs][:, free_dofs], m[free_dofs][:, free_dofs]
     extra = 3 if (support == "free" and foundation == 0.0) else 0
-    shift = -(2 * np.pi * 50.0) ** 2 if extra else 0.0
+    # a uniform bed adds foundation / (density * thickness) to every eigenvalue and leaves the shapes alone: shift by it,
+    # or the Lanczos run has to separate modes that differ by parts in a million
+    shift = foundation / (density * thickness) - ((2 * np.pi * 50.0) ** 2 if support == "free" else 0.0)
     v0 = np.cos(np.arange(kf.shape[0]) * 0.7) + 1.5          # fixed start vector: the Lanczos run is then repeatable
     vals, vecs = eigsh(kf, k=n_modes + extra, M=mf, sigma=shift, which="LM", v0=v0)
     order = np.argsort(vals)[extra:]
