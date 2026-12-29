@@ -1,0 +1,849 @@
+{
+ "schema_version": 1,
+ "id": "S22",
+ "title": "Chief checks of the design basis: head as built, maser planning, consistency",
+ "package": "twin-basis",
+ "quick": false,
+ "seed": null,
+ "solver": {
+  "name": "chief checks c1 (magpylib, imaging calculator), c2 (gain-medium library), c3",
+  "version": "magpylib 6.3.0"
+ },
+ "compute": "local-light",
+ "inputs": {
+  "c1 results": {
+   "value": "re-run by this script",
+   "source": "studies/design_basis/_chief/c1_baseline_head/"
+  },
+  "cassette": {
+   "value": "8x8x1",
+   "source": "design_basis.yaml plate_cubes_*_count"
+  },
+  "depth stations": {
+   "value": [
+    0.005,
+    0.01,
+    0.015,
+    0.02
+   ],
+   "source": "design_basis.yaml plate_depth_m"
+  }
+ },
+ "input_hashes": {
+  "docs/adr/ADR-035-design-basis-rebaseline.md": "b4dc9b3bb1c5eec213d9febe2bcb77c8adfef841341011081a5e16f1fdf8725c",
+  "docs/design-basis/DESIGN_BASIS.md": "1c322d0629da0ccc6bbb1651d4b901c2ff1a667af31cf6c3bb9d1983e58e5b18",
+  "studies/design_basis/_chief/c1_baseline_head/results.json": "0c18a66820d0af57211c2333dedcf1adb692ce4af883497786515d0f77ec9503",
+  "studies/design_basis/_chief/c1_baseline_head/run.py": "163dbc9550d9be599c9fddae9678fe3a2e16b094981c3e77adad0aaa724d8a19",
+  "studies/design_basis/_chief/c2_maser_planning/results.json": "bfb36cbb62f5eb3eb5bf6c9da9c6b43408e634487a012bff74edaeb5bc1a1083",
+  "studies/design_basis/_chief/c2_maser_planning/run.py": "7690e39c333ffced677854e27de916a6e4e50fc16574437e8536d7ce5bc716db",
+  "studies/design_basis/_chief/c3_consistency/results.json": "8752772ef8d4c3c7bc67656aac8a4c95cad0ebde65d0e24e51b6b55dadd6baec",
+  "studies/design_basis/_chief/c3_consistency/run.py": "8e4d6149217a0033e68dbbdc5a9a0ea5705aa38e0cc9d72765b0f81302133d6f",
+  "studies/validation/S22_chief_checks/run.py": "3af5affbfbd353e70779eb81a9ac003e5766726f3066abab0bd465df085ae459"
+ },
+ "validation": [
+  {
+   "name": "c1: the script ran to its end (exit code)",
+   "reference": "exit code 0",
+   "value": 0,
+   "expected": 0,
+   "error": 0,
+   "tolerance": 0,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: a second run reproduces the committed results.json (largest relative difference)",
+   "reference": "studies/design_basis/_chief/c1_baseline_head/results.json",
+   "value": 0.0,
+   "expected": 0.0,
+   "error": 0.0,
+   "tolerance": 1e-06,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c2: the script ran to its end (exit code)",
+   "reference": "exit code 0",
+   "value": 0,
+   "expected": 0,
+   "error": 0,
+   "tolerance": 0,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c2: a second run reproduces the committed results.json (largest relative difference)",
+   "reference": "studies/design_basis/_chief/c2_maser_planning/results.json",
+   "value": 0.0,
+   "expected": 0.0,
+   "error": 0.0,
+   "tolerance": 1e-06,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c3: the script ran to its end (exit code)",
+   "reference": "exit code 0",
+   "value": 0,
+   "expected": 0,
+   "error": 0,
+   "tolerance": 0,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c3: a second run reproduces the committed results.json (largest relative difference)",
+   "reference": "studies/design_basis/_chief/c3_consistency/results.json",
+   "value": 0.0,
+   "expected": 0.0,
+   "error": 0.0,
+   "tolerance": 1e-06,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: 6x8x1 touching cubes, face 6.0 mm: on-axis B0 (mT) against the verified table",
+   "reference": "table quoted with five digits",
+   "value": 5.519641606943626e-05,
+   "expected": 0.0,
+   "error": 5.519641606943626e-05,
+   "tolerance": 0.0001,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: 6x8x1 touching cubes, face 6.0 mm: gradient (T/m) against the verified table",
+   "reference": "table quoted with four digits",
+   "value": 0.00019405864495125602,
+   "expected": 0.0,
+   "error": 0.00019405864495125602,
+   "tolerance": 0.001,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: 8x8x1 touching cubes, face 6.0 mm: on-axis B0 (mT) against the verified table",
+   "reference": "table quoted with five digits",
+   "value": 6.623050241572059e-06,
+   "expected": 0.0,
+   "error": 6.623050241572059e-06,
+   "tolerance": 0.0001,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: 8x8x1 touching cubes, face 6.0 mm: gradient (T/m) against the verified table",
+   "reference": "table quoted with four digits",
+   "value": 0.00043073131553894584,
+   "expected": 0.0,
+   "error": 0.00043073131553894584,
+   "tolerance": 0.001,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: 6x8x1 dipole moment (A m2) against the verifier (113.45)",
+   "reference": "verifier value quoted with five digits",
+   "value": 1.3903647432922384e-05,
+   "expected": 0.0,
+   "error": 1.3903647432922384e-05,
+   "tolerance": 0.0001,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: 6x8x1 one-frequency SNR per root second, memo settings, against the memo table (s09)",
+   "reference": "memo table quoted with three digits",
+   "value": 0.002301336423359057,
+   "expected": 0.0,
+   "error": 0.002301336423359057,
+   "tolerance": 0.005,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: 6x8x1 the same at 10 and 15 mm against the verifier's independent search (v09)",
+   "reference": "another optimiser on another pulse-length grid",
+   "value": 0.006505351470897036,
+   "expected": 0.0,
+   "error": 0.006505351470897036,
+   "tolerance": 0.02,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: 8x8x1 one-frequency SNR per root second, memo settings, against the memo table (s09)",
+   "reference": "memo table quoted with three digits",
+   "value": 0.001342491754561248,
+   "expected": 0.0,
+   "error": 0.001342491754561248,
+   "tolerance": 0.005,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: 8x8x1 the same at 10 and 15 mm against the verifier's independent search (v09)",
+   "reference": "another optimiser on another pulse-length grid",
+   "value": 0.0129006709898849,
+   "expected": 0.0,
+   "error": 0.0129006709898849,
+   "tolerance": 0.02,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: tank-shape model, rectangular limit: echo energy against sslib.cpmg_asymptote",
+   "reference": "same model, re-implemented",
+   "value": 3.455563070164924e-05,
+   "expected": 0.0,
+   "error": 3.455563070164924e-05,
+   "tolerance": 0.001,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: tank-shape factor (matched transmitter, full Q on receive, 75 K) at the four operating points of imaging/s10 (6x8x1 plate)",
+   "reference": "same model, re-implemented",
+   "value": 4.034426314514228e-05,
+   "expected": 0.0,
+   "error": 4.034426314514228e-05,
+   "tolerance": 0.001,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: relative slice width of the same four cases against imaging/s10",
+   "reference": "same model, re-implemented",
+   "value": 4.0402407983419764e-05,
+   "expected": 0.0,
+   "error": 4.0402407983419764e-05,
+   "tolerance": 0.001,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: 6x8x1 assembly forces (largest cube force, outer-chain sideways force, chain push) against the system memo (108 / 83.8 / 25.6 N for touching cubes); here with 0.05 mm joints",
+   "reference": "memo value is for touching cubes, here 0.05 mm joints",
+   "value": 0.0180364186218398,
+   "expected": 0.0,
+   "error": 0.0180364186218398,
+   "tolerance": 0.03,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c2: Q0 x eta 2309, 10 uT rms: C0 and noise at 20 dB against the verifier (v3_maser_chain)",
+   "reference": "verifier table quoted with two to three digits",
+   "value": 0.006095827975659329,
+   "expected": 0.0,
+   "error": 0.006095827975659329,
+   "tolerance": 0.01,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c2: Q0 x eta 1966, 10 uT rms: C0 and noise at 20 dB against the verifier (v3_maser_chain)",
+   "reference": "verifier table quoted with two to three digits",
+   "value": 0.007706232020765702,
+   "expected": 0.0,
+   "error": 0.007706232020765702,
+   "tolerance": 0.01,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c2: Q0 x eta 1804, 10 uT rms: C0 and noise at 20 dB against the verifier (v3_maser_chain)",
+   "reference": "verifier table quoted with two to three digits",
+   "value": 0.004880061378473077,
+   "expected": 0.0,
+   "error": 0.004880061378473077,
+   "tolerance": 0.01,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c2: C0 = 6.5, Q0 27,900: Q_e for 20 dB, for 10 dB, and oscillation limit against the verifier (4,120 / 2,620 / 5,040)",
+   "reference": "verifier values quoted with three digits",
+   "value": 0.001373411998000118,
+   "expected": 0.0,
+   "error": 0.001373411998000118,
+   "tolerance": 0.005,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c2: chain constant against the gain-medium memo (0.0904 per ppm us)",
+   "reference": "memo value quoted with three digits",
+   "value": 2.0137222066063387e-05,
+   "expected": 0.0,
+   "error": 2.0137222066063387e-05,
+   "tolerance": 0.001,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c2: M at 0 / 10 / 25 / 119 uT against the gain-medium memo (0.40 / 0.28 / 0.18 / 0.11)",
+   "reference": "memo values quoted with two digits",
+   "value": 0.026636488703518424,
+   "expected": 0.0,
+   "error": 0.026636488703518424,
+   "tolerance": 0.05,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c3: consistency checks that fail, of 38",
+   "reference": "document, YAML and decision record agree",
+   "value": 0,
+   "expected": 0,
+   "error": 0,
+   "tolerance": 0,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1 computed the depth stations of the basis (largest difference in m)",
+   "reference": "plate_depth_m",
+   "value": 0.0,
+   "expected": 0.0,
+   "error": 0.0,
+   "tolerance": 1e-09,
+   "relative": false,
+   "passed": true
+  }
+ ],
+ "requirements": [
+  {
+   "id": "REQ-PLT-001",
+   "quantity": "magnet mass of the 8x8x1 cassette (c1)",
+   "value": 0.98368,
+   "unit": "kg",
+   "limit": 1.0,
+   "comparison": "<=",
+   "passed": true,
+   "note": "",
+   "limit_key": "plate_mass_max_kg"
+  },
+  {
+   "id": "REQ-PLT-001",
+   "quantity": "the same against the mass the basis states",
+   "value": 0.98368,
+   "unit": "kg",
+   "limit": [
+    0.9689445,
+    0.9984554999999999
+   ],
+   "comparison": "within",
+   "passed": true,
+   "note": "",
+   "limit_key": "plate_mass_kg"
+  },
+  {
+   "id": "REQ-PLT-002",
+   "quantity": "cubes in the 8x8x1 cassette that c1 computed",
+   "value": 64,
+   "unit": "count",
+   "limit": [
+    64,
+    64
+   ],
+   "comparison": "within",
+   "passed": true,
+   "note": "",
+   "limit_key": "plate_cube_count"
+  },
+  {
+   "id": "REQ-PLT-002",
+   "quantity": "cubes along B0 x across x deep of the basis",
+   "value": 64,
+   "unit": "count",
+   "limit": [
+    64,
+    64
+   ],
+   "comparison": "within",
+   "passed": true,
+   "note": "",
+   "limit_key": "plate_cube_count"
+  },
+  {
+   "id": "REQ-PLT-004",
+   "quantity": "skin to magnet face of the stack that c1 computed",
+   "value": 0.007,
+   "unit": "m",
+   "limit": [
+    0.006999999993000001,
+    0.0070000000070000006
+   ],
+   "comparison": "within",
+   "passed": true,
+   "note": "",
+   "limit_key": "plate_face_to_skin_m"
+  },
+  {
+   "id": "REQ-PLT-005",
+   "quantity": "B0 on the axis at 5 mm (c1) against the basis",
+   "value": 0.06896928095432221,
+   "unit": "T",
+   "limit": [
+    0.06793545000000001,
+    0.07000455
+   ],
+   "comparison": "within",
+   "passed": true,
+   "note": "",
+   "limit_key": "plate_b0_on_axis_T"
+  },
+  {
+   "id": "REQ-PLT-006",
+   "quantity": "Larmor frequency at 5 mm (c1) against the basis",
+   "value": 2936538.074271363,
+   "unit": "Hz",
+   "limit": [
+    2892452.5,
+    2980547.4999999995
+   ],
+   "comparison": "within",
+   "passed": true,
+   "note": "",
+   "limit_key": "plate_larmor_Hz"
+  },
+  {
+   "id": "REQ-PLT-007",
+   "quantity": "static gradient at 5 mm (c1) against the basis",
+   "value": 1.06131669965287,
+   "unit": "T/m",
+   "limit": [
+    1.0450849999999998,
+    1.0769149999999998
+   ],
+   "comparison": "within",
+   "passed": true,
+   "note": "",
+   "limit_key": "plate_gradient_T_per_m"
+  },
+  {
+   "id": "REQ-PLT-005",
+   "quantity": "B0 on the axis at 10 mm (c1) against the basis",
+   "value": 0.06333201573863603,
+   "unit": "T",
+   "limit": [
+    0.06238005,
+    0.06427994999999999
+   ],
+   "comparison": "within",
+   "passed": true,
+   "note": "",
+   "limit_key": "plate_b0_on_axis_T"
+  },
+  {
+   "id": "REQ-PLT-006",
+   "quantity": "Larmor frequency at 10 mm (c1) against the basis",
+   "value": 2696517.535974152,
+   "unit": "Hz",
+   "limit": [
+    2656052.5,
+    2736947.4999999995
+   ],
+   "comparison": "within",
+   "passed": true,
+   "note": "",
+   "limit_key": "plate_larmor_Hz"
+  },
+  {
+   "id": "REQ-PLT-007",
+   "quantity": "static gradient at 10 mm (c1) against the basis",
+   "value": 1.176953244588913,
+   "unit": "T/m",
+   "limit": [
+    1.159345,
+    1.194655
+   ],
+   "comparison": "within",
+   "passed": true,
+   "note": "",
+   "limit_key": "plate_gradient_T_per_m"
+  },
+  {
+   "id": "REQ-PLT-005",
+   "quantity": "B0 on the axis at 15 mm (c1) against the basis",
+   "value": 0.05733759761478053,
+   "unit": "T",
+   "limit": [
+    0.0564799,
+    0.0582001
+   ],
+   "comparison": "within",
+   "passed": true,
+   "note": "",
+   "limit_key": "plate_b0_on_axis_T"
+  },
+  {
+   "id": "REQ-PLT-006",
+   "quantity": "Larmor frequency at 15 mm (c1) against the basis",
+   "value": 2441290.327422243,
+   "unit": "Hz",
+   "limit": [
+    2404680.5,
+    2477919.4999999995
+   ],
+   "comparison": "within",
+   "passed": true,
+   "note": "",
+   "limit_key": "plate_larmor_Hz"
+  },
+  {
+   "id": "REQ-PLT-007",
+   "quantity": "static gradient at 15 mm (c1) against the basis",
+   "value": 1.209051833007263,
+   "unit": "T/m",
+   "limit": [
+    1.190865,
+    1.2271349999999999
+   ],
+   "comparison": "within",
+   "passed": true,
+   "note": "",
+   "limit_key": "plate_gradient_T_per_m"
+  },
+  {
+   "id": "REQ-PLT-005",
+   "quantity": "B0 on the axis at 20 mm (c1) against the basis",
+   "value": 0.051341887559833814,
+   "unit": "T",
+   "limit": [
+    0.050569899999999994,
+    0.05211009999999999
+   ],
+   "comparison": "within",
+   "passed": true,
+   "note": "",
+   "limit_key": "plate_b0_on_axis_T"
+  },
+  {
+   "id": "REQ-PLT-006",
+   "quantity": "Larmor frequency at 20 mm (c1) against the basis",
+   "value": 2186008.1117021255,
+   "unit": "Hz",
+   "limit": [
+    2153210.0,
+    2218790.0
+   ],
+   "comparison": "within",
+   "passed": true,
+   "note": "",
+   "limit_key": "plate_larmor_Hz"
+  },
+  {
+   "id": "REQ-PLT-007",
+   "quantity": "static gradient at 20 mm (c1) against the basis",
+   "value": 1.1808685221671722,
+   "unit": "T/m",
+   "limit": [
+    1.1632850000000001,
+    1.198715
+   ],
+   "comparison": "within",
+   "passed": true,
+   "note": "",
+   "limit_key": "plate_gradient_T_per_m"
+  },
+  {
+   "id": "REQ-SEQ-004",
+   "quantity": "model SNR per root second at 5 mm (c1) against the basis",
+   "value": 36.31315068826954,
+   "unit": "1/sqrt(s)",
+   "limit": [
+    35.7555,
+    36.8445
+   ],
+   "comparison": "within",
+   "passed": true,
+   "note": "",
+   "limit_key": "perf_snr_per_root_second_model"
+  },
+  {
+   "id": "REQ-SEQ-004",
+   "quantity": "derated model SNR at 5 mm, 100 W, against the acceptance value",
+   "value": 28.46951013960332,
+   "unit": "1/sqrt(s)",
+   "limit": 28.0,
+   "comparison": ">=",
+   "passed": true,
+   "note": "",
+   "limit_key": "perf_snr_per_root_second_acceptance_min"
+  },
+  {
+   "id": "REQ-SEQ-004",
+   "quantity": "derated model SNR at 5 mm, 30 W bring-up amplifier, against its acceptance value",
+   "value": 28.46951013960332,
+   "unit": "1/sqrt(s)",
+   "limit": 28.0,
+   "comparison": ">=",
+   "passed": true,
+   "note": "",
+   "limit_key": "perf_snr_per_root_second_acceptance_bring_up_amplifier_min"
+  },
+  {
+   "id": "REQ-TWN-005",
+   "quantity": "reference SNR per root second at 5 mm that the twin's calculator has to reproduce",
+   "value": 36.31315068826954,
+   "unit": "1/sqrt(s)",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "not judged: the package has no imaging calculator yet (work package twin-imaging-core)"
+  },
+  {
+   "id": "REQ-SEQ-004",
+   "quantity": "model SNR per root second at 10 mm (c1) against the basis",
+   "value": 15.92191365357243,
+   "unit": "1/sqrt(s)",
+   "limit": [
+    15.6615,
+    16.1385
+   ],
+   "comparison": "within",
+   "passed": true,
+   "note": "",
+   "limit_key": "perf_snr_per_root_second_model"
+  },
+  {
+   "id": "REQ-SEQ-004",
+   "quantity": "derated model SNR at 10 mm, 100 W, against the acceptance value",
+   "value": 12.482780304400785,
+   "unit": "1/sqrt(s)",
+   "limit": 12.0,
+   "comparison": ">=",
+   "passed": true,
+   "note": "",
+   "limit_key": "perf_snr_per_root_second_acceptance_min"
+  },
+  {
+   "id": "REQ-SEQ-004",
+   "quantity": "derated model SNR at 10 mm, 30 W bring-up amplifier, against its acceptance value",
+   "value": 11.965101298582095,
+   "unit": "1/sqrt(s)",
+   "limit": 11.5,
+   "comparison": ">=",
+   "passed": true,
+   "note": "",
+   "limit_key": "perf_snr_per_root_second_acceptance_bring_up_amplifier_min"
+  },
+  {
+   "id": "REQ-TWN-005",
+   "quantity": "reference SNR per root second at 10 mm that the twin's calculator has to reproduce",
+   "value": 15.92191365357243,
+   "unit": "1/sqrt(s)",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "not judged: the package has no imaging calculator yet (work package twin-imaging-core)"
+  },
+  {
+   "id": "REQ-SEQ-004",
+   "quantity": "model SNR per root second at 15 mm (c1) against the basis",
+   "value": 6.99329489516272,
+   "unit": "1/sqrt(s)",
+   "limit": [
+    6.88515,
+    7.094849999999999
+   ],
+   "comparison": "within",
+   "passed": true,
+   "note": "",
+   "limit_key": "perf_snr_per_root_second_model"
+  },
+  {
+   "id": "REQ-SEQ-004",
+   "quantity": "derated model SNR at 15 mm, 100 W, against the acceptance value",
+   "value": 5.482743197807572,
+   "unit": "1/sqrt(s)",
+   "limit": 5.4,
+   "comparison": ">=",
+   "passed": true,
+   "note": "",
+   "limit_key": "perf_snr_per_root_second_acceptance_min"
+  },
+  {
+   "id": "REQ-SEQ-004",
+   "quantity": "derated model SNR at 15 mm, 30 W bring-up amplifier, against its acceptance value",
+   "value": 4.431447132519017,
+   "unit": "1/sqrt(s)",
+   "limit": 4.3,
+   "comparison": ">=",
+   "passed": true,
+   "note": "",
+   "limit_key": "perf_snr_per_root_second_acceptance_bring_up_amplifier_min"
+  },
+  {
+   "id": "REQ-TWN-005",
+   "quantity": "reference SNR per root second at 15 mm that the twin's calculator has to reproduce",
+   "value": 6.99329489516272,
+   "unit": "1/sqrt(s)",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "not judged: the package has no imaging calculator yet (work package twin-imaging-core)"
+  },
+  {
+   "id": "REQ-SEQ-004",
+   "quantity": "model SNR per root second at 20 mm (c1) against the basis",
+   "value": 2.801011596987328,
+   "unit": "1/sqrt(s)",
+   "limit": [
+    2.758,
+    2.8419999999999996
+   ],
+   "comparison": "within",
+   "passed": true,
+   "note": "",
+   "limit_key": "perf_snr_per_root_second_model"
+  },
+  {
+   "id": "REQ-SEQ-004",
+   "quantity": "derated model SNR at 20 mm, 100 W, against the acceptance value",
+   "value": 2.1959930920380653,
+   "unit": "1/sqrt(s)",
+   "limit": 2.1,
+   "comparison": ">=",
+   "passed": true,
+   "note": "",
+   "limit_key": "perf_snr_per_root_second_acceptance_min"
+  },
+  {
+   "id": "REQ-SEQ-004",
+   "quantity": "derated model SNR at 20 mm, 30 W bring-up amplifier, against its acceptance value",
+   "value": 1.6044879693676908,
+   "unit": "1/sqrt(s)",
+   "limit": 1.55,
+   "comparison": ">=",
+   "passed": true,
+   "note": "",
+   "limit_key": "perf_snr_per_root_second_acceptance_bring_up_amplifier_min"
+  },
+  {
+   "id": "REQ-TWN-005",
+   "quantity": "reference SNR per root second at 20 mm that the twin's calculator has to reproduce",
+   "value": 2.801011596987328,
+   "unit": "1/sqrt(s)",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "not judged: the package has no imaging calculator yet (work package twin-imaging-core)"
+  },
+  {
+   "id": "REQ-SYS-009",
+   "quantity": "consistency checks of c3 that fail, of 38",
+   "value": 0,
+   "unit": "count",
+   "limit": 0,
+   "comparison": "<=",
+   "passed": true,
+   "note": ""
+  },
+  {
+   "id": "REQ-SYS-009",
+   "quantity": "copies of design_basis.yaml in this repository that differ from the generated file",
+   "value": 0,
+   "unit": "count",
+   "limit": 0,
+   "comparison": "<=",
+   "passed": true,
+   "note": ""
+  }
+ ],
+ "bench_predictions": [
+  {
+   "test": "T-V2",
+   "quantity": "B0 on the axis at the depth stations",
+   "value": [
+    0.06896928095432221,
+    0.06333201573863603,
+    0.05733759761478053,
+    0.051341887559833814
+   ],
+   "unit": "T",
+   "tolerance": 0.03,
+   "note": "relative tolerance as built (REQ-PLT-005)"
+  },
+  {
+   "test": "T-V2",
+   "quantity": "static gradient on the axis at the depth stations",
+   "value": [
+    1.06131669965287,
+    1.176953244588913,
+    1.209051833007263,
+    1.1808685221671722
+   ],
+   "unit": "T/m",
+   "tolerance": 0.05,
+   "note": "relative tolerance (REQ-PLT-007)"
+  },
+  {
+   "test": "T-V18",
+   "quantity": "magnet mass",
+   "value": 0.98368,
+   "unit": "kg",
+   "tolerance": null,
+   "note": "head mass is REQ-SYS-002"
+  },
+  {
+   "test": "T-V3",
+   "quantity": "distance of the 0.5 mT contour along B0, across, normal",
+   "value": [
+    0.394692452527119,
+    0.3127549455297079,
+    0.3060785632984702
+   ],
+   "unit": "m",
+   "tolerance": null,
+   "note": ""
+  }
+ ],
+ "risks": [],
+ "change_requests": [],
+ "outputs": {
+  "run_time_s": {
+   "c1": 256.9,
+   "c2": 1.6,
+   "c3": 0.3
+  },
+  "exit_codes": {
+   "c1": 0,
+   "c2": 0,
+   "c3": 0
+  },
+  "c3_failed_checks": [],
+  "c3_worst_relative_difference_yaml_vs_checks": 0.004903993166123444,
+  "c1_snr_per_root_second": [
+   36.31315068826954,
+   15.92191365357243,
+   6.99329489516272,
+   2.801011596987328
+  ],
+  "c1_b0_on_axis_T": [
+   0.06896928095432221,
+   0.06333201573863603,
+   0.05733759761478053,
+   0.051341887559833814
+  ],
+  "c2_planning_rows": 36,
+  "basis_file": "docs/design-basis/design_basis.yaml"
+ },
+ "figures": [],
+ "notes": [
+  "Evidence class of every number: model. c1 uses magpylib and the imaging panel's calculator, c2 the gain-medium panel's library; both are study code under studies/design_basis/. Nothing was built or measured.",
+  "The requirement rows compare c1 with the values and limits of design_basis.yaml. They do not show that a built plate reaches them: that is S01 (as-built tolerances) and the bench test T-V2.",
+  "REQ-TWN-005 is recorded and not judged: it asks the twin's own calculator to reproduce the c1 table, and the package has no imaging calculator yet."
+ ],
+ "status": "pass",
+ "basis_sha256": "537b3af19fe9f132fa8f5f7cf0e7946ca3c20aeb97ce30dce4d09e4a83a5482e",
+ "versions": {
+  "python": "3.13.17",
+  "nv_maser": "2.0.0.dev0"
+ },
+ "machine": "local",
+ "runtime_s": 258.8,
+ "command": "python studies/validation/S22_chief_checks/run.py"
+}
