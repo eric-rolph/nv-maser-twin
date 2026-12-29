@@ -54,7 +54,7 @@ t_start = time.time()
 b = basis()
 rec = Record("S09", "Head temperature and magnet drift", __file__, quick=QUICK)
 C0 = 273.15
-REFINE = 0.3 if QUICK else 0.75
+REFINE = 0.25 if QUICK else 0.75
 PER = 8                                                  # time steps per doubling of the step
 
 
@@ -453,7 +453,11 @@ for front in ("hollow", "solid"):
             release(m, keep=key in STEP_KEYS)
 solid = models[K_SOLID]
 sens = {}
-variants = [("tissue: " + s, dict(stack=s), {}) for s in STACKS if s != PRIMARY["stack"]] + [("bay that also radiates (0.09 W/m/K effective)", dict(bay_k=0.09), {})]
+K_BAY, K_GAP, K_COMPOUND, P_FE_NO_BIAS = 0.09, 0.054, 2.0, 0.35
+rec.input("effective conductivity of air that also radiates: 14 mm bay between plastic walls; 5 mm front gap with a painted foil", [K_BAY, K_GAP],
+          "E: 0.026 W/m/K plus 4 sigma T^3 times the gap for emissivity 0.9 (5.5 W/m2/K); bare copper foil radiates a tenth of that, so the front gap of the baseline is still air")
+rec.input("front-end dissipation without diode bias, W", P_FE_NO_BIAS, "E: the 0.35 W of bias belongs to a switched capacitor bank, which the first build does not have")
+variants = [("tissue: " + s, dict(stack=s), {}) for s in STACKS if s != PRIMARY["stack"]] + [("bay that also radiates", dict(bay_k=K_BAY), {})]
 if QUICK:
     variants = variants[:1]
 for front in ("hollow", "solid"):
@@ -461,7 +465,11 @@ for front in ("hollow", "solid"):
     sens[f"{front}: baseline"] = steady_row(base_m)
     sens[f"{front}: room 20 C"] = steady_row(base_m, t_room=20.0)
     sens[f"{front}: room 30 C"] = steady_row(base_m, t_room=30.0)
-    for label, kw, ekw in variants:
+    sens[f"{front}: no diode bias (0.45 W outside the coil)"] = steady_row(base_m, p_fe=P_FE_NO_BIAS)
+    extra = [("bay and front gap radiate (foil painted)", dict(bay_k=K_BAY, front_k=K_GAP), {})] if front == "hollow" and not QUICK else []
+    extra += [("front cast in the former compound over the whole face", dict(front_k=K_COMPOUND), {}),
+              ("front in the former compound, bay radiates, no diode bias", dict(front_k=K_COMPOUND, bay_k=K_BAY), dict(p_fe=P_FE_NO_BIAS))] if front == "solid" and not QUICK else []
+    for label, kw, ekw in variants + extra:
         m = Model(**{**PRIMARY, "front": front, **kw})
         sens[f"{front}: {label}"] = steady_row(m, **ekw)
         if "fat 15" in label:
@@ -549,7 +557,8 @@ init = np.full(gp.shape, T_ROOM)
 init[:, :, gp.c[2] > 0] = free[None, None, :]
 u_cold0 = init[gp.live]
 f_bc = T_BLOOD * gp.rhs["blood"] + T_ROOM * gp.rhs["room"]
-tl, (r_coil, r_fe, r_board, cold) = march(prim, [(gp.rhs["coil"], None), (gp.rhs["front-end"], None), (gp.rhs["board, even"], None), (f_bc, u_cold0)], LONG)
+f_elec = P_FE * gp.rhs["front-end"] + P_BOARD * gp.rhs["board, even"]                 # the electronics of the budget, switched on together
+tl, (r_coil, r_elec, cold) = march(prim, [(gp.rhs["coil"], None), (f_elec, None), (f_bc, u_cold0)], LONG)
 say(f"  primary long ladder done ({len(tl)} times, {gp.iterations} CG iterations so far)")
 ts, (s_coil, s_gx, s_gy) = march(prim, [(gp.rhs["coil"], None), (gp.rhs["Gx tracks"], None), (gp.rhs["Gy tracks"], None)], SHORT)
 say("  primary short ladder done")
@@ -703,7 +712,7 @@ M_ = {"gradient_on_axis_T_per_m": grad_axis.tolist(), "depth_shift_mm_per_K": (d
 def scenario(p_rf, cold_start):
     """Read-outs over the long ladder: cold head put on skin (or a seated head), electronics on, RF at p_rf from t = 0."""
     if cold_start:
-        return Obs({k: cold[k] + P_FE * r_fe[k] + P_BOARD * r_board[k] + p_rf * r_coil[k] for k in cold})
+        return Obs({k: cold[k] + r_elec[k] + p_rf * r_coil[k] for k in cold})
     eq = prim.rf(0.0)
     return Obs({k: eq[k][None, :] + p_rf * r_coil[k] for k in r_coil})
 

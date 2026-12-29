@@ -78,7 +78,8 @@ class Spec:
     former_cap: float = 2.0e6
     front: str = "hollow"     # "hollow": air between cover and foil outside the former; "solid": plastic
     stack: str = "skin 2 mm, fat 5 mm, muscle"
-    bay_k: float | None = None
+    bay_k: float | None = None       # effective conductivity of the air in the bay behind the magnet (radiation raises it)
+    front_k: float | None = None     # conductivity of whatever fills the front between cover and foil outside the former
     h_housing: float = 9.0
     h_skin: float = 8.0
     shape: str = "box"        # "disc": the equal-area body of revolution of the earlier models
@@ -181,7 +182,10 @@ class Head:
         cavity = inside & lat(hx0 - wall_pole, hy0 - s.wall_other) & (Z > z_back + s.wall_other) & (Z < -s.cover)
         g.paint(cavity, name="bay", **air)
         front = cavity & (Z > z_foil)
-        g.paint(front, name="front", **(m["plastic"] if s.front == "solid" else air))
+        fill = dict(m["plastic"] if s.front == "solid" else m["air"])
+        if s.front_k:
+            fill["k"] = s.front_k
+        g.paint(front, name="front", **fill)
         g.paint(front & (R < r_form), name="former", k=s.former_k, cap=s.former_cap)
         g.paint(inside & lat(px + s.tray_wall, py + s.tray_wall) & (Z > z_tray) & (Z < z_glue), name="tray", **m["tray"])
         mag = inside & lat(px, py) & (Z > z_mag_back) & (Z < z_mag)
