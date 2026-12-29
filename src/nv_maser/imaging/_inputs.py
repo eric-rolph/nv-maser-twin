@@ -1,0 +1,74 @@
+"""Inputs of the imaging calculator: where each number comes from.
+
+A design number is read from the design basis by its key (:func:`number`,
+:func:`numbers`). A key that a later issue of the basis adds is read with
+:func:`number_or`, which falls back to the value the first issue used without
+a key, so that the calculator follows a re-issued basis without an edit.
+
+The names below are inputs of the model that no issue of the basis holds as a
+key yet. They are the values the chief check c1 was run with; change request
+``CR-twin-imaging-core-01`` asks for keys. They are not design numbers of a
+part: they are assumptions of the SNR model (temperatures, tissue, search
+rules) and the geometry of the gradient board as the imaging memo drew it.
+"""
+from __future__ import annotations
+
+from nv_maser import basis
+
+# ── model inputs without a key ───────────────────────────────────────────────
+COIL_TEMPERATURE_K = 300.0
+"""Temperature of the coil, tank and shield losses in the noise model."""
+BODY_TEMPERATURE_K = 310.0
+"""Temperature of the tissue loss in the noise model."""
+ECHO_SPACING_MIN_S = 60e-6
+"""Lower bound of the echo spacing in the protocol search."""
+DIFFUSION_FACTOR_SNR = 1.3
+"""Multiplier on the direct-echo diffusion rate inside the SNR sum (imaging memo 4.5)."""
+PULSE_RATIO_90_OVER_180 = 0.5
+"""The 90 degree pulse has the amplitude of the 180 degree pulse and half its length."""
+SLICE_PITCH_OVER_FWHM = 1.3
+"""Spacing of interleaved slices in units of the slice width."""
+PULSE_Q_PERIODS_MIN = 3.0
+"""A pulse is never shorter than this many times Q / w0 (key ``rf_pulse_q_periods_min_count`` of a later issue)."""
+BRING_UP_LOSS_TO_COIL_DB = 0.1
+"""Loss allowed between the bring-up amplifier and the coil."""
+PANEL_DERATING = 0.7
+"""Derating of the imaging memo (4.5.5) for rows of rectangular pulses: 0.88 x 0.80 x 0.98."""
+NDFEB_DENSITY_KG_PER_M3 = 7500.0
+"""Density used for the masses of the magnet families in the panel's comparison."""
+
+#: Gradient board as the imaging memo drew it (section 4.6): rectangular
+#: spiral sections at 0.8 mm pitch. Gx: two sections x = 10..36 mm,
+#: y = -30..30 mm; Gy: four quadrants x = 1..36 mm, y = 1..30 mm.
+GRAD_TURNS_PER_SECTION = 8
+GRAD_PITCH_M = 0.8e-3
+GRAD_GX_SECTION_M = (10e-3, 36e-3, -30e-3, 30e-3)
+GRAD_GY_SECTION_M = (1e-3, 36e-3, 1e-3, 30e-3)
+
+
+def has(key: str) -> bool:
+    """Whether the design basis in force holds the parameter *key*."""
+    return key in basis.load()
+
+
+def number(key: str) -> float:
+    """The parameter *key* of the design basis as one number."""
+    value = basis.value(key)
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise basis.BasisError(f"{key} must be one number, found {value!r}")
+    return float(value)
+
+
+def numbers(key: str) -> tuple[float, ...]:
+    """The parameter *key* of the design basis as a tuple of numbers."""
+    value = basis.value(key)
+    if not isinstance(value, tuple) or any(
+        isinstance(item, bool) or not isinstance(item, (int, float)) for item in value
+    ):
+        raise basis.BasisError(f"{key} must be a list of numbers, found {value!r}")
+    return tuple(float(item) for item in value)
+
+
+def number_or(key: str, fallback: float) -> float:
+    """The parameter *key* if the basis in force has it, else *fallback*."""
+    return number(key) if has(key) else float(fallback)
