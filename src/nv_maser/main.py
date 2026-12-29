@@ -12,6 +12,7 @@ Usage::
 from __future__ import annotations
 
 import argparse
+import sys
 
 from .config import SimConfig
 
@@ -72,7 +73,7 @@ def cmd_evaluate(config: SimConfig) -> None:
     trainer.model.eval()
 
     n_test = 500
-    print(f"\n[Evaluate] Generating {n_test} test disturbances…")
+    print(f"\n[Evaluate] Generating {n_test} test disturbances...")
     test_fields, _ = trainer.env.generate_training_data(n_test)
     X = torch.tensor(test_fields, dtype=torch.float32).unsqueeze(1).to(trainer.device)
 
@@ -147,6 +148,22 @@ def cmd_dataset(config: SimConfig, args) -> None:
     print(f"[dataset] Built dataset with {len(ds)} samples -> {args.cache_dir}/")
 
 
+def _make_streams_safe() -> None:
+    """Never let a character the console cannot encode abort a command.
+
+    A Windows pipe or redirected file uses the ANSI code page, where printing
+    a status line with an arrow or a Greek letter raises UnicodeEncodeError
+    after the work is done. Such characters are written as escapes instead.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            try:
+                reconfigure(errors="backslashreplace")
+            except (ValueError, OSError):  # stream already closed or detached
+                pass
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="NV Maser Digital Twin")
     parser.add_argument(
@@ -218,6 +235,7 @@ def main() -> None:
     )
 
     args = parser.parse_args()
+    _make_streams_safe()
 
     config = SimConfig()
 
