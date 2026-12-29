@@ -1,14 +1,18 @@
 """S10 - structure of the head: assembly forces, bond lines, walls.
 
 What is modelled
-  V  solver checks: force between cubes by three methods, the elastic solver against a cantilever
-     and a two-material strip that bends when heated
+  V  solver checks: force between cubes by three methods, torque in a uniform field; the elastic
+     solver in plane stress (cantilever, heated two-material strip) and in plane strain, the path
+     that carries the results (constrained heated strip, heated two-material strip with its sign,
+     a sheared layer, von Mises of known stress states, clamp moment of a wall strip); the drop
+     formulas against a time integration; the magnetic load of the sections against the cube forces
   A  force and torque on every cube at every step of the assembly order of REQ-PLT-013 (chains of
      eight bonded head to tail, chains pressed in from the centre outwards) and in the finished plate
   B  bond lines and tray: linear-elastic finite elements (biquadratic, plane strain) of a section
      along a chain and across the chains: magnetic load, 5 to 40 C, shock along the chain
   C  housing walls in a 1 m drop: the cassette as a mass on the elastic wall (finite-element
-     stiffness), wall bending against the free span, wall in compression when fully backed
+     stiffness), wall bending against the free span (bending stress from the moment at the clamp),
+     wall in compression when fully backed
 
 Run:   python studies/validation/S10_head_structure/run.py            (about 1 min, 2 threads)
        python studies/validation/S10_head_structure/run.py --quick    (coarser quadrature and meshes)
@@ -16,6 +20,7 @@ Writes results.json and two figures next to this file.
 """
 from __future__ import annotations
 
+import json
 import math
 import os
 import re
@@ -28,13 +33,14 @@ for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
 
 import numpy as np  # noqa: E402
 import scipy.sparse as sp  # noqa: E402
+from scipy.integrate import solve_ivp  # noqa: E402
 from scipy.sparse.linalg import spsolve  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE.parent / "S01_plate_as_built"))
 import platelib as pl  # noqa: E402
-from vp import Record, basis  # noqa: E402
+from vp import ROOT, Record, basis  # noqa: E402
 
 mm = 1e-3
 MU0 = pl.MU0
@@ -42,7 +48,12 @@ G0 = 9.80665
 B = basis()
 EDGE, JOINT, FACE = B["plate_cube_edge_m"], B["plate_joint_nominal_m"], B["plate_face_to_skin_m"]
 NX, NY, BR = B["plate_cubes_along_b0_count"], B["plate_cubes_across_count"], B["plate_remanence_T"]
+BR_MAX = B["plate_remanence_range_T"][1]
 PITCH = EDGE + JOINT
+# requirement lines that are not met and that waivers.json is about (see platelib.waiver_guard)
+WAIVED_LINES = {"REQ-PLT-011": ["largest force on a cube of the finished plate against the basis value", "1 m drop on a pole end"],
+                "REQ-PLT-013": ["largest sideways force on a chain", "pull that holds the eighth cube"],
+                "REQ-SAF-003": ["cassette bearing on the wall over a free span", "5.0 mm wall at the pole end fully backed"]}
 
 # materials: E (Pa), Poisson ratio, expansion (1/K), strength (Pa), density (kg/m3); sources are recorded in main()
 MAGNET = dict(E=155e9, nu=0.24, a_par=7e-6, a_perp=-1e-6, strength=285e6 / 3, rho=7600.0)
@@ -52,7 +63,8 @@ TRAYS = {"glass-filled plastic": dict(E=9.0e9, nu=0.35, a=25e-6, strength=150e6,
 HOUSING = dict(E=2.4e9, nu=0.37, a=65e-6, strength=66e6, rho=1200.0)
 PAD = dict(E=50e6, strain_limit=0.3)
 T_TRAY, T_BOND = 2.0 * mm, 0.10 * mm
-T_ASSEMBLY, T_LOW, T_HIGH = 20.0, 5.0, 40.0
+T_ASSEMBLY = 20.0
+T_LOW, T_HIGH = pl.TEMPERATURE_RANGE_C
 DROP_HEIGHT = 1.0
 
 
@@ -143,15 +155,41 @@ class Plane:
         free = ~fix
         u = np.zeros(self.ndof)
         u[free] = spsolve(k[free][:, free].tocsc(), f[free])
+        self.reaction = k @ u - f                                # force of the supports on the body (zero at the free nodes)
         ue = u[self.edof]
         sig = np.stack([np.einsum("eij,ej->ei", d, np.einsum("eil,el->ei", b, ue) - e0) for b in bs], axis=1)
         return u, sig
 
 
-def von_mises_plane_strain(sig, nu):
+def stress_out_of_plane(sig, nu, e_alpha_dt=None):
+    """Plane strain: sigma_z = nu (sigma_x + sigma_y) - E alpha_z dT at the Gauss points (e_alpha_dt per element)."""
+    sz = nu[:, None] * (sig[..., 0] + sig[..., 1])
+    return sz if e_alpha_dt is None else sz - np.asarray(e_alpha_dt, float)[:, None]
+
+
+def von_mises_plane_strain(sig, nu, e_alpha_dt=None):
     sx, sy, t = sig[..., 0], sig[..., 1], sig[..., 2]
-    sz = nu[:, None] * (sx + sy)
+    sz = stress_out_of_plane(sig, nu, e_alpha_dt)
     return np.sqrt(0.5 * ((sx - sy) ** 2 + (sy - sz) ** 2 + (sz - sx) ** 2) + 3 * t * t)
+
+
+def thermal_strain(r, dtemp):
+    """Free thermal strain (elements, 2) for the plane-strain solver.
+
+    No strain out of the plane: the suppressed expansion alpha_out dT pushes into the plane by Poisson's ratio.
+    r holds the expansion along x, y and out of the plane and Poisson's ratio, per element.
+    """
+    return np.column_stack([(r["ax"] + r["nu"] * r["aout"]) * dtemp, (r["ay"] + r["nu"] * r["aout"]) * dtemp])
+
+
+def impact_speed(height):
+    """Speed (m/s) after a free fall from 'height' (m)."""
+    return math.sqrt(2 * G0 * height)
+
+
+def peak_force(speed, stiffness, mass):
+    """Largest force (N) when a mass arrives at 'speed' on a linear spring (the weight during the contact is left out)."""
+    return speed * math.sqrt(stiffness * mass)
 
 
 def principal_max(sig):
@@ -192,13 +230,13 @@ def section(n_cubes, tray, a_mag_x, a_mag_out, quick, nc=None):
     return m, dict(tray=in_tray, bond=in_bond, joint=in_joint, magnet=in_mag, cube=cube, E=e, nu=nu, ax=ax, ay=ay, aout=aout, rho=rho)
 
 
-def section_figures(m, r, sig):
-    """Largest stresses of one load case by part (Pa).
+def section_figures(m, r, sig, dtemp=0.0):
+    """Largest stresses of one load case by part (Pa); dtemp is the temperature change of the case (K).
 
     Adhesive: mean over each element (the stress is singular where a bond line meets a free edge, so the figure
     belongs to the element size, 0.05 mm at the cube ends); the largest Gauss-point value is given beside it.
     """
-    vm = von_mises_plane_strain(sig, r["nu"])
+    vm = von_mises_plane_strain(sig, r["nu"], r["E"] * r["aout"] * dtemp)
     em = lambda a: a.mean(axis=1)        # noqa: E731
     adh = r["bond"] | r["joint"]
     return dict(bond_shear=float(np.abs(em(sig[r["bond"], :, 2])).max()), bond_peel=float(em(sig[r["bond"], :, 1]).max()),
@@ -224,11 +262,16 @@ def main() -> None:
     rec.input("adhesive", ADHESIVE, "L: 3M Scotch-Weld DP460 data sheet (March 2004): overlap shear 4,500 psi (31 MPa) on etched aluminium at 23 C, expansion 59 ppm/K below Tg. "
               "E: modulus 2.2 GPa and Poisson ratio 0.38 (not on the sheet); allowable shear half the sheet value for nickel-plated magnets (to be confirmed by T-V15)")
     rec.input("tray_materials", TRAYS, "E, UNVERIFIED: typical values of a 30 % glass-filled polyamide (in the flow direction) and of a G10/FR4 laminate in its plane; no data sheet opened")
-    rec.input("housing_material", HOUSING, "L as indexed by a web search, sheet not opened in full: Covestro Makrolon 2407 (tensile modulus 2400 MPa, yield stress 66 MPa). E: Poisson ratio, expansion, density")
+    rec.input("housing_material", HOUSING, "L: Covestro Makrolon 2407, ISO data sheet, edition 30.11.2017 (opened as the copy a distributor hosts): tensile modulus 2400 MPa, "
+              "yield stress 66 MPa at 50 mm/min, expansion 0.65e-4 1/K (23 to 55 C), density 1200 kg/m3. E: Poisson ratio 0.37 (not on the sheet)")
     rec.input("elastomer_pad", PAD, "E, UNVERIFIED: a stiff polyurethane elastomer (about 95 Shore A) taken as linear up to 30 % compression; no data sheet opened")
-    rec.input("layout", dict(tray_floor_m=T_TRAY, floor_bond_m=T_BOND, housing_inner_height_m=0.038 - 2 * B["safe_wall_other_faces_min_m"], cassette_mass_kg=B["plate_mass_kg"] + 0.085,
-                             assembly_temperature_C=T_ASSEMBLY, temperature_range_C=[T_LOW, T_HIGH]),
-              "E: tray floor from the 85 g of 'tray and lid' in the head budget; housing 38 mm deep (design basis 3.2); temperature range from the brief of this study")
+    housing_depth = pl.housing_outline(ROOT)[2]
+    mass_sheet = NX * NY * EDGE**3 * MAGNET["rho"]
+    rec.input("layout", dict(tray_floor_m=T_TRAY, floor_bond_m=T_BOND, housing_depth_m=housing_depth, housing_inner_height_m=housing_depth - 2 * B["safe_wall_other_faces_min_m"],
+                             cassette_mass_kg=B["plate_mass_kg"] + 0.085, assembly_temperature_C=T_ASSEMBLY, temperature_range_C=[T_LOW, T_HIGH]),
+              "E: tray floor from the 85 g of 'tray and lid' in the head budget; housing depth from DESIGN_BASIS.md 3.2 (about 126 x 118 x 38 mm, an estimate there; S26 reads the "
+              "same row); temperature range from the brief of package vp-plate (platelib.TEMPERATURE_RANGE_C, shared with S26)")
+    rec.output("plate_mass_kg", dict(design_basis=B["plate_mass_kg"], at_the_data_sheet_density_of_7600_kg_per_m3=mass_sheet, limit_of_REQ_PLT_001=B["plate_mass_max_kg"]))
     rec.input("drop", dict(height_m=DROP_HEIGHT), "L, public summaries of IEC 60601-1 clause 15.3.4.1 (601help.com, starfishmedical.com): hand-held equipment falls freely from 1 m "
               "onto a hardwood board; the standard itself was not opened. The board is taken as rigid here")
 
@@ -247,6 +290,12 @@ def main() -> None:
                  value=float(np.linalg.norm(f_ay - f_en) / np.linalg.norm(f_ay)), expected=0.0, tolerance=1e-5, relative=False, reference="Akoun and Yonnet 1984; central difference of the energy")
     rec.validate("the same force by surface charges on the pole faces (Gauss quadrature)", value=float(np.linalg.norm(f_ch)), expected=float(np.linalg.norm(f_ay)),
                  tolerance=1e-2, reference="closed form")
+
+    b_uni = np.array([0.0, 0.3, -0.2])
+    _, t_uni = pl.charge_force_torque(np.zeros(3), hc, BR, lambda p: np.tile(b_uni, (len(p), 1)), nq=4)
+    t_ref = np.cross([BR / MU0 * EDGE**3, 0.0, 0.0], b_uni)
+    rec.validate("torque on a cube in a uniform field by surface charges against moment x B", value=float(np.linalg.norm(t_uni - t_ref) / np.linalg.norm(t_ref)), expected=0.0,
+                 tolerance=1e-12, relative=False, reference="closed form m x B with m = J V / mu0")
 
     # ------------------------------------------------------------------ A assembly forces
     def pair_forces(src, dst):
@@ -273,6 +322,9 @@ def main() -> None:
                  force_on_each_cube_N=fmag.reshape(NY, NX).round(2).tolist(), sideways_force_on_each_chain_N=chain_force[:, 1].tolist(),
                  largest_torque_on_a_cube_N_m=float(torque.max()), sum_of_all_forces_N=float(np.linalg.norm(f_cube.sum(axis=0))))
     rec.validate("finished plate: the forces on the 64 cubes add up to zero", value=final["sum_of_all_forces_N"], expected=0.0, tolerance=1e-6, relative=False, reference="Newton's third law")
+    c1 = json.loads((ROOT / "studies/design_basis/_chief/c1_baseline_head/results.json").read_text(encoding="utf-8"))["cassettes"][f"{NX}x{NY}x1"]["E_assembly"]
+    rec.validate("finished plate: largest torque on a cube against the chief engineer's value", value=final["largest_torque_on_a_cube_N_m"], expected=c1["largest_torque_on_a_cube_Nm"],
+                 tolerance=0.05, reference="studies/design_basis/_chief/c1_baseline_head/results.json (4 x 4 x 4 point dipoles per cube, hence a few per cent)")
     # chain building: cube k joins a chain of k - 1 cubes head to tail
     build = {}
     gaps = np.array([20, 10, 5, 2, 1, 0.5, 0.2, 0.05]) * mm
@@ -288,10 +340,11 @@ def main() -> None:
     placed = []
     for j in order:
         if placed:
-            src = np.vstack([c[chain_of == q] for q in placed])
+            seated = np.isin(chain_of, placed)                  # one mask for positions and forces: the same cube order in both
+            src = c[seated]
             inc0 = c[chain_of == j]
             row = dict(chain=j, placed=list(placed), push_N=[], lateral_N=[], torque_N_m=[], largest_cube_force_N=[], joint_shear_N=[])
-            f_placed_final = fp[np.isin(chain_of, placed)][:, np.isin(chain_of, placed)].sum(axis=0)
+            f_placed_final = fp[seated][:, seated].sum(axis=0)
             f_own = fp[chain_of == j][:, chain_of == j].sum(axis=0)
             for hgt in heights:
                 inc = inc0 + np.array([0.0, 0.0, -hgt])
@@ -350,10 +403,63 @@ def main() -> None:
     curv_ref = 6 * (25e-6 - 7e-6) * dt * (1 + mr_) ** 2 / ((t1 + t2) * (3 * (1 + mr_) ** 2 + (1 + mr_ * nr_) * (mr_**2 + 1 / (mr_ * nr_))))
     rec.validate("elastic solver: curvature of a two-material strip heated by 20 K (plane stress)", value=float(abs(curv)), expected=curv_ref, tolerance=0.02,
                  reference="Timoshenko 1925, bimetal strip")
+    # the same strip in plane strain, the path of the results: effective modulus E / (1 - nu^2) and expansion (1 + nu) alpha; signed
+    strip_ps = Plane(strip.xe, strip.ye)
+    nu_s = np.where(lower, 0.35, 0.24)
+    u, _ = strip_ps.solve(e_s, nu_s, eps_th=thermal_strain(dict(ax=a_s, ay=a_s, aout=a_s, nu=nu_s), dt), fixed=[(mid, 0), (mid, 1), ((strip.node_x == 0.1) & (strip.node_y == 0.0), 1)])
+    curv_ps = 2 * np.polyfit(strip.node_x[sel], u[2 * np.nonzero(sel)[0] + 1], 2)[0]
+    e1p, e2p, a1p, a2p = e1 / (1 - 0.35**2), e2 / (1 - 0.24**2), 25e-6 * 1.35, 7e-6 * 1.24
+    nrp = e1p / e2p
+    curv_ps_ref = 6 * (a1p - a2p) * dt * (1 + mr_) ** 2 / ((t1 + t2) * (3 * (1 + mr_) ** 2 + (1 + mr_ * nrp) * (mr_**2 + 1 / (mr_ * nrp))))
+    rec.validate("elastic solver, plane strain: signed curvature of the heated two-material strip (the lower layer expands more, the ends rise)", value=float(curv_ps), expected=curv_ps_ref,
+                 tolerance=1e-3, reference="Timoshenko 1925 with E / (1 - nu^2) and (1 + nu) alpha in each layer")
+    held = Plane(np.linspace(0, 0.02, 9), np.linspace(0, 0.004, 5))
+    e_h, nu_h, a_h = 155e9, 0.24, (7e-6, -1e-6, 3e-6)            # expansion along x, y and out of the plane
+    one_h = np.ones(held.nel)
+    x_ends = (held.node_x == 0.0) | (held.node_x == 0.02)
+    _, sig = held.solve(e_h * one_h, nu_h * one_h, eps_th=thermal_strain(dict(ax=a_h[0] * one_h, ay=a_h[1] * one_h, aout=a_h[2] * one_h, nu=nu_h * one_h), dt),
+                        fixed=[(x_ends, 0), (held.node_y == 0.0, 1)])
+    sz = stress_out_of_plane(sig, nu_h * one_h, e_h * a_h[2] * dt * one_h)
+    rec.validate("elastic solver, plane strain: stress along a heated strip held at both ends, expansion different in the three directions",
+                 value=float(sig[..., 0].min()), expected=-e_h * dt * (a_h[0] + nu_h * a_h[2]) / (1 - nu_h**2), tolerance=1e-9, reference="closed form -E dT (a_x + nu a_z) / (1 - nu^2)")
+    rec.validate("elastic solver, plane strain: stress out of the plane in the same strip", value=float(sz.max()), expected=-e_h * dt * (a_h[2] + nu_h * a_h[0]) / (1 - nu_h**2),
+                 tolerance=1e-9, reference="closed form -E dT (a_z + nu a_x) / (1 - nu^2)")
+    rec.validate("elastic solver, plane strain: the same strip has a uniform stress (spread of the stress along the strip over its value)",
+                 value=float((sig[..., 0].max() - sig[..., 0].min()) / abs(sig[..., 0].mean()) + np.abs(sig[..., 1:]).max() / abs(sig[..., 0].mean())), expected=0.0, tolerance=1e-9,
+                 relative=False, reference="the exact solution is uniform, with no stress across the strip and no shear")
+    g_mod, height = eb / (2 * (1 + nub)), 0.002
+    for ps in (True, False):
+        layer = Plane(np.linspace(0, 0.01, 5), np.linspace(0, height, 5), plane_strain=ps)
+        u, sig = layer.solve(np.full(layer.nel, eb), np.full(layer.nel, nub), body=np.column_stack([np.full(layer.nel, q), np.zeros(layer.nel)]),
+                             fixed=[(layer.node_y == 0.0, 0), (np.ones(len(layer.node_x), bool), 1)])
+        y_gauss = layer.cy[:, None] + layer.hy[:, None] / 2 * np.tile(Plane.GP, 3)[None]
+        top = u[2 * np.nonzero(layer.node_y == layer.yn[-1])[0]]
+        name = "plane strain" if ps else "plane stress"
+        rec.validate(f"elastic solver, {name}: a layer sheared by a body force along it, displacement of the free surface", value=float(top.mean()), expected=q * height**2 / (2 * g_mod),
+                     tolerance=1e-9, reference="closed form q h^2 / (2 G)")
+        rec.validate(f"elastic solver, {name}: shear stress in the same layer at every Gauss point (largest error over q h)",
+                     value=float(np.abs(sig[..., 2] - q * (height - y_gauss)).max() / (q * height)), expected=0.0, tolerance=1e-9, relative=False, reference="closed form q (h - y)")
+        rec.validate(f"elastic solver, {name}: the reactions along the base of the same layer carry the whole body force", value=float(layer.reaction[0::2].sum()), expected=-q * 0.01 * height,
+                     tolerance=1e-9, reference="equilibrium; the reactions are what gives the moment at the clamp of a wall")
+    hand = np.array([[[0.0, 0.0, 10e6]], [[100e6, 0.0, 0.0]], [[-50e6, -50e6, 0.0]]])
+    vm_hand = von_mises_plane_strain(hand, np.array([0.3, 0.3, 0.25]), np.array([0.0, 0.0, 25e6]))[:, 0]
+    rec.validate("von Mises stress in plane strain for three stress states worked by hand (largest error over 100 MPa)",
+                 value=float(np.abs(vm_hand - np.array([math.sqrt(3) * 10e6, math.sqrt(7900.0) * 1e6, 0.0])).max() / 100e6), expected=0.0, tolerance=1e-12, relative=False,
+                 reference="pure shear: sqrt(3) tau; 100 MPa along x with nu = 0.3: sqrt(7900) MPa; -50 MPa in x and y with nu = 0.25 and E alpha dT = 25 MPa: all three stresses equal, zero")
+    # drop formulas against a time integration of the fall and of the mass on its spring
+    fall = solve_ivp(lambda t, y: [y[1], G0], (0.0, 2.0), [0.0, 0.0], events=lambda t, y: y[0] - DROP_HEIGHT, rtol=1e-11, atol=1e-13)
+    v_fall = float(fall.y_events[0][0][1])
+    k_try, m_try = 2.0e7, 1.07
+    stop = lambda t, y: y[1]                                    # noqa: E731
+    stop.terminal, stop.direction = True, -1
+    hit = solve_ivp(lambda t, y: [y[1], -k_try / m_try * y[0]], (0.0, 5e-3), [0.0, v_fall], events=stop, rtol=1e-11, atol=1e-13)
+    rec.validate("drop: impact speed after 1 m against a time integration of the fall", value=impact_speed(DROP_HEIGHT), expected=v_fall, tolerance=1e-8, reference="Runge-Kutta integration, event at 1 m")
+    rec.validate("drop: peak force of a mass on a spring against a time integration of the contact", value=peak_force(v_fall, k_try, m_try), expected=float(k_try * hit.y_events[0][0][0]),
+                 tolerance=1e-8, reference="Runge-Kutta integration to the turning point (2e7 N/m, 1.07 kg)")
 
     # ------------------------------------------------------------------ B bond lines and tray
     cassette_mass = B["plate_mass_kg"] + 0.085
-    v_imp = math.sqrt(2 * G0 * DROP_HEIGHT)
+    v_imp = impact_speed(DROP_HEIGHT)
     outer = int(np.argmax(np.abs(chain_force[:, 1])))
     f_outer = f_cube[chain_of == outer]                          # forces on the cubes of an outer chain
     bonds = {}
@@ -364,15 +470,18 @@ def main() -> None:
             sup = free_supports(m)
             cases = {}
             for label, dtemp in (("cold, 5 C", T_LOW - T_ASSEMBLY), ("warm, 40 C", T_HIGH - T_ASSEMBLY)):
-                eps = np.column_stack([(r["ax"] + r["nu"] * r["aout"]) * dtemp, (r["ay"] + r["nu"] * r["aout"]) * dtemp])
-                _, sig = m.solve(r["E"], r["nu"], eps_th=eps, fixed=sup)
-                cases[label] = section_figures(m, r, sig)
+                _, sig = m.solve(r["E"], r["nu"], eps_th=thermal_strain(r, dtemp), fixed=sup)
+                cases[label] = section_figures(m, r, sig, dtemp)
             body = np.zeros((m.nel, 2))
             if sec_name == "along a chain":                    # magnetic forces on the cubes of an outer chain, per metre of depth
                 body[r["magnet"], 0] = f_outer[r["cube"][r["magnet"]], 0] / EDGE**3
                 body[r["magnet"], 1] = f_outer[r["cube"][r["magnet"]], 2] / EDGE**3
             else:                                              # sideways forces of the chains, spread along their length
                 body[r["magnet"], 0] = chain_force[r["cube"][r["magnet"]], 1] / (NX * EDGE**3)
+            if tray_name == next(iter(TRAYS)):                 # the load of the section, integrated over the mesh, is the force it stands for
+                depth, applied = (EDGE, np.abs(f_outer[:, [0, 2]]).sum()) if sec_name == "along a chain" else (NX * EDGE, np.abs(chain_force[:, 1]).sum())
+                rec.validate(f"section {sec_name}: magnetic body force integrated over the mesh and the depth of the section against the forces on the cubes",
+                             value=float((np.abs(body) * (m.hx * m.hy)[:, None]).sum() * depth), expected=float(applied), tolerance=1e-9, reference="sum of the closed-form forces (absolute values)")
             _, sig = m.solve(r["E"], r["nu"], body=body, fixed=sup)
             cases["magnetic forces of the finished plate"] = section_figures(m, r, sig)
             if sec_name == "along a chain":                    # shock along the chain, tray held at its end, 1 g
@@ -387,8 +496,8 @@ def main() -> None:
             for ncc in (12, 24, 48):
                 m, r = section(NX, tray, MAGNET["a_par"], MAGNET["a_perp"], quick, nc=ncc)
                 dtemp = T_HIGH - T_ASSEMBLY
-                _, sig = m.solve(r["E"], r["nu"], eps_th=np.column_stack([(r["ax"] + r["nu"] * r["aout"]) * dtemp, (r["ay"] + r["nu"] * r["aout"]) * dtemp]), fixed=free_supports(m))
-                fg = section_figures(m, r, sig)
+                _, sig = m.solve(r["E"], r["nu"], eps_th=thermal_strain(r, dtemp), fixed=free_supports(m))
+                fg = section_figures(m, r, sig, dtemp)
                 conv[f"{ncc} elements per cube"] = dict(smallest_element_mm=float(m.hx.min() / mm), bond_von_mises_Pa=fg["bond_von_mises"], bond_shear_Pa=fg["bond_shear"],
                                                        largest_gauss_point_Pa=fg["adhesive_von_mises_largest_gauss_point"])
             rec.output("mesh_sensitivity_of_the_bond_stress_at_40C", conv)
@@ -400,8 +509,13 @@ def main() -> None:
     band = EDGE + 2 * T_TRAY                                     # height of the cassette end that bears on the wall
     width = NY * PITCH
 
-    def wall_case(thickness, span):
-        ne = 24 if quick else 48
+    def wall_case(thickness, span, ne=None):
+        """A wall strip clamped at both ends that carries the cassette on a band in the middle, per metre of depth.
+
+        The stress at the clamped corner of the mesh is singular and falls with every refinement; the figure used is
+        the bending stress from the moment at the clamp (nodal reactions), which converges like the stiffness.
+        """
+        ne = ne or (24 if quick else 48)
         wm = Plane(np.linspace(0, span, ne + 1), np.concatenate([np.linspace(0, thickness - 0.1 * mm, 7), [thickness]]))
         load = (wm.cy > thickness - 0.1 * mm) & (np.abs(wm.cx - span / 2) < band / 2)
         body = np.zeros((wm.nel, 2))
@@ -412,23 +526,43 @@ def main() -> None:
         mid = (np.abs(wm.node_x - span / 2) < 1e-12) & (wm.node_y == 0.0)
         defl = -u[2 * np.nonzero(mid)[0][0] + 1]
         k = width / defl                                          # N/m for the whole width
-        f_peak = v_imp * math.sqrt(k * cassette_mass)
-        vm = von_mises_plane_strain(sig[~load], nun[~load]).max() * f_peak / width
-        return dict(span_mm=span / mm, stiffness_N_per_m=k, peak_force_N=f_peak, peak_deceleration_g=f_peak / cassette_mass / G0,
-                    half_sine_duration_ms=math.pi * math.sqrt(cassette_mass / k) * 1e3, von_mises_Pa=float(vm), safety_factor_on_yield=float(yield_h / vm),
-                    deflection_mm=f_peak / k / mm)
+        f_peak = peak_force(v_imp, k, cassette_mass)
+        at_clamp = np.nonzero(wm.node_x == 0.0)[0]
+        rx = wm.reaction[2 * at_clamp]                            # per newton of load on a metre of depth
+        moment = abs(float((rx * (wm.node_y[at_clamp] - thickness / 2)).sum()))
+        bending = (6 * moment / thickness**2 + abs(float(rx.sum())) / thickness) * f_peak / width
+        vm = bending * math.sqrt(1 - HOUSING["nu"] + HOUSING["nu"] ** 2)        # surface at the clamp in plane strain: sigma_x, nu sigma_x, 0
+        vm_corner = von_mises_plane_strain(sig[~load], nun[~load]).max() * f_peak / width
+        band_mesh = float(wm.hx[load].sum())
+        return dict(span_mm=span / mm, elements_along_the_span=ne, stiffness_N_per_m=k, peak_force_N=f_peak, peak_deceleration_g=f_peak / cassette_mass / G0,
+                    half_sine_duration_ms=math.pi * math.sqrt(cassette_mass / k) * 1e3, clamp_moment_m=moment,
+                    clamp_moment_of_a_clamped_beam_m=(3 * span**2 - band_mesh**2) / (24 * span), bending_stress_at_the_clamp_Pa=float(bending),
+                    von_mises_Pa=float(vm), safety_factor_on_yield=float(yield_h / vm), von_mises_largest_gauss_point_Pa=float(vm_corner),
+                    yield_over_largest_gauss_point=float(yield_h / vm_corner), deflection_mm=f_peak / k / mm)
 
-    inner = 0.038 - 2 * B["safe_wall_other_faces_min_m"]
+    inner = housing_depth - 2 * B["safe_wall_other_faces_min_m"]
     walls = {}
     for name, thick in (("pole end, 5.0 mm", B["safe_wall_pole_end_min_m"]), ("side, 2.6 mm", B["safe_wall_other_faces_min_m"])):
         rows = [wall_case(thick, s) for s in (np.array([18.0, 20.0, 24.0, 28.0]) * mm).tolist() + [inner]]
         walls[name] = dict(cases=rows)
+    slender = walls["side, 2.6 mm"]["cases"][-1]
+    rec.validate("wall strip, 2.6 mm over the longest span: moment at the clamp from the nodal reactions against the clamped beam", value=slender["clamp_moment_m"],
+                 expected=slender["clamp_moment_of_a_clamped_beam_m"], tolerance=0.02, reference="W (3 L^2 - b^2) / (24 L) for a load W spread over b in the middle of the span L")
+    conv_w = {}
+    for ne in ((24, 48) if quick else (24, 48, 96, 192)):
+        wc = wall_case(B["safe_wall_pole_end_min_m"], inner, ne)
+        conv_w[f"{ne} elements along the span"] = dict(yield_over_stress_from_the_clamp_moment=wc["safety_factor_on_yield"], yield_over_largest_gauss_point=wc["yield_over_largest_gauss_point"],
+                                                       stiffness_N_per_m=wc["stiffness_N_per_m"], peak_force_N=wc["peak_force_N"])
+    rec.output("mesh_sensitivity_of_the_wall_in_bending", conv_w)
+    fine = list(conv_w.values())
+    rec.validate("wall strip, 5.0 mm: yield over the bending stress from the clamp moment, base mesh against the finest mesh", value=walls["pole end, 5.0 mm"]["cases"][-1]["safety_factor_on_yield"],
+                 expected=fine[-1]["yield_over_stress_from_the_clamp_moment"], tolerance=0.02, reference="mesh refinement (the largest Gauss-point stress does not converge: singular corner)")
     # wall fully backed by the cassette: compression through its thickness
     backed = {}
     conf = HOUSING["E"] * (1 - HOUSING["nu"]) / ((1 + HOUSING["nu"]) * (1 - 2 * HOUSING["nu"]))     # confined modulus of the wall
     for name, thick, area in (("pole end, 5.0 mm", B["safe_wall_pole_end_min_m"], width * EDGE), ("back, 2.6 mm", B["safe_wall_other_faces_min_m"], width * NX * PITCH)):
         k = conf * area / thick
-        f_peak = v_imp * math.sqrt(k * cassette_mass)
+        f_peak = peak_force(v_imp, k, cassette_mass)
         backed[name] = dict(peak_force_N=f_peak, peak_deceleration_g=f_peak / cassette_mass / G0, half_sine_duration_ms=math.pi * math.sqrt(cassette_mass / k) * 1e3,
                             compressive_stress_Pa=f_peak / area, stress_over_yield=f_peak / area / yield_h,
                             crush_that_absorbs_the_drop_energy_at_yield_mm=cassette_mass * G0 * DROP_HEIGHT / (yield_h * area) / mm)
@@ -437,7 +571,7 @@ def main() -> None:
     t_pad = v_imp**2 * cassette_mass / (PAD["strain_limit"] ** 2 * PAD["E"] * area_p)
     k_pad = PAD["E"] * area_p / t_pad
     k_ser = 1 / (1 / k_pad + B["safe_wall_pole_end_min_m"] / (conf * area_p))
-    f_pad = v_imp * math.sqrt(k_ser * cassette_mass)
+    f_pad = peak_force(v_imp, k_ser, cassette_mass)
     pad = dict(pad_thickness_mm=t_pad / mm, peak_force_N=f_pad, peak_deceleration_g=f_pad / cassette_mass / G0, half_sine_duration_ms=math.pi * math.sqrt(cassette_mass / k_ser) * 1e3,
                pad_strain=f_pad / k_pad / t_pad, wall_compressive_stress_Pa=f_pad / area_p, wall_stress_over_yield=f_pad / area_p / yield_h)
     rec.output("walls_in_a_1m_drop", dict(pole_end_wall_backed_with_elastomer_pad=pad, impact_speed_m_per_s=v_imp, cassette_mass_kg=cassette_mass, bearing_band_mm=band / mm, wall_spanning_a_gap=walls, wall_fully_backed=backed))
@@ -462,6 +596,8 @@ def main() -> None:
                              adhesive_factor_temperature=allow / bond_th, adhesive_factor_magnetic=allow / bond_mg,
                              adhesive_factor_temperature_plus_twice_magnetic=allow / (bond_th + factor * bond_mg),
                              adhesive_factor_drop_plus_magnetic=allow / (bond_sh + bond_mg),
+                             floor_bond_tension_across_the_bond_line_Pa={"cold, 5 C": max(al["cold, 5 C"]["bond_peel"], ac["cold, 5 C"]["bond_peel"]),
+                                                                         "warm, 40 C": max(al["warm, 40 C"]["bond_peel"], ac["warm, 40 C"]["bond_peel"])},
                              magnet_tension_Pa=max(x["magnet_tension"] for x in th + mg), magnet_factor=MAGNET["strength"] / max(x["magnet_tension"] for x in th + mg),
                              tray_von_mises_Pa=max(x["tray_von_mises"] for x in th + mg),
                              tray_factor=TRAYS[tray_name]["strength"] / max(x["tray_von_mises"] for x in th + mg))
@@ -470,10 +606,16 @@ def main() -> None:
     best = max(sf, key=lambda k: sf[k]["adhesive_factor_temperature_plus_twice_magnetic"])
     worst_tray = min(sf, key=lambda k: sf[k]["adhesive_factor_temperature_plus_twice_magnetic"])
 
-    rec.require("REQ-PLT-011", "largest force on a cube: finished plate; any step of the assembly", value=[final["largest_force_on_a_cube_N"], worst["cube"]], unit="N",
-                note=f"basis {B['plate_cube_force_max_N']} N; worst step: {worst.get('cube_at', '-')}")
-    rec.require("REQ-PLT-011", "largest force on a cube at any step of the assembly against the basis value", value=max(final["largest_force_on_a_cube_N"], worst["cube"]), unit="N",
-                limit=B["plate_cube_force_max_N"] * 1.005, comparison="<=", note="the retention of 2 x 107 N is sized on this value")
+    up2 = (BR_MAX / BR) ** 2
+    rec.output("forces_at_the_upper_remanence_N", dict(remanence_T=BR_MAX, factor=up2, largest_force_on_a_cube_of_the_finished_plate=final["largest_force_on_a_cube_N"] * up2,
+                                                       largest_force_on_a_cube_at_any_assembly_step=worst["cube"] * up2, pull_on_the_eighth_cube=end_pull * up2,
+                                                       sideways_force_on_a_chain=worst["lateral"] * up2, push_on_a_chain=worst["push"] * up2))
+    rec.require("REQ-PLT-011", "largest force on a cube: finished plate; any step of the assembly; the same two at the upper remanence of 1.48 T",
+                value=[final["largest_force_on_a_cube_N"], worst["cube"], final["largest_force_on_a_cube_N"] * up2, worst["cube"] * up2], unit="N",
+                note=f"basis {B['plate_cube_force_max_N']} N for the finished plate; worst step: {worst.get('cube_at', '-')}, which is the end cube of a chain that stands alone "
+                     f"(the head-to-tail attraction that plate_chain_end_cube_pull_N holds, see REQ-PLT-013)")
+    rec.require("REQ-PLT-011", "largest force on a cube of the finished plate against the basis value", value=final["largest_force_on_a_cube_N"], unit="N",
+                limit=B["plate_cube_force_max_N"] * 1.005, comparison="<=", note="like for like: plate_cube_force_max_N is the corner cube of the finished plate; the retention of 2 x 107 N is sized on it")
     rec.require("REQ-PLT-011", "floor bond of one cube: capacity over the required 2 x 107 N", value=retention["floor_bond_capacity_N"] / retention["required_on_a_cube_N"], unit="ratio",
                 limit=1.0, comparison=">=", note=f"allowable shear {allow / 1e6:.1f} MPa (half the data-sheet value) on 12.7 x 12.7 mm; chain sideways: "
                                                f"{retention['chain_floor_bond_capacity_N'] / retention['required_sideways_on_a_chain_N']:.0f}")
@@ -482,6 +624,10 @@ def main() -> None:
                 note=f"temperature alone {sf[best]['adhesive_factor_temperature']:.2f}, magnetic alone {sf[best]['adhesive_factor_magnetic']:.0f}; element means; the stress is singular at the free edge of a bond line (see mesh_sensitivity)")
     rec.require("REQ-PLT-011", f"the same with a tray of {worst_tray}", value=sf[worst_tray]["adhesive_factor_temperature_plus_twice_magnetic"], unit="ratio", limit=1.0, comparison=">=",
                 note=f"temperature alone {sf[worst_tray]['adhesive_factor_temperature']:.2f}")
+    peel = {k: v["floor_bond_tension_across_the_bond_line_Pa"]["cold, 5 C"] for k, v in sf.items()}
+    rec.require("REQ-PLT-011", "floor bond at 5 C: largest tension across the bond line (element mean), by tray material", value=[peel[best], peel[worst_tray]], unit="Pa",
+                note=f"{best}: {peel[best] / 1e6:.1f} MPa, {worst_tray}: {peel[worst_tray] / 1e6:.1f} MPa; {allow / peel[worst_tray]:.1f} to {allow / peel[best]:.1f} times below the allowable, "
+                     f"which is a shear value: the data sheet gives no strength in tension across a bond on nickel plating, so the lines above judge this tension only through the equivalent stress")
     rec.require("REQ-PLT-011", f"1 m drop on a pole end (with the pad below), cubes held by their bonds alone and the tray held at its end, tray of {best}: allowable over stress",
                 value=sf[best]["adhesive_factor_drop_plus_magnetic"], unit="ratio", limit=1.0, comparison=">=",
                 note=f"{g_pole:.0f} g; the stiff chain hands its whole inertia to the tray within about 2 mm of the held end; {worst_tray}: {sf[worst_tray]['adhesive_factor_drop_plus_magnetic']:.2f}. "
@@ -493,12 +639,15 @@ def main() -> None:
     rec.require("REQ-PLT-013", "largest push on a chain against the basis value", value=worst["push"], unit="N", limit=B["plate_chain_insertion_push_max_N"] * 1.005, comparison="<=")
     rec.require("REQ-PLT-013", "largest sideways force on a chain while it is pressed in against the basis value", value=worst["lateral"], unit="N",
                 limit=B["plate_chain_side_force_max_N"] * 1.005, comparison="<=")
-    rec.require("REQ-PLT-013", "pull that holds the eighth cube on its chain against the basis value", value=end_pull, unit="N", limit=B["plate_chain_end_cube_pull_N"] * 1.005, comparison="<=")
+    rec.require("REQ-PLT-013", "pull that holds the eighth cube on its chain against the basis value", value=end_pull, unit="N", limit=B["plate_chain_end_cube_pull_N"] * 1.005, comparison="<=",
+                note=f"at the upper remanence of 1.48 T: {end_pull * up2:.1f} N, sideways on a chain {worst['lateral'] * up2:.1f} N, push {worst['push'] * up2:.1f} N")
     w5 = walls["pole end, 5.0 mm"]["cases"][-1]
     w26 = walls["side, 2.6 mm"]["cases"][-1]
     rec.require("REQ-SAF-003", f"5.0 mm wall at the pole end in a 1 m drop, cassette bearing on the wall over a free span of {inner / mm:.1f} mm: yield over stress",
                 value=w5["safety_factor_on_yield"], unit="ratio", limit=1.0, comparison=">=",
-                note=f"{w5['peak_deceleration_g']:.0f} g, {w5['half_sine_duration_ms']:.2f} ms; shorter spans are stiffer and worse; 2.6 mm side wall, same span: {w26['safety_factor_on_yield']:.2f}")
+                note=f"{w5['peak_deceleration_g']:.0f} g, {w5['half_sine_duration_ms']:.2f} ms; von Mises stress of the bending stress from the moment at the clamp ({yield_h / w5['bending_stress_at_the_clamp_Pa']:.2f} on the bending "
+                     f"stress itself); spans of 18 to 28 mm: {min(x['safety_factor_on_yield'] for x in walls['pole end, 5.0 mm']['cases'][:-1]):.2f} to "
+                     f"{max(x['safety_factor_on_yield'] for x in walls['pole end, 5.0 mm']['cases'][:-1]):.2f}; 2.6 mm side wall, same span: {w26['safety_factor_on_yield']:.2f}")
     rec.require("REQ-SAF-003", "5.0 mm wall at the pole end fully backed by the cassette, flat drop on a rigid board: compressive stress over yield",
                 value=backed["pole end, 5.0 mm"]["stress_over_yield"], unit="ratio", limit=1.0, comparison="<=",
                 note=f"linear-elastic upper bound, {backed['pole end, 5.0 mm']['peak_deceleration_g']:.0f} g; a crush of "
@@ -532,7 +681,7 @@ def main() -> None:
     fig, ax = plt.subplots(1, 2, figsize=(9.5, 3.6))
     m, r = section(NX, TRAYS[worst_tray], MAGNET["a_par"], MAGNET["a_perp"], quick)
     dtemp = T_HIGH - T_ASSEMBLY
-    _, sig = m.solve(r["E"], r["nu"], eps_th=np.column_stack([(r["ax"] + r["nu"] * r["aout"]) * dtemp, (r["ay"] + r["nu"] * r["aout"]) * dtemp]), fixed=free_supports(m))
+    _, sig = m.solve(r["E"], r["nu"], eps_th=thermal_strain(r, dtemp), fixed=free_supports(m))
     bl = r["bond"] & (m.cy < T_TRAY + T_BOND / 2)
     ax[0].plot(m.cx[bl] / mm, sig[bl, 4, 2] / 1e6, lw=0.8)
     ax[0].set(xlabel="along the chain (mm)", ylabel="shear stress in the floor bond at 40 C (MPa)", title=f"tray of {worst_tray}")
@@ -547,7 +696,10 @@ def main() -> None:
     fig.savefig(HERE / "fig_structure.png", dpi=100)
     rec.figure("fig_structure.png")
     rec.note("Nothing here has been built or measured; every number is from this model or from the sources named under inputs.")
+    in_order = pl.waiver_guard(rec, WAIVED_LINES, quick)
     rec.write()
+    if not in_order:
+        sys.exit("S10: a requirement line is not met that waivers.json does not name (see the notes in results.json)")
 
 
 if __name__ == "__main__":
