@@ -8,6 +8,7 @@ alive at a time.
 from __future__ import annotations
 
 import os
+import re
 from pathlib import Path
 
 import numpy as np
@@ -47,6 +48,32 @@ def workdir(tmp_path_factory) -> Path:
     return directory
 
 
+def constant_output_state(
+    state: dict[str, torch.Tensor], pre_tanh: torch.Tensor
+) -> dict[str, torch.Tensor]:
+    """Weights with which a controller returns the same currents for any field.
+
+    Everything is zero except the batch-norm statistics, which are kept so
+    that the normalisation stays finite, and the bias of the last layer,
+    which becomes *pre_tanh*: the output is tanh(pre_tanh) * max_current.
+    """
+    constant = {
+        name: value.clone()
+        if name.endswith(("running_var", "num_batches_tracked"))
+        else torch.zeros_like(value)
+        for name, value in state.items()
+    }
+    last_bias = [name for name in constant if name.endswith(".bias")][-1]
+    constant[last_bias] = pre_tanh.to(constant[last_bias].dtype)
+    return constant
+
+
+def shim_errors(client: TestClient) -> int:
+    """The value of nv_maser_shim_errors_total."""
+    text = client.get("/metrics").text
+    return int(re.search(r"^nv_maser_shim_errors_total (\d+)$", text, re.M).group(1))
+
+
 # ---------------------------------------------------------------------------
 # improvement_factor
 # ---------------------------------------------------------------------------
@@ -74,14 +101,12 @@ def constant_controller_dir(tmp_path_factory) -> tuple[Path, np.ndarray]:
 
     saved = torch.load(path, map_location="cpu", weights_only=True)
     model = build_controller(config.grid.size, config.model, config.coils)
-    state = {}
-    for name, value in model.state_dict().items():
-        keep = name.endswith(("running_var", "num_batches_tracked"))
-        state[name] = value.clone() if keep else torch.zeros_like(value)
-    last_bias = [name for name in state if name.endswith(".bias")][-1]
-    state[last_bias] = torch.atanh(
-        torch.tensor(currents / config.coils.max_current_amps, dtype=torch.float64)
-    ).to(state[last_bias].dtype)
+    state = constant_output_state(
+        model.state_dict(),
+        torch.atanh(
+            torch.tensor(currents / config.coils.max_current_amps, dtype=torch.float64)
+        ),
+    )
     saved["model_state"] = state
     torch.save(saved, path)
 
@@ -172,9 +197,11 @@ class TestStartup:
             assert health["status"] == "no_checkpoint"
             assert health["checkpoint_loaded"] is False
             assert health["checkpoint_sha256"] is None
+            errors_before = shim_errors(c)
             r = c.post("/shim", json=make_field())
             assert r.status_code == 503
             assert "NV_MASER_ALLOW_UNTRAINED" in r.json()["detail"]
+            assert shim_errors(c) == errors_before + 1  # a refusal is an error
             assert "nv_maser_checkpoint_loaded 0" in c.get("/metrics").text.splitlines()
 
     @pytest.mark.parametrize("value", ["1", "true", "YES"])
@@ -253,15 +280,39 @@ class TestStartup:
 
     def test_checkpoint_carries_everything_needed_to_rebuild_it(self, tmp_path):
         """Layer sizes, activation and current limit are not in arch/grid/coils."""
-        train_checkpoint(
+        path = train_checkpoint(
             tmp_path,
             model__cnn_channels=[4, 8],
             model__activation="gelu",
             coils__max_current_amps=2.0,
         )
+        meta = torch.load(path, map_location="cpu", weights_only=True)["meta"]
+        assert meta["model"]["cnn_channels"] == [4, 8]
+        assert meta["model"]["activation"] == "gelu"
+        assert meta["max_current_amps"] == 2.0
         with serving(tmp_path) as c:
             assert c.get("/health").json()["checkpoint_loaded"] is True
             assert c.post("/shim", json=make_field()).status_code == 200
+
+    def test_served_controller_keeps_the_current_limit_it_was_trained_with(self, tmp_path):
+        """The limit scales the network output; it is not one of the weights.
+
+        A controller trained for 2 A and served with the default limit of 1 A
+        returns half of every current it was trained to command, with HTTP
+        200. The checkpoint records the limit and the server applies it: a
+        saturated controller must reach the 2 A it was trained with.
+        """
+        assert SimConfig().coils.max_current_amps != 2.0  # else the test proves nothing
+        path = train_checkpoint(tmp_path, coils__max_current_amps=2.0)
+        saved = torch.load(path, map_location="cpu", weights_only=True)
+        saved["model_state"] = constant_output_state(
+            saved["model_state"], torch.full((NUM_COILS,), 20.0)  # tanh(20) == 1
+        )
+        torch.save(saved, path)
+        with serving(tmp_path) as c:
+            r = c.post("/shim", json=make_field())
+            assert r.status_code == 200, r.text
+            assert r.json()["currents"] == pytest.approx([2.0] * NUM_COILS)
 
     def test_field_tolerance_variable_narrows_the_accepted_range(self, workdir):
         field = np.full((GRID, GRID), B0 * 1.05)
@@ -320,6 +371,96 @@ class TestLegacyCheckpoints:
         with pytest.raises(RuntimeError, match="not a loadable checkpoint"):
             with serving(tmp_path):
                 pass
+
+    @staticmethod
+    def _older_trainer_checkpoint(directory: Path, **overrides) -> Path:
+        """What the Trainer wrote before it recorded the model settings.
+
+        Its ``meta`` named the architecture, the grid size and the coil count
+        only: no ``model`` and no ``max_current_amps``.
+        """
+        path = train_checkpoint(directory, **overrides)
+        saved = torch.load(path, map_location="cpu", weights_only=True)
+        del saved["meta"]["model"], saved["meta"]["max_current_amps"]
+        assert {"arch", "grid_size", "num_coils"} <= set(saved["meta"])
+        torch.save(saved, path)
+        return path
+
+    def test_older_trainer_checkpoint_is_served_as_what_it_names(self, tmp_path):
+        """Architecture, grid and coil count come from the older record too."""
+        self._older_trainer_checkpoint(tmp_path, **LSTM_16)
+        with serving(tmp_path) as c:
+            health = c.get("/health").json()
+            assert (health["arch"], health["coils"], health["grid_size"]) == ("lstm", 16, 32)
+            assert health["checkpoint_loaded"] is True
+            r = c.post("/shim", json=make_field(rows=32, cols=32))
+            assert r.status_code == 200, r.text
+            assert len(r.json()["currents"]) == 16
+
+    def test_older_trainer_checkpoint_conflicts_with_another_architecture(self, tmp_path):
+        self._older_trainer_checkpoint(tmp_path, **LSTM_16)
+        config = tmp_path / "mlp.yaml"
+        config.write_text("model:\n  architecture: mlp\n")
+        with pytest.raises(RuntimeError) as excinfo:
+            with serving(tmp_path, NV_MASER_CONFIG=str(config)):
+                pass
+        message = str(excinfo.value)
+        assert "model.architecture" in message
+        assert "'mlp'" in message and "'lstm'" in message
+
+
+# ---------------------------------------------------------------------------
+# A checkpoint file is data, never code
+# ---------------------------------------------------------------------------
+
+_code_run_by_unpickling: list[str] = []
+
+
+def _note_code_execution(tag: str) -> dict:
+    _code_run_by_unpickling.append(tag)
+    return {}
+
+
+class _RunsCodeWhenUnpickled:
+    """Stands for any object that makes ``pickle`` call a function on load."""
+
+    def __reduce__(self):
+        return (_note_code_execution, ("ran",))
+
+
+class TestCheckpointFilesAreNotTrusted:
+    """``/reload`` reads the checkpoint file again whenever it is asked to.
+
+    Whoever can write that file must not thereby be able to run code in the
+    server, so it is loaded as tensors and plain containers only.
+    """
+
+    @staticmethod
+    def _add_code(path: Path) -> None:
+        saved = torch.load(path, map_location="cpu", weights_only=True)
+        saved["meta"]["note"] = _RunsCodeWhenUnpickled()
+        torch.save(saved, path)
+        _code_run_by_unpickling.clear()
+
+    def test_startup_refuses_a_checkpoint_that_carries_code(self, tmp_path):
+        self._add_code(train_checkpoint(tmp_path))
+        with pytest.raises(RuntimeError, match="not a loadable checkpoint"):
+            with serving(tmp_path):
+                pass
+        assert _code_run_by_unpickling == []
+
+    def test_reload_refuses_a_checkpoint_that_carries_code(self, tmp_path):
+        path = train_checkpoint(tmp_path)
+        with serving(tmp_path) as c:
+            before = c.get("/health").json()
+            self._add_code(path)
+            r = c.post("/reload")
+            assert r.status_code == 409
+            assert "not a loadable checkpoint" in r.json()["detail"]
+            assert _code_run_by_unpickling == []
+            after = c.get("/health").json()
+            assert after["checkpoint_sha256"] == before["checkpoint_sha256"]
+            assert c.post("/shim", json=make_field()).status_code == 200
 
 
 # ---------------------------------------------------------------------------

@@ -169,6 +169,23 @@ def test_shim_accepts_the_largest_disturbance_the_generator_can_produce(client):
         assert client.post("/shim", json=payload(field)).status_code == 200
 
 
+def test_field_statistics_use_the_numbers_that_were_sent(client):
+    """The field is read as float64, which float32 cannot stand in for.
+
+    Near 50 mT the spacing of float32 is 3.7 nT. A checkerboard of B0 +/- 1 nT
+    has a variance of (1 nT)^2. Read as float32 the pattern is lost (both
+    values round to the same number) and what comes out is rounding noise,
+    55 times too large when this test was written.
+    """
+    ripple = 1e-9
+    board = np.where(np.indices((GRID, GRID)).sum(axis=0) % 2, 1.0, -1.0)
+    r = client.post("/shim", json=payload(B0 + ripple * board))
+    assert r.status_code == 200, r.text
+    # abs=0: the default absolute tolerance of approx (1e-12) is a million
+    # times larger than the 1e-18 expected here and would accept 0.
+    assert r.json()["distorted_field_variance"] == pytest.approx(ripple**2, rel=1e-3, abs=0)
+
+
 def test_shim_reads_json_integers_as_numbers(client):
     """JSON has one number type: 1 is the number 1 (tesla), not a boolean."""
     r = client.post("/shim", json=make_field(value=1))
