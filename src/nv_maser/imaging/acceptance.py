@@ -42,7 +42,10 @@ def has_signal(points: Points) -> bool:
 
 def _limit(requirement: str, key: str, count: int) -> tuple[float, ...]:
     value = basis.requirement(requirement).limit(key)
-    limits = tuple(float(v) for v in value) if isinstance(value, tuple) else (float(value),) * count  # type: ignore[arg-type]
+    if isinstance(value, tuple):
+        limits = tuple(float(v) for v in value)
+    else:
+        limits = (float(value),) * count
     if len(limits) != count:
         raise ValueError(
             f"{requirement}: {key} has {len(limits)} stations, the head was computed at {count}"
@@ -60,10 +63,13 @@ def _judge(
             requirement, False, values, limits,
             f"no signal at one station or more: {what} is not judged on a head that cannot be heard",
         )
-    if at_least:
-        passed = all(v >= limit for v, limit in zip(values, limits))
+    judged = [(float(v), limit) for v, limit in zip(values, limits) if v is not None]
+    if len(judged) != len(limits):
+        passed = False
+    elif at_least:
+        passed = all(v >= limit for v, limit in judged)
     else:
-        passed = all(v <= limit for v, limit in zip(values, limits))
+        passed = all(v <= limit for v, limit in judged)
     return Verdict(requirement, passed, values, limits, f"{what} {'>=' if at_least else '<='} {key}")
 
 

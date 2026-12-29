@@ -128,7 +128,7 @@ def barrel(
     """Ring (ri..ro, height h) polarised +z plus a central plug (radius rp, height
     hp, top face dp below the top plane) polarised ``sign_p * z``."""
     br = remanence() if br is None else br
-    parts = [
+    parts: list[Any] = [
         magpy.magnet.CylinderSegment(
             polarization=(0, 0, br), dimension=(ri, ro, h, 0, 360),
             position=(0, 0, -standoff - h / 2),

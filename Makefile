@@ -9,6 +9,7 @@
 
 .PHONY: help install install-all test test-cov cov-html lint format typecheck check \
         config-defaults basis-check basis-sync validation-check validation-verify \
+        imaging-exports imaging-exports-check \
         benchmark export sweep serve dataset train clean
 
 help:   ## Show this help
@@ -54,6 +55,12 @@ validation-check:  ## Exit 1 unless every validation record is current and sound
 
 validation-verify:  ## Every validation item and requirement: proven, open, and who owns it
 	python -m nv_maser.results verify
+
+imaging-exports:  ## Write the exports of the imaging head for the hardware repository (about 2 min)
+	python -m nv_maser.imaging.export --write
+
+imaging-exports-check:  ## Exit 1 unless those exports are what the model gives for the basis in force
+	python -m nv_maser.imaging.export --check
 
 benchmark:  ## Run inference benchmark
 	python benchmarks/benchmark_inference.py

@@ -90,7 +90,7 @@ where = ["src"]
 # The package's copy of the design basis (python -m nv_maser.basis sync), so
 # that a wheel and the container image carry the numbers without a source tree.
 [tool.setuptools.package-data]
-nv_maser = ["basis/design_basis.yaml"]
+nv_maser = ["basis/design_basis.yaml", "imaging/data/*.yaml"]
 
 # ── Lint: the only place ruff rules are chosen ───────────────────────────────
 # CI, `make lint` and pre-commit all run plain `ruff check` on the same five
@@ -135,6 +135,7 @@ files = [
     "src/nv_maser/config.py",
     "src/nv_maser/config_loader.py",
     "src/nv_maser/constants.py",
+    "src/nv_maser/imaging",
     "src/nv_maser/main.py",
     "src/nv_maser/results",
     "src/nv_maser/settings",

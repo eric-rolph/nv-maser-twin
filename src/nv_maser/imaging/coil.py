@@ -230,7 +230,8 @@ class Coil:
         """
         key = ("sar", round(z_skin, 6), step)
         if key in self._cache:
-            return self._cache[key]  # type: ignore[no-any-return]
+            cached: tuple[float, float] = self._cache[key]
+            return cached
         rmax = max(max(abs(t[0]), abs(t[1])) + t[3] for t in self.turns)
         ext = rmax + 12e-3
         ax = np.arange(-ext + step / 2, ext, step)
