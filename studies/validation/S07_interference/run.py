@@ -1,8 +1,11 @@
 """S07 - interference at the Larmor frequencies with the body as antenna, and what removes it.
 
   V  solver checks: capacitance of a sphere, of a sphere over a ground plane and of guarded
-     parallel plates (panel method); coaxial cylinders, layered plates and a ring wire over a plane
-     (finite volumes); coil inductance; least-squares cancellation against its theoretical residual
+     parallel plates, and the charge a field induces on an earthed sphere (panel method); coaxial
+     cylinders, layered plates and a ring wire over a plane (finite volumes); coil inductance;
+     the circuit against a hand circuit; the chain from capacitance to EMF against a nodal
+     solution of the winding; the noise of a tuned coil against Nyquist's theorem at its
+     terminals; least-squares cancellation against its theoretical residual
   A  near field: capacitance of every coil turn, of the electrostatic screen and of the RF foil to
      the skin, with and without a slotted screen (finite volumes in r, z with the real dielectrics)
   B  far field: capacitance matrix of body, head, tether braid with base unit, and earth, and the
@@ -15,14 +18,16 @@
      against number of interferers, converter harmonics, the 2.5 MHz carrier
   F  what the acceptance test T-V16 must contain to catch a defective head
 
-Run:   python studies/validation/S07_interference/run.py            (about 2 min, 2 threads)
-       python studies/validation/S07_interference/run.py --quick    (coarser meshes, under a minute)
+Run:   python studies/validation/S07_interference/run.py            (under a minute, 2 threads)
+       python studies/validation/S07_interference/run.py --quick    (coarser meshes, fewer shots, about 15 s)
 Writes results.json and fig_*.png next to this file.
 """
 from __future__ import annotations
 
+import json
 import math
 import os
+import re
 import sys
 import time
 from pathlib import Path
@@ -41,7 +46,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE))
 import emlib as em  # noqa: E402
-from vp import Record, basis  # noqa: E402
+from vp import ROOT, Record, basis  # noqa: E402
 
 QUICK = "--quick" in sys.argv
 SEED = 7
@@ -56,6 +61,29 @@ def say(*a):
     print(f"[{time.time() - t_start:6.1f} s]", *a, flush=True)
 
 
+def parsed(req, field, pattern, meaning):
+    """A number that the design basis carries only inside a text: found with `pattern`, or an error that says what was expected."""
+    text = b["requirements"][req][field]
+    m = re.search(pattern, text)
+    if m is None:
+        raise ValueError(f"{req}, field '{field}', no longer contains {meaning} in the form /{pattern}/; the text is now: {text!r}. "
+                         "Adapt the pattern in studies/validation/S07_interference/run.py to the new wording.")
+    return float(m.group(1))
+
+
+SECOND = "studies/design_basis/_verify_basis_safety"
+
+
+def second(study, *path):
+    """A number of the second verification of the design basis, read from its results file (read-only evidence in this repository)."""
+    d = json.loads((ROOT / SECOND / study / "results.json").read_text(encoding="utf-8"))
+    for key in path:
+        if key not in d:
+            raise KeyError(f"{SECOND}/{study}/results.json has no entry {' / '.join(path)}: update the path in studies/validation/S07_interference/run.py")
+        d = d[key]
+    return d
+
+
 # ====================================================================== inputs
 F_ST = np.array(b["plate_larmor_Hz"])
 DEPTH = np.array(b["plate_depth_m"])
@@ -67,12 +95,10 @@ LIMIT, GOAL = b["emi_noise_with_subject_max_ratio"], b["emi_noise_with_subject_g
 REJ_MIN_DB = b["emi_hardware_rejection_min_dB"]
 N_REF_MIN = b["emi_reference_channels_min_count"]
 F_STD = b["emi_standard_frequency_inside_band_Hz"]
-emi2 = b["requirements"]["REQ-EMI-002"]["value"]
-import re  # noqa: E402
-
-Z_GC, LEAK, BAL = (float(re.search(p, emi2).group(1)) for p in (r"contact ([\d.]+) ohm", r"leakage ([\d.]+) %", r"balance ([\d.]+) %"))
-LEAK, BAL = LEAK / 100, BAL / 100
-GUARD_HZ = float(re.search(r"f0 \+- ([\d.]+) kHz", b["requirements"]["REQ-EMI-005"]["value"]).group(1)) * 1e3
+Z_GC = parsed("REQ-EMI-002", "value", r"contact ([\d.]+) ohm", "the ground-contact impedance ('ground contact 50 ohm')")
+LEAK = parsed("REQ-EMI-002", "value", r"leakage ([\d.]+) %", "the screen leakage ('shield leakage 3 %')") / 100
+BAL = parsed("REQ-EMI-002", "value", r"balance ([\d.]+) %", "the coil balance ('coil balance 2 %')") / 100
+GUARD_HZ = parsed("REQ-EMI-005", "value", r"f0 \+- ([\d.]+) kHz", "the guard band of the converters ('f0 +- 100 kHz')") * 1e3
 for key in ("plate_larmor_Hz", "plate_depth_m", "coil_resistance_total_ohm", "coil_inductance_H", "coil_q_model", "seq_slice_bandwidth_Hz", "seq_echo_spacing_s",
             "seq_echo_count", "seq_repetition_time_s", "rf_dead_time_passive_s", "rf_pulse_180_s", "rx_system_noise_temperature_max_K",
             "emi_noise_with_subject_max_ratio", "emi_noise_with_subject_goal_ratio", "emi_hardware_rejection_min_dB", "emi_reference_channels_min_count",
@@ -88,8 +114,10 @@ rec.input("geometry and dielectrics not in the YAML", GEO,
           "board 82 x 106 mm, former 44 mm, permittivities 2.9 and 4.5, 0.13 mm more for the screen: second verification, safety report 4.6 and 4.7 (E); "
           "housing depth, tether 13 mm, base unit 300 x 250 x 120 mm: system memo 4.2 (E); body as a box 0.35 x 0.20 x 1.75 m (E), soles 20 mm, couch 0.6 m (E)")
 ITU = {"business": (76.8, 27.7, 11.0, 8.4), "residential": (72.5, 27.7, 10.6, 5.8), "rural": (67.2, 27.7, 9.2, 6.8)}
-rec.input("man-made noise: c, d of Fam = c - d log10(f/MHz); upper decile with time and with location, dB", ITU,
-          "L: Rec. ITU-R P.372-7, Table 1 and Table 2, read in the PDF (the rural location decile 6.8 is from memory, UNVERIFIED); later editions keep the table")
+rec.input("man-made noise: c, d of Fam = c - d log10(f/MHz); upper decile deviation with time, deviation with location, dB", ITU,
+          "L: Rec. ITU-R P.372-7, Table 1 and Table 2 ('Values of decile deviations of man-made noise', columns 'variation with time' and 'variation with location'); "
+          "Table 1 was read in the PDF by this study, Table 2 is a picture in the text extracted here and its values, the rural one included, were confirmed in the PDF "
+          "by the review of this package; later editions keep both tables")
 ALLOC = [(2065, 2107, "maritime mobile"), (2107, 2170, "fixed, mobile"), (2170, 2173.5, "maritime mobile"), (2173.5, 2190.5, "mobile, distress and calling (2182 kHz)"),
          (2190.5, 2194, "maritime mobile"), (2194, 2300, "fixed, mobile"), (2300, 2495, "fixed, mobile, broadcasting (120 m tropical band)"),
          (2495, 2505, "standard frequency and time signal (2500 kHz)"), (2505, 2850, "fixed, mobile"), (2850, 3025, "aeronautical mobile (R)"),
@@ -100,8 +128,17 @@ rec.input("standard-frequency transmitter on 2.5 MHz, W", P_WWV, "L: NIST page o
 CISPR_QP_DBUV = 56.0
 rec.input("conducted emission limit of class B equipment, 0.5 to 5 MHz, quasi-peak dB(uV) in 9 kHz", CISPR_QP_DBUV,
           "CISPR 32 / 15 as quoted by two application notes found by search; the standard itself was not opened: UNVERIFIED")
-EL_NOISE, REFCOIL = 5e-9, dict(turns=10, radius=0.005, q=30.0, preamp=1.0e-9)
-rec.input("reference channels: electrode buffer noise V/rtHz; reference coil", [EL_NOISE, REFCOIL], "E: junction-FET buffer class; a 10-turn 10 mm coil, tuned (Q 30) or not")
+EL_NOISE, T_REF = 5e-9, 300.0
+REFCOIL = dict(turns=10, radius=0.005, pitch=0.25e-3, wire_radius=0.1e-3, q=30.0, preamp=1.0e-9)
+REFCOILS = {"10 turns, 10 mm, Q 30 (the coil of this study)": REFCOIL,
+            "10 turns, 10 mm, wound at 1 mm pitch, Q 30": {**REFCOIL, "pitch": 1.0e-3, "wire_radius": 0.25e-3},
+            "10 turns, 10 mm, Q 100": {**REFCOIL, "q": 100.0},
+            "10 turns, 20 mm, Q 30": {**REFCOIL, "radius": 0.010, "pitch": 0.5e-3, "wire_radius": 0.2e-3},
+            "10 turns, 30 mm, Q 30": {**REFCOIL, "radius": 0.015, "pitch": 0.5e-3, "wire_radius": 0.2e-3}}
+K_FIX = "10 turns, 20 mm, Q 30"
+rec.input("reference channels: electrode buffer noise V/rtHz; temperature of the reference coil K; reference coils (m, V/rtHz)", [EL_NOISE, T_REF, REFCOILS],
+          "E: junction-FET buffer class; single-layer coils of round wire, tuned to the station (the Q is that of the tuned circuit with its capacitor and the "
+          "input of its amplifier) or not; the basis asks for 'one coil' (REQ-EMI-003) and gives it no size")
 C_ISO = {"floating, 100 pF across the isolation": 100e-12, "floating, 1 nF across the isolation": 1e-9, "base unit earthed": None}
 rec.input("base unit to earth", {k: v for k, v in C_ISO.items()}, "E: capacitance across a supply with two means of patient protection is of the order 0.1 to 1 nF; no data sheet opened")
 LIT = dict(unmitigated=(55.0, 85.0), mitigated=(1.2, 1.25))
@@ -118,6 +155,12 @@ hh, al = 0.25, math.acosh(2.5)
 c_g, s_g = em.Bem({"s": em.sphere(0.1, NS, centre=(0, 0, hh))}, ground=True).solve()
 rec.validate("capacitance of a sphere over a ground plane (image charges)", c_g[0, 0],
              4 * math.pi * em.EPS0 * 0.1 * math.sinh(al) * sum(1 / math.sinh(k * al) for k in range(1, 200)), 1e-2, "image series, Smythe 5.08")
+q_im, z_im, s_im = 4 * math.pi * em.EPS0 * 0.1, hh, 0.0                   # image charges of the sphere at unit potential over the plane, and their heights
+for _ in range(200):
+    s_im += q_im * z_im
+    q_im, z_im = q_im * 0.1 / (hh + z_im), hh - 0.1**2 / (hh + z_im)
+rec.validate("charge that a vertical field induces on an earthed sphere over a ground plane (C per V/m)", abs(s_g[0]), s_im, 1e-2,
+             "reciprocity: sum of the image charges of the sphere at unit potential times their heights")
 ln = em.graded(0.2, 0.02, (0.0, 0.06, 0.01))
 bm = em.Bem({n: em.plate((0, 0, 0.5 + k * 0.005), (1, 0, 0), (0, 1, 0), 0.2, 0.2, 0.02, lines_u=ln, lines_v=ln) for n, k in (("lo", -1), ("mid", 0), ("hi", 1))}, ground=False)
 q = np.linalg.solve(bm.matrix(), (bm.owner == 1).astype(float))
@@ -150,6 +193,40 @@ def itu_field(f, env, excess_db=0.0):
 
 rec.validate("field strength of F_a = 0 dB at 1 MHz in 1 Hz (dB below 1 uV/m)", -20 * math.log10(itu_field(1e6, "business", -76.8) / 1e-6), 95.5, 0.05,
              "Rec. ITU-R P.372-7 equation (7): E_n = F_a + 20 log f_MHz + B - 95.5", relative=False)
+
+
+def johnson(r, t):
+    """Thermal EMF of a resistance, V per root hertz."""
+    return math.sqrt(4 * KB * t * r)
+
+
+rec.validate("thermal EMF of 50 ohm at 290 K (V/rtHz)", johnson(50.0, 290.0), 0.8949e-9, 1e-3, "sqrt(4 k T R), the 0.895 nV/rtHz of 50 ohm at 290 K")
+
+
+def ref_coil(c, f, tuned=True):
+    """A single-layer reference coil of round wire: inductance from the loop formulas, series resistance from its Q, its own thermal noise,
+    and the uniform field that equals its noise (coil and amplifier) in 1 Hz.  Tuning multiplies signal and coil noise by Q alike."""
+    zt = np.arange(c["turns"]) * c["pitch"]
+    ind = float(sum(em.loop_self(c["radius"], c["wire_radius"]) if i == j else em.loop_mutual(c["radius"], c["radius"], abs(zt[i] - zt[j]))
+                    for i in range(c["turns"]) for j in range(c["turns"])))
+    w = 2 * math.pi * f
+    r = w * ind / c["q"]
+    gain = c["q"] if tuned else 1.0
+    area = c["turns"] * math.pi * c["radius"] ** 2
+    noise = math.hypot(c["preamp"], gain * johnson(r, T_REF))
+    return {"inductance_uH": ind * 1e6, "series_resistance_ohm": r, "thermal_emf_of_the_coil_pV_per_rtHz": johnson(r, T_REF) * 1e12, "turns_area_cm2": area * 1e4,
+            "noise_at_the_amplifier_nV_per_rtHz": noise * 1e9, "noise_equivalent_field_fT_per_rtHz": noise / (gain * w * area) * 1e15,
+            "noise_equivalent_field_without_the_coil_noise_fT_per_rtHz": c["preamp"] / (gain * w * area) * 1e15}
+
+
+_rc = ref_coil(REFCOIL, F_ST[1])
+_w, _l, _r = 2 * math.pi * F_ST[1], _rc["inductance_uH"] * 1e-6, _rc["series_resistance_ohm"]
+_c = 1 / (_w**2 * _l)                                                    # its tuning capacitor
+_z = (_r + 1j * _w * _l) / (1 - _w**2 * _l * _c + 1j * _w * _r * _c)       # the coil across the capacitor, seen from the amplifier
+rec.validate("noise of the tuned reference coil at its amplifier against Nyquist's theorem on the impedance at its terminals, plus the amplifier (V/rtHz)",
+             _rc["noise_at_the_amplifier_nV_per_rtHz"] * 1e-9, math.hypot(REFCOIL["preamp"], johnson(_z.real, T_REF)), 2e-3,
+             "sqrt(4 k T Re Z) with Z the coil in parallel with its capacitor: the coil's own noise is multiplied by Q like the signal. The first version of this study "
+             "gave the coil no noise of its own")
 
 
 # ---- least-squares cancellation against theory
@@ -254,6 +331,15 @@ c_sum = float(base_nf["turn_skin"].sum())
 c_eff_se = float(base_nf["turn_skin"] @ p_turn)
 p_null = c_eff_se / c_sum                                                 # electrical zero that nulls the coil for a common body voltage
 c_eff_sym = float(abs(base_nf["turn_skin"] @ (p_turn - 0.5)))
+B05 = f"{SECOND}/b05_rf_exposure/results.json (independent finite-difference model of the second verification)"
+rec.validate("capacitance of the five turns to the skin (F)", c_sum, second("b05_rf_exposure", "C_capacitance", "cover 2.9, former 4.5 (nominal)", "sum_pF") * 1e-12, 2e-2, B05)
+rec.validate("effective capacitance of the coil to the skin, inner end earthed (F)", c_eff_se,
+             second("b05_rf_exposure", "D_capacitive_current", "effective_capacitance_pF", "inner end grounded") * 1e-12, 2e-2, B05 + "; turn capacitances weighted with the turn potentials")
+rec.validate("effective capacitance left by a symmetric feed (pF)", c_eff_sym * 1e12,
+             second("b05_rf_exposure", "D_capacitive_current", "effective_capacitance_pF", "balanced feed (residual)"), 0.1, B05 + "; a small difference of large terms, so absolute",
+             relative=False)
+rec.validate("coil resistance at the 10 mm station against w L / Q of the basis (ohm)", R_COIL[1], 2 * math.pi * F_ST[1] * L_COIL / b["coil_q_model"][1], 1e-2,
+             "coil_resistance_total_ohm against coil_inductance_H and coil_q_model")
 A_ = {"coil_to_skin_pF_per_turn": (base_nf["turn_skin"] * 1e12).tolist(), "coil_to_skin_pF": c_sum * 1e12, "turn_voltage_shares": v_turn.tolist(),
       "effective_pF_single_ended_inner_end_earthed": c_eff_se * 1e12, "effective_pF_symmetric_feed": c_eff_sym * 1e12,
       "balance_single_ended": c_eff_se / c_sum, "balance_symmetric_feed": c_eff_sym / c_sum, "electrical_zero_that_nulls_the_coil": p_null,
@@ -322,34 +408,66 @@ rec.note(f"Plausibility of the body model, not a solver check: the earthed stand
 
 # ====================================================================== C circuit
 say("C circuit")
-L_BRAID = 2e-7 * b["sys_tether_length_m"] * (math.log(2 * b["sys_tether_length_m"] / (GEO["tether_d"] / 2)) - 1.0)
 AREA_BOARD = GEO["board"][0] * GEO["board"][1]
+R_BRAID = GEO["tether_d"] / 2
+L_BRAID = 2e-7 * b["sys_tether_length_m"] * (math.log(2 * b["sys_tether_length_m"] / R_BRAID) - 1.0)
+# the same from Neumann's formula: mean mutual inductance of two parallel filaments of the tube surface
+_th = (np.arange(20000) + 0.5) / 20000 * 2 * math.pi
+_d, _len = 2 * R_BRAID * np.abs(np.sin(_th / 2)), b["sys_tether_length_m"]
+rec.validate("inductance of the tether braid as a straight tube (H)", L_BRAID, float(np.mean(2e-7 * (_len * np.arcsinh(_len / _d) - np.sqrt(_len**2 + _d**2) + _d))), 2e-3,
+             "Neumann integral over the tube surface (mutual inductance of parallel filaments, averaged) against mu0 l (ln(2 l / r) - 1) / 2 pi")
 
 
-def delta_v(f, posture="standing", near="no screen, hollow front", z_gc=None, iso="floating, 100 pF across the isolation"):
-    """Body minus head-ground voltage, and current in the braid, per V/m of vertical field (complex)."""
-    w = 2 * math.pi * f
-    cap = far[posture]["cap"].copy()
-    extra = nf[near]["foil_skin"] + nf[near]["turn_skin"].sum() + nf[near].get("screen_skin", 0.0) - em.EPS0 * AREA_BOARD / GAP
-    cap[0, 0] += extra                                                    # the real layers between skin and head ground replace the vacuum gap of the panel model
-    cap[1, 1] += extra
-    cap[0, 1] -= extra
-    cap[1, 0] -= extra
-    y = np.zeros((3, 3), dtype=complex)
-
-    def link(i, j, adm):
+def solve_circuit(w, cap, s, links):
+    """Voltages (complex, per V/m) of floating conductors with Maxwell matrix `cap` and induced charges `s`, joined by admittances links = [(i, j or None, Y)]."""
+    y = 1j * w * np.asarray(cap, dtype=complex)
+    for i, j, adm in links:
         y[i, i] += adm
         if j is not None:
             y[j, j] += adm
             y[i, j] -= adm
             y[j, i] -= adm
+    return np.linalg.solve(y, -1j * w * np.asarray(s))
 
+
+# hand circuit: a body (C_b to earth, charge s) joined to a head (C_h to earth) by C_x in parallel with a resistor
+_cb, _ch, _cx, _rx, _s1, _w = 100e-12, 30e-12, 50e-12, 50.0, 2e-12, 2 * math.pi * 2.5e6
+_v = solve_circuit(_w, [[_cb + _cx, -_cx], [-_cx, _ch + _cx]], [_s1, 0.0], [(0, 1, 1 / _rx)])
+_yb, _yh, _yx = 1j * _w * _cb, 1j * _w * _ch, 1j * _w * _cx + 1 / _rx
+rec.validate("circuit solver: voltage between two floating conductors joined by a capacitor and a resistor (V per V/m)", abs(_v[0] - _v[1]),
+             abs(-1j * _w * _s1 * _yh / (_yb * _yh + _yx * (_yb + _yh))), 1e-9, "two-node circuit by hand: I Y_h / (Y_b Y_h + Y_x (Y_b + Y_h))")
+# the head plate alone over an infinite conducting plane: the fringe of the gap that the panel model of the scene carries
+_pl = em.Bem({"plate": em.plate((0, 0, GAP), (1, 0, 0), (0, 1, 0), GEO["board"][0], GEO["board"][1], HF / 2)}, ground=True).solve()[0][0, 0]
+C_VACUUM = em.EPS0 * AREA_BOARD / GAP
+rec.validate("panel model of the scene: capacitance of the head plate to the body against the same plate over an infinite plane (F)", -far["standing"]["cap"][0, 1], _pl, 0.10,
+             "separate panel solve of the plate alone on half the panel size; the body is a wall 0.35 m wide, not a plane, and part of the fringe goes to earth and tether")
+
+
+def scene_cap(posture, near):
+    """Maxwell matrix of body, head ground and tether with base unit: the vacuum gap of the panel model replaced by the real layers between skin and head ground."""
+    cap = far[posture]["cap"].copy()
+    extra = nf[near]["foil_skin"] + nf[near]["turn_skin"].sum() + nf[near].get("screen_skin", 0.0) - C_VACUUM
+    cap[0, 0] += extra
+    cap[1, 1] += extra
+    cap[0, 1] -= extra
+    cap[1, 0] -= extra
+    return cap
+
+
+_near0 = "no screen, hollow front"
+rec.validate("capacitance between skin and head ground in the circuit: layers of the near field plus the fringe of the plate (F)", -scene_cap("standing", _near0)[0, 1],
+             nf[_near0]["foil_skin"] + nf[_near0]["turn_skin"].sum() + (_pl - C_VACUUM), 5e-2, "fringe taken from the separate solve of the plate over a plane")
+
+
+def delta_v(f, posture="standing", near="no screen, hollow front", z_gc=None, iso="floating, 100 pF across the isolation"):
+    """Body minus head-ground voltage, current in the braid, and the node voltages, per V/m of vertical field (complex)."""
+    w = 2 * math.pi * f
+    z_braid = 1j * w * L_BRAID + 0.05
+    links = [(1, 2, 1 / z_braid), (2, None, 1j * w * C_ISO[iso] if C_ISO[iso] is not None else 1 / 0.1)]
     if z_gc is not None:
-        link(0, 1, 1 / z_gc)
-    link(1, 2, 1 / (1j * w * L_BRAID + 0.05))
-    link(2, None, 1j * w * C_ISO[iso] if C_ISO[iso] is not None else 1 / 0.1)
-    v = np.linalg.solve(1j * w * cap + y, -1j * w * far[posture]["s"])
-    return v[0] - v[1], (v[1] - v[2]) / (1j * w * L_BRAID + 0.05), v
+        links.append((0, 1, 1 / z_gc))
+    v = solve_circuit(w, scene_cap(posture, near), far[posture]["s"], links)
+    return v[0] - v[1], (v[1] - v[2]) / z_braid, v
 
 
 def emf_per_field(f, c_eff, **kw):
@@ -364,23 +482,36 @@ def c_eff(near="no screen, hollow front", balance=None):
     return float(ts @ p_turn) if balance is None else float(balance * ts.sum())
 
 
-E_TH = np.sqrt(4 * KB * T_SYS * R_COIL)                                   # V per root hertz in series with the coil
-E_TH_V2 = np.sqrt(4 * KB * T_SYS * R_COIL_V2)
+def emf_nodal(f, turn_caps, dv):
+    """The same EMF from the winding itself: the current injected into every turn flows to the earthed inner end through the turns inside it
+    (half of its own turn), and the open outer end shows w times the flux these currents link with the whole coil."""
+    w = 2 * math.pi * f
+    inj = w * np.asarray(turn_caps) * dv
+    i_turn = np.cumsum(inj[::-1])[::-1] - inj / 2
+    return w * float(m_ind.sum(axis=0) @ i_turn)
+
+
+E_TH = np.array([johnson(r, T_SYS) for r in R_COIL])                       # V per root hertz in series with the coil
+E_TH_V2 = np.array([johnson(r, T_SYS) for r in R_COIL_V2])
 SCREEN_REQ = min(SCREENS, key=lambda k: abs(A_["screens"][k]["leakage"] - LEAK))
 C_ = {"braid_inductance_uH": L_BRAID * 1e6, "thermal_emf_pV_per_rtHz": (E_TH * 1e12).tolist(), "thermal_emf_second_verification_pV_per_rtHz": (E_TH_V2 * 1e12).tolist()}
 unmit = {}
 for posture in far:
     for iso in C_ISO:
         dv, i_br, v = delta_v(f_mid, posture, iso=iso)
-        unmit[f"{posture}; {iso}"] = {"body_minus_head_ground_V_per_V_per_m": abs(dv), "body_V_per_V_per_m": abs(v[0]),
+        unmit[f"{posture}; {iso}"] = {"body_minus_head_ground_V_per_V_per_m": abs(dv), "body_V_per_V_per_m": abs(v[0]), "braid_current_uA_per_V_per_m": abs(i_br) * 1e6,
                                       "emf_nV_per_V_per_m": emf_per_field(f_mid, c_eff(), posture=posture, iso=iso) * 1e9}
 C_["unmitigated_at_2.5_MHz"] = unmit
 REF_CASE = dict(posture="standing", iso="floating, 100 pF across the isolation")
 e0 = emf_per_field(f_mid, c_eff(), **REF_CASE)
+rec.validate("EMF in the coil per V/m: w^2 L C_eff dV against the nodal solution of the winding with its inductance matrix (V)", e0,
+             emf_nodal(f_mid, base_nf["turn_skin"], abs(delta_v(f_mid, **REF_CASE)[0])), 3e-3,
+             "currents of the five turn capacitances through the turns to the earthed end; the inductance matrix sums to 1.001 times coil_inductance_H")
 
 
 def rejection_db(z_gc=None, screen=None, balance=None, leak=None, **kw):
-    """Hardware rejection of the body path relative to the head with no electrode, no screen and a single-ended coil."""
+    """Hardware rejection of the body path relative to the head with no electrode, no screen and a single-ended coil.
+    Only the current that reaches the winding through its capacitance to the skin is counted (see `ground_current` for the rest)."""
     kw = {**REF_CASE, **kw}
     near = screen or "no screen, hollow front"
     ce = c_eff(near, balance)
@@ -405,16 +536,82 @@ combo = {"all three at the values of the requirement": rejection_db(z_gc=Z_GC, l
          "all three, base unit earthed": rejection_db(z_gc=Z_GC, leak=LEAK, balance=BAL, iso="base unit earthed"),
          "all three, subject lying": rejection_db(z_gc=Z_GC, leak=LEAK, balance=BAL, posture="lying on a couch")}
 C_["rejection_dB_combined"] = combo
+REJ_ALL = combo["all three at the values of the requirement"]
+rec.validate("rejection with all three measures: contact with a perfect screen in place, plus leakage and balance as plain factors (dB)", REJ_ALL,
+             rejection_db(z_gc=Z_GC, leak=1.0) - 20 * math.log10(LEAK) - 20 * math.log10(BAL * c_sum / c_eff()), 1e-6,
+             "the three measures multiply: the voltage divider of the contact, the share of the capacitance the screen leaves, the share the balance leaves", relative=False)
 grid = {f"contact {('open' if z is None else f'{z:g} ohm')}, leakage {lk:g}, balance {bl:g}": rejection_db(z_gc=z, leak=lk, balance=bl)
         for z in (None, 300.0, Z_GC) for lk in (0.1, LEAK, 0.01) for bl in (0.1, BAL)}
 C_["rejection_dB_grid"] = grid
+
+
+# ---- the current on the head ground: it flows next to the coil and can couple to it magnetically, which the capacitance model does not contain
+def wire_loop_mutual(radius, offset, height, n=20001):
+    """Mutual inductance (H) of a long straight wire and a circular loop: the wire runs parallel to the loop plane at `height` above it and passes
+    `offset` beside the loop axis.  Flux of mu0 I / (2 pi rho) through the disc by quadrature along the direction across the wire."""
+    x = (np.arange(n) + 0.5) / n * 2 * radius - radius
+    f_ = 2 * np.sqrt(radius**2 - x**2) * (x - offset) / ((x - offset) ** 2 + height**2)
+    return float(2e-7 * abs(f_.sum()) * 2 * radius / n)
+
+
+rec.validate("mutual inductance of a long straight wire and a coplanar circle beside it (H)", wire_loop_mutual(0.018, 0.025, 1e-6), em.MU0 * (0.025 - math.sqrt(0.025**2 - 0.018**2)),
+             1e-3, "closed form mu0 (d - sqrt(d^2 - a^2))")
+
+
+def lead_mutual(offset, height):
+    """Mutual inductance of a straight lead with the five turns, with the image of the lead in the RF foil (the foil is D_SH behind the coil plane;
+    height is counted from the coil plane towards the skin, so a lead lying on the foil is at -D_SH)."""
+    return abs(sum(wire_loop_mutual(r, offset, max(abs(height), 1e-6)) - wire_loop_mutual(r, offset, 2 * D_SH + height) for r in R_T))
+
+
+def ground_current(**kw):
+    """Currents per V/m at f_mid: through the electrode, through the screen and the foil capacitances, and in the braid."""
+    near = kw.pop("near", "no screen, hollow front")
+    z_gc = kw.get("z_gc")
+    dv, i_br, _ = delta_v(f_mid, near=near, **{**REF_CASE, **kw})
+    w = 2 * math.pi * f_mid
+    return {"body_minus_head_ground_mV_per_V_per_m": abs(dv) * 1e3, "electrode_uA": abs(dv) / z_gc * 1e6 if z_gc else 0.0,
+            "screen_capacitance_uA": w * nf[near].get("screen_skin", 0.0) * abs(dv) * 1e6, "foil_capacitance_uA": w * nf[near]["foil_skin"] * abs(dv) * 1e6,
+            "braid_uA": abs(i_br) * 1e6}
+
+
+W_MID = 2 * math.pi * f_mid
+gc = {"no hardware": ground_current(), "all three as required": ground_current(near=SCREEN_REQ, z_gc=Z_GC),
+      "all three, 1 nF across the isolation": ground_current(near=SCREEN_REQ, z_gc=Z_GC, iso="floating, 1 nF across the isolation")}
+I_GROUND = gc["all three as required"]["braid_uA"] * 1e-6
+E_RESIDUAL = e0 * 10 ** (-REJ_ALL / 20)
+M_EQUAL = {"equals the capacitive residual with all three measures": E_RESIDUAL / (W_MID * I_GROUND), "alone gives 60 dB": e0 * 1e-3 / (W_MID * I_GROUND),
+           f"alone gives the {REJ_MIN_DB:g} dB of the requirement": e0 * 10 ** (-REJ_MIN_DB / 20) / (W_MID * I_GROUND)}
+DRESS = {"lead in the coil plane, straight, 25 mm beside the axis (outside the winding)": (0.025, 0.0),
+         "lead lying on the foil, 25 mm beside the axis": (0.025, -D_SH + 0.5e-3),
+         "lead across the coil in its plane, 1 mm beside the axis": (0.001, 0.0),
+         "lead across the coil lying on the foil, 1 mm beside the axis": (0.001, -D_SH + 0.5e-3)}
+rec.input("lead dress cases for the ground current: distance of the lead from the coil axis and its height over the coil plane, m", DRESS,
+          "E: the basis gives no lead dress; a lead on the foil is taken 0.5 mm above the copper; a lead through the axis links no flux")
+dress = {}
+for label, (off_, hgt) in DRESS.items():
+    m_ = lead_mutual(off_, hgt)
+    rows = {}
+    for path in ("electrode_uA", "screen_capacitance_uA", "braid_uA"):
+        e_mag = W_MID * m_ * gc["all three as required"][path] * 1e-6
+        rows[path.replace("_uA", "")] = -20 * math.log10(math.hypot(E_RESIDUAL, e_mag) / e0)
+    dress[label] = {"mutual_inductance_nH": m_ * 1e9, "rejection_dB_if_this_lead_carries_the_current_of": rows}
+C_["ground_current_per_V_per_m"] = gc
+C_["mutual_inductance_pH_between_the_ground_current_and_the_coil_that"] = {k: v * 1e12 for k, v in M_EQUAL.items()}
+C_["mutual_inductance_as_a_share_of_the_coil_inductance_ppm"] = {k: v / L_COIL * 1e6 for k, v in M_EQUAL.items()}
+C_["lead_dress"] = dress
+REJ_WORST_DRESS = min(min(v["rejection_dB_if_this_lead_carries_the_current_of"].values()) for v in dress.values())
 rec.output("circuit", C_)
-say(f"  unmitigated: {abs(delta_v(f_mid, **REF_CASE)[0]):.3f} V between body and head ground per V/m; rejection with all three {combo['all three at the values of the requirement']:.0f} dB; "
-    f"ground contact alone {C_['rejection_dB_by_ground_contact_alone'][f'{Z_GC:g} ohm']:.1f} dB")
+say(f"  unmitigated: {abs(delta_v(f_mid, **REF_CASE)[0]):.3f} V between body and head ground per V/m; rejection with all three {REJ_ALL:.0f} dB (capacitive path); "
+    f"ground contact alone {C_['rejection_dB_by_ground_contact_alone'][f'{Z_GC:g} ohm']:.1f} dB; ground current {I_GROUND * 1e6:.0f} uA per V/m, "
+    f"{M_EQUAL[f'alone gives the {REJ_MIN_DB:g} dB of the requirement'] * 1e9:.2f} nH of coupling give {REJ_MIN_DB:g} dB")
 
 # ====================================================================== D sources
 say("D sources")
 A_COIL = float(np.pi * (R_T**2).sum())                                    # turns times area
+_rb = 5.0                                                                 # a loop of 5 m radius around the coil makes a uniform field mu0 I / (2 R) there
+rec.validate("turns-area of the coil: flux of a uniform field against the mutual inductance with a large loop around it (m2)", A_COIL,
+             float(sum(em.loop_mutual(_rb, r, 0.0) for r in R_T) / (em.MU0 / (2 * _rb))), 1e-3, "Maxwell's formula for coaxial circles, radius ratio 300")
 # A uniform RF field normal to a perfectly conducting disc of radius R (the foil): close to the disc B_z = B0 (2 z / pi) (2 R^2 - r^2) / (R^2 - r^2)^1.5
 # (potential flow past a disc; on the axis the exact value is 1 - (2/pi) (acot(z/R) - (z/R) / (1 + (z/R)^2))).
 foil_bz = lambda r, z: 2 * z / math.pi * (2 * R_BOARD**2 - r**2) / (R_BOARD**2 - r**2) ** 1.5  # noqa: E731
@@ -431,6 +628,8 @@ for i, f in enumerate(F_ST):
         row[f"{env}: field nV/m/rtHz"] = en * 1e9
         row[f"{env}: body path over thermal, unmitigated, standing"] = emf_per_field(f, c_eff(), **REF_CASE) * en / E_TH[i]
         row[f"{env}: body path over thermal, unmitigated, lying"] = emf_per_field(f, c_eff(), posture="lying on a couch", iso=REF_CASE["iso"]) * en / E_TH[i]
+        row[f"{env}: body path over thermal, unmitigated, standing, at the upper decile in time"] = (emf_per_field(f, c_eff(), **REF_CASE) * en * 10 ** (ITU[env][2] / 20)
+                                                                                                     / E_TH[i])
         row[f"{env}: magnetic pickup over thermal"] = 2 * math.pi * f * A_COIL * FOIL_FACTOR * en / C_LIGHT / E_TH[i]
     D_["stations"].append(row)
 i_ref = 2                                                                   # the 15 mm station, nearest to 2.5 MHz
@@ -441,14 +640,19 @@ D_["indoor_excess_dB_that_gives_the_published_55_and_85_x_thermal"] = {p: [20 * 
 v_cispr = 10 ** (CISPR_QP_DBUV / 20) * 1e-6
 D_["class_B_converter_on_the_room_wiring"] = {"voltage_on_the_wiring_mV_in_9_kHz": v_cispr * 1e3, "field_mV_per_m_at_1_m_if_the_wiring_acts_as_a_1_m_monopole": v_cispr * 1e3,
                                               "body_path_over_thermal_in_9_kHz_unmitigated": emf_per_field(F_ST[i_ref], c_eff(), **REF_CASE) * v_cispr / (E_TH[i_ref] * math.sqrt(9e3))}
-# carriers: field that makes a carrier equal to the thermal noise of the slice band, and of one 5 kHz bin of an echo spectrum
+# carriers: field that makes a carrier equal to the thermal noise of the slice band, and of one 5 kHz bin of an echo spectrum.
+# A far carrier reaches the coil by the body path and, as a uniform field, magnetically; the two EMFs are in quadrature.
+E_MAG_STD = 2 * math.pi * F_STD * A_COIL * FOIL_FACTOR / C_LIGHT           # V per V/m
 car = {}
 for label, kw in (("unmitigated", {}), ("hardware as required", dict(z_gc=Z_GC, leak=LEAK, balance=BAL))):
     near = SCREEN_REQ if kw else "no screen, hollow front"
     ce = BAL * c_sum * LEAK if kw else c_eff()
-    e1 = emf_per_field(F_STD, ce, near=near, z_gc=kw.get("z_gc"), **REF_CASE)
-    car[label] = {"emf_nV_per_mV_per_m": e1 * 1e-3 * 1e9, "field_uV_per_m_equal_to_thermal_in_the_slice_band": E_TH[i_ref] * math.sqrt(BW_SLICE[i_ref]) / e1 * 1e6,
-                  "field_uV_per_m_equal_to_thermal_in_a_5_kHz_bin": E_TH[i_ref] * math.sqrt(5e3) / e1 * 1e6}
+    e_body = emf_per_field(F_STD, ce, near=near, z_gc=kw.get("z_gc"), **REF_CASE)
+    e1 = math.hypot(e_body, E_MAG_STD)
+    car[label] = {"emf_body_path_nV_per_mV_per_m": e_body * 1e-3 * 1e9, "emf_magnetic_nV_per_mV_per_m": E_MAG_STD * 1e-3 * 1e9, "emf_nV_per_mV_per_m": e1 * 1e-3 * 1e9,
+                  "field_uV_per_m_equal_to_thermal_in_the_slice_band": E_TH[i_ref] * math.sqrt(BW_SLICE[i_ref]) / e1 * 1e6,
+                  "field_uV_per_m_equal_to_thermal_in_a_5_kHz_bin": E_TH[i_ref] * math.sqrt(5e3) / e1 * 1e6,
+                  "the_same_two_fields_for_the_body_path_alone_uV_per_m": [E_TH[i_ref] * math.sqrt(bw) / e_body * 1e6 for bw in (BW_SLICE[i_ref], 5e3)]}
 D_["carrier_at_2.5_MHz"] = car
 D_["standard_frequency_station_free_space_field_uV_per_m"] = {f"{d:g} km": math.sqrt(30 * P_WWV * 1.64) / (d * 1e3) * 1e6 for d in (100, 300, 1000, 3000)}
 g10, g15 = b["plate_gradient_T_per_m"][1], b["plate_gradient_T_per_m"][2]
@@ -536,12 +740,21 @@ def taps_of(refs, taps):
     return [np.roll(r, d)[WIN] for r in refs for d in range(-(taps // 2), taps // 2 + 1)]
 
 
+EC2 = ECHO[WIN].reshape(N_ECHO, -1)                                         # the echo shape in every acquisition window
+
+
+def on_echo(x):
+    """R.m.s. over the echoes of a shot of the matched-filter output: the noise on the amplitude of an echo."""
+    return float(np.sqrt(np.mean(np.abs((x.reshape(N_ECHO, -1) * EC2).sum(axis=1)) ** 2)))
+
+
 def run_shots(n_shots, use=(0, 1), taps=5, mode="per shot", echo_amp=0.0, **kw):
-    """Noise after cancellation over thermal noise (r.m.s. in the acquisition windows), mean over shots; the echo amplitude kept; the list per shot.
+    """Noise after cancellation over thermal noise (r.m.s. in the acquisition windows), mean over shots; the echo amplitude kept; the list per shot;
+    and the same ratio for the noise on the echo amplitude (matched filter).
 
     mode "per shot": weights fitted on the windows of every shot; "stale": the weights of the first shot are kept.
     """
-    out, kept, w_old = [], [], None
+    out, kept, w_old, matched = [], [], None, []
     phase = 2 * math.pi * rng.random()
     if kw.get("mix") is None:
         kw["mix"] = far_mix(len(kw.get("kinds", ("noise",))))
@@ -549,92 +762,127 @@ def run_shots(n_shots, use=(0, 1), taps=5, mode="per shot", echo_amp=0.0, **kw):
         prim, refs, thermal = shot(j * TR, phase=phase, **kw)
         prim = prim + echo_amp * ECHO
         th, ec = thermal[WIN], ECHO[WIN]
-        if not use:
-            out.append(float(np.sqrt(np.mean(np.abs(prim[WIN] - echo_amp * ec) ** 2)) / np.sqrt(np.mean(np.abs(th) ** 2))))
-            continue
-        pw, rw = prim[WIN], taps_of([refs[i] for i in use], taps)
-        if mode == "per shot" or w_old is None:
-            w_old = fit(pw, rw)
-        clean = apply(pw, rw, w_old)
-        out.append(float(np.sqrt(np.mean(np.abs(clean - echo_amp * ec) ** 2)) / np.sqrt(np.mean(np.abs(th) ** 2))))
-        if echo_amp:
-            kept.append(float(np.real(np.vdot(ec, clean)) / np.real(np.vdot(ec, ec)) / echo_amp))
-    return (float(np.mean(out)), float(np.mean(kept)) if kept else None, out)
+        if use:
+            pw, rw = prim[WIN], taps_of([refs[i] for i in use], taps)
+            if mode == "per shot" or w_old is None:
+                w_old = fit(pw, rw)
+            clean = apply(pw, rw, w_old)
+            if echo_amp:
+                kept.append(float(np.real(np.vdot(ec, clean)) / np.real(np.vdot(ec, ec)) / echo_amp))
+        else:
+            clean = prim[WIN]
+        resid = clean - echo_amp * ec
+        out.append(float(np.sqrt(np.mean(np.abs(resid) ** 2)) / np.sqrt(np.mean(np.abs(th) ** 2))))
+        matched.append(on_echo(resid) / on_echo(th))
+    return (float(np.mean(out)), float(np.mean(kept)) if kept else None, out, float(np.mean(matched)))
 
 
 NS_ = 6 if QUICK else 24
 # what the references see, relative to the primary, from the physics above
 dv_th = E_TH[ST] / ((2 * math.pi * F_ST[ST]) ** 2 * L_COIL)                 # body-to-ground voltage per unit effective capacitance that equals thermal
 gain_e = {"no hardware rejection": dv_th / c_eff() / EL_NOISE, "hardware as required": dv_th / (BAL * c_sum * LEAK) / EL_NOISE}
-b_th = E_TH[ST] / (2 * math.pi * F_ST[ST] * A_COIL * FOIL_FACTOR)           # uniform field that equals thermal in the primary
-a_ref = REFCOIL["turns"] * math.pi * REFCOIL["radius"] ** 2
-gain_b = {"untuned reference coil": b_th * 2 * math.pi * F_ST[ST] * a_ref / REFCOIL["preamp"],
-          "tuned reference coil": b_th * 2 * math.pi * F_ST[ST] * a_ref * REFCOIL["q"] / REFCOIL["preamp"]}
-E_ = {"reference_sensitivity_over_primary": {"electrode": gain_e, "reference coil": gain_b}}
-HW = 10 ** (-combo["all three at the values of the requirement"] / 20)
+b_th = E_TH[ST] / (2 * math.pi * F_ST[ST] * A_COIL * FOIL_FACTOR)           # uniform field that equals thermal in the primary, T per root hertz
+coils = {}
+for name, c in REFCOILS.items():
+    for tuned in (True, False):
+        if not tuned and c is not REFCOIL:
+            continue
+        row = ref_coil(c, F_ST[ST], tuned)
+        row["sensitivity_to_a_uniform_field_over_that_of_the_signal_coil"] = b_th / (row["noise_equivalent_field_fT_per_rtHz"] * 1e-15)
+        row["the_same_if_the_coil_had_no_noise_of_its_own"] = b_th / (row["noise_equivalent_field_without_the_coil_noise_fT_per_rtHz"] * 1e-15)
+        row["residual_of_a_strong_uniform_field_interferer_x_thermal"] = math.sqrt(1 + 1 / row["sensitivity_to_a_uniform_field_over_that_of_the_signal_coil"] ** 2)
+        coils[name + (", tuned" if tuned else ", not tuned")] = row
+K_BASE = next(iter(REFCOILS)) + ", tuned"
+K_UNTUNED = next(iter(REFCOILS)) + ", not tuned"
+K_FIXT = K_FIX + ", tuned"
+gain_b = {k: v["sensitivity_to_a_uniform_field_over_that_of_the_signal_coil"] for k, v in coils.items()}
+GB, GB_FIX = gain_b[K_BASE], gain_b[K_FIXT]
+E_ = {"signal_coil_noise_equivalent_uniform_field_fT_per_rtHz": b_th * 1e15, "reference_coils": coils,
+      "reference_sensitivity_over_primary": {"electrode": gain_e, "reference coil": gain_b},
+      "sensitivity_a_reference_coil_needs_for_the_limit_and_for_the_goal": [1 / math.sqrt(LIMIT**2 - 1), 1 / math.sqrt(GOAL**2 - 1)],
+      "noise_equivalent_field_a_reference_coil_needs_for_the_limit_and_for_the_goal_fT_per_rtHz": [b_th * 1e15 * math.sqrt(LIMIT**2 - 1), b_th * 1e15 * math.sqrt(GOAL**2 - 1)]}
+say(f"  reference coil of this study: {coils[K_BASE]['inductance_uH']:.2f} uH, {coils[K_BASE]['series_resistance_ohm']:.2f} ohm, "
+    f"{coils[K_BASE]['noise_equivalent_field_fT_per_rtHz']:.1f} fT/rtHz against {b_th * 1e15:.1f} of the signal coil: sensitivity {GB:.2f} "
+    f"({coils[K_BASE]['the_same_if_the_coil_had_no_noise_of_its_own']:.2f} without its own noise); {K_FIX}: {GB_FIX:.2f}")
+HW = 10 ** (-REJ_ALL / 20)
 U_REF = LIT["unmitigated"][1]                                               # the worst published level with a subject
 MAG_SHARE = float(D_["stations"][ST]["residential: magnetic pickup over thermal"] / D_["stations"][ST]["residential: body path over thermal, unmitigated, standing"])
 INR_B = U_REF * MAG_SHARE                                                   # magnetic share of the interference in the primary, as for a far source
 E_["magnetic_share_of_the_unmitigated_interference_far_source"] = MAG_SHARE
 base_kw = dict(kinds=("noise", "carrier", "comb"))
 rng = np.random.default_rng(SEED)
+HWREF = dict(use=(0, 1), inr_e=U_REF * HW, inr_b=INR_B, ref_gain_e=gain_e["hardware as required"])
+NOHW_ = dict(inr_e=U_REF, inr_b=INR_B, ref_gain_e=gain_e["no hardware rejection"])
 cases = {
     "no mitigation at all": dict(use=(), inr_e=U_REF, inr_b=INR_B, ref_gain_e=0, ref_gain_b=0),
     "hardware as required, no references": dict(use=(), inr_e=U_REF * HW, inr_b=INR_B, ref_gain_e=0, ref_gain_b=0),
-    "hardware as required, electrode and tuned coil, per shot": dict(use=(0, 1), inr_e=U_REF * HW, inr_b=INR_B, ref_gain_e=gain_e["hardware as required"],
-                                                                    ref_gain_b=gain_b["tuned reference coil"]),
-    "hardware as required, electrode and untuned coil, per shot": dict(use=(0, 1), inr_e=U_REF * HW, inr_b=INR_B, ref_gain_e=gain_e["hardware as required"],
-                                                                      ref_gain_b=gain_b["untuned reference coil"]),
-    "no hardware rejection, electrode and tuned coil, per shot": dict(use=(0, 1), inr_e=U_REF, inr_b=INR_B, ref_gain_e=gain_e["no hardware rejection"],
-                                                                     ref_gain_b=gain_b["tuned reference coil"]),
-    "no hardware rejection, electrode only, per shot": dict(use=(1,), inr_e=U_REF, inr_b=INR_B, ref_gain_e=gain_e["no hardware rejection"],
-                                                           ref_gain_b=gain_b["tuned reference coil"]),
-    "no hardware rejection, coil only, per shot": dict(use=(0,), inr_e=U_REF, inr_b=INR_B, ref_gain_e=gain_e["no hardware rejection"],
-                                                      ref_gain_b=gain_b["tuned reference coil"]),
-    "screen only (ground contact open, single-ended), electrode and tuned coil": dict(
-        use=(0, 1), inr_e=U_REF * 10 ** (-rejection_db(leak=LEAK) / 20), inr_b=INR_B, ref_gain_e=dv_th / (c_eff() * LEAK) / EL_NOISE, ref_gain_b=gain_b["tuned reference coil"]),
+    "hardware as required, electrode and the tuned 10 mm coil of this study": dict(**HWREF, ref_gain_b=GB),
+    "hardware as required, electrode and the same coil not tuned": dict(**HWREF, ref_gain_b=gain_b[K_UNTUNED]),
+    **{f"hardware as required, electrode and tuned coil: {k.replace(', tuned', '')}": dict(**HWREF, ref_gain_b=gain_b[k]) for k in gain_b if k not in (K_BASE, K_UNTUNED)},
+    "no hardware rejection, electrode and the tuned 10 mm coil": dict(use=(0, 1), **NOHW_, ref_gain_b=GB),
+    f"no hardware rejection, electrode and tuned coil: {K_FIX}": dict(use=(0, 1), **NOHW_, ref_gain_b=GB_FIX),
+    f"no hardware rejection, electrode only ({K_FIX} not used)": dict(use=(1,), **NOHW_, ref_gain_b=GB_FIX),
+    f"no hardware rejection, coil only ({K_FIX})": dict(use=(0,), **NOHW_, ref_gain_b=GB_FIX),
+    f"screen only (ground contact open, single-ended), electrode and tuned coil: {K_FIX}": dict(
+        use=(0, 1), inr_e=U_REF * 10 ** (-rejection_db(leak=LEAK) / 20), inr_b=INR_B, ref_gain_e=dv_th / (c_eff() * LEAK) / EL_NOISE, ref_gain_b=GB_FIX),
 }
 res_cases = {}
 for label, kw in cases.items():
-    r, kept, _ = run_shots(NS_, echo_amp=1.0, **base_kw, **kw)
-    res_cases[label] = {"noise_x_thermal": r, "echo_amplitude_kept": kept}
-    say(f"  {label:72s} {r:8.3f} x thermal, echo kept {kept}")
+    r, kept, _, mf = run_shots(NS_, echo_amp=1.0, **base_kw, **kw)
+    res_cases[label] = {"noise_x_thermal": r, "noise_on_the_echo_amplitude_x_thermal": mf, "echo_amplitude_kept": kept}
+    say(f"  {label:84s} {r:8.3f} x thermal ({mf:.3f} on the echo), echo kept {kept}")
+U_SIM = res_cases["no mitigation at all"]["noise_x_thermal"]
 E_["noise_after_mitigation_at_85_x_unmitigated"] = res_cases
-FULL = cases["hardware as required, electrode and tuned coil, per shot"]
-NOHW = cases["no hardware rejection, electrode and tuned coil, per shot"]
+E_["level_with_no_mitigation_in_the_simulated_receiver_x_thermal"] = U_SIM
+K_FULL = "hardware as required, electrode and the tuned 10 mm coil of this study"
+K_FULL_FIX = f"hardware as required, electrode and tuned coil: {K_FIX}"
+NOHW = cases[f"no hardware rejection, electrode and tuned coil: {K_FIX}"]
 
 # taps
 E_["taps_per_reference_no_hardware_rejection"] = {str(t): run_shots(NS_, taps=t, **base_kw, **NOHW)[0] for t in (1, 3, 5, 9)}
 
 # stale weights against per-shot weights: what goes stale is the coil-to-skin coupling (the head lifts or tilts), not the body voltage
 stale = {}
-for hw_db in (0.0, 20.0, combo["all three at the values of the requirement"]):
-    hw = 10 ** (-hw_db / 20)
-    kw = dict(use=(0, 1), inr_e=U_REF * hw, inr_b=INR_B, ref_gain_e=dv_th / (c_eff() * hw) / EL_NOISE, ref_gain_b=gain_b["tuned reference coil"])
-    for con in (0.02, 0.05, 0.2):
-        fresh = run_shots(NS_, contact=con, **base_kw, **kw)[0]
-        old = run_shots(NS_, mode="stale", contact=con, **base_kw, **kw)
-        stale[f"hardware {hw_db:.0f} dB, coupling of the coil to the skin moves by {con:g}"] = {"weights per shot": fresh, "weights of the first shot kept": old[0],
-                                                                                           "worst shot with kept weights": float(max(old[2]))}
+for coil_label, gb_ in ((K_FIX, GB_FIX), ("the 10 mm coil of this study", GB)):
+    for hw_db in (0.0, 20.0, REJ_ALL):
+        hw = 10 ** (-hw_db / 20)
+        kw = dict(use=(0, 1), inr_e=U_REF * hw, inr_b=INR_B, ref_gain_e=dv_th / (c_eff() * hw) / EL_NOISE, ref_gain_b=gb_)
+        for con in (0.02, 0.05, 0.2):
+            if coil_label != K_FIX and not (hw_db == 0.0 and con == 0.05):
+                continue                                                    # the smaller coil only for the case that is judged
+            fresh = run_shots(NS_, contact=con, **base_kw, **kw)[0]
+            old = run_shots(NS_, mode="stale", contact=con, **base_kw, **kw)
+            stale[f"{coil_label}: hardware {hw_db:.0f} dB, coupling of the coil to the skin moves by {con:g}"] = {
+                "weights per shot": fresh, "weights of the first shot kept": old[0], "worst shot with kept weights": float(max(old[2]))}
 body_only = run_shots(NS_, mode="stale", contact=0.0, body=0.2, **base_kw, **NOHW)
 stale["no hardware rejection, body voltage moves by 0.2 and the coil coupling not at all, kept weights"] = {"weights of the first shot kept": body_only[0]}
 E_["stale_weights"] = stale
 
-# number of references against number of interferers: far sources (two paths) and near sources (every channel its own mix)
+# number of references against number of interferers: far sources (two paths) and near sources (every channel its own mix); mean over several draws of the mixes
 kinds_all = ("noise", "carrier", "comb", "coloured")
-count = {}
+DRAWS = 2 if QUICK else 6
+count, count_spread = {}, {}
 for model in ("far sources", "near sources"):
     for k in (1, 2, 3, 4):
         for label, use in (("coil", (0,)), ("electrode", (1,)), ("coil and electrode", (0, 1))):
-            if model == "far sources":
-                mix = far_mix(k)
-                kw = dict(inr_e=U_REF, inr_b=U_REF * 0.3, ref_gain_e=gain_e["no hardware rejection"], ref_gain_b=gain_b["tuned reference coil"])
-            else:
-                mix = cn(k, 3) if k > 1 else cn(1, 3)
-                mix = mix / np.linalg.norm(mix, axis=1, keepdims=True)
-                kw = dict(inr_e=U_REF, inr_b=0.0, ref_gain_e=gain_e["no hardware rejection"], ref_gain_b=gain_e["no hardware rejection"])
-            count[f"{model}: {k} interferers, {label}"] = run_shots(max(4, NS_ // 3), use=use, kinds=kinds_all[:k], mix=mix, **kw)[0]
+            vals = []
+            for _ in range(DRAWS):
+                if model == "far sources":
+                    mix = far_mix(k)
+                    kw = dict(inr_e=U_REF, inr_b=U_REF * 0.3, ref_gain_e=gain_e["no hardware rejection"], ref_gain_b=GB_FIX)
+                else:
+                    mix = cn(k, 3) if k > 1 else cn(1, 3)
+                    mix = mix / np.linalg.norm(mix, axis=1, keepdims=True)
+                    kw = dict(inr_e=U_REF, inr_b=0.0, ref_gain_e=gain_e["no hardware rejection"], ref_gain_b=gain_e["no hardware rejection"])
+                vals.append(run_shots(4, use=use, kinds=kinds_all[:k], mix=mix, **kw)[0])
+            count[f"{model}: {k} interferers, {label}"] = float(np.mean(vals))
+            count_spread[f"{model}: {k} interferers, {label}"] = [float(min(vals)), float(max(vals))]
+far_small = float(np.mean([run_shots(4, use=(0, 1), kinds=kinds_all, mix=far_mix(4), inr_e=U_REF, inr_b=U_REF * 0.3, ref_gain_e=gain_e["no hardware rejection"], ref_gain_b=GB)[0]
+                           for _ in range(DRAWS)]))
 E_["references_against_interferers_no_hardware_rejection"] = count
+E_["references_against_interferers_smallest_and_largest_draw"] = count_spread
+E_["references_against_interferers_draws_per_cell"] = DRAWS
+E_["four_far_interferers_coil_and_electrode_with_the_10_mm_coil_of_this_study"] = far_small
 
 
 # converter harmonic near the band: a line at an offset df from the station centre, at the level a class B supply may put on the tether
@@ -660,15 +908,21 @@ E_["receive_filter_response_dB"] = {f"{df / 1e3:g} kHz": 20 * math.log10(decim_r
 v_tol = E_TH[ST] * math.sqrt(BW_SLICE[ST]) * math.sqrt(GOAL**2 - 1) / ((2 * math.pi * F_ST[ST]) ** 2 * L_COIL)
 E_["in_band_line_between_body_and_head_ground_that_costs_the_goal_uV"] = {"unmitigated": v_tol / c_eff() * 1e6, "hardware as required": v_tol / (BAL * c_sum * LEAK) * 1e6}
 
-# the 2.5 MHz carrier at the station that contains it
+# the 2.5 MHz carrier at the station that contains it: body path and, as a uniform field, the magnetic path that no hardware measure touches
 carrier = {}
 for field in (10e-6, 100e-6, 1e-3, 10e-3):
     for label, hw, ge in (("unmitigated", 1.0, gain_e["no hardware rejection"]), ("hardware as required", HW, gain_e["hardware as required"])):
         inr = emf_per_field(F_STD, c_eff(), **REF_CASE) * field * hw / (E_TH[i_ref] * math.sqrt(FS))      # carrier amplitude over thermal r.m.s. per sample
-        raw = run_shots(max(4, NS_ // 3), use=(), kinds=("carrier",), inr_e=inr, inr_b=0.0, ref_gain_e=0, ref_gain_b=0)[0]
-        can = run_shots(max(4, NS_ // 3), use=(0, 1), kinds=("carrier",), inr_e=inr, inr_b=0.0, ref_gain_e=ge, ref_gain_b=gain_b["tuned reference coil"])[0]
-        carrier[f"{field * 1e6:g} uV/m, {label}"] = {"noise_x_thermal_without_references": raw, "with_references": can,
-                                                     "carrier_over_thermal_in_a_5_kHz_bin_without_references": inr * math.sqrt(FS / 5e3)}
+        inr_m = E_MAG_STD * field / (E_TH[i_ref] * math.sqrt(FS))
+        n_c = max(4, NS_ // 3)
+        raw = run_shots(n_c, use=(), kinds=("carrier",), inr_e=inr, inr_b=inr_m, ref_gain_e=0, ref_gain_b=0)
+        row = {"noise_x_thermal_without_references": raw[0], "on_the_echo_amplitude_without_references": raw[3],
+               "carrier_over_thermal_in_a_5_kHz_bin_without_references": math.hypot(inr, inr_m) * math.sqrt(FS / 5e3)}
+        for coil_label, gb_ in (("the 10 mm coil of this study", GB), (K_FIX, GB_FIX)):
+            can = run_shots(n_c, use=(0, 1), kinds=("carrier",), inr_e=inr, inr_b=inr_m, ref_gain_e=ge, ref_gain_b=gb_)
+            row[f"with electrode and tuned coil: {coil_label}"] = can[0]
+            row[f"on the echo amplitude, with electrode and tuned coil: {coil_label}"] = can[3]
+        carrier[f"{field * 1e6:g} uV/m, {label}"] = row
 E_["carrier_at_2.5_MHz_in_the_band_of_its_station"] = carrier
 rec.output("virtual_receiver", E_)
 
@@ -676,7 +930,7 @@ rec.output("virtual_receiver", E_)
 say("F acceptance test")
 FAULTS = {"no fault": dict(z_gc=Z_GC, leak=LEAK, balance=BAL), "ground contact open": dict(leak=LEAK, balance=BAL),
           "screen not connected": dict(z_gc=Z_GC, balance=BAL), "coil single-ended": dict(z_gc=Z_GC, leak=LEAK), "only the screen works": dict(leak=LEAK)}
-ROOMS = {"quiet room (residential median)": 0.0, "typical room (20 dB above it)": 20.0, "published unshielded scanner (85 x thermal with no mitigation)": None}
+ROOMS = {"quiet room (residential median)": 0.0, "typical room (20 dB above it)": 20.0, "published unshielded scanner (85 x thermal through the body path with no mitigation)": None}
 tv16 = {}
 for fault, kw in FAULTS.items():
     rej = rejection_db(**kw)
@@ -685,8 +939,8 @@ for fault, kw in FAULTS.items():
         u = U_REF if ex is None else k_res * 10 ** (ex / 20)
         hw = 10 ** (-rej / 20)
         ce = (c_eff() if "balance" not in kw else BAL * c_sum) * (LEAK if "leak" in kw else 1.0)
-        raw = math.sqrt(1 + (u * hw) ** 2)
-        with_refs = run_shots(max(4, NS_ // 3), **base_kw, use=(0, 1), inr_e=u * hw, inr_b=u * MAG_SHARE, ref_gain_e=dv_th / ce / EL_NOISE, ref_gain_b=gain_b["tuned reference coil"])[0]
+        raw = math.sqrt(1 + (u * hw) ** 2 + (u * MAG_SHARE) ** 2)
+        with_refs = run_shots(max(4, NS_ // 3), **base_kw, use=(0, 1), inr_e=u * hw, inr_b=u * MAG_SHARE, ref_gain_e=dv_th / ce / EL_NOISE, ref_gain_b=GB_FIX)[0]
         row[room] = {"noise_x_thermal_references_off": raw, "references_on": with_refs, "passes_as_written": bool(with_refs <= LIMIT)}
     tv16[fault] = row
 # the injected test: a tone between a plate on the subject and the head ground, read as a line in the spectrum of one shot with the references off
@@ -702,6 +956,10 @@ for fault in FAULTS:
 tv16["injection"] = {"tone_V_rms": V_INJ, "current_through_the_subject_mA": 2 * math.pi * F_ST[ST] * (nf[SCREEN_REQ]["screen_skin"] + nf[SCREEN_REQ]["foil_skin"]) * V_INJ * 1e3,
                      "bin_width_Hz": bin_hz, "line_on_a_head_without_mitigation_uV": (2 * math.pi * F_ST[ST]) ** 2 * L_COIL * c_eff() * V_INJ * 1e6, "by_fault": inj}
 tv16["ambient_test_passes_every_fault"] = bool(all(tv16[f][r]["passes_as_written"] for f in FAULTS for r in ROOMS))
+tv16["reference_coil_of_the_ambient_runs"] = K_FIX
+tv16["injection"]["what_it_reads_on_a_real_head"] = ("the sum of the capacitive path modelled here and of whatever the current on the head ground couples into the coil "
+                                                    "magnetically; with the lead dress cases of this study that sum lies between "
+                                                    f"{REJ_WORST_DRESS:.0f} dB and the {REJ_ALL:.0f} dB of the capacitive path alone")
 tv16["head_lift_that_changes_the_coupling"] = A_["effective_capacitance_over_its_value_pressed_on_when_the_head_lifts_by_mm"]
 # how well one shot measures a noise ratio
 n_eff = WIN.sum() * BW_SLICE[ST] / FS
@@ -710,35 +968,55 @@ tv16["statistics"] = {"independent_samples_per_shot": float(n_eff), "relative_er
 rec.output("acceptance_test_T_V16", tv16)
 
 # ====================================================================== requirements
-full = res_cases["hardware as required, electrode and tuned coil, per shot"]["noise_x_thermal"]
-rec.require("REQ-EMI-001", f"noise after all mitigation in a room that gives {U_REF:g} x thermal with none (hardware at the values of REQ-EMI-002, electrode and tuned "
-            "reference coil, weights per shot, coupling drifting with breathing and tremor)", full, "x thermal", LIMIT, "<=",
-            f"goal {GOAL:g}; the {U_REF:g} x is the worst published level with a subject")
-rec.require("REQ-EMI-001", "the same with the hardware rejection absent (references alone)",
-            res_cases["no hardware rejection, electrode and tuned coil, per shot"]["noise_x_thermal"], "x thermal", note="information")
-rec.require("REQ-EMI-001", "the same with the references absent (hardware alone)", res_cases["hardware as required, no references"]["noise_x_thermal"], "x thermal",
-            note="information; the remainder is the magnetic share, which no screen or balance removes")
-rec.require("REQ-EMI-002", f"hardware rejection of the body path with ground contact {Z_GC:g} ohm, screen leakage {LEAK:g} and coil balance {BAL:g}",
-            combo["all three at the values of the requirement"], "dB", REJ_MIN_DB, ">=", "standing subject, isolated base unit; capacitance-matrix model")
+room = (f"a room that gives {U_REF:g} x thermal through the body path with no mitigation ({U_SIM:.0f} x in the simulated receiver, where the magnetic share, "
+        "the dispersion of the tank and the motion add)")
+rec.require("REQ-EMI-001", f"noise after all mitigation in {room}: hardware at the values of REQ-EMI-002, electrode and the tuned reference coil of this study "
+            f"({next(iter(REFCOILS))}), weights per shot, coupling drifting with breathing and tremor", res_cases[K_FULL]["noise_x_thermal"], "x thermal", LIMIT, "<=",
+            f"goal {GOAL:g}; the coil's own thermal noise, multiplied by its Q like the signal, makes it {GB:.2f} times as sensitive to a uniform field as the signal coil, "
+            f"not the {coils[K_BASE]['the_same_if_the_coil_had_no_noise_of_its_own']:.2f} times of the first version of this study; on the echo amplitude "
+            f"{res_cases[K_FULL]['noise_on_the_echo_amplitude_x_thermal']:.3f}")
+rec.require("REQ-EMI-001", f"the same with a larger reference coil ({K_FIX})", res_cases[K_FULL_FIX]["noise_x_thermal"], "x thermal", LIMIT, "<=",
+            f"sensitivity {GB_FIX:.2f} times that of the signal coil; on the echo amplitude {res_cases[K_FULL_FIX]['noise_on_the_echo_amplitude_x_thermal']:.3f}")
+rec.require("REQ-EMI-001", "the same with the hardware rejection absent (references alone); with the references absent (hardware alone)",
+            [res_cases[f"no hardware rejection, electrode and tuned coil: {K_FIX}"]["noise_x_thermal"], res_cases["hardware as required, no references"]["noise_x_thermal"]],
+            "x thermal", note="information; what the hardware leaves is the magnetic share, which no screen or balance removes")
+rec.require("REQ-EMI-001", "reference coils: sensitivity to a uniform field over that of the signal coil, and noise after all mitigation; order: " + "; ".join(gain_b),
+            [[gain_b[k], res_cases[K_FULL if k == K_BASE else ("hardware as required, electrode and the same coil not tuned" if k == K_UNTUNED else
+                                                              f"hardware as required, electrode and tuned coil: {k.replace(', tuned', '')}")]["noise_x_thermal"]] for k in gain_b],
+            "-, x thermal", note=f"information; the limit needs a sensitivity of {1 / math.sqrt(LIMIT**2 - 1):.2f}, the goal {1 / math.sqrt(GOAL**2 - 1):.2f}")
+rec.require("REQ-EMI-002", f"hardware rejection of the body path through the capacitance of the coil to the skin, with ground contact {Z_GC:g} ohm, screen leakage {LEAK:g} "
+            f"and coil balance {BAL:g}", REJ_ALL, "dB", REJ_MIN_DB, ">=", "standing subject, isolated base unit; capacitance-matrix model, which holds the capacitive path only")
 rec.require("REQ-EMI-002", "the same with one of the three lost: ground contact / screen / balance",
             [combo["screen and balance, ground contact open"], combo["screen absent or its ground lost, contact and balance kept"],
              combo["ground contact and screen, single-ended coil"]], "dB", note="information")
 rec.require("REQ-EMI-002", f"share of the rejection that the {Z_GC:g} ohm ground contact gives on its own", C_["rejection_dB_by_ground_contact_alone"][f"{Z_GC:g} ohm"], "dB",
             note="information: the foil and the screen already tie the head ground to the skin capacitively")
+rec.require("REQ-EMI-002", "current on the head ground and in the braid with all three measures; mutual inductance between that current and the coil which alone "
+            f"brings the rejection down to {REJ_MIN_DB:g} dB", [I_GROUND * 1e6, M_EQUAL[f"alone gives the {REJ_MIN_DB:g} dB of the requirement"] * 1e9], "uA per V/m, nH",
+            note=f"information: this magnetic path is not in the {REJ_ALL:.1f} dB; {M_EQUAL['equals the capacitive residual with all three measures'] * 1e12:.1f} pH equal the "
+            "capacitive residual")
+rec.require("REQ-EMI-002", "rejection when the current of the ground contact returns through a lead near the coil; order: " + "; ".join(dress),
+            [v["rejection_dB_if_this_lead_carries_the_current_of"]["electrode"] for v in dress.values()], "dB",
+            note="information: straight leads with their image in the foil (E); the basis says nothing about the dress of electrode, screen and braid leads")
 rec.require("REQ-EMI-002", "coil balance of a symmetric feed with equal capacitors (the requirement asks for 0.02)", c_eff_sym / c_sum, "-", BAL, "<=",
             f"the outer turns carry more capacitance; the null lies at {p_null:.3f} of the tank voltage, not at one half")
 far2 = count["far sources: 4 interferers, coil and electrode"]
 near2 = count["near sources: 3 interferers, coil and electrode"]
-rec.require("REQ-EMI-003", "noise with one coil and one electrode against four far interferers, no hardware rejection", far2, "x thermal", LIMIT, "<=",
-            "far sources reach the head by two paths only (body voltage, uniform field), so two references serve any number of them")
+rec.require("REQ-EMI-003", "noise with the reference coil of this study and one electrode against four far interferers, no hardware rejection", far_small, "x thermal", LIMIT, "<=",
+            f"mean of {DRAWS} draws of the source mix; far sources reach the head by two paths only (body voltage, uniform field), so two references serve any number of them, "
+            "but a third of the interference is taken as magnetic here and the small coil cannot follow it")
+rec.require("REQ-EMI-003", f"the same with the larger reference coil ({K_FIX})", far2, "x thermal", LIMIT, "<=", f"mean of {DRAWS} draws")
 rec.require("REQ-EMI-003", "noise with one coil and one electrode against three near interferers with independent couplings", near2, "x thermal",
             note="information: as many references as independent couplings are needed, which is the wording of the requirement")
-rec.require("REQ-EMI-003", "reference channels used in the reference configuration", 2, "-", N_REF_MIN, ">=")
+rec.require("REQ-EMI-003", "reference channels in the configuration simulated, against the minimum of the basis", [len(cases[K_FULL]["use"]), N_REF_MIN], "-",
+            note="information (the configuration was chosen to hold that minimum, so this line cannot fail)")
 key_st = "hardware 0 dB, coupling of the coil to the skin moves by 0.05"
-rec.require("REQ-EMI-004", "noise with weights fitted on every shot, no hardware rejection, coil-to-skin coupling moving by 5 %", stale[key_st]["weights per shot"],
-            "x thermal", LIMIT, "<=", f"a lift of 0.1 mm changes that coupling by {CONTACT_PER_01MM * 100:.0f} %")
-rec.require("REQ-EMI-004", "noise with the weights of the first shot kept, same case (mean over the shots; worst shot)",
-            [stale[key_st]["weights of the first shot kept"], stale[key_st]["worst shot with kept weights"]], "x thermal",
+st_small, st_fix = stale["the 10 mm coil of this study: " + key_st], stale[f"{K_FIX}: {key_st}"]
+rec.require("REQ-EMI-004", "noise with weights fitted on every shot, no hardware rejection, coil-to-skin coupling moving by 5 %, reference coil of this study",
+            st_small["weights per shot"], "x thermal", LIMIT, "<=", f"a lift of 0.1 mm changes that coupling by {CONTACT_PER_01MM * 100:.0f} %")
+rec.require("REQ-EMI-004", f"the same with the larger reference coil ({K_FIX})", st_fix["weights per shot"], "x thermal", LIMIT, "<=")
+rec.require("REQ-EMI-004", "noise with the weights of the first shot kept, larger coil (mean over the shots; worst shot)",
+            [st_fix["weights of the first shot kept"], st_fix["worst shot with kept weights"]], "x thermal",
             note="information: this is why the weights are re-fitted; with the full hardware rejection kept weights cost little")
 rec.require("REQ-EMI-005", f"noise with a converter line of class B level {GUARD_HZ / 1e3:g} kHz from the station centre, no mitigation",
             conv[f"line {GUARD_HZ / 1e3:g} kHz from the centre, unmitigated"], "x thermal", GOAL, "<=", "the line is taken at the full conducted limit between body and head ground")
@@ -746,8 +1024,14 @@ rec.require("REQ-EMI-005", "noise with the same line at the station centre: no m
             [conv["line 0 kHz from the centre, unmitigated"], conv["line 0 kHz from the centre, hardware as required"]], "x thermal",
             note="information: inside the band the line must be absent, blanked or cancelled")
 c1 = carrier["1000 uV/m, hardware as required"]
-rec.require("REQ-EMI-006", f"noise at the station that contains 2.5 MHz ({depth_std * 1e3:.1f} mm) with a 1 mV/m carrier, hardware as required and references", c1["with_references"],
-            "x thermal", LIMIT, "<=", "1 mV/m is above the free-space field of the 2.5 kW station beyond 350 km")
+rec.require("REQ-EMI-006", f"noise at the station that contains 2.5 MHz ({depth_std * 1e3:.1f} mm) with a 1 mV/m carrier, hardware as required, electrode and the reference coil "
+            "of this study", c1["with electrode and tuned coil: the 10 mm coil of this study"], "x thermal", LIMIT, "<=",
+            f"without references {c1['noise_x_thermal_without_references']:.2f}: the carrier arrives as a uniform field, which the hardware does not touch; "
+            "1 mV/m is above the free-space field of the 2.5 kW station beyond 350 km")
+rec.require("REQ-EMI-006", f"the same with the larger reference coil ({K_FIX})", c1[f"with electrode and tuned coil: {K_FIX}"], "x thermal", LIMIT, "<=")
+rec.require("REQ-EMI-006", "field at which a 2.5 MHz carrier equals the thermal noise of the slice band: no mitigation; hardware as required, no references",
+            [car["unmitigated"]["field_uV_per_m_equal_to_thermal_in_the_slice_band"], car["hardware as required"]["field_uV_per_m_equal_to_thermal_in_the_slice_band"]], "uV/m",
+            note="information: the hardware gains little, because the magnetic path remains")
 rec.require("REQ-EMI-006", "depth at which the Larmor frequency is 2.5 MHz", depth_std * 1e3, "mm", note="information; the basis says about 13.9 mm")
 rec.require("REQ-EMI-006", "allocations at the four stations (5 / 10 / 15 / 20 mm)", [r["allocation"] for r in D_["stations"]], "-",
             note="information: the 20 mm station lies in the distress and calling band around 2182 kHz, the 5 mm station in an aeronautical mobile (R) band")
@@ -781,8 +1065,8 @@ axs[0].set_xscale("log")
 axs[0].axvline(LIMIT, color="k", lw=0.8)
 axs[0].axvline(GOAL, color="k", lw=0.8, ls=":")
 axs[0].invert_yaxis()
-axs[0].tick_params(axis="y", labelsize=6)
-axs[0].set_xlabel("noise over thermal noise in a room that gives 85 x with no mitigation")
+axs[0].tick_params(axis="y", labelsize=5)
+axs[0].set_xlabel("noise over thermal noise in a room that gives 85 x through the body path with no mitigation")
 tab = np.array([[count[f"{m}: {k} interferers, {u}"] for k in (1, 2, 3, 4)] for m in ("far sources", "near sources") for u in ("coil", "electrode", "coil and electrode")])
 im = axs[1].imshow(np.log10(tab), cmap="viridis", aspect="auto")
 axs[1].set_xticks(range(4), ["1", "2", "3", "4"])
@@ -819,6 +1103,8 @@ fig.savefig(HERE / "fig_sources.png", dpi=110)
 plt.close(fig)
 rec.figure("fig_sources.png")
 
+rec.note("The hardware rejection of REQ-EMI-002 is that of the capacitive path. The current that the same body voltage drives through electrode, screen and foil into "
+         "the braid flows next to the coil; its magnetic coupling depends on the lead dress, which the basis does not give, and is bounded here only by examples.")
 rec.note("Model, not measurement. The geometry is simplified (the body is a box, the housing is represented by the foil and the screen), the motion of the coupling "
          "and the indoor excess over the outdoor noise median are assumptions that were swept, and the magnetic share of the interference is an estimate.")
 rec.write()
