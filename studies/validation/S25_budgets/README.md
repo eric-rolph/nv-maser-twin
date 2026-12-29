@@ -71,8 +71,8 @@ Missing from the list of the basis:
 
 With these the head is 1.379 / **1.585** / 1.789 kg. A solid front limited to the outline of the
 gradient board would be 43 g instead of 69 g; with a hollow front and the other items the nominal
-is 1.516 kg. S09 shows that the front decides the face temperature (0.53 W of RF allowed with a
-hollow front, 0.76 W with a solid one), so the 69 g are not optional unless something lighter
+is 1.516 kg. S09 shows that the front decides the face temperature (0.55 W of RF allowed with a
+hollow front, 0.74 W with a solid one), so the 69 g are not optional unless something lighter
 does the same job.
 
 The magnet alone is 983.2 g at the vendor density and 996.3 g at the data-sheet density, against
