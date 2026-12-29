@@ -156,6 +156,46 @@ class FV3D:
     def where(self, name):
         return self.region == self.names.index(name)
 
+    def radiate(self, mask, emissivity, h_black, mirror=(False, False, False), default=0.9, longest=None):
+        """Radiation between the walls of the gas-filled gaps in `mask`, carried as extra conductivity of the gas.
+
+        For every gas cell and every axis the run of gas cells through it is followed to the two solid cells that end it: its length L and
+        the emissivities e1, e2 of those walls (by region name, `default` where none is given).  The shortest run is the local gap.  Two
+        parallel grey walls exchange h = h_black / (1/e1 + 1/e2 - 1) per area and kelvin (h_black = 4 sigma T^3, linearised), which is what
+        a layer of thickness L carries when its conductivity is raised by h L.  The same value is used in all three directions: across the
+        gap it is the exact two-wall result, along the gap it is the diffusion approximation of radiation in a slot.  A run that starts on a
+        symmetry plane (`mirror` per axis, low side) is half of a gap between two equal walls; a run that ends on any other edge of the grid
+        or on a void cell has no second wall and is not used.  Where gaps meet (a corner, the mouth of a side gap) even the shortest run
+        is a view along a channel and not a gap between facing walls: such a cell takes `longest` as its gap, if given.
+        Returns the number of cells changed.
+        """
+        gas = np.broadcast_to(mask, self.shape) & self.live
+        best = np.full(self.shape, np.inf)                 # length of the shortest run through the cell
+        add = np.zeros(self.shape)
+        for axis in range(3):
+            d, n = self.d[axis], self.shape[axis]
+            gas_m, reg_m, live_m = (np.moveaxis(a, axis, -1) for a in (gas, self.region, self.live))
+            best_m, add_m = np.moveaxis(best, axis, -1), np.moveaxis(add, axis, -1)
+            for i, j in zip(*np.nonzero(gas_m.any(axis=-1))):
+                line = gas_m[i, j].astype(np.int8)
+                edges = np.flatnonzero(np.diff(np.concatenate(([0], line, [0]))))
+                for a, e in zip(edges[::2], edges[1::2]):                     # the run covers cells a to e - 1
+                    span = float(d[a:e].sum())
+                    hi = self.names[reg_m[i, j, e]] if e < n and live_m[i, j, e] else None
+                    lo = self.names[reg_m[i, j, a - 1]] if a > 0 and live_m[i, j, a - 1] else None
+                    if a == 0 and mirror[axis]:
+                        span, lo = 2.0 * span, hi
+                    if lo is None or hi is None:
+                        continue
+                    h = h_black / (1.0 / emissivity.get(lo, default) + 1.0 / emissivity.get(hi, default) - 1.0)
+                    sel = best_m[i, j, a:e] > span
+                    best_m[i, j, a:e][sel] = span
+                    add_m[i, j, a:e][sel] = h * (span if longest is None else min(span, longest))
+        changed = gas & np.isfinite(best)
+        self.k[changed] += add[changed][:, None]
+        self.gap = np.where(changed, best if longest is None else np.minimum(best, longest), np.nan)
+        return int(changed.sum())
+
     def source(self, name, mask, weight=None):
         """A heat source of 1 W in total, spread over the cells of mask by volume (times weight)."""
         mask = np.broadcast_to(mask, self.shape) & self.live
@@ -317,16 +357,50 @@ class FV3D:
         mask = np.broadcast_to(mask, self.shape) & self.live
         return float((self.full(u, 0.0) * self.vol)[mask].sum() / self.vol[mask].sum())
 
-    def interface(self, u, axis, i_lo):
-        """Temperature on the face between layer i_lo and i_lo + 1 along axis (NaN where either side is void)."""
+    def interface_weights(self, axis, i_lo):
+        """Weights (wa, wb) of the cells of layer i_lo and of layer i_lo + 1 in the temperature of the face between them:
+        each cell counts with the conductance of its half, so that the heat flow is the same on both sides."""
         r, _ = self._half_resistance(axis)
         a = [slice(None)] * 3
         b = [slice(None)] * 3
         a[axis], b[axis] = i_lo, i_lo + 1
-        a, b = tuple(a), tuple(b)
+        ga, gb = 1.0 / r[tuple(a)], 1.0 / r[tuple(b)]
+        return ga / (ga + gb), gb / (ga + gb)
+
+    def interface(self, u, axis, i_lo):
+        """Temperature on the face between layer i_lo and i_lo + 1 along axis (NaN where either side is void)."""
+        a = [slice(None)] * 3
+        b = [slice(None)] * 3
+        a[axis], b[axis] = i_lo, i_lo + 1
         f = self.full(u)
-        ga, gb = 1.0 / r[a], 1.0 / r[b]
-        return (ga * f[a] + gb * f[b]) / (ga + gb)
+        wa, wb = self.interface_weights(axis, i_lo)
+        return wa * f[tuple(a)] + wb * f[tuple(b)]
+
+    def point_weights(self, where):
+        """Unknown numbers and weights that give the temperature at the point (x, y, z) by linear interpolation between the centres of
+        the eight cells around it (fewer at an edge of the grid or next to a void cell)."""
+        ends = []
+        for a in range(3):
+            c = self.c[a]
+            i1 = int(np.searchsorted(c, where[a]))
+            if i1 <= 0:
+                ends.append(((0, 1.0),))
+            elif i1 >= len(c):
+                ends.append(((len(c) - 1, 1.0),))
+            else:
+                t = float((where[a] - c[i1 - 1]) / (c[i1] - c[i1 - 1]))
+                ends.append(((i1 - 1, 1.0 - t), (i1, t)))
+        idx, w = [], []
+        for i, wi in ends[0]:
+            for j, wj in ends[1]:
+                for k, wk in ends[2]:
+                    if self.idx[i, j, k] >= 0 and wi * wj * wk > 0.0:
+                        idx.append(int(self.idx[i, j, k]))
+                        w.append(wi * wj * wk)
+        if not idx:
+            raise ValueError(f"the point {where} lies outside the model")
+        w = np.array(w)
+        return np.array(idx), w / w.sum()
 
     def probe(self, u, x, y, z):
         i = int(np.argmin(np.abs(self.c[0] - x)))

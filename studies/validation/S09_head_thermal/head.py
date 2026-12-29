@@ -19,7 +19,7 @@ MM = 1e-3
 # conductivity W/m/K (in-plane, through-plane where they differ) and volumetric heat capacity J/m3/K
 MATERIALS = {
     "plastic": dict(k=0.20, cap=1.5e6),                # polycarbonate housing, cover
-    "air": dict(k=0.026, cap=1.2e3),                   # still air in the closed bays (conduction only)
+    "air": dict(k=0.026, cap=1.2e3),                   # still air in the closed bays: conduction; radiation is added by Spec.bay
     "copper": dict(k=390.0, cap=3.45e6),
     "board": dict(k=(10.0, 10.0, 0.35), cap=2.0e6),    # laminate with copper tracks
     "magnet": dict(k=(5.9, 5.9, 6.75), cap=3.5e6),     # sintered NdFeB; in-plane lowered for the joints
@@ -77,8 +77,12 @@ class Spec:
     former_k: float = 2.0
     former_cap: float = 2.0e6
     front: str = "hollow"     # "hollow": air between cover and foil outside the former; "solid": plastic
+    front_extent: str = "face"       # a solid front fills the whole face, or only the outline of foil and gradient board ("board")
     stack: str = "skin 2 mm, fat 5 mm, muscle"
-    bay_k: float | None = None       # effective conductivity of the air in the bay behind the magnet (radiation raises it)
+    bay: str = "still"               # air inside the housing: "still" (conduction only) or "radiating" (plus radiation across every gap)
+    emissivity: dict = field(default_factory=dict)   # by region name, for bay = "radiating"
+    radiation_h_black: float = 0.0   # 4 sigma T^3 at the mean temperature of the bay, W/m2/K
+    bay_k: float | None = None       # one effective conductivity for all air of the bay (the method of the earlier models)
     front_k: float | None = None     # conductivity of whatever fills the front between cover and foil outside the former
     h_housing: float = 9.0
     h_skin: float = 8.0
@@ -185,7 +189,10 @@ class Head:
         fill = dict(m["plastic"] if s.front == "solid" else m["air"])
         if s.front_k:
             fill["k"] = s.front_k
-        g.paint(front, name="front", **fill)
+        if s.front == "solid" and s.front_extent == "board":                  # air outside the outline of foil and gradient board
+            g.paint(front, name="bay", **air)
+            front = front & lat(s.board_outline[0] / 2, s.board_outline[1] / 2)
+        g.paint(front, name="front" if (s.front == "solid" or s.front_k) else "bay", **fill)
         g.paint(front & (R < r_form), name="former", k=s.former_k, cap=s.former_cap)
         g.paint(inside & lat(px + s.tray_wall, py + s.tray_wall) & (Z > z_tray) & (Z < z_glue), name="tray", **m["tray"])
         mag = inside & lat(px, py) & (Z > z_mag_back) & (Z < z_mag)
@@ -210,6 +217,10 @@ class Head:
             g.paint(t, name="coil", **m["copper"])
             self.turns.append(t)
             coil |= t
+        # ---- radiation across the air gaps inside the housing
+        self.gas = g.where("bay")
+        if s.bay == "radiating":
+            g.radiate(self.gas, s.emissivity, s.radiation_h_black, mirror=(True, True, False), longest=z_tray - (z_back + s.wall_other))
         # ---- sources, 1 W each
         for t, rt in zip(self.turns, s.turn_radii):
             g.sources["coil"] = g.sources.get("coil", 0.0) + g.vol * t / (g.vol * t).sum() * rt / s.turn_radii.sum()
@@ -239,10 +250,14 @@ class Head:
                     self.cubes.append(((i + 0.5) * s.pitch, (j + 0.5) * s.pitch, np.broadcast_to(cm, g.shape)))
 
         # ---- read-outs as fixed index and weight arrays (they are evaluated at every recorded time step)
-        r2, _ = g._half_resistance(2)
-        ga, gb = 1.0 / r2[:, :, self.j_skin][self.under], 1.0 / r2[:, :, self.j_skin + 1][self.under]
-        self._face = (g.idx[:, :, self.j_skin][self.under], g.idx[:, :, self.j_skin + 1][self.under], ga / (ga + gb), gb / (ga + gb))
+        wa, wb = g.interface_weights(2, self.j_skin)
+        self._face = (g.idx[:, :, self.j_skin][self.under], g.idx[:, :, self.j_skin + 1][self.under], wa[self.under], wb[self.under])
         self._magnet = (g.idx[self.magnet], g.vol[self.magnet] / g.vol[self.magnet].sum())
+        self.bands = {}                                                               # mean temperature of the track bundle of a gradient channel
+        for name in ("Gx", "Gy"):
+            if f"{name} tracks" in g.sources:
+                w = g.sources[f"{name} tracks"][g.live]
+                self.bands[name] = (np.nonzero(w)[0], w[w > 0] / w.sum())
 
     # ------------------------------------------------------------------ read-outs
     def face(self, u):
@@ -256,10 +271,6 @@ class Head:
     def magnet_mean(self, u):
         return float(u[self._magnet[0]] @ self._magnet[1])
 
-    def index(self, where):
-        """Unknown number of the cell nearest to the point (x, y, z)."""
-        g = self.g
-        i, j, k = (int(np.argmin(np.abs(g.c[a] - where[a]))) for a in range(3))
-        if g.idx[i, j, k] < 0:
-            raise ValueError(f"sensor at {where} lies outside the model")
-        return int(g.idx[i, j, k])
+    def band_mean(self, u, name):
+        ii, w = self.bands[name]
+        return float(u[ii] @ w)
