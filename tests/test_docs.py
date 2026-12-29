@@ -39,10 +39,9 @@ def _documents(names: list[str]) -> list[str]:
     return [name for name in names if not name.endswith(".template.md")]
 
 
-def _markdown_files() -> list[Path]:
-    files = [REPO / name for name in _documents(repo_files(REPO, ".md"))]
-    assert len(files) > 10, "expected the repository's Markdown files"
-    return files
+def _markdown_files(root: Path = REPO) -> list[Path]:
+    """The documents of the repository at *root* (not those of an environment)."""
+    return [root / name for name in _documents(repo_files(root, ".md"))]
 
 
 def _prose_lines(path: Path) -> list[tuple[int, str]]:
@@ -79,23 +78,52 @@ def _anchors(path: Path) -> set[str]:
     return found
 
 
-def test_relative_links_and_anchors_resolve():
-    """Five links pointed at files or headings that do not exist."""
+def _broken_links(root: Path) -> list[str]:
+    """`file:line: target (reason)` for each relative link that leads nowhere."""
     broken = []
-    for path in _markdown_files():
+    for path in _markdown_files(root):
         for number, line in _prose_lines(path):
             for target in LINK.findall(re.sub(r"`[^`]*`", "", line)):
                 if re.match(r"^[a-z][a-z0-9+.-]*:", target):
                     continue  # http:, https:, mailto:
                 file_part, _, fragment = target.partition("#")
                 destination = path if not file_part else (path.parent / file_part)
-                where = f"{path.relative_to(REPO).as_posix()}:{number}"
+                where = f"{path.relative_to(root).as_posix()}:{number}"
                 if not destination.exists():
                     broken.append(f"{where}: {target} (no such file)")
                 elif fragment and destination.suffix == ".md":
                     if fragment.lower() not in _anchors(destination):
                         broken.append(f"{where}: {target} (no such heading)")
+    return broken
+
+
+def test_relative_links_and_anchors_resolve():
+    """Five links pointed at files or headings that do not exist."""
+    assert len(_markdown_files()) > 10, "expected the repository's Markdown files"
+    broken = _broken_links(REPO)
     assert not broken, "broken links:\n" + "\n".join(broken)
+
+
+def test_links_are_checked_in_our_documents_and_nowhere_else(tmp_path):
+    """A package README inside a virtual environment failed the link check."""
+
+    def write(name: str, text: str) -> None:
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8", newline="\n")
+
+    write("README.md", "See [the guide](docs/guide.md) and [a ghost](docs/ghost.md).\n")
+    write("docs/guide.md", "# Guide\n\n[up](../README.md), [here](#guide), [lost](#no-such-part)\n")
+    # Not ours: an environment under a name of its own, and a template whose
+    # links are those of the document generated from it.
+    write("env311/pyvenv.cfg", "home = somewhere\n")
+    write("env311/Lib/site-packages/somepkg/README.md", "[dead](docs/guide.md)\n")
+    write("env311/share/doc/somepkg/index.md", "[dead](missing.md)\n")
+    write("studies/basis/DESIGN.template.md", "[decision](../adr/ADR-001.md)\n")
+    assert _broken_links(tmp_path) == [
+        "README.md:1: docs/ghost.md (no such file)",
+        "docs/guide.md:3: #no-such-part (no such heading)",
+    ]
 
 
 def _describes_this_tree(name: str) -> bool:
@@ -150,24 +178,47 @@ def _missing_paths(
     ]
 
 
-def test_repository_paths_named_in_the_docs_exist():
-    """`docs/session_logs.md` and two module paths in an ADR never existed."""
+def _named_paths(root: Path) -> tuple[int, list[str]]:
+    """How many repository paths the documents at *root* name, and
+    `file:line: path` for each one that does not exist there."""
     missing = []
     checked = 0
-    for path in _markdown_files():
-        name = path.relative_to(REPO).as_posix()
+    for path in _markdown_files(root):
+        name = path.relative_to(root).as_posix()
         text = path.read_text(encoding="utf-8")
         checked += sum(len(REPO_PATH.findall(line)) for _, line in _current_lines(name, text))
         missing += [
             f"{name}:{number}: {named}"
-            for number, named in _missing_paths(name, text, lambda p: (REPO / p).exists())
+            for number, named in _missing_paths(name, text, lambda p: (root / p).exists())
         ]
+    return checked, missing
+
+
+def test_repository_paths_named_in_the_docs_exist():
+    """`docs/session_logs.md` and two module paths in an ADR never existed."""
+    checked, missing = _named_paths(REPO)
     assert checked > 50, "expected to find the paths the docs name"
     assert not missing, (
         "the docs name files that do not exist. Correct the path, or mark it "
         "where it is named, `path` (removed) or `path` (renamed to ...):\n"
         + "\n".join(missing)
     )
+
+
+def test_paths_are_checked_against_the_tree_the_documents_are_in(tmp_path):
+    def write(name: str, text: str = "x\n") -> None:
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8", newline="\n")
+
+    write("src/pkg/model.py")
+    write("README.md", "The model is in `src/pkg/model.py`, the tests in `tests/test_model.py`.\n")
+    write("docs/adr/ADR-001-model.md", "**Module**: `src/pkg/old.py` (removed)\n")
+    write("docs/audit/2026-12-28/AUDIT.md", "Add `tests/conftest.py`.\n")
+    # An environment's own documentation names files of its own.
+    write("env311/pyvenv.cfg", "home = somewhere\n")
+    write("env311/share/doc/somepkg/README.md", "See `docs/usage.md`.\n")
+    assert _named_paths(tmp_path) == (3, ["README.md:1: tests/test_model.py"])
 
 
 class TestWhichNamedPathsAreChecked:

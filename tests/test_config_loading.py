@@ -469,6 +469,15 @@ class TestSampleCountAndValidationSplit:
         training, validation = SimConfig().training.split_sizes()
         assert training >= 1 and validation >= 1
 
+    @pytest.mark.parametrize("key", ["num_samples", "val_split"])
+    def test_the_check_does_not_depend_on_the_order_of_the_two_fields(self, key):
+        """It runs in whichever field is validated second, also for a default.
+
+        Only the later of the two needs `validate_default` today; both carry
+        it so that moving a field cannot switch the check off unnoticed.
+        """
+        assert TrainingConfig.model_fields[key].validate_default is True
+
 
 # ── Environment overrides ──────────────────────────────────────────────────
 

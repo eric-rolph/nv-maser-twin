@@ -29,10 +29,13 @@ def _tree_with_foreign_files(root: Path) -> None:
     _write(root, "docs/guide.md")
     _write(root, ".github/PULL_REQUEST_TEMPLATE.md")
     _write(root, "src/pkg/module.py")
-    # A virtual environment under a name no skip list would guess.
+    # A virtual environment under a name no skip list would guess. Not all
+    # of it is below site-packages: packages install documentation too.
     _write(root, "env311/pyvenv.cfg", "home = somewhere\n")
     _write(root, "env311/Lib/site-packages/somepkg/README.md", "[dead](docs/guide.md)\n")
     _write(root, "env311/Lib/site-packages/somepkg/code.py")
+    _write(root, "env311/share/doc/somepkg/index.md")
+    _write(root, "env311/Scripts/activate_this.py")
 
 
 @needs_git
