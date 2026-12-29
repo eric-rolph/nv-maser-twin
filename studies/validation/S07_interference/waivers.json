@@ -1,0 +1,3 @@
+{
+ "REQ-EMI-002": "The hardware rejection itself is met (79.7 dB against 40 dB). Not met is the named coil balance of 2 %: a symmetric feed with equal series capacitors leaves 2.8 % on this spiral, because the outer turns carry more capacitance to the skin and the electrical zero that nulls the coil lies at 0.528 of the tank voltage. Unequal series capacitors reach 2 %. Tracked as a basis change request of package vp-env (requirement to name the measured balance and the trimmed feed; tank cards of REQ-RFC-006 with two series capacitors); until then the chain has 77 dB instead of 80 dB."
+}
