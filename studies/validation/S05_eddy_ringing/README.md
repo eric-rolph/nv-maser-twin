@@ -7,11 +7,15 @@ frequency. It covers the half of risk R2 (dead time) that the circuit simulation
 Every number is from a model. Nothing has been built or measured.
 
 ```bash
-python studies/validation/S05_eddy_ringing/run.py           # 13 to 14 minutes on 4 threads of the shared machine, 4 GB: use the queue
+python studies/validation/S05_eddy_ringing/run.py           # 7 to 14 minutes on 4 threads (shared machine), 4 GB: use the queue
 python studies/validation/S05_eddy_ringing/run.py --quick   # about 40 s on two threads, coarse grids
 ```
 
-The run writes `results.json` and two figures. It is deterministic (no random numbers). Design
+The run writes `results.json` and two figures. It is deterministic: there are no random numbers, and the
+Lanczos solver of the plate modes starts from a fixed vector. The committed results are from the Colab
+machine (`python tools/cloud/nvcloud.py run --out studies/validation/S05_eddy_ringing --threads 4 --
+python studies/validation/S05_eddy_ringing/run.py --threads 4`, 26 minutes there); a full run on the
+local machine gave the same outputs to better than 1 part in 10,000. Design
 numbers come from `design_basis.yaml`. The RF sheet currents, the coil resistance and the coil
 inductance are read from `../S03_rf_coil_fields/results.json` when that file exists, and fall back
 to the design basis and image theory when it does not; `results.json` records which was used. The
