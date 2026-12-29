@@ -1,0 +1,2424 @@
+{
+ "id": "S03",
+ "title": "RF coil with real conductors: L, R, Q, B1 map, SAR, screen, capacitive current, Litz rule",
+ "quick": false,
+ "seed": null,
+ "inputs": {
+  "coil": {
+   "value": {
+    "turns": 5,
+    "radii_m": [
+     0.009,
+     0.01125,
+     0.013499999999999998,
+     0.01575,
+     0.018
+    ],
+    "wire_diameter_m": 0.001,
+    "z_wire_m": -0.0012
+   },
+   "source": "design_basis.yaml coil_*"
+  },
+  "stack": {
+   "value": {
+    "z_foil_top_m": -0.005699999999999999,
+    "foil_thickness_m": 3.5e-05,
+    "z_magnet_face_m": -0.007,
+    "z_gradient_board_m": -0.0064,
+    "cover_m": 0.0007
+   },
+   "source": "design_basis.yaml rf_shield_*, plate_face_to_skin_m, grad_board_behind_skin_m, head_cover_thickness_m"
+  },
+  "stations": {
+   "value": {
+    "depth_m": [
+     0.005,
+     0.01,
+     0.015,
+     0.02
+    ],
+    "larmor_Hz": [
+     2936500.0,
+     2696500.0,
+     2441300.0,
+     2186000.0
+    ],
+    "tank_voltage_peak_V": [
+     137.0,
+     217.0,
+     328.0,
+     308.0
+    ]
+   },
+   "source": "design_basis.yaml plate_depth_m, plate_larmor_Hz, rf_tank_voltage_model_V"
+  },
+  "foil_and_plate_radius_m": {
+   "value": 0.057519128042693754,
+   "source": "disc with the area of plate_outline_m (the basis gives no size for the foil): modelling decision"
+  },
+  "copper_resistivity_ohm_m": {
+   "value": 1.72e-08,
+   "source": "annealed copper at 20 C, the value of the panel's calculator (imaging/sslib.py)"
+  },
+  "ndfeb_resistivity_ohm_m": {
+   "value": 1.4e-06,
+   "source": "literature via the imaging memo (N52 data sheet 130 to 150 uohm cm); supplier data sheets give 1.1 to 1.7 uohm m"
+  },
+  "plating_layers_sigma_mur_thickness": {
+   "value": [
+    [
+     14300000.0,
+     1.0,
+     4.9999999999999996e-06
+    ],
+    [
+     58139534.883720934,
+     1.0,
+     8e-06
+    ],
+    [
+     14300000.0,
+     1.0,
+     4.9999999999999996e-06
+    ]
+   ],
+   "source": "engineering estimate, UNVERIFIED: Ni 5 um / Cu 8 um / Ni 5 um, nickel 1.43e7 S/m, relative permeability 1 (the nickel is saturated by the magnet; a value of 10 is run as a sensitivity)"
+  },
+  "tank_loss_estimate": {
+   "value": {
+    "capacitor_q": 2000.0,
+    "joints_and_leads_ohm": 0.01
+   },
+   "source": "engineering estimate of the panel (imaging/sslib.py resistances); kept so that Q compares with the basis"
+  },
+  "tissue_conductivity_S_per_m": {
+   "value": {
+    "muscle": 0.55,
+    "skin": 0.2,
+    "fat": 0.03,
+    "layered": [
+     [
+      0.0015,
+      0.2
+     ],
+     [
+      0.003,
+      0.03
+     ],
+     [
+      1.0,
+      0.55
+     ]
+    ]
+   },
+   "source": "values of the panel's calculator (imaging/sslib.py TISSUES), engineering estimates at 2 to 3 MHz; uniform muscle is the worst case"
+  },
+  "relative_permittivity": {
+   "value": {
+    "cover": 3.0,
+    "former": 4.5
+   },
+   "source": "engineering estimate: polycarbonate 3.0 (system memo 4.9), filled epoxy 4.5"
+  },
+  "litz_coil": {
+   "value": {
+    "turns": 10,
+    "r_out": 0.018000000000000002,
+    "pitch": 0.0012,
+    "strands": 420,
+    "d_strand": 3.2e-05,
+    "d_bundle": 0.001,
+    "lay": 1.03
+   },
+   "source": "the verifier's 10-turn single-layer coil (studies/design_basis/_verify_imaging/v05_receive): 420 x 32 um, bundle 1.0 mm, radii 7.2 to 18 mm"
+  },
+  "screen_comb_coarse": {
+   "value": {
+    "pitch_m": 0.002,
+    "finger_m": 0.0018000000000000002,
+    "copper_m": 3.5e-05
+   },
+   "source": "the system memo (docs/design-basis/research/system.md) says only '35 um copper comb on polyimide, one ground point, slots at <= 2 mm pitch'; the finger width of 1.8 mm (slots of 0.2 mm) is an assumption of this study, so this comb is the coarse end of that wording"
+  },
+  "foil_radius_variants_m": {
+   "value": {
+    "covers_the_gradient_windings": 0.04316050314140336,
+    "just_beyond_the_winding": 0.022
+   },
+   "source": "design options of this study: disc of the area of a square of six cube pitches (76.5 mm, the smallest that covers the gradient windings), and a disc that ends 4 mm outside the outer turn; the basis gives no size for the foil"
+  },
+  "screen_position_m": {
+   "value": -0.00062,
+   "source": "modelling decision: the basis leaves no room for the screen (wire top and cover both end 0.7 mm behind the skin); the copper is taken 0.08 mm above the wire, inside the 0.7 mm of the cover"
+  },
+  "mesh": {
+   "value": {
+    "wire_layer_over_skin_depth": 0.25,
+    "growth": 1.25,
+    "aspect": 1.5,
+    "sheet_step_m": 0.00025,
+    "skin_depth_m": [
+     3.851849877520819e-05,
+     4.019612080806095e-05,
+     4.224485069776303e-05,
+     4.464360699541128e-05
+    ]
+   },
+   "source": "this study"
+  }
+ },
+ "validation": [
+  {
+   "name": "inductance of a circular loop of round wire, solved cross-section",
+   "reference": "mu0 a (ln(8a/rw) - 2) plus the internal part of the Bessel solution; loop 50 mm, wire 1.0 mm, 2.70 MHz",
+   "value": 2.9682836515127415e-07,
+   "expected": 2.9686511315581355e-07,
+   "error": 0.00012378687461373086,
+   "tolerance": 0.005,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "AC resistance of an isolated round wire",
+   "reference": "Bessel solution Re[k rho J0(ka) / (2 pi a J1(ka))]; a / delta = 12.4",
+   "value": 0.1413962496595248,
+   "expected": 0.1418446116144208,
+   "error": 0.00316093752024078,
+   "tolerance": 0.01,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "power balance of the solve",
+   "reference": "sum of I^2 R over the cells equals Re(V I*)",
+   "value": 0.04442094191755028,
+   "expected": 0.04442094191755114,
+   "error": 1.936975685210617e-14,
+   "tolerance": 1e-09,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "mutual inductance of two coaxial wire loops, solved cross-sections",
+   "reference": "Maxwell's formula for coaxial circles (radius 50 mm, 9 mm apart: the distance of the coil to its image); second loop open",
+   "value": 1.1400845521756972e-07,
+   "expected": 1.1405380667695857e-07,
+   "error": 0.0003976321414444393,
+   "tolerance": 0.005,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "proximity loss of a round wire in a transverse field",
+   "reference": "Bessel solution P' = 2 pi rho H0^2 Re[-ka J1(ka)/J0(ka)]; wire with no net current between two opposite filaments",
+   "value": 0.0011927390153102552,
+   "expected": 0.001197769832681486,
+   "error": 0.0042001536805850335,
+   "tolerance": 0.02,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "inductance of two close wire loops with opposite currents (proximity effect)",
+   "reference": "two-cylinder solution L' = (mu0 / pi) acosh(D / 2a) with a reduced by half a skin depth; wires 1.0 mm at the turn pitch of 2.25 mm, loops of 0.5 m radius",
+   "value": 1.8793452657211454e-06,
+   "expected": 1.8801173051062747e-06,
+   "error": 0.0004106336253767326,
+   "tolerance": 0.005,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "field outside two close wires with opposite currents (shift of the current by the proximity effect)",
+   "reference": "two-cylinder solution: the field outside is that of two filaments at +-sqrt(D^2 / 4 - a^2); four points 3 to 10 mm from the wires (worst); filaments at the wire centres would be 10 to 11 % off",
+   "value": 4.6556245540695735e-06,
+   "expected": 4.653911220350005e-06,
+   "error": 0.0003681492057855597,
+   "tolerance": 0.005,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "field of a loop over a perfectly conducting plane",
+   "reference": "image method, on the axis at the four depth stations (worst of four); plane = disc of 0.3 m radius with zero sheet impedance",
+   "value": 2.1287706451206962e-05,
+   "expected": 2.1298942753006302e-05,
+   "error": 0.0005275520916526884,
+   "tolerance": 0.005,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "inductance change of a loop over a perfectly conducting plane",
+   "reference": "minus the mutual inductance to the image loop",
+   "value": -1.1210967409757555e-08,
+   "expected": -1.1200586095061743e-08,
+   "error": 0.0009268545956170201,
+   "tolerance": 0.005,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "resistance reflected by a 35 um copper foil into a loop 4.5 mm above it",
+   "reference": "Dodd and Deeds (1968) integral for a filament over an infinite slab of finite thickness, 2.70 MHz",
+   "value": 0.0011418358455529526,
+   "expected": 0.0011391794893369494,
+   "error": 0.002331815346806665,
+   "tolerance": 0.01,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "reactance change by the 35 um foil",
+   "reference": "the same integral",
+   "value": -0.1893863042416699,
+   "expected": -0.18921844505261098,
+   "error": 0.00088711853124179,
+   "tolerance": 0.005,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "resistance reflected by thick copper, as a sheet with the surface impedance of a half space",
+   "reference": "Dodd and Deeds integral for a 5 mm slab; this is the model of the 'thick copper' comparison (REQ-RFC-003)",
+   "value": 0.0009366443873538885,
+   "expected": 0.000940510385225056,
+   "error": 0.004110531826017491,
+   "tolerance": 0.01,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "reactance change by thick copper",
+   "reference": "the same integral",
+   "value": -0.18899413570756796,
+   "expected": -0.18882046085606588,
+   "error": 0.0009197883042689148,
+   "tolerance": 0.005,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "reflection coefficient of a layered half space, for one slab in free space",
+   "reference": "the slab formula of Dodd and Deeds (largest difference over lateral wave numbers up to 8000 / m)",
+   "value": 5.566705740848049e-16,
+   "expected": 0.0,
+   "error": 5.566705740848049e-16,
+   "tolerance": 1e-12,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "resistance reflected by the plated magnet face (Ni-Cu-Ni on NdFeB), as a sheet with the surface impedance of the layers",
+   "reference": "Dodd and Deeds integral with the reflection coefficient of a layered half space (derived in rflib.layered_reflection), exact in the lateral wave number; loop 5.8 mm above the face (the cases without foil)",
+   "value": 0.001983436170003777,
+   "expected": 0.001990471642142544,
+   "error": 0.003534575419117345,
+   "tolerance": 0.01,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "reactance change by the plated magnet face",
+   "reference": "the same integral",
+   "value": -0.1389278943104797,
+   "expected": -0.13882635941816152,
+   "error": 0.0007313805011074507,
+   "tolerance": 0.005,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "loss of a loop over a thin sheet in the resistance-limited limit",
+   "reference": "closed form R = sigma t w^2 * integral of |A_phi|^2 over the sheet, A_phi of the filament by elliptic integrals; 10 Hz",
+   "value": 6.179477491218886e-10,
+   "expected": 6.180638860369317e-10,
+   "error": 0.0001879043860462107,
+   "tolerance": 0.005,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "tissue loss integral of a loop 1.2 mm above a conducting half space",
+   "reference": "spectral closed form (pi mu0^2 a^2 / 4) * integral of J1(ka)^2 exp(-2kh) / k^2 dk; mu0^2 a^3 / 3 at zero lift",
+   "value": 1.074893451365683e-18,
+   "expected": 1.0745597305161776e-18,
+   "error": 0.0003105651924486358,
+   "tolerance": 0.01,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "tissue loss integral with a 3 mm layer of one fifth of the conductivity on top (layered tissue)",
+   "reference": "the same spectral form with the weight sigma_1 (1 - exp(-2kd)) + sigma_2 exp(-2kd) under the integral",
+   "value": 8.093981739754307e-19,
+   "expected": 8.054356591429095e-19,
+   "error": 0.004919716165457394,
+   "tolerance": 0.01,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "point SAR per ampere (rms) squared under a filament loop",
+   "reference": "SAR = sigma w^2 |A_phi|^2 I_rms^2 / rho with A_phi = (mu0 a / 2) * integral of J1(ka) J1(kr) exp(-k h) dk, at the grid point nearest the loop radius",
+   "value": 0.0322909918651536,
+   "expected": 0.03229099186515359,
+   "error": 2.1488636623129704e-16,
+   "tolerance": 0.002,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "Maxwell's A_phi of a circle in elliptic integrals (reference of the next check)",
+   "reference": "the same Bessel integral",
+   "value": 4.6341885988140676e-07,
+   "expected": 4.6341885988140284e-07,
+   "error": 8.453534631831135e-15,
+   "tolerance": 0.002,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "largest 10 g cube average of the SAR under a filament loop (moving window on the rotated map)",
+   "reference": "direct Gauss integration of the same closed form over a cube of 21.2 mm (10 g at 1050 kg/m3) against the skin, centre scanned in steps of 1 mm; the window of the study is a whole number of grid steps wide",
+   "value": 0.0024512113618230555,
+   "expected": 0.0024256287713787595,
+   "error": 0.010546787186134226,
+   "tolerance": 0.03,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "capacitance of a wire over a plane, ring-charge boundary elements",
+   "reference": "2 pi eps / acosh(h / a) per metre; ring of 0.5 m radius, wire 1.0 mm, 1.2 mm above the plane",
+   "value": 3.6406284877441574e-11,
+   "expected": 3.6550329765521324e-11,
+   "error": 0.003941001052626085,
+   "tolerance": 0.01,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "charge passing a grounded strip grating (finite elements, extrapolated)",
+   "reference": "Maxwell's grating formula alpha = (p / 2 pi) ln(1 / sin(pi w / 2p)), flat electrode 1 mm in front, plane 1 mm behind; pitch 0.3 mm, strips 0.15 mm",
+   "value": 0.03206237638174167,
+   "expected": 0.032035126614901,
+   "error": 0.0008506214808588353,
+   "tolerance": 0.02,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "capacitance of a round wire to the body in the finite-element cell of the screen, no fingers (extrapolated)",
+   "reference": "2 pi eps0 / (acosh(h / a) + ln(sinh(x) / x)), x = 2 pi sqrt(h^2 - a^2) / P: wire 1.0 mm, axis 2.12 mm from the body, mirror walls 3 mm away (row of wires at 6 mm)",
+   "value": 1.9875660782541587e-11,
+   "expected": 1.9830424627972415e-11,
+   "error": 0.00228114906351337,
+   "tolerance": 0.01,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "charge passing the strip grating from a round wire 1 mm behind it (finite elements, extrapolated)",
+   "reference": "Maxwell's grating: the fraction alpha / (alpha + d) of the wire's charge passes, and the wire sees a plane moved back by alpha d / (alpha + d); pitch 0.3 mm, strips 0.15 mm, body 0.62 mm in front as in the study; the study's own gap of 0.08 mm has no closed form",
+   "value": 0.03421768299391366,
+   "expected": 0.0343376270792093,
+   "error": 0.0034930802008816143,
+   "tolerance": 0.02,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "eddy loss of a thin strip in a normal field, resistance-limited limit",
+   "reference": "P' = w^2 B^2 width^3 sigma t / 24",
+   "value": 2.1748387346294847e-14,
+   "expected": 2.174714589952299e-14,
+   "error": 5.708550343078769e-05,
+   "tolerance": 0.005,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "dipole moment of a perfectly conducting strip in a normal field",
+   "reference": "conformal-mapping solution K(x) = 2 H0 x / sqrt(a^2 - x^2): m' = -pi a^2 H0",
+   "value": -3.141703558763184e-06,
+   "expected": -3.141592653589793e-06,
+   "error": 3.530221311924875e-05,
+   "tolerance": 0.005,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "dipole moment of a strip in an array of perfectly conducting strips, width / pitch = 0.5 (periodic kernel)",
+   "reference": "conformal-mapping solution for a grating in a normal field: m' = -(2 p^2 / pi) ln(1 / cos(pi w / 2p)) H0; an isolated strip would give -11 %",
+   "value": -8.825777199816631e-09,
+   "expected": -8.825424006106063e-09,
+   "error": 4.0020027403140866e-05,
+   "tolerance": 0.005,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "dipole moment of a strip in an array of perfectly conducting strips, width / pitch = 0.9 (periodic kernel)",
+   "reference": "conformal-mapping solution for a grating in a normal field: m' = -(2 p^2 / pi) ln(1 / cos(pi w / 2p)) H0; an isolated strip would give -46 %",
+   "value": -4.7244224059131395e-06,
+   "expected": -4.724019476733937e-06,
+   "error": 8.529371675687106e-05,
+   "tolerance": 0.005,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "polyline inductance of a circular loop",
+   "reference": "mu0 a (ln(8a/rw) - 2), Neumann integral between the centre line and the surface filament",
+   "value": 5.7278120723327395e-08,
+   "expected": 5.726024917920422e-08,
+   "error": 0.00031211083394421034,
+   "tolerance": 0.005,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "polyline Biot-Savart on the axis of a loop",
+   "reference": "mu0 a^2 / 2 (a^2 + z^2)^1.5",
+   "value": 2.4148764610187102e-05,
+   "expected": 2.4148851417353395e-05,
+   "error": 3.5946706032917815e-06,
+   "tolerance": 0.001,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "field on the axis from the lumped sources of the solved coil (40 sectors per wire)",
+   "reference": "sum over every cell of the same solution, four depth stations (worst); the requirement lines use the sum over every cell",
+   "value": 1.8813513008847514e-05,
+   "expected": 1.8790147259085136e-05,
+   "error": 0.0012435107314596014,
+   "tolerance": 0.003,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "vector potential in tissue from the lumped sources (the quantity behind tissue loss and SAR)",
+   "reference": "sum over every cell, 120 points 0.25 mm and 5 mm below the skin out to 30 mm radius (worst)",
+   "value": 1.0283934930628056e-06,
+   "expected": 1.0265351382650172e-06,
+   "error": 0.001810317765575257,
+   "tolerance": 0.005,
+   "relative": true,
+   "passed": true
+  }
+ ],
+ "requirements": [
+  {
+   "id": "REQ-RFC-001",
+   "quantity": "coil inductance in the real stack (10 mm station)",
+   "value": 4.901371892170175e-07,
+   "unit": "H",
+   "limit": [
+    4.4640000000000003e-07,
+    5.456e-07
+   ],
+   "comparison": "within",
+   "passed": true,
+   "note": "tolerance +-10 % of coil_inductance_H"
+  },
+  {
+   "id": "REQ-RFC-002",
+   "quantity": "skin to wire centre used in the model (an input, not a result)",
+   "value": 0.0012,
+   "unit": "m",
+   "limit": 0.0012,
+   "comparison": "info",
+   "passed": null,
+   "note": "the model takes the value of the basis, so this line cannot fail and is not judged"
+  },
+  {
+   "id": "REQ-RFC-002",
+   "quantity": "room between the top of the wire and the inner face of the cover, where the screen of REQ-RFC-016 has to go",
+   "value": 0.0,
+   "unit": "m",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "zero: wire top and cover both end 0.7 mm behind the skin, so REQ-RFC-002 and REQ-RFC-016 conflict; the model puts the screen copper inside the cover"
+  },
+  {
+   "id": "REQ-RFC-004",
+   "quantity": "B1 perpendicular to B0 per ampere on the axis at 5 mm",
+   "value": 0.00010739845567202627,
+   "unit": "T/A",
+   "limit": 0.000108,
+   "comparison": ">=",
+   "passed": false,
+   "note": "solid wire with solved current distribution over the real foil and plated magnet"
+  },
+  {
+   "id": "REQ-RFC-004",
+   "quantity": "B1 perpendicular to B0 per ampere on the axis at 10 mm",
+   "value": 6.131010851568025e-05,
+   "unit": "T/A",
+   "limit": 6.2e-05,
+   "comparison": ">=",
+   "passed": false,
+   "note": "solid wire with solved current distribution over the real foil and plated magnet"
+  },
+  {
+   "id": "REQ-RFC-004",
+   "quantity": "B1 perpendicular to B0 per ampere on the axis at 15 mm",
+   "value": 3.346590086622166e-05,
+   "unit": "T/A",
+   "limit": 3.4e-05,
+   "comparison": ">=",
+   "passed": false,
+   "note": "solid wire with solved current distribution over the real foil and plated magnet"
+  },
+  {
+   "id": "REQ-RFC-004",
+   "quantity": "B1 perpendicular to B0 per ampere on the axis at 20 mm",
+   "value": 1.8790147259085136e-05,
+   "unit": "T/A",
+   "limit": 1.9e-05,
+   "comparison": ">=",
+   "passed": false,
+   "note": "solid wire with solved current distribution over the real foil and plated magnet"
+  },
+  {
+   "id": "REQ-RFC-005",
+   "quantity": "lowest coil Q of the four stations (tissue, foil, magnet, tank estimate included)",
+   "value": 65.03111293845042,
+   "unit": "-",
+   "limit": 50,
+   "comparison": ">=",
+   "passed": true,
+   "note": "tank estimate: capacitor Q 2000 and 10 mohm of joints (E)"
+  },
+  {
+   "id": "REQ-RFC-003",
+   "quantity": "SNR (B1 / sqrt R) with the 35 um foil relative to thick copper, lowest of four stations",
+   "value": 0.9710223957779714,
+   "unit": "-",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "basis quotes 0.984 to 0.997 (VI v01, at the higher frequencies of the 6-along plate); without foil: 0.76 to 0.78 once the insulated joints of the cubes are counted (estimate)"
+  },
+  {
+   "id": "REQ-RFC-003",
+   "quantity": "share of the coil resistance that is loss in the 35 um foil, largest of four stations",
+   "value": 0.21366293571674155,
+   "unit": "-",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "loss in the plated magnet behind the foil: 30.1 uohm at most"
+  },
+  {
+   "id": "REQ-RFC-004",
+   "quantity": "B1 per ampere over the minimum with the foil cut back to 22 mm radius (a design option, not the basis), lowest of four stations",
+   "value": 0.9957373604748851,
+   "unit": "-",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "B1 x 1.004 to 1.017, resistance x 1.011 to 1.012 against the foil of the plate's size; the uncovered magnet face then carries RF current across the cube joints"
+  },
+  {
+   "id": "REQ-SEQ-009",
+   "quantity": "local 10 g SAR at the 1.0 W average power limit, uniform muscle from the skin, worst station",
+   "value": 0.19753252563273904,
+   "unit": "W/kg",
+   "limit": 1.0,
+   "comparison": "<=",
+   "passed": true,
+   "note": "induced (inductive) field only; skin / fat / muscle layers give 0.090 W/kg; the capacitive current adds to this unless the screen is fitted (REQ-SAF-005)"
+  },
+  {
+   "id": "REQ-RFC-016",
+   "quantity": "coil Q lost to a comb at the coarse end of the system memo's wording (35 um copper, pitch 2.0 mm, fingers 1.8 mm assumed)",
+   "value": 0.7177324565443346,
+   "unit": "-",
+   "limit": 0.05,
+   "comparison": "<=",
+   "passed": false,
+   "note": "limit 5 % from the text of REQ-RFC-016 (no key in design_basis.yaml); the memo says only 'slots at <= 2 mm pitch', the finger width is assumed; order of magnitude only: the long-strip model is outside its range (the normal field changes sign every 2.25 mm along a finger 1.8 mm wide)"
+  },
+  {
+   "id": "REQ-RFC-016",
+   "quantity": "coil Q lost to the screen proposed here (9 um copper, pitch 0.20 mm, fingers 0.10 mm)",
+   "value": 0.021942727830672026,
+   "unit": "-",
+   "limit": 0.05,
+   "comparison": "<=",
+   "passed": true,
+   "note": "charge leak 6.5 %, B1 change at 10 mm -0.00 %; fingers only: the ground bus and the copper where radial fingers branch are not in the model"
+  },
+  {
+   "id": "REQ-SAF-005",
+   "quantity": "RF current through a grounded body during a pulse, no screen, single-ended feed, worst station",
+   "value": 0.060885258536498815,
+   "unit": "A",
+   "limit": 0.01,
+   "comparison": "info",
+   "passed": null,
+   "note": "the case the requirement exists to prevent; not a design state"
+  },
+  {
+   "id": "REQ-SAF-005",
+   "quantity": "the same with a feed balanced about the middle turn and no screen",
+   "value": 0.007989735884494318,
+   "unit": "A",
+   "limit": 0.01,
+   "comparison": "info",
+   "passed": null,
+   "note": "a spiral is not symmetric: the outer turns couple more, so a symmetric feed leaves this residue; under the limit but without margin: 10.1 mA with 2 % imbalance of the feed"
+  },
+  {
+   "id": "REQ-SAF-005",
+   "quantity": "RF current through a grounded body during a pulse with the screen proposed here, single-ended feed (9 um copper, pitch 0.20 mm, fingers 0.10 mm)",
+   "value": 0.0039700392737984855,
+   "unit": "A",
+   "limit": 0.01,
+   "comparison": "<=",
+   "passed": true,
+   "note": "worst station; a balanced feed lowers it further"
+  },
+  {
+   "id": "REQ-RFC-017",
+   "quantity": "predicted B1 / sqrt(R) at 10 mm of the 10-turn Litz coil over the solid coil, ideal strands",
+   "value": 1.537049132246139,
+   "unit": "-",
+   "limit": 1.15,
+   "comparison": "info",
+   "passed": null,
+   "note": "REQ-RFC-017 is a rule for a measurement, not a value the design must reach; limit 1.15 and goal 1.4 from its text"
+  },
+  {
+   "id": "REQ-RFC-017",
+   "quantity": "the same with strand loss 2 x ideal",
+   "value": 1.2769449451373143,
+   "unit": "-",
+   "limit": 1.15,
+   "comparison": "info",
+   "passed": null,
+   "note": "strand-loss factor range of the basis (VI-010)"
+  },
+  {
+   "id": "REQ-RFC-017",
+   "quantity": "the same with strand loss 2.5 x ideal",
+   "value": 1.1882260515611427,
+   "unit": "-",
+   "limit": 1.15,
+   "comparison": "info",
+   "passed": null,
+   "note": "ring-down time constant 1.41 x the solid coil at 2 x"
+  }
+ ],
+ "outputs": {
+  "ring_count": 4513,
+  "stations": [
+   {
+    "f_Hz": 2936500.0,
+    "depth_m": 0.005,
+    "L_H": 4.899533041110177e-07,
+    "R_wire_ohm": 0.0779359382402211,
+    "R_foil_ohm": 0.022712637237274777,
+    "R_magnet_ohm": 1.8911236773564055e-05,
+    "R_tissue_ohm": 0.0009709356574755985,
+    "R_tank_estimate_ohm": 0.014519959762391035,
+    "R_total_ohm": 0.11615838213413608,
+    "Q": 77.8240825904673,
+    "Q_without_tissue": 78.48007574865161,
+    "b1_T_per_A": 0.00010739845567202627,
+    "b1_phase_rad": -0.003372193097702288,
+    "fom_T_per_A_rtohm": 0.0003151176719167642,
+    "sar_10g_W_per_kg_per_Arms2": 0.022945058596368733,
+    "sar_point_W_per_kg_per_Arms2": 0.19857499512191398
+   },
+   {
+    "f_Hz": 2696500.0,
+    "depth_m": 0.01,
+    "L_H": 4.901371892170175e-07,
+    "R_wire_ohm": 0.07477846170571874,
+    "R_foil_ohm": 0.02251623690485186,
+    "R_magnet_ohm": 2.1548477480562167e-05,
+    "R_tissue_ohm": 0.0008189299120122362,
+    "R_tank_estimate_ohm": 0.014152101420942264,
+    "R_total_ohm": 0.11228727842100567,
+    "Q": 73.95497476347289,
+    "Q_without_tissue": 74.49830335662085,
+    "b1_T_per_A": 6.131010851568025e-05,
+    "b1_phase_rad": -0.00468377350870497,
+    "fom_T_per_A_rtohm": 0.00018296448895723408,
+    "sar_10g_W_per_kg_per_Arms2": 0.019352948306090193,
+    "sar_point_W_per_kg_per_Arms2": 0.16750822953728292
+   },
+   {
+    "f_Hz": 2441300.0,
+    "depth_m": 0.015,
+    "L_H": 4.903624940170207e-07,
+    "R_wire_ohm": 0.07125912838956969,
+    "R_foil_ohm": 0.022321508271943156,
+    "R_magnet_ohm": 2.51854952394449e-05,
+    "R_tissue_ohm": 0.0006714804603473128,
+    "R_tank_estimate_ohm": 0.013760869544443052,
+    "R_total_ohm": 0.10803817216154266,
+    "Q": 69.6211250005167,
+    "Q_without_tissue": 70.0565414627781,
+    "b1_T_per_A": 3.346590086622166e-05,
+    "b1_phase_rad": -0.005616049442356572,
+    "fom_T_per_A_rtohm": 0.00010181550184984808,
+    "sar_10g_W_per_kg_per_Arms2": 0.015868498734014174,
+    "sar_point_W_per_kg_per_Arms2": 0.13736969692785955
+   },
+   {
+    "f_Hz": 2186000.0,
+    "depth_m": 0.02,
+    "L_H": 4.90627413402709e-07,
+    "R_wire_ohm": 0.06754538556329497,
+    "R_foil_ohm": 0.022140623206670113,
+    "R_magnet_ohm": 3.0065087951254997e-05,
+    "R_tissue_ohm": 0.0005386027460210897,
+    "R_tank_estimate_ohm": 0.01336939433002423,
+    "R_total_ohm": 0.10362407093396164,
+    "Q": 65.03111293845042,
+    "Q_without_tissue": 65.37088862770275,
+    "b1_T_per_A": 1.8790147259085136e-05,
+    "b1_phase_rad": -0.006447329493906288,
+    "fom_T_per_A_rtohm": 5.8371366276090344e-05,
+    "sar_10g_W_per_kg_per_Arms2": 0.012728375108230133,
+    "sar_point_W_per_kg_per_Arms2": 0.11020639835138255
+   }
+  ],
+  "lumped_sources_field_on_axis_over_all_cells": [
+   1.0003759915641988,
+   1.0009333590799372,
+   1.0011493986670572,
+   1.0012435107314597
+  ],
+  "b1_model_steps": [
+   {
+    "depth_m": 0.005,
+    "filaments_over_perfect_image_T_per_A": 0.00010802664382208356,
+    "filaments_over_real_foil_T_per_A": 0.00010815173369340215,
+    "solved_wires_over_real_foil_T_per_A": 0.00010739845567202627
+   },
+   {
+    "depth_m": 0.01,
+    "filaments_over_perfect_image_T_per_A": 6.253475520994162e-05,
+    "filaments_over_real_foil_T_per_A": 6.261274214477194e-05,
+    "solved_wires_over_real_foil_T_per_A": 6.131010851568025e-05
+   },
+   {
+    "depth_m": 0.015,
+    "filaments_over_perfect_image_T_per_A": 3.4285543536482696e-05,
+    "filaments_over_real_foil_T_per_A": 3.434022983884536e-05,
+    "solved_wires_over_real_foil_T_per_A": 3.346590086622166e-05
+   },
+   {
+    "depth_m": 0.02,
+    "filaments_over_perfect_image_T_per_A": 1.9261435121465582e-05,
+    "filaments_over_real_foil_T_per_A": 1.9304688846475483e-05,
+    "solved_wires_over_real_foil_T_per_A": 1.8790147259085136e-05
+   }
+  ],
+  "current_centroid_shift_at_10mm_station": [
+   {
+    "turn": 0,
+    "dr_m": -0.00029965649114481636,
+    "dz_m": -6.500456025583154e-05
+   },
+   {
+    "turn": 1,
+    "dr_m": -0.0001929485496211976,
+    "dz_m": -7.170558592560451e-05
+   },
+   {
+    "turn": 2,
+    "dr_m": -0.00011106273505395031,
+    "dz_m": -7.354740498279316e-05
+   },
+   {
+    "turn": 3,
+    "dr_m": -2.4303239667646664e-05,
+    "dz_m": -6.936943421621995e-05
+   },
+   {
+    "turn": 4,
+    "dr_m": 0.00010294541610351635,
+    "dz_m": -6.176130439885445e-05
+   }
+  ],
+  "sheet_currents_at_10mm_station": {
+   "foil_radius_m": [
+    0.000125,
+    0.000375,
+    0.000625,
+    0.000875,
+    0.0011250000000000001,
+    0.001375,
+    0.0016250000000000001,
+    0.001875,
+    0.002125,
+    0.0023750000000000004,
+    0.0026249999999999997,
+    0.002875,
+    0.003125,
+    0.0033750000000000004,
+    0.0036249999999999998,
+    0.003875,
+    0.004125,
+    0.004375,
+    0.004625000000000001,
+    0.004875,
+    0.005125,
+    0.005375,
+    0.005625,
+    0.005875,
+    0.006125,
+    0.0063750000000000005,
+    0.006625000000000001,
+    0.006875,
+    0.007125,
+    0.007375,
+    0.007625,
+    0.007875,
+    0.008125,
+    0.008375,
+    0.008625,
+    0.008875000000000001,
+    0.009125000000000001,
+    0.009375,
+    0.009625,
+    0.009875,
+    0.010125,
+    0.010375,
+    0.010625,
+    0.010875,
+    0.011125,
+    0.011375,
+    0.011625,
+    0.011875,
+    0.012125,
+    0.012375,
+    0.012625,
+    0.012875000000000001,
+    0.013125000000000001,
+    0.013375,
+    0.013625,
+    0.013875,
+    0.014125,
+    0.014375,
+    0.014625,
+    0.014875,
+    0.015125,
+    0.015375,
+    0.015625,
+    0.015875,
+    0.016125,
+    0.016375,
+    0.016625,
+    0.016875,
+    0.017125,
+    0.017375,
+    0.017625000000000002,
+    0.017875000000000002,
+    0.018125000000000002,
+    0.018375,
+    0.018625,
+    0.018875,
+    0.019125,
+    0.019375,
+    0.019625,
+    0.019875,
+    0.020125,
+    0.020375,
+    0.020625,
+    0.020875,
+    0.021125,
+    0.021375,
+    0.021625000000000002,
+    0.021875,
+    0.022125,
+    0.022375,
+    0.022625,
+    0.022875,
+    0.023125,
+    0.023375,
+    0.023625,
+    0.023875,
+    0.024125,
+    0.024375,
+    0.024625,
+    0.024875,
+    0.025125,
+    0.025375,
+    0.025625000000000002,
+    0.025875000000000002,
+    0.026140000000000004,
+    0.026436800000000003,
+    0.026769216000000002,
+    0.02714152192,
+    0.0275585045504,
+    0.028025525096448,
+    0.028548588108021765,
+    0.029134418680984375,
+    0.029790548922702498,
+    0.030525414793426797,
+    0.03134846456863802,
+    0.03227028031687458,
+    0.03330271395489953,
+    0.03445903962948747,
+    0.03575412438502597,
+    0.037204619311229085,
+    0.038829173628576574,
+    0.04064867446400576,
+    0.04268651539968646,
+    0.04496889724764884,
+    0.0475251649173667,
+    0.050388184707450705,
+    0.053594766872344796,
+    0.05640396916145356
+   ],
+   "foil_A_per_m_per_A": [
+    1.2223867867850393,
+    4.959696162269152,
+    8.501245238377063,
+    11.955838344400117,
+    15.462324055906652,
+    19.01063889937509,
+    22.616979242736722,
+    26.293123170567483,
+    30.054126715837594,
+    33.9090319707464,
+    37.873165744601906,
+    41.95537852991193,
+    46.171096996484906,
+    50.52875234507603,
+    55.043449543172386,
+    59.7224958234077,
+    64.57975057851122,
+    69.62014065352312,
+    74.85473736898201,
+    80.2841449218084,
+    85.91436021645052,
+    91.7389818287897,
+    97.75594301153818,
+    103.94863560500524,
+    110.30368879022397,
+    116.7913486451469,
+    123.38459212785152,
+    130.0393895300139,
+    136.71548066724802,
+    143.35726572670086,
+    149.91627896780133,
+    156.3330902178404,
+    162.56069437513617,
+    168.54691527639733,
+    174.25694231782674,
+    179.65503326287705,
+    184.7243577865905,
+    189.4473976669596,
+    193.82275992288695,
+    197.84539885234,
+    201.52185901615098,
+    204.85231804291755,
+    207.84569859268723,
+    210.50429422668947,
+    212.8384576272995,
+    214.8527989402408,
+    216.559166867379,
+    217.9634272071179,
+    219.07649154299483,
+    219.90217986949392,
+    220.4473718198467,
+    220.71200351797592,
+    220.6989568762204,
+    220.40602625067694,
+    219.83469700823952,
+    218.98291447680197,
+    217.8517522832726,
+    216.4386359698993,
+    214.74229003718327,
+    212.75745097700533,
+    210.4792187003045,
+    207.9001083092875,
+    205.0138707059725,
+    201.81432203477559,
+    198.29751892547776,
+    194.4614124839788,
+    190.30581924478938,
+    185.83318987231013,
+    181.04723202455546,
+    175.9559598760011,
+    170.56983253956207,
+    164.907210479862,
+    158.99131404007076,
+    152.85654334956718,
+    146.54266507996945,
+    140.100393507041,
+    133.58235746447141,
+    127.04791813976637,
+    120.55233041016783,
+    114.15199968210561,
+    107.89385737632192,
+    101.82198798172733,
+    95.96842370856703,
+    90.36104676279508,
+    85.01594358222852,
+    79.9458159778371,
+    75.1535126468376,
+    70.64015145892876,
+    66.39943044108426,
+    62.42496564923481,
+    58.70515015880401,
+    55.229528238641635,
+    51.98411103597003,
+    48.956811737759296,
+    46.133193624817956,
+    43.5010886550518,
+    41.046743739604054,
+    38.75898755382016,
+    36.62572969867705,
+    34.63483133256437,
+    32.786103713356574,
+    31.132134557696492,
+    29.327713041299443,
+    27.85636927277473,
+    26.472859267439738,
+    24.783462233886233,
+    23.2284900853989,
+    21.576924116440466,
+    19.905868207887522,
+    18.225217479694795,
+    16.55294867554838,
+    14.907644069036175,
+    13.307881222970519,
+    11.770080301970822,
+    10.307632381352196,
+    8.93700774547572,
+    7.6738158502130185,
+    6.520504550517003,
+    5.4774936347237455,
+    4.551742591685516,
+    3.745877411398963,
+    3.052111227058135,
+    2.4698347323018814,
+    1.9743135974760946,
+    1.578415134134637,
+    1.2780884347057877,
+    0.9283250535613639,
+    1.8015518072423036
+   ],
+   "magnet_radius_m": [
+    0.00025,
+    0.00075,
+    0.00125,
+    0.00175,
+    0.0022500000000000003,
+    0.00275,
+    0.0032500000000000003,
+    0.00375,
+    0.00425,
+    0.004750000000000001,
+    0.0052499999999999995,
+    0.00575,
+    0.00625,
+    0.006750000000000001,
+    0.0072499999999999995,
+    0.00775,
+    0.00825,
+    0.00875,
+    0.009250000000000001,
+    0.00975,
+    0.01025,
+    0.01075,
+    0.01125,
+    0.01175,
+    0.01225,
+    0.012750000000000001,
+    0.013250000000000001,
+    0.01375,
+    0.01425,
+    0.01475,
+    0.01525,
+    0.01575,
+    0.01625,
+    0.01675,
+    0.01725,
+    0.017750000000000002,
+    0.018250000000000002,
+    0.01875,
+    0.01925,
+    0.01975,
+    0.02025,
+    0.02075,
+    0.02125,
+    0.02175,
+    0.02225,
+    0.02275,
+    0.02325,
+    0.02375,
+    0.02425,
+    0.02475,
+    0.02525,
+    0.025750000000000002,
+    0.026280000000000005,
+    0.026873600000000004,
+    0.027538432000000005,
+    0.028283043840000004,
+    0.029117009100800006,
+    0.030051050192896007,
+    0.031097176216043527,
+    0.03226883736196875,
+    0.033581097845405,
+    0.0350508295868536,
+    0.03669692913727603,
+    0.03854056063374915,
+    0.040605427909799055,
+    0.04291807925897494,
+    0.045508248770051926,
+    0.04840923862245816,
+    0.05165834725715315,
+    0.05544699276097496
+   ],
+   "magnet_face_A_per_m_per_A": [
+    0.052182337144933026,
+    0.20417218412115987,
+    0.33699027029364204,
+    0.47672661436557295,
+    0.6236742083573626,
+    0.7783796742291733,
+    0.9425143607609583,
+    1.117696311478222,
+    1.3052910860340055,
+    1.5062107380099519,
+    1.720629442408204,
+    1.9476506240032827,
+    2.184988933144559,
+    2.4287840117033817,
+    2.673694676957096,
+    2.9133807209597773,
+    3.1413343196406442,
+    3.351824122189755,
+    3.5406059603065985,
+    3.7051567132459615,
+    3.844449739496522,
+    3.958503030214205,
+    4.04793854622016,
+    4.1136460878961625,
+    4.156529069032667,
+    4.177313813251457,
+    4.176447621932722,
+    4.1540902515461,
+    4.110146108295119,
+    4.044289608389628,
+    3.9560079309366714,
+    3.8447226481778394,
+    3.7100054604053936,
+    3.5518511361616945,
+    3.3709885135899498,
+    3.1692417106395205,
+    2.9498911720277396,
+    2.71785117502075,
+    2.4794402682456043,
+    2.2416804524737235,
+    2.0113229608460412,
+    1.7939521830831924,
+    1.5934528856157615,
+    1.4119198361857566,
+    1.2499057269275717,
+    1.1068322371508588,
+    0.9814073882159751,
+    0.8720113801714774,
+    0.7772169607500149,
+    0.694787110710551,
+    0.618776303522046,
+    0.6085472100407575,
+    0.4650008734988676,
+    0.4225912651984717,
+    0.3671318172013582,
+    0.32804963299017015,
+    0.2683278080460082,
+    0.2400107626701743,
+    0.20189634837129905,
+    0.15741050780765561,
+    0.13981138607880317,
+    0.11225317863288678,
+    0.08675044343974597,
+    0.07096868832225132,
+    0.05753817733127512,
+    0.04663612062696547,
+    0.043211908912331363,
+    0.061321553010602055,
+    0.06806333217689793,
+    0.4578907274064432
+   ],
+   "note": "magnitude of the azimuthal sheet current in the 35 um foil and in the plated magnet face behind it"
+  },
+  "wire_loss_first_order_model": [
+   {
+    "f_Hz": 2936500.0,
+    "R_skin_ohm": 0.06267150460036633,
+    "R_proximity_ohm": 0.011696381721471936,
+    "R_wire_ohm": 0.07436788632183827
+   },
+   {
+    "f_Hz": 2696500.0,
+    "R_skin_ohm": 0.060158428622886846,
+    "R_proximity_ohm": 0.011188278119579557,
+    "R_wire_ohm": 0.0713467067424664
+   },
+   {
+    "f_Hz": 2441300.0,
+    "R_skin_ohm": 0.05736044928743275,
+    "R_proximity_ohm": 0.010622489730195061,
+    "R_wire_ohm": 0.06798293901762781
+   },
+   {
+    "f_Hz": 2186000.0,
+    "R_skin_ohm": 0.054411198405510924,
+    "R_proximity_ohm": 0.01002600435828515,
+    "R_wire_ohm": 0.06443720276379608
+   }
+  ],
+  "wire_loss_solved_over_first_order": [
+   1.0479783962521343,
+   1.0480996968176768,
+   1.0481913465243444,
+   1.0482358430562602
+  ],
+  "comparison_with_basis": {
+   "L_over_basis": 0.9881798169697933,
+   "R_total_over_basis": [
+    1.0617768019573681,
+    1.0683851419696067,
+    1.07822527107328,
+    1.0883738150820463
+   ],
+   "Q_over_basis": [
+    0.9297978804117957,
+    0.9232830806925455,
+    0.916067434217325,
+    0.9082557672967937
+   ],
+   "b1_over_basis_min": [
+    0.9944301451113543,
+    0.9888727179948428,
+    0.9842912019476959,
+    0.9889551188992176
+   ]
+  },
+  "b1_perp_off_axis_at_10mm_depth": {
+   "radius_m": [
+    0.005,
+    0.01,
+    0.015
+   ],
+   "across_b0_T_per_A": [
+    5.8756451445975943e-05,
+    4.9759707575889e-05,
+    3.541464378612179e-05
+   ],
+   "along_b0_T_per_A": [
+    5.587689329830545e-05,
+    3.844935872970294e-05,
+    1.4638838371888042e-05
+   ],
+   "note": "B0 taken along x everywhere; across B0 both field components count, along B0 only the axial one"
+  },
+  "shield_variants": {
+   "thick copper": [
+    {
+     "f_Hz": 2936500.0,
+     "depth_m": 0.005,
+     "L_H": 4.903631795372311e-07,
+     "R_wire_ohm": 0.07794221601338315,
+     "R_foil_ohm": 0.01924456198400641,
+     "R_magnet_ohm": 1.3271534381818166e-05,
+     "R_tissue_ohm": 0.0009730266018219782,
+     "R_tank_estimate_ohm": 0.014523740980761299,
+     "R_total_ohm": 0.11269681711435466,
+     "Q": 80.28161037007837,
+     "Q_without_tissue": 80.98080023974566,
+     "b1_T_per_A": 0.0001075090592089773,
+     "b1_phase_rad": -0.0030504731149821242,
+     "fom_T_per_A_rtohm": 0.0003202500721118432,
+     "sar_10g_W_per_kg_per_Arms2": 0.02298834482965655,
+     "sar_point_W_per_kg_per_Arms2": 0.19891232768849612
+    },
+    {
+     "f_Hz": 2696500.0,
+     "depth_m": 0.01,
+     "L_H": 4.905897638932376e-07,
+     "R_wire_ohm": 0.07478507237306488,
+     "R_foil_ohm": 0.018410263467221848,
+     "R_magnet_ohm": 1.4165411509344877e-05,
+     "R_tissue_ohm": 0.0008208763313542586,
+     "R_tank_estimate_ohm": 0.014155935318874428,
+     "R_total_ohm": 0.10818631290202477,
+     "Q": 76.82922557196508,
+     "Q_without_tissue": 77.41663335274369,
+     "b1_T_per_A": 6.137602677096955e-05,
+     "b1_phase_rad": -0.004236972885357611,
+     "fom_T_per_A_rtohm": 0.00018660041730888,
+     "sar_10g_W_per_kg_per_Arms2": 0.019393228565655053,
+     "sar_point_W_per_kg_per_Arms2": 0.16782212814799422
+    },
+    {
+     "f_Hz": 2441300.0,
+     "depth_m": 0.015,
+     "L_H": 4.908664300895362e-07,
+     "R_wire_ohm": 0.07126608998066619,
+     "R_foil_ohm": 0.017481187893076854,
+     "R_magnet_ohm": 1.5344704142645346e-05,
+     "R_tissue_ohm": 0.0006732565277066293,
+     "R_tank_estimate_ohm": 0.013764734517499912,
+     "R_total_ohm": 0.10320061362309224,
+     "Q": 72.95953745487247,
+     "Q_without_tissue": 73.43863382721192,
+     "b1_T_per_A": 3.350688355511568e-05,
+     "b1_phase_rad": -0.00496648222808661,
+     "fom_T_per_A_rtohm": 0.0001043020625497211,
+     "sar_10g_W_per_kg_per_Arms2": 0.015905237444912734,
+     "sar_point_W_per_kg_per_Arms2": 0.13765598665936507
+    },
+    {
+     "f_Hz": 2186000.0,
+     "depth_m": 0.02,
+     "L_H": 4.911902819121338e-07,
+     "R_wire_ohm": 0.06755268910152996,
+     "R_foil_ohm": 0.016501640731862062,
+     "R_magnet_ohm": 1.683916965771884e-05,
+     "R_tissue_ohm": 0.0005401928408598239,
+     "R_tank_estimate_ohm": 0.013373259841637312,
+     "R_total_ohm": 0.09798462168554689,
+     "Q": 68.85284208092995,
+     "Q_without_tissue": 69.2345346292464,
+     "b1_T_per_A": 1.881696478863425e-05,
+     "b1_phase_rad": -0.0055127038103560625,
+     "fom_T_per_A_rtohm": 6.0113305861832266e-05,
+     "sar_10g_W_per_kg_per_Arms2": 0.012761248986579531,
+     "sar_point_W_per_kg_per_Arms2": 0.11046255802695527
+    }
+   ],
+   "no foil, plated magnet only": [
+    {
+     "f_Hz": 2936500.0,
+     "depth_m": 0.005,
+     "L_H": 5.496392903766577e-07,
+     "R_wire_ohm": 0.07917371690773285,
+     "R_foil_ohm": 2.788912948138713e-11,
+     "R_magnet_ohm": 0.04152003561779729,
+     "R_tissue_ohm": 0.0013176626056489685,
+     "R_tank_estimate_ohm": 0.015070580105259846,
+     "R_total_ohm": 0.1370819952643281,
+     "Q": 73.97879051121936,
+     "Q_without_tissue": 74.69679268424106,
+     "b1_T_per_A": 0.00012366953519644613,
+     "b1_phase_rad": -0.005010233561722489,
+     "fom_T_per_A_rtohm": 0.00033402003714617815,
+     "sar_10g_W_per_kg_per_Arms2": 0.02980935320999901,
+     "sar_point_W_per_kg_per_Arms2": 0.2506030328559974
+    },
+    {
+     "f_Hz": 2696500.0,
+     "depth_m": 0.01,
+     "L_H": 5.498721278349832e-07,
+     "R_wire_ohm": 0.07596270028247568,
+     "R_foil_ohm": 2.3563784777271818e-11,
+     "R_magnet_ohm": 0.04108646869981445,
+     "R_tissue_ohm": 0.0011115904405080302,
+     "R_tank_estimate_ohm": 0.014658134280664191,
+     "R_total_ohm": 0.13281889372702613,
+     "Q": 70.14264537148978,
+     "Q_without_tissue": 70.73463907359509,
+     "b1_T_per_A": 7.015521058650004e-05,
+     "b1_phase_rad": -0.006393378026912174,
+     "fom_T_per_A_rtohm": 0.00019249967618732532,
+     "sar_10g_W_per_kg_per_Arms2": 0.025146286848952492,
+     "sar_point_W_per_kg_per_Arms2": 0.21142141871748898
+    },
+    {
+     "f_Hz": 2441300.0,
+     "depth_m": 0.015,
+     "L_H": 5.501608930291522e-07,
+     "R_wire_ohm": 0.07238378532183519,
+     "R_foil_ohm": 1.9365383610136295e-11,
+     "R_magnet_ohm": 0.04056583368488461,
+     "R_tissue_ohm": 0.0009116793042254599,
+     "R_tank_estimate_ohm": 0.014219497560237777,
+     "R_total_ohm": 0.12808079589054844,
+     "Q": 65.88805965639926,
+     "Q_without_tissue": 66.36041318056279,
+     "b1_T_per_A": 3.846623399037697e-05,
+     "b1_phase_rad": -0.007640832097161397,
+     "fom_T_per_A_rtohm": 0.00010748247547158898,
+     "sar_10g_W_per_kg_per_Arms2": 0.020622722585178232,
+     "sar_point_W_per_kg_per_Arms2": 0.1734088628136038
+    },
+    {
+     "f_Hz": 2186000.0,
+     "depth_m": 0.02,
+     "L_H": 5.505052315999375e-07,
+     "R_wire_ohm": 0.06860729358366764,
+     "R_foil_ohm": 1.5578628273044687e-11,
+     "R_magnet_ohm": 0.03996745960316534,
+     "R_tissue_ohm": 0.0007315049439086962,
+     "R_tank_estimate_ohm": 0.013780606536306646,
+     "R_total_ohm": 0.12308686468262695,
+     "Q": 61.42989418171861,
+     "Q_without_tissue": 61.79715452400091,
+     "b1_T_per_A": 2.1759169051669208e-05,
+     "b1_phase_rad": -0.008908843288338847,
+     "fom_T_per_A_rtohm": 6.20206697320674e-05,
+     "sar_10g_W_per_kg_per_Arms2": 0.016545850227959905,
+     "sar_point_W_per_kg_per_Arms2": 0.1391467839214272
+    }
+   ],
+   "no foil, bare NdFeB": [
+    {
+     "f_Hz": 2696500.0,
+     "depth_m": 0.01,
+     "L_H": 5.562851688336566e-07,
+     "R_wire_ohm": 0.07612869364486241,
+     "R_foil_ohm": 2.921642376455269e-11,
+     "R_magnet_ohm": 0.11119110904830534,
+     "R_tissue_ohm": 0.0011493188395290037,
+     "R_tank_estimate_ohm": 0.014712461104314708,
+     "R_total_ohm": 0.2031815826662279,
+     "Q": 46.38669551123637,
+     "Q_without_tissue": 46.65057961590735,
+     "b1_T_per_A": 7.112792871060337e-05,
+     "b1_phase_rad": -0.015110114996944972,
+     "fom_T_per_A_rtohm": 0.00015779672758901668,
+     "sar_10g_W_per_kg_per_Arms2": 0.025830406475691008,
+     "sar_point_W_per_kg_per_Arms2": 0.21645402144077783
+    }
+   ],
+   "no conductor behind the coil": [
+    {
+     "f_Hz": 2696500.0,
+     "depth_m": 0.01,
+     "L_H": 7.341025543407022e-07,
+     "R_wire_ohm": 0.08333456632919745,
+     "R_foil_ohm": 4.944747645972618e-10,
+     "R_magnet_ohm": 3.9751575793710587e-10,
+     "R_tissue_ohm": 0.004149559089436494,
+     "R_tank_estimate_ohm": 0.016218806338414337,
+     "R_total_ohm": 0.1037029326490388,
+     "Q": 119.93501397806375,
+     "Q_without_tissue": 124.93411556146123,
+     "b1_T_per_A": 0.00010025480437109628,
+     "b1_phase_rad": -0.000822165004598361,
+     "fom_T_per_A_rtohm": 0.00031132190181572587,
+     "sar_10g_W_per_kg_per_Arms2": 0.051911642283434076,
+     "sar_point_W_per_kg_per_Arms2": 0.37555703850813704
+    }
+   ],
+   "foil 18 um": [
+    {
+     "f_Hz": 2696500.0,
+     "depth_m": 0.01,
+     "L_H": 4.903658905492458e-07,
+     "R_wire_ohm": 0.07478227523311548,
+     "R_foil_ohm": 0.0415489203783406,
+     "R_magnet_ohm": 7.053067728104398e-05,
+     "R_tissue_ohm": 0.0008199347397490991,
+     "R_tank_estimate_ohm": 0.014154038819587801,
+     "R_total_ohm": 0.13137569984807404,
+     "Q": 63.23907426398688,
+     "Q_without_tissue": 63.63623722232574,
+     "b1_T_per_A": 6.13449405848548e-05,
+     "b1_phase_rad": -0.007480811450735396,
+     "fom_T_per_A_rtohm": 0.0001692470972617667,
+     "sar_10g_W_per_kg_per_Arms2": 0.019374021618000958,
+     "sar_point_W_per_kg_per_Arms2": 0.16767334251678606
+    }
+   ],
+   "foil 70 um": [
+    {
+     "f_Hz": 2696500.0,
+     "depth_m": 0.01,
+     "L_H": 4.897908929444531e-07,
+     "R_wire_ohm": 0.07477328079228994,
+     "R_foil_ohm": 0.017217697522412277,
+     "R_magnet_ohm": 1.3040087693260631e-05,
+     "R_tissue_ohm": 0.0008174337260789319,
+     "R_tank_estimate_ohm": 0.014149167839738849,
+     "R_total_ohm": 0.10697061996821325,
+     "Q": 77.5758398141806,
+     "Q_without_tissue": 78.17321338381008,
+     "b1_T_per_A": 6.125895208833092e-05,
+     "b1_phase_rad": -0.0032629123578958676,
+     "fom_T_per_A_rtohm": 0.00018729979712038002,
+     "sar_10g_W_per_kg_per_Arms2": 0.019321835868299997,
+     "sar_point_W_per_kg_per_Arms2": 0.1672653374989153
+    }
+   ],
+   "foil 35 um, nickel permeability 10": [
+    {
+     "f_Hz": 2696500.0,
+     "depth_m": 0.01,
+     "L_H": 4.901365834350668e-07,
+     "R_wire_ohm": 0.07477845354139409,
+     "R_foil_ohm": 0.022508163328568056,
+     "R_magnet_ohm": 2.150872269790983e-05,
+     "R_tissue_ohm": 0.0008189352915722443,
+     "R_tank_estimate_ohm": 0.014152096289178845,
+     "R_total_ohm": 0.11227915717341115,
+     "Q": 73.96023257933938,
+     "Q_without_tissue": 74.50364298719163,
+     "b1_T_per_A": 6.131003128896543e-05,
+     "b1_phase_rad": -0.004682644573877233,
+     "fom_T_per_A_rtohm": 0.0001829708753547706,
+     "sar_10g_W_per_kg_per_Arms2": 0.01935289895230767,
+     "sar_point_W_per_kg_per_Arms2": 0.16750780908569754
+    }
+   ],
+   "foil 35 um, no magnet": [
+    {
+     "f_Hz": 2696500.0,
+     "depth_m": 0.01,
+     "L_H": 4.901201098314964e-07,
+     "R_wire_ohm": 0.07477823413167932,
+     "R_foil_ohm": 0.02232859881012396,
+     "R_magnet_ohm": 8.753276281493201e-15,
+     "R_tissue_ohm": 0.0008190316520291234,
+     "R_tank_estimate_ohm": 0.014151956736265299,
+     "R_total_ohm": 0.11207782133010646,
+     "Q": 74.09060395698458,
+     "Q_without_tissue": 74.63602198583702,
+     "b1_T_per_A": 6.130782715175096e-05,
+     "b1_phase_rad": -0.004654652420240805,
+     "fom_T_per_A_rtohm": 0.00018312856160576318,
+     "sar_10g_W_per_kg_per_Arms2": 0.019351507385615,
+     "sar_point_W_per_kg_per_Arms2": 0.16749640976951552
+    }
+   ]
+  },
+  "snr_35um_foil_over_thick_copper": [
+   0.9839737734913404,
+   0.9805148969971093,
+   0.9761600045187249,
+   0.9710223957779714
+  ],
+  "snr_no_foil_over_thick_copper": [
+   1.0429975392153104,
+   1.0316143927410422,
+   1.0304923301047069,
+   1.0317294789047058
+  ],
+  "snr_no_foil_over_thick_copper_with_insulated_joints_estimate": {
+   "path_length_factor": 3.536492896962599,
+   "snr": [
+    0.7843495099754306,
+    0.7722209960467045,
+    0.7673678225743115,
+    0.7640087008483627
+   ],
+   "note": "engineering estimate: loss in the plating multiplied by the longer current path; the axisymmetric model itself has no joints"
+  },
+  "consequences_for_planning_values": {
+   "snr_factor_at_equal_timing": [
+    0.964829417650907,
+    0.948520476543798,
+    0.9400192086176529,
+    0.9350880332770177
+   ],
+   "dead_time_passive_s": [
+    0.00017871905242111065,
+    0.00018460114666928363,
+    0.00019155156985951692,
+    0.0001993874305383659
+   ],
+   "dead_time_basis_s": [
+    0.0001915,
+    0.000199,
+    0.0002081,
+    0.0002186
+   ],
+   "peak_power_factor_for_the_same_b1": [
+    1.0742340812495053,
+    1.111492606961361,
+    1.1316875643429551,
+    1.1436549173453674
+   ],
+   "note": "B1 / sqrt(R) of this study over the filament model of the basis; the higher resistance also shortens the ring-down, which S02 and S04 must fold in"
+  },
+  "foil_size_variants": {
+   "full_foil_radius_m": 0.057519128042693754,
+   "variants": {
+    "covers_the_gradient_windings": {
+     "foil_radius_m": 0.04316050314140336,
+     "b1_T_per_A": [
+      0.00010740632839979219,
+      6.132041576807691e-05,
+      3.3477638303313205e-05,
+      1.8802392308633557e-05
+     ],
+     "R_total_ohm": [
+      0.11617352154734337,
+      0.11230177226595628,
+      0.10805200587122805,
+      0.10363726672343983
+     ],
+     "R_magnet_ohm": [
+      3.0735580666302594e-05,
+      3.325094771768838e-05,
+      3.674169371878174e-05,
+      4.145329180702775e-05
+     ],
+     "L_H": [
+      4.899661778235466e-07,
+      4.90150078037934e-07,
+      4.903754023521634e-07,
+      4.906403460717894e-07
+     ],
+     "Q": [
+      77.8159853618556,
+      73.94737451225035,
+      69.61404400594016,
+      65.02454670865292
+     ],
+     "b1_over_full_foil": [
+      1.0000733039196574,
+      1.000168116688197,
+      1.0003507282573527,
+      1.0006516739533535
+     ],
+     "R_total_over_full_foil": [
+      1.0001303342292578,
+      1.0001290782460348,
+      1.0001280446476335,
+      1.000127342897835
+     ],
+     "snr_over_full_foil": [
+      1.0000081383979282,
+      1.0001035729634018,
+      1.000286689628885,
+      1.0005879670958082
+     ],
+     "b1_over_basis_min": [
+      0.9945030407388166,
+      0.9890389640012405,
+      0.9846364206856825,
+      0.9895995951912397
+     ]
+    },
+    "just_beyond_the_winding": {
+     "foil_radius_m": 0.022,
+     "b1_T_per_A": [
+      0.0001078471412259752,
+      6.17605168889961e-05,
+      3.3855070256146096e-05,
+      1.9102191717836347e-05
+     ],
+     "R_total_ohm": [
+      0.11748371870857707,
+      0.11359315200255335,
+      0.10932143477473638,
+      0.10488208258116649
+     ],
+     "R_magnet_ohm": [
+      0.0009398231077306073,
+      0.000933028429855828,
+      0.0009253806041667946,
+      0.0009173490435696155
+     ],
+     "L_H": [
+      4.915812028437017e-07,
+      4.91766833426542e-07,
+      4.919944276803185e-07,
+      4.922622473326328e-07
+     ],
+     "Q": [
+      77.20180540718114,
+      73.34784817524026,
+      69.03286225471405,
+      64.46518802937229
+     ],
+     "b1_over_full_foil": [
+      1.0041777654170292,
+      1.0073463966093072,
+      1.0116288335246113,
+      1.0166068128391244
+     ],
+     "R_total_over_full_foil": [
+      1.0114097368617836,
+      1.0116297553909135,
+      1.0118778630508016,
+      1.012140148865668
+     ],
+     "snr_over_full_foil": [
+      0.9984976241182619,
+      1.0015394021555468,
+      1.0056738364331443,
+      1.010491557904197
+     ],
+     "b1_over_basis_min": [
+      0.9985846409812519,
+      0.9961373691773564,
+      0.9957373604748851,
+      1.0053785114650708
+     ]
+    }
+   },
+   "note": "beyond the smaller foil the RF field reaches the plated magnet face, which the model takes as a continuous sheet without the joints between the cubes"
+  },
+  "rf_field_at_gradient_board_with_foil_over_without": 0.006463676408206864,
+  "dL_per_coil_to_foil_distance_H_per_m": 5.430580598203733e-05,
+  "relative_inductance_change_per_um_of_spacing": 0.00011079715470843902,
+  "tissue": {
+   "uniform_muscle": {
+    "R_tissue_ohm": [
+     0.0009709356574755985,
+     0.0008189299120122362,
+     0.0006714804603473128,
+     0.0005386027460210897
+    ],
+    "sar_10g_at_limit_W_per_kg": [
+     0.19753252563273904,
+     0.17235210059619563,
+     0.14687863017792463,
+     0.12283222414936555
+    ],
+    "sar_point_at_limit_W_per_kg": [
+     1.709519291449891,
+     1.4917827904710088,
+     1.2714922344526463,
+     1.0635212200996786
+    ]
+   },
+   "skin_fat_muscle": {
+    "R_tissue_ohm": [
+     0.0005201596041667272,
+     0.00043872210906784086,
+     0.0003597261348622851,
+     0.00028853756403546894
+    ],
+    "sar_10g_at_limit_W_per_kg": [
+     0.09022610575963409,
+     0.07868542499809393,
+     0.06702209101796903,
+     0.05602291436826065
+    ],
+    "sar_point_at_limit_W_per_kg": [
+     0.6240651896712822,
+     0.5443095162056001,
+     0.46369885927791726,
+     0.3876705140178941
+    ]
+   },
+   "average_power_W": 1.0,
+   "note": "all of the average power is taken as coil current: I_rms^2 = P / R_total"
+  },
+  "screen_designs": [
+   {
+    "design": "coarse comb: 35 um copper, pitch 2.0 mm, fingers 1.8 mm (width assumed)",
+    "pitch_m": 0.002,
+    "finger_m": 0.0018000000000000002,
+    "copper_m": 3.5e-05,
+    "per_station": [
+     {
+      "R_normal_field_ohm": 0.29309151029483926,
+      "R_tangential_field_ohm": 0.0022688415780062966,
+      "q_loss_fraction": 0.7177324565443346
+     },
+     {
+      "R_normal_field_ohm": 0.28219029296582737,
+      "R_tangential_field_ohm": 0.0019212144966639145,
+      "q_loss_fraction": 0.7167315278962351
+     },
+     {
+      "R_normal_field_ohm": 0.2694243562273606,
+      "R_tangential_field_ohm": 0.0015812501622014218,
+      "q_loss_fraction": 0.7149717835377256
+     },
+     {
+      "R_normal_field_ohm": 0.2552026045001344,
+      "R_tangential_field_ohm": 0.0012725410222646223,
+      "q_loss_fraction": 0.712234667007337
+     }
+    ],
+    "q_loss_fraction_max": 0.7177324565443346,
+    "b1_change_at_10mm_fraction": -0.16366536964670494,
+    "charge_leak_fraction": 0.021657623276290512,
+    "body_current_rms_A": {
+     "single-ended, outer end hot": [
+      0.0006624887795722567,
+      0.0009635807455454323,
+      0.0013186299924630423,
+      0.0011087377356494602
+     ],
+     "single-ended, inner end hot": [
+      0.0004886171231991382,
+      0.0007106868318018628,
+      0.0009725526127361668,
+      0.0008177470464105845
+     ],
+     "balanced about the middle turn": [
+      8.693582818655934e-05,
+      0.0001264469568717847,
+      0.0001730386898634377,
+      0.00014549534461943785
+     ],
+     "balanced, 2 % imbalance": [
+      0.00010995794624198724,
+      0.0001599323084187306,
+      0.00021886234196742186,
+      0.00018402504026063875
+     ]
+    },
+    "body_current_single_ended_max_A": 0.0013186299924630423
+   },
+   {
+    "design": "35 um copper, pitch 0.30 mm, fingers 0.15 mm",
+    "pitch_m": 0.0003,
+    "finger_m": 0.00015,
+    "copper_m": 3.5e-05,
+    "per_station": [
+     {
+      "R_normal_field_ohm": 0.014543312368571667,
+      "R_tangential_field_ohm": 0.0012604675433368314,
+      "q_loss_fraction": 0.11975993471821264
+     },
+     {
+      "R_normal_field_ohm": 0.01299161822995372,
+      "R_tangential_field_ohm": 0.0010673413870355079,
+      "q_loss_fraction": 0.11127327441883478
+     },
+     {
+      "R_normal_field_ohm": 0.01130658797512888,
+      "R_tangential_field_ohm": 0.0008784723123341232,
+      "q_loss_fraction": 0.1013536239148408
+     },
+     {
+      "R_normal_field_ohm": 0.009605021162550582,
+      "R_tangential_field_ohm": 0.0007069672345914567,
+      "q_loss_fraction": 0.09050680230369303
+     }
+    ],
+    "q_loss_fraction_max": 0.11975993471821264,
+    "b1_change_at_10mm_fraction": -0.0015425439682096558,
+    "charge_leak_fraction": 0.09352665217436962,
+    "body_current_rms_A": {
+     "single-ended, outer end hot": [
+      0.0028609029193109856,
+      0.004161143634315866,
+      0.005694394397689693,
+      0.00478799207243604
+     ],
+     "single-ended, inner end hot": [
+      0.002110052573401033,
+      0.0030690422155233888,
+      0.004199887899621334,
+      0.0035313728842992606
+     ],
+     "balanced about the middle turn": [
+      0.00037542517295497665,
+      0.0005460507093962387,
+      0.0007472532490341795,
+      0.0006283095940683898
+     ],
+     "balanced, 2 % imbalance": [
+      0.000474844282809217,
+      0.0006906544263930237,
+      0.0009451388949803999,
+      0.0007946968932030959
+     ]
+    },
+    "body_current_single_ended_max_A": 0.005694394397689693
+   },
+   {
+    "design": "18 um copper, pitch 0.30 mm, fingers 0.15 mm",
+    "pitch_m": 0.0003,
+    "finger_m": 0.00015,
+    "copper_m": 1.8e-05,
+    "per_station": [
+     {
+      "R_normal_field_ohm": 0.010219011900876882,
+      "R_tangential_field_ohm": 0.00017584255396732346,
+      "q_loss_fraction": 0.08213819523719194
+     },
+     {
+      "R_normal_field_ohm": 0.008803631735154109,
+      "R_tangential_field_ohm": 0.00014831873392067362,
+      "q_loss_fraction": 0.07383707856795198
+     },
+     {
+      "R_normal_field_ohm": 0.007371541027541482,
+      "R_tangential_field_ohm": 0.0001216087248744608,
+      "q_loss_fraction": 0.06485816684410856
+     },
+     {
+      "R_normal_field_ohm": 0.006027710142728673,
+      "R_tangential_field_ohm": 9.752982650167769e-05,
+      "q_loss_fraction": 0.055811192970799804
+     }
+    ],
+    "q_loss_fraction_max": 0.08213819523719194,
+    "b1_change_at_10mm_fraction": -0.0005485503048382422,
+    "charge_leak_fraction": 0.09352665217436962,
+    "body_current_rms_A": {
+     "single-ended, outer end hot": [
+      0.0028609029193109856,
+      0.004161143634315866,
+      0.005694394397689693,
+      0.00478799207243604
+     ],
+     "single-ended, inner end hot": [
+      0.002110052573401033,
+      0.0030690422155233888,
+      0.004199887899621334,
+      0.0035313728842992606
+     ],
+     "balanced about the middle turn": [
+      0.00037542517295497665,
+      0.0005460507093962387,
+      0.0007472532490341795,
+      0.0006283095940683898
+     ],
+     "balanced, 2 % imbalance": [
+      0.000474844282809217,
+      0.0006906544263930237,
+      0.0009451388949803999,
+      0.0007946968932030959
+     ]
+    },
+    "body_current_single_ended_max_A": 0.005694394397689693
+   },
+   {
+    "design": "18 um copper, pitch 0.20 mm, fingers 0.10 mm",
+    "pitch_m": 0.0002,
+    "finger_m": 0.0001,
+    "copper_m": 1.8e-05,
+    "per_station": [
+     {
+      "R_normal_field_ohm": 0.0049125476924974055,
+      "R_tangential_field_ohm": 0.00017584255396732346,
+      "q_loss_fraction": 0.04196722227369459
+     },
+     {
+      "R_normal_field_ohm": 0.004185485337163433,
+      "R_tangential_field_ohm": 0.00014831873392067362,
+      "q_loss_fraction": 0.03716141180028973
+     },
+     {
+      "R_normal_field_ohm": 0.0034657812227957157,
+      "R_tangential_field_ohm": 0.00012160872487446077,
+      "q_loss_fraction": 0.03213771003598912
+     },
+     {
+      "R_normal_field_ohm": 0.0028046598318701562,
+      "R_tangential_field_ohm": 9.752982650167769e-05,
+      "q_loss_fraction": 0.027243889368070994
+     }
+    ],
+    "q_loss_fraction_max": 0.04196722227369459,
+    "b1_change_at_10mm_fraction": -0.0001751698355036243,
+    "charge_leak_fraction": 0.0652052626403577,
+    "body_current_rms_A": {
+     "single-ended, outer end hot": [
+      0.0019945750425712405,
+      0.0029010817478418672,
+      0.0039700392737984855,
+      0.0033381102963150823
+     ],
+     "single-ended, inner end hot": [
+      0.0014710943782854841,
+      0.002139686378856495,
+      0.0029280936202474004,
+      0.0024620158109847664
+     ],
+     "balanced about the middle turn": [
+      0.0002617403321428784,
+      0.00038069768449268626,
+      0.0005209728267755426,
+      0.0004380472426651577
+     ],
+     "balanced, 2 % imbalance": [
+      0.0003310537205600129,
+      0.0004815130470266535,
+      0.0006589354846564603,
+      0.0005540497648111548
+     ]
+    },
+    "body_current_single_ended_max_A": 0.0039700392737984855
+   },
+   {
+    "design": "9 um copper, pitch 0.20 mm, fingers 0.10 mm",
+    "pitch_m": 0.0002,
+    "finger_m": 0.0001,
+    "copper_m": 9e-06,
+    "per_station": [
+     {
+      "R_normal_field_ohm": 0.0025839947498027204,
+      "R_tangential_field_ohm": 2.202008894720623e-05,
+      "q_loss_fraction": 0.021942727830672026
+     },
+     {
+      "R_normal_field_ohm": 0.0021848347049535886,
+      "R_tangential_field_ohm": 1.8568127992579133e-05,
+      "q_loss_fraction": 0.0192452591670653
+     },
+     {
+      "R_normal_field_ohm": 0.001795617899191987,
+      "R_tangential_field_ohm": 1.5220101195263074e-05,
+      "q_loss_fraction": 0.016484791239519313
+     },
+     {
+      "R_normal_field_ohm": 0.0014431602851351637,
+      "R_tangential_field_ohm": 1.2203452926943026e-05,
+      "q_loss_fraction": 0.013850129119980709
+     }
+    ],
+    "q_loss_fraction_max": 0.021942727830672026,
+    "b1_change_at_10mm_fraction": -4.636119189150286e-05,
+    "charge_leak_fraction": 0.0652052626403577,
+    "body_current_rms_A": {
+     "single-ended, outer end hot": [
+      0.0019945750425712405,
+      0.0029010817478418672,
+      0.0039700392737984855,
+      0.0033381102963150823
+     ],
+     "single-ended, inner end hot": [
+      0.0014710943782854841,
+      0.002139686378856495,
+      0.0029280936202474004,
+      0.0024620158109847664
+     ],
+     "balanced about the middle turn": [
+      0.0002617403321428784,
+      0.00038069768449268626,
+      0.0005209728267755426,
+      0.0004380472426651577
+     ],
+     "balanced, 2 % imbalance": [
+      0.0003310537205600129,
+      0.0004815130470266535,
+      0.0006589354846564603,
+      0.0005540497648111548
+     ]
+    },
+    "body_current_single_ended_max_A": 0.0039700392737984855
+   },
+   {
+    "design": "9 um copper, pitch 0.20 mm, fingers 0.14 mm",
+    "pitch_m": 0.0002,
+    "finger_m": 0.00014000000000000001,
+    "copper_m": 9e-06,
+    "per_station": [
+     {
+      "R_normal_field_ohm": 0.007023363975935978,
+      "R_tangential_field_ohm": 3.0828124526088724e-05,
+      "q_loss_fraction": 0.05725220939732015
+     },
+     {
+      "R_normal_field_ohm": 0.005947094476410232,
+      "R_tangential_field_ohm": 2.599537918961079e-05,
+      "q_loss_fraction": 0.050507959197531524
+     },
+     {
+      "R_normal_field_ohm": 0.004894620240291412,
+      "R_tangential_field_ohm": 2.1308141673368305e-05,
+      "q_loss_fraction": 0.04352146897111782
+     },
+     {
+      "R_normal_field_ohm": 0.003938960535138226,
+      "R_tangential_field_ohm": 1.708483409772024e-05,
+      "q_loss_fraction": 0.03677301628942709
+     }
+    ],
+    "q_loss_fraction_max": 0.05725220939732015,
+    "b1_change_at_10mm_fraction": -0.00015537544157155365,
+    "charge_leak_fraction": 0.023183631633571466,
+    "body_current_rms_A": {
+     "single-ended, outer end hot": [
+      0.0007091681128183414,
+      0.001031475188617913,
+      0.001411541405824951,
+      0.001186860022155666
+     ],
+     "single-ended, inner end hot": [
+      0.0005230453614227081,
+      0.000760762227005843,
+      0.0010410792186336638,
+      0.0008753659647491671
+     ],
+     "balanced about the middle turn": [
+      9.306137569781668e-05,
+      0.00013535648080603504,
+      0.00018523109359564355,
+      0.0001557470287032494
+     ],
+     "balanced, 2 % imbalance": [
+      0.00011770564518263767,
+      0.00017120122911851016,
+      0.00023428350608481583,
+      0.0001969915484413461
+     ]
+    },
+    "body_current_single_ended_max_A": 0.001411541405824951
+   }
+  ],
+  "capacitance": {
+   "turn_to_body_F": [
+    4.271202928970082e-12,
+    4.585510388516845e-12,
+    5.4750030939769435e-12,
+    6.4525020700175044e-12,
+    8.952226225143254e-12
+   ],
+   "turn_to_foil_F": [
+    9.68435059634843e-13,
+    9.871467866492702e-13,
+    1.1743297538622266e-12,
+    1.3938743943014858e-12,
+    2.0634985823383023e-12
+   ],
+   "coil_to_body_total_F": 2.973644470662463e-11,
+   "coil_to_foil_total_F": 6.587284576786129e-12,
+   "permittivity_used": 3.0,
+   "upper_bound_factor_for_former_permittivity": 1.5,
+   "no_screen_body_current_rms_during_pulse_A": {
+    "single-ended, outer end hot": [
+     0.030589172741660457,
+     0.04449152768301698,
+     0.060885258536498815,
+     0.05119387854821729
+    ],
+    "single-ended, inner end hot": [
+     0.022560976196037513,
+     0.03281462710545348,
+     0.04490578676751018,
+     0.03775793105173298
+    ],
+    "balanced about the middle turn": [
+     0.004014098272811475,
+     0.0058384502887817505,
+     0.007989735884494318,
+     0.006717973748242152
+    ],
+    "balanced, 2 % imbalance": [
+     0.005077101251565434,
+     0.007384573384551159,
+     0.010105556790574496,
+     0.008497009940241157
+    ]
+   },
+   "tap_position_that_nulls_the_body_current": 0.5755237445809749,
+   "turn_to_solid_screen_F": [
+    1.5240764312059795e-11,
+    1.838306773252946e-11,
+    2.2024729777109388e-11,
+    2.575181145189635e-11,
+    3.0639458916169505e-11
+   ],
+   "coil_to_solid_screen_total_F": 1.120398321897645e-10,
+   "tank_capacitance_added_by_screen_F": 4.47494155168521e-11,
+   "tuning_shift_fraction_by_screen": [
+    -0.003961527577625009,
+    -0.003336520691682978,
+    -0.002730954199734658,
+    -0.0021871659587904256
+   ],
+   "coil_to_body_behind_solid_screen_F": 1.73956084371493e-13,
+   "peak_field_in_screen_insulation_V_per_m": 4100000.000000006
+  },
+  "screen_chosen": "9 um copper, pitch 0.20 mm, fingers 0.10 mm",
+  "spiral_and_lead_out": {
+   "centre line 7.875 to 19.125 mm (turn centres as in the model)": {
+    "b1z_over_concentric": [
+     0.9996060595761739,
+     0.9973880514246845,
+     0.9975307770022795,
+     0.9981599979764461
+    ],
+    "b1z_with_lead_over_concentric": [
+     0.9996060595761739,
+     0.9973880514246845,
+     0.9975307770022793,
+     0.9981599979764461
+    ],
+    "transverse_over_axial_with_lead": [
+     0.023673666544397825,
+     0.03295477397360416,
+     0.031163613781057503,
+     0.026392355770520837
+    ],
+    "b1_along_b0_over_axial_with_lead": [
+     0.003092496217712418,
+     0.0014943261107213765,
+     0.000318983698506705,
+     -0.00033690930551113796
+    ],
+    "inductance_over_concentric": 0.9989779720301954,
+    "inductance_with_lead_over_concentric": 1.0097277287861113
+   },
+   "centre line 9 to 18 mm (as dimensioned)": {
+    "b1z_over_concentric": [
+     0.9970705117599953,
+     1.0198388544240555,
+     1.0214924742372118,
+     1.016394328250269
+    ],
+    "b1z_with_lead_over_concentric": [
+     0.9970705117599953,
+     1.0198388544240555,
+     1.0214924742372118,
+     1.016394328250269
+    ],
+    "transverse_over_axial_with_lead": [
+     0.015753270782879317,
+     0.024873850113687243,
+     0.023832738275550498,
+     0.01973566503780891
+    ],
+    "b1_along_b0_over_axial_with_lead": [
+     0.001896482205799367,
+     0.0010511930577497435,
+     0.0002675113674825296,
+     -0.0001945362607429054
+    ],
+    "inductance_over_concentric": 1.1181325795397634,
+    "inductance_with_lead_over_concentric": 1.1274691066554776
+   }
+  },
+  "gradient_board_coupling": {
+   "mutual_inductance_free_space_H": {
+    "Gx, centred": -1.680190959604278e-07,
+    "Gx, coil 1 mm off along x": -1.6443215019393723e-07,
+    "Gx, coil 1 mm off along y": -1.6784676244217237e-07,
+    "Gx, coil 1 mm off along both": -1.6425943130906993e-07,
+    "Gy, centred": 1.0624100992477949e-23,
+    "Gy, coil 1 mm off along x": 9.626879834082722e-24,
+    "Gy, coil 1 mm off along y": 1.2017544895460344e-23,
+    "Gy, coil 1 mm off along both": 6.431802056350894e-09
+   },
+   "worst_H": 1.680190959604278e-07,
+   "rf_shielding_by_foil": 0.006463676408206864,
+   "rf_voltage_induced_in_gradient_coil_at_45A_V": 0.8298413753251851,
+   "detuning_fraction_if_gradient_coil_shorted": 1.5039689183419476e-07,
+   "voltage_in_rf_coil_from_gradient_edge_V": 0.04480509225611408,
+   "note": "gradient coil inductance 8 uH (imaging/s04 estimate) used for the detuning; the low-frequency pulse from a gradient edge is far below the pass band"
+  },
+  "litz_10_turn": [
+   {
+    "f_Hz": 2936500.0,
+    "L_H": 1.7321290354798072e-06,
+    "b1_T_per_A": 0.0002301577327153981,
+    "R_strands_dc_ohm": 0.0415476158456387,
+    "R_strands_proximity_ohm": 0.05380307071442163,
+    "R_foil_ohm": 0.07975892030241975,
+    "R_magnet_ohm": 6.628229307356799e-05,
+    "R_tissue_ohm": 0.0034666647925389138,
+    "R_tank_estimate_ohm": 0.025979387174137565,
+    "R_total_ideal_ohm": 0.2046219411222301,
+    "Q_ideal": 156.18449406256335,
+    "gain_over_solid_ideal": 1.6146437330854175,
+    "ring_down_time_constant_over_solid_ideal": 2.0068915541793286,
+    "R_total_strand_loss_x2_ohm": 0.2999726276822905,
+    "Q_strand_loss_x2": 106.53896855590295,
+    "gain_over_solid_strand_loss_x2": 1.3335582721734198,
+    "ring_down_time_constant_over_solid_strand_loss_x2": 1.3689717245565445,
+    "R_total_strand_loss_x2p5_ohm": 0.34764797096232064,
+    "Q_strand_loss_x2p5": 91.92855134408059,
+    "gain_over_solid_strand_loss_x2p5": 1.2387479874826552,
+    "ring_down_time_constant_over_solid_strand_loss_x2p5": 1.181235271706768
+   },
+   {
+    "f_Hz": 2696500.0,
+    "L_H": 1.7321443098610691e-06,
+    "b1_T_per_A": 0.0001237629122506647,
+    "R_strands_dc_ohm": 0.041543581880513596,
+    "R_strands_proximity_ohm": 0.04539210746387569,
+    "R_foil_ohm": 0.07906629677890972,
+    "R_magnet_ohm": 7.553695790976316e-05,
+    "R_tissue_ohm": 0.002923224213182654,
+    "R_tank_estimate_ohm": 0.024673522043369762,
+    "R_total_ideal_ohm": 0.19367426933776116,
+    "Q_ideal": 151.52784201580906,
+    "gain_over_solid_ideal": 1.537049132246139,
+    "ring_down_time_constant_over_solid_ideal": 2.0489202044951575,
+    "R_total_strand_loss_x2_ohm": 0.28060995868215044,
+    "Q_strand_loss_x2": 104.58304553610373,
+    "gain_over_solid_strand_loss_x2": 1.2769449451373143,
+    "ring_down_time_constant_over_solid_strand_loss_x2": 1.414144834348025,
+    "R_total_strand_loss_x2p5_ohm": 0.32407780335434505,
+    "Q_strand_loss_x2p5": 90.55555111453164,
+    "gain_over_solid_strand_loss_x2p5": 1.1882260515611427,
+    "ring_down_time_constant_over_solid_strand_loss_x2p5": 1.2244686906344255
+   },
+   {
+    "f_Hz": 2441300.0,
+    "L_H": 1.7321656297576744e-06,
+    "b1_T_per_A": 6.537677587839901e-05,
+    "R_strands_dc_ohm": 0.04153966891945323,
+    "R_strands_proximity_ohm": 0.03722612038084643,
+    "R_foil_ohm": 0.07837896980205852,
+    "R_magnet_ohm": 8.829905308874093e-05,
+    "R_tissue_ohm": 0.00239616516448293,
+    "R_tank_estimate_ohm": 0.023284965800546197,
+    "R_total_ideal_ohm": 0.18291418912047608,
+    "Q_ideal": 145.2589967396797,
+    "gain_over_solid_ideal": 1.5013636430372312,
+    "ring_down_time_constant_over_solid_ideal": 2.086421280015249,
+    "R_total_strand_loss_x2_ohm": 0.2616799784207757,
+    "Q_strand_loss_x2": 101.5359744426779,
+    "gain_over_solid_strand_loss_x2": 1.2552329910417808,
+    "ring_down_time_constant_over_solid_strand_loss_x2": 1.4584075514712576,
+    "R_total_strand_loss_x2p5_ohm": 0.3010628730709255,
+    "Q_strand_loss_x2p5": 88.25376350817241,
+    "gain_over_solid_strand_loss_x2p5": 1.1702563111576851,
+    "ring_down_time_constant_over_solid_strand_loss_x2p5": 1.2676290925709321
+   },
+   {
+    "f_Hz": 2186000.0,
+    "L_H": 1.732194688048765e-06,
+    "b1_T_per_A": 3.59839820245307e-05,
+    "R_strands_dc_ohm": 0.041536142870038935,
+    "R_strands_proximity_ohm": 0.02986139740903107,
+    "R_foil_ohm": 0.07773974152345181,
+    "R_magnet_ohm": 0.00010541965892723695,
+    "R_tissue_ohm": 0.0019212890500155966,
+    "R_tank_estimate_ohm": 0.02189588433294292,
+    "R_total_ideal_ohm": 0.17305987484440757,
+    "Q_ideal": 137.47709390912388,
+    "gain_over_solid_ideal": 1.4818736296101052,
+    "ring_down_time_constant_over_solid_ideal": 2.114020315771636,
+    "R_total_strand_loss_x2_ohm": 0.24445741512347757,
+    "Q_strand_loss_x2": 97.32479848839282,
+    "gain_over_solid_strand_loss_x2": 1.2468314682777266,
+    "ring_down_time_constant_over_solid_strand_loss_x2": 1.4965882343195815,
+    "R_total_strand_loss_x2p5_ohm": 0.28015618526301256,
+    "Q_strand_loss_x2p5": 84.9232318163883,
+    "gain_over_solid_strand_loss_x2p5": 1.1646870717315405,
+    "ring_down_time_constant_over_solid_strand_loss_x2p5": 1.305886182461079
+   }
+  ]
+ },
+ "figures": [
+  "coil_current_and_loss.png",
+  "b1_map.png",
+  "sar_and_screen.png"
+ ],
+ "notes": [
+  "Evidence class of every output: model (this script), with inputs from the design basis and the engineering estimates listed under inputs. Nothing was built or measured.",
+  "The magnet behind the foil is modelled as a continuous plated face (surface impedance of Ni-Cu-Ni on NdFeB); with the foil in place its loss is below 0.1 % of the coil resistance, so the 0.05 mm joints between the cubes do not matter at RF. Without the foil the result is an estimate for a face without joints.",
+  "The 'thick copper' case uses a surface impedance; its check against Dodd and Deeds is recorded under validation, and half its error in resistance bounds the error of the ratio of foil to thick copper in SNR.",
+  "The field on the axis, off the axis, at the screen and at the gradient board is summed over every cell of the solution. Lumped sources (one filament per angular sector of a wire) are used for the maps in tissue only; their error is recorded under validation."
+ ],
+ "status": "requirement not met",
+ "basis_sha256": "c46ee68b57e5daf72fc02817061b62ce2c2ac14857e9a230d7c51603a714cf03",
+ "versions": {
+  "python": "3.13.17",
+  "numpy": "2.4.3",
+  "scipy": "1.17.1",
+  "skfem": "13.0.0"
+ },
+ "machine": "local",
+ "runtime_s": 519.2,
+ "command": "python studies/validation/S03_rf_coil_fields/run.py"
+}
