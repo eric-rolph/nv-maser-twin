@@ -181,15 +181,41 @@ def cmd_export(config: SimConfig, args) -> None:
     )
 
 
-def cmd_serve(args) -> None:
-    import uvicorn
+def cmd_serve(loaded: LoadedConfig, args) -> None:
+    """Start the API server with the settings this command resolved."""
+    try:
+        import uvicorn
 
-    uvicorn.run(
-        "nv_maser.api.server:app",
-        host=args.host,
-        port=args.port,
-        reload=False,
-    )
+        from .api import server
+        from .api.checkpoint import CheckpointError
+    except ImportError as exc:
+        raise SystemExit(
+            "The inference server requires the optional api dependencies "
+            '(fastapi + uvicorn). Install them with: pip install -e ".[api]"'
+        ) from exc
+
+    try:
+        settings = server.ServerSettings.resolve(
+            loaded=loaded,
+            checkpoint_path=args.checkpoint,
+            allow_untrained=True if args.allow_untrained else None,
+        )
+        # Build once here so that a checkpoint that does not fit the
+        # configuration is one clear line, not an ASGI startup traceback.
+        prebuilt = server.build_state(settings)
+    except (ConfigError, CheckpointError) as exc:
+        raise SystemExit(f"nv-maser: cannot start the server: {exc}") from exc
+
+    server.configure(settings, prebuilt=prebuilt)
+    try:
+        uvicorn.run(
+            "nv_maser.api.server:app",
+            host=args.host,
+            port=args.port,
+            reload=False,
+        )
+    finally:
+        server.configure(None)
 
 
 def cmd_config(loaded: LoadedConfig | None, args) -> None:
@@ -317,6 +343,20 @@ def build_parser() -> argparse.ArgumentParser:
     serve_parser.add_argument(
         "--port", type=int, default=8000, help="Bind port (default: 8000)"
     )
+    serve_parser.add_argument(
+        "--checkpoint", type=str, default=None, metavar="PATH",
+        help=(
+            "Checkpoint to serve; it must exist "
+            "(default: NV_MASER_CHECKPOINT, else <training.checkpoint_dir>/best.pt)"
+        ),
+    )
+    serve_parser.add_argument(
+        "--allow-untrained", action="store_true",
+        help=(
+            "Answer /shim from random weights when no checkpoint is loaded "
+            "(testing only; default: refuse with 503)"
+        ),
+    )
 
     export_parser = subcommand("export", help="Export model to ONNX")
     export_parser.add_argument(
@@ -413,7 +453,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     elif args.command == "export":
         cmd_export(config, args)
     elif args.command == "serve":
-        cmd_serve(args)
+        cmd_serve(loaded, args)
     else:
         commands = {
             "train": cmd_train,
