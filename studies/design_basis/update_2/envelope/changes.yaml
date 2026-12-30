@@ -95,8 +95,6 @@ changes:
       - {key: grad_y_efficiency_model_T_per_m_per_A, old: [0.01597, 0.007838, 0.004136, 0.00229], new: [0.01637, 0.008008, 0.004218, 0.002332]}
       - {key: grad_x_efficiency_min_T_per_m_per_A, old: [0.00864, 0.00494, 0.0025, 0.00116], new: [0.00876, 0.00504, 0.00255, 0.00119]}
       - {key: grad_y_efficiency_min_T_per_m_per_A, old: [0.0144, 0.00705, 0.00372, 0.00206], new: [0.0147, 0.00721, 0.0038, 0.0021]}
-      - {key: perf_snr_per_root_second_model, old: [36.9, 16.05, 6.759, 2.664], new: [37.61, 16.39, 6.889, 2.706]}
-      - {key: perf_time_to_snr20_s, old: [0.4781, 2.525, 14.24, 91.67], new: [0.46, 2.423, 13.71, 88.89]}
     new_keys:
       - {key: head_cassette_clearance_m, value: 0.000295, meaning: "air between the back of the gradient board and the skin of the cassette; it takes up the tolerance of every other layer, and the board is not bonded to the cassette", source: "M: s2_stack table_2_chosen_stack (root-sum-square tolerance of the other layers 0.147 mm)"}
       - {key: head_cover_material, value: "polycarbonate film of 0.50 mm, cut from stock and bonded to the housing front", meaning: "how the cover is made", source: "E: stock gauge, UNVERIFIED (no data sheet opened); the smallest printed wall is 0.8 mm (hardware gate)"}
@@ -127,7 +125,8 @@ changes:
       - "B0, Larmor frequencies and gradient of the plate are unchanged: the magnet face does not move"
       - "the gradient board is not bonded to the magnet (register request vp-coil-10): no absorbing compound behind the cubes, no mass for it"
     follow_up:
-      - "inputs.py: replace STACK by the layer list of this entry; FOIL_FRONT_M is the far face of the layer 'foam backing and former disc, sheet to foil'; then re-run c1: every c1 key of this entry is what c1 returned when called with this stack from s2_stack/run.py, and the remaining c1 keys (pulse, power and capacitor tables) follow from the same run"
+      - "inputs.py: replace STACK by the layer list of this entry; FOIL_FRONT_M is the far face of the layer 'foam backing and former disc, sheet to foil'; then re-run c1: the B1 and gradient keys of this entry are what c1 returned when called with this stack from s2_stack/run.py, and the remaining c1 keys (SNR, time to SNR 20, pulse, power and capacitor tables) follow from the same run and are not listed as key changes, because the review round of the re-issue was still moving them (planning share of the power limit) when this was written"
+      - "c1 at commit 6122825 with this stack: perf_snr_per_root_second_model 37.61 / 16.39 / 6.889 / 2.706 (re-issue 36.9 / 16.05 / 6.759 / 2.664); perf_time_to_snr20_s 0.4600 / 2.423 / 13.71 / 88.89 (re-issue 0.4781 / 2.525 / 14.24 / 91.67)"
       - "the thickness rule for thin insulation of IEC 60601-1 was not opened (UNVERIFIED): if a 0.50 mm film does not count as the solid insulation of REQ-SAF-006, the 0.75 mm gauge costs 0.25 mm of the clearance and 1 % of SNR"
       - "part electrical decides fingers and slots of the screen inside the 0.10 mm (register request vp-coil-3)"
 
@@ -272,11 +271,11 @@ changes:
         keys: [safe_holster_steel_distance_min_m, safe_pull_capped_max_N, safe_pull_at_holster_distance_model_N, safe_pull_to_steel_table_N, safe_pull_to_steel_table_at_highest_remanence_N, safe_magnet_to_outer_surface_min_m]
         text: "Holster or cap: 35 mm between every magnet face and steel; pull of the capped head 38 N at most. Uncapped, the skin face is the nearest face (7.0 mm, 255 N; 265 N with cubes at 1.48 T); no other outer surface is nearer to the magnet than 7.0 mm."
       - id: REQ-PLT-011
-        value: "2 x 109 N on any cube; 2 x 87 N sideways on a chain; by bonding against the magnetic forces; shock loads through end stops"
+        value: "218.4 N on any cube (2 x 109.2 N); 174.44 N sideways on a chain (2 x 87.22 N); by bonding against the magnetic forces; shock loads through end stops"
         tolerance: "min"
         verification: [S10, T-V20]
         keys: [plate_retention_safety_factor, plate_cube_force_max_N, plate_chain_side_force_max_N, head_end_stop_thickness_m, head_side_stop_thickness_m]
-        text: "Retention of the cubes: bonding holds every cube against twice the magnetic force (2 x 109 N on a cube, 2 x 87 N sideways on a chain). Shock loads do not go through the bond lines: they go through elastomer stops that bear on the whole pole-end faces and on the sides of the cassette."
+        text: "Retention of the cubes: bonding holds every cube against twice the magnetic force (218.4 N on a cube, 174.44 N sideways on a chain). Shock loads do not go through the bond lines: they go through elastomer stops that bear on the whole pole-end faces and on the sides of the cassette."
     new_requirements:
       - {id: proposed REQ-SAF-018, group: SAF, text: "Drop design of the housing: no wall carries the cassette in bending; the cassette is backed over its whole end faces by an elastomer stop of 3.6 mm (about 50 MPa) at each pole end and of 2.6 mm at each side. A dummy head with a steel weight in place of the magnet passes the falls of REQ-SAF-011 before a magnet is put into a housing.", value: "end stops 3.6 mm, side stops 2.6 mm; dummy drop first", keys: [head_end_stop_thickness_m, head_side_stop_thickness_m, safe_drop_height_m, safe_drop_count], verification: [S10, T-V19]}
     validation_items:
@@ -441,7 +440,7 @@ changes:
       - {key: plate_cubes_best_at_centre_count, value: 16, meaning: "the cubes with the smallest measured deviations are seated nearest to the axis", source: "M: S01 placement rule"}
     requirements:
       - id: REQ-PLT-007
-        value: "1.06 to 1.21 (45.2 to 51.5 kHz per mm of depth)"
+        value: "1.061 to 1.209 (45.2 to 51.5 kHz per mm of depth)"
         tolerance: "+-5 % at 10 to 20 mm; +-10 % at 5 mm; the sequence takes the gradient of every station from the map of REQ-PLT-015"
         verification: [S01, T-V2]
         keys: [plate_gradient_range_5_to_20mm_T_per_m, plate_gradient_tolerance_fraction, plate_gradient_tolerance_shallow_fraction, plate_gradient_T_per_m]

@@ -10,9 +10,11 @@ weighed.
 
 ## What was decided against what
 
-- Design basis: the re-issue DB-2026-12-29-R1, read on its package branch at commit 6122825
+- Design basis: the re-issue DB-2026-12-29-R1 as committed at 6122825 on its package branch
   (`design_basis.yaml`, `DESIGN_BASIS.md`, the register of the re-issue, the chief check c1 and its
-  inputs). The re-issue was under review when this was written.
+  inputs). The re-issue was under review and its working tree was changing when this was written,
+  so the simulations were run against the files of that commit (`NV_REISSUE_ROOT` pointing at an
+  export of it); `check_changes.py` passes against the committed and against the changed file.
 - Requests: the register of change requests of round r2 (64 requests of 7 packages). This part
   decides vp-plate-1 to -15, vp-env-1, -2, -3, -6, -7, -12, -13, -14, hw-foundation-5, -6, -7 and
   vp-coil-13 (27 requests). The others belong to the part "head electrical"; five of them touch the
@@ -55,7 +57,11 @@ python studies/design_basis/update_2/envelope/s3_plate/run.py [--quick | --check
 second. All three run on one thread and need the trees named in `_common.py`: until the
 re-issue and S09 are merged they are looked for in the sibling worktrees
 `nv-maser-twin-pkg-basis-reissue` and `nv-maser-twin-pkg-vp-env`, or where the environment
-variables `NV_REISSUE_ROOT` and `NV_STUDY_PATH` point.
+variables `NV_REISSUE_ROOT` and `NV_STUDY_PATH` point. To reproduce the stored records, point
+`NV_REISSUE_ROOT` at an export of commit 6122825 (`git archive 6122825 studies/design_basis/_chief
+studies/design_basis/imaging studies/design_basis/_verify_basis_signal/s1_coil
+docs/design-basis/design_basis.yaml`); against a later state of the re-issue the comparison
+reports the files that differ.
 
 ## The result in one paragraph
 

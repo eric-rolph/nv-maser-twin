@@ -1,9 +1,13 @@
 # Design-basis update 2, part "head envelope": decisions
 
-Status: decisions on the re-issue DB-2026-12-29-R1 of the design basis (read at commit 6122825 of
-its package branch, under review at the time). They are applied to the generator of the basis in
-a later step; this memo and `studies/design_basis/update_2/envelope/changes.yaml` change no
-generated file.
+Status: decisions on the re-issue DB-2026-12-29-R1 of the design basis, as committed at 6122825
+on its package branch. The re-issue was under review and its working tree was being changed
+while this was written (a planning share of 95 to 99 % of the RF limit for protocols, retention
+loads printed with every digit); `check_changes.py` passes against the committed and against the
+changed file, and where a wording below touches one of those points it has to be merged with
+the outcome of that review. The decisions are applied to the generator of the basis in a later
+step; this memo and `studies/design_basis/update_2/envelope/changes.yaml` change no generated
+file.
 
 Nothing has been built, measured or weighed. Every number below is a model (M, with its script), a
 literature value (L, with its source) or an engineering estimate (E, with its reasoning). The heat
