@@ -1,8 +1,16 @@
 """S15: the maser magnet XA as built and shimmed.
 
     python studies/validation/S15_magnet_xa/run.py            the full study (Monte Carlo chunks that exist are reused)
-    python studies/validation/S15_magnet_xa/run.py --quick    coarse grids and a handful of builds, under a minute
+    python studies/validation/S15_magnet_xa/run.py --quick    coarse grids and a handful of builds, about a minute on four threads;
+                                                              everything it writes goes to out/quick/, never over the full record
     python studies/validation/S15_magnet_xa/run.py --stage mc --jobs 0:9    only Monte Carlo chunks 0 to 8 (for the cloud)
+
+The Monte Carlo chunks in mc/ are signed with the values of the design-basis keys a build reads, the settings
+and the code of the build.  When a chunk on disk was computed for something else the run stops and says what
+differs; it never recomputes 900 builds unasked.  Then either
+    ... run.py --recompute-chunks    rebuild them (about 80 minutes of four-thread time), or
+    ... run.py --keep-chunks         use them as they are, allowed only when nothing but values of the design
+                                     basis differs; the record names the difference and checks its size on paired builds.
 
 What it does: checks the solver, solves the nominal magnet with permeable bars (converged in the cell grid),
 re-cuts and re-tunes it, scans the rotation trim, rebuilds the magnet with drawn errors and takes every build
@@ -28,6 +36,7 @@ sys.path.insert(0, str(HERE.parent))
 import commission as cm  # noqa: E402
 import mc  # noqa: E402
 import nominal as nm  # noqa: E402
+import offset as off  # noqa: E402
 import xalib as xa  # noqa: E402
 from vp import Record, basis, basis_sha256  # noqa: E402
 
@@ -36,6 +45,8 @@ ap.add_argument("--quick", action="store_true")
 ap.add_argument("--stage", choices=("all", "mc"), default="all")
 ap.add_argument("--jobs", default="", help="first:last of the Monte Carlo chunk list (last excluded)")
 ap.add_argument("--wait", type=float, default=0.0, help="seconds to wait for chunks that another job is writing before running them here")
+ap.add_argument("--recompute-chunks", action="store_true", help="rebuild Monte Carlo chunks that were computed for other inputs or other code")
+ap.add_argument("--keep-chunks", action="store_true", help="use chunks computed for other values of the design basis as they are, and say so in the record")
 args = ap.parse_args()
 T0 = time.time()
 SEED = 15
@@ -52,16 +63,31 @@ def req_number(rid, pattern, field="value", group=1):
     return float(m.group(group).replace(",", "")) if m else None
 
 
+def design_number(key, rid=None, pattern=None, field="value", scale=1.0, index=None):
+    """A design number: the key of the design basis where the issue in the tree holds one, otherwise the number
+    in the text of the requirement (the first issue had no key for these).  Stops when neither is there:
+    no number is carried in this script as a silent replacement."""
+    if key in b:
+        return b[key] if index is None else b[key][index]
+    v = req_number(rid, pattern, field) if rid else None
+    if v is None:
+        raise SystemExit(f"design basis: neither the key {key} nor the number in the text of {rid} ({pattern}) was found")
+    return v * scale
+
+
 # ------------------------------------------------------------------ inputs that the basis does not hold
 CHI = {"isotropic": (0.05, 0.05), "anisotropic": (0.05, 0.15)}       # recoil susceptibility along / across the easy axis
 MC_CHI = "anisotropic"
 DENSITY = 8300.0                                                    # kg/m3, Sm2Co17
 CUBE_POL = 1.30                                                     # T, NdFeB shim cube
-gap_tol = req_number("REQ-MAG-001", r"gap \+-([\d.]+) mm", "tolerance") or 0.02
-face_tol = req_number("REQ-MAG-001", r"faces \+-([\d.]+) mm", "tolerance") or 0.05
-ASSEMBLY = dict(size_m=face_tol * 1e-3 / 2, pocket_angle_rad=math.radians(0.2), gap_m=gap_tol * 1e-3 / 2, reg_twist_rad=math.radians(0.05))
-SET_POINT = math.radians(10.0)                                      # set point of the rotation trim (second verification, C5)
-TRIM_MAX = math.radians(req_number("REQ-LCK-002", r"\(0 to ([\d.]+) degrees\)") or 15.0)
+gap_tol = design_number("mag_axial_gap_tolerance_m", "REQ-MAG-001", r"gap \+-([\d.]+) mm", "tolerance", 1e-3)
+face_tol = design_number("mag_face_tolerance_m", "REQ-MAG-001", r"faces \+-([\d.]+) mm", "tolerance", 1e-3)
+ASSEMBLY = dict(size_m=face_tol / 2, pocket_angle_rad=math.radians(0.2), gap_m=gap_tol / 2, reg_twist_rad=math.radians(0.05))
+# set point of the rotation trim: a key of the re-issued basis; the first issue had none and the value is that of
+# the second verification (C5)
+SET_POINT = b.get("mag_trim_set_point_rad", math.radians(10.0))
+TRIM_MAX = design_number("lock_mechanical_trim_range_rad", "REQ-LCK-002", r"\(0 to ([\d.]+) degrees\)", scale=math.pi / 180, index=1)
+LIMITS = (b["shim_spread_after_shimming_max_T"], b["maser_field_spread_rms_goal_T"], b["maser_field_spread_rms_max_T"])
 COARSE, BUILD_HIGH = (4, 6), (2, 3)                                  # cell grids of the per-build model: first order, higher orders
 if args.quick:
     O1_GRIDS, HIGH_GRIDS, DEFECT_FINE = [(2, 4), (3, 4), (4, 4)], [(2, 3)], (4, 4)
@@ -77,8 +103,11 @@ else:
             + [("A", "selected", c, 50, False, 0) for c in range(2)] + [("A", "catalogue", c, 50, False, 0) for c in range(2)]
             + [("B", "specified", c, 50, False, 0) for c in range(2)])
 OUT = HERE / "out"
+WRITE = HERE                                       # where the record, the figures and the maps for S16 go
 if args.quick:
-    mc.MC_DIR = OUT / "mc_quick"                   # a quick run never touches the chunks of the full run
+    mc.MC_DIR = OUT / "mc_quick"                   # a quick run never touches the chunks of the full run,
+    WRITE = OUT / "quick"                          # nor the full record, its figures or the maps that S16 reads
+    WRITE.mkdir(parents=True, exist_ok=True)
 TARGET = b["maser_b0_T"]
 J_REM = b["mag_remanence_design_T"]
 J_RIGID = J_REM * b["mag_permeability_field_factor"]
@@ -88,16 +117,58 @@ def file_sha(name):
     return hashlib.sha256((HERE / name).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
-def signature(extra):
-    doc = dict(basis=basis_sha256(), chi=CHI[MC_CHI], coarse=[COARSE, BUILD_HIGH], defect=[DEFECT_FINE, HIGH_GRIDS[-1]], assembly=ASSEMBLY, tiers=mc.TIERS,
+# Every key of the design basis that enters a build of the Monte Carlo or its commissioning.  The builds get
+# the basis through `b_mc`, which holds nothing else, so a key that is not listed here cannot be read unnoticed.
+MC_KEYS = ("const_nv_gamma_Hz_per_T", "diamond_t2star_s", "diamond_ellipse_axes_m", "diamond_plate_thickness_m", "diamond_plate_count", "diamond_tilt_rad",
+           "mag_bar_m", "mag_layer_bars_per_half_stack_count", "mag_layer_radii_m", "mag_axial_gap_m", "mag_remanence_design_T",
+           "mag_registration_tilt_max_rad", "mag_registration_offset_max_m", "mag_registration_stability_rad", "mag_registration_stability_m",
+           "shim_map_half_extent_m", "shim_map_points_min_count", "shim_map_noise_max_T", "shim_map_position_error_max_m",
+           "shim_tray_rows_z_m", "shim_tray_sites_count", "shim_tray_radius_m", "shim_cubes_per_site_max_count", "shim_cube_edge_m",
+           "shim_cube_moment_tolerance_fraction", "shim_coil_channels_count", "shim_coil_current_max_A")
+b_mc = {k: b[k] for k in MC_KEYS}
+
+
+def _rounded(x):
+    """Floats to ten significant digits, so that 0.02e-3 / 2 and 2e-05 / 2 sign alike."""
+    if isinstance(x, dict):
+        return {str(k): _rounded(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [_rounded(v) for v in x]
+    if isinstance(x, (bool, np.bool_)):
+        return bool(x)
+    if isinstance(x, (float, np.floating)):
+        return float(f"{float(x):.10g}")
+    if isinstance(x, np.integer):
+        return int(x)
+    return x
+
+
+def signed_inputs(extra, script="mc.py"):
+    """What a chunk of the Monte Carlo depends on.  The design basis enters by the values of the keys a build
+    reads (not by the hash of the whole file, which changes with every re-issue of any other number)."""
+    return _rounded(dict(basis_values=b_mc, target_T=TARGET, set_point_rad=SET_POINT, chi=CHI[MC_CHI], coarse=[COARSE, BUILD_HIGH],
+                         defect=[DEFECT_FINE, HIGH_GRIDS[-1]], assembly=ASSEMBLY, tiers=mc.TIERS, variants=mc.VARIANTS, defaults=cm.DEFAULTS,
+                         cube_pol=CUBE_POL, seed=SEED, quick=args.quick,
+                         code={n: file_sha(n) for n in dict.fromkeys(("xalib.py", "commission.py", "mc.py", script))}, extra=extra))
+
+
+def signature(extra, script="mc.py"):
+    return hashlib.sha256(json.dumps(signed_inputs(extra, script), sort_keys=True).encode()).hexdigest()[:20]
+
+
+def first_signature(extra):
+    """The signature of the first version of this script (it held the hash of the whole basis file).  Only used
+    to recognise chunks written by it, so that they can be signed anew without being recomputed."""
+    doc = dict(basis=basis_sha256(), chi=CHI[MC_CHI], coarse=[COARSE, BUILD_HIGH], defect=[DEFECT_FINE, HIGH_GRIDS[-1]],
+               assembly=dict(size_m=0.05 * 1e-3 / 2, pocket_angle_rad=math.radians(0.2), gap_m=0.02 * 1e-3 / 2, reg_twist_rad=math.radians(0.05)), tiers=mc.TIERS,
                variants=mc.VARIANTS, defaults=cm.DEFAULTS, cube_pol=CUBE_POL, seed=SEED, quick=args.quick,
                code=[file_sha(n) for n in ("xalib.py", "commission.py", "mc.py")], extra=extra)
     return hashlib.sha256(json.dumps(doc, sort_keys=True, default=float).encode()).hexdigest()[:20]
 
 
 # ------------------------------------------------------------------ the two magnets of the Monte Carlo
-su_a = cm.Setup(b, cube_pol=CUBE_POL)
-mag_a = mc.Magnet(b, su_a, CHI[MC_CHI], COARSE, BUILD_HIGH)
+su_a = cm.Setup(b_mc, cube_pol=CUBE_POL)
+mag_a = mc.Magnet(b_mc, su_a, CHI[MC_CHI], COARSE, BUILD_HIGH)
 i_centre = su_a.n_slab + int(np.argmin(np.linalg.norm(su_a.map, axis=1)))
 assert np.linalg.norm(su_a.points[i_centre]) < 1e-12
 
@@ -114,21 +185,95 @@ def prepare_b():
     r2 = nm.recut_radius(b, CHI[MC_CHI], COARSE, TARGET, dcen, outer_rotation=SET_POINT)
     radii = [b["mag_layer_radii_m"][0], r2]
     ang = nm.field_angle(nm.make_bars(b, radii=radii, outer_rotation=SET_POINT).field(np.zeros((1, 3)))[0])
-    su = cm.Setup(b, cube_pol=CUBE_POL, field_angle=ang)
-    mag = mc.Magnet(b, su, CHI[MC_CHI], COARSE, BUILD_HIGH, outer_rotation=SET_POINT, radii=radii)
+    su = cm.Setup(b_mc, cube_pol=CUBE_POL, field_angle=ang)
+    mag = mc.Magnet(b_mc, su, CHI[MC_CHI], COARSE, BUILD_HIGH, outer_rotation=SET_POINT, radii=radii)
     mag.set_defect(*B_GRIDS, cache=OUT)
     log("magnet B ready; outer radius", round(r2 * 1e3, 4), "mm; field turned by", round(math.degrees(ang), 3), "degree")
     return su, mag, r2, ang
 
 
+def job_extra(tag, magnets):
+    mag = magnets[tag]()
+    return [tag, mag.nominal.cen.round(10).tolist(), mag.nominal.rot.round(10).tolist()]
+
+
+def ledger():
+    """mc/INPUTS.json: for every signature found in the chunk files, what it stands for."""
+    f = mc.MC_DIR / "INPUTS.json"
+    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+
+
+def ledger_add(sig, doc):
+    led = ledger()
+    if led.get(sig) != doc:
+        led[sig] = doc
+        mc.MC_DIR.mkdir(parents=True, exist_ok=True)
+        (mc.MC_DIR / "INPUTS.json").write_text(json.dumps(led, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+
+
+def differences(then, now, path=""):
+    """Leaves that differ between two signed-input documents: {path: [then, now]}."""
+    if isinstance(then, dict) and isinstance(now, dict):
+        out = {}
+        for k in sorted(set(then) | set(now)):
+            out.update(differences(then.get(k), now.get(k), f"{path}.{k}" if path else k))
+        return out
+    return {} if then == now else {path: [then, now]}
+
+
+KEPT = {}            # chunks used although computed for other values of the basis: file name -> differences
+
+
+def chunk_signature(path, extra, script="mc.py", keepable=True):
+    """(signature, usable): the signature under which the chunk file may be used (the present one, or the one in
+    the file when --keep-chunks allows it), and whether the file can be used; if not, the chunk is to be computed
+    under the present signature.  Stops the run when a chunk on disk was computed for something else and no
+    option says what to do with it.  keepable False: with --keep-chunks this chunk is computed anew instead."""
+    sig = signature(extra, script)
+    if not path.exists():
+        return sig, False
+    try:
+        have = json.loads(path.read_text(encoding="utf-8")).get("signature")
+    except ValueError:
+        return sig, False
+    if have == sig:
+        return sig, True
+    if script == "mc.py" and have == first_signature(extra):       # written by the first version of this script for these very inputs
+        text = path.read_text(encoding="utf-8")
+        path.write_text(text.replace(f'"signature": "{have}"', f'"signature": "{sig}"', 1), encoding="utf-8", newline="\n")
+        log("chunk", path.name, "signed anew (same inputs, signature of the first version of this script)")
+        return sig, True
+    if args.quick or args.recompute_chunks:
+        return sig, False
+    then = ledger().get(have)
+    diff = differences(then, signed_inputs(extra, script)) if then else None
+    from_basis = [k for k in diff or {} if k.startswith("basis_values.") or k in ("target_T", "set_point_rad")]
+    only_basis = bool(from_basis) and all(k in from_basis or k == "extra" for k in diff)        # extra: the nominal bars, which follow from the basis
+    if args.keep_chunks and only_basis:
+        if not keepable:
+            return sig, False
+        KEPT[path.name] = diff
+        return have, True
+    what = (json.dumps({k: (v if k != "extra" else "the nominal bars differ") for k, v in diff.items()}, indent=1) if diff
+            else "(its signature is not in mc/INPUTS.json, so the difference cannot be named)")
+    raise SystemExit(f"The Monte Carlo chunk {path.relative_to(HERE).as_posix()} was computed for other inputs than the present ones:\n{what}\n"
+                     "Nothing was recomputed or overwritten.  Run again with --recompute-chunks to rebuild the chunks "
+                     "(about 80 minutes of four-thread time for all 900 builds)"
+                     + (", or with --keep-chunks to use them as they are (only values of the design basis differ; the record will say so)." if only_basis else
+                        "; --keep-chunks does not apply, because settings or code differ."))
+
+
 def run_jobs(jobs, magnets):
     for tag, tier, chunk, n, variants, keep in jobs:
         mag = magnets[tag]()
-        sig = signature([tag, mag.nominal.cen.round(10).tolist(), mag.nominal.rot.round(10).tolist()])
+        extra = job_extra(tag, magnets)
         p = mc.chunk_path(tag, tier, chunk)
-        reuse = p.exists() and json.loads(p.read_text(encoding="utf-8")).get("signature") == sig
-        mc.run_chunk(mag, tag, tier, chunk, n, SEED, sig, ASSEMBLY, variants=variants, keep_fields=keep)
-        log("chunk", p.name, "reused" if reuse else "done")
+        sig, reuse = chunk_signature(p, extra)
+        if not reuse:
+            mc.run_chunk(mag, tag, tier, chunk, n, SEED, sig, ASSEMBLY, variants=variants, keep_fields=keep)
+        if sig == signature(extra):
+            ledger_add(sig, signed_inputs(extra))
+        log("chunk", p.name, ("reused" if p.name not in KEPT else "kept as it is") if reuse else "done")
 
 
 _b_cache = {}
@@ -151,6 +296,19 @@ if args.stage == "mc":
 
 # =================================================================== the full study
 rec = Record("S15", "Maser magnet XA as built and shimmed", __file__, quick=args.quick, seed=SEED)
+RECORD = "out/quick/results.json" if args.quick else "results.json"
+
+
+def stop_unless_validated(where):
+    """A failed solver check ends the run here, with the record of the checks written: nothing that depends on
+    the solver is computed with a solver that is not validated."""
+    if rec.status() == "solver not validated":
+        failed = [v["name"] for v in rec.data["validation"] if not v["passed"]]
+        rec.note(f"The run stopped after {where}: a solver check failed, so nothing that depends on it was computed. Failed: " + "; ".join(failed))
+        rec.write(RECORD)
+        sys.exit(1)
+
+
 rec.input("recoil susceptibility along / across the easy axis, two models", CHI,
           "maser_magnet.md conclusion 3 and _verify_magnet_system.md 4.3: mu_r 1.05 isotropic, or 1.05 along and 1.15 across (L via the memos)")
 rec.input("model used in the Monte Carlo", MC_CHI, "the less favourable of the two")
@@ -164,14 +322,15 @@ rec.input("registration of the half-stacks as assembled, 1 sigma per axis",
 rec.input("shim coil geometry", su_a.coil, "maser_magnet.md 4.4: 16 radial loops and 2 axial loops, 20 turns of 0.2 mm wire (M of the memo)")
 rec.input("commissioning procedure, defaults", {k: v for k, v in cm.DEFAULTS.items()},
           "this study: cube direction 2 degree and place 50 um, width noise 2 % of a spectrum, Lorentzian width known to 5 %, cube price 1 uT (E)")
-rec.input("set point of the rotation trim for case B (rad)", SET_POINT, "_verify_basis_maser.md C5")
+rec.input("set point of the rotation trim for case B (rad)", SET_POINT, "mag_trim_set_point_rad where the basis holds it, otherwise _verify_basis_maser.md C5 (10 degrees)")
+rec.input("keys of the design basis that a build of the Monte Carlo reads", b_mc, "design_basis.yaml; their values sign the chunk files (mc/INPUTS.json)")
 rec.input("14N hyperfine splitting (Hz)", cm.A14_HZ, "Felton 2009 as used by the gain-medium memo (L via the memo)")
 
 # ------------------------------------------------------------------ 1 solver checks
 rng = np.random.default_rng(SEED)
 rigid = nm.make_bars(b, pol=J_RIGID)
 perm = nm.make_bars(b)                                              # the same bars with the remanence itself
-tol_spec = mc.tolerances(b, "specified", ASSEMBLY)
+tol_spec = mc.tolerances(b_mc, "specified", ASSEMBLY)
 
 import magpylib as magpy  # noqa: E402
 from scipy.spatial.transform import Rotation  # noqa: E402
@@ -183,9 +342,9 @@ col = magpy.Collection(*[magpy.magnet.Cuboid(polarization=tuple(test_bars.jloc[k
 b_centre = float(np.linalg.norm(rigid.field(np.zeros((1, 3)))))
 rec.validate("field of 60 rigid bars with drawn errors against magpylib, largest difference over the centre field (306 points inside and outside the bars)",
              float(np.abs(test_bars.field(pts) - col.getB(pts)).max() / b_centre), 0.0, 1e-5, "magpylib " + magpy.__version__, relative=False)
-ver_b0 = req_number("REQ-TWN-006", r"gives ([\d.]+) mT")
-ver_tol = req_number("REQ-TWN-006", r"mT \+- ([\d.]+) mT")
-rec.validate("centre field of XA from the dimensions of the basis, rigid bars (T)", b_centre, (ver_b0 or 452.105) * 1e-3, (ver_tol or 0.01) * 1e-3,
+v0 = design_number(None, "REQ-TWN-006", r"gives ([\d.]+) mT", scale=1e-3)       # written in the requirement in both issues of the basis
+vt = design_number("twn_magnet_field_tolerance_T", "REQ-TWN-006", r"mT \+- ([\d.]+) mT", scale=1e-3)
+rec.validate("centre field of XA from the dimensions of the basis, rigid bars (T)", b_centre, v0, vt,
              "_verify_magnet_system.md row 3 (452.105 mT), REQ-TWN-006", relative=False)
 cube_pts = nm.cube_points()
 for (name, chi), expect in zip(CHI.items(), b["mag_spread_nominal_permeable_T"]):
@@ -244,7 +403,33 @@ wg = 2.0 * math.sqrt(2.0 * math.log(2.0)) * 4.3e-6 * su_a.gamma
 rec.validate("width of a Lorentzian line with a Gaussian spread of 4.3 uT against the Voigt width formula",
              float(cm.line_width(q * 4.3e-6 * su_a.gamma, wl, 1e12)[0]), 0.5346 * wl + math.sqrt(0.2166 * wl**2 + wg**2), 1e-3,
              "w = 0.5346 wL + sqrt(0.2166 wL^2 + wG^2), accurate to 0.02 %")
+# the error model of a build against the acceptance limits it is meant to draw from (1 sigma = half the limit)
+REQ3 = dict(moment=design_number("mag_bar_moment_tolerance_fraction", "REQ-MAG-003", r"moment \+-([\d.]+) %", scale=0.01),
+            direction_rad=design_number("mag_bar_direction_tolerance_rad", "REQ-MAG-003", r"direction \+-([\d.]+) degree", scale=math.pi / 180))
+drawn = [xa.as_built(mag_a.nominal, np.random.default_rng([SEED, 96, i]), tol_spec) for i in range(100)]
+j_nom, v_nom = np.linalg.norm(mag_a.nominal.jloc, axis=1), np.prod(mag_a.nominal.half, axis=1)
+d_mom = np.concatenate([np.linalg.norm(bb.jloc, axis=1) * np.prod(bb.half, axis=1) / (j_nom * v_nom) - 1.0 for bb, _ in drawn])
+d_dir = np.concatenate([np.arccos(np.clip(bb.jloc[:, 0] / np.linalg.norm(bb.jloc, axis=1), -1.0, 1.0)) for bb, _ in drawn])
+rms = lambda x: float(np.sqrt(np.mean(np.square(x))))  # noqa: E731
+rec.validate("drawn bars of tier specified: rms error of the moment against half the acceptance limit of REQ-MAG-003", rms(d_mom), REQ3["moment"] / 2, 0.10,
+             "100 drawn magnets; the +- limits are read as 2 sigma")
+rec.validate("the same: rms angle of the moment from the bar axis against half the limit, both angles together (rad)", rms(d_dir) / math.sqrt(2.0),
+             REQ3["direction_rad"] / 2, 0.10, "100 drawn magnets")
+rec.validate("the same: rms tilt of the upper half-stack against half the limit of REQ-MAG-007 (rad)", rms([t for _, reg in drawn for t in reg["tilt_rad"]]),
+             b["mag_registration_tilt_max_rad"] / 2, 0.20, "100 drawn magnets, two axes")
+rec.validate("the same: rms lateral offset of the upper half-stack against half the limit of REQ-MAG-007 (m)", rms([t for _, reg in drawn for t in reg["offset_m"]]),
+             b["mag_registration_offset_max_m"] / 2, 0.20, "100 drawn magnets, two axes")
+# the voxels of the diamond against its volume in the basis
+normal = su_a.frame @ np.array([math.sin(b["diamond_tilt_rad"]), 0.0, math.cos(b["diamond_tilt_rad"])])
+in_plane = su_a.frame @ np.array([math.cos(b["diamond_tilt_rad"]), 0.0, -math.sin(b["diamond_tilt_rad"])])
+cell = 1.0
+for axis in (in_plane, su_a.frame @ np.array([0.0, 1.0, 0.0]), normal):
+    u = np.unique(np.round(su_a.slab @ axis, 9))
+    cell *= (u[-1] - u[0]) / (len(u) - 1)
+rec.validate("volume of the diamond voxels (number times cell volume from their positions) against the basis (m3)", su_a.n_slab * cell, b["diamond_volume_m3"], 0.05,
+             "diamond_volume_m3; the 13 x 13 grid cuts the ellipse in steps and holds 3.2 % more than the ellipse")
 log("solver checks done")
+stop_unless_validated("the solver checks")
 
 # ------------------------------------------------------------------ 2 nominal magnet with permeable bars
 ana = np.vstack([np.zeros((1, 3)), cube_pts, su_a.slab])
@@ -281,7 +466,8 @@ for name, chi in CHI.items():
     log("nominal", name, "B0", round(nominal[name]["b0_T"] * 1e3, 3), "mT; spread cube", round(nominal[name]["spread_cube_T"] * 1e6, 2), "slab",
         round(nominal[name]["spread_slab_T"] * 1e6, 2), "uT; orders", [h["orders"] for h in high])
     if name == MC_CHI:                       # the defect map of the Monte Carlo model, from the same solution
-        prepare_a(solution=mc.Solution(perm, chi, DEFECT_FINE, HIGH_GRIDS[-1], high_solution=(cells, terms)))
+        sol_a = mc.Solution(perm, chi, DEFECT_FINE, HIGH_GRIDS[-1], high_solution=(cells, terms))
+        prepare_a(solution=sol_a)
 rigid_f = rigid.field(ana)
 rigid_stats = dict(b0_T=float(np.linalg.norm(rigid_f[0])), spread_cube_T=nm.spread(rigid_f[i_cube]), spread_slab_T=nm.spread(rigid_f[i_slab]))
 
@@ -293,8 +479,8 @@ env = nm.envelope(perm, DENSITY)
 web0 = nm.webs(perm)
 
 # re-cut of the outer radius: both models, three remanences, both set points
-br_lo = req_number("REQ-MAG-002", r"Br ([\d.]+) to") or 1.09
-br_hi = req_number("REQ-MAG-002", r"Br [\d.]+ to ([\d.]+) T") or 1.12
+br_lo = design_number("mag_remanence_range_T", "REQ-MAG-002", r"Br ([\d.]+) to", index=0)
+br_hi = design_number("mag_remanence_range_T", "REQ-MAG-002", r"Br [\d.]+ to ([\d.]+) T", index=1)
 recut = {}
 r2_nom = b["mag_layer_radii_m"][1]
 for name, chi in CHI.items():
@@ -370,19 +556,49 @@ bs, bm, gm = mag_a.build_field(bars_i)
 clean = cm.commission(su_a, bs, bm, gm, np.random.default_rng([SEED, 97]), width_noise=0.0, width_lorentz_error=0.0)
 rec.validate("coil stage from line widths without noise against bounded least squares on the true field (spread after the coils, ratio)",
              clean["final"] / clean["ideal_coils"], 1.0, 0.10, "bounded least squares with the same power term")
+from scipy.optimize import lsq_linear  # noqa: E402
+
+a8 = (su_a.mode_resp @ su_a.e_b0).T
+mag_tray = np.linalg.norm(clean["fields"]["after_tray"], axis=1)
+lam_r = cm.DEFAULTS["power_price"] * su_a.r_mode * su_a.n_slab
+i_ideal = lsq_linear(np.vstack([a8 - a8.mean(axis=0), np.diag(np.sqrt(lam_r))]), np.concatenate([-(mag_tray - mag_tray.mean()), np.zeros(len(lam_r))]),
+                     bounds=(-su_a.i_max, su_a.i_max), method="bvls").x
+p_ideal = float(np.sum(i_ideal**2 * su_a.r_mode))
+rec.validate("the same build: coil power set from the line widths against the power of the bounded least-squares currents (W)", clean["coil_power"], p_ideal, 0.60,
+             "bounded least squares with the same power term; three passes of the procedure do not converge fully (about a quarter more power), "
+             "while a gradient estimate wrong by a factor two gives more than twice the power")
+# the map of the first pass: its noise and the position error of the probe must reach the prediction over the diamond
+# as the linear fit says they do
+g_fit = su_a.h_slab @ np.linalg.pinv(su_a.h_map)
+g_fit = g_fit - g_fit.mean(axis=0)
+grad_mag = np.linalg.norm(np.einsum("mi,mij->mj", bm / np.linalg.norm(bm, axis=1)[:, None], gm), axis=1)        # |grad |B|| at the map points
+
+
+def fit_error(k, **ov):
+    return cm.commission(su_a, bs, bm, gm, np.random.default_rng([SEED, 95, k]), passes=1, use_coils=False, **ov)["map_fit_error"][0]
+
+
+N_FIT = 2 if args.quick else 4
+e0 = fit_error(0, map_noise=0.0, map_position=0.0)
+for label, ov, expect in (("noise of 5 uT per point", dict(map_noise=5e-6, map_position=0.0), 5e-6 * math.sqrt(np.mean(np.sum(g_fit**2, axis=1)))),
+                          ("a position error of 200 um per axis", dict(map_noise=0.0, map_position=200e-6),
+                           200e-6 * math.sqrt(np.mean(np.sum(g_fit**2 * grad_mag[None, :] ** 2, axis=1))))):
+    got = math.sqrt(max(np.mean([fit_error(1 + k, **ov) ** 2 for k in range(N_FIT)]) - e0**2, 0.0))
+    rec.validate(f"error of the predicted field over the diamond from a map with {label}, against the propagation through the linear fit (T rms, {N_FIT} maps)",
+                 got, float(expect), 0.35, "closed form: the fit is linear in the map values; about 25 fitted terms, so one map scatters by 14 %")
 mag_true = np.linalg.norm(bs, axis=1)
 fit = su_a.h_slab @ (np.linalg.pinv(su_a.h_map) @ np.linalg.norm(bm, axis=1))
 rec.validate("harmonic polynomial fitted to a noise-free map of one build against the true field on the diamond, rms (T)",
              float(np.std((fit - fit.mean()) - (mag_true - mag_true.mean()))), 0.0, 1e-7, "true field of the build", relative=False)
 log("model checks done", check)
+stop_unless_validated("the checks of the Monte Carlo model and of the procedure")
 
 # ------------------------------------------------------------------ 5 Monte Carlo
 def chunk_ready(job):
     tag, tier, chunk = job[:3]
     p = mc.chunk_path(tag, tier, chunk)
     try:
-        return p.exists() and json.loads(p.read_text(encoding="utf-8")).get("signature") == signature(
-            [tag, MAGNETS[tag]().nominal.cen.round(10).tolist(), MAGNETS[tag]().nominal.rot.round(10).tolist()])
+        return p.exists() and json.loads(p.read_text(encoding="utf-8")).get("signature") == signature(job_extra(tag, MAGNETS))
     except ValueError:
         return False
 
@@ -393,21 +609,33 @@ while time.time() < deadline and not all(chunk_ready(j) for j in JOBS):
 run_jobs(JOBS, MAGNETS)
 
 
-def stats(x, limits=(3e-6, 4.3e-6, 10e-6)):
+def yield_key(lim):
+    return f"yield_{lim * 1e6:g}uT"
+
+
+def stats(x, limits=LIMITS):
+    """Statistics of a list of spreads; the yields are counted at the limits of the design basis (after
+    shimming, goal, largest allowed)."""
     x = np.asarray(x, float)
     d = dict(n=int(len(x)), median=float(np.median(x)), p90=float(np.percentile(x, 90)), p99=float(np.percentile(x, 99)), max=float(x.max()))
     for lim in limits:
-        d[f"yield_{lim * 1e6:g}uT"] = float(np.mean(x <= lim))
+        d[yield_key(lim)] = float(np.mean(x <= lim))
     return d
 
 
 def collect(tag, tier):
-    sig = signature([tag, MAGNETS[tag]().nominal.cen.round(10).tolist(), MAGNETS[tag]().nominal.rot.round(10).tolist()])
     chunks = [c for t, ti, c, *_ in JOBS if t == tag and ti == tier]
-    builds, found, seconds, machines = mc.load_chunks(tag, tier, chunks, sig)
+    builds, found, seconds, machines = [], [], 0.0, set()
+    for c in chunks:                              # every chunk under the signature it may be used with (see chunk_signature)
+        sig, ok = chunk_signature(mc.chunk_path(tag, tier, c), job_extra(tag, MAGNETS))
+        bl, fd, sec, mach = mc.load_chunks(tag, tier, [c], sig) if ok else ([], [], 0.0, [])
+        builds += bl
+        found += fd
+        seconds += sec
+        machines |= set(mach)
     if len(found) != len(chunks):
         raise SystemExit(f"Monte Carlo chunks missing for {tag} {tier}: have {found}, need {chunks}")
-    return builds, seconds, machines
+    return builds, seconds, sorted(machines)
 
 
 mc_out, mc_seconds, mc_machines = {}, 0.0, set()
@@ -451,11 +679,59 @@ for tag, tier in dict.fromkeys((t, ti) for t, ti, *_ in JOBS):
     log("Monte Carlo", tag, tier, len(builds), "builds: as built", round(d["as_built"]["median"] * 1e6, 1), "after tray", round(d["after_tray"]["median"] * 1e6, 2),
         "after coils median", round(d["after_coils"]["median"] * 1e6, 2), "p90", round(d["after_coils"]["p90"] * 1e6, 2), "uT")
 main = mc_out["A_specified"]
+if not args.quick:
+    for tier, expect in zip(("selected", "specified", "catalogue"), b["mag_spread_as_built_median_T"]):
+        rec.validate(f"as-built spread of tier {tier}, median of {mc_out['A_' + tier]['builds']} builds, against the Monte Carlo of the magnet memo (T)",
+                     mc_out["A_" + tier]["as_built"]["median"], expect, 0.25, "mag_spread_as_built_median_T (rigid bars, other error model in detail)")
+
+# ------------------------------------------------------------------ 5b the diamond off the frame of the map
+N_OFF = 1 if args.quick else 48
+offsets = {k: off.OFFSETS[k] for k in (("none", "0.5 mm along B0") if args.quick else off.OFFSETS)}
+off_path = mc.MC_DIR / "A_specified_offset.json"
+off_extra = [job_extra("A", MAGNETS), N_OFF, {k: list(v) for k, v in offsets.items()}]
+off_sig, have = chunk_signature(off_path, off_extra, script="offset.py", keepable=False)       # cheap, and the check of kept chunks needs it fresh
+if not have:
+    doc = off.run(mag_a, sol_a, offsets, tol_spec, SEED, N_OFF, off_sig)
+    off_path.write_text(json.dumps(doc, indent=0) + "\n", encoding="utf-8", newline="\n")
+    log("diamond off the map frame:", N_OFF, "paired builds in", doc["seconds"], "s")
+ledger_add(off_sig, signed_inputs(off_extra, script="offset.py"))
+off_doc = json.loads(off_path.read_text(encoding="utf-8"))
+same = raw[("A", "specified")][:N_OFF]
+if not KEPT:
+    rec.validate("builds with the diamond displaced by nothing against the same builds of the Monte Carlo chunk: spread after tray and coils, largest relative difference",
+                 max(abs(r["none"]["final"] / x["base"]["final"] - 1.0) for r, x in zip(off_doc["builds"], same)), 0.0, 1e-6,
+                 "same bars and same random streams, field solved at other points in the same call", relative=False)
+off_out = dict(builds=len(off_doc["builds"]), offsets_m=off_doc["offsets_m"], machine=off_doc["machine"], seconds=off_doc["seconds"])
+for name in off_doc["offsets_m"]:
+    rows = [r[name] for r in off_doc["builds"]]
+    off_out[name] = dict(after_tray=stats([r["after_tray"] for r in rows]), after_coils=stats([r["final"] for r in rows]),
+                         after_ideal_coils=stats([r["ideal_coils"] for r in rows]), cubes_median=float(np.median([r["cubes"] for r in rows])),
+                         coil_power_median_W=float(np.median([r["coil_power"] for r in rows])))
+log("diamond off the map frame", {k: [round(v["after_coils"]["median"] * 1e6, 2), round(v["after_coils"]["p90"] * 1e6, 2)] for k, v in off_out.items() if isinstance(v, dict) and "after_coils" in v})
+
+# ------------------------------------------------------------------ 5c chunks kept although the basis changed
+if KEPT:
+    diff = {}
+    for d in KEPT.values():
+        diff.update({k: v for k, v in d.items() if k != "extra"})
+    # the builds above (diamond displaced by nothing) are the first builds of chunk A_specified_000 rebuilt with the present basis
+    pair = [dict(as_built_then=x["base"]["as_built"], as_built_now=r["none"]["as_built"], final_then=x["base"]["final"], final_now=r["none"]["final"])
+            for r, x in zip(off_doc["builds"], same)]
+    rec.validate(f"Monte Carlo chunks kept from other values of the design basis: as-built spread of {len(pair)} builds rebuilt with the present values against the chunk, "
+                 "largest relative difference", max(abs(q["as_built_now"] / q["as_built_then"] - 1.0) for q in pair), 0.0, 0.01,
+                 "the same bars and random streams; a larger difference means the chunks must be recomputed (--recompute-chunks)", relative=False)
+    rec.input("Monte Carlo chunks kept although values of the design basis changed since they were computed: [then, now]", diff,
+              "--keep-chunks; mc/INPUTS.json holds what the chunks were computed for")
+    rec.output("kept_chunks", dict(files=sorted(KEPT), differences=diff, paired_builds=len(pair),
+                                   as_built_largest_relative_difference=max(abs(q["as_built_now"] / q["as_built_then"] - 1.0) for q in pair),
+                                   after_coils_then_T=stats([q["final_then"] for q in pair]), after_coils_now_T=stats([q["final_now"] for q in pair])))
+    rec.note("The statistics of the Monte Carlo come from chunks computed for the values of the design basis listed under inputs (--keep-chunks), not for the present ones; "
+             "everything else in this record is computed for the present basis. outputs.kept_chunks shows on paired builds what the difference does.")
+    stop_unless_validated("the check of the kept chunks")
 
 # ------------------------------------------------------------------ 6 requirements
 uT = 1e-6
 lim_shim = b["shim_spread_after_shimming_max_T"]
-v0, vt = (ver_b0 or 452.105) * 1e-3, (ver_tol or 0.01) * 1e-3
 rec.require("REQ-MAG-001", "centre field of the listed geometry with the design polarisation (rigid-bar model of the basis)", b_centre, "T",
             limit=(v0 - vt, v0 + vt), comparison="within", note="with permeable bars of the same remanence the listed geometry gives "
             f"{nominal['isotropic']['b0_T'] * 1e3:.2f} mT (isotropic) or {nominal['anisotropic']['b0_T'] * 1e3:.2f} mT (anisotropic)")
@@ -468,17 +744,17 @@ rec.require("REQ-MAG-002", "largest field against the magnetisation inside a bar
 rec.require("REQ-MAG-003", "spread after commissioning with bars at this acceptance, 90th percentile", main["after_coils"]["p90"], "T",
             limit=b["maser_field_spread_rms_max_T"], comparison="<=",
             note=f"as built the median spread is {main['as_built']['median'] / uT:.0f} uT (basis: {b['mag_spread_as_built_median_T'][1] / uT:.0f} uT) and no build meets 10 uT without the shim")
-avail = req_number("REQ-MAG-004", r"([\d.]+) mm available")
+avail = design_number("mag_outer_radius_available_m", "REQ-MAG-004", r"([\d.]+) mm available", scale=1e-3)
 rec.require("REQ-MAG-004", "largest reduction of the outer radius needed for 452.10 mT (remanence band, both susceptibility models, both set points)",
-            largest_cut, "m", limit=(avail or 0.95) * 1e-3, comparison="<=",
+            largest_cut, "m", limit=avail, comparison="<=",
             note=f"largest increase needed {largest_growth * 1e3:.2f} mm; wall between outer pockets after the largest cut {web_cut['outer_outer'] * 1e3:.2f} mm")
 rec.require("REQ-MAG-004", "sensitivity of the centre field to the outer radius, permeable bars", recut[f"{MC_CHI}; sensitivity_T_per_m"], "T/m",
             limit=b["mag_outer_radius_sensitivity_T_per_m"], comparison="info")
 ok_trim = float(np.mean([-(b["lock_mechanical_trim_T"][1] + b["lock_coil_range_T"]) <= x["b0_T"] - main["b0_T"]["mean"] <= -b["lock_mechanical_trim_T"][0] + b["lock_coil_range_T"]
                          for x in raw[("A", "specified")]]))
 rec.require("REQ-MAG-004", "builds whose centre field is inside the mechanical and coil trims about the mean (fraction)", ok_trim, "-", comparison="info")
-bore_min = req_number("REQ-MAG-005", r"clear bore ([\d.]+) or more")
-rec.require("REQ-MAG-005", "clear bore between bar corners", env["clear_bore_m"], "m", limit=(bore_min or 26.8) * 1e-3, comparison=">=")
+bore_min = design_number("mag_clear_bore_min_m", "REQ-MAG-005", r"clear bore ([\d.]+) or more", scale=1e-3)
+rec.require("REQ-MAG-005", "clear bore between bar corners", env["clear_bore_m"], "m", limit=bore_min, comparison=">=")
 for key, name, half in (("outside_diameter_m", "outside diameter over bar corners", 0.05e-3), ("length_m", "length", 0.05e-3)):
     ref = b["mag_" + key]
     rec.require("REQ-MAG-005", name, env[key], "m", limit=(ref - half, ref + half), comparison="within")
@@ -495,10 +771,10 @@ for name in CHI:
                 comparison="info", note=f"uncertainty of the cell grid {nominal[name]['spread_slab_uncertainty_T'] / uT:.2f} uT")
 rec.require("REQ-MAG-009", "spread over the diamond after the re-tune of gap, outer radius and angle modulation (anisotropic model)", tune["check_spread_slab_T"], "T",
             comparison="info")
-hcj_cube = req_number("REQ-SHM-001", r"HcJ ([\d,]+) kA/m")
+hcj_cube = design_number("shim_cube_coercivity_min_A_per_m", "REQ-SHM-001", r"HcJ ([\d,]+) kA/m", scale=1e3)
 h_cube = (nominal[MC_CHI]["b0_T"] + CUBE_POL / 3) / xa.MU0
 rec.require("REQ-SHM-001", "field against the magnetisation in a shim cube placed against B0 (B0 plus its own demagnetising field)", h_cube, "A/m",
-            limit=(hcj_cube or 1353) * 1e3, comparison="<=", note="at 20 degrees C; the coercivity of NdFeB falls with temperature")
+            limit=hcj_cube, comparison="<=", note="at 20 degrees C; the coercivity of NdFeB falls with temperature")
 rec.require("REQ-SHM-001", "spread after the tray alone (three passes, cube moments 10 %), median", main["after_tray"]["median"], "T", comparison="info")
 rec.require("REQ-SHM-001", "cubes used, median", main["cubes"]["median"], "-", comparison="info", note=f"most in one build {main['cubes']['max']}; "
             f"{main['cubes']['builds_with_a_full_site'] * 100:.0f} % of the builds fill at least one site")
@@ -511,15 +787,34 @@ rec.require("REQ-SHM-002", "coil power after commissioning, median", main["coil_
 rec.require("REQ-SHM-003", "points of the map", su_a.n_map, "-", limit=b["shim_map_points_min_count"], comparison=">=")
 rec.require("REQ-SHM-003", "spread after commissioning with the map at the limits of the requirement (noise, position), 90th percentile", main["after_coils"]["p90"], "T",
             limit=lim_shim, comparison="<=")
-spectra_req = req_number("REQ-SHM-004", r"(\d+) spectra")
-rec.require("REQ-SHM-004", "spectra per shim cycle", main["spectra_per_cycle"], "-", limit=spectra_req or 48, comparison="<=")
-if "width_noise_5pct" in main.get("what_breaks", {}):
-    rec.require("REQ-SHM-004", "spread after commissioning when a spectrum gives the width to 5 % (1 sigma) instead of 2 %, 90th percentile",
-                main["what_breaks"]["width_noise_5pct"]["after_coils"]["p90"], "T", comparison="info")
+spectra_req = design_number("shim_spectra_per_cycle_count", "REQ-SHM-004", r"(\d+) spectra")
+rec.require("REQ-SHM-004", "spectra per shim cycle", main["spectra_per_cycle"], "-", limit=spectra_req, comparison="<=")
+# the width resolution that REQ-SHM-004 asks of a spectrum, and the variation of the Monte Carlo that reads the width just that well
+width_req = design_number("shim_line_width_resolution_fraction", "REQ-SHM-004", r"(\d+) %", scale=0.01)
+at_req = next((k for k, v in mc.VARIANTS.items() if v == dict(width_noise=width_req)), None)
+at_req = main.get("what_breaks", {}).get(at_req)
+if at_req:
+    rec.require("REQ-SHM-004", f"spread after commissioning when a spectrum gives the width to {width_req * 100:g} % (1 sigma) instead of "
+                f"{cm.DEFAULTS['width_noise'] * 100:g} %, 90th percentile", at_req["after_coils"]["p90"], "T", comparison="info")
 rec.require("REQ-SHM-005", "spread over the mount-C diamond after tray and coils, 90th percentile", main["after_coils"]["p90"], "T", limit=lim_shim, comparison="<=",
-            note=f"median {main['after_coils']['median'] / uT:.2f} uT; {main['after_coils']['yield_3uT'] * 100:.1f} % of the builds are at or below 3 uT; largest {main['after_coils']['max'] / uT:.2f} uT")
+            note=f"line width read to {cm.DEFAULTS['width_noise'] * 100:g} % per spectrum; median {main['after_coils']['median'] / uT:.2f} uT; "
+                 f"{main['after_coils'][yield_key(lim_shim)] * 100:.1f} % of the builds are at or below {lim_shim / uT:g} uT; largest {main['after_coils']['max'] / uT:.2f} uT")
+if at_req:
+    rec.require("REQ-SHM-005", f"the same with the line width read only as well as REQ-SHM-004 asks ({width_req * 100:g} % per spectrum, 1 sigma), 90th percentile",
+                at_req["after_coils"]["p90"], "T", limit=lim_shim, comparison="<=",
+                note=f"{main['what_breaks']['builds']} builds; median {at_req['after_coils']['median'] / uT:.2f} uT; "
+                     f"{at_req['after_coils'][yield_key(lim_shim)] * 100:.1f} % of them are at or below {lim_shim / uT:g} uT")
+for name in off_out["offsets_m"]:
+    if name != "none":
+        rec.require("REQ-SHM-005", f"the same with the installed diamond {name} off the origin of the probe map, 90th percentile", off_out[name]["after_coils"]["p90"], "T",
+                    limit=lim_shim, comparison="info",
+                    note=f"{off_out['builds']} paired builds (baseline of the same builds: median {off_out['none']['after_coils']['median'] / uT:.2f}, 90th percentile "
+                         f"{off_out['none']['after_coils']['p90'] / uT:.2f} uT); median {off_out[name]['after_coils']['median'] / uT:.2f} uT; "
+                         f"{off_out[name]['after_coils'][yield_key(lim_shim)] * 100:.0f} % at or below {lim_shim / uT:g} uT; with ideal coil currents the median is "
+                         f"{off_out[name]['after_ideal_coils']['median'] / uT:.2f} uT; the basis sets no tolerance for this placement")
 rec.require("REQ-GMD-003", "spread over the diamond after commissioning, largest of all builds", main["after_coils"]["max"], "T",
-            limit=b["maser_field_spread_rms_max_T"], comparison="<=", note=f"{main['after_coils']['yield_4.3uT'] * 100:.1f} % reach the goal of 4.3 uT")
+            limit=b["maser_field_spread_rms_max_T"], comparison="<=",
+            note=f"{main['after_coils'][yield_key(b['maser_field_spread_rms_goal_T'])] * 100:.1f} % reach the goal of {b['maser_field_spread_rms_goal_T'] / uT:g} uT")
 rec.require("REQ-GMD-003", "share of the magnet and shim allocation used, 90th percentile over allocation", main["after_coils"]["p90"] / b["maser_field_spread_magnet_allocation_T"], "-",
             comparison="info")
 tp = trim["permeable"]
@@ -528,6 +823,16 @@ rec.require("REQ-LCK-002", "downward trim from the 10 degree set point to full r
             note="from the listed state (0 degree) the range is +0 / -" + f"{tp['drop_at_full_rotation_T'] * 1e3:.2f} mT; set points that give both limits: "
                  + (f"{math.degrees(tp['set_point_window_rad'][0]):.2f} to {math.degrees(tp['set_point_window_rad'][1]):.2f} degree" if tp["set_point_window_rad"] else "none"))
 rec.require("REQ-LCK-002", "spread over the diamond of the perfect magnet at the 10 degree set point (case B)", case_b["spread_slab_T"], "T", comparison="info")
+if "mag_outer_radius_at_trim_set_point_m" in b:
+    rec.require("REQ-MAG-001", "outer-layer radius that gives the operating field with the trim at its set point, nominal remanence, permeable bars (anisotropic)",
+                recut[f"{MC_CHI}; B, set point 10 degree; Br {J_REM:.3f} T"]["outer_radius_m"], "m", limit=b["mag_outer_radius_at_trim_set_point_m"], comparison="info",
+                note=f"isotropic bars: {recut[f'isotropic; B, set point 10 degree; Br {J_REM:.3f} T']['outer_radius_m'] * 1e3:.3f} mm; the value of the basis is that of rigid bars "
+                     "with the permeability factor; the radius is re-cut for the delivered lot in any case (REQ-MAG-004)")
+if "REQ-TWN-006" in b["requirements"]:
+    rec.require("REQ-TWN-006", "centre field of XA from the block list, rigid bars of the design polarisation times the permeability factor", b_centre, "T",
+                limit=(v0 - vt, v0 + vt), comparison="within",
+                note="the other statements of this requirement are met by this study as a study (full-rebuild Monte Carlo, bounded least squares with a power "
+                     "term, permeable-bar nominal spread reported); bringing the model into the twin code is the work of another package")
 
 # ------------------------------------------------------------------ 7 outputs, maps for S16, figures
 rec.output("rigid_bar_model", rigid_stats)
@@ -554,7 +859,8 @@ rec.output("monte_carlo", mc_out)
 rec.output("monte_carlo_machine_time_s", mc_seconds)
 rec.output("monte_carlo_machines", sorted(mc_machines))
 rec.output("builds_total", int(sum(v["builds"] for v in mc_out.values())))
-np.savez_compressed(HERE / "maps_nominal.npz", points=su_a.slab, plate=su_a.plate, e_b0=su_a.e_b0, rigid=rigid_f[i_slab], permeable_isotropic=best["isotropic"][i_slab],
+rec.output("diamond_off_the_map_frame", off_out)
+np.savez_compressed(WRITE / "maps_nominal.npz", points=su_a.slab, plate=su_a.plate, e_b0=su_a.e_b0, rigid=rigid_f[i_slab], permeable_isotropic=best["isotropic"][i_slab],
                     permeable_anisotropic=best["anisotropic"][i_slab], retuned=f_t[1:], coil_modes=su_a.mode_resp)
 
 import matplotlib  # noqa: E402
@@ -576,7 +882,7 @@ for a in axs:
     a.set_ylabel("rms spread of |B| (uT)")
     a.legend(fontsize=7)
 fig.tight_layout()
-fig.savefig(HERE / "fig_convergence.png", dpi=110)
+fig.savefig(WRITE / "fig_convergence.png", dpi=110)
 rec.figure("fig_convergence.png")
 plt.close(fig)
 
@@ -590,7 +896,7 @@ for a, (label, f) in zip(axs, (("rigid bars", rigid_f[i_slab]), (f"permeable bar
     a.set_aspect("equal")
     fig.colorbar(sc, ax=a, label="|B| - mean (uT)")
 fig.tight_layout()
-fig.savefig(HERE / "fig_nominal_map.png", dpi=110)
+fig.savefig(WRITE / "fig_nominal_map.png", dpi=110)
 rec.figure("fig_nominal_map.png")
 plt.close(fig)
 
@@ -615,7 +921,7 @@ axs[1].set_ylabel("fraction of builds")
 axs[1].set_xlim(0.5, 6)
 axs[1].legend(fontsize=7)
 fig.tight_layout()
-fig.savefig(HERE / "fig_commissioning.png", dpi=110)
+fig.savefig(WRITE / "fig_commissioning.png", dpi=110)
 rec.figure("fig_commissioning.png")
 plt.close(fig)
 
@@ -634,7 +940,7 @@ if "what_breaks" in main:
     a.set_title(f"What breaks the procedure: one change at a time, {wb['builds']} builds", fontsize=9)
     a.legend(fontsize=7)
     fig.tight_layout()
-    fig.savefig(HERE / "fig_what_breaks.png", dpi=110)
+    fig.savefig(WRITE / "fig_what_breaks.png", dpi=110)
     rec.figure("fig_what_breaks.png")
     plt.close(fig)
 
@@ -649,10 +955,10 @@ for a in axs:
     a.set_xlabel("rotation of the outer layer (degree)")
     a.legend(fontsize=7)
 fig.tight_layout()
-fig.savefig(HERE / "fig_trim.png", dpi=110)
+fig.savefig(WRITE / "fig_trim.png", dpi=110)
 rec.figure("fig_trim.png")
 plt.close(fig)
 
 rec.note("Every number is from a model. Nothing has been built or measured.")
 rec.note("The Monte Carlo ran in chunks (mc/*.json); their machine time is in outputs.monte_carlo_machine_time_s, the run time below is that of the last pass over them.")
-rec.write()
+rec.write(RECORD)
