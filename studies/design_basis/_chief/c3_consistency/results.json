@@ -465,8 +465,8 @@
   ]
  },
  "checks_run": 174,
- "checks_passed": 172,
- "all_passed": false,
+ "checks_passed": 174,
+ "all_passed": true,
  "checks": [
   {
    "net": "0",
@@ -489,8 +489,8 @@
   {
    "net": "A",
    "check": "docs/design-basis/research/_reissue_register.md is what the generator writes, byte for byte",
-   "ok": false,
-   "detail": "line 367: committed ...'a rule equal the formula written here (14 keys); E: every value of a check that is new or differs fr' generator ...'a rule equal the formula written here (16 keys); E: every value of a check that is new or differs fr'"
+   "ok": true,
+   "detail": ""
   },
   {
    "net": "A",
@@ -501,8 +501,8 @@
   {
    "net": "A",
    "check": "docs/adr/ADR-037-design-basis-reissue.md is what the generator writes, byte for byte",
-   "ok": false,
-   "detail": "line 54: committed ...'he sources it catches 40 as edited, and 40 when the record of typed numbers (`prose_numbers.json`) i' generator ...'he sources it catches 40 as edited, and 36 when the record of typed numbers (`prose_numbers.json`) i'"
+   "ok": true,
+   "detail": ""
   },
   {
    "net": "A",

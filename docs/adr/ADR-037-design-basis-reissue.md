@@ -51,7 +51,7 @@ Both repositories are being rebuilt on the basis file, so the corrections had to
 
 - The gate before human contact now covers the hazards the verifiers found, each with a requirement and a test that can fail.
 - The contradictions that the second verification and the review of this re-issue found between requirements, and between a requirement and its model value, are removed, and the relations of the consistency check (its net G) hold between limits and model values; a contradiction that no relation covers can remain. Every limit can be read by key in both repositories, and a requirement writes a limit with every digit of its key.
-- A wrong edit of a generated file or of a decision record is caught by the consistency check. Of 42 errors planted in the sources it catches 40 as edited, and 40 when the record of typed numbers (`prose_numbers.json`) is renewed with the edit, as an intended change requires; the diff of that record and of the register is what a reviewer still has to read.
+- A wrong edit of a generated file or of a decision record is caught by the consistency check. Of 42 errors planted in the sources it catches 40 as edited, and 36 when the record of typed numbers (`prose_numbers.json`) is renewed with the edit, as an intended change requires; the diff of that record and of the register is what a reviewer still has to read.
 
 **Negative, and accepted**
 
