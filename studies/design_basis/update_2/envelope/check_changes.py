@@ -246,11 +246,13 @@ def self_test(doc: dict, basis: dict, suffixes) -> int:
 
 
 def main(argv: list[str]) -> int:
-    args = [a for a in argv if not a.startswith("--")]
+    argv = list(argv)
     changes = HERE / "changes.yaml"
     if "--changes" in argv:
-        changes = Path(argv[argv.index("--changes") + 1])
-        args = [a for a in args if a != str(changes)]
+        i = argv.index("--changes")
+        changes = Path(argv[i + 1])
+        del argv[i:i + 2]                       # the file of changes is never taken for the basis file
+    args = [a for a in argv if not a.startswith("--")]
     basis_path = Path(args[0]) if args else default_basis()
     basis = yaml.safe_load(basis_path.read_text(encoding="utf-8"))
     doc = yaml.safe_load(changes.read_text(encoding="utf-8"))
