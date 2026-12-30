@@ -58,7 +58,7 @@ Every number below is from a model or from a paper; nothing was built or measure
   - *McDaniel 2019*: inductance 3.35 against 3.5 uH; winding resistance 0.33 against a measured
     0.85 ohm, a recorded disagreement (ratio 0.39).
 - **Known limit of the calculator**: the integration grid of the window is the imaging panel's and
-  is not converged. A quarter of the cell size moves the SNR by -0.1, +0.8, +1.6 and +2.3 % at 5,
+  is not converged. A quarter of the cell size moves the SNR by -0.2, +0.7, +1.7 and +2.3 % at 5,
   10, 15 and 20 mm (a test bounds it at 3 %). The chief check c1 shares the grid, so the 1 % of
   REQ-TWN-005 does not see it.
 - **`tests/known_legacy/repoint.py`**: sets package and wave of every registry entry from the plan

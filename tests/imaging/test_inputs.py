@@ -2,9 +2,12 @@
 
 A design number is read from the basis by its key. An input of the model
 that the basis does not hold as a key is typed once, in
-``nv_maser/imaging/_inputs.py``; the tests here tie each of those to the
-record of the chief check or of the panel study that used it, and a change
-request asks for keys.
+``nv_maser/imaging/_inputs.py``, and a change request asks for its key: one
+test here holds the module and the request to the same names. Where a record
+states such an input (the conventions and inputs of the chief check c1, the
+names of its rows, the library of the imaging panel) a test ties the value to
+it; the others (capacitor Q, lead resistance, slice pitch, loss to the
+coil) are held by tests of what they do.
 """
 from __future__ import annotations
 

@@ -47,7 +47,7 @@ changes:
     new: 3
     reason: >-
       `PULSE_Q_PERIODS_MIN`: REQ-RFC-010 says "never shorter than 3 Q / w0"; the calculator
-      reads the number. The re-issue in preparation already proposes this key.
+      reads the number. Issue DB-2026-12-29-R1 has this key; nothing is left to do for it.
   - key: rf_bring_up_loss_to_coil_dB
     old: null
     new: 0.1
@@ -73,7 +73,7 @@ changes:
     new: 8
     reason: >-
       `GRAD_TURNS_PER_SECTION`: REQ-GRD-001 says "8 turns per section" in its parameter text.
-      The re-issue in preparation already proposes this key.
+      Issue DB-2026-12-29-R1 has this key; nothing is left to do for it.
   - key: grad_track_pitch_m
     old: null
     new: 0.0008
@@ -100,7 +100,7 @@ changes:
     old: null
     new: 1.56
     reason: >-
-      `TRAIN_DIFFUSION_FACTOR_MUSCLE`: the re-issue in preparation reports the decay of the echo
+      `TRAIN_DIFFUSION_FACTOR_MUSCLE`: issue DB-2026-12-29-R1 reports the decay of the echo
       train with the factors of the explicit trains of the second verification
       (docs/design-basis/research/_verify_basis_signal.md, section 4.6) and types them into its
       chief check; they belong in the basis beside the decay times they produce.

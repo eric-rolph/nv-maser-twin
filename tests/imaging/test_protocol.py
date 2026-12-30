@@ -132,8 +132,9 @@ def test_the_snr_moves_by_less_than_three_per_cent_on_a_finer_grid() -> None:
 
     Protocol fixed at the operating point of each station; the cells of the
     window go from 1.0 mm x 0.125 mm (the calculator's) to a quarter of that.
-    Found for the first issue of the basis: -0.1, +0.8, +1.6 and +2.3 % at 5,
-    10, 15 and 20 mm. The chief check c1 shares the grid, so the 1 % of
+    Found at 5, 10, 15 and 20 mm: -0.2, +0.7, +1.7 and +2.3 % for the issue
+    DB-2026-12-29-R1 of the basis, -0.1, +0.8, +1.6 and +2.3 % for the first
+    issue. The chief check c1 shares the grid, so the 1 % of
     REQ-TWN-005 does not see this; it is stated in the docstring of
     nv_maser.imaging.protocol and reported to the steward of the basis.
     """

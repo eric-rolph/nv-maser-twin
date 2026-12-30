@@ -10,11 +10,12 @@ for pulses rounded by the tuned coil.
 Accuracy of the integration. The window is integrated on the grid of the
 imaging panel's calculator (cells of 1.0 mm across and 0.125 mm in depth) and
 the echo energy is summed over its samples. That is not converged: with a
-quarter of the cell size the SNR of the head of the basis moves by -0.1, +0.8,
-+1.6 and +2.3 % at 5, 10, 15 and 20 mm
-(``tests/imaging/test_protocol.py::test_the_snr_moves_by_less_than_three_per_cent_on_a_finer_grid``),
+quarter of the cell size the SNR of the head of the basis moves by -0.2, +0.7,
++1.7 and +2.3 % at 5, 10, 15 and 20 mm (issue DB-2026-12-29-R1; -0.1, +0.8,
++1.6 and +2.3 % for the first issue;
+``tests/imaging/test_protocol.py::test_the_snr_moves_by_less_than_three_per_cent_on_a_finer_grid``),
 and an independent integration by the reviewer of this package gave -1.3, 0.0,
-+1.0 and +1.7 %. The chief check c1 uses the same grid, so the agreement with
++1.0 and +1.7 % for the first issue. The chief check c1 uses the same grid, so the agreement with
 it (REQ-TWN-005) says nothing about this error; it is of the size of the
 margin of the SNR acceptance and is kept because the numbers of the design
 basis were computed with it.
