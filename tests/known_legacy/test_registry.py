@@ -114,6 +114,15 @@ def test_repointing_rewrites_owner_and_wave_and_nothing_else() -> None:
     assert "package: twin-control-shell\nwave: 11\n" in moved
     assert "twin-rx-chain" not in moved and "orphaned once its module is gone" in " ".join(moved.split())
     assert repoint.repointed(moved, owners, waves) == moved
+    # a hand-over that followed a comma leaves no comma behind, and an earlier ",." is repaired
+    comma = section.replace("Old heat model, then handed", "Moved to maser/dynamics/, then handed")
+    assert "maser/dynamics/. The section itself stays" in " ".join(repoint.repointed(comma, owners, waves).split())
+    left_behind = moved.replace("Old heat model.", "Moved to maser/dynamics/,.")
+    assert "maser/dynamics/. The section" in " ".join(repoint.repointed(left_behind, owners, waves).split())
+    # the sentence names the wave of the plan in force: a revision that moves the package is followed
+    later = " ".join(repoint.repointed(moved, owners, {**waves, "twin-control-shell": 12}).split())
+    assert "wave: 12" in later and later.endswith("removes the legacy sections in wave 12.")
+    assert later.count("The section itself stays") == 1 and "wave 11" not in later
     with pytest.raises(RegistryError, match="no row of table 10.1"):
         repoint.repointed(module.replace("thermal.py", "unknown.py"), owners, waves)
     with pytest.raises(RegistryError, match="not a twin package of the plan"):

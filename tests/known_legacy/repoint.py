@@ -32,10 +32,17 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent.parent))
 from tests.known_legacy import registry  # noqa: E402
 
-ORPHAN_SENTENCE = (
-    "The section itself stays, orphaned once its module is gone, until twin-control-shell "
-    "removes the legacy sections in wave 11."
+ORPHAN_START = "The section itself stays, orphaned once its module is gone, until"
+#: The sentence a section note ends with, whatever package and wave it names.
+ORPHAN_PATTERN = re.compile(
+    re.escape(ORPHAN_START) + r" twin-[a-z-]+ removes the legacy sections in wave \d+\."
 )
+
+
+def orphan_sentence(waves: dict[str, int]) -> str:
+    """What happens to a legacy section, with the package and wave the plan in force gives."""
+    package = registry.SECTIONS_PACKAGE
+    return f"{ORPHAN_START} {package} removes the legacy sections in wave {waves[package]}."
 
 
 def wanted_package(kind: str, target: str, owners: dict[str, str]) -> str:
@@ -61,11 +68,14 @@ def repointed(text: str, owners: dict[str, str], waves: dict[str, int]) -> str:
     )
     if count != 1:
         raise registry.RegistryError(f"{doc['target']}: the entry has no line 'package:'")
-    if doc["kind"] == "section" and ORPHAN_SENTENCE.split(",")[0] not in " ".join(text.split()):
+    if doc["kind"] == "section":
         note = " ".join(str(doc["note"]).split())
-        note = re.sub(r"\s*;?\s*then handed to twin-[a-z-]+, which removes the section\.?", ".", note)
+        # the hand-over of the first plan, with the comma or semicolon that led to it
+        note = re.sub(r"\s*[,;]?\s*then handed to twin-[a-z-]+, which removes the section\.?", ".", note)
+        note = ORPHAN_PATTERN.sub("", note).strip()
+        note = re.sub(r"\s*,\.$", ".", note)  # what an earlier run of this script left behind
         note = re.sub(r"\.\.$", ".", note)
-        body = _wrap(f"{note} {ORPHAN_SENTENCE}")
+        body = _wrap(f"{note} {orphan_sentence(waves)}")
         text = text[: text.index("note:")] + "note: >-\n" + body
     return text
 
