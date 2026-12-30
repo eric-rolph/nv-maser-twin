@@ -16,6 +16,7 @@ sibling worktree of the package that owns it.  After the branches are merged, (2
     NV_REISSUE_ROOT   root of the tree that holds the re-issue of the design basis
     NV_STUDY_PATH     folders that hold validation studies (S03_..., S09_...), separated by
                       the path separator of the operating system
+    NV_ENVELOPE_PATH  folder of the other part of update 2 (studies/design_basis/update_2/envelope)
 
 No path of a machine is written into a record: a source is named by the tree it came from,
 its commit, and the SHA-256 of every file that was read.
@@ -39,7 +40,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 REISSUE_ID = "DB-2026-12-29-R1"
 # worktree folder of the package that owns a tree, beside this repository
-SIBLING = {"reissue": "nv-maser-twin-pkg-basis-reissue", "vp-coil": "nv-maser-twin-pkg-vp-coil", "vp-env": "nv-maser-twin-pkg-vp-env"}
+SIBLING = {"reissue": "nv-maser-twin-pkg-basis-reissue", "vp-coil": "nv-maser-twin-pkg-vp-coil", "vp-env": "nv-maser-twin-pkg-vp-env",
+           "envelope": "nv-maser-twin-pkg-basis-update-2a"}
 STUDY_OWNER = {"S03_rf_coil_fields": "vp-coil", "S05_eddy_ringing": "vp-coil", "S07_interference": "vp-env", "S09_head_thermal": "vp-env",
                "S25_budgets": "vp-env", "S04_txrx_chain": None, "S11_capacitor_bank": None}
 BASIS_REL = Path("docs") / "design-basis" / "design_basis.yaml"
@@ -129,6 +131,17 @@ def use_study(name: str, files: tuple[str, ...]) -> tuple[Path, dict]:
     state = dict(tree_state(d, [d / f for f in files]), folder=f"studies/validation/{name}",
                  sha256={f: sha256_file(d / f) for f in files})
     return d, state
+
+
+def envelope_part(study: str, files: tuple[str, ...]) -> tuple[Path, dict]:
+    """Folder of one simulation of the other part of update 2 ("head envelope"), and what is read from it."""
+    rel = Path("studies") / "design_basis" / "update_2" / "envelope"
+    places = [ROOT / rel] + ([Path(os.environ["NV_ENVELOPE_PATH"])] if os.environ.get("NV_ENVELOPE_PATH") else []) + [ROOT.parent / SIBLING["envelope"] / rel]
+    for p in places:
+        d = p / study
+        if all((d / f).is_file() for f in files):
+            return d, dict(tree_state(d, [d / f for f in files]), folder=(rel / study).as_posix(), sha256={f: sha256_file(d / f) for f in files})
+    raise SystemExit(f"simulation {study} of the other part of update 2 not found: set NV_ENVELOPE_PATH to the folder that holds it")
 
 
 def load_c1():

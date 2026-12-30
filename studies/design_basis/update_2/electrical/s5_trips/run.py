@@ -16,14 +16,18 @@ of steady unit responses and of step responses of three heat sources (coil wire,
      what the sensor in the wire plane reads against the hottest point of the face
   F  sensitivities: front left as plastic or hollow; lower RF limits (the other part of update 2
      decides the front and the RF limit)
+  G  the chosen limits on the front that the other part of update 2 chose (cast skin, ceramic
+     spreader sheet, foam backing, compact housing), and where the trip sensor stands there
 
-Run:   python studies/design_basis/update_2/electrical/s5_trips/run.py            about 6 min, one thread, 0.5 GB
+Run:   python studies/design_basis/update_2/electrical/s5_trips/run.py            about 11 min, one thread, 2 GB
        python studies/design_basis/update_2/electrical/s5_trips/run.py --quick    coarse grid, under a minute
        python studies/design_basis/update_2/electrical/s5_trips/run.py --check    full run compared with results.json
 Nothing here has been built or measured.
 """
 from __future__ import annotations
 
+import dataclasses
+import json
 import math
 import os
 import sys
@@ -98,9 +102,9 @@ SOURCES = ["coil", "Gx tracks", "Gy tracks"]
 
 
 class Model:
-    def __init__(self, bas, **kw):
-        self.spec = s = spec(bas, **kw)
-        self.h = h = Head(s)
+    def __init__(self, bas, built=None, **kw):
+        self.spec = s = built[0] if built else spec(bas, **kw)
+        self.h = h = built[1] if built else Head(s)
         g, z, rt = h.g, h.z, s.turn_radii
         gx, gy, band = s.grad_x_section, s.grad_y_section, s.grad_band
         z_board = 0.5 * (z["foil"] - 0.1 * MM + z["mag"] + 0.2 * MM)
@@ -423,6 +427,102 @@ for name, m in models.items():
             f"both channels at 1.0 A: " + (f"trip after {r_['trip_after_s']:.0f} s, face peak {r_['face_peak_C']:.2f} C" if r_["trips"] else "no trip"))
 rec.output("with_the_face_trip", out_trip)
 rec.output("sensors", out_sens)
+
+# ====================================================================================================== G: the front of the other part of update 2
+out_env = {}
+if not QUICK:
+    rec.say("G the limits on the front of the other part of update 2")
+    import head as head09                                                 # the module of S09: its solver class gets the added layers
+
+    env_dir, env_src = cm.envelope_part("s1_front", ("envhead.py", "results.json"))
+    rec.source("other part of update 2, simulation s1_front (added layers, materials, reference values)", env_src)
+    envhead = cm.load_module("envhead", env_dir / "envhead.py")
+    envhead.install(fv, head09)
+    R_ENV = json.loads((env_dir / "results.json").read_text(encoding="utf-8"))
+    IN_ENV = {i["name"]: i["value"] for i in R_ENV["inputs"]}
+    env_in = lambda start: next(v for k_, v in IN_ENV.items() if k_.startswith(start))                         # noqa: E731
+    MAT_ENV, STACK_ENV, EMIS_ENV = env_in("added materials"), env_in("chosen stack"), env_in("emissivities")[0]
+    COMPACT, SQUARE, SHEET = tuple(env_in("compact housing outline")), env_in("half edge of the stock"), env_in("ceramic sheet thickness")
+    SKIN = b["head_cassette_skin_m"]
+    T_ROOM_MAX = env_in("highest room temperature")
+    H_BLACK = 4 * 5.670374419e-8 * 305.0**3                               # radiation of the bay at 305 K, as there
+    rec.input("front of the other part of update 2: stack, sheet, housing, emissivities", dict(stack_m=STACK_ENV, sheet_m=SHEET, sheet_half_edge_m=SQUARE, housing_m=COMPACT,
+                                                                                               emissivity=EMIS_ENV, highest_room_C=T_ROOM_MAX),
+              "record of studies/design_basis/update_2/envelope/s1_front (its chosen candidate)")
+
+    def env_model(clearance_in_front_of_the_cassette_skin):
+        """Head with the chosen front of the other part.  The clearance between gradient board and cassette skin is air; it lies in front of the
+        cassette skin (0.3 mm) that covers the magnet.  The other part's own model puts the layer behind the front of that skin, where only 0.1 mm of
+        it meets the board region of S09; that placement is kept as one case, because its record is the check of this driver."""
+        s = dataclasses.replace(spec(b), housing=COMPACT, cover=STACK_ENV["cover"], wire_centre=STACK_ENV["wire_centre"], shield_behind_coil=STACK_ENV["shield_behind_coil"],
+                                front="hollow", bay="radiating", emissivity=EMIS_ENV, radiation_h_black=H_BLACK)
+        zc, zs1 = -s.cover, -(s.wire_centre + 0.5 * s.wire_diameter + STACK_ENV["bond"])
+        zf, zmag = -(s.wire_centre + s.shield_behind_coil), -s.face_to_skin
+        ztray = -(s.face_to_skin + s.cube + s.tray_wall)
+        tray = (0.5 * s.n_along * s.pitch + s.tray_wall, 0.5 * s.n_across * s.pitch + s.tray_wall)
+        z_skin = zmag + SKIN
+        gap = (z_skin, z_skin + STACK_ENV["gap"]) if clearance_in_front_of_the_cassette_skin else (z_skin - STACK_ENV["gap"], z_skin)
+        lay = lambda name, mat, z0, z1, only, **where: dict(z0=z0, z1=z1, name=name, k=MAT_ENV[mat]["k"], cap=MAT_ENV[mat]["cap"], only=only, **where)      # noqa: E731
+        layers = [dict(z0=gap[0], z1=gap[1], name="cassette gap", k=0.026, cap=1.2e3, half=(1.0, 1.0), only=("board",)),
+                  lay("compound skin", "compound", zs1, zc, ("bay",), half=(1.0, 1.0)), lay("foam", "foam", zf, zs1, ("bay",), half=(1.0, 1.0)),
+                  lay("sheet", "aluminium nitride", zs1 - SHEET, zs1, ("bay", "front", "former", "foam"), half=(SQUARE, SQUARE)),
+                  lay("end stop", "elastomer", ztray, zmag, ("bay",), pole=tray), lay("side stop", "elastomer", ztray, zmag, ("bay",), side=tray)]
+        h = envhead.build(head09, s, layers)
+        g = h.g
+        area = 4 * float(np.sum(g.vol[g.where("cassette gap")])) / (s.board_outline[0] * s.board_outline[1])
+        if clearance_in_front_of_the_cassette_skin:                       # the tracks and the board heat lie in the laminate, not in the air behind it
+            for n_ in ("board, even", "Gx tracks", "Gy tracks"):
+                w_ = g.sources[n_] * np.broadcast_to(g.Z > gap[1], g.shape)
+                g.sources[n_] = w_ / w_.sum()
+                g.rhs[n_] = g.sources[n_][g.live] / g.symmetry
+        m_ = Model(b, built=(s, h))
+        m_.steady(["blood", "room", "coil", "front-end", "board, even", "Gx tracks", "Gy tracks"])
+        return m_, area
+
+    ref_env = R_ENV["outputs"]["candidates"][R_ENV["outputs"]["chosen"]]
+    for label, flag in (("clearance as the model of the other part places it", False), ("clearance in front of the cassette skin, as the stack is drawn", True)):
+        m, thick = env_model(flag)
+        if not flag:
+            rec.validate("head with the front of the other part, driven here on the 0.5 grid: face at 1.0 W of RF and 0.8 W outside the coil (C)", float(fmax(m.normal(1.0))),
+                         ref_env["face_at_1.0W_rf_and_0.8W_other_C"], 0.25, "record of the other part, grid 0.75", relative=False)
+            rec.validate("the same: rise per watt in the wire (K/W)", float(m.st["coil"]["face"].max()), ref_env["rise_K_per_W_in_the_wire"], 0.03, "record of the other part, grid 0.75")
+        row = dict(thickness_of_the_air_layer_as_painted_m=thick, face_at_the_rf_limit_C={f"room {t_:g} C": float(fmax(m.normal(P_RF, t_room=t_))) for t_ in (T_ROOM, T_ROOM_MAX)},
+                   rf_power_that_holds_41C_W={f"room {t_:g} C": m.rf_for_face(T_NORMAL, t_room=t_) for t_ in (T_ROOM, T_ROOM_MAX)},
+                   trip_sensor_at_the_rf_limit_C={f"room {t_:g} C": float(m.normal(P_RF, t_room=t_)["sens"][0]) for t_ in (T_ROOM, T_ROOM_MAX)},
+                   trip_sensor_rise_over_face_rise_for_heat_in_the_wire=float(m.st["coil"]["sens"][0] / m.st["coil"]["face"].max()))
+        lim_ = {}
+        for state, p_rf, t_ in (("on top of the RF limit, room 25 C", P_RF, T_ROOM), ("on top of the RF limit, room 30 C", P_RF, T_ROOM_MAX),
+                                ("on top of a face at 41 C", None, T_ROOM)):
+            p_ = m.rf_for_face(T_NORMAL, t_room=t_) if p_rf is None else p_rf
+            base = m.normal(p_, p_board=0.0, t_room=t_)
+            sub = dict(rf_power_W=p_, face_without_gradients_C=float(fmax(base)))
+            for chs, cl in ((("Gx", "Gy"), "both_channels"), (("Gy",), "Gy_alone")):
+                sub[f"rms_current_for_43C_{cl}_A"] = rms_for(m, base["face"], T_NEVER, chs)
+            for i_ in (0.4, 0.5, 1.0):
+                sub[f"steady_face_with_both_at_{i_:g}_A_C"] = float((base["face"] + i_**2 * sum(R_GRAD[ch] * m.st[f"{ch} tracks"]["face"] for ch in ("Gx", "Gy"))).max())
+            lim_[state] = sub
+        row["rms_limit_without_the_face_trip"] = lim_
+        if flag:
+            m.march(ladder(0.01, 120.0), ["coil", "Gy tracks"])
+            p0, base = start_state(m, T_TRIP_HI)
+            tx_ = {f"{e:g} J": stuck(m, base, p0, P_PEAK_MAX, e)[0] for e in (20.0, 30.0)}
+            row["stuck_transmitter_from_a_face_at_41p5_C"] = dict(power_W=P_PEAK_MAX, face_peak_C=tx_, energy_that_keeps_43C_J=energy_for(m, base, p0, P_PEAK_MAX, T_NEVER))
+            t_ = np.unique(np.concatenate([np.linspace(0.0, 0.2, 201), np.linspace(0.2, 60.0, 600)]))
+            hot = m.normal(P_RF)                                          # normal operation at the RF limit in a 25 C room
+            act = {}
+            for lab_, src, pw in ((f"transmitter at {P_PEAK_MAX:g} W", "coil", P_PEAK_MAX - P_RF), (f"Gy held at {I_PEAK:g} A", "Gy tracks", I_PEAK**2 * R_GRAD["Gy"])):
+                on = m.response(src, t_)
+                sens = hot["sens"][0] + pw * on["sens"][:, 0]
+                face = (hot["face"][None, :] + pw * on["face"]).max(axis=1)
+                t_trip = float(np.interp(T_TRIP_HI, sens, t_)) if sens.max() > T_TRIP_HI else None
+                act[lab_] = dict(face_trip_after_s=t_trip, face_at_the_trip_C=None if t_trip is None else float(np.interp(t_trip, t_, face)))
+            row["face_trip"] = act
+        out_env[label] = row
+        rec.say(f"  {label}: air layer {thick * 1e3:.3f} mm; face at 1.0 W {row['face_at_the_rf_limit_C']['room 25 C']:.2f} C, 41 C at {row['rf_power_that_holds_41C_W']['room 25 C']:.2f} W; "
+                f"sensor {row['trip_sensor_at_the_rf_limit_C']['room 25 C']:.2f} / {row['trip_sensor_at_the_rf_limit_C']['room 30 C']:.2f} C (room 25 / 30 C); "
+                f"43 C kept up to {lim_['on top of a face at 41 C']['rms_current_for_43C_both_channels_A']:.2f} A in both channels on a face at 41 C, "
+                f"{lim_['on top of the RF limit, room 30 C']['rms_current_for_43C_both_channels_A']:.2f} A on the RF limit in a 30 C room")
+    rec.output("front_of_the_other_part_of_update_2", out_env)
 
 # ====================================================================================================== summary for the decisions
 ref_tx = out_tx[REF_FINE if REF_FINE in out_tx else REF][f"start: face at {T_TRIP_HI:.1f} C"]

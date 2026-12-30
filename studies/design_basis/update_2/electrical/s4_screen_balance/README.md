@@ -7,8 +7,8 @@ pulse, the reference coil, and what the acceptance test T-V16 must contain.
 Everything here is a model. Nothing has been built or measured.
 
 ```text
-python studies/design_basis/update_2/electrical/s4_screen_balance/run.py            about 35 s, one thread
-python studies/design_basis/update_2/electrical/s4_screen_balance/run.py --quick    about 10 s
+python studies/design_basis/update_2/electrical/s4_screen_balance/run.py            about 4 min, one thread
+python studies/design_basis/update_2/electrical/s4_screen_balance/run.py --quick    about 25 s
 python studies/design_basis/update_2/electrical/s4_screen_balance/run.py --check    full run compared with results.json
 ```
 
@@ -28,12 +28,15 @@ python studies/design_basis/update_2/electrical/s4_screen_balance/run.py --check
 - The comb: finite elements of S03 for the charge that passes (`eslib.comb_leak`), in the stack of
   the re-issue (comb 0.70 mm behind the skin, 0.095 mm in front of the wire copper); the eddy loss
   of the fingers with the strip model of S03 and the field of the coil taken from its record.
+- A comb on both sides of one flex film: a finite-element solver of this study on one whole finger
+  period with periodic ends (the solver of S03 has one layer and half a period), so that the
+  fingers of the second layer can sit anywhere against those of the first.
 - The reference coil with its resistance solved by the ring solver of S03 instead of an assumed Q.
 - T-V16: the reading of an injected tone as the product of the three factors of S07, for two sound
   heads and seven faulty ones, with the magnetic coupling of the ground current that S07 gives
   for four lead dresses.
 
-## Solver checks (40, all pass)
+## Solver checks (42, all pass)
 
 | check | error | tolerance |
 |---|---|---|
@@ -43,6 +46,8 @@ python studies/design_basis/update_2/electrical/s4_screen_balance/run.py --check
 | floating screen tied to ground by a large capacitor: current of the grounded screen | below 2e-3 | 2e-3 |
 | screen loss from the field constants of one row of S03 against its other rows (5 rows) | below 2e-3 | 2e-3 |
 | charge passed by the comb of S03 in its own geometry against its record | 0.8 % | 2 % |
+| comb solver of this study (one whole finger period with periodic ends, for two copper layers) with one layer, against the solver of S03 | 0.5 % | 3 % |
+| the same solver with a second mesh plane that carries no copper | 0.8 % | 2 % |
 | noise-equivalent field of the 20 mm reference coil of S07 from this study's formula | 6e-11 | 0.5 % |
 | ring solver on one turn against the Bessel solution | 2.3 % | 3 % |
 | rejection as the product of three factors against the circuit of S07 (15 grid rows, 4 combinations) | below 0.02 dB | 0.02 dB |
@@ -100,10 +105,27 @@ permittivity): it is found on the bench with the injected tone of T-V16.
 | 0.075 / 0.075 | 4.4 % | 1.3 % | 2.5 % |
 
 The loss grows with the cube of the finger width and with the copper thickness, the leak with
-the slot. Both limits (3 % of charge, 5 % of Q) are met by fingers of 0.10 mm or less with slots
-of 0.05 mm in copper of 9 to 12 um. The wording of the re-issue (slots of 0.2 mm at a pitch of
-2 mm) describes fingers of 1.8 mm, which cost about 70 % of the coil Q in 35 um copper (order of
-magnitude, as S03 says of the same comb).
+the slot. In one copper layer both limits (3 % of charge, 5 % of Q) are met only by fingers of
+0.10 mm or less with slots of 0.05 mm in copper of 9 to 12 um. The wording of the re-issue (slots
+of 0.2 mm at a pitch of 2 mm) describes fingers of 1.8 mm, which cost about 70 % of the coil Q in
+35 um copper (order of magnitude, as S03 says of the same comb).
+
+**Can it be bought?** The capability page of a prototype flex maker (opened 2026-12-29; evidence
+class L) lists for 12 um copper 0.076 mm of line and of space as its regular rule and 0.051 mm as
+an "absolute limit, avoid if possible"; it offers 12 um copper on double-sided flex only, 18 um
+on single-sided. A slot of 0.05 mm is therefore at the limit of such a shop. A comb **on both
+sides of one film** needs no such slot (12 um copper on each side of a 25 um film, the second
+layer 0.093 mm in front of the wire copper, in the room the re-issue gives the screen):
+
+| fingers / slots, mm, both layers | one layer alone | two, fingers aligned | two, fingers over the slots | mean over the offset | Q loss, 2 x 12 um |
+|---|---|---|---|---|---|
+| **0.075 / 0.075** (the regular rule) | 4.0 % | **1.3 %** | 0.2 % | 0.7 % | **3.3 %** |
+| 0.10 / 0.10 | 5.3 % | 2.3 % | 0.2 % | 1.2 % | 5.6 % |
+| 0.10 / 0.075 | 4.5 % | 1.7 % | 0.2 % | 0.9 % | 6.4 % |
+
+Two layers of 0.075 mm fingers pass 1.3 % of the charge at the worst offset between the two
+sides, so their registration does not matter, and they cost 3.3 % of Q for the fingers (twice the
+loss of one layer; the bus is not in it).
 
 **Reference coil** (tuned on the station card, amplifier of 1 nV per root hertz, 2.70 MHz):
 
@@ -156,7 +178,9 @@ second already.
 
 1. REQ-SAF-005 is kept by the screen. The two series capacitors are a measure for reception. The
    screen ground is doubled, because its loss takes the current above the limit.
-2. The comb: fingers 0.10 mm or less, slots 0.05 mm or less, copper 12 um or less.
+2. The comb: on both sides of one film of 25 um, fingers and slots of 0.075 mm (0.08 mm at most),
+   copper 12 um, the two layers joined at the ground bus; no rule for the offset between the
+   sides. A comb in one layer needs slots of 0.05 mm, which is a shop's limit.
 3. The series capacitors of a card are unequal, in the ratio of the electrical zero, and the pair
    is trimmed on the bench with the injected tone: 2 % holds over the slice band.
 4. The reference coil is tuned, about 20 mm across, with a noise-equivalent field of 3.3 fT per

@@ -17,8 +17,10 @@ at the four depth stations:
      a gradient edge induces in the receive path
   E  the protocol that follows: echo spacing, SNR per root second, margin to REQ-SEQ-004, gain of
      damping (REQ-SEQ-010), average RF power, with the protocol search of the chief check c1
+  F  what the result depends on: the share of the power limit a protocol plans, the stack that the
+     other part of update 2 chose, a coil at the lowest Q the basis allows, the source resistance
 
-Run:   python studies/design_basis/update_2/electrical/s1_ringdown/run.py            about 12 min, one thread
+Run:   python studies/design_basis/update_2/electrical/s1_ringdown/run.py            about 25 min, one thread
        python studies/design_basis/update_2/electrical/s1_ringdown/run.py --quick    under a minute: 10 mm station, coarse time step
        python studies/design_basis/update_2/electrical/s1_ringdown/run.py --check    full run compared with the stored results.json
 Nothing here has been built or measured.
@@ -63,9 +65,15 @@ RES_FRAC = b["rf_ringdown_residual_max_ratio"]
 DERATE = b["perf_derating_fraction"]
 T_PRE = b["rx_preamp_noise_temperature_budget_K"]
 P_PEAK = b["rf_peak_power_min_W"]
-P_AVG = b["rf_average_power_limit_W"]
-P_AVG_LONG = b["rf_average_power_limit_long_session_W"]
+# share of the average-power limit in force that a protocol plans (REQ-RFC-011): the calculator counts the refocusing pulses only, and
+# the re-issue keeps the excitation pulse and the tolerance of the power trip inside the limit by this share.  The protocols here and
+# the head table of the basis are found under one rule; the check against the rows that c1 recorded shows that it is the same one.
+PLAN = float(b.get("rf_average_power_protocol_max_fraction", 1.0))
+P_AVG = PLAN * b["rf_average_power_limit_W"]
+P_AVG_LONG = PLAN * b["rf_average_power_limit_long_session_W"]
 DUTY_MAX = b["rf_duty_max_fraction"]
+SHARE_TRIP = 0.95                       # share of the limit that leaves room for a power trip that acts within 5 % of its set value
+WIRE_ENV, FOIL_ENV = 1.17e-3, 5.67e-3   # stack of the other part of update 2 (U2-ENV-02): wire centre and foil behind the skin
 ACCEPT = b["perf_snr_per_root_second_acceptance_min"]
 C1_ROWS = c1_res["cassettes"]["8x8x1"]["B_one_frequency_passive"]
 T_ACQ = [r["t_acq_us"] * 1e-6 for r in C1_ROWS]
@@ -74,6 +82,9 @@ STS = fe.stations(b)
 DEPTHS = [st["depth_mm"] for st in STS]
 SEL = [1] if QUICK else [0, 1, 2, 3]
 rec.input("output resistance of a blanked amplifier, ohm", R_OPEN, "E: class AB stage without bias, as in S04")
+rec.input("share of the average-power limit that a protocol plans", PLAN, "rf_average_power_protocol_max_fraction of the re-issue (1 if the basis has no such key)")
+rec.input("share of the power limit with room for the tolerance of the trip", SHARE_TRIP, "alternative that c1 computes for information (register row REV 15 of the re-issue)")
+rec.input("wire centre and RF foil behind the skin in the stack of the other part of update 2, m", [WIRE_ENV, FOIL_ENV], "studies/design_basis/update_2/envelope/changes.yaml, U2-ENV-02")
 rec.input("acquisition window of one echo per station, s", T_ACQ, "c1 of the re-issue, B_one_frequency_passive, t_acq_us")
 rec.input("tissue part of the coil resistance per station, ohm (310 K)", R_BODY, "c1 of the re-issue, R_terms_mohm.tissue")
 
@@ -205,9 +216,12 @@ def shape(d, st, t_p, v, brake_ratio=None, tb=None):
     kf, wf, _ = bl.shape_factor(e90, e180, t_p, bl.noise_weight_basis(t_p, st["f0"], st["q"], T_PRE), bl.T_COIL + T_PRE)
     i_d1 = np.abs(line_current(r180, d)) / d["n_d1"]
     tt = r180["sol"]["t"]
+    te_i, a_i = r180["env_t_i_coil"], np.abs(r180["env_i_coil"])
+    energy = float(np.sum(0.25 * (a_i[1:] ** 2 + a_i[:-1] ** 2) * np.diff(te_i)) * st["r_tot"])          # joule into the coil, pulse, brake and decay
     return dict(tank_factor=float(kf), slice_width_relative=float(wf), flip_180_deg=math.degrees(bl.flip_angle_on_resonance(e180)),
                 flip_90_deg=math.degrees(bl.flip_angle_on_resonance(e90)), coil_current_peak_A=pm["i_peak"], tank_voltage_peak_V=pm["v_tank_peak"],
                 power_into_coil_peak_W=0.5 * float(np.max(np.abs(r180["env_i_coil"]))) ** 2 * st["r_tot"],
+                energy_into_coil_over_the_rectangle=energy / (st["p_model"] * (st["t180"] / t_p) ** 2 * t_p),
                 amplifier_power_into_50_ohm_W=(v * 50.0 / (d["pa_r_on"] + 50.0)) ** 2 / 100.0, source_emf_V=v, brake_length_180_s=tb, brake_length_90_s=tb90,
                 d1_peak_per_package_over_rating=float(i_d1.max() / pt.BAV99["ifrm_A"]),
                 d1_peak_during_the_brake_over_rating=float(i_d1[tt > t_p].max() / pt.BAV99["ifrm_A"]) if brake_ratio else None,
@@ -288,8 +302,9 @@ rec.validate("reverse voltage of the PIN model against the data-sheet minimum, w
 col8, _ = c1.plate(8)
 COIL = c1.make_coil()
 c1.COIL = COIL
-LIM_BASE = dict(n_slices_max=1, eta_diff=c1.IN.DIFFUSION_FACTOR_SNR, p_avg=c1.IN.RF_AVERAGE_POWER_W, p_peak=c1.IN.RF_PEAK_POWER_W, t_pre=c1.IN.PREAMP_NOISE_BUDGET_K)
+LIM_BASE = dict(n_slices_max=1, eta_diff=c1.IN.DIFFUSION_FACTOR_SNR, p_avg=PLAN * c1.IN.RF_AVERAGE_POWER_W, p_peak=c1.IN.RF_PEAK_POWER_W, t_pre=c1.IN.PREAMP_NOISE_BUDGET_K)
 PROBE = ss.Probe(c1.mg.b0_of(col8), COIL, "8x8x1")
+PROBE_ENV = ss.Probe(c1.mg.b0_of(col8), c1.make_coil(wire_centre=WIRE_ENV, foil_front=FOIL_ENV, name="stack of the other part of update 2"), "8x8x1")
 if not QUICK:                                              # the search of c1 over its 53 pulse lengths; the quick run keeps the check further down
     depths_all = tuple(c1.DEPTHS)
     c1.DEPTHS = tuple(DEPTHS[k] for k in SEL)
@@ -303,10 +318,12 @@ rec.validate("the operating points of c1 are those the design basis prints (SNR 
              b["perf_snr_per_root_second_model"][1], 1e-3, "perf_snr_per_root_second_model")
 
 
-def protocol(k, t_p, dead, tank_factor, power_scale, p_avg=P_AVG, t_pre=T_PRE):
-    """Best protocol of the calculator of c1 for one pulse length, a fixed dead time and a pulse that needs power_scale x the rectangle's power."""
+def protocol(k, t_p, dead, tank_factor, power_scale, p_avg=P_AVG, t_pre=T_PRE, brake=(0.0, 0.0), probe=None):
+    """Best protocol of the calculator of c1 for one pulse length, a fixed dead time and a pulse that needs power_scale x the rectangle's power.
+
+    brake: lengths of the brake burst after a 180 and after a 90 degree pulse; the amplifier delivers power during both, so they count in its duty."""
     lim = ss.Limits(**dict(LIM_BASE, p_avg=p_avg, p_peak=LIM_BASE["p_peak"] / power_scale, n_tau=0.0, t_fix=dead, t_pre=t_pre))
-    r = ss.sequence_optimum(PROBE, DEPTHS[k] * 1e-3, "muscle", lim, t180_list=np.array([t_p]), full_output=True)
+    r = ss.sequence_optimum(probe or PROBE, DEPTHS[k] * 1e-3, "muscle", lim, t180_list=np.array([t_p]), full_output=True)
     rows = r.pop("rows", [])
     if not rows:
         return None
@@ -316,8 +333,13 @@ def protocol(k, t_p, dead, tank_factor, power_scale, p_avg=P_AVG, t_pre=T_PRE):
     tf = c1.train_decay_s("free_fluid", r["grad"], row["te"], r["b0"])
     return dict(snr_rt_s=snr, snr_rt_s_derated=snr * DERATE, time_to_snr20_s=(20.0 / (snr * DERATE)) ** 2, echo_spacing_s=row["te"], echoes=row["n_echo"],
                 repetition_s=row["tr"], acquisition_window_s=row["t_acq"], average_power_W=row["p_avg"], pulse_length_s=t_p, dead_time_s=dead,
-                tank_factor=tank_factor, duty_fraction=(row["n_echo"] + 0.5) * t_p / row["tr"],
+                tank_factor=tank_factor, duty_fraction=((row["n_echo"] + 0.5) * t_p + row["n_echo"] * brake[0] + brake[1]) / row["tr"],
                 gradient_times_echo_spacing_T_s_per_m=abs(r["grad"]) * row["te"], fluid_over_muscle=tf / tm, margin_over_acceptance=snr * DERATE / ACCEPT[k] - 1.0)
+
+
+def brake_of(row_tx):
+    """Brake lengths after the 180 and the 90 degree pulse of a transmit row (0 without a brake)."""
+    return (row_tx["brake_length_180_s"] or 0.0, row_tx["brake_length_90_s"] or 0.0)
 
 
 for k in SEL:
@@ -362,7 +384,7 @@ for k in SEL:
         """The pulse length of this mode that gives the best SNR within the peak power (dead time taken as given)."""
         best = None
         for lf, row in tx[mode].items():
-            p = protocol(k, row["pulse_length_s"], dead, row["tank_factor"], row["power_over_rectangle"])
+            p = protocol(k, row["pulse_length_s"], dead, row["tank_factor"], row["power_over_rectangle"], brake=brake_of(row))
             if p and (best is None or p["snr_rt_s"] > best[1]["snr_rt_s"]):
                 best = (lf, p)
         return best
@@ -404,13 +426,18 @@ for k in SEL:
             row.update(pin_reverse_voltage_peak_per_diode_V=float(-vy.min() / sw["n_pin"]),
                        pin_voltage_over_derated_rating=float(-vy.min() / sw["n_pin"] / (pt.MA4P7470F["voltage_derating"] * DATA_SHEET["reverse_voltage_abs_max_V"])),
                        damper_noise_K=float(rn["groups"].get("damper", [0.0])[0]))
-        row["protocol"] = protocol(k, row_tx["pulse_length_s"], row["dead_time_s"], row_tx["tank_factor"], row_tx["power_over_rectangle"])
-        row["protocol_long_session_power"] = protocol(k, row_tx["pulse_length_s"], row["dead_time_s"], row_tx["tank_factor"], row_tx["power_over_rectangle"], p_avg=P_AVG_LONG)
+        br_ = brake_of(row_tx)
+        row["protocol"] = protocol(k, row_tx["pulse_length_s"], row["dead_time_s"], row_tx["tank_factor"], row_tx["power_over_rectangle"], brake=br_)
+        row["protocol_long_session_power"] = protocol(k, row_tx["pulse_length_s"], row["dead_time_s"], row_tx["tank_factor"], row_tx["power_over_rectangle"], p_avg=P_AVG_LONG, brake=br_)
+        row["protocol_with_room_for_the_power_trip"] = protocol(k, row_tx["pulse_length_s"], row["dead_time_s"], row_tx["tank_factor"], row_tx["power_over_rectangle"],
+                                                                p_avg=SHARE_TRIP * b["rf_average_power_limit_W"], brake=br_)
+        row["protocol_in_the_stack_of_the_other_part"] = protocol(k, row_tx["pulse_length_s"], row["dead_time_s"], row_tx["tank_factor"], row_tx["power_over_rectangle"],
+                                                                  p_avg=SHARE_TRIP * b["rf_average_power_limit_W"], brake=br_, probe=PROBE_ENV)
         # the same protocol held at the duty limit of the amplifier (REQ-ELE-003): the duty is proportional to the average power
         pr = row["protocol"]
         if pr and pr["duty_fraction"] > DUTY_MAX:
             row["protocol_at_the_duty_limit"] = protocol(k, row_tx["pulse_length_s"], row["dead_time_s"], row_tx["tank_factor"], row_tx["power_over_rectangle"],
-                                                         p_avg=pr["average_power_W"] * DUTY_MAX / pr["duty_fraction"] * 0.999)
+                                                         p_avg=pr["average_power_W"] * DUTY_MAX / pr["duty_fraction"] * 0.999, brake=br_)
         else:
             row["protocol_at_the_duty_limit"] = pr
         dead[name] = row
@@ -627,6 +654,9 @@ summary = {n: dict(dead_time_us=[None if v is None else round(v * 1e6, 1) for v 
                    receiver_K=[None if v is None else round(v, 1) for v in col(n, "t_rx_K")],
                    pulse_length_us=[None if v is None else round(v * 1e6, 2) for v in col(n, "pulse_length_s")],
                    snr_long_session=[None if v is None else round(v, 3) for v in col(n, "protocol_long_session_power", "snr_rt_s_derated")],
+                   snr_with_room_for_the_power_trip=[None if v is None else round(v, 3) for v in col(n, "protocol_with_room_for_the_power_trip", "snr_rt_s_derated")],
+                   snr_in_the_stack_of_the_other_part_with_room_for_the_power_trip=[None if v is None else round(v, 3)
+                                                                                    for v in col(n, "protocol_in_the_stack_of_the_other_part", "snr_rt_s_derated")],
                    snr_at_the_duty_limit=[None if v is None else round(v, 3) for v in col(n, "protocol_at_the_duty_limit", "snr_rt_s_derated")],
                    duty_at_the_duty_limit=[None if v is None else round(v, 5) for v in col(n, "protocol_at_the_duty_limit", "duty_fraction")]) for n in names}
 ref_basis = [C1_ROWS[k]["snr_rt_s_derated"] for k in SEL]
@@ -635,6 +665,9 @@ for n in names:
     summary[n]["snr_over_the_passive_model_of_the_basis"] = [None if v is None else round(v / r, 3) for v, r in zip(s, ref_basis)]
     sp = summary["passive, amplifier stays matched"]["snr_rt_s_derated"]
     summary[n]["snr_over_the_simulated_passive_build"] = [None if v is None else round(v / r, 3) for v, r in zip(s, sp)]
+CHOSEN = names[-1] if not QUICK else "feedback damping and brake burst, amplifier stays matched"
+assert QUICK or CHOSEN.startswith("feedback damping and brake burst at half amplitude")
+rec.output("chosen_circuit", CHOSEN)
 rec.note("The SNR figures use the receiver temperature of the SNR table of the basis (rx_preamp_noise_temperature_budget_K), not the simulated one, "
          "so that they compare with that table; the simulated receiver temperatures are listed per build.")
 rec.output("stations_mm", [DEPTHS[k] for k in SEL])
@@ -642,6 +675,54 @@ rec.output("summary", summary)
 rec.output("basis_passive_model", dict(dead_time_us=[C1_ROWS[k]["t_dead_us"] for k in SEL], echo_spacing_us=[C1_ROWS[k]["te_us"] for k in SEL],
                                        snr_rt_s_derated=ref_basis, acceptance_planning_threshold=[ACCEPT[k] for k in SEL],
                                        damped_model_q_over_4_10us_snr_rt_s=[c1_res["cassettes"]["8x8x1"]["B_one_frequency_Q_over_4_transient_10us"][k]["snr_rt_s"] for k in SEL]))
+
+# ====================================================================================================== F: what the result depends on
+rec.say("F dependence on the coil Q and on the source resistance")
+
+
+class LossyCoil(c1.CorrectedCoil):
+    """The coil of c1 with extra series resistance, so that its Q is q_wanted at every frequency (a coil as built with more loss)."""
+    q_wanted = float(b["coil_q_min"])
+
+    def resistances(self, f, *a, **kw):
+        r = super().resistances(f, *a, **kw)
+        w = 2 * math.pi * f
+        total = w * r["L"] / self.q_wanted
+        return dict(r, R_circ=r["R_circ"] + total - r["R_total"], R_total=total, Q=self.q_wanted, Q_unloaded=w * r["L"] / (total - r["R_body"]))
+
+
+coil_low = c1.make_coil(name="coil at the lowest Q of the basis")
+coil_low.__class__ = LossyCoil
+low_q = {}
+depths_all = tuple(c1.DEPTHS)
+for k in ([] if QUICK else SEL):
+    c1.DEPTHS = (DEPTHS[k],)
+    dead_k = out_dead[str(DEPTHS[k])][CHOSEN]["dead_time_s"]
+    lim_2 = dict(LIM_BASE, n_tau=0.0, t_fix=dead_k)
+    rows_q = dict(passive_low_q=c1.operating_points(col8, "8x8x1", LIM_BASE, coil=coil_low)[1][0],
+                  build_2_model_q=c1.operating_points(col8, "8x8x1", lim_2)[1][0], build_2_low_q=c1.operating_points(col8, "8x8x1", lim_2, coil=coil_low)[1][0])
+    pick_ = lambda r: dict(snr_rt_s_derated=r["snr_rt_s_derated"], pulse_length_s=r["t180_us"] * 1e-6, peak_power_W=r["p_peak_W"], average_power_W=r["p_avg_W"],  # noqa: E731
+                           dead_time_s=r["t_dead_us"] * 1e-6)
+    low_q[str(DEPTHS[k])] = dict({n: pick_(r) for n, r in rows_q.items()},
+                                 passive_snr_over_the_model_q=rows_q["passive_low_q"]["snr_rt_s"] / C1_ROWS[k]["snr_rt_s"],
+                                 build_2_snr_over_the_model_q=rows_q["build_2_low_q"]["snr_rt_s"] / rows_q["build_2_model_q"]["snr_rt_s"])
+    v_ = low_q[str(DEPTHS[k])]
+    rec.say(f"  {DEPTHS[k]} mm, coil Q {LossyCoil.q_wanted:.0f}: passive x {v_['passive_snr_over_the_model_q']:.2f}, build 2 x {v_['build_2_snr_over_the_model_q']:.2f} "
+            f"(pulse {v_['build_2_low_q']['pulse_length_s'] * 1e6:.1f} us)")
+c1.DEPTHS = depths_all
+rec.output("coil_at_the_lowest_q", low_q)
+rec.note("The rows of 'coil_at_the_lowest_q' use the tank-shape model of c1 (no brake) and, for build 2, the simulated dead time of the chosen circuit at the model Q: "
+         "they are ratios between two coils, not further operating points.")
+loaded = {}
+for k in SEL:
+    st = STS[k]
+    rows_r = {}
+    for r_pa in (26.0, 45.0, 50.0, 75.0, 100.0):
+        tm_ = fe.tx_metrics(fe.design(st, **base(k), pa_r_on=r_pa))
+        rows_r[f"{r_pa:.0f} ohm"] = dict(loaded_q_over_q=tm_["q"] / st["q"], transmit_resonance_minus_station_Hz=tm_["f"] - st["f0"])
+    loaded[str(DEPTHS[k])] = rows_r
+rec.output("loaded_q_during_the_pulse", loaded)
+rec.say("  loaded Q over Q: " + "; ".join(f"{r_}: " + " / ".join(f"{loaded[str(DEPTHS[k])][r_]['loaded_q_over_q']:.3f}" for k in SEL) for r_ in loaded[str(DEPTHS[SEL[0]])]))
 
 # ====================================================================================================== figures
 if not QUICK and not rec.check:

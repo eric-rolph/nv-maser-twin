@@ -14,8 +14,10 @@ imported.  With the numbers of the re-issue DB-2026-12-29-R1:
   D  the reference coil with its own resistance solved, tuned and not tuned: noise-equivalent field
   E  T-V16: what an injected tone reads on a sound head and on heads with one measure missing, under
      three pass rules
+  F  the way of the ground current: what a lead in front of and behind the RF foil couples into the coil
+  G  what the head's own pulses radiate, and which station lies in a band where that is not allowed
 
-Run:   python studies/design_basis/update_2/electrical/s4_screen_balance/run.py            about 2 min, one thread
+Run:   python studies/design_basis/update_2/electrical/s4_screen_balance/run.py            about 10 min, one thread
        python studies/design_basis/update_2/electrical/s4_screen_balance/run.py --quick    under a minute
        python studies/design_basis/update_2/electrical/s4_screen_balance/run.py --check    full run compared with results.json
 Nothing here has been built or measured.
@@ -193,10 +195,112 @@ def leak_of(pitch, width, gap, d_body, n_pair):
     return l1 + (l1 - l0) * n0 / (n1 - n0)
 
 
+def period_nodes(pitch, layers, n):
+    """Mesh lines over one period with a line on every finger edge: about n cells, at least four between two edges,
+    closer together at the edges.  (With equal cells a finger width that is no multiple of a cell is rounded: that
+    cost a finger of 0.075 mm at a pitch of 0.175 mm a tenth of its width in the first version of this study.)"""
+    cuts = [0.0, pitch]
+    for width, centre, _ in layers:
+        if width > 0.0:
+            cuts += [(centre - 0.5 * width) % pitch, (centre + 0.5 * width) % pitch]
+    cuts = np.unique(np.round(np.array(cuts) / pitch, 9)) * pitch
+    out = [0.0]
+    for a, c in zip(cuts[:-1], cuts[1:]):
+        m = max(4, int(round(n * (c - a) / pitch)))
+        t = np.linspace(0.0, 1.0, m + 1)[1:]
+        out.extend(a + (c - a) * (0.35 * t + 0.65 * 0.5 * (1.0 - np.cos(math.pi * t))))
+    return np.array(out)
+
+
+def comb_leak_layers(pitch, layers, d_body, to_wire, n_x, wire_radius, half_span, n_y=40):
+    """Share of the wire's charge that passes a comb of one or two copper layers (finite elements, trilinear bricks).
+
+    One finger period in x with periodic ends, so that the fingers of the second layer may sit anywhere against those of
+    the first.  y: across the wire, from its axis to half the turn pitch (mirror planes).  z: 0 at the body (grounded),
+    first layer at -d_body.  layers: [(finger width, centre in x, distance behind the first layer), ...]; the wire surface
+    lies to_wire behind the first layer.  Method of `eslib.comb_leak` of S03, which has one layer and half a period."""
+    from scipy.sparse import coo_matrix, diags
+    from scipy.sparse.linalg import cg
+    from skfem import Basis, ElementHex1, MeshHex
+    from skfem.models.poisson import laplace
+
+    xs = period_nodes(pitch, layers, 4 * n_x)
+    y_fine = np.linspace(0.0, 1.2 * wire_radius, n_y // 2 + 1)
+    ys = np.concatenate([y_fine, np.geomspace(y_fine[-1], half_span, n_y - n_y // 2 + 1)[1:]])
+    zc = -d_body - to_wire - wire_radius
+
+    def toward(a0, a1, m, beta):
+        return a0 + (a1 - a0) * np.sinh(beta * np.linspace(0, 1, m + 1)) / math.sinh(beta)
+
+    planes = sorted({0.0} | {float(dz) for _, _, dz in layers})
+    zs = [toward(-d_body, 0.0, 2 * n_x, 3.0)]                                # first layer to body, clustered at the layer
+    for a_, b_ in zip(planes[:-1], planes[1:]):
+        zs.append(np.linspace(-d_body - a_, -d_body - b_, max(4, n_x // 2) + 1))
+    zs.append(toward(-d_body - planes[-1], -d_body - to_wire, n_x, 2.0))      # last layer to the wire surface
+    rest = 2.6 * wire_radius
+    zs.append(-d_body - to_wire - rest * np.sinh(2.2 * np.linspace(0, 1, 3 * n_x + 1)[1:]) / math.sinh(2.2))
+    mesh = MeshHex.init_tensor(xs, ys, np.unique(np.round(np.concatenate(zs), 12)))
+    basis = Basis(mesh, ElementHex1(), intorder=3)
+    k = laplace.assemble(basis).tocsr()
+    x, y, z = mesh.p
+    tol = 1e-9 * pitch
+    # periodic ends: a node at x = pitch is the node at x = 0 with the same y and z
+    key = {(round(float(b_), 12), round(float(c_), 12)): i for i, (a_, b_, c_) in enumerate(zip(x, y, z)) if abs(a_) < tol}
+    rep = np.arange(len(x))
+    for i in np.flatnonzero(np.abs(x - pitch) < tol):
+        rep[i] = key[(round(float(y[i]), 12), round(float(z[i]), 12))]
+    keep = np.flatnonzero(rep == np.arange(len(x)))
+    col = np.full(len(x), -1)
+    col[keep] = np.arange(len(keep))
+    proj = coo_matrix((np.ones(len(x)), (np.arange(len(x)), col[rep])), shape=(len(x), len(keep))).tocsr()
+    kr = (proj.T @ k @ proj).tocsr()
+    body = np.abs(z) < 1e-12
+    src = y**2 + (z - zc) ** 2 <= wire_radius**2 * (1 + 1e-9)
+
+    def solve(with_fingers):
+        fixed = body | src
+        if with_fingers:
+            for width, centre, dz in layers:
+                if width <= 0.0:                                              # a plane of the mesh without copper
+                    continue
+                dist = np.abs((x - centre + 0.5 * pitch) % pitch - 0.5 * pitch)
+                fixed = fixed | ((np.abs(z + d_body + dz) < 1e-12) & (dist <= 0.5 * width + tol))
+        u = np.where(src, 1.0, 0.0)
+        d_red = np.unique(col[rep[np.flatnonzero(fixed)]])
+        free = np.setdiff1d(np.arange(len(keep)), d_red)
+        u_red = u[keep]
+        rhs = -(kr[free][:, d_red] @ u_red[d_red])
+        a_ff = kr[free][:, free]
+        sol, info = cg(a_ff, rhs, rtol=1e-10, maxiter=60000, M=diags(1.0 / a_ff.diagonal()))
+        if info != 0:
+            raise RuntimeError("conjugate gradients did not converge")
+        u_red[free] = sol
+        return abs(float((k[np.flatnonzero(body)] @ (proj @ u_red)).sum()))  # flux into the body nodes of the whole period
+
+    return solve(True) / solve(False)
+
+
+def leak_layers(pitch, layers, d_body, to_wire, n_pair):
+    """The same, extrapolated in the cell size as `leak_of`."""
+    n0, n1 = n_pair
+    kw = dict(wire_radius=0.5 * b["coil_wire_diameter_m"], half_span=HALF_SPAN)
+    l0, l1 = (comb_leak_layers(pitch, layers, d_body, to_wire, n, **kw) for n in (n0, n1))
+    return l1 + (l1 - l0) * n0 / (n1 - n0)
+
+
 HALF_SPAN = 0.5 * (b["coil_radius_outer_m"] - b["coil_radius_inner_m"]) / (b["coil_turns_count"] - 1)
 LEAK_MESH = (6, 9) if QUICK else (10, 15)
 rec.validate("charge passed by the comb of S03 (9 um, 0.10 mm fingers at 0.20 mm) in its own geometry", leak_of(0.20 * mm, 0.10 * mm, 0.08 * mm, 0.62 * mm, LEAK_MESH),
              ref_row["charge_leak_fraction"], 0.02, "record of S03 (finer mesh)")
+LAYER_MESH = (6, 8) if QUICK else (8, 12)
+rec.validate("the comb solver of this study (whole period, periodic ends) with one layer against the solver of S03, fingers 0.10 mm at 0.20 mm",
+             leak_layers(0.20 * mm, [(0.10 * mm, 0.0, 0.0)], 0.62 * mm, 0.08 * mm, LAYER_MESH), leak_of(0.20 * mm, 0.10 * mm, 0.08 * mm, 0.62 * mm, LEAK_MESH), 0.03,
+             "eslib.comb_leak of S03 in the same geometry (half period with mirror planes, cells clustered at the finger edge)")
+rec.validate("the same solver: a second plane of the mesh without copper changes nothing",
+             comb_leak_layers(0.20 * mm, [(0.10 * mm, 0.0, 0.0), (0.0, 0.1 * mm, 0.037 * mm)], 0.62 * mm, 0.08 * mm, LAYER_MESH[0], wire_radius=0.5 * b["coil_wire_diameter_m"],
+                              half_span=HALF_SPAN) / comb_leak_layers(0.20 * mm, [(0.10 * mm, 0.0, 0.0)], 0.62 * mm, 0.08 * mm, LAYER_MESH[0],
+                                                                      wire_radius=0.5 * b["coil_wire_diameter_m"], half_span=HALF_SPAN), 1.0, 2e-2,
+             "the same mesh family without the second plane")
 x_grating = es.grating_leak(0.3 * mm, 0.15 * mm, 1.0 * mm, 1.0 * mm)
 rec.validate("Maxwell's grating formula as S03 codes it, against its closed form", x_grating,
              (0.3 * mm / (2 * math.pi) * math.log(1.0 / math.sin(math.pi * 0.25))) / (0.3 * mm / (2 * math.pi) * math.log(1.0 / math.sin(math.pi * 0.25)) + 0.5 * mm), 1e-9,
@@ -235,6 +339,13 @@ worst = lambda key, feed: max(tableA[str(d_)]["feeds"][feed][key] for d_ in DEPT
 F_GA = "two series capacitors, amplifier with one grounded pole, equal"
 rec.output("worst_station", {feed: {key: worst(key, feed) for key in tableA["10"]["feeds"][feed]} for feed in tableA["10"]["feeds"]})
 rec.output("leak_that_keeps_the_limit_single_ended_at_the_power_bound", LIMIT_A / max(current(st, "single-ended, outer end hot", power=P_MAX) for st in STS))
+
+# what the grounded screen adds across the tank: the coil is measured, and the card cut, with the screen in place
+C_BAL = float(np.sum(C_TS * (X_TURN - X_BAR) ** 2))
+C_SE = float(np.sum(C_TS * X_TURN**2))
+rec.output("capacitance_of_the_screen_across_the_tank", dict(
+    balanced_F=C_BAL, single_ended_F=C_SE, shift_of_the_resonance_Hz={str(st["depth_mm"]): -0.5 * C_BAL / (st["c_par"] + st["c_ser"]) * st["f0"] for st in STS},
+    note="sum of the turn-to-screen capacitances weighted with the square of the turn potential about the electrical zero; it shifts the tank and is taken up by the card"))
 
 # ====================================================================================================== B: balance in reception
 rec.say("B balance in reception")
@@ -321,6 +432,61 @@ rec.output("comb_geometries", comb)
 rec.output("comb_as_the_re_issue_words_it", dict(slot_m=b["rf_screen_slot_max_m"], pitch_m=b["rf_screen_pitch_max_m"],
                                                 q_loss_fingers_35_um=[r["q_loss"] for r in screen_loss(b["rf_screen_pitch_max_m"] - b["rf_screen_slot_max_m"], b["rf_screen_pitch_max_m"], 35 * um)],
                                                 note="order of magnitude, as S03 says of its own coarse comb: a finger 1.8 mm wide is not thin for the RF flux"))
+
+# A comb on both sides of one flex film.  A shop's regular rule for 12 um copper is 0.076 mm of line and of space (0.051 mm is its
+# stated absolute limit), and it offers 12 um copper on double-sided flex only (capability page of a prototype flex maker, opened
+# 2026-12-29: evidence class L).  Two layers at the regular rule: the fingers of the second layer behind the slots of the first, as
+# far as the registration of the two sides allows, which is why every offset between the two is computed.
+T_CU2, FILM2 = 12 * um, 25 * um
+TO_WIRE2 = b["head_screen_stack_m"] - T_CU2                               # first copper face to the wire copper: the room of the re-issue less the first copper layer
+BEHIND2 = T_CU2 + FILM2                                                   # face of the second copper layer behind the face of the first
+rec.input("double-sided comb: copper, film between the layers, first copper face to the wire copper, m", [T_CU2, FILM2, TO_WIRE2],
+          "copper and core film of a double-sided flex as a prototype maker lists them (L, capability page opened 2026-12-29); room of head_screen_stack_m")
+two = {}
+for finger, slot in ([(0.075, 0.075)] if QUICK else [(0.075, 0.075), (0.075, 0.10), (0.10, 0.10), (0.10, 0.075)]):
+    pitch = (finger + slot) * mm
+    shifts = [0.0, 0.5] if QUICK else [0.0, 0.125, 0.25, 0.375, 0.5]
+    single = leak_layers(pitch, [(finger * mm, 0.0, 0.0)], D_BODY, TO_WIRE2, LAYER_MESH)
+    by_shift = {f"{sh:g}": float(leak_layers(pitch, [(finger * mm, 0.0, 0.0), (finger * mm, sh * pitch, BEHIND2)], D_BODY, TO_WIRE2, LAYER_MESH)) for sh in shifts}
+    vals = list(by_shift.values())
+    mean = float((0.5 * vals[0] + sum(vals[1:-1]) + 0.5 * vals[-1]) / (len(vals) - 1))           # offsets from aligned to half a pitch, trapezoid
+    ql = screen_loss(finger * mm, pitch, T_CU2)
+    q2 = [2 * r["added_ohm"] / (b["coil_resistance_total_ohm"][k] + 2 * r["added_ohm"]) for k, r in enumerate(ql)]
+    two[f"{finger:g} / {slot:g} mm"] = dict(finger_m=finger * mm, slot_m=slot * mm, one_layer_charge_passed=float(single), charge_passed_by_offset_in_pitches=by_shift,
+                                            charge_passed_fingers_aligned=vals[0], charge_passed_fingers_over_slots=vals[-1], charge_passed_mean_over_offsets=mean,
+                                            q_loss_two_layers_12_um=q2, body_current_single_ended_at_the_power_bound_worst_offset_A=max(i_se) * max(vals),
+                                            meets_both_at_every_offset=bool(max(vals) <= b["emi_shield_leakage_max_fraction"] and max(q2) <= b["rf_screen_q_loss_max_fraction"]))
+    rec.say(f"  two layers, fingers {finger:.3f} mm, slots {slot:.3f} mm: one layer passes {single:.2%}; two pass {vals[0]:.2%} aligned, {vals[-1]:.2%} over the slots, "
+            f"{mean:.2%} in the mean; Q loss {max(q2):.1%}")
+rec.output("comb_on_both_sides_of_the_film", two)
+# etching: the maker holds a trace width within 20 % at a fixed pitch (same capability page), so a finger drawn 0.075 mm comes out between 0.060 and 0.090 mm
+etched = {}
+for finger, slot, factor in ([(0.075, 0.10, 1.2)] if QUICK else [(0.075, 0.075, 0.8), (0.075, 0.075, 1.2), (0.075, 0.10, 0.8), (0.075, 0.10, 1.2)]):
+    w_ = finger * factor
+    pitch = (finger + slot) * mm
+    worst_ = float(leak_layers(pitch, [(w_ * mm, 0.0, 0.0), (w_ * mm, 0.0, BEHIND2)], D_BODY, TO_WIRE2, LAYER_MESH))         # aligned fingers are the least favourable offset
+    ql = screen_loss(w_ * mm, pitch, T_CU2)
+    row = dict(finger_m=w_ * mm, slot_m=pitch - w_ * mm, charge_passed_fingers_aligned=worst_,
+               q_loss_two_layers_12_um=[2 * r["added_ohm"] / (b["coil_resistance_total_ohm"][k] + 2 * r["added_ohm"]) for k, r in enumerate(ql)])
+    row["meets_both"] = bool(worst_ <= b["emi_shield_leakage_max_fraction"] and max(row["q_loss_two_layers_12_um"]) <= b["rf_screen_q_loss_max_fraction"])
+    etched[f"drawn {finger:g} / {slot:g} mm, fingers x {factor:g} at the same pitch"] = row
+    rec.say(f"  two layers, {finger:g} / {slot:g} mm drawn, fingers x {factor:g}: passes {worst_:.2%} aligned; Q loss {max(row['q_loss_two_layers_12_um']):.1%}")
+rec.output("comb_on_both_sides_with_the_etching_tolerance", etched)
+rec.input("tolerance of an etched trace width", 0.2, "L: flex capability page of a prototype maker (JLCPCB, opened 2026-12-29): +-20 %")
+# the same combs in the stack that the other part of update 2 chose: thinner cover, winding nearer to the skin, more room for the screen
+COVER_ENV, ROOM_ENV = 0.50 * mm, 0.17 * mm
+rec.input("cover and room of the screen (cover to wire copper) in the stack of the other part of update 2, m", [COVER_ENV, ROOM_ENV],
+          "studies/design_basis/update_2/envelope/changes.yaml, U2-ENV-02 (head_cover_thickness_m, head_screen_stack_m)")
+env = {}
+_f, _s = 0.075, 0.10
+_p = (_f + _s) * mm
+env["both sides, fingers 0.075 mm, slots 0.10 mm, charge passed by offset in pitches"] = {
+    f"{sh:g}": float(leak_layers(_p, [(_f * mm, 0.0, 0.0), (_f * mm, sh * _p, BEHIND2)], COVER_ENV, ROOM_ENV - T_CU2, LAYER_MESH)) for sh in ([0.0] if QUICK else [0.0, 0.25, 0.5])}
+if not QUICK:
+    env["one side, fingers 0.10 mm, slots 0.05 mm, charge passed"] = float(leak_of(0.15 * mm, 0.10 * mm, ROOM_ENV - 9 * um, COVER_ENV, LEAK_MESH))
+rec.output("comb_in_the_stack_of_the_other_part", env)
+rec.say("  stack of the other part: two layers 0.075 / 0.10 mm pass " + ", ".join(f"{v:.2%} at offset {k_}" for k_, v in
+                                                                              env["both sides, fingers 0.075 mm, slots 0.10 mm, charge passed by offset in pitches"].items()))
 
 # ====================================================================================================== D: reference coil
 rec.say("D reference coil")
@@ -474,6 +640,101 @@ rec.output("t_v16_discrimination", {fname: dict(sound_heads_passed=sum(rows[h]["
                                                 faulty_heads_failed_by_the_removal_rule=sum(not rows[h]["passes_40_dB_and_each_removal_costs_3_dB"] for h in faulty),
                                                 sound_heads_passed_by_the_removal_rule=sum(rows[h]["passes_40_dB_and_each_removal_costs_3_dB"] for h in sound),
                                                 faulty_heads_failed_as_written=0) for fname, rows in tv16.items()})
+
+# ====================================================================================================== F: the way of the ground current
+rec.say("F ground current in front of and behind the RF foil")
+D_FOIL = b["rf_shield_behind_coil_m"]
+RADII = np.linspace(b["coil_radius_inner_m"], b["coil_radius_outer_m"], b["coil_turns_count"])
+
+
+def wire_and_turns(offset, height, n=20001):
+    """Mutual inductance of a long straight lead, parallel to the coil plane at `height` above it and `offset` beside its axis, with the turns (H).
+
+    Flux of mu0 I / (2 pi rho) through the disc of each turn, by quadrature across the lead (method of S07)."""
+    total = 0.0
+    for r in RADII:
+        x = (np.arange(n) + 0.5) / n * 2 * r - r
+        f_ = 2 * np.sqrt(r**2 - x**2) * (x - offset) / ((x - offset) ** 2 + height**2)
+        total += 2e-7 * f_.sum() * 2 * r / n
+    return total
+
+
+rec.validate("mutual inductance of a lead in the coil plane 25 mm beside the axis with the turns, no foil, against the closed form (H)", abs(wire_and_turns(0.025, 1e-6)),
+             4e-7 * math.pi * float(np.sum(0.025 - np.sqrt(0.025**2 - RADII**2))), 1e-3, "closed form mu0 (d - sqrt(d^2 - a^2)) for each turn")
+rec.validate("the same with the image of the lead in the foil, against the record of S07 (nH)", 1e9 * abs(wire_and_turns(0.025, 1e-6) - wire_and_turns(0.025, 2 * D_FOIL)),
+             LD["lead in the coil plane, straight, 25 mm beside the axis (outside the winding)"]["mutual_inductance_nH"], 5e-3, "record of S07, lead_dress")
+M_40 = C07["mutual_inductance_pH_between_the_ground_current_and_the_coil_that"][next(k for k in C07["mutual_inductance_pH_between_the_ground_current_and_the_coil_that"] if k.startswith("alone gives the 40"))] * 1e-12
+FOIL_PASSES = R03["rf_field_at_gradient_board_with_foil_over_without"]
+rec.input("share of the coil's field that passes the RF foil (at the gradient board)", FOIL_PASSES, "record of S03, rf_field_at_gradient_board_with_foil_over_without")
+OFFS = np.linspace(0.0, 0.045, 10 if QUICK else 46)
+behind = {}
+for label, h in (("lying on the back of the foil (0.5 mm behind it)", -(D_FOIL + 0.5e-3)), ("behind the magnet (25 mm behind the coil plane)", -25e-3)):
+    m_ = max(abs(wire_and_turns(float(o), h)) for o in OFFS) * FOIL_PASSES           # by reciprocity: the lead links what the coil's field leaves behind the foil
+    behind[label] = dict(largest_mutual_inductance_H=float(m_), rejection_if_it_carries_the_ground_current_dB=40.0 + 20 * math.log10(M_40 / m_))
+front = {label: dict(mutual_inductance_H=v["mutual_inductance_nH"] * 1e-9, rejection_if_it_carries_the_ground_current_dB=40.0 + 20 * math.log10(M_40 / (v["mutual_inductance_nH"] * 1e-9)))
+         for label, v in LD.items()}
+rec.output("way_of_the_ground_current", dict(mutual_inductance_that_leaves_40_dB_H=M_40, in_front_of_the_foil=front, behind_the_foil_at_the_least_favourable_offset=behind,
+                                             note="the magnet, the lining and the housing behind the foil are left out: they lower the coupling further"))
+rec.say("  behind the foil: " + "; ".join(f"{k_}: {v['largest_mutual_inductance_H'] * 1e9:.2f} nH, {v['rejection_if_it_carries_the_ground_current_dB']:.0f} dB" for k_, v in behind.items()))
+
+# ====================================================================================================== G: own emission and the bands
+rec.say("G own emission and the bands of the stations")
+RHO_MAGNET = 1.4e-6
+rec.input("resistivity of the magnet for its eddy currents, ohm m; the plate as one disc of equal area", RHO_MAGNET, "S03 (E); without joints the disc shields more than the real plate")
+R_FOIL_EQ = 0.0765 / math.sqrt(math.pi)                                  # square foil of 76.5 mm (U2-ENV-17) as a disc of equal area
+R_PLATE_EQ = math.sqrt(b["plate_outline_m"][0] * b["plate_outline_m"][1] / math.pi)
+T_FOIL = b["rf_shield_copper_thickness_min_m"]
+
+
+def dipole_per_ampere(f, foil, magnet):
+    """Magnetic dipole moment of the coil with the currents it induces in foil and magnet, per ampere of coil current (ring solver of S03)."""
+    parts = [rf.wire_cells(f"t{k}", float(r), 0.0, 0.5 * b["coil_wire_diameter_m"], rf.skin_depth(f), k, **MESH) for k, r in enumerate(RADII)]
+    if foil:
+        parts.append(rf.sheet_cells("foil", -D_FOIL - 0.5 * T_FOIL, rf.graded_edges(min(26e-3, R_FOIL_EQ), R_FOIL_EQ, 0.5e-3), lambda ff: rf.sheet_impedance_thin(ff, SIG, T_FOIL),
+                                    lambda ff: rf.sheet_odd_resistance(ff, SIG, T_FOIL)))
+    if magnet:
+        parts.append(rf.sheet_cells("magnet", -(b["plate_face_to_skin_m"] - b["coil_wire_centre_to_skin_m"]), rf.graded_edges(26e-3, R_PLATE_EQ, 1.0e-3),
+                                    lambda ff: rf.surface_impedance_layers(ff, [(1.0 / RHO_MAGNET, 1.05, 1.0)])))
+    system = rf.RingSystem(parts)
+    return abs(complex(np.sum(system.solve(f)["I"] * math.pi * system.r**2)))
+
+
+def field_at(m, f, r):
+    """Largest magnetic field of a magnetic dipole m (peak) at the distance r, free space, as the electric field of a plane wave with it (V/m, r.m.s.)."""
+    kr = 2 * math.pi * f / 299792458.0 * r
+    h = m / (4 * math.pi * r**3) * max(2.0 * math.sqrt(1.0 + kr**2), math.sqrt((1.0 - kr**2) ** 2 + kr**2))
+    return 376.730 * h / math.sqrt(2.0)
+
+
+rec.validate("dipole moment of the coil alone per ampere against the area of its turns (m2)", dipole_per_ampere(STS[1]["f0"], False, False), float(np.sum(math.pi * RADII**2)), 0.03,
+             "closed form sum of pi a^2; the solved current sits on the inner side of the wire")
+_kr = 1e-3
+rec.validate("dipole field close to the source against the static axial field of a dipole, 2 m / (4 pi r^3) (V/m as a plane wave)", field_at(1.0, _kr * 299792458.0 / (2 * math.pi), 1.0),
+             376.730 * 2.0 / (4 * math.pi) / math.sqrt(2.0), 1e-5, "closed form")
+LIMIT_30M = 30e-6
+BAND_ISM = [2170e3, 2194e3]
+rec.input("field-strength limit for 1.705 to 30 MHz at 30 m, V/m (quasi-peak); band in which ISM equipment must not be operated, Hz", [LIMIT_30M, BAND_ISM],
+          "L: 47 CFR 15.209 and 47 CFR 18.303 (law.cornell.edu/cfr, opened 2026-12-29); 47 CFR 18.121 leaves section 18.303 in force for magnetic resonance equipment")
+emission = {}
+for k, st in enumerate(STS):
+    m_all, m_foil = dipole_per_ampere(st["f0"], True, True) * st["i_model"], dipole_per_ampere(st["f0"], True, False) * st["i_model"]
+    inside = BAND_ISM[0] - 0.5 * st["slice_bw"] <= st["f0"] <= BAND_ISM[1] + 0.5 * st["slice_bw"]
+    slope = abs(b["plate_gradient_T_per_m"][k]) * b["plate_larmor_Hz"][k] / b["plate_b0_on_axis_T"][k]
+    emission[str(st["depth_mm"])] = dict(dipole_with_foil_and_magnet_A_m2=m_all, dipole_with_foil_only_A_m2=m_foil, field_at_30_m_V_per_m=field_at(m_all, st["f0"], 30.0),
+                                         field_at_30_m_with_foil_only_V_per_m=field_at(m_foil, st["f0"], 30.0), frequency_Hz=st["f0"], slice_in_the_band_or_across_its_edge=bool(inside),
+                                         frequency_per_depth_Hz_per_m=slope)
+rec.output("own_emission_during_a_pulse", dict(stations=emission, limit_at_30_m_V_per_m=LIMIT_30M, note="r.m.s. of the carrier while a pulse lasts, free space, coil current only; the duty of 1 to 3 % lowers "
+                                               "a quasi-peak reading, currents on tether and body are not in it"))
+st4 = STS[3]
+KEEP = [BAND_ISM[0] - 0.5 * st4["slice_bw"], BAND_ISM[1] + 0.5 * st4["slice_bw"]]
+slope4 = emission[str(st4["depth_mm"])]["frequency_per_depth_Hz_per_m"]
+rec.output("frequency_keep_out_of_the_deepest_station", dict(
+    band_Hz=BAND_ISM, slice_bandwidth_Hz=st4["slice_bw"], card_frequencies_not_allowed_Hz=KEEP,
+    nearest_depth_above_the_band_m=st4["depth_mm"] * 1e-3 - (KEEP[1] - st4["f0"]) / slope4, nearest_depth_below_the_band_m=st4["depth_mm"] * 1e-3 + (st4["f0"] - KEEP[0]) / slope4,
+    frequency_at_19p5_mm_Hz=st4["f0"] + 0.5e-3 * slope4, frequency_per_depth_Hz_per_m=slope4))
+rec.say("  field at 30 m while a pulse lasts: " + " / ".join(f"{v['field_at_30_m_V_per_m'] * 1e6:.0f}" for v in emission.values()) + f" uV/m (limit {LIMIT_30M * 1e6:.0f}); inside the closed band: "
+        + ", ".join(f"{d_} mm" for d_, v in emission.items() if v["slice_in_the_band_or_across_its_edge"])
+        + f"; card allowed from {KEEP[1] / 1e3:.0f} kHz up (depth {(st4['depth_mm'] * 1e-3 - (KEEP[1] - st4['f0']) / slope4) * 1e3:.2f} mm) or up to {KEEP[0] / 1e3:.0f} kHz")
 
 # ====================================================================================================== figure
 if not QUICK and not rec.check:

@@ -9,10 +9,10 @@
    "tree": "worktree nv-maser-twin-pkg-basis-reissue",
    "branch": "advance/pkg-basis-reissue",
    "commit": "6122825",
-   "uncommitted_changes_in_the_files_read": false,
+   "uncommitted_changes_in_the_files_read": true,
    "file": "docs/design-basis/design_basis.yaml",
    "basis_id": "DB-2026-12-29-R1",
-   "sha256": "48af78195e7f2393bfb15d3d9992905f2ac6feb9439605f767a53da7e6e31bc5"
+   "sha256": "288b817fcc579c3d9979b1543ba9138dc4de7fd2c3c3aa8344803678d3fc24e5"
   },
   "study S03 (screen and conductor solvers; record of its screen rows and capacitances)": {
    "tree": "worktree nv-maser-twin-pkg-vp-coil",
@@ -29,7 +29,7 @@
   "study S07 (record: capacitance of every turn, rejections, reference coils, injected tone)": {
    "tree": "worktree nv-maser-twin-pkg-vp-env",
    "branch": "advance/pkg-vp-env",
-   "commit": "9622b04",
+   "commit": "617876e",
    "uncommitted_changes_in_the_files_read": false,
    "folder": "studies/validation/S07_interference",
    "sha256": {
@@ -39,7 +39,7 @@
   "study S04 (stations, section values)": {
    "tree": "this repository",
    "branch": "advance/pkg-basis-update-2b",
-   "commit": "45e91b9",
+   "commit": "3350745",
    "uncommitted_changes_in_the_files_read": false,
    "folder": "studies/validation/S04_txrx_chain",
    "sha256": {
@@ -98,6 +98,28 @@
    "source": "head_cover_thickness_m; head_screen_stack_m less the 35 um it allows for copper"
   },
   {
+   "name": "double-sided comb: copper, film between the layers, first copper face to the wire copper, m",
+   "value": [
+    1.2e-05,
+    2.4999999999999998e-05,
+    0.000118
+   ],
+   "source": "copper and core film of a double-sided flex as a prototype maker lists them (L, capability page opened 2026-12-29); room of head_screen_stack_m"
+  },
+  {
+   "name": "tolerance of an etched trace width",
+   "value": 0.2,
+   "source": "L: flex capability page of a prototype maker (JLCPCB, opened 2026-12-29): +-20 %"
+  },
+  {
+   "name": "cover and room of the screen (cover to wire copper) in the stack of the other part of update 2, m",
+   "value": [
+    0.0005,
+    0.00017
+   ],
+   "source": "studies/design_basis/update_2/envelope/changes.yaml, U2-ENV-02 (head_cover_thickness_m, head_screen_stack_m)"
+  },
+  {
    "name": "what the magnetic coupling of the ground current alone would read, dB",
    "value": {
     "ground lead in the coil plane beside the winding (4.9 nH)": 23.45734740232532,
@@ -116,6 +138,27 @@
     "balance": 26.434237092920675
    },
    "source": "this study: the value of S07 at the limit of each measure, less 2 dB for the reading"
+  },
+  {
+   "name": "share of the coil's field that passes the RF foil (at the gradient board)",
+   "value": 0.006463676408206864,
+   "source": "record of S03, rf_field_at_gradient_board_with_foil_over_without"
+  },
+  {
+   "name": "resistivity of the magnet for its eddy currents, ohm m; the plate as one disc of equal area",
+   "value": 1.4e-06,
+   "source": "S03 (E); without joints the disc shields more than the real plate"
+  },
+  {
+   "name": "field-strength limit for 1.705 to 30 MHz at 30 m, V/m (quasi-peak); band in which ISM equipment must not be operated, Hz",
+   "value": [
+    3e-05,
+    [
+     2170000.0,
+     2194000.0
+    ]
+   ],
+   "source": "L: 47 CFR 15.209 and 47 CFR 18.303 (law.cornell.edu/cfr, opened 2026-12-29); 47 CFR 18.121 leaves section 18.303 in force for magnetic resonance equipment"
   }
  ],
  "validation": [
@@ -277,6 +320,26 @@
    "tolerance": 0.02,
    "relative": true,
    "reference": "record of S03 (finer mesh)",
+   "passed": true
+  },
+  {
+   "check": "the comb solver of this study (whole period, periodic ends) with one layer against the solver of S03, fingers 0.10 mm at 0.20 mm",
+   "value": 0.06432242829673004,
+   "expected": 0.0646740260411769,
+   "error": 0.005436459827365685,
+   "tolerance": 0.03,
+   "relative": true,
+   "reference": "eslib.comb_leak of S03 in the same geometry (half period with mirror planes, cells clustered at the finger edge)",
+   "passed": true
+  },
+  {
+   "check": "the same solver: a second plane of the mesh without copper changes nothing",
+   "value": 0.9924269055243458,
+   "expected": 1.0,
+   "error": 0.007573094475654241,
+   "tolerance": 0.02,
+   "relative": true,
+   "reference": "the same mesh family without the second plane",
    "passed": true
   },
   {
@@ -517,6 +580,46 @@
    "tolerance": 0.02,
    "relative": false,
    "reference": "record of S07",
+   "passed": true
+  },
+  {
+   "check": "mutual inductance of a lead in the coil plane 25 mm beside the axis with the turns, no foil, against the closed form (H)",
+   "value": 2.7073776350492036e-08,
+   "expected": 2.707377204497145e-08,
+   "error": 1.5902921024189565e-07,
+   "tolerance": 0.001,
+   "relative": true,
+   "reference": "closed form mu0 (d - sqrt(d^2 - a^2)) for each turn",
+   "passed": true
+  },
+  {
+   "check": "the same with the image of the lead in the foil, against the record of S07 (nH)",
+   "value": 4.873228333946611,
+   "expected": 4.873228333946612,
+   "error": 1.8225668054852436e-16,
+   "tolerance": 0.005,
+   "relative": true,
+   "reference": "record of S07, lead_dress",
+   "passed": true
+  },
+  {
+   "check": "dipole moment of the coil alone per ampere against the area of its turns (m2)",
+   "value": 0.0029674400606147225,
+   "expected": 0.003021819433671682,
+   "error": 0.017995573279799074,
+   "tolerance": 0.03,
+   "relative": true,
+   "reference": "closed form sum of pi a^2; the solved current sits on the inner side of the wire",
+   "passed": true
+  },
+  {
+   "check": "dipole field close to the source against the static axial field of a dipole, 2 m / (4 pi r^3) (V/m as a plane wave)",
+   "value": 42.397041921738385,
+   "expected": 42.39702072323332,
+   "error": 4.999998751152956e-07,
+   "tolerance": 1e-05,
+   "relative": true,
+   "reference": "closed form",
    "passed": true
   }
  ],
@@ -864,6 +967,17 @@
    }
   },
   "leak_that_keeps_the_limit_single_ended_at_the_power_bound": 0.10843624043446273,
+  "capacitance_of_the_screen_across_the_tank": {
+   "balanced_F": 1.4397486864897463e-11,
+   "single_ended_F": 5.863571406126258e-11,
+   "shift_of_the_resonance_Hz": {
+    "5": -3518.786531732951,
+    "10": -2724.4086548207724,
+    "15": -2021.4276905494694,
+    "20": -1451.474689701147
+   },
+   "note": "sum of the turn-to-screen capacitances weighted with the square of the turn potential about the electrical zero; it shifts the tank and is taken up by the card"
+  },
   "balance_in_reception": {
    "5": {
     "two_equal_capacitors": [
@@ -1330,6 +1444,158 @@
     0.7122822797177611
    ],
    "note": "order of magnitude, as S03 says of its own coarse comb: a finger 1.8 mm wide is not thin for the RF flux"
+  },
+  "comb_on_both_sides_of_the_film": {
+   "0.075 / 0.075 mm": {
+    "finger_m": 7.5e-05,
+    "slot_m": 7.5e-05,
+    "one_layer_charge_passed": 0.040216830287893024,
+    "charge_passed_by_offset_in_pitches": {
+     "0": 0.013389666692354626,
+     "0.125": 0.011375944332839396,
+     "0.25": 0.007131584274526959,
+     "0.375": 0.003458128724653406,
+     "0.5": 0.0020474019350431756
+    },
+    "charge_passed_fingers_aligned": 0.013389666692354626,
+    "charge_passed_fingers_over_slots": 0.0020474019350431756,
+    "charge_passed_mean_over_offsets": 0.007421047911429666,
+    "q_loss_two_layers_12_um": [
+     0.03309232343798656,
+     0.029069683043951154,
+     0.024945241767761674,
+     0.021002940625442595
+    ],
+    "body_current_single_ended_at_the_power_bound_worst_offset_A": 0.0012347962856981514,
+    "meets_both_at_every_offset": true
+   },
+   "0.075 / 0.1 mm": {
+    "finger_m": 7.5e-05,
+    "slot_m": 0.0001,
+    "one_layer_charge_passed": 0.045073385563106416,
+    "charge_passed_by_offset_in_pitches": {
+     "0": 0.016844390572032193,
+     "0.125": 0.013845377812735097,
+     "0.25": 0.0077790110757247136,
+     "0.375": 0.0024924925983202343,
+     "0.5": 0.0003152632562486929
+    },
+    "charge_passed_fingers_aligned": 0.016844390572032193,
+    "charge_passed_fingers_over_slots": 0.0003152632562486929,
+    "charge_passed_mean_over_offsets": 0.008174177100230124,
+    "q_loss_two_layers_12_um": [
+     0.028472592139143046,
+     0.025000666062892057,
+     0.021443872268351524,
+     0.01804703681797874
+    ],
+    "body_current_single_ended_at_the_power_bound_worst_offset_A": 0.0015533912375182996,
+    "meets_both_at_every_offset": true
+   },
+   "0.1 / 0.1 mm": {
+    "finger_m": 0.0001,
+    "slot_m": 0.0001,
+    "one_layer_charge_passed": 0.052839207917684115,
+    "charge_passed_by_offset_in_pitches": {
+     "0": 0.0228475245674374,
+     "0.125": 0.01871705312486086,
+     "0.25": 0.010752281866584617,
+     "0.375": 0.004305374530772066,
+     "0.5": 0.0018960123794076029
+    },
+    "charge_passed_fingers_aligned": 0.0228475245674374,
+    "charge_passed_fingers_over_slots": 0.0018960123794076029,
+    "charge_passed_mean_over_offsets": 0.01153661949891001,
+    "q_loss_two_layers_12_um": [
+     0.05603045050704293,
+     0.04945836183136045,
+     0.042649967856105225,
+     0.03607640806607586
+    ],
+    "body_current_single_ended_at_the_power_bound_worst_offset_A": 0.002107000803042974,
+    "meets_both_at_every_offset": false
+   },
+   "0.1 / 0.075 mm": {
+    "finger_m": 0.0001,
+    "slot_m": 7.5e-05,
+    "one_layer_charge_passed": 0.04530489012195385,
+    "charge_passed_by_offset_in_pitches": {
+     "0": 0.016999557810781756,
+     "0.125": 0.014057218355258933,
+     "0.25": 0.008145411271440951,
+     "0.375": 0.00329919466155764,
+     "0.5": 0.0015482732951714478
+    },
+    "charge_passed_fingers_aligned": 0.016999557810781756,
+    "charge_passed_fingers_over_slots": 0.0015482732951714478,
+    "charge_passed_mean_over_offsets": 0.008693934960308531,
+    "q_loss_two_layers_12_um": [
+     0.0636454485461358,
+     0.05621716130476421,
+     0.04851204791009873,
+     0.04106303143695619
+    ],
+    "body_current_single_ended_at_the_power_bound_worst_offset_A": 0.001567700774452434,
+    "meets_both_at_every_offset": false
+   }
+  },
+  "comb_on_both_sides_with_the_etching_tolerance": {
+   "drawn 0.075 / 0.075 mm, fingers x 0.8 at the same pitch": {
+    "finger_m": 6e-05,
+    "slot_m": 8.999999999999999e-05,
+    "charge_passed_fingers_aligned": 0.02681531300649586,
+    "q_loss_two_layers_12_um": [
+     0.017560261563086006,
+     0.015382885510684736,
+     0.013163358299365624,
+     0.011053816725169623
+    ],
+    "meets_both": true
+   },
+   "drawn 0.075 / 0.075 mm, fingers x 1.2 at the same pitch": {
+    "finger_m": 8.999999999999999e-05,
+    "slot_m": 5.9999999999999995e-05,
+    "charge_passed_fingers_aligned": 0.005330730549122482,
+    "q_loss_two_layers_12_um": [
+     0.05514716860634283,
+     0.048615767216810685,
+     0.04186937096527217,
+     0.03537389117614394
+    ],
+    "meets_both": false
+   },
+   "drawn 0.075 / 0.1 mm, fingers x 0.8 at the same pitch": {
+    "finger_m": 6e-05,
+    "slot_m": 0.000115,
+    "charge_passed_fingers_aligned": 0.03499278517935574,
+    "q_loss_two_layers_12_um": [
+     0.01508362915885797,
+     0.013210012317584695,
+     0.011301068188687237,
+     0.009487613016629426
+    ],
+    "meets_both": false
+   },
+   "drawn 0.075 / 0.1 mm, fingers x 1.2 at the same pitch": {
+    "finger_m": 8.999999999999999e-05,
+    "slot_m": 8.5e-05,
+    "charge_passed_fingers_aligned": 0.017959434468763222,
+    "q_loss_two_layers_12_um": [
+     0.04755234921943981,
+     0.04189307668904328,
+     0.03605482098775111,
+     0.03044089355576545
+    ],
+    "meets_both": true
+   }
+  },
+  "comb_in_the_stack_of_the_other_part": {
+   "both sides, fingers 0.075 mm, slots 0.10 mm, charge passed by offset in pitches": {
+    "0": 0.015878624241714035,
+    "0.25": 0.00725928178393476,
+    "0.5": 0.00017651070885075018
+   },
+   "one side, fingers 0.10 mm, slots 0.05 mm, charge passed": 0.017419356062586527
   },
   "reference_coils_with_solved_resistance": {
    "10 mm, 10 turns of 0.2 mm wire at 0.25 mm (the coil of S07)": {
@@ -2204,6 +2470,95 @@
     "sound_heads_passed_by_the_removal_rule": 2,
     "faulty_heads_failed_as_written": 0
    }
+  },
+  "way_of_the_ground_current": {
+   "mutual_inductance_that_leaves_40_dB_H": 7.213154081863394e-10,
+   "in_front_of_the_foil": {
+    "lead in the coil plane, straight, 25 mm beside the axis (outside the winding)": {
+     "mutual_inductance_H": 4.873228333946612e-09,
+     "rejection_if_it_carries_the_ground_current_dB": 23.40616897465391
+    },
+    "lead lying on the foil, 25 mm beside the axis": {
+     "mutual_inductance_H": 6.151275064492863e-10,
+     "rejection_if_it_carries_the_ground_current_dB": 41.38320123393611
+    },
+    "lead across the coil in its plane, 1 mm beside the axis": {
+     "mutual_inductance_H": 2.3403838606689562e-09,
+     "rejection_if_it_carries_the_ground_current_dB": 29.776762296171352
+    },
+    "lead across the coil lying on the foil, 1 mm beside the axis": {
+     "mutual_inductance_H": 4.03717471222853e-10,
+     "rejection_if_it_carries_the_ground_current_dB": 45.04095330136459
+    }
+   },
+   "behind_the_foil_at_the_least_favourable_offset": {
+    "lying on the back of the foil (0.5 mm behind it)": {
+     "largest_mutual_inductance_H": 2.372726587549705e-10,
+     "rejection_if_it_carries_the_ground_current_dB": 49.657550251735785
+    },
+    "behind the magnet (25 mm behind the coil plane)": {
+     "largest_mutual_inductance_H": 7.484382771050856e-11,
+     "rejection_if_it_carries_the_ground_current_dB": 59.67938437989723
+    }
+   },
+   "note": "the magnet, the lining and the housing behind the foil are left out: they lower the coupling further"
+  },
+  "own_emission_during_a_pulse": {
+   "stations": {
+    "5": {
+     "dipole_with_foil_and_magnet_A_m2": 0.005270309038922588,
+     "dipole_with_foil_only_A_m2": 0.006894896725579927,
+     "field_at_30_m_V_per_m": 1.7377021116650224e-05,
+     "field_at_30_m_with_foil_only_V_per_m": 2.2733537087232802e-05,
+     "frequency_Hz": 2936500.0,
+     "slice_in_the_band_or_across_its_edge": false,
+     "frequency_per_depth_Hz_per_m": 45173647.96288241
+    },
+    "10": {
+     "dipole_with_foil_and_magnet_A_m2": 0.009266798247572297,
+     "dipole_with_foil_only_A_m2": 0.012117176324973182,
+     "field_at_30_m_V_per_m": 2.8642365636366227e-05,
+     "field_at_30_m_with_foil_only_V_per_m": 3.745248202324095e-05,
+     "frequency_Hz": 2696500.0,
+     "slice_in_the_band_or_across_its_edge": false,
+     "frequency_per_depth_Hz_per_m": 50114961.31375336
+    },
+    "15": {
+     "dipole_with_foil_and_magnet_A_m2": 0.013018804816359565,
+     "dipole_with_foil_only_A_m2": 0.01701284792258859,
+     "field_at_30_m_V_per_m": 3.745100230884437e-05,
+     "field_at_30_m_with_foil_only_V_per_m": 4.8940606746652835e-05,
+     "frequency_Hz": 2441300.0,
+     "slice_in_the_band_or_across_its_edge": false,
+     "frequency_per_depth_Hz_per_m": 51474218.69550052
+    },
+    "20": {
+     "dipole_with_foil_and_magnet_A_m2": 0.013618707124136828,
+     "dipole_with_foil_only_A_m2": 0.017784207448694307,
+     "field_at_30_m_V_per_m": 3.634885810839547e-05,
+     "field_at_30_m_with_foil_only_V_per_m": 4.746674021480076e-05,
+     "frequency_Hz": 2186000.0,
+     "slice_in_the_band_or_across_its_edge": true,
+     "frequency_per_depth_Hz_per_m": 50285664.19945462
+    }
+   },
+   "limit_at_30_m_V_per_m": 3e-05,
+   "note": "r.m.s. of the carrier while a pulse lasts, free space, coil current only; the duty of 1 to 3 % lowers a quasi-peak reading, currents on tether and body are not in it"
+  },
+  "frequency_keep_out_of_the_deepest_station": {
+   "band_Hz": [
+    2170000.0,
+    2194000.0
+   ],
+   "slice_bandwidth_Hz": 32490.0,
+   "card_frequencies_not_allowed_Hz": [
+    2153755.0,
+    2210245.0
+   ],
+   "nearest_depth_above_the_band_m": 0.019517854633403393,
+   "nearest_depth_below_the_band_m": 0.020641236434147562,
+   "frequency_at_19p5_mm_Hz": 2211142.8320997274,
+   "frequency_per_depth_Hz_per_m": 50285664.19945462
   }
  },
  "decisions": [],
@@ -2214,7 +2569,7 @@
  "all_checks_passed": true,
  "run": {
   "command": "python studies/design_basis/update_2/electrical/s4_screen_balance/run.py",
-  "runtime_s": 65.4,
+  "runtime_s": 399.1,
   "versions": {
    "python": "3.13.17",
    "numpy": "2.4.3",
