@@ -99,7 +99,37 @@ def test_a_head_computed_at_other_stations_than_the_basis_is_not_judged() -> Non
     assert not acceptance.snr_per_root_second([good, good, good, missing]).passed
     short_train = dict(good, repetition_time_s=0.01)
     assert not acceptance.sequence([good, good, good, short_train]).passed
+    pulse_fills_the_spacing = dict(good, echo_spacing_s=good["pulse_180_s"])
+    assert not acceptance.sequence([good, good, good, pulse_fills_the_spacing]).passed
+    no_echo = dict(good, echo_count=0)
+    assert not acceptance.sequence([good, good, good, no_echo]).passed
     assert acceptance.sequence([good] * 4).passed
+
+
+def test_the_snr_is_judged_against_the_limit_of_the_amplifier_in_use() -> None:
+    """REQ-SEQ-004 has a second limit for the 30 W bring-up amplifier; its rows are judged against it."""
+    from nv_maser import basis
+
+    requirement = basis.requirement("REQ-SEQ-004")
+    design = requirement.limit("perf_snr_per_root_second_acceptance_min")
+    bring_up = requirement.limit("perf_snr_per_root_second_acceptance_bring_up_amplifier_min")
+    assert all(b <= d for b, d in zip(bring_up, design)) and bring_up != design, "premise: a lower limit"
+    points = [
+        dict(
+            feasible=True, snr_per_root_second=limit, snr_per_root_second_derated=1.001 * limit,
+            b1_perp_T_per_A=1.0, gradient_times_echo_spacing_T_s_per_m=1e-4, echo_count=100,
+            echo_spacing_s=4e-4, repetition_time_s=0.5, pulse_180_s=2e-5,
+        )
+        for limit in bring_up
+    ]
+
+    with_its_limit = acceptance.snr_per_root_second(points, amplifier="bring_up")
+    assert with_its_limit.passed and with_its_limit.limits == tuple(bring_up)
+    with_the_design_limit = acceptance.snr_per_root_second(points)
+    assert not with_the_design_limit.passed and with_the_design_limit.limits == tuple(design)
+    assert acceptance.snr_per_root_second(points, amplifier="design") == with_the_design_limit
+    with pytest.raises(ValueError, match="amplifier must be one of"):
+        acceptance.snr_per_root_second(points, amplifier="60W")
 
 
 def test_a_weak_head_fails_the_snr_and_passes_what_it_meets() -> None:

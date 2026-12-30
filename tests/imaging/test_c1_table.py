@@ -24,6 +24,11 @@ from nv_maser.imaging import _inputs, acceptance, head
 from .._pins import pin
 from . import _reference as ref
 
+#: The first pin of a process computes four stations of three cassettes: about a minute and a
+#: half. `-m "not slow"` leaves this module out; the cheap check of the same head is
+#: test_magnets.py::test_the_axis_field_of_a_cassette_is_the_one_c1_computed.
+pytestmark = pytest.mark.slow
+
 C1 = [ref.C1_RESULTS]
 SOURCE = f"{ref.C1_RESULTS}, rows B_one_frequency_passive of the three cassettes"
 TOLERANCE = 0.01
@@ -334,6 +339,15 @@ def test_the_rows_with_the_bring_up_amplifier_are_the_ones_c1_computed() -> None
         assert ref.stations(FIRST, quantity, "bring_up_amplifier") == pytest.approx(
             ref.c1_stations(FIRST, quantity, VARIANT_ROWS["bring_up_amplifier"]), rel=TOLERANCE
         ), quantity
+
+
+def test_the_rows_with_the_bring_up_amplifier_are_judged_against_their_own_limit() -> None:
+    """REQ-SEQ-004 with the 30 W amplifier: the rows `Head.variants()` offers meet the limit for it."""
+    points = ref.operating_points(FIRST, "bring_up_amplifier")
+    verdict = acceptance.snr_per_root_second(points, amplifier="bring_up")
+
+    assert verdict.limits == tuple(basis.value("perf_snr_per_root_second_acceptance_bring_up_amplifier_min"))
+    assert verdict.passed, (verdict.values, verdict.limits)
 
 
 @pytest.mark.slow

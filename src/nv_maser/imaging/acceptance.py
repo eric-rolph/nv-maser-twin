@@ -73,11 +73,26 @@ def _judge(
     return Verdict(requirement, passed, values, limits, f"{what} {'>=' if at_least else '<='} {key}")
 
 
-def snr_per_root_second(points: Points) -> Verdict:
-    """REQ-SEQ-004: the derated SNR per root second of the window at every station."""
+#: REQ-SEQ-004 has a limit for each RF amplifier: name of the amplifier -> key of its limit.
+SNR_LIMIT_KEYS = {
+    "design": "perf_snr_per_root_second_acceptance_min",
+    "bring_up": "perf_snr_per_root_second_acceptance_bring_up_amplifier_min",
+}
+
+
+def snr_per_root_second(points: Points, amplifier: str = "design") -> Verdict:
+    """REQ-SEQ-004: the derated SNR per root second of the window at every station.
+
+    *amplifier* says which of the two limits of the requirement applies:
+    ``"design"`` for the RF amplifier of the design, ``"bring_up"`` for points
+    computed with the 30 W bring-up amplifier (the variant
+    ``"bring_up_amplifier"`` of :meth:`~nv_maser.imaging.head.Head.variants`).
+    """
+    if amplifier not in SNR_LIMIT_KEYS:
+        raise ValueError(f"amplifier must be one of {sorted(SNR_LIMIT_KEYS)}, not {amplifier!r}")
     return _judge(
-        "REQ-SEQ-004", points, "snr_per_root_second_derated",
-        "perf_snr_per_root_second_acceptance_min", True, "derated SNR per root second",
+        "REQ-SEQ-004", points, "snr_per_root_second_derated", SNR_LIMIT_KEYS[amplifier], True,
+        "derated SNR per root second",
     )
 
 
