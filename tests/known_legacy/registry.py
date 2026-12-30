@@ -317,15 +317,45 @@ def legacy_imports(path: str, repo: Path = REPO) -> set[str]:
     }
 
 
+#: Top-level folders whose Python files are searched for imports of legacy modules.
+IMPORTING_TREES = ("src", "scripts", "tests", "benchmarks", "studies")
+
+
 def import_map(repo: Path = REPO) -> dict[str, set[str]]:
-    """file -> legacy modules it imports, for the package, the scripts and the tests."""
+    """file -> legacy modules it imports, for the package, the scripts, the tests and the studies.
+
+    The studies count: a committed study that imports a legacy module stops
+    running, with its documented command, the day the module is deleted.
+    """
     files = sorted(
         p.relative_to(repo).as_posix()
-        for top in ("src", "scripts", "tests", "benchmarks")
+        for top in IMPORTING_TREES
         for p in (repo / top).rglob("*.py")
         if "__pycache__" not in p.parts
     )
     return {name: legacy_imports(name, repo) for name in files}
+
+
+
+def importers_of(dotted: list[str], repo: Path = REPO) -> dict[str, list[str]]:
+    """file -> the names of *dotted* that it imports, whether those modules still exist or not.
+
+    :func:`import_map` knows only modules that are present, so it cannot see
+    what a deletion broke. This asks the other way round: who imports
+    ``nv_maser.physics.surface_coil``, a module that is gone?
+    """
+    wanted = set(dotted)
+    found: dict[str, list[str]] = {}
+    for top in IMPORTING_TREES:
+        for path in sorted((repo / top).rglob("*.py")):
+            if "__pycache__" in path.parts:
+                continue
+            name = path.relative_to(repo).as_posix()
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+            hits = sorted(wanted & set(_imported_names(tree, *_dotted(name))))
+            if hits:
+                found[name] = hits
+    return found
 
 
 # ── Rules ─────────────────────────────────────────────────────────────────────

@@ -87,6 +87,7 @@ def test_the_entries_are_where_the_plan_puts_them(entries: list[Entry]) -> None:
     for entry in entries:
         assert entry.package == repoint.wanted_package(entry.kind, entry.target, owners), entry.path
     assert repoint.main(["--check"]) == 0
+    assert not [entry.path for entry in entries if ",." in " ".join(entry.note.split())]
     assert all(e.package == registry.SECTIONS_PACKAGE for e in entries if e.kind == "section")
     assert registry.plan_package_of("src/nv_maser/model/loss.py", owners) == "twin-control-shell"
     assert registry.plan_package_of("studies/design_basis/imaging/sslib.py", owners) == "twin-imaging-core"
@@ -146,6 +147,10 @@ def test_the_old_imaging_stack_is_gone_with_its_entries(entries: list[Entry]) ->
         if any(i.rsplit(".", 1)[-1] in OLD_IMAGING_STACK and i.startswith("nv_maser.physics.") for i in imported)
     }
     assert not importers, importers
+    # the import map knows only modules that exist: ask for the deleted names themselves, and
+    # in the studies too (a committed study imported surface_coil and stopped running)
+    broken = registry.importers_of([f"nv_maser.physics.{m}" for m in OLD_IMAGING_STACK])
+    assert not broken, f"these files import a deleted module: {broken}"
     assert not (REPO / "tests/_smoke_recon.py").exists()
     assert (REPO / "src/nv_maser/imaging/head.py").is_file(), "its successor is the imaging calculator"
 
@@ -545,6 +550,31 @@ def test_a_defect_entry_whose_test_is_repaired_or_gone_is_reported(tmp_path: Pat
         "tests/test_sample.py::TestA::test_b is not an expected failure (repaired or "
         f"removed): delete {DEFECT.path}"
     ]
+
+
+def test_an_import_of_a_deleted_module_is_found_in_a_study(tmp_path: Path) -> None:
+    files = {
+        "src/nv_maser/physics/__init__.py": "",
+        "src/nv_maser/physics/grid.py": "",
+        "studies/design_basis/panel/s2/run.py": (
+            "def check():\n    from nv_maser.physics.surface_coil import snr_per_voxel\n"
+        ),
+        "studies/validation/S99/run.py": "import nv_maser.physics.grid\n",
+        # Written in two parts so that the text search of another test does not find this line.
+        "tests/test_y.py": "from nv_maser." + "physics import depth_profile\n",
+    }
+    for name, text in files.items():
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8", newline="\n")
+    gone = ["nv_maser.physics.surface_coil", "nv_maser.physics.depth_profile"]
+
+    assert registry.importers_of(gone, tmp_path) == {
+        "studies/design_basis/panel/s2/run.py": ["nv_maser.physics.surface_coil"],
+        "tests/test_y.py": ["nv_maser.physics.depth_profile"],
+    }
+    assert "studies" in registry.IMPORTING_TREES
+    assert registry.import_map(tmp_path)["studies/validation/S99/run.py"] == {"nv_maser.physics.grid"}
 
 
 def test_the_import_map_resolves_relative_and_package_imports(tmp_path: Path) -> None:

@@ -161,9 +161,18 @@ def chain_passive_mixer(maser):
 
 
 def twin_cross_check():
-    """Same coil, depth and bandwidth evaluated by the twin's surface_coil.snr_per_voxel."""
-    from nv_maser.config import SurfaceCoilConfig
-    from nv_maser.physics.surface_coil import compute_coil_properties, compute_noise, snr_per_voxel
+    """Same coil, depth and bandwidth evaluated by the twin's surface_coil.snr_per_voxel.
+
+    The twin deleted that module with its old imaging stack; the functions are
+    read from the frozen copy beside this script (twin_surface_coil_frozen.py).
+    """
+    sys.path.insert(0, str(HERE))
+    from twin_surface_coil_frozen import (
+        SurfaceCoilConfig,
+        compute_coil_properties,
+        compute_noise,
+        snr_per_voxel,
+    )
 
     cfg = SurfaceCoilConfig()  # 15 mm radius, 5 turns, 0.5 mm wire, 300 K
     twin_snr = snr_per_voxel(cfg, depth_mm=20.0, voxel_size_mm=1.0, b0_tesla=B0, frequency_hz=F0, bandwidth_hz=1.0)

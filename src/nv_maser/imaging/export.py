@@ -29,8 +29,8 @@ compared with, not measurements.
 from __future__ import annotations
 
 import argparse
-import sys
 import hashlib
+import sys
 from pathlib import Path
 from typing import Any
 
