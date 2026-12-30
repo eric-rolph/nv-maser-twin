@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import io
 
 import pytest
@@ -20,7 +21,12 @@ def stored(name: str) -> str:
 
 
 def rows(text: str) -> list[dict[str, str]]:
-    return list(csv.DictReader(io.StringIO("".join(line + "\n" for line in text.splitlines() if not line.startswith("#")))))
+    """A table as the hardware repository reads it: `hwcheck.exports.read_csv` is this one line."""
+    return list(csv.DictReader(io.StringIO(text, newline="")))
+
+
+def record() -> dict:
+    return yaml.safe_load(stored(export.GEOMETRY_RECORD))
 
 
 def tables() -> dict:
@@ -31,28 +37,59 @@ def for_the_basis_in_force() -> bool:
     return tables()["basis_sha256"] == basis.sha256()
 
 
-@pytest.mark.parametrize("name", [*export.GEOMETRY_FILES, export.TABLES_FILE])
+@pytest.mark.parametrize("name", [export.GEOMETRY_RECORD, export.TABLES_FILE])
 def test_every_export_names_its_command_and_the_basis_it_was_computed_for(name: str) -> None:
     text = stored(name)
+    content = yaml.safe_load(text)
 
-    assert export.COMMAND in text
+    assert content["generated_by"] == export.COMMAND and export.COMMAND in text.splitlines()[1]
     assert "do not edit" in text
-    assert "basis_id" in text and "basis_sha256" in text
+    assert content["basis_id"] and len(content["basis_sha256"]) == 64
     assert "othing was built or measured" in text
     assert "\r" not in text and text.endswith("\n")
     assert "measured value" not in text
 
 
+@pytest.mark.parametrize("name", export.GEOMETRY_FILES)
+def test_a_stored_table_is_read_by_the_reader_of_the_hardware_repository(name: str) -> None:
+    """Column header on line 1, no comment lines; the record beside the tables holds what a comment would.
+
+    The hardware repository reads a vendored table with a plain csv.DictReader over the whole
+    file: a leading comment would become the header and no column would be found.
+    """
+    text = stored(name)
+    listed = rows(text)
+    entry = record()["tables"][name]
+
+    assert "#" not in text and "\r" not in text and text.endswith("\n")
+    assert listed and {"x_m", "y_m", "z_m"} <= set(listed[0])
+    assert all(float(row["x_m"]) == float(row["x_m"]) for row in listed), "every x_m is a number"
+    assert list(listed[0]) == entry["columns"] == text.splitlines()[0].split(",")
+    assert len(listed) == entry["rows"]
+    assert hashlib.sha256(text.encode("utf-8")).hexdigest() == entry["sha256"]
+    assert entry["content"] == list(export.TABLE_NOTES[name])
+
+
+def test_the_record_of_the_tables_says_how_to_read_them() -> None:
+    stored_record = record()
+
+    assert list(stored_record["tables"]) == list(export.GEOMETRY_FILES)
+    assert stored_record["frame"] == export.FRAME and "z = 0 is the skin" in export.FRAME
+    assert "column header" in stored_record["reading"]
+    assert stored_record["basis_sha256"] == tables()["basis_sha256"], "one run wrote tables and record"
+
+
 def test_the_exports_are_what_the_model_gives_for_the_basis_in_force() -> None:
     """Geometry byte for byte; the numbers of the table within 1e-6.
 
-    Exports computed for an earlier issue of the design basis are not judged
-    here: the step that re-issues the basis writes them again with the command
-    in their header, and `python -m nv_maser.imaging.export --check` reports
-    them until then.
+    Exports computed for an earlier issue of the design basis fail here: the
+    hardware repository vendors this folder and checks only hashes, so a stale
+    coil or gradient plane must not sit under a green gate. The step that
+    re-issues the basis writes them again with the command they name.
     """
-    if not for_the_basis_in_force():
-        pytest.skip("the exports were computed for an earlier issue of the design basis: run " + export.COMMAND)
+    assert for_the_basis_in_force(), (
+        "the exports were computed for an earlier issue of the design basis: run " + export.COMMAND
+    )
     for name, text in export.geometry().items():
         assert stored(name) == text, f"{name}: run {export.COMMAND}"
     table = tables()
@@ -68,10 +105,9 @@ def test_the_exports_are_what_the_model_gives_for_the_basis_in_force() -> None:
         assert not found, found[:5]
     first = table["cassettes"][ref.cassettes()[ref.first_build()].plate.name]
     assert set(first["variants"]) == set(ref.cassettes()[ref.first_build()].variants())
-    assert export.differences(
-        first["variants"]["bring_up_amplifier"],
-        export._plain(list(ref.operating_points(ref.first_build(), "bring_up_amplifier"))),
-    ) == []
+    for variant, exported in first["variants"].items():
+        computed_rows = export._plain(list(ref.operating_points(ref.first_build(), variant)))
+        assert export.differences(exported, computed_rows) == [], variant
     board = table["gradient_board"]
     for layer in ("gx", "gy"):
         assert board[layer]["efficiency_T_per_m_per_A"] == pytest.approx(
@@ -107,7 +143,9 @@ def test_the_coil_file_lists_the_turns_and_the_shield() -> None:
     assert {float(row["z_m"]) for row in listed} == {-basis.value("coil_wire_centre_to_skin_m")}
     assert {row["sense"] for row in listed} == {"+1"}
     shield = -basis.value("coil_wire_centre_to_skin_m") - basis.value("rf_shield_behind_coil_m")
-    assert f"z_m = {shield:.9g}" in text
+    written = yaml.safe_load(export.geometry_record(export.geometry_tables()))
+    assert written["rf_shield_front_z_m"] == pytest.approx(shield, rel=1e-8, abs=0)
+    assert "#" not in text, "a table holds no comment: the plane of the shield is in the record"
 
 
 def test_the_gradient_file_holds_both_layers_turn_by_turn() -> None:
@@ -215,7 +253,7 @@ def test_write_then_check_round_trips_and_a_changed_number_is_found(
     monkeypatch.setattr(export, "repository", lambda: tmp_path)
 
     assert export.main(["--write"]) == 0
-    assert capsys.readouterr().out.count("wrote exports/hardware/") == 4
+    assert capsys.readouterr().out.count("wrote exports/hardware/") == 5
     for name, text in export.geometry().items():
         assert (tmp_path / export.FOLDER / name).read_text(encoding="utf-8") == text
     written = tmp_path / export.FOLDER / export.TABLES_FILE

@@ -66,10 +66,6 @@ ALLOWED_RUNTIME_SKIPS = {
     "tests/results/test_committed_records.py::TestTheRunnerOfS22::test_the_rows_of_the_record_follow_from_the_chief_results_and_the_basis": (
         "judges the committed S22 record; a record for an earlier issue of the design basis is re-run, not judged"
     ),
-    "tests/imaging/test_export.py::test_the_exports_are_what_the_model_gives_for_the_basis_in_force": (
-        "judges the committed exports of the imaging head; exports for an earlier issue of the design basis "
-        "are written again by the step that re-issues it, not judged"
-    ),
 }
 
 
