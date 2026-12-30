@@ -194,7 +194,7 @@ if not QUICK:
     S["chosen stack, cassette with 7 cubes along B0"] = head_table("chosen 7 along", *ch, nx=7, p_avg=P_LIMIT)
     S["re-issue stack, RF limit 0.60 W"] = head_table("re-issue 0.6 W", *ri, p_avg=0.6)
 else:
-    rec.validate("stored c1 record of the re-issue is the one the basis prints: derated SNR at 10 mm against perf table (rf_average_power_model_W[3] = 1.0 W)",
+    rec.validate("the stored c1 record is the one the basis file prints: average RF power of the 20 mm protocol against rf_average_power_model_W",
                  stored[3]["p_avg_W"], b["rf_average_power_model_W"][3], 1e-3, "design_basis.yaml")
 rec.output("head_tables", S)
 # the corrected coil of c1 at the first-issue stack against the real-conductor solution of S03 (an independent model of the same coil)

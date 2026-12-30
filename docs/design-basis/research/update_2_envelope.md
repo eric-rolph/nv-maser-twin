@@ -107,7 +107,7 @@ would hold 2.31 W at 12 g more and is the reserve.
 | face at 1.0 W of RF and 1.8 W in the head, 25 C room, steady | 38.2 C |
 | RF power for 41 C, 25 C room: with and without the 0.35 W of diode bias | 2.12 / 2.29 W |
 | RF power for 41 C, 30 C room: with and without bias | 1.73 / 1.90 W |
-| face after 1.0 W is switched on in a seated head | 36.5 / 37.4 / 37.8 C after 1 / 10 / 30 min; steady 38.2 C; 41 C is not reached |
+| face after 1.0 W is switched on in a seated head | 36.4 / 37.3 / 37.7 / 38.0 C after 1 / 10 / 30 / 60 min; steady 38.2 C; 41 C is not reached (the front of the re-issue reaches it after 58 min) |
 | mass of the front | 56 g (skin 30, sheet 22, foam 4), against 117 g for the front the re-issue words; the former disc falls from 17 to 10 g |
 | thickness added | none: the sheet and the foam take the place of the former casting |
 | B1, coil resistance, Q | unchanged by the sheet (non-conducting, non-magnetic; permittivity 8.5, loss factor 0.0003 at 1 MHz, L) |
@@ -193,15 +193,17 @@ value at both ends, one at a time. RF power at which the face reaches 41 C:
   the limit is confirmed by T-V11 (run to the steady state on a phantom with a 15 mm fat-like
   layer, in a 30 C room or corrected to it) before the gate, and why the trip of REQ-SAF-002
   stays.
-- **Stuck transmitter** (100 W, from the hottest normal state in a 30 C room; this and the next item are from the coarse grid until the full run is in): 43 C is kept up
-  to 91 J in the nominal head and 35 J in the corner. The 0.3 s and 30 J of REQ-SAF-015
-  hold in both.
-- **Gradient** (same starting state): the steady r.m.s. current that keeps 43 C is 1.44 A (Gx)
-  and 1.19 A (Gy) in the nominal head, 0.88 A at the lowest single end and 0.67 A in the
-  corner (Gy). The 1.0 A over 10 s of REQ-GRD-007 therefore holds 43 C in steady state only
-  for the nominal head; a limit of 0.6 A holds it everywhere, and normal use is 0.21 A. At the
-  10 A hardware limit the face reaches 43 C after 12 (Gy) and 18 (Gx) s. The trip limits themselves are
-  decided by the part "head electrical".
+- **Stuck transmitter** (100 W, from the hottest normal state in a 30 C room, which is 39.2 C in
+  the nominal head and 41.0 C in the corner): 43 C is kept up to 124 J in the nominal head and
+  56 J in the corner (face 40.1 and 42.0 C after the 0.3 s of REQ-SAF-015). These energies depend
+  on the grid: the coarse grid gives 91 and 35 J. The 0.3 s and 30 J of REQ-SAF-015 hold in all
+  four; the front of the re-issue, from its 0.6 W state, keeps 43 C up to 69 J.
+- **Gradient** (same starting state): the steady r.m.s. current that keeps 43 C is 1.47 A (Gx)
+  and 1.22 A (Gy) in the nominal head, 0.92 A (Gy) at the lowest single end and 0.71 A (Gy) in the
+  corner. The 1.0 A over 10 s of REQ-GRD-007 therefore holds 43 C in steady state only for
+  the nominal head; a limit of 0.6 A holds it everywhere, and normal use is 0.21 A. At the 10 A
+  hardware limit the face reaches 43 C after 12.7 s (Gy) and 18.9 s (Gx). The trip limits
+  themselves are decided by the part "head electrical".
 
 **What the power costs (s2, chosen stack).** Only the 20 mm station runs at the limit: 88.9 s to
 SNR 20 at 1.0 W, 90.3 s at 0.75 W, 92.4 s at 0.6 W; the eight-station profile 81.2, 81.6 and

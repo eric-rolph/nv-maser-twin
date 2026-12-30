@@ -227,6 +227,8 @@ if not QUICK:
     rec.validate("grid: rise per watt of a head with added layers on the study grid (factor 0.75) against the coarser one (0.5)", c_c.h.face_max(c_c.unit("coil")),
                  c_f.h.face_max(c_f.unit("coil")), 0.02, "grid refinement")
 
+c = c_ref = same = c_h = c_a = c_c = c_f = None          # the models of the checks are not needed again: free their memory
+
 # ---------------------------------------------------------------------------------------------- A candidates
 rec.say("A candidates")
 RAD = dict(bay="radiating")

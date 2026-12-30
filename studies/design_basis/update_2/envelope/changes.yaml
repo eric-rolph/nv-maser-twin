@@ -149,8 +149,8 @@ changes:
       - {key: rf_average_power_for_41C_model_W, value: 2.12, meaning: "RF power at which the face reaches 41 C in steady state: nominal tissue, 25 C room, 0.8 W outside the coil", source: "M: s1_front candidate G1"}
       - {key: rf_average_power_for_41C_worst_single_model_W, value: 1.33, meaning: "the same in a 30 C room with the least favourable single end of the bracket (poorly perfused tissue)", source: "M: s1_front bracket_lowest_single_end"}
       - {key: rf_average_power_for_41C_all_adverse_model_W, value: [1.01, 1.17], meaning: "the same with every adverse end at once (fat 15 mm, perfusion halved, compound 1 W/m/K, sheet x 0.7, housing film 6 W/m2/K, bay not radiating): with and without the 0.35 W of diode bias", source: "M: s1_front corner_with_all_adverse_ends_together"}
-      - {key: safe_stuck_transmitter_energy_for_43C_model_J, value: [91.0, 35.0], meaning: "energy of a transmitter stuck at 100 W that keeps the face at 43 C, starting from the hottest normal state in a 30 C room: nominal, and every adverse end at once", source: "M: s1_front transients"}
-      - {key: grad_rms_current_for_43C_model_A, value: [1.19, 0.88, 0.67], meaning: "steady r.m.s. current of the weaker channel (Gy) that keeps the face at 43 C on top of the hottest normal state: nominal, the lowest single end of the bracket, and every adverse end at once", source: "M: s1_front gradient_rms_current_steady_that_keeps_43C_A"}
+      - {key: safe_stuck_transmitter_energy_for_43C_model_J, value: [124.0, 56.0], meaning: "energy of a transmitter stuck at 100 W that keeps the face at 43 C, starting from the hottest normal state in a 30 C room: nominal, and every adverse end at once; on the study grid (the coarse grid gives 91 and 35 J, so the value is not converged and the lower pair is the one to design with)", source: "M: s1_front transients"}
+      - {key: grad_rms_current_for_43C_model_A, value: [1.22, 0.92, 0.71], meaning: "steady r.m.s. current of the weaker channel (Gy) that keeps the face at 43 C on top of the hottest normal state: nominal, the lowest single end of the bracket, and every adverse end at once", source: "M: s1_front gradient_rms_current_steady_that_keeps_43C_A"}
     requirements:
       - id: REQ-RFC-011
         value: "1.0, held in steady state without relying on the trip of REQ-SAF-002"
@@ -172,8 +172,8 @@ changes:
     consequences:
       - "sys_head_power_avg_max_W stays 1.8 W: at 1.0 W of RF the model allows 0.8 W outside the coil for every single adverse end"
       - "time to SNR 20 at 20 mm stays at the 1.0 W value (88.9 s); the long-session variant of the 20 mm protocol (96 s in the re-issue) is no longer needed"
-      - "stuck transmitter: 43 C is kept up to 91 J (nominal) and 35 J (every adverse end at once); the 0.3 s and 30 J of REQ-SAF-015 hold in both"
-      - "gradient: the 1.0 A r.m.s. over 10 s of REQ-GRD-007 keeps 43 C in steady state for the nominal head (1.19 A allowed) but not at the lowest single end (0.88 A) or with every adverse end at once (0.67 A); part electrical sets the limit (0.6 A keeps 43 C everywhere, normal use is 0.21 A)"
+      - "stuck transmitter: 43 C is kept up to 124 J (nominal) and 56 J (every adverse end at once) on the study grid, 91 and 35 J on the coarse grid; the 0.3 s and 30 J of REQ-SAF-015 hold in all four"
+      - "gradient: the 1.0 A r.m.s. over 10 s of REQ-GRD-007 keeps 43 C in steady state for the nominal head (1.22 A allowed) but not at the lowest single end (0.92 A) or with every adverse end at once (0.71 A); part electrical sets the limit (0.6 A keeps 43 C everywhere, normal use is 0.21 A)"
     follow_up:
       - "part electrical (trips): REQ-GRD-007 at 0.6 A r.m.s. or lower; REQ-SAF-015 unchanged"
       - "re-run S09 after the update is applied"

@@ -1,0 +1,1467 @@
+{
+ "id": "U2-ENV-s1",
+ "title": "Front of the head and the power limits that hold 41 C and 43 C",
+ "quick": false,
+ "seed": null,
+ "evidence_class": "model (M): every output comes from a simulation or a closed form; nothing was built or measured",
+ "sources": {
+  "design basis, re-issue": {
+   "tree": "worktree nv-maser-twin-pkg-basis-reissue",
+   "branch": "advance/pkg-basis-reissue",
+   "commit": "6122825",
+   "uncommitted_changes_in_the_files_read": false,
+   "file": "docs/design-basis/design_basis.yaml",
+   "basis_id": "DB-2026-12-29-R1",
+   "sha256": "48af78195e7f2393bfb15d3d9992905f2ac6feb9439605f767a53da7e6e31bc5"
+  },
+  "S09 solver": {
+   "tree": "worktree nv-maser-twin-pkg-vp-env",
+   "branch": "advance/pkg-vp-env",
+   "commit": "258b39d",
+   "uncommitted_changes_in_the_files_read": false,
+   "folder": "studies/validation/S09_head_thermal",
+   "sha256": {
+    "fv3d.py": "7f64219a83cb4062e1383895514c3e97ec4ce8a7d35c514a8bbddd5149dac33e",
+    "head.py": "cfef4e1aede4d1b6eb0afefae21f048421b72c98f44bd72a372fec662d091e7e"
+   }
+  },
+  "S09 stored results (reference of the first two checks)": {
+   "tree": "worktree nv-maser-twin-pkg-vp-env",
+   "branch": "advance/pkg-vp-env",
+   "commit": "258b39d",
+   "uncommitted_changes_in_the_files_read": true,
+   "file": "studies/validation/S09_head_thermal/results.json",
+   "sha256": "a82137830e2a075c3b0c79369b7c6f0c6acfae6a7e5739b9746df5a2695391ab"
+  }
+ },
+ "inputs": [
+  {
+   "name": "housing outline, former diameter, board outline, front-end board, tray wall, gradient sections (m)",
+   "value": {
+    "housing": [
+     0.126,
+     0.118,
+     0.038
+    ],
+    "former_diameter": 0.044,
+    "board_outline": [
+     0.082,
+     0.106
+    ],
+    "fe_board": [
+     0.06,
+     0.045,
+     0.0016
+    ],
+    "tray_wall": 0.002,
+    "grad_x_section": [
+     0.01,
+     0.036,
+     -0.03,
+     0.03
+    ],
+    "grad_y_section": [
+     0.001,
+     0.036,
+     0.001,
+     0.03
+    ],
+    "grad_band": 0.0064
+   },
+   "source": "the inputs of S09 (DESIGN_BASIS.md 3.2 and the second verification, safety report 4.2); E"
+  },
+  {
+   "name": "compact housing outline m",
+   "value": [
+    0.118,
+    0.116,
+    0.038
+   ],
+   "source": "this study: plate 102.0 mm + 2 x 8.0 mm along B0 (tray rim 2.0, elastomer end stop 3.6, shell 2.4); plate + 2 x 7.0 mm across (the distance of register request vp-plate-9); depth unchanged"
+  },
+  {
+   "name": "dissipation outside the coil W: diode bias and switch, preamplifier and line driver, sensors, gradient board",
+   "value": [
+    0.35,
+    0.3,
+    0.05,
+    0.1
+   ],
+   "source": "system memo 4.2 as used by S09 and S25 (E); their sum with the 1.0 W RF limit is sys_head_power_avg_budget_W"
+  },
+  {
+   "name": "shares of the RF loss: wire, foil, capacitor card (the remaining 0.8 % is deposited in the tissue and left out)",
+   "value": [
+    0.6690692294,
+    0.1974550632,
+    0.1260010678
+   ],
+   "source": "second verification, signal report 4.2, as recorded by S09"
+  },
+  {
+   "name": "emissivities for a radiating bay; with a bare copper lining the housing wall is 0.05",
+   "value": [
+    {
+     "housing": 0.9,
+     "tray": 0.9,
+     "front": 0.9,
+     "former": 0.9,
+     "board": 0.9,
+     "front-end": 0.9,
+     "foil": 0.05,
+     "coil": 0.05,
+     "magnet": 0.1
+    },
+    0.05
+   ],
+   "source": "E, handbook class, as S09; lining of REQ-EMI-007"
+  },
+  {
+   "name": "added materials",
+   "value": {
+    "compound": {
+     "k": 2.0,
+     "cap": 2000000.0,
+     "rho": 2000.0,
+     "source": "REQ-RFC-015 (2 W/m/K); density E as S25. One castable epoxy data sheet found by search gives 1.25 W/m/K at 1.95 g/ml (Electrolube ER2183, search summary only: UNVERIFIED), so 2 W/m/K is bracketed down to 1.0"
+    },
+    "plastic": {
+     "k": 0.2,
+     "cap": 1500000.0,
+     "rho": 1200.0,
+     "source": "polycarbonate, handbook value as S09 (E)"
+    },
+    "alumina 96 %": {
+     "k": 24.0,
+     "cap": 3300000.0,
+     "rho": 3750.0,
+     "source": "L: MARUWA alumina substrates page, grade HA-96-2, opened 2026-12-29: 24 W/m/K, permittivity 9.8 and loss factor 0.2e-3 at 1 MHz, 3.75 g/cm3, bending strength 400 MPa, standard thickness 0.25 to 1.20 mm, up to 4 x 16 inch; heat capacity E (880 J/kg/K)"
+    },
+    "aluminium nitride": {
+     "k": 180.0,
+     "cap": 2400000.0,
+     "rho": 3300.0,
+     "source": "L: MARUWA aluminium nitride substrates page, grade AN-170, opened 2026-12-29: 180 W/m/K, permittivity 8.5 and loss factor 0.3e-3 at 1 MHz, 3.30 g/cm3, bending strength 450 MPa, standard thickness 0.25 to 1.5 mm, up to 5.5 x 7.5 inch; heat capacity E (740 J/kg/K)"
+    },
+    "elastomer": {
+     "k": 0.2,
+     "cap": 1600000.0,
+     "rho": 1150.0,
+     "source": "E: unfilled polyurethane or silicone elastomer, handbook class"
+    },
+    "conducting pad": {
+     "k": 1.5,
+     "cap": 2000000.0,
+     "rho": 2200.0,
+     "source": "E: filled silicone gap pad, class value; no data sheet opened: UNVERIFIED, bracketed by the plain elastomer"
+    },
+    "foam": {
+     "k": 0.035,
+     "cap": 170000.0,
+     "rho": 110.0,
+     "source": "E: closed-cell rigid foam of the 110 kg/m3 class; no data sheet opened: UNVERIFIED, bracketed 0.03 to 0.06 W/m/K"
+    }
+   },
+   "source": "see the source of each entry"
+  },
+  {
+   "name": "chosen stack (simulation 2 of this folder): cover, wire centre, wire centre to foil, bond between winding and sheet, clearance between board and cassette (m)",
+   "value": {
+    "cover": 0.0005,
+    "wire_centre": 0.00117,
+    "shield_behind_coil": 0.0045000000000000005,
+    "bond": 3e-05,
+    "gap": 0.000295
+   },
+   "source": "s2_stack/run.py, table_2_chosen_stack; typed here because simulation 2 reads the result of this one"
+  },
+  {
+   "name": "half edge of the stock ceramic substrate m",
+   "value": 0.0508,
+   "source": "4 x 4 inch substrate, inside the standard sizes of both data sheets"
+  },
+  {
+   "name": "ceramic sheet thickness m",
+   "value": 0.000635,
+   "source": "0.025 inch, a standard substrate thickness inside the range of both data sheets"
+  },
+  {
+   "name": "clearance between gradient board and cassette skin m; cassette skin m",
+   "value": [
+    0.000135,
+    0.0003
+   ],
+   "source": "head_stack_layer_m[13] ('clearance and bond') and head_cassette_skin_m; S09 carries one bonded board here. The cassette of the re-issue is exchangeable, so the clearance is modelled as still air (the pessimistic end); the bonded end is a case of the bracket"
+  },
+  {
+   "name": "highest room temperature of use C",
+   "value": 30.0,
+   "source": "this study: proposed upper end of the operating range of the head (register request vp-plate-14)"
+  }
+ ],
+ "validation": [
+  {
+   "check": "head of S09 with a hollow front through the extended solver class, on the grid of the stored record (factor 0.25): face at the RF limit, C",
+   "value": 44.50453892345686,
+   "expected": 44.50453892345714,
+   "error": 2.7711166694643907e-13,
+   "tolerance": 0.02,
+   "relative": false,
+   "reference": "S09 results.json, steady_requirement_cases",
+   "passed": true
+  },
+  {
+   "check": "the same, RF power that holds 41 C, W",
+   "value": 0.5208549997314549,
+   "expected": 0.5208549997320855,
+   "error": 6.306066779870889e-13,
+   "tolerance": 0.005,
+   "relative": false,
+   "reference": "S09 results.json, steady_requirement_cases",
+   "passed": true
+  },
+  {
+   "check": "energy balance: 1 W in the coil leaves through blood, perfusion and films",
+   "value": 0.9999999999833891,
+   "expected": 1.0,
+   "error": 1.6610934849836667e-11,
+   "tolerance": 1e-08,
+   "relative": true,
+   "reference": "conservation",
+   "passed": true
+  },
+  {
+   "check": "head of S09 with a solid front through the extended solver class, on the grid of the stored record (factor 0.25): face at the RF limit, C",
+   "value": 42.61383601745101,
+   "expected": 42.61383601745111,
+   "error": 1.0658141036401503e-13,
+   "tolerance": 0.02,
+   "relative": false,
+   "reference": "S09 results.json, steady_requirement_cases",
+   "passed": true
+  },
+  {
+   "check": "the same, RF power that holds 41 C, W",
+   "value": 0.7093060430906917,
+   "expected": 0.7093060430954967,
+   "error": 4.8050452505776775e-12,
+   "tolerance": 0.005,
+   "relative": false,
+   "reference": "S09 results.json, steady_requirement_cases",
+   "passed": true
+  },
+  {
+   "check": "null test: a 0.635 mm sheet of the compound inside a compound front leaves the face unchanged (K)",
+   "value": 41.1587884998495,
+   "expected": 41.15957164072692,
+   "error": 0.0007831408774165993,
+   "tolerance": 0.05,
+   "relative": false,
+   "reference": "same model without the sheet (the grid gains one line, so the difference is the grid error)",
+   "passed": true
+  },
+  {
+   "check": "volume of the added sheet against its drawing (82 x 106 x 0.635 mm)",
+   "value": 5.519420000000002e-06,
+   "expected": 5.519420000000001e-06,
+   "error": 3.0692824508890434e-16,
+   "tolerance": 1e-09,
+   "relative": true,
+   "reference": "geometry",
+   "passed": true
+  },
+  {
+   "check": "bounds: with a sheet behind the winding the peak rise per watt lies between the face mean (perfect spreading) and the peak without the sheet",
+   "value": 1.0,
+   "expected": 1.0,
+   "error": 0.0,
+   "tolerance": 0.0,
+   "relative": false,
+   "reference": "monotony of conduction",
+   "passed": true
+  },
+  {
+   "check": "grid: rise per watt of a head with added layers on the study grid (factor 0.75) against the coarser one (0.5)",
+   "value": 2.8611873588606094,
+   "expected": 2.8297955543357682,
+   "error": 0.011093311838992434,
+   "tolerance": 0.02,
+   "relative": true,
+   "reference": "grid refinement",
+   "passed": true
+  },
+  {
+   "check": "the proposed limits (1.0 W of RF, 1.8 W in the head, 30 C room) hold 41 C at both ends of every bracketed value taken singly (1 when they do)",
+   "value": 1.0,
+   "expected": 1.0,
+   "error": 0.0,
+   "tolerance": 0.0,
+   "relative": false,
+   "reference": "REQ-SAF-001",
+   "passed": true
+  },
+  {
+   "check": "transient: heat content after 1 s of 1 W in the coil against 1 J (losses in 1 s are below 0.1 %)",
+   "value": 0.999995635833477,
+   "expected": 1.0,
+   "error": 4.364166523052049e-06,
+   "tolerance": 0.002,
+   "relative": true,
+   "reference": "conservation of energy",
+   "passed": true
+  },
+  {
+   "check": "43 C is held after a transmitter stuck for the 0.3 s of REQ-SAF-015 (G1 chosen: film cover 0.50 mm, cast skin): face peak, C, at or below 43",
+   "value": 40.079954415943966,
+   "expected": 40.079954415943966,
+   "error": 0.0,
+   "tolerance": 1e-09,
+   "relative": false,
+   "reference": "REQ-SAF-001",
+   "passed": true
+  },
+  {
+   "check": "43 C is held after a transmitter stuck for the 0.3 s of REQ-SAF-015 (chosen front, all adverse ends together): face peak, C, at or below 43",
+   "value": 42.04826677837989,
+   "expected": 42.04826677837989,
+   "error": 0.0,
+   "tolerance": 1e-09,
+   "relative": false,
+   "reference": "REQ-SAF-001",
+   "passed": true
+  }
+ ],
+ "outputs": {
+  "candidates": {
+   "A1 hollow front (air between cover and foil outside the former)": {
+    "face_at_1.0W_rf_and_0.8W_other_C": 44.22623983637406,
+    "face_at_0.6W_rf_and_0.8W_other_C": 41.35253767828144,
+    "face_idle_electronics_no_bias_C": 36.709320631919496,
+    "rf_W_for_41C_other_0.80W": 0.5509291278121964,
+    "rf_W_for_41C_other_0.45W": 0.7096324000031018,
+    "rf_W_for_41C_other_0.45W_room_30C": 0.5506404677089449,
+    "rf_W_for_43C_other_0.45W": 0.9880189397244976,
+    "rise_K_per_W_in_the_wire": 7.184255395231562,
+    "front_mass_g": {
+     "front fill": 0.0,
+     "total": 0.0
+    }
+   },
+   "A2 solid plastic front over the whole face": {
+    "face_at_1.0W_rf_and_0.8W_other_C": 42.46696754811496,
+    "face_at_0.6W_rf_and_0.8W_other_C": 40.261455076090414,
+    "face_idle_electronics_no_bias_C": 36.460862702157705,
+    "rf_W_for_41C_other_0.80W": 0.733945272722849,
+    "rf_W_for_41C_other_0.45W": 0.8587031518163712,
+    "rf_W_for_41C_other_0.45W_room_30C": 0.728775928118921,
+    "rf_W_for_43C_other_0.45W": 1.2214306403893715,
+    "rise_K_per_W_in_the_wire": 5.513781180061349,
+    "front_mass_g": {
+     "front fill": 70.314410664,
+     "total": 70.314410664
+    }
+   },
+   "A3 front cast in the former compound over the whole face (the wording of the re-issue)": {
+    "face_at_1.0W_rf_and_0.8W_other_C": 41.34673154690513,
+    "face_at_0.6W_rf_and_0.8W_other_C": 39.510173105609525,
+    "face_idle_electronics_no_bias_C": 36.28441415183527,
+    "rf_W_for_41C_other_0.80W": 0.9244857814246643,
+    "rf_W_for_41C_other_0.45W": 1.0313612590016419,
+    "rf_W_for_41C_other_0.45W_room_30C": 0.9012941084165504,
+    "rf_W_for_43C_other_0.45W": 1.4668781108321127,
+    "rise_K_per_W_in_the_wire": 4.592244804224542,
+    "front_mass_g": {
+     "front fill": 117.19068444,
+     "total": 117.19068444
+    }
+   },
+   "A4 front cast in the former compound over the board outline": {
+    "face_at_1.0W_rf_and_0.8W_other_C": 41.8898821644931,
+    "face_at_0.6W_rf_and_0.8W_other_C": 39.93239814938216,
+    "face_idle_electronics_no_bias_C": 36.53064337565639,
+    "rf_W_for_41C_other_0.80W": 0.8181579706160846,
+    "rf_W_for_41C_other_0.45W": 0.9352887782824837,
+    "rf_W_for_41C_other_0.45W_room_30C": 0.8166470673950244,
+    "rf_W_for_43C_other_0.45W": 1.3439766622195748,
+    "rise_K_per_W_in_the_wire": 4.893710037777353,
+    "front_mass_g": {
+     "front fill": 73.52535564000002,
+     "total": 73.52535564000002
+    }
+   },
+   "B1 compound skin from the cover to the back of the wire plane over the whole face, air behind": {
+    "face_at_1.0W_rf_and_0.8W_other_C": 43.40076179783202,
+    "face_at_0.6W_rf_and_0.8W_other_C": 40.849262691742496,
+    "face_idle_electronics_no_bias_C": 36.56116933557624,
+    "rf_W_for_41C_other_0.80W": 0.6236311755583301,
+    "rf_W_for_41C_other_0.45W": 0.7770604346023902,
+    "rf_W_for_41C_other_0.45W_room_30C": 0.6224798412313248,
+    "rf_W_for_43C_other_0.45W": 1.0906015987256978,
+    "rise_K_per_W_in_the_wire": 6.378747765223827,
+    "front_mass_g": {
+     "front fill": 0.0,
+     "compound skin": 25.81393244,
+     "total": 25.81393244
+    }
+   },
+   "B2 alumina sheet 0.635 mm behind the winding, air elsewhere": {
+    "face_at_1.0W_rf_and_0.8W_other_C": 42.5441155422528,
+    "face_at_0.6W_rf_and_0.8W_other_C": 40.31621810875897,
+    "face_idle_electronics_no_bias_C": 36.60674244708382,
+    "rf_W_for_41C_other_0.80W": 0.7227672119825002,
+    "rf_W_for_41C_other_0.45W": 0.8935929063318326,
+    "rf_W_for_41C_other_0.45W_room_30C": 0.7178114309408556,
+    "rf_W_for_43C_other_0.45W": 1.2526758640797198,
+    "rise_K_per_W_in_the_wire": 5.5697435837345886,
+    "front_mass_g": {
+     "front fill": 0.0,
+     "sheet": 20.69782500000001,
+     "total": 20.69782500000001
+    }
+   },
+   "B3 aluminium nitride sheet 0.635 mm behind the winding, air elsewhere": {
+    "face_at_1.0W_rf_and_0.8W_other_C": 41.4332832553704,
+    "face_at_0.6W_rf_and_0.8W_other_C": 39.62500554644893,
+    "face_idle_electronics_no_bias_C": 36.58227687853113,
+    "rf_W_for_41C_other_0.80W": 0.9041555944077118,
+    "rf_W_for_41C_other_0.45W": 1.0891494158659043,
+    "rf_W_for_41C_other_0.45W_room_30C": 0.8925809181619115,
+    "rf_W_for_43C_other_0.45W": 1.5315593377727055,
+    "rise_K_per_W_in_the_wire": 4.520694272303659,
+    "front_mass_g": {
+     "front fill": 0.0,
+     "sheet": 18.21408600000001,
+     "total": 18.21408600000001
+    }
+   },
+   "B4 compound skin and alumina sheet behind the winding": {
+    "face_at_1.0W_rf_and_0.8W_other_C": 41.4325563547867,
+    "face_at_0.6W_rf_and_0.8W_other_C": 39.62429202465266,
+    "face_idle_electronics_no_bias_C": 36.401809110113064,
+    "rf_W_for_41C_other_0.80W": 0.9043156805000763,
+    "rf_W_for_41C_other_0.45W": 1.0669713029619743,
+    "rf_W_for_41C_other_0.45W_room_30C": 0.8934410027632111,
+    "rf_W_for_43C_other_0.45W": 1.5093859997705295,
+    "rise_K_per_W_in_the_wire": 4.520660825335069,
+    "front_mass_g": {
+     "front fill": 0.0,
+     "compound skin": 25.81393244,
+     "sheet": 20.69782500000001,
+     "total": 46.51175744000001
+    }
+   },
+   "B5 compound skin and aluminium nitride sheet behind the winding": {
+    "face_at_1.0W_rf_and_0.8W_other_C": 39.59485999663026,
+    "face_at_0.6W_rf_and_0.8W_other_C": 38.46298073277536,
+    "face_idle_electronics_no_bias_C": 36.314966099006256,
+    "rf_W_for_41C_other_0.80W": 1.4965688649772346,
+    "rf_W_for_41C_other_0.45W": 1.6771320774478227,
+    "rf_W_for_41C_other_0.45W_room_30C": 1.4586861251245864,
+    "rf_W_for_43C_other_0.45W": 2.3838969166627066,
+    "rise_K_per_W_in_the_wire": 2.8297955543357682,
+    "front_mass_g": {
+     "front fill": 0.0,
+     "compound skin": 25.81393244,
+     "sheet": 18.21408600000001,
+     "total": 44.02801844000001
+    }
+   },
+   "B6 alumina sheet between cover and winding (winding 0.635 mm deeper), air elsewhere": {
+    "face_at_1.0W_rf_and_0.8W_other_C": 41.70743961291468,
+    "face_at_0.6W_rf_and_0.8W_other_C": 39.811707900330994,
+    "face_idle_electronics_no_bias_C": 36.550767137724094,
+    "rf_W_for_41C_other_0.80W": 0.8507374066084594,
+    "rf_W_for_41C_other_0.45W": 1.0169431670965423,
+    "rf_W_for_41C_other_0.45W_room_30C": 0.845040160957069,
+    "rf_W_for_43C_other_0.45W": 1.4389295964883786,
+    "rise_K_per_W_in_the_wire": 4.739571354183073,
+    "front_mass_g": {
+     "front fill": 0.0,
+     "sheet": 20.697824999999998,
+     "total": 20.697824999999998
+    }
+   },
+   "B7 aluminium nitride sheet between cover and winding (winding 0.635 mm deeper)": {
+    "face_at_1.0W_rf_and_0.8W_other_C": 39.909437697804336,
+    "face_at_0.6W_rf_and_0.8W_other_C": 38.69742721419431,
+    "face_idle_electronics_no_bias_C": 36.51243914619585,
+    "rf_W_for_41C_other_0.80W": 1.3598586945317948,
+    "rf_W_for_41C_other_0.45W": 1.540650405559063,
+    "rf_W_for_41C_other_0.45W_room_30C": 1.3398720628447336,
+    "rf_W_for_43C_other_0.45W": 2.2006079299444536,
+    "rise_K_per_W_in_the_wire": 3.0305292570384523,
+    "front_mass_g": {
+     "front fill": 0.0,
+     "sheet": 18.214086,
+     "total": 18.214086
+    }
+   },
+   "C1 solid plastic front, RF foil of 70 um": {
+    "face_at_1.0W_rf_and_0.8W_other_C": 42.13335657537247,
+    "face_at_0.6W_rf_and_0.8W_other_C": 40.046024951917815,
+    "face_idle_electronics_no_bias_C": 36.45171278715973,
+    "rf_W_for_41C_other_0.80W": 0.7828123595481884,
+    "rf_W_for_41C_other_0.45W": 0.9139083222999034,
+    "rf_W_for_41C_other_0.45W_room_30C": 0.7740496408678155,
+    "rf_W_for_43C_other_0.45W": 1.2971590910547093,
+    "rise_K_per_W_in_the_wire": 5.218574446720186,
+    "front_mass_g": {
+     "front fill": 70.314410664,
+     "total": 70.314410664
+    }
+   },
+   "C2 compound front over the whole face, RF foil of 70 um": {
+    "face_at_1.0W_rf_and_0.8W_other_C": 41.006720554215875,
+    "face_at_0.6W_rf_and_0.8W_other_C": 39.28723257958501,
+    "face_idle_electronics_no_bias_C": 36.249297413144035,
+    "rf_W_for_41C_other_0.80W": 0.9984366150183632,
+    "rf_W_for_41C_other_0.45W": 1.10956107056154,
+    "rf_W_for_41C_other_0.45W_room_30C": 0.9689488757885556,
+    "rf_W_for_43C_other_0.45W": 1.57481585093592,
+    "rise_K_per_W_in_the_wire": 4.298719936577167,
+    "front_mass_g": {
+     "front fill": 117.19068444,
+     "total": 117.19068444
+    }
+   },
+   "D1 hollow front, bay radiates (lining lacquered)": {
+    "face_at_1.0W_rf_and_0.8W_other_C": 41.7619454840099,
+    "face_at_0.6W_rf_and_0.8W_other_C": 39.302424740271206,
+    "face_idle_electronics_no_bias_C": 36.43516248230104,
+    "rf_W_for_41C_other_0.80W": 0.8760822837666637,
+    "rf_W_for_41C_other_0.45W": 1.0239010377426894,
+    "rf_W_for_41C_other_0.45W_room_30C": 0.7812441303667583,
+    "rf_W_for_43C_other_0.45W": 1.3491676580906642,
+    "rise_K_per_W_in_the_wire": 6.148804558007427,
+    "front_mass_g": {
+     "front fill": 0.0,
+     "total": 0.0
+    }
+   },
+   "D2 solid plastic front, bay radiates": {
+    "face_at_1.0W_rf_and_0.8W_other_C": 41.23515044515902,
+    "face_at_0.6W_rf_and_0.8W_other_C": 39.152027569178856,
+    "face_idle_electronics_no_bias_C": 35.91263435266504,
+    "rf_W_for_41C_other_0.80W": 0.9548465531497641,
+    "rf_W_for_41C_other_0.45W": 1.0781700418283435,
+    "rf_W_for_41C_other_0.45W_room_30C": 0.8767032759260474,
+    "rf_W_for_43C_other_0.45W": 1.4622088372470898,
+    "rise_K_per_W_in_the_wire": 5.207807189950408,
+    "front_mass_g": {
+     "front fill": 70.314410664,
+     "total": 70.314410664
+    }
+   },
+   "D3 compound front over the whole face, bay radiates": {
+    "face_at_1.0W_rf_and_0.8W_other_C": 40.57176458184732,
+    "face_at_0.6W_rf_and_0.8W_other_C": 38.79230115340481,
+    "face_idle_electronics_no_bias_C": 35.667715971113225,
+    "rf_W_for_41C_other_0.80W": 1.0962570106948988,
+    "rf_W_for_41C_other_0.45W": 1.2039944964544702,
+    "rf_W_for_41C_other_0.45W_room_30C": 1.0141347907574527,
+    "rf_W_for_43C_other_0.45W": 1.6534790098285157,
+    "rise_K_per_W_in_the_wire": 4.449541509179557,
+    "front_mass_g": {
+     "front fill": 117.19068444,
+     "total": 117.19068444
+    }
+   },
+   "D4 compound front over the whole face, bay with a bare copper lining": {
+    "face_at_1.0W_rf_and_0.8W_other_C": 41.39331030651891,
+    "face_at_0.6W_rf_and_0.8W_other_C": 39.56621621832193,
+    "face_idle_electronics_no_bias_C": 36.28233571250885,
+    "rf_W_for_41C_other_0.80W": 0.9138938034902822,
+    "rf_W_for_41C_other_0.45W": 1.037429838133903,
+    "rf_W_for_41C_other_0.45W_room_30C": 0.8999036958539364,
+    "rf_W_for_43C_other_0.45W": 1.4751969380176888,
+    "rise_K_per_W_in_the_wire": 4.568639353005201,
+    "front_mass_g": {
+     "front fill": 117.19068444,
+     "total": 117.19068444
+    }
+   },
+   "D5 compound skin and aluminium nitride sheet, bay radiates": {
+    "face_at_1.0W_rf_and_0.8W_other_C": 38.68143914480099,
+    "face_at_0.6W_rf_and_0.8W_other_C": 37.62705398976767,
+    "face_idle_electronics_no_bias_C": 35.81485947662625,
+    "rf_W_for_41C_other_0.80W": 1.8795577343098557,
+    "rf_W_for_41C_other_0.45W": 2.054754451755798,
+    "rf_W_for_41C_other_0.45W_room_30C": 1.7275149016950309,
+    "rf_W_for_43C_other_0.45W": 2.8134519799550617,
+    "rise_K_per_W_in_the_wire": 2.63609663358492,
+    "front_mass_g": {
+     "front fill": 0.0,
+     "compound skin": 25.81393244,
+     "sheet": 18.21408600000001,
+     "total": 44.02801844000001
+    }
+   },
+   "E1 compound front, elastomer end stops at the pole ends": {
+    "face_at_1.0W_rf_and_0.8W_other_C": 41.0484550664778,
+    "face_at_0.6W_rf_and_0.8W_other_C": 39.23570605923035,
+    "face_idle_electronics_no_bias_C": 36.066009205079006,
+    "rf_W_for_41C_other_0.80W": 0.9893079370067426,
+    "rf_W_for_41C_other_0.45W": 1.0934995258230629,
+    "rf_W_for_41C_other_0.45W_room_30C": 0.9437834061372996,
+    "rf_W_for_43C_other_0.45W": 1.534732069258098,
+    "rise_K_per_W_in_the_wire": 4.532757226845426,
+    "front_mass_g": {
+     "front fill": 117.19068444,
+     "end stop": 16.84414200000001,
+     "total": 134.03482644000002
+    }
+   },
+   "E2 compound front, conducting end and side stops": {
+    "face_at_1.0W_rf_and_0.8W_other_C": 40.590060903876065,
+    "face_at_0.6W_rf_and_0.8W_other_C": 38.81098127433629,
+    "face_idle_electronics_no_bias_C": 35.7212368145468,
+    "rf_W_for_41C_other_0.80W": 1.0921688021790033,
+    "rf_W_for_41C_other_0.45W": 1.1925498736218287,
+    "rf_W_for_41C_other_0.45W_room_30C": 1.0106449177055765,
+    "rf_W_for_43C_other_0.45W": 1.6421329027707543,
+    "rise_K_per_W_in_the_wire": 4.448566494737843,
+    "front_mass_g": {
+     "front fill": 117.19068444,
+     "end stop": 32.223576000000016,
+     "side stop": 21.25384799999999,
+     "total": 170.66810844
+    }
+   },
+   "F1 compact housing 118 x 116 mm, hollow front": {
+    "face_at_1.0W_rf_and_0.8W_other_C": 42.93702693235056,
+    "face_at_0.6W_rf_and_0.8W_other_C": 40.24621207566837,
+    "face_idle_electronics_no_bias_C": 36.558198651019055,
+    "rf_W_for_41C_other_0.80W": 0.7120534803743794,
+    "rf_W_for_41C_other_0.45W": 0.8618200184264424,
+    "rf_W_for_41C_other_0.45W_room_30C": 0.6604018851339788,
+    "rf_W_for_43C_other_0.45W": 1.1591277272873413,
+    "rise_K_per_W_in_the_wire": 6.7270371417054955,
+    "front_mass_g": {
+     "front fill": 0.0,
+     "total": 0.0
+    }
+   },
+   "F2 compact housing, compound front over the whole face": {
+    "face_at_1.0W_rf_and_0.8W_other_C": 41.02016979174999,
+    "face_at_0.6W_rf_and_0.8W_other_C": 39.192991932078314,
+    "face_idle_electronics_no_bias_C": 35.99263322217713,
+    "rf_W_for_41C_other_0.80W": 0.9955844929663726,
+    "rf_W_for_41C_other_0.45W": 1.101182737520503,
+    "rf_W_for_41C_other_0.45W_room_30C": 0.9445256559502013,
+    "rf_W_for_43C_other_0.45W": 1.538929396747335,
+    "rise_K_per_W_in_the_wire": 4.568852686434797,
+    "front_mass_g": {
+     "front fill": 105.77746044000001,
+     "total": 105.77746044000001
+    }
+   },
+   "F3 compact housing, compound skin and aluminium nitride sheet": {
+    "face_at_1.0W_rf_and_0.8W_other_C": 39.12627556329984,
+    "face_at_0.6W_rf_and_0.8W_other_C": 38.02335035171048,
+    "face_idle_electronics_no_bias_C": 36.03685695060517,
+    "rf_W_for_41C_other_0.80W": 1.6795472320427507,
+    "rf_W_for_41C_other_0.45W": 1.851939171237973,
+    "rf_W_for_41C_other_0.45W_room_30C": 1.5808276206644223,
+    "rf_W_for_43C_other_0.45W": 2.577251145075934,
+    "rise_K_per_W_in_the_wire": 2.757434141678837,
+    "front_mass_g": {
+     "front fill": 0.0,
+     "compound skin": 23.299908440000003,
+     "sheet": 18.21408600000001,
+     "total": 41.51399444000001
+    }
+   },
+   "F4 compact housing, compound skin and aluminium nitride sheet, bay radiates, end and side stops": {
+    "face_at_1.0W_rf_and_0.8W_other_C": 38.27285694753729,
+    "face_at_0.6W_rf_and_0.8W_other_C": 37.240302831978696,
+    "face_idle_electronics_no_bias_C": 35.576311369061415,
+    "rf_W_for_41C_other_0.80W": 2.0563949986080843,
+    "rf_W_for_41C_other_0.45W": 2.223497160275656,
+    "rf_W_for_41C_other_0.45W_room_30C": 1.843884567506393,
+    "rf_W_for_43C_other_0.45W": 2.998223662170858,
+    "rise_K_per_W_in_the_wire": 2.581556194449933,
+    "front_mass_g": {
+     "front fill": 0.0,
+     "compound skin": 23.299908440000003,
+     "sheet": 18.21408600000001,
+     "end stop": 2.5087019999999978,
+     "side stop": 7.526106000000015,
+     "total": 51.548802440000024
+    }
+   },
+   "F5 compact housing, compound skin and alumina sheet, bay radiates, end and side stops": {
+    "face_at_1.0W_rf_and_0.8W_other_C": 39.43404187550763,
+    "face_at_0.6W_rf_and_0.8W_other_C": 37.84010459172596,
+    "face_idle_electronics_no_bias_C": 35.73107725357599,
+    "rf_W_for_41C_other_0.80W": 1.3929579967680183,
+    "rf_W_for_41C_other_0.45W": 1.540774298728138,
+    "rf_W_for_41C_other_0.45W_room_30C": 1.2297907408628816,
+    "rf_W_for_43C_other_0.45W": 2.042649783934394,
+    "rise_K_per_W_in_the_wire": 3.9850521872665974,
+    "front_mass_g": {
+     "front fill": 0.0,
+     "compound skin": 23.299908440000003,
+     "sheet": 20.69782500000001,
+     "end stop": 2.5087019999999978,
+     "side stop": 7.526106000000015,
+     "total": 54.032541440000024
+    }
+   },
+   "F6 compact housing, compound front over the whole face, bay radiates, end and side stops": {
+    "face_at_1.0W_rf_and_0.8W_other_C": 40.20706531215143,
+    "face_at_0.6W_rf_and_0.8W_other_C": 38.440241631310926,
+    "face_idle_electronics_no_bias_C": 35.34985124023619,
+    "rf_W_for_41C_other_0.80W": 1.1795164274644776,
+    "rf_W_for_41C_other_0.45W": 1.2853583844571403,
+    "rf_W_for_41C_other_0.45W_room_30C": 1.0652423437659309,
+    "rf_W_for_43C_other_0.45W": 1.7380570758996328,
+    "rise_K_per_W_in_the_wire": 4.417949593763063,
+    "front_mass_g": {
+     "front fill": 105.77746044000001,
+     "end stop": 2.5087019999999978,
+     "side stop": 7.526106000000015,
+     "total": 115.81226844000003
+    }
+   },
+   "G1 chosen: film cover 0.50 mm, cast skin, aluminium nitride sheet 101.6 mm square behind the winding, foam backing, compact housing, lacquered lining, end and side stops": {
+    "face_at_1.0W_rf_and_0.8W_other_C": 38.184605634069,
+    "face_at_0.6W_rf_and_0.8W_other_C": 37.178036466578305,
+    "face_idle_electronics_no_bias_C": 35.52040722612766,
+    "rf_W_for_41C_other_0.80W": 2.118808108525627,
+    "rf_W_for_41C_other_0.45W": 2.285358797680601,
+    "rf_W_for_41C_other_0.45W_room_30C": 1.8970177210303518,
+    "rf_W_for_43C_other_0.45W": 3.0801377615443926,
+    "rise_K_per_W_in_the_wire": 2.5164229187267235,
+    "front_mass_g": {
+     "front fill": 0.0,
+     "compound skin": 24.743265599999997,
+     "foam": 4.5022433698,
+     "sheet": 21.801582,
+     "end stop": 2.5087019999999978,
+     "side stop": 7.526106000000015,
+     "total": 61.08189896980001
+    }
+   },
+   "G2 as G1 with a sheet of alumina": {
+    "face_at_1.0W_rf_and_0.8W_other_C": 39.47934298174991,
+    "face_at_0.6W_rf_and_0.8W_other_C": 37.85605721602683,
+    "face_idle_electronics_no_bias_C": 35.69442103608616,
+    "rf_W_for_41C_other_0.80W": 1.3747035499454796,
+    "rf_W_for_41C_other_0.45W": 1.5202831504120695,
+    "rf_W_for_41C_other_0.45W_room_30C": 1.21157849206611,
+    "rf_W_for_43C_other_0.45W": 2.013101117181577,
+    "rise_K_per_W_in_the_wire": 4.058293598995991,
+    "front_mass_g": {
+     "front fill": 0.0,
+     "compound skin": 24.743265599999997,
+     "foam": 4.5022433698,
+     "sheet": 24.774524999999997,
+     "end stop": 2.5087019999999978,
+     "side stop": 7.526106000000015,
+     "total": 64.05484196980001
+    }
+   },
+   "G3 as G1 with a bare copper lining (the bay does not radiate)": {
+    "face_at_1.0W_rf_and_0.8W_other_C": 38.611259618806606,
+    "face_at_0.6W_rf_and_0.8W_other_C": 37.57342051076257,
+    "face_idle_electronics_no_bias_C": 35.77985007340075,
+    "rf_W_for_41C_other_0.80W": 1.9206592284626822,
+    "rf_W_for_41C_other_0.45W": 2.0830019929871924,
+    "rf_W_for_41C_other_0.45W_room_30C": 1.7594642289168405,
+    "rf_W_for_43C_other_0.45W": 2.853834382904097,
+    "rise_K_per_W_in_the_wire": 2.5945977701101075,
+    "front_mass_g": {
+     "front fill": 0.0,
+     "compound skin": 24.743265599999997,
+     "foam": 4.5022433698,
+     "sheet": 21.801582,
+     "end stop": 2.5087019999999978,
+     "side stop": 7.526106000000015,
+     "total": 61.08189896980001
+    }
+   },
+   "G4 as G1 in the housing of the re-issue (126 x 118 mm), no stops": {
+    "face_at_1.0W_rf_and_0.8W_other_C": 38.580748501647435,
+    "face_at_0.6W_rf_and_0.8W_other_C": 37.55892938047599,
+    "face_idle_electronics_no_bias_C": 35.78201006682691,
+    "rf_W_for_41C_other_0.80W": 1.9470370824910788,
+    "rf_W_for_41C_other_0.45W": 2.121975674881469,
+    "rf_W_for_41C_other_0.45W_room_30C": 1.7871100262073014,
+    "rf_W_for_43C_other_0.45W": 2.9048931046327198,
+    "rise_K_per_W_in_the_wire": 2.5545478029285977,
+    "front_mass_g": {
+     "front fill": 0.0,
+     "compound skin": 27.413025599999994,
+     "foam": 4.9880284498,
+     "sheet": 21.801582,
+     "total": 54.20263604979999
+    }
+   },
+   "G5 as G1 with a former disc of foam instead of compound": {
+    "face_at_1.0W_rf_and_0.8W_other_C": 39.416540694536984,
+    "face_at_0.6W_rf_and_0.8W_other_C": 38.14274342481973,
+    "face_idle_electronics_no_bias_C": 36.26785550621575,
+    "rf_W_for_41C_other_0.80W": 1.4972406027573015,
+    "rf_W_for_41C_other_0.45W": 1.5576242565748544,
+    "rf_W_for_41C_other_0.45W_room_30C": 1.3962389941025322,
+    "rf_W_for_43C_other_0.45W": 2.185667681560517,
+    "rise_K_per_W_in_the_wire": 3.184493174293154,
+    "front_mass_g": {
+     "front fill": 0.0,
+     "compound skin": 24.743265599999997,
+     "foam": 4.5022433698,
+     "sheet": 21.801582,
+     "end stop": 2.5087019999999978,
+     "side stop": 7.526106000000015,
+     "total": 61.08189896980001
+    }
+   },
+   "G6 as G1 with a sheet of 1.0 mm": {
+    "face_at_1.0W_rf_and_0.8W_other_C": 37.99623960830059,
+    "face_at_0.6W_rf_and_0.8W_other_C": 37.07578230728282,
+    "face_idle_electronics_no_bias_C": 35.483183426274,
+    "rf_W_for_41C_other_0.80W": 2.3053339414491347,
+    "rf_W_for_41C_other_0.45W": 2.4781191485726595,
+    "rf_W_for_41C_other_0.45W_room_30C": 2.067719184242378,
+    "rf_W_for_43C_other_0.45W": 3.3472523491127504,
+    "rise_K_per_W_in_the_wire": 2.301143252544432,
+    "front_mass_g": {
+     "front fill": 0.0,
+     "compound skin": 24.743265599999997,
+     "foam": 4.502243369800001,
+     "sheet": 34.3332,
+     "end stop": 2.5087019999999978,
+     "side stop": 7.526106000000015,
+     "total": 73.6135169698
+    }
+   },
+   "G7 as G1 without the sheet": {
+    "face_at_1.0W_rf_and_0.8W_other_C": 40.663007996483636,
+    "face_at_0.6W_rf_and_0.8W_other_C": 38.45690905882441,
+    "face_idle_electronics_no_bias_C": 35.99147715412545,
+    "rf_W_for_41C_other_0.80W": 1.061101884015443,
+    "rf_W_for_41C_other_0.45W": 1.1955992339335353,
+    "rf_W_for_41C_other_0.45W_room_30C": 0.9202213397384185,
+    "rf_W_for_43C_other_0.45W": 1.5582302956408967,
+    "rise_K_per_W_in_the_wire": 5.515247344148081,
+    "front_mass_g": {
+     "front fill": 0.0,
+     "compound skin": 24.743265600000004,
+     "foam": 4.5022433698,
+     "end stop": 2.5087019999999978,
+     "side stop": 7.526106000000015,
+     "total": 39.28031696980002
+    }
+   },
+   "G8 as G1 with the 0.70 mm cover and the winding of the re-issue (wire centre 1.33 mm)": {
+    "face_at_1.0W_rf_and_0.8W_other_C": 38.15904752120481,
+    "face_at_0.6W_rf_and_0.8W_other_C": 37.16856003863319,
+    "face_idle_electronics_no_bias_C": 35.52301554286462,
+    "rf_W_for_41C_other_0.80W": 2.1472946518861136,
+    "rf_W_for_41C_other_0.45W": 2.31534481476956,
+    "rf_W_for_41C_other_0.45W_room_30C": 1.924498988328196,
+    "rf_W_for_43C_other_0.45W": 3.1230279143255757,
+    "rise_K_per_W_in_the_wire": 2.476218706429048,
+    "front_mass_g": {
+     "front fill": 0.0,
+     "compound skin": 23.918490080000005,
+     "foam": 4.502243369800001,
+     "sheet": 21.801582,
+     "end stop": 2.5087019999999978,
+     "side stop": 7.526106000000015,
+     "total": 60.25712344980002
+    }
+   }
+  },
+  "chosen": "G1 chosen: film cover 0.50 mm, cast skin, aluminium nitride sheet 101.6 mm square behind the winding, foam backing, compact housing, lacquered lining, end and side stops",
+  "bracket_of_the_chosen_front_room_30C_no_bias": {
+   "nominal (skin 2 mm, fat 5 mm, muscle)": {
+    "gradient_rms_A_steady_for_43C": {
+     "Gx": 1.4708242287185223,
+     "Gy": 1.216435565176916
+    },
+    "rf_W_for_41C": 1.8970177210303518,
+    "rf_W_for_41C_with_bias": 1.730467031857188,
+    "rf_W_for_41C_room_25C": 2.285358797680601,
+    "rf_W_for_43C": 2.6917966848941433,
+    "rise_K_per_W_in_the_wire": 2.5164229187267235
+   },
+   "tissue: muscle-like (panel)": {
+    "gradient_rms_A_steady_for_43C": {
+     "Gx": 1.54747848000956,
+     "Gy": 1.2795345000158895
+    },
+    "rf_W_for_41C": 2.0060650020150206,
+    "rf_W_for_41C_with_bias": 1.8401953511875035,
+    "rf_W_for_41C_room_25C": 2.4031423425458343,
+    "rf_W_for_43C": 2.8487681791466457,
+    "rise_K_per_W_in_the_wire": 2.3733148921778513
+   },
+   "tissue: skin 2 mm, fat 15 mm, muscle": {
+    "gradient_rms_A_steady_for_43C": {
+     "Gx": 1.4065651166173607,
+     "Gy": 1.1637094710568912
+    },
+    "rf_W_for_41C": 1.8188506806745863,
+    "rf_W_for_41C_with_bias": 1.651174044372965,
+    "rf_W_for_41C_room_25C": 2.213078399099686,
+    "rf_W_for_43C": 2.571224539742616,
+    "rise_K_per_W_in_the_wire": 2.658252909616288
+   },
+   "tissue: skin 2 mm, muscle (lean)": {
+    "gradient_rms_A_steady_for_43C": {
+     "Gx": 1.6284191774577512,
+     "Gy": 1.345616232638728
+    },
+    "rf_W_for_41C": 2.106107700974462,
+    "rf_W_for_41C_with_bias": 1.9419926602586202,
+    "rf_W_for_41C_room_25C": 2.4871749164685752,
+    "rf_W_for_43C": 3.008794256975307,
+    "rise_K_per_W_in_the_wire": 2.215608493002609
+   },
+   "tissue: skin 3 mm over bone": {
+    "gradient_rms_A_steady_for_43C": {
+     "Gx": 1.4738856375689073,
+     "Gy": 1.2190867228332012
+    },
+    "rf_W_for_41C": 1.908778513670768,
+    "rf_W_for_41C_with_bias": 1.7419165102637635,
+    "rf_W_for_41C_room_25C": 2.3090171661078784,
+    "rf_W_for_43C": 2.701329898873155,
+    "rise_K_per_W_in_the_wire": 2.5234956841520235
+   },
+   "tissue: poorly perfused": {
+    "gradient_rms_A_steady_for_43C": {
+     "Gx": 1.1081951415788995,
+     "Gy": 0.9185344611796985
+    },
+    "rf_W_for_41C": 1.5079932783100958,
+    "rf_W_for_41C_with_bias": 1.3346095323413465,
+    "rf_W_for_41C_room_25C": 1.9554548761607293,
+    "rf_W_for_43C": 2.0717202954710956,
+    "rise_K_per_W_in_the_wire": 3.5478164770154192
+   },
+   "tissue perfusion x 0.5 (UNVERIFIED tissue values)": {
+    "gradient_rms_A_steady_for_43C": {
+     "Gx": 1.2646404214126454,
+     "Gy": 1.0472530387236618
+    },
+    "rf_W_for_41C": 1.663955589674515,
+    "rf_W_for_41C_with_bias": 1.4934849012843188,
+    "rf_W_for_41C_room_25C": 2.0845318710689753,
+    "rf_W_for_43C": 2.3224188094809506,
+    "rise_K_per_W_in_the_wire": 3.0373754217938944
+   },
+   "tissue perfusion x 2": {
+    "gradient_rms_A_steady_for_43C": {
+     "Gx": 1.742382906008943,
+     "Gy": 1.4386772584931835
+    },
+    "rf_W_for_41C": 2.2547060858687473,
+    "rf_W_for_41C_with_bias": 2.092973789631287,
+    "rf_W_for_41C_room_25C": 2.614344037619958,
+    "rf_W_for_43C": 3.245000120723489,
+    "rise_K_per_W_in_the_wire": 2.019602188435192
+   },
+   "tissue conductivity x 0.8": {
+    "gradient_rms_A_steady_for_43C": {
+     "Gx": 1.395327312219752,
+     "Gy": 1.1544686967238365
+    },
+    "rf_W_for_41C": 1.80221832103598,
+    "rf_W_for_41C_with_bias": 1.6345325555175805,
+    "rf_W_for_41C_room_25C": 2.192913728822532,
+    "rf_W_for_43C": 2.548755343495941,
+    "rise_K_per_W_in_the_wire": 2.6790365913769048
+   },
+   "tissue conductivity x 1.2": {
+    "gradient_rms_A_steady_for_43C": {
+     "Gx": 1.536786441831968,
+     "Gy": 1.2705494394215398
+    },
+    "rf_W_for_41C": 1.983611944151562,
+    "rf_W_for_41C_with_bias": 1.8180089514044084,
+    "rf_W_for_41C_room_25C": 2.3702007011615933,
+    "rf_W_for_43C": 2.8222416535663797,
+    "rise_K_per_W_in_the_wire": 2.3848427709320954
+   },
+   "compound as cast 1.0 W/m/K (former and skin)": {
+    "gradient_rms_A_steady_for_43C": {
+     "Gx": 1.4697057500241266,
+     "Gy": 1.21665401182367
+    },
+    "rf_W_for_41C": 1.8069524117800029,
+    "rf_W_for_41C_with_bias": 1.6522048714341508,
+    "rf_W_for_41C_room_25C": 2.1659836015442124,
+    "rf_W_for_43C": 2.56887491265843,
+    "rise_K_per_W_in_the_wire": 2.6249388851206765
+   },
+   "compound 3.0 W/m/K": {
+    "gradient_rms_A_steady_for_43C": {
+     "Gx": 1.475804204851719,
+     "Gy": 1.220392457748431
+    },
+    "rf_W_for_41C": 1.9407555671841692,
+    "rf_W_for_41C_with_bias": 1.7694198998015054,
+    "rf_W_for_41C_room_25C": 2.341914772578093,
+    "rf_W_for_43C": 2.7518123779282178,
+    "rise_K_per_W_in_the_wire": 2.4659185071908514
+   },
+   "sheet conductivity x 0.7 (grade or joint)": {
+    "gradient_rms_A_steady_for_43C": {
+     "Gx": 1.3884252905914327,
+     "Gy": 1.1459622674185495
+    },
+    "rf_W_for_41C": 1.7560387099092623,
+    "rf_W_for_41C_with_bias": 1.5936850113121181,
+    "rf_W_for_41C_room_25C": 2.1280420712810155,
+    "rf_W_for_43C": 2.488766117248815,
+    "rise_K_per_W_in_the_wire": 2.729528034559741
+   },
+   "foam 0.06 W/m/K": {
+    "gradient_rms_A_steady_for_43C": {
+     "Gx": 1.4733506122719313,
+     "Gy": 1.2185784719767234
+    },
+    "rf_W_for_41C": 1.9013277478461532,
+    "rf_W_for_41C_with_bias": 1.7347528086702368,
+    "rf_W_for_41C_room_25C": 2.2910952003894636,
+    "rf_W_for_43C": 2.6972638294955686,
+    "rise_K_per_W_in_the_wire": 2.5127645876386357
+   },
+   "housing film 6 W/m2/K": {
+    "gradient_rms_A_steady_for_43C": {
+     "Gx": 1.3624487128089506,
+     "Gy": 1.1285400353775865
+    },
+    "rf_W_for_41C": 1.755984028632156,
+    "rf_W_for_41C_with_bias": 1.5723205646372662,
+    "rf_W_for_41C_room_25C": 2.0849143912437285,
+    "rf_W_for_43C": 2.531584742673658,
+    "rise_K_per_W_in_the_wire": 2.5786464140582788
+   },
+   "housing film 12 W/m2/K": {
+    "gradient_rms_A_steady_for_43C": {
+     "Gx": 1.544644299891103,
+     "Gy": 1.276046407989028
+    },
+    "rf_W_for_41C": 1.9950809079000464,
+    "rf_W_for_41C_with_bias": 1.83940364123373,
+    "rf_W_for_41C_room_25C": 2.4254627696518583,
+    "rf_W_for_43C": 2.803202548320769,
+    "rise_K_per_W_in_the_wire": 2.474874944543983
+   },
+   "free-skin film 5 W/m2/K": {
+    "gradient_rms_A_steady_for_43C": {
+     "Gx": 1.4668002586579971,
+     "Gy": 1.2131098350463267
+    },
+    "rf_W_for_41C": 1.8889165991186019,
+    "rf_W_for_41C_with_bias": 1.7223530628234585,
+    "rf_W_for_41C_room_25C": 2.2716902165575448,
+    "rf_W_for_43C": 2.6835511359513475,
+    "rise_K_per_W_in_the_wire": 2.516880285597325
+   },
+   "free-skin film 12 W/m2/K": {
+    "gradient_rms_A_steady_for_43C": {
+     "Gx": 1.475478323461391,
+     "Gy": 1.2202819296788108
+    },
+    "rf_W_for_41C": 1.9064080344196555,
+    "rf_W_for_41C_with_bias": 1.7398725457769615,
+    "rf_W_for_41C_room_25C": 2.3011973958000453,
+    "rf_W_for_43C": 2.701357810301488,
+    "rise_K_per_W_in_the_wire": 2.5158822112643575
+   },
+   "bay does not radiate (bare lining or metal cans)": {
+    "gradient_rms_A_steady_for_43C": {
+     "Gx": 1.3656638728636086,
+     "Gy": 1.1317140762329436
+    },
+    "rf_W_for_41C": 1.7594642289168405,
+    "rf_W_for_41C_with_bias": 1.5971214643923304,
+    "rf_W_for_41C_room_25C": 2.0830019929871924,
+    "rf_W_for_43C": 2.530296618833745,
+    "rise_K_per_W_in_the_wire": 2.5945977701101075
+   },
+   "wall emissivity 0.7": {
+    "gradient_rms_A_steady_for_43C": {
+     "Gx": 1.4464393504674238,
+     "Gy": 1.1968553647014224
+    },
+    "rf_W_for_41C": 1.8650488067487458,
+    "rf_W_for_41C_with_bias": 1.6999202185706963,
+    "rf_W_for_41C_room_25C": 2.2380989610337565,
+    "rf_W_for_43C": 2.654205330300101,
+    "rise_K_per_W_in_the_wire": 2.5343514757123624
+   },
+   "cassette clearance bonded instead of air": {
+    "gradient_rms_A_steady_for_43C": {
+     "Gx": 1.4801427551201876,
+     "Gy": 1.2269807672990694
+    },
+    "rf_W_for_41C": 1.9296283694984595,
+    "rf_W_for_41C_with_bias": 1.7530715936391061,
+    "rf_W_for_41C_room_25C": 2.335728346288306,
+    "rf_W_for_43C": 2.7337248595995334,
+    "rise_K_per_W_in_the_wire": 2.487263686160133
+   },
+   "RF loss shared between wire, foil and capacitor card": {
+    "gradient_rms_A_steady_for_43C": {
+     "Gx": 1.4708242287185223,
+     "Gy": 1.216435565176916
+    },
+    "rf_W_for_41C": 2.123742081466844,
+    "rf_W_for_41C_with_bias": 1.937285885842357,
+    "rf_W_for_41C_room_25C": 2.5584962101765996,
+    "rf_W_for_43C": 3.0135100115785463,
+    "rise_K_per_W_in_the_wire": 2.5164229187267235
+   },
+   "RF foil of 76.5 mm square instead of the board outline (register request vp-coil-13)": {
+    "gradient_rms_A_steady_for_43C": {
+     "Gx": 1.4676053787795176,
+     "Gy": 1.2138241426128944
+    },
+    "rf_W_for_41C": 1.8941865709621197,
+    "rf_W_for_41C_with_bias": 1.727736220427687,
+    "rf_W_for_41C_room_25C": 2.2813518112616293,
+    "rf_W_for_43C": 2.6882528490295954,
+    "rise_K_per_W_in_the_wire": 2.518681444147746
+   },
+   "plain elastomer replaced by conducting pads": {
+    "gradient_rms_A_steady_for_43C": {
+     "Gx": 1.4918223524596195,
+     "Gy": 1.2332450426770982
+    },
+    "rf_W_for_41C": 1.9214883194672439,
+    "rf_W_for_41C_with_bias": 1.7567866592162318,
+    "rf_W_for_41C_room_25C": 2.3192910680427303,
+    "rf_W_for_43C": 2.7206054219732323,
+    "rise_K_per_W_in_the_wire": 2.5027621029811487
+   },
+   "no end or side stops": {
+    "gradient_rms_A_steady_for_43C": {
+     "Gx": 1.4138949407638741,
+     "Gy": 1.1707866581317115
+    },
+    "rf_W_for_41C": 1.8307511742841598,
+    "rf_W_for_41C_with_bias": 1.6590475370958302,
+    "rf_W_for_41C_room_25C": 2.193612045093687,
+    "rf_W_for_43C": 2.6137460636437027,
+    "rise_K_per_W_in_the_wire": 2.5542950882329554
+   },
+   "all adverse together (fat 15 mm, perfusion x 0.5, compound 1.0, sheet x 0.7, film 6, bay still)": {
+    "gradient_rms_A_steady_for_43C": {
+     "Gx": 0.8525978991605427,
+     "Gy": 0.7084114023045923
+    },
+    "rf_W_for_41C": 1.174166781556778,
+    "rf_W_for_41C_with_bias": 1.0078466250979545,
+    "rf_W_for_41C_room_25C": 1.4512655217095016,
+    "rf_W_for_43C": 1.6860936034117913,
+    "rise_K_per_W_in_the_wire": 3.906808384776306
+   }
+  },
+  "gradient_rms_current_steady_that_keeps_43C_A": {
+   "nominal": {
+    "Gx": 1.4708242287185223,
+    "Gy": 1.216435565176916
+   },
+   "lowest_single_end": {
+    "Gx": 1.1081951415788995,
+    "Gy": 0.9185344611796985
+   },
+   "all_adverse_ends_together": {
+    "Gx": 0.8525978991605427,
+    "Gy": 0.7084114023045923
+   },
+   "start": "steady state at the RF limit with 1.8 W in the head in a 30 C room"
+  },
+  "bracket_lowest_single_end": {
+   "case": "tissue: poorly perfused",
+   "rf_W_for_41C_with_bias": 1.3346095323413465,
+   "rf_W_for_41C_no_bias": 1.5079932783100958
+  },
+  "rf_power_the_front_holds_with_10_percent_margin_W": 1.2000000000000002,
+  "rf_average_power_limit_proposed_W": 1.0,
+  "head_power_outside_the_coil_W": 0.7999999999999999,
+  "head_power_limit_proposed_W": 1.7999999999999998,
+  "margin_of_the_proposed_limit_to_the_lowest_single_end_fraction": 0.2507171754980131,
+  "margin_of_the_proposed_limit_in_the_corner_with_all_adverse_ends_fraction": 0.007785534924217186,
+  "proposed_limit_held_in_the_bracket": {
+   "nominal (skin 2 mm, fat 5 mm, muscle)": {
+    "holds_41C_at_the_limits_1.0W_rf_and_1.8W_head": true,
+    "holds_43C_at_the_limits": true
+   },
+   "tissue: muscle-like (panel)": {
+    "holds_41C_at_the_limits_1.0W_rf_and_1.8W_head": true,
+    "holds_43C_at_the_limits": true
+   },
+   "tissue: skin 2 mm, fat 15 mm, muscle": {
+    "holds_41C_at_the_limits_1.0W_rf_and_1.8W_head": true,
+    "holds_43C_at_the_limits": true
+   },
+   "tissue: skin 2 mm, muscle (lean)": {
+    "holds_41C_at_the_limits_1.0W_rf_and_1.8W_head": true,
+    "holds_43C_at_the_limits": true
+   },
+   "tissue: skin 3 mm over bone": {
+    "holds_41C_at_the_limits_1.0W_rf_and_1.8W_head": true,
+    "holds_43C_at_the_limits": true
+   },
+   "tissue: poorly perfused": {
+    "holds_41C_at_the_limits_1.0W_rf_and_1.8W_head": true,
+    "holds_43C_at_the_limits": true
+   },
+   "tissue perfusion x 0.5 (UNVERIFIED tissue values)": {
+    "holds_41C_at_the_limits_1.0W_rf_and_1.8W_head": true,
+    "holds_43C_at_the_limits": true
+   },
+   "tissue perfusion x 2": {
+    "holds_41C_at_the_limits_1.0W_rf_and_1.8W_head": true,
+    "holds_43C_at_the_limits": true
+   },
+   "tissue conductivity x 0.8": {
+    "holds_41C_at_the_limits_1.0W_rf_and_1.8W_head": true,
+    "holds_43C_at_the_limits": true
+   },
+   "tissue conductivity x 1.2": {
+    "holds_41C_at_the_limits_1.0W_rf_and_1.8W_head": true,
+    "holds_43C_at_the_limits": true
+   },
+   "compound as cast 1.0 W/m/K (former and skin)": {
+    "holds_41C_at_the_limits_1.0W_rf_and_1.8W_head": true,
+    "holds_43C_at_the_limits": true
+   },
+   "compound 3.0 W/m/K": {
+    "holds_41C_at_the_limits_1.0W_rf_and_1.8W_head": true,
+    "holds_43C_at_the_limits": true
+   },
+   "sheet conductivity x 0.7 (grade or joint)": {
+    "holds_41C_at_the_limits_1.0W_rf_and_1.8W_head": true,
+    "holds_43C_at_the_limits": true
+   },
+   "foam 0.06 W/m/K": {
+    "holds_41C_at_the_limits_1.0W_rf_and_1.8W_head": true,
+    "holds_43C_at_the_limits": true
+   },
+   "housing film 6 W/m2/K": {
+    "holds_41C_at_the_limits_1.0W_rf_and_1.8W_head": true,
+    "holds_43C_at_the_limits": true
+   },
+   "housing film 12 W/m2/K": {
+    "holds_41C_at_the_limits_1.0W_rf_and_1.8W_head": true,
+    "holds_43C_at_the_limits": true
+   },
+   "free-skin film 5 W/m2/K": {
+    "holds_41C_at_the_limits_1.0W_rf_and_1.8W_head": true,
+    "holds_43C_at_the_limits": true
+   },
+   "free-skin film 12 W/m2/K": {
+    "holds_41C_at_the_limits_1.0W_rf_and_1.8W_head": true,
+    "holds_43C_at_the_limits": true
+   },
+   "bay does not radiate (bare lining or metal cans)": {
+    "holds_41C_at_the_limits_1.0W_rf_and_1.8W_head": true,
+    "holds_43C_at_the_limits": true
+   },
+   "wall emissivity 0.7": {
+    "holds_41C_at_the_limits_1.0W_rf_and_1.8W_head": true,
+    "holds_43C_at_the_limits": true
+   },
+   "cassette clearance bonded instead of air": {
+    "holds_41C_at_the_limits_1.0W_rf_and_1.8W_head": true,
+    "holds_43C_at_the_limits": true
+   },
+   "RF loss shared between wire, foil and capacitor card": {
+    "holds_41C_at_the_limits_1.0W_rf_and_1.8W_head": true,
+    "holds_43C_at_the_limits": true
+   },
+   "RF foil of 76.5 mm square instead of the board outline (register request vp-coil-13)": {
+    "holds_41C_at_the_limits_1.0W_rf_and_1.8W_head": true,
+    "holds_43C_at_the_limits": true
+   },
+   "plain elastomer replaced by conducting pads": {
+    "holds_41C_at_the_limits_1.0W_rf_and_1.8W_head": true,
+    "holds_43C_at_the_limits": true
+   },
+   "no end or side stops": {
+    "holds_41C_at_the_limits_1.0W_rf_and_1.8W_head": true,
+    "holds_43C_at_the_limits": true
+   },
+   "all adverse together (fat 15 mm, perfusion x 0.5, compound 1.0, sheet x 0.7, film 6, bay still)": {
+    "holds_41C_at_the_limits_1.0W_rf_and_1.8W_head": true,
+    "holds_43C_at_the_limits": true
+   }
+  },
+  "corner_with_all_adverse_ends_together": {
+   "rf_W_for_41C_with_the_1.8W_head_budget": 1.0078466250979545,
+   "rf_W_for_41C_without_diode_bias": 1.174166781556778,
+   "rf_W_for_43C": 1.6860936034117913,
+   "holds_41C_at_the_rf_limit_with_bias": true,
+   "holds_41C_at_the_rf_limit_without_bias": true
+  },
+  "transients": {
+   "G1 chosen: film cover 0.50 mm, cast skin, aluminium nitride sheet 101.6 mm square behind the winding, foam backing, compact housing, lacquered lining, end and side stops": {
+    "switch_on_1W": {
+     "face_after_s_C": {
+      "60": 36.437378413308274,
+      "600": 37.30764469784753,
+      "1800": 37.714240458424285,
+      "3600": 37.967104270276934,
+      "7200": 38.14697541140718
+     },
+     "time_to_41C_s": null,
+     "steady_C": 38.184605634069
+    },
+    "face_in_the_hottest_normal_state_C": 39.16183601965446,
+    "transmitter_stuck_at_peak_power": {
+     "power_W": 100.0,
+     "face_peak_C_after_cut_at_s": {
+      "0.1": 39.45828411270706,
+      "0.3": 40.079954415943966,
+      "0.5": 40.70174502166498,
+      "1": 42.25695077843788
+     },
+     "longest_time_that_keeps_43C_s": 1.2387489946559072,
+     "energy_that_keeps_43C_J": 123.87489946559072
+    },
+    "gradient_channel": {
+     "Gx": {
+      "power_at_the_hardware_limit_W": 98.02,
+      "time_to_43C_at_the_hardware_limit_s": 18.947801274434703,
+      "steady_power_that_keeps_43C_W": 2.120490098332084,
+      "steady_rms_current_that_keeps_43C_A": 1.4708242287185223,
+      "power_held_10s_that_keeps_43C_W": 124.27368462085724,
+      "rms_current_over_10s_that_keeps_43C_A": 11.259840495266273
+     },
+     "Gy": {
+      "power_at_the_hardware_limit_W": 138.39999999999998,
+      "time_to_43C_at_the_hardware_limit_s": 12.703008953497267,
+      "steady_power_that_keeps_43C_W": 2.0479262301705603,
+      "steady_rms_current_that_keeps_43C_A": 1.216435565176916,
+      "power_held_10s_that_keeps_43C_W": 91.2780212238431,
+      "rms_current_over_10s_that_keeps_43C_A": 8.12110383346224
+     }
+    },
+    "solver_residual": 9.99803914228539e-09
+   },
+   "chosen front, all adverse ends together": {
+    "switch_on_1W": {
+     "face_after_s_C": {
+      "60": 36.92849770854006,
+      "600": 38.097643178097854,
+      "1800": 38.75300098926502,
+      "3600": 39.22779455121573,
+      "7200": 39.678813255718396
+     },
+     "time_to_41C_s": null,
+     "steady_C": 39.88677305783766
+    },
+    "face_in_the_hottest_normal_state_C": 40.96934473927564,
+    "transmitter_stuck_at_peak_power": {
+     "power_W": 100.0,
+     "face_peak_C_after_cut_at_s": {
+      "0.1": 41.31478273443826,
+      "0.3": 42.04826677837989,
+      "0.5": 42.782200749772706,
+      "1": 44.61703567825476
+     },
+     "longest_time_that_keeps_43C_s": 0.5593511834740639,
+     "energy_that_keeps_43C_J": 55.93511834740639
+    },
+    "gradient_channel": {
+     "Gx": {
+      "power_at_the_hardware_limit_W": 98.02,
+      "time_to_43C_at_the_hardware_limit_s": 16.885740982917785,
+      "steady_power_that_keeps_43C_W": 0.7125300987354422,
+      "steady_rms_current_that_keeps_43C_A": 0.8525978991605427,
+      "power_held_10s_that_keeps_43C_W": 73.21456950157881,
+      "rms_current_over_10s_that_keeps_43C_A": 8.642540183173617
+     },
+     "Gy": {
+      "power_at_the_hardware_limit_W": 138.39999999999998,
+      "time_to_43C_at_the_hardware_limit_s": 12.213319280570552,
+      "steady_power_that_keeps_43C_W": 0.69455585344258,
+      "steady_rms_current_that_keeps_43C_A": 0.7084114023045923,
+      "power_held_10s_that_keeps_43C_W": 56.60622678697109,
+      "rms_current_over_10s_that_keeps_43C_A": 6.3953461892816605
+     }
+    },
+    "solver_residual": 9.999448450771841e-09
+   },
+   "A3 front cast in the former compound over the whole face (the wording of the re-issue)": {
+    "switch_on_0.6W": {
+     "face_after_s_C": {
+      "60": 37.63210372047936,
+      "600": 38.68334401164982,
+      "1800": 39.07111096735327,
+      "3600": 39.31610756990007,
+      "7200": 39.48091809514315
+     },
+     "time_to_41C_s": null,
+     "steady_C": 39.510173105609525
+    },
+    "switch_on_1W": {
+     "face_after_s_C": {
+      "60": 38.218031154026,
+      "600": 39.96917922608899,
+      "1800": 40.61504949362952,
+      "3600": 41.023314330426466,
+      "7200": 41.297976520924315
+     },
+     "time_to_41C_s": 3481.3386991226234,
+     "steady_C": 41.34673154690513
+    },
+    "face_in_the_hottest_normal_state_C": 40.107264268668594,
+    "transmitter_stuck_at_peak_power": {
+     "power_W": 100.0,
+     "face_peak_C_after_cut_at_s": {
+      "0.1": 40.5267935643062,
+      "0.3": 41.36940739551388,
+      "0.5": 42.21272014327582,
+      "1": 44.34208858281207
+     },
+     "longest_time_that_keeps_43C_s": 0.686679920181632,
+     "energy_that_keeps_43C_J": 68.6679920181632
+    },
+    "gradient_channel": {
+     "Gx": {
+      "power_at_the_hardware_limit_W": 98.02,
+      "time_to_43C_at_the_hardware_limit_s": 14.984018355659847,
+      "steady_power_that_keeps_43C_W": 1.2915596557832032,
+      "steady_rms_current_that_keeps_43C_A": 1.1478889790062712,
+      "power_held_10s_that_keeps_43C_W": 84.24227423965931,
+      "rms_current_over_10s_that_keeps_43C_A": 9.270596784540995
+     },
+     "Gy": {
+      "power_at_the_hardware_limit_W": 138.39999999999998,
+      "time_to_43C_at_the_hardware_limit_s": 11.994394570469535,
+      "steady_power_that_keeps_43C_W": 1.1886865519500134,
+      "steady_rms_current_that_keeps_43C_A": 0.9267564763398587,
+      "power_held_10s_that_keeps_43C_W": 60.06954852491617,
+      "rms_current_over_10s_that_keeps_43C_A": 6.58808416616172
+     }
+    },
+    "solver_residual": 9.989662658442187e-09
+   }
+  }
+ },
+ "decisions": [],
+ "figures": [
+  "fig_candidates.png",
+  "fig_bracket.png"
+ ],
+ "notes": [],
+ "all_checks_passed": true,
+ "run": {
+  "command": "python studies/design_basis/update_2/envelope/s1_front/run.py",
+  "runtime_s": 2015.5,
+  "versions": {
+   "python": "3.13.17",
+   "numpy": "2.4.3",
+   "scipy": "1.17.1"
+  },
+  "machine": "Windows AMD64"
+ }
+}

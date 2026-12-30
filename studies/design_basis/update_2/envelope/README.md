@@ -47,7 +47,7 @@ weighed.
 ```text
 python studies/design_basis/update_2/envelope/check_changes.py              exit 0 when every entry can be applied
 python studies/design_basis/update_2/envelope/check_changes.py --self-test
-python studies/design_basis/update_2/envelope/s1_front/run.py [--quick | --check]     18 min (quick 30 s)
+python studies/design_basis/update_2/envelope/s1_front/run.py [--quick | --check]     34 min (quick 30 s)
 python studies/design_basis/update_2/envelope/s2_stack/run.py [--quick | --check]      4 min (quick 30 s)
 python studies/design_basis/update_2/envelope/s3_plate/run.py [--quick | --check]     13 min (quick 25 s)
 ```
@@ -73,6 +73,6 @@ into a 1.2 mm skin in front of a 0.635 mm aluminium nitride sheet that spreads i
 instead of solid fill behind the sheet, a lacquered lining, and a housing of 118 x 116 x 38 mm
 made of a 2.4 mm shell around elastomer stops. In the model it holds 41 C up to 2.1 W (1.3 W for
 the least favourable single tissue or material value in a 30 C room), keeps the 1.0 W limit
-without relying on the trip, weighs 1.576 kg with every item, and scans 3 % faster than the
+without relying on the trip, weighs 1.576 kg with every item (24 g under the limit), and scans 3 % faster than the
 re-issue because the winding lies 0.16 mm nearer to the skin. The gradient tolerance at the
 5 mm station, which no plate of stock cubes meets, becomes a calibration rule.

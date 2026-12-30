@@ -5,7 +5,7 @@ against tissue, materials and room, and what the limits for a stuck transmitter 
 gradient channel then are. Everything here is a model; nothing has been built or measured.
 
 ```text
-python studies/design_basis/update_2/envelope/s1_front/run.py            18 min, one thread, about 1 GB
+python studies/design_basis/update_2/envelope/s1_front/run.py            34 min, one thread, about 2 GB
 python studies/design_basis/update_2/envelope/s1_front/run.py --quick    coarse grid, 30 s
 python studies/design_basis/update_2/envelope/s1_front/run.py --check    full run compared with results.json
 ```
@@ -52,7 +52,9 @@ What this simulation adds or changes, and why:
 | volume of an added sheet against its drawing | 3e-16 | 1e-9 |
 | a sheet behind the winding lowers the peak rise per watt, and not below the face mean | holds | - |
 | grid: rise per watt of a head with added layers, study grid against the coarser one | 1.1 % | 2 % |
-| transient: heat content after 1 s of 1 W against 1 J | 2e-6 | 0.2 % |
+| transient: heat content after 1 s of 1 W against 1 J | 4e-6 | 0.2 % |
+| the limits (1.0 W of RF, 1.8 W in the head, 30 C room) hold 41 C at both ends of every bracketed value taken singly | holds | - |
+| 43 C is held after a transmitter stuck for 0.3 s, nominal head and every adverse end at once | 40.1 C and 42.0 C | 43 C |
 
 The closed-form and grid checks of the solver itself (layered slab, perfused half space,
 cooling cube, 0.15 % between grids) are those of S09 and are not repeated.
@@ -111,13 +113,62 @@ Figure `fig_candidates.png`: allowed power against mass.
 30 C room (the proposed upper end of use). RF power that holds 41 C with the 1.8 W budget and
 without diode bias; RF power that holds 43 C without bias.
 
-The table follows with the full run.
+| case | 41 C with the 1.8 W budget | 41 C without bias | 43 C without bias | Gx; Gy r.m.s. current for 43 C |
+|---|---|---|---|---|
+| nominal (skin 2 mm, fat 5 mm, muscle) | 1.73 W | 1.90 W | 2.69 W | 1.47; 1.22 A |
+| tissue: muscle-like (panel) | 1.84 W | 2.01 W | 2.85 W | 1.55; 1.28 A |
+| tissue: skin 2 mm, fat 15 mm, muscle | 1.65 W | 1.82 W | 2.57 W | 1.41; 1.16 A |
+| tissue: skin 2 mm, muscle (lean) | 1.94 W | 2.11 W | 3.01 W | 1.63; 1.35 A |
+| tissue: skin 3 mm over bone | 1.74 W | 1.91 W | 2.70 W | 1.47; 1.22 A |
+| tissue: poorly perfused | 1.33 W | 1.51 W | 2.07 W | 1.11; 0.92 A |
+| tissue perfusion x 0.5 | 1.49 W | 1.66 W | 2.32 W | 1.26; 1.05 A |
+| tissue perfusion x 2 | 2.09 W | 2.25 W | 3.25 W | 1.74; 1.44 A |
+| tissue conductivity x 0.8 | 1.63 W | 1.80 W | 2.55 W | 1.40; 1.15 A |
+| tissue conductivity x 1.2 | 1.82 W | 1.98 W | 2.82 W | 1.54; 1.27 A |
+| compound as cast 1.0 W/m/K (former and skin) | 1.65 W | 1.81 W | 2.57 W | 1.47; 1.22 A |
+| compound 3.0 W/m/K | 1.77 W | 1.94 W | 2.75 W | 1.48; 1.22 A |
+| sheet conductivity x 0.7 (grade or joint) | 1.59 W | 1.76 W | 2.49 W | 1.39; 1.15 A |
+| foam 0.06 W/m/K | 1.73 W | 1.90 W | 2.70 W | 1.47; 1.22 A |
+| housing film 6 W/m2/K | 1.57 W | 1.76 W | 2.53 W | 1.36; 1.13 A |
+| housing film 12 W/m2/K | 1.84 W | 2.00 W | 2.80 W | 1.54; 1.28 A |
+| free-skin film 5 W/m2/K | 1.72 W | 1.89 W | 2.68 W | 1.47; 1.21 A |
+| free-skin film 12 W/m2/K | 1.74 W | 1.91 W | 2.70 W | 1.48; 1.22 A |
+| bay does not radiate (bare lining or metal cans) | 1.60 W | 1.76 W | 2.53 W | 1.37; 1.13 A |
+| wall emissivity 0.7 | 1.70 W | 1.87 W | 2.65 W | 1.45; 1.20 A |
+| cassette clearance bonded instead of air | 1.75 W | 1.93 W | 2.73 W | 1.48; 1.23 A |
+| RF loss shared between wire, foil and capacitor card | 1.94 W | 2.12 W | 3.01 W | 1.47; 1.22 A |
+| RF foil of 76.5 mm square instead of the board outline (register request vp-coil-13) | 1.73 W | 1.89 W | 2.69 W | 1.47; 1.21 A |
+| plain elastomer replaced by conducting pads | 1.76 W | 1.92 W | 2.72 W | 1.49; 1.23 A |
+| no end or side stops | 1.66 W | 1.83 W | 2.61 W | 1.41; 1.17 A |
+| all adverse together (fat 15 mm, perfusion x 0.5, compound 1.0, sheet x 0.7, film 6, bay still) | 1.01 W | 1.17 W | 1.69 W | 0.85; 0.71 A |
+
+The lowest single end is "tissue: poorly perfused": 1.33 W with the 1.8 W budget, so the 1.0 W limit has a margin of 25 %. The last column is the steady r.m.s. gradient current that keeps the face at 43 C on top of the hottest normal state (1.0 W of RF, 1.8 W in the head, 30 C room). The 1.0 W and 1.8 W limits hold 41 C and 43 C in every row.
 
 Figure `fig_bracket.png`.
 
 ## Transients and faults
 
-The numbers follow with the full run.
+Switch-on of 1.0 W in a seated head (electronics warm, 25 C room) and faults from the hottest normal state (1.0 W of RF, 1.8 W in the head, 30 C room: face 39.2 C nominal, 41.0 C with every adverse end at once).
+
+| | chosen front | chosen front, every adverse end at once | front of the re-issue (A3), from 0.6 W |
+|---|---|---|---|
+| face 1 / 10 / 30 / 60 / 120 min after 1.0 W is switched on | 36.4 / 37.3 / 37.7 / 38.0 / 38.1 C | 36.9 / 38.1 / 38.8 / 39.2 / 39.7 C | 38.2 / 40.0 / 40.6 / 41.0 / 41.3 C |
+| steady face at 1.0 W; time to 41 C | 38.18 C; not reached | 39.89 C; not reached | 41.35 C; 58 min |
+| transmitter stuck at 100 W, cut after 0.1 / 0.3 / 0.5 / 1.0 s: face peak | 39.5 / 40.1 / 40.7 / 42.3 C | 41.3 / 42.0 / 42.8 / 44.6 C | 40.5 / 41.4 / 42.2 / 44.3 C |
+| longest stuck pulse that keeps 43 C; its energy | 1.24 s; 124 J | 0.56 s; 56 J | 0.69 s; 69 J |
+| Gx held at 10 A (98 W): face at 43 C after | 18.9 s | 16.9 s | 15.0 s |
+| Gx: steady r.m.s. current that keeps 43 C; r.m.s. current held for 10 s that keeps 43 C | 1.47 A; 11.3 A | 0.85 A; 8.6 A | 1.15 A; 9.3 A |
+| Gy held at 10 A (138 W): face at 43 C after | 12.7 s | 12.2 s | 12.0 s |
+| Gy: steady r.m.s. current that keeps 43 C; r.m.s. current held for 10 s that keeps 43 C | 1.22 A; 8.1 A | 0.71 A; 6.4 A | 0.93 A; 6.6 A |
+
+The fault energies depend on the grid: on the coarse grid of `--quick` the stuck transmitter
+keeps 43 C up to 91 J (chosen front) and 35 J (every adverse end at once), against 124 and 56 J
+on the study grid. S09 checks its solver on transients with closed forms, but the first
+second of a 100 W pulse in a 1 mm wire is not resolved by either grid; the lower pair is the one
+to design with. Steady values differ by 3 % between the two grids.
+
+A3, the front of the re-issue, reaches 41 C after 58 min at 1.0 W: this is why the re-issue had
+a 60 min rule. The chosen front never reaches it.
 
 ## What this means for the design
 
@@ -128,10 +179,12 @@ The numbers follow with the full run.
 3. **The 1.0 W RF limit and the 1.8 W head limit hold 41 C in steady state** for both ends of
    every bracketed value taken singly, in a 30 C room, with a margin of 25 % on the RF power.
    The long-session value can go.
-4. **With every adverse end at once and the diode bias, the model is at the limit.** T-V11 on a
-   phantom with a 15 mm fat-like layer decides; the trip stays.
-5. **Hand the fault capacities to the part "head electrical"**: energy of a stuck transmitter
-   and r.m.s. gradient current that keep 43 C, nominal and in the corner.
+4. **With every adverse end at once and the diode bias, the model is at the limit** (1.01 W;
+   1.17 W without bias). T-V11 on a phantom with a 15 mm fat-like layer decides; the trip stays.
+5. **Hand the fault capacities to the part "head electrical"**: a stuck transmitter keeps 43 C
+   up to 35 J at least; the r.m.s. gradient current that keeps 43 C in steady state is 1.22 A
+   (nominal), 0.92 A (lowest single end) and 0.71 A (every adverse end at once), so the 1.0 A of
+   REQ-GRD-007 is too high and 0.6 A holds everywhere.
 
 A builder must measure first: the face in steady state (T-V11); the conductivity of the cast
 skin as made; that the sheet is whole after casting; how the bay really sheds heat.

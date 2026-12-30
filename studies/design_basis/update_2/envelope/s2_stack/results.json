@@ -1,0 +1,1757 @@
+{
+ "id": "U2-ENV-s2",
+ "title": "Stack between skin and magnet face, power limit and mass list",
+ "quick": false,
+ "seed": null,
+ "evidence_class": "model (M): every output comes from a simulation or a closed form; nothing was built or measured",
+ "sources": {
+  "design basis, re-issue": {
+   "tree": "worktree reissue_6122825",
+   "branch": null,
+   "commit": null,
+   "uncommitted_changes_in_the_files_read": null,
+   "file": "docs/design-basis/design_basis.yaml",
+   "basis_id": "DB-2026-12-29-R1",
+   "sha256": "48af78195e7f2393bfb15d3d9992905f2ac6feb9439605f767a53da7e6e31bc5"
+  },
+  "chief check c1 of the re-issue": {
+   "tree": "worktree reissue_6122825",
+   "branch": null,
+   "commit": null,
+   "uncommitted_changes_in_the_files_read": null,
+   "part": "definitions of studies/design_basis/_chief/c1_baseline_head/run.py before its validation section",
+   "sha256": {
+    "studies/design_basis/_chief/c1_baseline_head/run.py": "b3718e07c8cfff98edf75361baf0115639d4811ef3b5add8ecad3d72ce84a6c2",
+    "studies/design_basis/_chief/c1_baseline_head/c1lib.py": "81f22f749debfea5ef2487d1c77396d4c95a782281fc191d969a8cea020bd222",
+    "studies/design_basis/_chief/inputs.py": "fa87d936b46b1b7e91f0d75dee24835de305a9da0d457c596a861d8c55d341e5",
+    "studies/design_basis/_chief/c1_baseline_head/results.json": "b45c67337fb367a275e0e98620c61186c01f856d71a61834da1275d77db58a77",
+    "studies/design_basis/imaging/sslib.py": "bfd8be080c5cff4ced3510dd5d75deecfc05b12a413d2597a1a537c2ad22fb7b",
+    "studies/design_basis/_verify_basis_signal/s1_coil/results.json": "15ec0add484909a3abba3a9a6d83fce1ea40c9f5d8bbaaee253531e46bbaab66"
+   }
+  },
+  "simulation 1 of this folder (thermal limit of the chosen front)": {
+   "file": "studies/design_basis/update_2/envelope/s1_front/results.json",
+   "sha256": "14b0b9a3df0b0882344b4530dc7d1159d5204559691373229077cb4171910096"
+  }
+ },
+ "inputs": [
+  {
+   "name": "RF power the chosen front holds at 41 C with margin (simulation 1), W; hardware limit used here W",
+   "value": [
+    1.0,
+    1.0
+   ],
+   "source": "s1_front/results.json; the hardware limit is not raised above the 1.0 W of the re-issue"
+  },
+  {
+   "name": "densities g/cm3: polycarbonate, compound (low, nominal, high), aluminium nitride, alumina, rigid foam (low, nominal, high), elastomer",
+   "value": {
+    "pc": 1.2,
+    "compound": [
+     2.0,
+     2.0,
+     2.3
+    ],
+    "aln": 3.3,
+    "alumina": 3.75,
+    "foam": [
+     0.05,
+     0.11,
+     0.2
+    ],
+    "elastomer": 1.15
+   },
+   "source": "handbook values (E); the two ceramics from the MARUWA pages (L); foam: closed-cell rigid foam of the 110 kg/m3 class, no data sheet opened: UNVERIFIED, bracketed"
+  },
+  {
+   "name": "compact housing outline mm; shell thickness mm",
+   "value": [
+    [
+     118.0,
+     116.0,
+     38.0
+    ],
+    2.4
+   ],
+   "source": "this study: plate 102.0 + 2 x (tray rim 2.0 + end stop 3.6 + shell 2.4) along B0; plate + 2 x 7.0 across (tray rim 2.0, side stop 2.6, shell 2.4); magnet to outer surface 8.0 mm at the pole ends and 7.0 mm at the sides, both above the walls of REQ-SAF-003 (5.3 and 2.9 mm)"
+  }
+ ],
+ "validation": [
+  {
+   "check": "stack of the re-issue: sum of head_stack_layer_m against plate_face_to_skin_m",
+   "value": 0.006999999999999999,
+   "expected": 0.007,
+   "error": 1.2390881971262908e-16,
+   "tolerance": 1e-09,
+   "relative": true,
+   "reference": "design_basis.yaml",
+   "passed": true
+  },
+  {
+   "check": "chosen stack: sum of the layers against plate_face_to_skin_m (mm)",
+   "value": 7.0,
+   "expected": 7.0,
+   "error": 0.0,
+   "tolerance": 1e-09,
+   "relative": true,
+   "reference": "design_basis.yaml",
+   "passed": true
+  },
+  {
+   "check": "chosen stack: the cast skin between cover and sheet (mm) is at or above the smallest cast wall",
+   "value": 1.2,
+   "expected": 1.2,
+   "error": 0.0,
+   "tolerance": 1e-09,
+   "relative": false,
+   "reference": "hardware gate: cast resin, smallest wall 1.0 mm (estimate there)",
+   "passed": true
+  },
+  {
+   "check": "chosen stack: every layer at or above its process rule and the clearance at or above the root-sum-square tolerance",
+   "value": 1.0,
+   "expected": 1.0,
+   "error": 0.0,
+   "tolerance": 0.0,
+   "relative": false,
+   "reference": "process rules listed in the table",
+   "passed": true
+  },
+  {
+   "check": "c1 called from here at the stack of the re-issue: derated SNR per root second at the four stations against the stored c1 record (largest relative difference)",
+   "value": 1.0,
+   "expected": 1.0,
+   "error": 0.0,
+   "tolerance": 1e-06,
+   "relative": true,
+   "reference": "c1 results.json of the re-issue",
+   "passed": true
+  },
+  {
+   "check": "coil of c1 at the first-issue stack: B1 on the axis against the real-conductor solution of S03 (largest relative difference)",
+   "value": 1.0028742196328861,
+   "expected": 1.0,
+   "error": 0.0028742196328861436,
+   "tolerance": 0.005,
+   "relative": true,
+   "reference": "studies/validation/S03_rf_coil_fields/results.json",
+   "passed": true
+  },
+  {
+   "check": "the same: total resistance at the four station frequencies",
+   "value": 1.0012131470464942,
+   "expected": 1.0,
+   "error": 0.0012131470464942229,
+   "tolerance": 0.01,
+   "relative": true,
+   "reference": "studies/validation/S03_rf_coil_fields/results.json",
+   "passed": true
+  },
+  {
+   "check": "mass list of the re-issue as stored by c1 against sys_head_mass_budget_kg",
+   "value": 1.5861800000000001,
+   "expected": 1.586,
+   "error": 0.00011349306431277993,
+   "tolerance": 0.0005,
+   "relative": true,
+   "reference": "design_basis.yaml",
+   "passed": true
+  },
+  {
+   "check": "chosen mass list: nominal total below sys_head_mass_max_kg (1 when it is)",
+   "value": 1.0,
+   "expected": 1.0,
+   "error": 0.0,
+   "tolerance": 0.0,
+   "relative": false,
+   "reference": "REQ-SYS-002",
+   "passed": true
+  }
+ ],
+ "outputs": {
+  "table_1_stack_of_the_reissue": {
+   "layers": [
+    {
+     "layer": "cover",
+     "thickness_mm": 0.7,
+     "process": "integral wall, printed",
+     "rule_mm": 0.8,
+     "meets_rule": false
+    },
+    {
+     "layer": "electrostatic screen, copper comb",
+     "thickness_mm": 0.034999999999999996,
+     "process": "flex circuit",
+     "rule_mm": 0.05,
+     "meets_rule": null
+    },
+    {
+     "layer": "screen base film and bond",
+     "thickness_mm": 0.05,
+     "process": "flex circuit",
+     "rule_mm": 0.05,
+     "meets_rule": null
+    },
+    {
+     "layer": "wire enamel",
+     "thickness_mm": 0.045000000000000005,
+     "process": "enamel",
+     "rule_mm": 0.02,
+     "meets_rule": true
+    },
+    {
+     "layer": "wire, radius",
+     "thickness_mm": 0.5,
+     "process": "wire",
+     "rule_mm": null,
+     "meets_rule": null
+    },
+    {
+     "layer": "former, wire centre to foil",
+     "thickness_mm": 4.5,
+     "process": "cast compound",
+     "rule_mm": 1.0,
+     "meets_rule": true
+    },
+    {
+     "layer": "RF foil",
+     "thickness_mm": 0.034999999999999996,
+     "process": "copper foil",
+     "rule_mm": 0.035,
+     "meets_rule": true
+    },
+    {
+     "layer": "bond",
+     "thickness_mm": 0.05,
+     "process": "bond line",
+     "rule_mm": 0.025,
+     "meets_rule": true
+    },
+    {
+     "layer": "solder mask",
+     "thickness_mm": 0.025,
+     "process": null,
+     "rule_mm": null,
+     "meets_rule": null
+    },
+    {
+     "layer": "gradient board, copper layer of Gx",
+     "thickness_mm": 0.06999999999999999,
+     "process": "board",
+     "rule_mm": 0.6,
+     "meets_rule": null
+    },
+    {
+     "layer": "gradient board, core",
+     "thickness_mm": 0.46,
+     "process": "board",
+     "rule_mm": 0.6,
+     "meets_rule": null
+    },
+    {
+     "layer": "gradient board, copper layer of Gy",
+     "thickness_mm": 0.06999999999999999,
+     "process": "board",
+     "rule_mm": 0.6,
+     "meets_rule": null
+    },
+    {
+     "layer": "solder mask, back",
+     "thickness_mm": 0.025,
+     "process": null,
+     "rule_mm": null,
+     "meets_rule": null
+    },
+    {
+     "layer": "clearance and bond",
+     "thickness_mm": 0.135,
+     "process": "air",
+     "rule_mm": 0.16,
+     "meets_rule": false
+    },
+    {
+     "layer": "cassette skin",
+     "thickness_mm": 0.3,
+     "process": "laminate sheet",
+     "rule_mm": 0.2,
+     "meets_rule": true
+    }
+   ],
+   "sum_mm": 6.999999999999999,
+   "face_to_skin_mm": 7.0,
+   "gradient_board_mm": 0.6000000000000001,
+   "conflicts": [
+    "cover 0.70 mm in one piece with the housing front: below the smallest wall of every housing process (0.8 mm printed, 1.0 mm milled or cast)",
+    "screen comb of 35 um copper: S03 allows 18 um at most (9 um preferred) for the Q loss of 5 %",
+    "clearance between board and cassette skin 0.135 mm: smaller than the root-sum-square tolerance of the stack (0.16 mm, plate_face_to_skin_tolerance_m basis text)",
+    "the former spans cover to foil as one casting; nothing in the stack spreads the heat of the winding (S09: 41 C is not held at 1.0 W)"
+   ]
+  },
+  "table_2_chosen_stack": {
+   "layers": [
+    {
+     "layer": "cover",
+     "thickness_mm": 0.5,
+     "tolerance_mm": 0.05,
+     "process": "stock film, bonded",
+     "how": "polycarbonate film of 0.50 mm, cut from stock, bonded to the housing front over a lap of 16 mm or more and backed by the cast skin",
+     "rule_mm": 0.25,
+     "rule_source": "E: polycarbonate film is sold in gauges of 0.25, 0.375, 0.5 and 0.75 mm (no data sheet opened: UNVERIFIED); the stock gauge is the rule",
+     "meets_rule": true
+    },
+    {
+     "layer": "electrostatic screen on flex (up to two copper layers)",
+     "thickness_mm": 0.1,
+     "tolerance_mm": 0.02,
+     "process": "flex circuit",
+     "how": "copper of 9 um on polyimide; fingers and slots are decided by part electrical",
+     "rule_mm": 0.05,
+     "rule_source": "E: 9 or 18 um copper on 25 um polyimide with 25 um adhesive is the thinnest common build (UNVERIFIED); S03 asks for 18 um copper or less",
+     "meets_rule": true
+    },
+    {
+     "layer": "bond",
+     "thickness_mm": 0.025,
+     "tolerance_mm": 0.01,
+     "process": "bond line",
+     "how": "the casting itself",
+     "rule_mm": 0.025,
+     "rule_source": "E: film adhesive or a controlled epoxy line",
+     "meets_rule": true
+    },
+    {
+     "layer": "wire enamel",
+     "thickness_mm": 0.045,
+     "tolerance_mm": 0.005,
+     "process": "enamel",
+     "how": "bought",
+     "rule_mm": 0.02,
+     "rule_source": "E: grade 2 enamel on 1.0 mm wire, about 0.045 mm per side",
+     "meets_rule": true
+    },
+    {
+     "layer": "wire, radius",
+     "thickness_mm": 0.5,
+     "tolerance_mm": 0.005,
+     "process": "wire",
+     "how": "bought; wound in the mould",
+     "rule_mm": null,
+     "rule_source": "bought",
+     "meets_rule": null
+    },
+    {
+     "layer": "wire, radius, back half",
+     "thickness_mm": 0.5,
+     "tolerance_mm": 0.005,
+     "process": "wire",
+     "how": "bought",
+     "rule_mm": null,
+     "rule_source": "bought",
+     "meets_rule": null
+    },
+    {
+     "layer": "bond",
+     "thickness_mm": 0.03,
+     "tolerance_mm": 0.01,
+     "process": "bond line",
+     "how": "the casting itself",
+     "rule_mm": 0.025,
+     "rule_source": "E: film adhesive or a controlled epoxy line",
+     "meets_rule": true
+    },
+    {
+     "layer": "spreader sheet, aluminium nitride",
+     "thickness_mm": 0.635,
+     "tolerance_mm": 0.065,
+     "process": "ceramic substrate",
+     "how": "bought as a 101.6 mm square substrate of 0.635 mm; not machined",
+     "rule_mm": 0.25,
+     "rule_source": "L: MARUWA substrate pages opened 2026-12-29: standard thickness from 0.25 mm",
+     "meets_rule": true
+    },
+    {
+     "layer": "backing, rigid foam around the former disc",
+     "thickness_mm": 3.335,
+     "tolerance_mm": 0.1,
+     "process": "rigid foam, milled",
+     "how": "milled closed-cell foam plate with a 44 mm hole; the former disc is cast in the hole",
+     "rule_mm": 1.0,
+     "rule_source": "hardware gate: milled plastic, 1.0 mm",
+     "meets_rule": true
+    },
+    {
+     "layer": "RF foil",
+     "thickness_mm": 0.035,
+     "tolerance_mm": 0.004,
+     "process": "copper foil",
+     "how": "bought",
+     "rule_mm": 0.035,
+     "rule_source": "REQ-RFC-003: 35 um or thicker",
+     "meets_rule": true
+    },
+    {
+     "layer": "bond",
+     "thickness_mm": 0.05,
+     "tolerance_mm": 0.02,
+     "process": "bond line",
+     "how": "film adhesive",
+     "rule_mm": 0.025,
+     "rule_source": "E: film adhesive or a controlled epoxy line",
+     "meets_rule": true
+    },
+    {
+     "layer": "solder mask",
+     "thickness_mm": 0.025,
+     "tolerance_mm": 0.01,
+     "process": null,
+     "how": "board maker",
+     "rule_mm": null,
+     "rule_source": "part of the board",
+     "meets_rule": null
+    },
+    {
+     "layer": "gradient board, copper layer of Gx",
+     "thickness_mm": 0.07,
+     "tolerance_mm": 0.01,
+     "process": "board",
+     "how": "board maker",
+     "rule_mm": 0.6,
+     "rule_source": "E: 0.6 mm is a standard finished thickness for a two-layer board; with 70 um copper it is offered by fewer makers (UNVERIFIED)",
+     "meets_rule": null
+    },
+    {
+     "layer": "gradient board, core",
+     "thickness_mm": 0.46,
+     "tolerance_mm": 0.05,
+     "process": "board",
+     "how": "board maker",
+     "rule_mm": 0.6,
+     "rule_source": "E: 0.6 mm is a standard finished thickness for a two-layer board; with 70 um copper it is offered by fewer makers (UNVERIFIED)",
+     "meets_rule": null
+    },
+    {
+     "layer": "gradient board, copper layer of Gy",
+     "thickness_mm": 0.07,
+     "tolerance_mm": 0.01,
+     "process": "board",
+     "how": "board maker",
+     "rule_mm": 0.6,
+     "rule_source": "E: 0.6 mm is a standard finished thickness for a two-layer board; with 70 um copper it is offered by fewer makers (UNVERIFIED)",
+     "meets_rule": null
+    },
+    {
+     "layer": "solder mask, back",
+     "thickness_mm": 0.025,
+     "tolerance_mm": 0.01,
+     "process": null,
+     "how": "board maker",
+     "rule_mm": null,
+     "rule_source": "part of the board",
+     "meets_rule": null
+    },
+    {
+     "layer": "clearance (air) between board and cassette",
+     "thickness_mm": 0.295,
+     "tolerance_mm": null,
+     "process": "air",
+     "how": "takes up the tolerance of every other layer; the board is not bonded to the cassette",
+     "rule_mm": 0.16,
+     "rule_source": "this study: the clearance must take up the root-sum-square tolerance of the layers in front of it",
+     "meets_rule": true
+    },
+    {
+     "layer": "cassette skin",
+     "thickness_mm": 0.3,
+     "tolerance_mm": 0.03,
+     "process": "laminate sheet",
+     "how": "glass-epoxy sheet bonded to the tray rim",
+     "rule_mm": 0.2,
+     "rule_source": "E: glass-epoxy sheet is stocked from 0.2 mm",
+     "meets_rule": true
+    }
+   ],
+   "sum_mm": 7.0,
+   "wire_centre_mm": 1.17,
+   "wire_centre_max_mm": 1.225,
+   "back_of_the_winding_mm": 1.67,
+   "sheet_from_to_mm": [
+    1.7,
+    2.335
+   ],
+   "foil_front_mm": 5.67,
+   "wire_centre_to_foil_mm": 4.5,
+   "gx_layer_mm": 5.8149999999999995,
+   "gy_layer_mm": 6.345,
+   "grad_board_mid_plane_mm": 6.08,
+   "board_back_mm": 6.405,
+   "gradient_board_mm": 0.6000000000000001,
+   "tolerance_root_sum_square_mm": 0.14702380759591285,
+   "tolerance_worst_case_mm": 0.41400000000000003,
+   "clearance_mm": 0.295,
+   "every_layer_at_or_above_its_rule": true,
+   "clearance_covers_the_rss_tolerance": true,
+   "screen_room_between_cover_and_bare_wire_mm": 0.16999999999999998
+  },
+  "head_tables": {
+   "chosen stack (film cover 0.50 mm, wire centre 1.17 mm, foil 5.67 mm, magnet face 7.0 mm)": {
+    "wire_centre_mm": 1.17,
+    "foil_front_mm": 5.67,
+    "magnet_face_mm": 7.0,
+    "cubes_along": 8,
+    "rf_average_power_limit_W": 1.0,
+    "rows": [
+     {
+      "depth_mm": 5,
+      "b0_mT": 68.96928095432222,
+      "grad_T_per_m": 1.06131669965287,
+      "f0_MHz": 2.9365380742713634,
+      "b1p_uT_per_A": 107.89196916605964,
+      "R_total_mohm": 116.30647325207777,
+      "Q": 77.83372105133111,
+      "L_uH": 0.4906323452167399,
+      "t180_us": 13.313894048753825,
+      "p_peak_W": 15.546247700726866,
+      "p_avg_W": 0.067116302943389,
+      "te_us": 390.4098901530281,
+      "n_echo": 159,
+      "tr_ms": 490.34277248437365,
+      "slice_fwhm_mm": 1.3184566037735856,
+      "tank_voltage_V": 148.01220426445883,
+      "snr_rt_s": 37.614167061866276,
+      "snr_rt_s_derated": 29.48950697650316,
+      "t_snr20_s_derated": 0.4599651921456696
+     },
+     {
+      "depth_mm": 10,
+      "b0_mT": 63.33201573863603,
+      "grad_T_per_m": 1.176953244588913,
+      "f0_MHz": 2.696517535974152,
+      "b1p_uT_per_A": 61.65182761314563,
+      "R_total_mohm": 112.38872096597615,
+      "Q": 73.99093556121022,
+      "L_uH": 0.4908153427344305,
+      "t180_us": 13.313894048753825,
+      "p_peak_W": 46.00772444060414,
+      "p_avg_W": 0.19515995645652853,
+      "te_us": 402.3041913116354,
+      "n_echo": 151,
+      "tr_ms": 473.9386037073599,
+      "slice_fwhm_mm": 1.1689018867924543,
+      "tank_voltage_V": 237.94153426726277,
+      "snr_rt_s": 16.387353587539806,
+      "snr_rt_s_derated": 12.847685212631209,
+      "t_snr20_s_derated": 2.42331693273385
+     },
+     {
+      "depth_mm": 15,
+      "b0_mT": 57.33759761478053,
+      "grad_T_per_m": 1.209051833007263,
+      "f0_MHz": 2.441290327422243,
+      "b1p_uT_per_A": 33.66183201086886,
+      "R_total_mohm": 108.09581562941075,
+      "Q": 69.67966256540936,
+      "L_uH": 0.49103858872511,
+      "t180_us": 17.365596748300522,
+      "p_peak_W": 87.24972983228722,
+      "p_avg_W": 0.468091772516768,
+      "te_us": 426.3668798148431,
+      "n_echo": 141,
+      "tr_ms": 456.39608218109845,
+      "slice_fwhm_mm": 0.9455849056603783,
+      "tank_voltage_V": 302.6268961069887,
+      "snr_rt_s": 6.889276093583155,
+      "snr_rt_s_derated": 5.401192457369194,
+      "t_snr20_s_derated": 13.71136481990511
+     },
+     {
+      "depth_mm": 20,
+      "b0_mT": 51.341887559833815,
+      "grad_T_per_m": 1.1808685221671722,
+      "f0_MHz": 2.1860081117021255,
+      "b1p_uT_per_A": 18.907125175776574,
+      "R_total_mohm": 103.64532511951637,
+      "Q": 65.1071239204137,
+      "L_uH": 0.4912998048896926,
+      "t180_us": 29.543295790240403,
+      "p_peak_W": 91.62014238192147,
+      "p_avg_W": 1.0,
+      "te_us": 472.296965524384,
+      "n_echo": 128,
+      "tr_ms": 346.46540374183,
+      "slice_fwhm_mm": 0.6462792452830207,
+      "tank_voltage_V": 283.73561269230805,
+      "snr_rt_s": 2.7057941560426158,
+      "snr_rt_s_derated": 2.121342618337411,
+      "t_snr20_s_derated": 88.88702217501273
+     }
+    ],
+    "profile_eight_stations_s": 81.19550701481384,
+    "gradient_efficiency_mT_per_m_per_A": {
+     "Gx": [
+      9.737499895756411,
+      5.596139397538045,
+      2.837356459146317,
+      1.3244942216519804
+     ],
+     "Gy": [
+      16.367813240016456,
+      8.007597800652666,
+      4.217617394309902,
+      2.3319310737988004
+     ]
+    }
+   },
+   "re-issue (wire centre 1.33 mm, foil 5.83 mm, magnet face 7.0 mm)": {
+    "wire_centre_mm": 1.33,
+    "foil_front_mm": 5.83,
+    "magnet_face_mm": 7.0,
+    "cubes_along": 8,
+    "rf_average_power_limit_W": 1.0,
+    "rows": [
+     {
+      "depth_mm": 5,
+      "b0_mT": 68.96928095432222,
+      "grad_T_per_m": 1.06131669965287,
+      "f0_MHz": 2.9365380742713634,
+      "b1p_uT_per_A": 106.28886163450635,
+      "R_total_mohm": 116.27203943595488,
+      "Q": 77.85677140850936,
+      "L_uH": 0.4906323452167399,
+      "t180_us": 13.313894048753825,
+      "p_peak_W": 16.0139959417741,
+      "p_avg_W": 0.06913342646250334,
+      "te_us": 390.5098330978745,
+      "n_echo": 159,
+      "tr_ms": 490.3586634126042,
+      "slice_fwhm_mm": 1.318212264150943,
+      "tank_voltage_V": 150.2446063785588,
+      "snr_rt_s": 36.8956169020129,
+      "snr_rt_s_derated": 28.92616365117811,
+      "t_snr20_s_derated": 0.47805549384253393
+     },
+     {
+      "depth_mm": 10,
+      "b0_mT": 63.33201573863603,
+      "grad_T_per_m": 1.176953244588913,
+      "f0_MHz": 2.696517535974152,
+      "b1p_uT_per_A": 60.4740139334023,
+      "R_total_mohm": 112.35968606283618,
+      "Q": 74.01005558301281,
+      "L_uH": 0.4908153427344305,
+      "t180_us": 13.313894048753825,
+      "p_peak_W": 47.80494922299653,
+      "p_avg_W": 0.2027777633527451,
+      "te_us": 402.3944720812966,
+      "n_echo": 151,
+      "tr_ms": 473.95223610357874,
+      "slice_fwhm_mm": 1.1689018867924543,
+      "tank_voltage_V": 242.57576930163188,
+      "snr_rt_s": 16.05443191449641,
+      "snr_rt_s_derated": 12.586674620965185,
+      "t_snr20_s_derated": 2.524863944641954
+     },
+     {
+      "depth_mm": 15,
+      "b0_mT": 57.33759761478053,
+      "grad_T_per_m": 1.209051833007263,
+      "f0_MHz": 2.441290327422243,
+      "b1p_uT_per_A": 33.02692334814491,
+      "R_total_mohm": 108.07201695625636,
+      "Q": 69.6950068104934,
+      "L_uH": 0.49103858872511,
+      "t180_us": 17.365596748300522,
+      "p_peak_W": 90.61659194284246,
+      "p_avg_W": 0.4861428516429635,
+      "te_us": 426.4469067555378,
+      "n_echo": 141,
+      "tr_ms": 456.4073659797364,
+      "slice_fwhm_mm": 0.9455849056603783,
+      "tank_voltage_V": 308.4445872036188,
+      "snr_rt_s": 6.759431626629297,
+      "snr_rt_s_derated": 5.299394395277369,
+      "t_snr20_s_derated": 14.243197853463574
+     },
+     {
+      "depth_mm": 20,
+      "b0_mT": 51.341887559833815,
+      "grad_T_per_m": 1.1808685221671722,
+      "f0_MHz": 2.1860081117021255,
+      "b1p_uT_per_A": 18.574018320004974,
+      "R_total_mohm": 103.62624340376941,
+      "Q": 65.1191127331984,
+      "L_uH": 0.4912998048896926,
+      "t180_us": 29.543295790240403,
+      "p_peak_W": 94.91836716510548,
+      "p_avg_W": 1.0,
+      "te_us": 472.36679431619046,
+      "n_echo": 128,
+      "tr_ms": 358.93777882692524,
+      "slice_fwhm_mm": 0.6462792452830207,
+      "tank_voltage_V": 288.8241334521141,
+      "snr_rt_s": 2.6643829412423874,
+      "snr_rt_s_derated": 2.088876225934032,
+      "t_snr20_s_derated": 91.6715505449217
+     }
+    ],
+    "profile_eight_stations_s": 84.15233302200406,
+    "gradient_efficiency_mT_per_m_per_A": {
+     "Gx": [
+      9.598061532512142,
+      5.4838168686635465,
+      2.772557792898653,
+      1.2906181492895052
+     ],
+     "Gy": [
+      15.971949599026699,
+      7.837538105249073,
+      4.1356310698447425,
+      2.289629480969016
+     ]
+    }
+   },
+   "printed cover 0.80 mm in one piece, stack of the re-issue behind it, magnet face 7.10 mm": {
+    "wire_centre_mm": 1.4300000000000002,
+    "foil_front_mm": 5.93,
+    "magnet_face_mm": 7.1,
+    "cubes_along": 8,
+    "rf_average_power_limit_W": 1.0,
+    "rows": [
+     {
+      "depth_mm": 5,
+      "b0_mT": 68.86297960354432,
+      "grad_T_per_m": 1.06469692443531,
+      "f0_MHz": 2.9320120307982918,
+      "b1p_uT_per_A": 105.2773468847687,
+      "R_total_mohm": 116.17934740961282,
+      "Q": 77.79933258154593,
+      "L_uH": 0.49063574762831536,
+      "t180_us": 13.313894048753825,
+      "p_peak_W": 16.31018941943454,
+      "p_avg_W": 0.07005858425176371,
+      "te_us": 390.78150570918655,
+      "n_echo": 158,
+      "tr_ms": 489.73352108122964,
+      "slice_fwhm_mm": 1.313569811320755,
+      "tank_voltage_V": 151.4554263530622,
+      "snr_rt_s": 36.31086960783161,
+      "snr_rt_s_derated": 28.467721772539985,
+      "t_snr20_s_derated": 0.49357660460628733
+     },
+     {
+      "depth_mm": 10,
+      "b0_mT": 63.21425164007513,
+      "grad_T_per_m": 1.1783205816562337,
+      "f0_MHz": 2.6915034376042506,
+      "b1p_uT_per_A": 59.75042877462252,
+      "R_total_mohm": 112.25973140891934,
+      "Q": 73.93883775841554,
+      "L_uH": 0.4908195028809074,
+      "t180_us": 13.313894048753825,
+      "p_peak_W": 48.92624456807839,
+      "p_avg_W": 0.20645514851112273,
+      "te_us": 402.7085916225421,
+      "n_echo": 150,
+      "tr_ms": 473.2738619601819,
+      "slice_fwhm_mm": 1.167709433962265,
+      "tank_voltage_V": 245.05894404542607,
+      "snr_rt_s": 15.788984716174102,
+      "snr_rt_s_derated": 12.378564017480496,
+      "t_snr20_s_derated": 2.610474512334769
+     },
+     {
+      "depth_mm": 15,
+      "b0_mT": 57.21669416886922,
+      "grad_T_per_m": 1.20901108633005,
+      "f0_MHz": 2.4361425635581493,
+      "b1p_uT_per_A": 32.637197438037965,
+      "R_total_mohm": 107.9698889122277,
+      "Q": 69.61452539259206,
+      "L_uH": 0.49104348471380715,
+      "t180_us": 17.365596748300522,
+      "p_peak_W": 92.7059570548187,
+      "p_avg_W": 0.4976817232792503,
+      "te_us": 426.794357256981,
+      "n_echo": 141,
+      "tr_ms": 456.1049380390979,
+      "slice_fwhm_mm": 0.9455849056603783,
+      "tank_voltage_V": 311.472717942632,
+      "snr_rt_s": 6.6557375478379335,
+      "snr_rt_s_derated": 5.21809823750494,
+      "t_snr20_s_derated": 14.690463190791242
+     },
+     {
+      "depth_mm": 20,
+      "b0_mT": 51.22385254287181,
+      "grad_T_per_m": 1.179827791004534,
+      "f0_MHz": 2.180982478309837,
+      "b1p_uT_per_A": 18.36924024495561,
+      "R_total_mohm": 103.50344684847828,
+      "Q": 65.04648361302652,
+      "L_uH": 0.4912998048896926,
+      "t180_us": 29.543295790240403,
+      "p_peak_W": 96.93144066398791,
+      "p_avg_W": 1.0,
+      "te_us": 472.81677948011867,
+      "n_echo": 128,
+      "tr_ms": 366.55030053252244,
+      "slice_fwhm_mm": 0.6470037735849032,
+      "tank_voltage_V": 291.3725010131164,
+      "snr_rt_s": 2.629282304802138,
+      "snr_rt_s_derated": 2.061357326964876,
+      "t_snr20_s_derated": 94.13549892742594
+     }
+    ],
+    "profile_eight_stations_s": 86.68050857295484
+   },
+   "milled or cast cover 1.00 mm in one piece, magnet face 7.30 mm": {
+    "wire_centre_mm": 1.6300000000000001,
+    "foil_front_mm": 6.13,
+    "magnet_face_mm": 7.3,
+    "cubes_along": 8,
+    "rf_average_power_limit_W": 1.0,
+    "rows": [
+     {
+      "depth_mm": 5,
+      "b0_mT": 68.64937609754973,
+      "grad_T_per_m": 1.0712989964026254,
+      "f0_MHz": 2.922917332122712,
+      "b1p_uT_per_A": 103.24814411499776,
+      "R_total_mohm": 115.99502309671723,
+      "Q": 77.68233737430116,
+      "L_uH": 0.4906425844844423,
+      "t180_us": 13.313894048753825,
+      "p_peak_W": 16.9306948868483,
+      "p_avg_W": 0.07279418912042476,
+      "te_us": 391.32308402919165,
+      "n_echo": 158,
+      "tr_ms": 489.2606118399723,
+      "slice_fwhm_mm": 1.3050179245283016,
+      "tank_voltage_V": 153.95519630947518,
+      "snr_rt_s": 35.170510756699045,
+      "snr_rt_s_derated": 27.57368043325205,
+      "t_snr20_s_derated": 0.5261026814515504
+     },
+     {
+      "depth_mm": 10,
+      "b0_mT": 62.97832135965378,
+      "grad_T_per_m": 1.1809580088906202,
+      "f0_MHz": 2.6814581211714223,
+      "b1p_uT_per_A": 58.32682057954767,
+      "R_total_mohm": 112.06093459008329,
+      "Q": 73.79481232631423,
+      "L_uH": 0.49082783737789665,
+      "t180_us": 13.313894048753825,
+      "p_peak_W": 51.252796722892334,
+      "p_avg_W": 0.2165261854523443,
+      "te_us": 403.3350433176571,
+      "n_echo": 150,
+      "tr_ms": 472.7194799871614,
+      "slice_fwhm_mm": 1.1650264150943408,
+      "tank_voltage_V": 250.10751132113592,
+      "snr_rt_s": 15.274990203755557,
+      "snr_rt_s_derated": 11.975592319744358,
+      "t_snr20_s_derated": 2.7891121988790535
+     },
+     {
+      "depth_mm": 15,
+      "b0_mT": 56.97490547759103,
+      "grad_T_per_m": 1.2088580125655528,
+      "f0_MHz": 2.425847810763251,
+      "b1p_uT_per_A": 31.872630468775068,
+      "R_total_mohm": 107.76668363294993,
+      "Q": 69.45244097371086,
+      "L_uH": 0.49105327595416987,
+      "t180_us": 17.365596748300522,
+      "p_peak_W": 97.02405195044845,
+      "p_avg_W": 0.5215562666093947,
+      "te_us": 427.4876788662096,
+      "n_echo": 141,
+      "tr_ms": 455.4986188806521,
+      "slice_fwhm_mm": 0.9459056603773589,
+      "tank_voltage_V": 317.6029114420725,
+      "snr_rt_s": 6.454437911901769,
+      "snr_rt_s_derated": 5.060279322930987,
+      "t_snr20_s_derated": 15.621078361177556
+     },
+     {
+      "depth_mm": 20,
+      "b0_mT": 50.98809873373735,
+      "grad_T_per_m": 1.1776983908068361,
+      "f0_MHz": 2.1709446755794244,
+      "b1p_uT_per_A": 17.96740733432922,
+      "R_total_mohm": 103.25900984377972,
+      "Q": 64.90038300782467,
+      "L_uH": 0.4912998048896926,
+      "t180_us": 32.27903042066214,
+      "p_peak_W": 84.669363518898,
+      "p_avg_W": 1.0,
+      "te_us": 480.48304245952323,
+      "n_echo": 126,
+      "tr_ms": 344.36366505130076,
+      "slice_fwhm_mm": 0.5995698113207563,
+      "tank_voltage_V": 271.3872143823147,
+      "snr_rt_s": 2.4449264449559727,
+      "snr_rt_s_derated": 1.9168223328454825,
+      "t_snr20_s_derated": 108.86700363997666
+     }
+    ],
+    "profile_eight_stations_s": 95.06348542131306
+   },
+   "chosen front, 0.8 mm gradient board, magnet face 7.20 mm": {
+    "wire_centre_mm": 1.17,
+    "foil_front_mm": 5.67,
+    "magnet_face_mm": 7.2,
+    "cubes_along": 8,
+    "rf_average_power_limit_W": 1.0,
+    "rows": [
+     {
+      "depth_mm": 5,
+      "b0_mT": 68.75634289677856,
+      "grad_T_per_m": 1.0680240527352614,
+      "f0_MHz": 2.9274717087128703,
+      "b1p_uT_per_A": 107.89196916605964,
+      "R_total_mohm": 116.16203299947767,
+      "Q": 77.69097642322161,
+      "L_uH": 0.49063916077370656,
+      "t180_us": 13.313894048753825,
+      "p_peak_W": 15.526940916830068,
+      "p_avg_W": 0.06673106684957407,
+      "te_us": 390.8342137700968,
+      "n_echo": 158,
+      "tr_ms": 489.46316689289347,
+      "slice_fwhm_mm": 1.3101490566037735,
+      "tank_voltage_V": 147.55727619479865,
+      "snr_rt_s": 37.3364155171764,
+      "snr_rt_s_derated": 29.271749765466296,
+      "t_snr20_s_derated": 0.46683415584373594
+     },
+     {
+      "depth_mm": 10,
+      "b0_mT": 63.09635243432607,
+      "grad_T_per_m": 1.1796554376948543,
+      "f0_MHz": 2.6864835867109553,
+      "b1p_uT_per_A": 61.65182761314563,
+      "R_total_mohm": 112.22332903933146,
+      "Q": 73.82550199712337,
+      "L_uH": 0.4908236678001946,
+      "t180_us": 13.313894048753825,
+      "p_peak_W": 45.940019192956804,
+      "p_avg_W": 0.19397967232776292,
+      "te_us": 402.8250184311319,
+      "n_echo": 150,
+      "tr_ms": 472.96750798140545,
+      "slice_fwhm_mm": 1.1665169811320768,
+      "tank_voltage_V": 237.06015638392861,
+      "snr_rt_s": 16.262221372549035,
+      "snr_rt_s_derated": 12.749581556078445,
+      "t_snr20_s_derated": 2.460753596908592
+     },
+     {
+      "depth_mm": 15,
+      "b0_mT": 57.09579599537172,
+      "grad_T_per_m": 1.2089464253704079,
+      "f0_MHz": 2.4309950241801412,
+      "b1p_uT_per_A": 33.66183201086886,
+      "R_total_mohm": 107.91984698330361,
+      "Q": 69.50033539838986,
+      "L_uH": 0.49104838048899774,
+      "t180_us": 17.365596748300522,
+      "p_peak_W": 87.10769642662387,
+      "p_avg_W": 0.467964127758855,
+      "te_us": 426.96669613238424,
+      "n_echo": 141,
+      "tr_ms": 455.7774039771368,
+      "slice_fwhm_mm": 0.9455849056603783,
+      "tank_voltage_V": 301.35668035244817,
+      "snr_rt_s": 6.840582526028783,
+      "snr_rt_s_derated": 5.363016700406566,
+      "t_snr20_s_derated": 13.907263798967717
+     },
+     {
+      "depth_mm": 20,
+      "b0_mT": 51.105922402364534,
+      "grad_T_per_m": 1.178771030581477,
+      "f0_MHz": 2.17596131029254,
+      "b1p_uT_per_A": 18.907125175776574,
+      "R_total_mohm": 103.42248584842743,
+      "Q": 64.94753265212343,
+      "L_uH": 0.4912998048896926,
+      "t180_us": 29.543295790240403,
+      "p_peak_W": 91.42315746512074,
+      "p_avg_W": 1.0,
+      "te_us": 473.1140437130463,
+      "n_echo": 128,
+      "tr_ms": 345.7204970329327,
+      "slice_fwhm_mm": 0.6477283018867951,
+      "tank_voltage_V": 282.43157574098717,
+      "snr_rt_s": 2.688343005758648,
+      "snr_rt_s_derated": 2.10766091651478,
+      "t_snr20_s_derated": 90.0447728475164
+     }
+    ],
+    "profile_eight_stations_s": 82.32894804490336
+   },
+   "spreader sheet between cover and winding (winding 0.635 mm deeper), magnet face 7.635 mm": {
+    "wire_centre_mm": 1.805,
+    "foil_front_mm": 6.305,
+    "magnet_face_mm": 7.635,
+    "cubes_along": 8,
+    "rf_average_power_limit_W": 1.0,
+    "rows": [
+     {
+      "depth_mm": 5,
+      "b0_mT": 68.28869877769763,
+      "grad_T_per_m": 1.0819008473653136,
+      "f0_MHz": 2.907560601305505,
+      "b1p_uT_per_A": 101.46901941774834,
+      "R_total_mohm": 115.71772144582367,
+      "Q": 77.46120129330302,
+      "L_uH": 0.4906541287656684,
+      "t180_us": 13.313894048753825,
+      "p_peak_W": 17.48770755863004,
+      "p_avg_W": 0.07489814198692707,
+      "te_us": 392.1419671743131,
+      "n_echo": 157,
+      "tr_ms": 488.05255067872554,
+      "slice_fwhm_mm": 1.2918235849056603,
+      "tank_voltage_V": 155.835214649247,
+      "snr_rt_s": 33.98558771801379,
+      "snr_rt_s_derated": 26.64470077092281,
+      "t_snr20_s_derated": 0.5634278324820173
+     },
+     {
+      "depth_mm": 10,
+      "b0_mT": 62.58199810677813,
+      "grad_T_per_m": 1.1850888901537848,
+      "f0_MHz": 2.664583676408699,
+      "b1p_uT_per_A": 57.10680925120234,
+      "R_total_mohm": 111.75498623999329,
+      "Q": 73.53327275364174,
+      "L_uH": 0.4908418379332809,
+      "t180_us": 13.313894048753825,
+      "p_peak_W": 53.3201121419227,
+      "p_avg_W": 0.2257120338778393,
+      "te_us": 404.3043472932883,
+      "n_echo": 150,
+      "tr_ms": 471.7725799964071,
+      "slice_fwhm_mm": 1.146158490566038,
+      "tank_voltage_V": 253.8504135224723,
+      "snr_rt_s": 14.75111722610248,
+      "snr_rt_s_derated": 11.564875905264344,
+      "t_snr20_s_derated": 2.990735716758546
+     },
+     {
+      "depth_mm": 15,
+      "b0_mT": 56.570008657872705,
+      "grad_T_per_m": 1.2083908761661988,
+      "f0_MHz": 2.408608325142954,
+      "b1p_uT_per_A": 31.21960306571448,
+      "R_total_mohm": 107.44991277478314,
+      "Q": 69.16450953176765,
+      "L_uH": 0.49106990269007417,
+      "t180_us": 18.973665961010287,
+      "p_peak_W": 84.46152935231085,
+      "p_avg_W": 0.4935275347448276,
+      "te_us": 432.55257876247146,
+      "n_echo": 140,
+      "tr_ms": 454.59728674339175,
+      "slice_fwhm_mm": 0.8975999999999996,
+      "tank_voltage_V": 294.66652636955047,
+      "snr_rt_s": 6.078416895126524,
+      "snr_rt_s_derated": 4.765478845779195,
+      "t_snr20_s_derated": 17.613550109364947
+     },
+     {
+      "depth_mm": 20,
+      "b0_mT": 50.59418564697293,
+      "grad_T_per_m": 1.1739912847238965,
+      "f0_MHz": 2.1541728496123893,
+      "b1p_uT_per_A": 17.62407091428255,
+      "R_total_mohm": 102.86851427896495,
+      "Q": 64.643452081164,
+      "L_uH": 0.4912998048896926,
+      "t180_us": 32.27903042066214,
+      "p_peak_W": 87.66761068769904,
+      "p_avg_W": 1.0,
+      "te_us": 481.92795732971194,
+      "n_echo": 125,
+      "tr_ms": 353.7281840368753,
+      "slice_fwhm_mm": 0.6017660377358502,
+      "tank_voltage_V": 274.5366672464011,
+      "snr_rt_s": 2.3785419715377536,
+      "snr_rt_s_derated": 1.864776905685599,
+      "t_snr20_s_derated": 115.02870414276738
+     }
+    ],
+    "profile_eight_stations_s": 104.0864008322088
+   },
+   "chosen stack, RF limit 0.60 W (the long-session value of the re-issue)": {
+    "wire_centre_mm": 1.17,
+    "foil_front_mm": 5.67,
+    "magnet_face_mm": 7.0,
+    "cubes_along": 8,
+    "rf_average_power_limit_W": 0.6,
+    "rows": [
+     {
+      "depth_mm": 5,
+      "b0_mT": 68.96928095432222,
+      "grad_T_per_m": 1.06131669965287,
+      "f0_MHz": 2.9365380742713634,
+      "b1p_uT_per_A": 107.89196916605964,
+      "R_total_mohm": 116.30647325207777,
+      "Q": 77.83372105133111,
+      "L_uH": 0.4906323452167399,
+      "t180_us": 13.313894048753825,
+      "p_peak_W": 15.546247700726866,
+      "p_avg_W": 0.067116302943389,
+      "te_us": 390.4098901530281,
+      "n_echo": 159,
+      "tr_ms": 490.34277248437365,
+      "slice_fwhm_mm": 1.3184566037735856,
+      "tank_voltage_V": 148.01220426445883,
+      "snr_rt_s": 37.614167061866276,
+      "snr_rt_s_derated": 29.48950697650316,
+      "t_snr20_s_derated": 0.4599651921456696
+     },
+     {
+      "depth_mm": 10,
+      "b0_mT": 63.33201573863603,
+      "grad_T_per_m": 1.176953244588913,
+      "f0_MHz": 2.696517535974152,
+      "b1p_uT_per_A": 61.65182761314563,
+      "R_total_mohm": 112.38872096597615,
+      "Q": 73.99093556121022,
+      "L_uH": 0.4908153427344305,
+      "t180_us": 13.313894048753825,
+      "p_peak_W": 46.00772444060414,
+      "p_avg_W": 0.19515995645652853,
+      "te_us": 402.3041913116354,
+      "n_echo": 151,
+      "tr_ms": 473.9386037073599,
+      "slice_fwhm_mm": 1.1689018867924543,
+      "tank_voltage_V": 237.94153426726277,
+      "snr_rt_s": 16.387353587539806,
+      "snr_rt_s_derated": 12.847685212631209,
+      "t_snr20_s_derated": 2.42331693273385
+     },
+     {
+      "depth_mm": 15,
+      "b0_mT": 57.33759761478053,
+      "grad_T_per_m": 1.209051833007263,
+      "f0_MHz": 2.441290327422243,
+      "b1p_uT_per_A": 33.66183201086886,
+      "R_total_mohm": 108.09581562941075,
+      "Q": 69.67966256540936,
+      "L_uH": 0.49103858872511,
+      "t180_us": 17.365596748300522,
+      "p_peak_W": 87.24972983228722,
+      "p_avg_W": 0.6,
+      "te_us": 426.3668798148431,
+      "n_echo": 141,
+      "tr_ms": 356.05875179643147,
+      "slice_fwhm_mm": 0.9455849056603783,
+      "tank_voltage_V": 302.6268961069887,
+      "snr_rt_s": 6.907986272836704,
+      "snr_rt_s_derated": 5.415861237903976,
+      "t_snr20_s_derated": 13.637191344965151
+     },
+     {
+      "depth_mm": 20,
+      "b0_mT": 51.341887559833815,
+      "grad_T_per_m": 1.1808685221671722,
+      "f0_MHz": 2.1860081117021255,
+      "b1p_uT_per_A": 18.907125175776574,
+      "R_total_mohm": 103.64532511951637,
+      "Q": 65.1071239204137,
+      "L_uH": 0.4912998048896926,
+      "t180_us": 29.543295790240403,
+      "p_peak_W": 91.62014238192147,
+      "p_avg_W": 0.6,
+      "te_us": 472.296965524384,
+      "n_echo": 85,
+      "tr_ms": 383.45780362051494,
+      "slice_fwhm_mm": 0.6462792452830207,
+      "tank_voltage_V": 283.73561269230805,
+      "snr_rt_s": 2.653636243851086,
+      "snr_rt_s_derated": 2.0804508151792516,
+      "t_snr20_s_derated": 92.41555702214855
+     }
+    ],
+    "profile_eight_stations_s": 82.11303259685332
+   },
+   "chosen stack, RF limit 0.75 W": {
+    "wire_centre_mm": 1.17,
+    "foil_front_mm": 5.67,
+    "magnet_face_mm": 7.0,
+    "cubes_along": 8,
+    "rf_average_power_limit_W": 0.75,
+    "rows": [
+     {
+      "depth_mm": 5,
+      "b0_mT": 68.96928095432222,
+      "grad_T_per_m": 1.06131669965287,
+      "f0_MHz": 2.9365380742713634,
+      "b1p_uT_per_A": 107.89196916605964,
+      "R_total_mohm": 116.30647325207777,
+      "Q": 77.83372105133111,
+      "L_uH": 0.4906323452167399,
+      "t180_us": 13.313894048753825,
+      "p_peak_W": 15.546247700726866,
+      "p_avg_W": 0.067116302943389,
+      "te_us": 390.4098901530281,
+      "n_echo": 159,
+      "tr_ms": 490.34277248437365,
+      "slice_fwhm_mm": 1.3184566037735856,
+      "tank_voltage_V": 148.01220426445883,
+      "snr_rt_s": 37.614167061866276,
+      "snr_rt_s_derated": 29.48950697650316,
+      "t_snr20_s_derated": 0.4599651921456696
+     },
+     {
+      "depth_mm": 10,
+      "b0_mT": 63.33201573863603,
+      "grad_T_per_m": 1.176953244588913,
+      "f0_MHz": 2.696517535974152,
+      "b1p_uT_per_A": 61.65182761314563,
+      "R_total_mohm": 112.38872096597615,
+      "Q": 73.99093556121022,
+      "L_uH": 0.4908153427344305,
+      "t180_us": 13.313894048753825,
+      "p_peak_W": 46.00772444060414,
+      "p_avg_W": 0.19515995645652853,
+      "te_us": 402.3041913116354,
+      "n_echo": 151,
+      "tr_ms": 473.9386037073599,
+      "slice_fwhm_mm": 1.1689018867924543,
+      "tank_voltage_V": 237.94153426726277,
+      "snr_rt_s": 16.387353587539806,
+      "snr_rt_s_derated": 12.847685212631209,
+      "t_snr20_s_derated": 2.42331693273385
+     },
+     {
+      "depth_mm": 15,
+      "b0_mT": 57.33759761478053,
+      "grad_T_per_m": 1.209051833007263,
+      "f0_MHz": 2.441290327422243,
+      "b1p_uT_per_A": 33.66183201086886,
+      "R_total_mohm": 108.09581562941075,
+      "Q": 69.67966256540936,
+      "L_uH": 0.49103858872511,
+      "t180_us": 17.365596748300522,
+      "p_peak_W": 87.24972983228722,
+      "p_avg_W": 0.468091772516768,
+      "te_us": 426.3668798148431,
+      "n_echo": 141,
+      "tr_ms": 456.39608218109845,
+      "slice_fwhm_mm": 0.9455849056603783,
+      "tank_voltage_V": 302.6268961069887,
+      "snr_rt_s": 6.889276093583155,
+      "snr_rt_s_derated": 5.401192457369194,
+      "t_snr20_s_derated": 13.71136481990511
+     },
+     {
+      "depth_mm": 20,
+      "b0_mT": 51.341887559833815,
+      "grad_T_per_m": 1.1808685221671722,
+      "f0_MHz": 2.1860081117021255,
+      "b1p_uT_per_A": 18.907125175776574,
+      "R_total_mohm": 103.64532511951637,
+      "Q": 65.1071239204137,
+      "L_uH": 0.4912998048896926,
+      "t180_us": 29.543295790240403,
+      "p_peak_W": 91.62014238192147,
+      "p_avg_W": 0.75,
+      "te_us": 472.296965524384,
+      "n_echo": 128,
+      "tr_ms": 461.95387165577336,
+      "slice_fwhm_mm": 0.6462792452830207,
+      "tank_voltage_V": 283.73561269230805,
+      "snr_rt_s": 2.6849422346210954,
+      "snr_rt_s_derated": 2.104994711942939,
+      "t_snr20_s_derated": 90.27302028773714
+     }
+    ],
+    "profile_eight_stations_s": 81.64978730589293
+   },
+   "chosen stack, RF limit 1.25 W (information: not proposed)": {
+    "wire_centre_mm": 1.17,
+    "foil_front_mm": 5.67,
+    "magnet_face_mm": 7.0,
+    "cubes_along": 8,
+    "rf_average_power_limit_W": 1.25,
+    "rows": [
+     {
+      "depth_mm": 5,
+      "b0_mT": 68.96928095432222,
+      "grad_T_per_m": 1.06131669965287,
+      "f0_MHz": 2.9365380742713634,
+      "b1p_uT_per_A": 107.89196916605964,
+      "R_total_mohm": 116.30647325207777,
+      "Q": 77.83372105133111,
+      "L_uH": 0.4906323452167399,
+      "t180_us": 13.313894048753825,
+      "p_peak_W": 15.546247700726866,
+      "p_avg_W": 0.067116302943389,
+      "te_us": 390.4098901530281,
+      "n_echo": 159,
+      "tr_ms": 490.34277248437365,
+      "slice_fwhm_mm": 1.3184566037735856,
+      "tank_voltage_V": 148.01220426445883,
+      "snr_rt_s": 37.614167061866276,
+      "snr_rt_s_derated": 29.48950697650316,
+      "t_snr20_s_derated": 0.4599651921456696
+     },
+     {
+      "depth_mm": 10,
+      "b0_mT": 63.33201573863603,
+      "grad_T_per_m": 1.176953244588913,
+      "f0_MHz": 2.696517535974152,
+      "b1p_uT_per_A": 61.65182761314563,
+      "R_total_mohm": 112.38872096597615,
+      "Q": 73.99093556121022,
+      "L_uH": 0.4908153427344305,
+      "t180_us": 13.313894048753825,
+      "p_peak_W": 46.00772444060414,
+      "p_avg_W": 0.19515995645652853,
+      "te_us": 402.3041913116354,
+      "n_echo": 151,
+      "tr_ms": 473.9386037073599,
+      "slice_fwhm_mm": 1.1689018867924543,
+      "tank_voltage_V": 237.94153426726277,
+      "snr_rt_s": 16.387353587539806,
+      "snr_rt_s_derated": 12.847685212631209,
+      "t_snr20_s_derated": 2.42331693273385
+     },
+     {
+      "depth_mm": 15,
+      "b0_mT": 57.33759761478053,
+      "grad_T_per_m": 1.209051833007263,
+      "f0_MHz": 2.441290327422243,
+      "b1p_uT_per_A": 33.66183201086886,
+      "R_total_mohm": 108.09581562941075,
+      "Q": 69.67966256540936,
+      "L_uH": 0.49103858872511,
+      "t180_us": 17.365596748300522,
+      "p_peak_W": 87.24972983228722,
+      "p_avg_W": 0.468091772516768,
+      "te_us": 426.3668798148431,
+      "n_echo": 141,
+      "tr_ms": 456.39608218109845,
+      "slice_fwhm_mm": 0.9455849056603783,
+      "tank_voltage_V": 302.6268961069887,
+      "snr_rt_s": 6.889276093583155,
+      "snr_rt_s_derated": 5.401192457369194,
+      "t_snr20_s_derated": 13.71136481990511
+     },
+     {
+      "depth_mm": 20,
+      "b0_mT": 51.341887559833815,
+      "grad_T_per_m": 1.1808685221671722,
+      "f0_MHz": 2.1860081117021255,
+      "b1p_uT_per_A": 18.907125175776574,
+      "R_total_mohm": 103.64532511951637,
+      "Q": 65.1071239204137,
+      "L_uH": 0.4912998048896926,
+      "t180_us": 29.543295790240403,
+      "p_peak_W": 91.62014238192147,
+      "p_avg_W": 0.7896525026473068,
+      "te_us": 472.296965524384,
+      "n_echo": 128,
+      "tr_ms": 438.75679818693175,
+      "slice_fwhm_mm": 0.6462792452830207,
+      "tank_voltage_V": 283.73561269230805,
+      "snr_rt_s": 2.699146661091804,
+      "snr_rt_s_derated": 2.1161309822959744,
+      "t_snr20_s_derated": 89.32538563882505
+     }
+    ],
+    "profile_eight_stations_s": 81.33953258655963
+   },
+   "chosen stack, cassette with 7 cubes along B0": {
+    "wire_centre_mm": 1.17,
+    "foil_front_mm": 5.67,
+    "magnet_face_mm": 7.0,
+    "cubes_along": 7,
+    "rf_average_power_limit_W": 1.0,
+    "rows": [
+     {
+      "depth_mm": 5,
+      "b0_mT": 80.76809599295258,
+      "grad_T_per_m": 1.5446331128012025,
+      "f0_MHz": 3.4389018674385055,
+      "b1p_uT_per_A": 107.89196916605964,
+      "R_total_mohm": 124.20423902965331,
+      "Q": 85.29748949607807,
+      "L_uH": 0.49031255737310386,
+      "t180_us": 12.185505725428415,
+      "p_peak_W": 19.818975076448893,
+      "p_avg_W": 0.10251599059994963,
+      "te_us": 365.9536072786594,
+      "n_echo": 161,
+      "tr_ms": 379.27918843985555,
+      "slice_fwhm_mm": 0.9815489150943397,
+      "tank_voltage_V": 189.26052994682667,
+      "snr_rt_s": 37.54791488745331,
+      "snr_rt_s_derated": 29.437565271763397,
+      "t_snr20_s_derated": 0.46158981386897624
+     },
+     {
+      "depth_mm": 10,
+      "b0_mT": 72.75793418507803,
+      "grad_T_per_m": 1.639814783186283,
+      "f0_MHz": 3.0978493755983125,
+      "b1p_uT_per_A": 61.65182761314563,
+      "R_total_mohm": 118.88337081408608,
+      "Q": 80.3113595288949,
+      "L_uH": 0.49052135857945267,
+      "t180_us": 13.313894048753825,
+      "p_peak_W": 48.66639034570428,
+      "p_avg_W": 0.2654672621490496,
+      "te_us": 383.02013688977826,
+      "n_echo": 149,
+      "tr_ms": 363.67171896584864,
+      "slice_fwhm_mm": 0.8561509433962258,
+      "tank_voltage_V": 273.1914470410638,
+      "snr_rt_s": 15.531778338099038,
+      "snr_rt_s_derated": 12.176914217069646,
+      "t_snr20_s_derated": 2.697649352017817
+     },
+     {
+      "depth_mm": 15,
+      "b0_mT": 64.55495131048728,
+      "grad_T_per_m": 1.6252755121654028,
+      "f0_MHz": 2.7485870489432727,
+      "b1p_uT_per_A": 33.66183201086886,
+      "R_total_mohm": 113.24777482749835,
+      "Q": 74.8412290890069,
+      "L_uH": 0.4907736356723024,
+      "t180_us": 17.365596748300522,
+      "p_peak_W": 91.40814286171633,
+      "p_avg_W": 0.6292897879019157,
+      "te_us": 409.64717731025684,
+      "n_echo": 138,
+      "tr_ms": 348.09917957847637,
+      "slice_fwhm_mm": 0.722920754716981,
+      "tank_voltage_V": 340.5361254674203,
+      "snr_rt_s": 6.343279598730046,
+      "snr_rt_s_derated": 4.973131205404356,
+      "t_snr20_s_derated": 16.173356393725353
+     },
+     {
+      "depth_mm": 20,
+      "b0_mT": 56.636239984726444,
+      "grad_T_per_m": 1.5320705502858827,
+      "f0_MHz": 2.411428288035482,
+      "b1p_uT_per_A": 18.907125175776574,
+      "R_total_mohm": 107.5838818500969,
+      "Q": 69.158848039105,
+      "L_uH": 0.4910669902235414,
+      "t180_us": 29.543295790240403,
+      "p_peak_W": 95.10173818008174,
+      "p_avg_W": 1.0,
+      "te_us": 458.2410531506885,
+      "n_echo": 122,
+      "tr_ms": 342.77349130885875,
+      "slice_fwhm_mm": 0.5040339622641515,
+      "tank_voltage_V": 312.84598169757953,
+      "snr_rt_s": 2.430755823665378,
+      "snr_rt_s_derated": 1.9057125657536564,
+      "t_snr20_s_derated": 110.14003144125893
+     }
+    ],
+    "profile_eight_stations_s": 96.70517758752725
+   },
+   "re-issue stack, RF limit 0.60 W": {
+    "wire_centre_mm": 1.33,
+    "foil_front_mm": 5.83,
+    "magnet_face_mm": 7.0,
+    "cubes_along": 8,
+    "rf_average_power_limit_W": 0.6,
+    "rows": [
+     {
+      "depth_mm": 5,
+      "b0_mT": 68.96928095432222,
+      "grad_T_per_m": 1.06131669965287,
+      "f0_MHz": 2.9365380742713634,
+      "b1p_uT_per_A": 106.28886163450635,
+      "R_total_mohm": 116.27203943595488,
+      "Q": 77.85677140850936,
+      "L_uH": 0.4906323452167399,
+      "t180_us": 13.313894048753825,
+      "p_peak_W": 16.0139959417741,
+      "p_avg_W": 0.06913342646250334,
+      "te_us": 390.5098330978745,
+      "n_echo": 159,
+      "tr_ms": 490.3586634126042,
+      "slice_fwhm_mm": 1.318212264150943,
+      "tank_voltage_V": 150.2446063785588,
+      "snr_rt_s": 36.8956169020129,
+      "snr_rt_s_derated": 28.92616365117811,
+      "t_snr20_s_derated": 0.47805549384253393
+     },
+     {
+      "depth_mm": 10,
+      "b0_mT": 63.33201573863603,
+      "grad_T_per_m": 1.176953244588913,
+      "f0_MHz": 2.696517535974152,
+      "b1p_uT_per_A": 60.4740139334023,
+      "R_total_mohm": 112.35968606283618,
+      "Q": 74.01005558301281,
+      "L_uH": 0.4908153427344305,
+      "t180_us": 13.313894048753825,
+      "p_peak_W": 47.80494922299653,
+      "p_avg_W": 0.2027777633527451,
+      "te_us": 402.3944720812966,
+      "n_echo": 151,
+      "tr_ms": 473.95223610357874,
+      "slice_fwhm_mm": 1.1689018867924543,
+      "tank_voltage_V": 242.57576930163188,
+      "snr_rt_s": 16.05443191449641,
+      "snr_rt_s_derated": 12.586674620965185,
+      "t_snr20_s_derated": 2.524863944641954
+     },
+     {
+      "depth_mm": 15,
+      "b0_mT": 57.33759761478053,
+      "grad_T_per_m": 1.209051833007263,
+      "f0_MHz": 2.441290327422243,
+      "b1p_uT_per_A": 33.02692334814491,
+      "R_total_mohm": 108.07201695625636,
+      "Q": 69.6950068104934,
+      "L_uH": 0.49103858872511,
+      "t180_us": 17.365596748300522,
+      "p_peak_W": 90.61659194284246,
+      "p_avg_W": 0.6,
+      "te_us": 426.4469067555378,
+      "n_echo": 141,
+      "tr_ms": 369.7986306804046,
+      "slice_fwhm_mm": 0.9455849056603783,
+      "tank_voltage_V": 308.4445872036188,
+      "snr_rt_s": 6.792574046628134,
+      "snr_rt_s_derated": 5.325378052556458,
+      "t_snr20_s_derated": 14.104545726631281
+     },
+     {
+      "depth_mm": 20,
+      "b0_mT": 51.341887559833815,
+      "grad_T_per_m": 1.1808685221671722,
+      "f0_MHz": 2.1860081117021255,
+      "b1p_uT_per_A": 18.574018320004974,
+      "R_total_mohm": 103.62624340376941,
+      "Q": 65.1191127331984,
+      "L_uH": 0.4912998048896926,
+      "t180_us": 29.543295790240403,
+      "p_peak_W": 94.91836716510548,
+      "p_avg_W": 0.6,
+      "te_us": 472.36679431619046,
+      "n_echo": 85,
+      "tr_ms": 397.26186458709174,
+      "slice_fwhm_mm": 0.6462792452830207,
+      "tank_voltage_V": 288.8241334521141,
+      "snr_rt_s": 2.6016881808349237,
+      "snr_rt_s_derated": 2.03972353377458,
+      "t_snr20_s_derated": 96.14293545061233
+     }
+    ],
+    "profile_eight_stations_s": 85.17607272392357
+   }
+  },
+  "table_mass_reissue_with_missing_items": {
+   "list_of_the_reissue_g": {
+    "magnet": 983.68,
+    "tray and lid (2 mm floor and rim, 0.3 mm skin)": 57.5,
+    "joint film and adhesive": 2.5,
+    "RF coil": 3.0,
+    "former, cast": 17.4,
+    "electrostatic screen": 2.1,
+    "RF foil and 0.6 mm gradient board": 14.5,
+    "front-end board with can and one capacitor card": 38.2,
+    "housing": 186.6,
+    "solid front between cover and foil": 49.7,
+    "conductive lining of the housing": 11.0,
+    "fasteners": 20.0,
+    "strain relief, wiring, sensors, reference coil": 50.0,
+    "tether carried by the hand, 0.4 m": 150.00000000000003,
+    "total": 1586.18
+   },
+   "missing_items": {
+    "front as the re-issue words it (cast compound over the whole face) instead of the 49.7 g listed": {
+     "low_g": 67.5,
+     "nominal_g": 67.5,
+     "high_g": 85.08,
+     "source": "simulation 1 of this folder: 58.6 cm3 at 2.0 to 2.3 g/cm3"
+    },
+    "end stops and elastomer for the 1 m drop (S10)": {
+     "low_g": 11.0,
+     "nominal_g": 21.9,
+     "high_g": 26.0,
+     "source": "this study: pole ends 3.6 mm, sides 2.6 mm, full bands; low: pole ends only"
+    },
+    "ground-contact electrode and its lead (IF-01)": {
+     "low_g": 3.0,
+     "nominal_g": 5.0,
+     "high_g": 10.0,
+     "source": "S25"
+    },
+    "strap or contact frame against motion (R4)": {
+     "low_g": 0.0,
+     "nominal_g": 20.0,
+     "high_g": 40.0,
+     "source": "S25"
+    },
+    "second temperature sensor on the foil side, lacquer on the lining": {
+     "low_g": 1.0,
+     "nominal_g": 2.0,
+     "high_g": 4.0,
+     "source": "E"
+    }
+   },
+   "total_with_missing_items_g": {
+    "low": 1668.68,
+    "nominal": 1702.5800000000002,
+    "high": 1751.26
+   },
+   "limit_g": 1600.0
+  },
+  "table_mass_chosen": {
+   "items_g": {
+    "magnet, 64 cubes": {
+     "low": 983.7,
+     "nominal": 983.7,
+     "high": 996.3
+    },
+    "tray and lid (2 mm floor and rim, 0.3 mm skin)": {
+     "low": 57.5,
+     "nominal": 57.5,
+     "high": 63.25000000000001
+    },
+    "joint film and adhesive": {
+     "low": 2.5,
+     "nominal": 2.5,
+     "high": 2.75
+    },
+    "RF coil": {
+     "low": 3.0,
+     "nominal": 3.0,
+     "high": 3.3000000000000003
+    },
+    "electrostatic screen": {
+     "low": 2.1,
+     "nominal": 2.1,
+     "high": 2.3100000000000005
+    },
+    "RF foil and 0.6 mm gradient board": {
+     "low": 14.5,
+     "nominal": 14.5,
+     "high": 15.950000000000001
+    },
+    "front-end board with can and one capacitor card": {
+     "low": 38.2,
+     "nominal": 38.2,
+     "high": 42.02
+    },
+    "conductive lining of the housing": {
+     "low": 11.0,
+     "nominal": 11.0,
+     "high": 12.100000000000001
+    },
+    "fasteners": {
+     "low": 20.0,
+     "nominal": 20.0,
+     "high": 22.0
+    },
+    "strain relief, wiring, sensors, reference coil": {
+     "low": 50.0,
+     "nominal": 50.0,
+     "high": 55.00000000000001
+    },
+    "cover film 0.50 mm": {
+     "low": 8.2128,
+     "nominal": 8.2128,
+     "high": 8.2128
+    },
+    "cast skin of the former compound, cover to sheet, whole face": {
+     "low": 30.210816,
+     "nominal": 30.210816,
+     "high": 34.7424384
+    },
+    "spreader sheet, aluminium nitride 101.6 x 101.6 x 0.635 mm": {
+     "low": 21.630924479999997,
+     "nominal": 21.630924479999997,
+     "high": 24.580595999999996
+    },
+    "former disc 44 mm, cast, sheet to foil": {
+     "low": 10.141940731730859,
+     "nominal": 10.141940731730859,
+     "high": 11.663231841490488
+    },
+    "foam backing between sheet and foil": {
+     "low": 1.8454738017067287,
+     "nominal": 4.060042363754802,
+     "high": 7.381895206826915
+    },
+    "housing shell 2.4 mm, back and four sides, with ribs, bosses and grip": {
+     "low": 109.96543999999999,
+     "nominal": 119.96543999999999,
+     "high": 134.96544
+    },
+    "elastomer end stops (3.6 mm) and side stops (2.6 mm)": {
+     "low": 12.901895999999999,
+     "nominal": 21.868307999999995,
+     "high": 26.241969599999994
+    },
+    "ground-contact electrode and its lead": {
+     "low": 3.0,
+     "nominal": 5.0,
+     "high": 10.0
+    },
+    "strap or contact frame against motion": {
+     "low": 0.0,
+     "nominal": 20.0,
+     "high": 40.0
+    },
+    "second temperature sensor, lacquer on the lining": {
+     "low": 1.0,
+     "nominal": 2.0,
+     "high": 4.0
+    },
+    "tether carried by the hand, 0.4 m": {
+     "low": 150.00000000000003,
+     "nominal": 150.00000000000003,
+     "high": 150.00000000000003
+    }
+   },
+   "total_g": {
+    "low": 1531.4092910134377,
+    "nominal": 1575.5902715754858,
+    "high": 1666.7683710483175
+   },
+   "limit_g": 1600.0,
+   "margin_nominal_g": 24.409728424514242,
+   "margin_high_g": -66.76837104831748,
+   "note": "low and high are the lightest and heaviest build of every item at once, not a statistical range"
+  },
+  "mass_with_7_along_cassette_g": {
+   "nominal": 1460.0302715754858,
+   "range": [
+    1460.0302715754858,
+    1477.4302715754857
+   ],
+   "note": "one row of 8 cubes exchanged for an end spacer (ribbed to solid), same frame"
+  }
+ },
+ "decisions": [],
+ "figures": [],
+ "notes": [],
+ "all_checks_passed": true,
+ "run": {
+  "command": "python studies/design_basis/update_2/envelope/s2_stack/run.py",
+  "runtime_s": 258.5,
+  "versions": {
+   "python": "3.13.17",
+   "numpy": "2.4.3",
+   "scipy": "1.17.1"
+  },
+  "machine": "Windows AMD64"
+ }
+}
