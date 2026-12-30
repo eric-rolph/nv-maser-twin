@@ -113,7 +113,62 @@
   },
   "set point of the rotation trim for case B (rad)": {
    "value": 0.17453292519943295,
-   "source": "_verify_basis_maser.md C5"
+   "source": "mag_trim_set_point_rad where the basis holds it, otherwise _verify_basis_maser.md C5 (10 degrees)"
+  },
+  "keys of the design basis that a build of the Monte Carlo reads": {
+   "value": {
+    "const_nv_gamma_Hz_per_T": 28025000000.0,
+    "diamond_t2star_s": 5e-07,
+    "diamond_ellipse_axes_m": [
+     0.0025,
+     0.00306
+    ],
+    "diamond_plate_thickness_m": 0.0005,
+    "diamond_plate_count": 2,
+    "diamond_tilt_rad": 0.615472907,
+    "mag_bar_m": [
+     0.007,
+     0.007,
+     0.036
+    ],
+    "mag_layer_bars_per_half_stack_count": [
+     12,
+     18
+    ],
+    "mag_layer_radii_m": [
+     0.018162,
+     0.029658
+    ],
+    "mag_axial_gap_m": 0.000479,
+    "mag_remanence_design_T": 1.105,
+    "mag_registration_tilt_max_rad": 0.0003,
+    "mag_registration_offset_max_m": 5e-05,
+    "mag_registration_stability_rad": 5e-05,
+    "mag_registration_stability_m": 1.5e-05,
+    "shim_map_half_extent_m": [
+     0.00155,
+     0.0013,
+     0.0013
+    ],
+    "shim_map_points_min_count": 125,
+    "shim_map_noise_max_T": 5e-07,
+    "shim_map_position_error_max_m": 5e-05,
+    "shim_tray_rows_z_m": [
+     -0.008,
+     -0.004,
+     0.0,
+     0.004,
+     0.008
+    ],
+    "shim_tray_sites_count": 60,
+    "shim_tray_radius_m": 0.0122,
+    "shim_cubes_per_site_max_count": 4,
+    "shim_cube_edge_m": 0.001,
+    "shim_cube_moment_tolerance_fraction": 0.1,
+    "shim_coil_channels_count": 8,
+    "shim_coil_current_max_A": 0.25
+   },
+   "source": "design_basis.yaml; their values sign the chunk files (mc/INPUTS.json)"
   },
   "14N hyperfine splitting (Hz)": {
    "value": 2140000.0,
@@ -124,9 +179,9 @@
   {
    "name": "field of 60 rigid bars with drawn errors against magpylib, largest difference over the centre field (306 points inside and outside the bars)",
    "reference": "magpylib 6.3.0",
-   "value": 6.630323851125269e-15,
+   "value": 6.630323851125271e-15,
    "expected": 0.0,
-   "error": 6.630323851125269e-15,
+   "error": 6.630323851125271e-15,
    "tolerance": 1e-05,
    "relative": false,
    "passed": true
@@ -134,9 +189,9 @@
   {
    "name": "centre field of XA from the dimensions of the basis, rigid bars (T)",
    "reference": "_verify_magnet_system.md row 3 (452.105 mT), REQ-TWN-006",
-   "value": 0.45210493993882106,
+   "value": 0.45210493993882095,
    "expected": 0.45210500000000003,
-   "error": 6.006117897472407e-08,
+   "error": 6.006117908574637e-08,
    "tolerance": 1e-05,
    "relative": false,
    "passed": true
@@ -144,9 +199,9 @@
   {
    "name": "spread of the perfect magnet with permeable bars, isotropic, on the verifier's grid (8 x 8 x 24 uniform cells, first order, 2 mm cube) (T)",
    "reference": "_verify_magnet_system.md 4.3 and mag_spread_nominal_permeable_T",
-   "value": 1.9099386147947806e-06,
+   "value": 1.909938614783167e-06,
    "expected": 1.9e-06,
-   "error": 0.005230849891989758,
+   "error": 0.0052308498858773,
    "tolerance": 0.15,
    "relative": true,
    "passed": true
@@ -154,9 +209,9 @@
   {
    "name": "spread of the perfect magnet with permeable bars, anisotropic, on the verifier's grid (8 x 8 x 24 uniform cells, first order, 2 mm cube) (T)",
    "reference": "_verify_magnet_system.md 4.3 and mag_spread_nominal_permeable_T",
-   "value": 3.025567701974241e-06,
+   "value": 3.0255677019611684e-06,
    "expected": 3e-06,
-   "error": 0.008522567324747017,
+   "error": 0.008522567320389456,
    "tolerance": 0.15,
    "relative": true,
    "passed": true
@@ -164,6 +219,16 @@
   {
    "name": "cube with susceptibility 0.05: mean polarisation at first order against 1 - chi/3 (exact by symmetry)",
    "reference": "demagnetising factor 1/3 of a cube",
+   "value": 0.9833333333333334,
+   "expected": 0.9833333333333333,
+   "error": 1.1290403640255829e-16,
+   "tolerance": 1e-09,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "the same cube with the anisotropic susceptibility: mean polarisation along the easy axis at first order against 1 - chi_parallel/3",
+   "reference": "the susceptibility across the easy axis must not enter: the mean field in the cube is along the magnetisation",
    "value": 0.9833333333333334,
    "expected": 0.9833333333333333,
    "error": 1.1290403640255829e-16,
@@ -204,9 +269,9 @@
   {
    "name": "repulsion of the two half-stacks, surface charge times field (N)",
    "reference": "_verify_magnet_system.md row 14 (251 N by two methods)",
-   "value": 250.98404792334458,
+   "value": 250.9840479233447,
    "expected": 251.0,
-   "error": 6.35540902606524e-05,
+   "error": 6.355409026019947e-05,
    "tolerance": 0.01,
    "relative": true,
    "passed": true
@@ -214,9 +279,9 @@
   {
    "name": "largest force on one bar (N)",
    "reference": "_verify_magnet_system.md row 14 (28.7 N)",
-   "value": 28.680706925980186,
+   "value": 28.68070692598019,
    "expected": 28.7,
-   "error": 0.0006722325442443769,
+   "error": 0.0006722325442442531,
    "tolerance": 0.01,
    "relative": true,
    "passed": true
@@ -232,11 +297,61 @@
    "passed": true
   },
   {
+   "name": "drawn bars of tier specified: rms error of the moment against half the acceptance limit of REQ-MAG-003",
+   "reference": "100 drawn magnets; the +- limits are read as 2 sigma",
+   "value": 0.005037633215855911,
+   "expected": 0.005,
+   "error": 0.007526643171182172,
+   "tolerance": 0.1,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "the same: rms angle of the moment from the bar axis against half the limit, both angles together (rad)",
+   "reference": "100 drawn magnets",
+   "value": 0.008682965289650865,
+   "expected": 0.008726646259971648,
+   "error": 0.005005470488834135,
+   "tolerance": 0.1,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "the same: rms tilt of the upper half-stack against half the limit of REQ-MAG-007 (rad)",
+   "reference": "100 drawn magnets, two axes",
+   "value": 0.0001578934596249857,
+   "expected": 0.00015,
+   "error": 0.05262306416657149,
+   "tolerance": 0.2,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "the same: rms lateral offset of the upper half-stack against half the limit of REQ-MAG-007 (m)",
+   "reference": "100 drawn magnets, two axes",
+   "value": 2.5353893596439953e-05,
+   "expected": 2.5e-05,
+   "error": 0.014155743857598064,
+   "tolerance": 0.2,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "volume of the diamond voxels (number times cell volume from their positions) against the basis (m3)",
+   "reference": "diamond_volume_m3; the 13 x 13 grid cuts the ellipse in steps and holds 3.2 % more than the ellipse",
+   "value": 6.2014798141615566e-09,
+   "expected": 6.05e-09,
+   "error": 0.025037985811827465,
+   "tolerance": 0.05,
+   "relative": true,
+   "passed": true
+  },
+  {
    "name": "Monte Carlo field model (iterated on coarse cells per build, plus the fixed fine map) against a direct fine solve of 2 drawn builds: largest rms difference of the field maps over the diamond, as a fraction of the spread of the build",
    "reference": "first order on (24, 12) cells and higher orders on (4, 6) cells, solved for the drawn bars",
-   "value": 0.0015053758838254995,
+   "value": 0.001505375883542438,
    "expected": 0.0,
-   "error": 0.0015053758838254995,
+   "error": 0.001505375883542438,
    "tolerance": 0.02,
    "relative": false,
    "passed": true
@@ -244,20 +359,90 @@
   {
    "name": "coil stage from line widths without noise against bounded least squares on the true field (spread after the coils, ratio)",
    "reference": "bounded least squares with the same power term",
-   "value": 0.9872053582024136,
+   "value": 0.9872053582046156,
    "expected": 1.0,
-   "error": 0.012794641797586381,
+   "error": 0.012794641795384365,
    "tolerance": 0.1,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "the same build: coil power set from the line widths against the power of the bounded least-squares currents (W)",
+   "reference": "bounded least squares with the same power term; three passes of the procedure do not converge fully (about a quarter more power), while a gradient estimate wrong by a factor two gives more than twice the power",
+   "value": 0.01566366788629908,
+   "expected": 0.011002620728988693,
+   "error": 0.4236306305669418,
+   "tolerance": 0.6,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "error of the predicted field over the diamond from a map with noise of 5 uT per point, against the propagation through the linear fit (T rms, 4 maps)",
+   "reference": "closed form: the fit is linear in the map values; about 25 fitted terms, so one map scatters by 14 %",
+   "value": 8.111858102841408e-07,
+   "expected": 7.288986181050637e-07,
+   "error": 0.11289250677001038,
+   "tolerance": 0.35,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "error of the predicted field over the diamond from a map with a position error of 200 um per axis, against the propagation through the linear fit (T rms, 4 maps)",
+   "reference": "closed form: the fit is linear in the map values; about 25 fitted terms, so one map scatters by 14 %",
+   "value": 2.8532892821423517e-06,
+   "expected": 3.1368682142565346e-06,
+   "error": 0.09040192725514089,
+   "tolerance": 0.35,
    "relative": true,
    "passed": true
   },
   {
    "name": "harmonic polynomial fitted to a noise-free map of one build against the true field on the diamond, rms (T)",
    "reference": "true field of the build",
-   "value": 2.568968424025732e-08,
+   "value": 2.5689684441059865e-08,
    "expected": 0.0,
-   "error": 2.568968424025732e-08,
+   "error": 2.5689684441059865e-08,
    "tolerance": 1e-07,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "as-built spread of tier selected, median of 100 builds, against the Monte Carlo of the magnet memo (T)",
+   "reference": "mag_spread_as_built_median_T (rigid bars, other error model in detail)",
+   "value": 3.314169925196177e-05,
+   "expected": 2.9e-05,
+   "error": 0.1428172155848885,
+   "tolerance": 0.25,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "as-built spread of tier specified, median of 600 builds, against the Monte Carlo of the magnet memo (T)",
+   "reference": "mag_spread_as_built_median_T (rigid bars, other error model in detail)",
+   "value": 7.463564971334478e-05,
+   "expected": 6.7e-05,
+   "error": 0.11396492109469812,
+   "tolerance": 0.25,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "as-built spread of tier catalogue, median of 100 builds, against the Monte Carlo of the magnet memo (T)",
+   "reference": "mag_spread_as_built_median_T (rigid bars, other error model in detail)",
+   "value": 0.0001508826131441494,
+   "expected": 0.000164,
+   "error": 0.07998406619421093,
+   "tolerance": 0.25,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "builds with the diamond displaced by nothing against the same builds of the Monte Carlo chunk: spread after tray and coils, largest relative difference",
+   "reference": "same bars and same random streams, field solved at other points in the same call",
+   "value": 2.6679658482464674e-11,
+   "expected": 0.0,
+   "error": 2.6679658482464674e-11,
+   "tolerance": 1e-06,
    "relative": false,
    "passed": true
   }
@@ -266,7 +451,7 @@
   {
    "id": "REQ-MAG-001",
    "quantity": "centre field of the listed geometry with the design polarisation (rigid-bar model of the basis)",
-   "value": 0.45210493993882106,
+   "value": 0.45210493993882095,
    "unit": "T",
    "limit": [
     0.452095,
@@ -279,7 +464,7 @@
   {
    "id": "REQ-MAG-002",
    "quantity": "largest field against the magnetisation inside a bar, permeable solution on the cell grid",
-   "value": 675714.2375941831,
+   "value": 675714.2375941833,
    "unit": "A/m",
    "limit": 1500000.0,
    "comparison": "<=",
@@ -299,7 +484,7 @@
   {
    "id": "REQ-MAG-004",
    "quantity": "largest reduction of the outer radius needed for 452.10 mT (remanence band, both susceptibility models, both set points)",
-   "value": 0.0006733589714828306,
+   "value": 0.0006733589714829208,
    "unit": "m",
    "limit": 0.00095,
    "comparison": "<=",
@@ -309,7 +494,7 @@
   {
    "id": "REQ-MAG-004",
    "quantity": "sensitivity of the centre field to the outer radius, permeable bars",
-   "value": -11.584806312635587,
+   "value": -11.584806312633921,
    "unit": "T/m",
    "limit": -11.6,
    "comparison": "info",
@@ -398,7 +583,7 @@
   {
    "id": "REQ-MAG-009",
    "quantity": "spread of the perfect magnet with permeable bars over the 2 mm cube, isotropic",
-   "value": 1.9846251464102655e-06,
+   "value": 1.9846251460939753e-06,
    "unit": "T",
    "limit": [
     1.9e-06,
@@ -411,7 +596,7 @@
   {
    "id": "REQ-MAG-009",
    "quantity": "the same over the mount-C diamond, isotropic",
-   "value": 3.387728059385146e-06,
+   "value": 3.3877280593038646e-06,
    "unit": "T",
    "limit": [
     1.9e-06,
@@ -424,7 +609,7 @@
   {
    "id": "REQ-MAG-009",
    "quantity": "spread of the perfect magnet with permeable bars over the 2 mm cube, anisotropic",
-   "value": 3.0975256292843008e-06,
+   "value": 3.0975256289055004e-06,
    "unit": "T",
    "limit": [
     1.9e-06,
@@ -437,7 +622,7 @@
   {
    "id": "REQ-MAG-009",
    "quantity": "the same over the mount-C diamond, anisotropic",
-   "value": 5.394234874036027e-06,
+   "value": 5.394234873943432e-06,
    "unit": "T",
    "limit": [
     1.9e-06,
@@ -450,7 +635,7 @@
   {
    "id": "REQ-MAG-009",
    "quantity": "spread over the diamond after the re-tune of gap, outer radius and angle modulation (anisotropic model)",
-   "value": 6.098342542090444e-07,
+   "value": 6.098342542059221e-07,
    "unit": "T",
    "limit": null,
    "comparison": "info",
@@ -460,7 +645,7 @@
   {
    "id": "REQ-SHM-001",
    "quantity": "field against the magnetisation in a shim cube placed against B0 (B0 plus its own demagnetising field)",
-   "value": 704384.4184526169,
+   "value": 704384.4184526161,
    "unit": "A/m",
    "limit": 1353000.0,
    "comparison": "<=",
@@ -490,7 +675,7 @@
   {
    "id": "REQ-SHM-002",
    "quantity": "first-order authority of the weakest of the three gradient modes",
-   "value": 0.07244771748355361,
+   "value": 0.07244771748355364,
    "unit": "T/m/A",
    "limit": 0.073,
    "comparison": ">=",
@@ -500,7 +685,7 @@
   {
    "id": "REQ-SHM-002",
    "quantity": "coil power with all eight modes at the current limit, each mode one series winding",
-   "value": 1.3125867129902675,
+   "value": 1.3125867129902673,
    "unit": "W",
    "limit": 0.41,
    "comparison": "<=",
@@ -565,7 +750,47 @@
    "limit": 3e-06,
    "comparison": "<=",
    "passed": true,
-   "note": "median 1.74 uT; 99.5 % of the builds are at or below 3 uT; largest 3.25 uT"
+   "note": "line width read to 2 % per spectrum; median 1.74 uT; 99.5 % of the builds are at or below 3 uT; largest 3.25 uT"
+  },
+  {
+   "id": "REQ-SHM-005",
+   "quantity": "the same with the line width read only as well as REQ-SHM-004 asks (5 % per spectrum, 1 sigma), 90th percentile",
+   "value": 2.378390264997995e-06,
+   "unit": "T",
+   "limit": 3e-06,
+   "comparison": "<=",
+   "passed": true,
+   "note": "150 builds; median 1.83 uT; 98.0 % of them are at or below 3 uT"
+  },
+  {
+   "id": "REQ-SHM-005",
+   "quantity": "the same with the installed diamond 0.2 mm along B0 off the origin of the probe map, 90th percentile",
+   "value": 2.2245559679621688e-06,
+   "unit": "T",
+   "limit": 3e-06,
+   "comparison": "info",
+   "passed": null,
+   "note": "48 paired builds (baseline of the same builds: median 1.67, 90th percentile 2.11 uT); median 1.72 uT; 100 % at or below 3 uT; with ideal coil currents the median is 1.66 uT; the basis sets no tolerance for this placement"
+  },
+  {
+   "id": "REQ-SHM-005",
+   "quantity": "the same with the installed diamond 0.5 mm along B0 off the origin of the probe map, 90th percentile",
+   "value": 2.9701762188228797e-06,
+   "unit": "T",
+   "limit": 3e-06,
+   "comparison": "info",
+   "passed": null,
+   "note": "48 paired builds (baseline of the same builds: median 1.67, 90th percentile 2.11 uT); median 2.06 uT; 92 % at or below 3 uT; with ideal coil currents the median is 1.93 uT; the basis sets no tolerance for this placement"
+  },
+  {
+   "id": "REQ-SHM-005",
+   "quantity": "the same with the installed diamond 0.5 mm along the bore off the origin of the probe map, 90th percentile",
+   "value": 2.3515487092492117e-06,
+   "unit": "T",
+   "limit": 3e-06,
+   "comparison": "info",
+   "passed": null,
+   "note": "48 paired builds (baseline of the same builds: median 1.67, 90th percentile 2.11 uT); median 1.80 uT; 100 % at or below 3 uT; with ideal coil currents the median is 1.71 uT; the basis sets no tolerance for this placement"
   },
   {
    "id": "REQ-GMD-003",
@@ -590,7 +815,7 @@
   {
    "id": "REQ-LCK-002",
    "quantity": "upward trim from the 10 degree set point",
-   "value": 0.0015369335090478775,
+   "value": 0.0015369335090479885,
    "unit": "T",
    "limit": 0.0015,
    "comparison": ">=",
@@ -600,7 +825,7 @@
   {
    "id": "REQ-LCK-002",
    "quantity": "downward trim from the 10 degree set point to full rotation",
-   "value": 0.001956366083841088,
+   "value": 0.0019563660838411434,
    "unit": "T",
    "limit": 0.002,
    "comparison": ">=",
@@ -610,19 +835,32 @@
   {
    "id": "REQ-LCK-002",
    "quantity": "spread over the diamond of the perfect magnet at the 10 degree set point (case B)",
-   "value": 5.551327895998415e-06,
+   "value": 5.55132789598954e-06,
    "unit": "T",
    "limit": null,
    "comparison": "info",
    "passed": null,
    "note": ""
+  },
+  {
+   "id": "REQ-TWN-006",
+   "quantity": "centre field of XA from the block list, rigid bars of the design polarisation times the permeability factor",
+   "value": 0.45210493993882095,
+   "unit": "T",
+   "limit": [
+    0.452095,
+    0.45211500000000004
+   ],
+   "comparison": "within",
+   "passed": true,
+   "note": "the other statements of this requirement are met by this study as a study (full-rebuild Monte Carlo, bounded least squares with a power term, permeable-bar nominal spread reported); bringing the model into the twin code is the work of another package"
   }
  ],
  "outputs": {
   "rigid_bar_model": {
-   "b0_T": 0.45210493993882106,
-   "spread_cube_T": 8.340538426170839e-07,
-   "spread_slab_T": 8.099811755051496e-07
+   "b0_T": 0.45210493993882095,
+   "spread_cube_T": 8.340538425959444e-07,
+   "spread_slab_T": 8.099811755212932e-07
   },
   "nominal_with_permeable_bars": {
    "isotropic": {
@@ -633,9 +871,9 @@
        12
       ],
       "cells_per_bar": 768,
-      "b0_T": 0.4522077029282631,
-      "spread_cube_T": 1.9514080392943263e-06,
-      "spread_slab_T": 3.3145847006362238e-06
+      "b0_T": 0.4522077029282632,
+      "spread_cube_T": 1.951408039275946e-06,
+      "spread_slab_T": 3.314584700644538e-06
      },
      {
       "grid": [
@@ -643,9 +881,9 @@
        12
       ],
       "cells_per_bar": 3072,
-      "b0_T": 0.45220633694655227,
-      "spread_cube_T": 2.03396905082374e-06,
-      "spread_slab_T": 3.4812161516868586e-06
+      "b0_T": 0.45220633694655243,
+      "spread_cube_T": 2.0339690507771583e-06,
+      "spread_slab_T": 3.4812161517010583e-06
      },
      {
       "grid": [
@@ -653,9 +891,9 @@
        12
       ],
       "cells_per_bar": 6912,
-      "b0_T": 0.45220602751728645,
-      "spread_cube_T": 2.050491720783679e-06,
-      "spread_slab_T": 3.514405065498101e-06
+      "b0_T": 0.45220602751728656,
+      "spread_cube_T": 2.0504917207471954e-06,
+      "spread_slab_T": 3.5144050655291506e-06
      },
      {
       "grid": [
@@ -663,15 +901,15 @@
        12
       ],
       "cells_per_bar": 12288,
-      "b0_T": 0.4522059170531274,
-      "spread_cube_T": 2.0563719151219484e-06,
-      "spread_slab_T": 3.5262011202764864e-06
+      "b0_T": 0.45220591705312746,
+      "spread_cube_T": 2.056371915029687e-06,
+      "spread_slab_T": 3.5262011202869083e-06
      }
     ],
-    "first_order_extrapolated_spread_slab_T": 3.5418030607775167e-06,
-    "first_order_extrapolated_spread_cube_T": 2.0641682217947717e-06,
-    "convergence_order_slab": 1.9572806303932846,
-    "convergence_order_cube": 1.9536461989884595,
+    "first_order_extrapolated_spread_slab_T": 3.5418030606952567e-06,
+    "first_order_extrapolated_spread_cube_T": 2.064168221482109e-06,
+    "convergence_order_slab": 1.9572806366665907,
+    "convergence_order_cube": 1.9536462270619865,
     "higher_orders": [
      {
       "grid": [
@@ -680,9 +918,9 @@
       ],
       "orders": 5,
       "delta_b0_T": 0.00031809529574278184,
-      "delta_spread_cube_T": -6.789445951838388e-08,
-      "delta_spread_slab_T": -1.361186263788595e-07,
-      "last_term_T": 1.0089425826185957e-07
+      "delta_spread_cube_T": -6.789445951723742e-08,
+      "delta_spread_slab_T": -1.3611862637670633e-07,
+      "last_term_T": 1.0089425826185969e-07
      },
      {
       "grid": [
@@ -691,16 +929,16 @@
       ],
       "orders": 5,
       "delta_b0_T": 0.00031995737311812933,
-      "delta_spread_cube_T": -7.786790808232205e-08,
-      "delta_spread_slab_T": -1.5308624509787914e-07,
-      "last_term_T": 1.49171041081373e-07
+      "delta_spread_cube_T": -7.786790808369784e-08,
+      "delta_spread_slab_T": -1.5308624509675005e-07,
+      "last_term_T": 1.4917104108137305e-07
      }
     ],
-    "b0_T": 0.45252587442624553,
-    "spread_cube_T": 1.9846251464102655e-06,
-    "spread_slab_T": 3.387728059385146e-06,
-    "spread_slab_uncertainty_T": 3.256955922004997e-08,
-    "field_change_from_permeability": -0.024592687069398766
+    "b0_T": 0.4525258744262456,
+    "spread_cube_T": 1.9846251460939753e-06,
+    "spread_slab_T": 3.3877280593038646e-06,
+    "spread_slab_uncertainty_T": 3.256955912839211e-08,
+    "field_change_from_permeability": -0.024592687069398655
    },
    "anisotropic": {
     "first_order": [
@@ -710,9 +948,9 @@
        12
       ],
       "cells_per_bar": 768,
-      "b0_T": 0.4514145405711454,
-      "spread_cube_T": 3.0375393768530298e-06,
-      "spread_slab_T": 5.248947116668634e-06
+      "b0_T": 0.4514145405711455,
+      "spread_cube_T": 3.037539376842643e-06,
+      "spread_slab_T": 5.248947116678486e-06
      },
      {
       "grid": [
@@ -720,9 +958,9 @@
        12
       ],
       "cells_per_bar": 3072,
-      "b0_T": 0.45141343998544364,
-      "spread_cube_T": 3.2465288423666776e-06,
-      "spread_slab_T": 5.659197564342763e-06
+      "b0_T": 0.4514134399854439,
+      "spread_cube_T": 3.246528842365001e-06,
+      "spread_slab_T": 5.659197564358891e-06
      },
      {
       "grid": [
@@ -730,9 +968,9 @@
        12
       ],
       "cells_per_bar": 6912,
-      "b0_T": 0.45141318049541007,
-      "spread_cube_T": 3.2884187261061024e-06,
-      "spread_slab_T": 5.740868115736208e-06
+      "b0_T": 0.45141318049541024,
+      "spread_cube_T": 3.288418726073239e-06,
+      "spread_slab_T": 5.740868115756634e-06
      },
      {
       "grid": [
@@ -740,15 +978,15 @@
        12
       ],
       "cells_per_bar": 12288,
-      "b0_T": 0.45141308758681475,
-      "spread_cube_T": 3.303332691980253e-06,
-      "spread_slab_T": 5.769900965834975e-06
+      "b0_T": 0.4514130875868138,
+      "spread_cube_T": 3.3033326918702254e-06,
+      "spread_slab_T": 5.769900965832402e-06
      }
     ],
-    "first_order_extrapolated_spread_slab_T": 5.808314207797621e-06,
-    "first_order_extrapolated_spread_cube_T": 3.32312112654594e-06,
-    "convergence_order_slab": 1.9567656578238193,
-    "convergence_order_cube": 1.9525415766005967,
+    "first_order_extrapolated_spread_slab_T": 5.808314207704318e-06,
+    "first_order_extrapolated_spread_cube_T": 3.32312112617039e-06,
+    "convergence_order_slab": 1.9567656601726102,
+    "convergence_order_cube": 1.9525415889164712,
     "higher_orders": [
      {
       "grid": [
@@ -757,9 +995,9 @@
       ],
       "orders": 7,
       "delta_b0_T": 0.00040363553668454344,
-      "delta_spread_cube_T": -1.77008462225017e-07,
-      "delta_spread_slab_T": -3.30263624475447e-07,
-      "last_term_T": 1.674249529361044e-07
+      "delta_spread_cube_T": -1.7700846222886042e-07,
+      "delta_spread_slab_T": -3.302636244756812e-07,
+      "last_term_T": 1.6742495293610451e-07
      },
      {
       "grid": [
@@ -768,27 +1006,27 @@
       ],
       "orders": 7,
       "delta_b0_T": 0.00040914480539588904,
-      "delta_spread_cube_T": -2.2172502220809425e-07,
-      "delta_spread_slab_T": -4.1200434376914807e-07,
-      "last_term_T": 3.056981712976348e-07
+      "delta_spread_cube_T": -2.2172502220849023e-07,
+      "delta_spread_slab_T": -4.1200434376895156e-07,
+      "last_term_T": 3.056981712976337e-07
      }
     ],
-    "b0_T": 0.45182223239221064,
-    "spread_cube_T": 3.0975256292843008e-06,
-    "spread_slab_T": 5.394234874036027e-06,
-    "spread_slab_uncertainty_T": 1.201539612563468e-07,
-    "field_change_from_permeability": -0.026109368489114715
+    "b0_T": 0.4518222323922097,
+    "spread_cube_T": 3.0975256289055004e-06,
+    "spread_slab_T": 5.394234873943432e-06,
+    "spread_slab_uncertainty_T": 1.2015396116518698e-07,
+    "field_change_from_permeability": -0.026109368489116713
    }
   },
   "field_inside_the_bars": {
    "permeable": {
     "isotropic": {
-     "min_A_per_m": -675714.2375941831,
-     "mean_A_per_m": -390790.43107970286,
+     "min_A_per_m": -675714.2375941833,
+     "mean_A_per_m": -390790.4310797029,
      "fraction_of_volume_below_minus_700kA_per_m": 0.0
     },
     "anisotropic": {
-     "min_A_per_m": -674331.1426625263,
+     "min_A_per_m": -674331.1426625266,
      "mean_A_per_m": -389617.7499388532,
      "fraction_of_volume_below_minus_700kA_per_m": 0.0
     }
@@ -811,216 +1049,216 @@
   },
   "walls_after_the_largest_cut_m": {
    "inner_inner": 0.0007999110867544612,
-   "outer_outer": 0.0010282782345071124,
-   "inner_outer": 0.0018180863093586257
+   "outer_outer": 0.0010282782345070842,
+   "inner_outer": 0.0018180863093585464
   },
   "outer_radius_recut": {
    "isotropic; A, as listed (0 degree); Br 1.090 T": {
-    "outer_radius_m": 0.02917187169062817,
-    "change_m": -0.0004861283093718291
+    "outer_radius_m": 0.02917187169062816,
+    "change_m": -0.0004861283093718395
    },
    "isotropic; A, as listed (0 degree); Br 1.105 T": {
-    "outer_radius_m": 0.02969504619349305,
-    "change_m": 3.7046193493050356e-05
+    "outer_radius_m": 0.029695046193493006,
+    "change_m": 3.704619349300525e-05
    },
    "isotropic; A, as listed (0 degree); Br 1.120 T": {
-    "outer_radius_m": 0.030231886491975318,
-    "change_m": 0.0005738864919753173
+    "outer_radius_m": 0.030231886491975255,
+    "change_m": 0.0005738864919752548
    },
    "isotropic; B, set point 10 degree; Br 1.090 T": {
-    "outer_radius_m": 0.029043079404700217,
-    "change_m": -0.0006149205952997831
+    "outer_radius_m": 0.029043079404700203,
+    "change_m": -0.000614920595299797
    },
    "isotropic; B, set point 10 degree; Br 1.105 T": {
-    "outer_radius_m": 0.02956193743121235,
-    "change_m": -9.606256878764985e-05
+    "outer_radius_m": 0.029561937431212364,
+    "change_m": -9.606256878763597e-05
    },
    "isotropic; B, set point 10 degree; Br 1.120 T": {
-    "outer_radius_m": 0.030094551575581874,
-    "change_m": 0.00043655157558187413
+    "outer_radius_m": 0.0300945515755819,
+    "change_m": 0.0004365515755818984
    },
-   "isotropic; sensitivity_T_per_m": -11.625489062730697,
+   "isotropic; sensitivity_T_per_m": -11.625489062728755,
    "anisotropic; A, as listed (0 degree); Br 1.090 T": {
-    "outer_radius_m": 0.029112534934511627,
-    "change_m": -0.0005454650654883736
+    "outer_radius_m": 0.029112534934511554,
+    "change_m": -0.0005454650654884464
    },
    "anisotropic; A, as listed (0 degree); Br 1.105 T": {
-    "outer_radius_m": 0.02963439575450181,
-    "change_m": -2.3604245498191206e-05
+    "outer_radius_m": 0.029634395754501733,
+    "change_m": -2.3604245498267534e-05
    },
    "anisotropic; A, as listed (0 degree); Br 1.120 T": {
-    "outer_radius_m": 0.030169843469951052,
-    "change_m": 0.0005118434699510517
+    "outer_radius_m": 0.030169843469951007,
+    "change_m": 0.0005118434699510066
    },
    "anisotropic; B, set point 10 degree; Br 1.090 T": {
-    "outer_radius_m": 0.02898464102851717,
-    "change_m": -0.0006733589714828306
+    "outer_radius_m": 0.02898464102851708,
+    "change_m": -0.0006733589714829208
    },
    "anisotropic; B, set point 10 degree; Br 1.105 T": {
-    "outer_radius_m": 0.029502058877379715,
-    "change_m": -0.00015594112262028517
+    "outer_radius_m": 0.029502058877379597,
+    "change_m": -0.00015594112262040313
    },
    "anisotropic; B, set point 10 degree; Br 1.120 T": {
-    "outer_radius_m": 0.030033187845222954,
-    "change_m": 0.0003751878452229532
+    "outer_radius_m": 0.03003318784522289,
+    "change_m": 0.0003751878452228907
    },
-   "anisotropic; sensitivity_T_per_m": -11.584806312635587
+   "anisotropic; sensitivity_T_per_m": -11.584806312633921
   },
   "retune": {
-   "gap_m": 0.0005076050073025484,
-   "outer_radius_m": 0.029584105304879527,
-   "modulation_rad": 0.004736373831162746,
+   "gap_m": 0.0005076050073051978,
+   "outer_radius_m": 0.02958410530487549,
+   "modulation_rad": 0.004736373831313602,
    "evaluations": 13,
-   "model_spread_T": 6.082541482144051e-07,
+   "model_spread_T": 6.082541482179735e-07,
    "model_mean_T": 0.4520959999998572,
-   "check_b0_T": 0.4520971952056065,
-   "check_spread_slab_T": 6.098342542090444e-07,
+   "check_b0_T": 0.4520971952056069,
+   "check_spread_slab_T": 6.098342542059221e-07,
    "envelope": {
-    "clear_bore_m": 0.026870099114762326,
-    "outside_diameter_m": 0.06903878396504741,
-    "length_m": 0.07250760500730255,
+    "clear_bore_m": 0.02687009911476188,
+    "outside_diameter_m": 0.06903878396503944,
+    "length_m": 0.07250760500730519,
     "mass_kg": 0.8784720000000003
    },
    "webs_m": {
-    "inner_inner": 0.0007946965259687166,
-    "outer_outer": 0.0012384907975592394,
-    "inner_outer": 0.0023681666322822336
+    "inner_inner": 0.0007946965259685518,
+    "outer_outer": 0.0012384907975583812,
+    "inner_outer": 0.0023681666322784207
    },
-   "spread_if_the_bars_are_isotropic_T": 2.1077402171881085e-06
+   "spread_if_the_bars_are_isotropic_T": 2.1077402173687256e-06
   },
   "retune_for_isotropic_bars": {
-   "gap_m": 0.0004962786776064162,
-   "outer_radius_m": 0.029664486775938036,
-   "modulation_rad": 0.002944350806632322,
+   "gap_m": 0.000496278677606621,
+   "outer_radius_m": 0.02966448677593752,
+   "modulation_rad": 0.0029443508067446642,
    "evaluations": 13,
-   "model_spread_T": 6.052929195982652e-07,
-   "model_mean_T": 0.4520959999997734
+   "model_spread_T": 6.052929196064047e-07,
+   "model_mean_T": 0.4520959999997733
   },
   "rotation_trim": {
    "rigid": [
     {
      "rotation_rad": 0.0,
-     "b0_T": 0.45210493993882106,
-     "field_angle_rad": -1.0144050162854416e-16,
-     "spread_T": 8.099811755070259e-07
+     "b0_T": 0.45210493993882095,
+     "field_angle_rad": -3.6739207682016476e-16,
+     "spread_T": 8.099811755244894e-07
     },
     {
      "rotation_rad": 0.03490658503988659,
-     "b0_T": 0.4520423772629971,
-     "field_angle_rad": 0.01217580618464544,
-     "spread_T": 8.279423917865557e-07
+     "b0_T": 0.4520423772629972,
+     "field_angle_rad": 0.012175806184645305,
+     "spread_T": 8.27942391777211e-07
     },
     {
      "rotation_rad": 0.06981317007977318,
-     "b0_T": 0.451854713521812,
-     "field_angle_rad": 0.024348689795446903,
-     "spread_T": 8.796290439034809e-07
+     "b0_T": 0.45185471352181206,
+     "field_angle_rad": 0.02434868979544672,
+     "spread_T": 8.796290439142956e-07
     },
     {
      "rotation_rad": 0.10471975511965978,
-     "b0_T": 0.45154202158207724,
-     "field_angle_rad": 0.03651572210766215,
-     "spread_T": 9.596090829431087e-07
+     "b0_T": 0.45154202158207707,
+     "field_angle_rad": 0.036515722107662164,
+     "spread_T": 9.596090829386031e-07
     },
     {
      "rotation_rad": 0.13962634015954636,
-     "b0_T": 0.45110442291507424,
-     "field_angle_rad": 0.04867396206889527,
-     "spread_T": 1.0615096652307052e-06
+     "b0_T": 0.45110442291507413,
+     "field_angle_rad": 0.048673962068895016,
+     "spread_T": 1.0615096652305195e-06
     },
     {
      "rotation_rad": 0.17453292519943295,
-     "b0_T": 0.4505420876367414,
-     "field_angle_rad": 0.060820450070454946,
-     "spread_T": 1.179668328278847e-06
+     "b0_T": 0.4505420876367413,
+     "field_angle_rad": 0.060820450070454814,
+     "spread_T": 1.1796683282779278e-06
     },
     {
      "rotation_rad": 0.20943951023931956,
-     "b0_T": 0.44985523456452237,
-     "field_angle_rad": 0.0729522016404593,
-     "spread_T": 1.309697664730215e-06
+     "b0_T": 0.4498552345645224,
+     "field_angle_rad": 0.07295220164045929,
+     "spread_T": 1.309697664719817e-06
     },
     {
      "rotation_rad": 0.2617993877991494,
-     "b0_T": 0.4485920828118465,
-     "field_angle_rad": 0.09111559108016058,
-     "spread_T": 1.5202895942922327e-06
+     "b0_T": 0.4485920828118463,
+     "field_angle_rad": 0.09111559108016062,
+     "spread_T": 1.520289594290075e-06
     }
    ],
    "permeable": [
     {
      "rotation_rad": 0.0,
-     "b0_T": 0.45139095689463565,
-     "field_angle_rad": -1.5320386740582642e-16,
-     "spread_T": 3.965205454976984e-06
+     "b0_T": 0.45139095689463554,
+     "field_angle_rad": -3.915541719585365e-16,
+     "spread_T": 3.9652054549864785e-06
     },
     {
      "rotation_rad": 0.03490658503988659,
      "b0_T": 0.45133079237666135,
-     "field_angle_rad": 0.012203669145640337,
-     "spread_T": 3.977145792442813e-06
+     "field_angle_rad": 0.012203669145640224,
+     "spread_T": 3.977145792442023e-06
     },
     {
      "rotation_rad": 0.06981317007977318,
-     "b0_T": 0.4511493863811509,
-     "field_angle_rad": 0.02438888670802262,
-     "spread_T": 4.012164417788594e-06
+     "b0_T": 0.45114938638115065,
+     "field_angle_rad": 0.024388886708022427,
+     "spread_T": 4.012164417791074e-06
     },
     {
      "rotation_rad": 0.10471975511965978,
-     "b0_T": 0.4508444382156125,
-     "field_angle_rad": 0.03654393242701004,
-     "spread_T": 4.068838119495387e-06
+     "b0_T": 0.45084443821561215,
+     "field_angle_rad": 0.03654393242701009,
+     "spread_T": 4.068838119518249e-06
     },
     {
      "rotation_rad": 0.13962634015954636,
-     "b0_T": 0.450413274008599,
-     "field_angle_rad": 0.04866779967577214,
-     "spread_T": 4.146797484629511e-06
+     "b0_T": 0.45041327400859876,
+     "field_angle_rad": 0.04866779967577181,
+     "spread_T": 4.14679748462154e-06
     },
     {
      "rotation_rad": 0.17453292519943295,
-     "b0_T": 0.4498540233855878,
-     "field_angle_rad": 0.06076967229853052,
-     "spread_T": 4.246866764066074e-06
+     "b0_T": 0.44985402338558755,
+     "field_angle_rad": 0.06076967229853035,
+     "spread_T": 4.246866764072e-06
     },
     {
      "rotation_rad": 0.20943951023931956,
-     "b0_T": 0.4491663823016879,
-     "field_angle_rad": 0.07286293554065426,
-     "spread_T": 4.36888893774145e-06
+     "b0_T": 0.44916638230168787,
+     "field_angle_rad": 0.07286293554065425,
+     "spread_T": 4.3688889377421e-06
     },
     {
      "rotation_rad": 0.2617993877991494,
-     "b0_T": 0.4478976573017467,
-     "field_angle_rad": 0.09100708339876896,
-     "spread_T": 4.588629869327131e-06
+     "b0_T": 0.4478976573017464,
+     "field_angle_rad": 0.09100708339876905,
+     "spread_T": 4.588629869321913e-06
     }
    ],
    "summary": {
     "rigid": {
      "up_from_set_point_T": 0.0015628523020796425,
-     "down_from_set_point_T": 0.0019500048248949353,
-     "drop_at_full_rotation_T": 0.003512857126974578,
+     "down_from_set_point_T": 0.0019500048248949908,
+     "drop_at_full_rotation_T": 0.0035128571269746334,
      "set_point_window_rad": [
       0.1706932008450454,
       0.17139133254584316
      ],
-     "field_turn_per_rotation": 0.34803592111553716
+     "field_turn_per_rotation": 0.3480359211155383
     },
     "permeable": {
-     "up_from_set_point_T": 0.0015369335090478775,
-     "down_from_set_point_T": 0.001956366083841088,
-     "drop_at_full_rotation_T": 0.0034932995928889654,
+     "up_from_set_point_T": 0.0015369335090479885,
+     "down_from_set_point_T": 0.0019563660838411434,
+     "drop_at_full_rotation_T": 0.003493299592889132,
      "set_point_window_rad": null,
-     "field_turn_per_rotation": 0.34762145230297137
+     "field_turn_per_rotation": 0.3476214523029726
     }
    }
   },
   "case_b_set_point": {
-   "outer_radius_m": 0.029502066797535354,
-   "field_angle_rad": 0.06127925843846691,
-   "spread_slab_T": 5.551327895998415e-06,
+   "outer_radius_m": 0.029502066797535358,
+   "field_angle_rad": 0.06127925843846629,
+   "spread_slab_T": 5.55132789598954e-06,
    "b0_T": 0.4520933502252298,
    "envelope": {
     "clear_bore_m": 0.02688419389271467,
@@ -1030,25 +1268,25 @@
    },
    "webs_m": {
     "inner_inner": 0.0007999110867544612,
-    "outer_outer": 0.0011971410771482863,
-    "inner_outer": 0.0022661901699010728
+    "outer_outer": 0.001197141077148291,
+    "inner_outer": 0.002266190169901076
    }
   },
   "forces": {
-   "half_stack_repulsion_N": 250.98404792334458,
+   "half_stack_repulsion_N": 250.9840479233447,
    "lateral_N": [
-    -5.3104178044989395e-14,
-    -2.3588831342100417e-14
+    -2.7008944130590626e-14,
+    -1.8978551712390244e-14
    ],
-   "bar_force_max_N": 28.680706925980186,
+   "bar_force_max_N": 28.68070692598019,
    "bar_torque_about_its_axis_max_Nm": 0.2683211271608793,
    "bar_axial_force_N": {
     "inner": [
-     8.348492149385903,
-     8.47916563951281
+     8.348492149385907,
+     8.479165639512816
     ],
     "outer": [
-     5.006595190700736,
+     5.0065951907007396,
      11.648197222508804
     ]
    }
@@ -1056,33 +1294,33 @@
   "coil_modes": {
    "rms_over_the_diamond_T_per_A": [
     6.534185265500294e-05,
-    4.593316943436692e-05,
-    2.580103331614346e-05,
-    5.839886651670449e-06,
-    5.405374546618195e-06,
-    2.493836611089345e-06,
-    2.355687265581859e-06,
-    7.069540267711858e-07
+    4.5933169434366896e-05,
+    2.5801033316143453e-05,
+    5.839886651670438e-06,
+    5.405374546618196e-06,
+    2.4938366110893426e-06,
+    2.3556872655818642e-06,
+    7.069540267711862e-07
    ],
    "gradient_T_per_m_per_A": [
     0.08998370272637926,
-    0.07244771748355361,
-    0.09139045169977755,
-    1.0942843873821583e-16,
-    6.310854407785464e-17,
-    1.5724728086850703e-16,
-    7.38011095300345e-17,
-    0.0002477440075673507
+    0.07244771748355364,
+    0.09139045169977753,
+    1.2100589032211387e-16,
+    1.159977190565247e-16,
+    1.7176190829387836e-16,
+    8.078055547773302e-17,
+    0.0002477440075673639
    ],
    "resistance_ohm": [
-    2.6269795838443963,
-    2.4641957772935106,
-    3.5805750595032935,
-    2.738959020656461,
+    2.626979583844397,
+    2.464195777293509,
+    3.5805750595032926,
+    2.7389590206564556,
     2.2021501374928834,
-    2.7982335442401243,
-    2.257545806618199,
-    2.3327484781954113
+    2.7982335442401216,
+    2.257545806618201,
+    2.332748478195419
    ],
    "loop_resistance_ohm": [
     0.3095999999999999,
@@ -1105,45 +1343,45 @@
     0.7912
    ],
    "turns_per_loop_position_all_modes": [
-    68.35401017299256,
-    89.32883707763871,
-    48.76008379877981,
-    74.40536709316183,
-    47.54796538578602,
-    74.40536709316173,
-    48.76008379877965,
-    89.32883707763843,
-    47.54796538578611,
-    74.40536709316179,
-    48.760083798779476,
+    68.35401017299246,
+    89.32883707763898,
+    48.760083798779675,
+    74.40536709316211,
+    47.54796538578607,
+    74.40536709316153,
+    48.760083798779675,
+    89.32883707763841,
+    47.547965385785965,
+    74.40536709316176,
+    48.76008379877945,
     89.3288370776385,
-    68.35401017299263,
-    89.32883707763851,
-    48.76008379877984,
-    74.40536709316203,
-    53.78432676274127,
-    53.78432676274156
+    68.35401017299249,
+    89.3288370776385,
+    48.76008379877987,
+    74.40536709316189,
+    53.78432676274133,
+    53.78432676274159
    ]
   },
   "one_cube": {
    "rms_over_the_diamond_T": [
-    2.9475716147190023e-06,
+    2.947571614718942e-06,
     1.9214083952599297e-05
    ]
   },
   "monte_carlo_model_check": [
    {
-    "spread_model_T": 0.00011927357884951133,
-    "spread_direct_T": 0.00011925962237755497,
-    "rms_difference_of_maps_T": 1.2742064015211878e-07,
-    "difference_over_spread": 0.0010684306860265537,
-    "mean_difference_T": 4.260505319098051e-06
+    "spread_model_T": 0.00011927357884950044,
+    "spread_direct_T": 0.00011925962237755732,
+    "rms_difference_of_maps_T": 1.2742064016325094e-07,
+    "difference_over_spread": 0.0010684306861198764,
+    "mean_difference_T": 4.26050531904254e-06
    },
    {
-    "spread_model_T": 5.3871854591674126e-05,
-    "spread_direct_T": 5.390291581195616e-05,
-    "rms_difference_of_maps_T": 8.1144149531195e-08,
-    "difference_over_spread": 0.0015053758838254995,
+    "spread_model_T": 5.3871854591666773e-05,
+    "spread_direct_T": 5.390291581195002e-05,
+    "rms_difference_of_maps_T": 8.114414951592791e-08,
+    "difference_over_spread": 0.001505375883542438,
     "mean_difference_T": 4.539959500171609e-06
    }
   ],
@@ -2214,7 +2452,170 @@
   "monte_carlo_machines": [
    "colab"
   ],
-  "builds_total": 900
+  "builds_total": 900,
+  "diamond_off_the_map_frame": {
+   "builds": 48,
+   "offsets_m": {
+    "none": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "0.2 mm along B0": [
+     0.0002,
+     0.0,
+     0.0
+    ],
+    "0.5 mm along B0": [
+     0.0005,
+     0.0,
+     0.0
+    ],
+    "0.5 mm along the bore": [
+     0.0,
+     0.0,
+     0.0005
+    ]
+   },
+   "machine": "local",
+   "seconds": 508.3,
+   "none": {
+    "after_tray": {
+     "n": 48,
+     "median": 2.1109374663404058e-06,
+     "p90": 2.8576522915732457e-06,
+     "p99": 4.6352859101584395e-06,
+     "max": 5.692759498034278e-06,
+     "yield_3uT": 0.9166666666666666,
+     "yield_4.3uT": 0.9791666666666666,
+     "yield_10uT": 1.0
+    },
+    "after_coils": {
+     "n": 48,
+     "median": 1.6701549826684878e-06,
+     "p90": 2.1118019134369266e-06,
+     "p99": 2.4907102460750885e-06,
+     "max": 2.6947261389553388e-06,
+     "yield_3uT": 1.0,
+     "yield_4.3uT": 1.0,
+     "yield_10uT": 1.0
+    },
+    "after_ideal_coils": {
+     "n": 48,
+     "median": 1.5809617098931587e-06,
+     "p90": 2.0398585164737595e-06,
+     "p99": 2.456275030064404e-06,
+     "max": 2.668470348706234e-06,
+     "yield_3uT": 1.0,
+     "yield_4.3uT": 1.0,
+     "yield_10uT": 1.0
+    },
+    "cubes_median": 20.0,
+    "coil_power_median_W": 0.016127212642419984
+   },
+   "0.2 mm along B0": {
+    "after_tray": {
+     "n": 48,
+     "median": 2.208047668266505e-06,
+     "p90": 3.1544393102077093e-06,
+     "p99": 4.554915904480601e-06,
+     "max": 5.243483055305883e-06,
+     "yield_3uT": 0.875,
+     "yield_4.3uT": 0.9791666666666666,
+     "yield_10uT": 1.0
+    },
+    "after_coils": {
+     "n": 48,
+     "median": 1.7244583032084328e-06,
+     "p90": 2.2245559679621688e-06,
+     "p99": 2.7321338631661855e-06,
+     "max": 2.742189735907136e-06,
+     "yield_3uT": 1.0,
+     "yield_4.3uT": 1.0,
+     "yield_10uT": 1.0
+    },
+    "after_ideal_coils": {
+     "n": 48,
+     "median": 1.6582691449598456e-06,
+     "p90": 2.220983915957711e-06,
+     "p99": 2.6749208167647836e-06,
+     "max": 2.675762461245571e-06,
+     "yield_3uT": 1.0,
+     "yield_4.3uT": 1.0,
+     "yield_10uT": 1.0
+    },
+    "cubes_median": 20.0,
+    "coil_power_median_W": 0.017454908300989745
+   },
+   "0.5 mm along B0": {
+    "after_tray": {
+     "n": 48,
+     "median": 3.2065536306380137e-06,
+     "p90": 4.245509548036855e-06,
+     "p99": 5.460948594782664e-06,
+     "max": 5.6791620250570235e-06,
+     "yield_3uT": 0.4166666666666667,
+     "yield_4.3uT": 0.8958333333333334,
+     "yield_10uT": 1.0
+    },
+    "after_coils": {
+     "n": 48,
+     "median": 2.0589856459508974e-06,
+     "p90": 2.9701762188228797e-06,
+     "p99": 3.768736974285654e-06,
+     "max": 4.085715580500317e-06,
+     "yield_3uT": 0.9166666666666666,
+     "yield_4.3uT": 1.0,
+     "yield_10uT": 1.0
+    },
+    "after_ideal_coils": {
+     "n": 48,
+     "median": 1.9323773515178218e-06,
+     "p90": 2.844901313430582e-06,
+     "p99": 3.5510225137719128e-06,
+     "max": 3.7555628174208418e-06,
+     "yield_3uT": 0.9375,
+     "yield_4.3uT": 1.0,
+     "yield_10uT": 1.0
+    },
+    "cubes_median": 20.0,
+    "coil_power_median_W": 0.036722083814370185
+   },
+   "0.5 mm along the bore": {
+    "after_tray": {
+     "n": 48,
+     "median": 2.8574075898934536e-06,
+     "p90": 4.147497984540793e-06,
+     "p99": 4.989320538491004e-06,
+     "max": 5.222710437522316e-06,
+     "yield_3uT": 0.5208333333333334,
+     "yield_4.3uT": 0.9375,
+     "yield_10uT": 1.0
+    },
+    "after_coils": {
+     "n": 48,
+     "median": 1.7970412839556919e-06,
+     "p90": 2.3515487092492117e-06,
+     "p99": 2.602905267481371e-06,
+     "max": 2.774749340853645e-06,
+     "yield_3uT": 1.0,
+     "yield_4.3uT": 1.0,
+     "yield_10uT": 1.0
+    },
+    "after_ideal_coils": {
+     "n": 48,
+     "median": 1.7055938886341296e-06,
+     "p90": 2.290332519814006e-06,
+     "p99": 2.5862760294257894e-06,
+     "max": 2.771754566978597e-06,
+     "yield_3uT": 1.0,
+     "yield_4.3uT": 1.0,
+     "yield_10uT": 1.0
+    },
+    "cubes_median": 20.0,
+    "coil_power_median_W": 0.03277330379237449
+   }
+  }
  },
  "figures": [
   "fig_convergence.png",
@@ -2230,12 +2631,12 @@
  "status": "requirement not met",
  "basis_sha256": "537b3af19fe9f132fa8f5f7cf0e7946ca3c20aeb97ce30dce4d09e4a83a5482e",
  "versions": {
-  "python": "3.13.18",
-  "numpy": "2.4.6",
-  "scipy": "1.18.1",
+  "python": "3.13.17",
+  "numpy": "2.4.3",
+  "scipy": "1.17.1",
   "magpylib": "6.3.0"
  },
- "machine": "colab",
- "runtime_s": 2513.1,
- "command": "python studies/validation/S15_magnet_xa/run.py --wait 5400"
+ "machine": "local",
+ "runtime_s": 1927.0,
+ "command": "python studies/validation/S15_magnet_xa/run.py"
 }
