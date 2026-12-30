@@ -40,7 +40,10 @@ or overwritten unasked: the run stops and names what differs. `--recompute-chunk
 minutes of four-thread time for the 900 builds). `--keep-chunks` uses the chunks as they are; it is
 accepted only when nothing but values of the basis differs, it rebuilds the 48 builds of the placement
 study with the present values, checks on them that the as-built spread of the same bars moved by less
-than 1 %, and lists the difference under the inputs of the record.
+than 1 %, and lists the difference under the inputs of the record. The stop comes when the run reaches
+the Monte Carlo, about 25 minutes into a full run, so on a changed basis give one of the two options
+from the start (`--stage mc --jobs 0:1` shows the message within seconds once `out/` holds the map of
+the nominal magnet).
 
 The record in this folder is computed for the issue of the basis that is in the tree, and
 `results.json` carries its hash. Between the first issue and the re-issue one value that a build reads
