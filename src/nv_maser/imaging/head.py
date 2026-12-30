@@ -288,10 +288,7 @@ class Head:
             coil=rf_coil(method),
             gradients=GradientBoard.from_basis(),
             limits=Limits(**limits),
-            window=(
-                0.5 * _inputs.number("perf_window_thickness_m"),
-                0.5 * _inputs.number("perf_window_diameter_m"),
-            ),
+            window=_inputs.window(),
             depths_m=_inputs.numbers("plate_depth_m"),
             method=method,
         )

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from . import _inputs
 from ._const import GAMMA, GAMMA_BAR, HBAR, KB, NA
 
 WATER_MOLAR_MASS_KG_PER_MOL = 0.01801528
@@ -19,7 +20,9 @@ def proton_density_water(temp_c: float = 37.0) -> float:
     return 2.0 * rho / WATER_MOLAR_MASS_KG_PER_MOL * NA
 
 
-def m0_per_tesla(temp_k: float = 310.15, n_h: float | None = None) -> float:
+def m0_per_tesla(
+    temp_k: float = _inputs.MAGNETISATION_TEMPERATURE_K, n_h: float | None = None
+) -> float:
     """Curie-law equilibrium magnetisation per tesla, A/m/T.
 
     ``n gamma^2 hbar^2 I (I + 1) / (3 k T)`` with I = 1/2.
@@ -33,7 +36,10 @@ def m0_per_tesla(temp_k: float = 310.15, n_h: float | None = None) -> float:
 #: to first order); t1 = A * f^B (Bottomley 1984 fit as quoted by O'Reilly &
 #: Webb 2021) or constant; d in m2/s; sigma in S/m.
 TISSUES: dict[str, dict[str, Any]] = {
-    "muscle": dict(pd=0.80, t1_ab=(0.000455, 0.4203), t2=0.039, d=1.5e-9, sigma=0.55),
+    "muscle": dict(
+        pd=0.80, t1_ab=(0.000455, 0.4203), t2=0.039, d=1.5e-9,
+        sigma=_inputs.TISSUE_CONDUCTIVITY_S_PER_M,
+    ),
     "fat": dict(pd=0.90, t1_ab=(0.0113, 0.1743), t2=0.090, d=1.0e-11, sigma=0.03),
     "marrow": dict(pd=0.90, t1_ab=(0.0113, 0.1743), t2=0.090, d=1.0e-11, sigma=0.03),
     "skin": dict(pd=0.65, t1_ab=(0.000455, 0.4203), t2=0.025, d=1.0e-9, sigma=0.20),

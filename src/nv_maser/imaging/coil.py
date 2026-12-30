@@ -23,6 +23,7 @@ import numpy as np
 from numpy.typing import NDArray
 from scipy import ndimage, special
 
+from . import _inputs
 from ._const import MU0, RHO_CU
 
 Array = NDArray[np.float64]
@@ -249,15 +250,17 @@ class Coil:
     def resistances(
         self,
         f: float,
-        sigma_body: float = 0.55,
+        sigma_body: float = _inputs.TISSUE_CONDUCTIVITY_S_PER_M,
         z_skin: float = 0.0,
-        q_cap: float = 2000.0,
-        r_lead: float = 0.010,
+        q_cap: float = _inputs.CAPACITOR_Q,
+        r_lead: float = _inputs.LEAD_RESISTANCE_OHM,
     ) -> dict[str, float]:
         """Series resistances at frequency f.
 
         ``R_circ = w L / q_cap`` (tuning-capacitor loss) ``+ r_lead`` (joints
         and leads); both are engineering estimates and count as 300 K loss.
+        Their values, like the conductivity of the tissue, are inputs without
+        a key of the design basis (:mod:`nv_maser.imaging._inputs`).
         """
         r_skin, r_prox = self.r_conductor(f)
         r_sh = self.r_shield(f)

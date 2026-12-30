@@ -46,8 +46,9 @@ class Limits:
 
     p_peak: float = _from_basis("rf_peak_power_min_W")
     """RF peak power available at the coil, W."""
-    p_avg: float = _from_basis("rf_average_power_limit_W")
-    """Average RF power into the coil (heating of a skin-contact probe), W."""
+    p_avg: float = field(default_factory=_inputs.average_power_for_protocols_W)
+    """Average RF power a protocol may plan into the coil (heating of a skin-contact probe), W:
+    the limit of the basis times the share a protocol may use, where the basis states one."""
     t_pre: float = _from_basis("rx_preamp_noise_temperature_budget_K")
     """Preamplifier noise temperature, K."""
     t_coil: float = _inputs.COIL_TEMPERATURE_K

@@ -47,6 +47,17 @@ TABLE_RECEIVER_K = 22.0
 """Receiver noise temperature of the row "with a 22 K receiver" of section 8.1."""
 TABLE_PEAK_POWER_W = 60.0
 """Peak power of the row "60 W at the coil" of section 8.1."""
+CAPACITOR_Q = 2000.0
+"""Q of the tuning and matching capacitors: their loss is ``w L / Q`` in series with the coil.
+An engineering estimate that acts as a requirement on the capacitors of the station cards."""
+LEAD_RESISTANCE_OHM = 0.010
+"""Series resistance of the joints and leads between coil and capacitors. An engineering
+estimate that acts as a requirement on the assembly; with the capacitor loss it is 13 to
+14 % of the resistance of the coil circuit."""
+TISSUE_CONDUCTIVITY_S_PER_M = 0.55
+"""Conductivity of the tissue under the coil (muscle at 2 to 3 MHz) in the tissue loss."""
+MAGNETISATION_TEMPERATURE_K = 310.15
+"""Temperature of the tissue in the equilibrium magnetisation (37 degrees C)."""
 
 #: Gradient board as the imaging memo drew it (section 4.6): rectangular
 #: spiral sections at 0.8 mm pitch. Gx: two sections x = 10..36 mm,
@@ -83,3 +94,18 @@ def numbers(key: str) -> tuple[float, ...]:
 def number_or(key: str, fallback: float) -> float:
     """The parameter *key* if the basis in force has it, else *fallback*."""
     return number(key) if has(key) else float(fallback)
+
+
+def average_power_for_protocols_W() -> float:
+    """The average RF power a protocol may plan: the limit times the share a protocol may use.
+
+    The share (key ``rf_average_power_protocol_max_fraction`` of a later issue)
+    keeps the excitation pulse, which the search does not count, inside the
+    limit; the first issue has no such key and plans the whole limit.
+    """
+    return number("rf_average_power_limit_W") * number_or("rf_average_power_protocol_max_fraction", 1.0)
+
+
+def window() -> tuple[float, float]:
+    """The window of the SNR figures of the basis: (half thickness, radius) of a disc on the axis, m."""
+    return 0.5 * number("perf_window_thickness_m"), 0.5 * number("perf_window_diameter_m")

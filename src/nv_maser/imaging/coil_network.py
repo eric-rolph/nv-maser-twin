@@ -37,6 +37,7 @@ from typing import Any
 import numpy as np
 import yaml
 
+from . import _inputs
 from .coil import Coil, spiral_coil
 
 DATA = Path(__file__).with_name("data") / "coil_network.yaml"
@@ -208,10 +209,10 @@ class CalibratedCoil(Coil):
     def resistances(
         self,
         f: float,
-        sigma_body: float = 0.55,
+        sigma_body: float = _inputs.TISSUE_CONDUCTIVITY_S_PER_M,
         z_skin: float = 0.0,
-        q_cap: float = 2000.0,
-        r_lead: float = 0.010,
+        q_cap: float = _inputs.CAPACITOR_Q,
+        r_lead: float = _inputs.LEAD_RESISTANCE_OHM,
     ) -> dict[str, float]:
         cal = calibration()
         r_skin, r_prox = self.r_conductor(f)

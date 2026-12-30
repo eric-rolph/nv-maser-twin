@@ -10,10 +10,11 @@ for pulses rounded by the tuned coil.
 from __future__ import annotations
 
 import math
-from typing import Any
+from typing import Any, Literal
 
 import numpy as np
 
+from . import _inputs
 from ._const import GAMMA, GAMMA_BAR
 from .calculator import Limits, Probe, Window, make_grid, noise_density
 from .tissue import TISSUES, m0_per_tesla, tissue_t1
@@ -35,13 +36,17 @@ def sequence_optimum(
     tissue: str = "muscle",
     lim: Limits | None = None,
     grid: dict[str, Any] | None = None,
-    window: Window | None = (1.0e-3, 7.5e-3),
+    window: Window | None | Literal["basis"] = "basis",
     t180_list: Any = None,
-    body_sigma: float = 0.55,
-    temp_k: float = 310.15,
+    body_sigma: float = _inputs.TISSUE_CONDUCTIVITY_S_PER_M,
+    temp_k: float = _inputs.MAGNETISATION_TEMPERATURE_K,
     full_output: bool = False,
 ) -> dict[str, Any]:
     """Best CPMG protocol for SNR per square-root second from the target window.
+
+    *window* is the counted region, (half thickness, radius) in metres: by
+    default the window of the SNR figures of the design basis; None counts
+    everything on the grid.
 
     The search is over the pulse length (*t180_list*, default 14 lengths from
     6 to 600 us), the acquisition window, the train, the repetition and the
@@ -53,12 +58,13 @@ def sequence_optimum(
     ``snr_rt_s = 0.0`` exactly, ``feasible = False`` and ``zero_signal = True``.
     """
     lim = lim or Limits()
+    region: Window | None = _inputs.window() if isinstance(window, str) else window
     if grid is None:
-        if window is None:
+        if region is None:
             grid = make_grid(depth)
-        else:  # integrate only over the target window
+        else:  # integrate only over the target region
             grid = make_grid(
-                depth, half_xy=window[1] + 0.5e-3, dxy=1.0e-3, zspan=window[0] + 0.125e-3,
+                depth, half_xy=region[1] + 0.5e-3, dxy=1.0e-3, zspan=region[0] + 0.125e-3,
                 dz=0.125e-3,
             )
     fld = probe.fields(depth, grid)
@@ -88,7 +94,7 @@ def sequence_optimum(
         p_pk = 0.5 * i_pk**2 * res["R_total"]
         if p_pk > lim.p_peak:
             continue
-        e = probe.echo(fld, grid, depth, t180, lim, window)
+        e = probe.echo(fld, grid, depth, t180, lim, region)
         t, sg = e["t"], e["s"] * emf_scale
         dt = t[1] - t[0]
         p = np.abs(sg) ** 2
@@ -113,10 +119,10 @@ def sequence_optimum(
                 n_e = max(1, int(round(x_train / (r2 * te))))
                 snr_train = snr_echo * math.sqrt(q * (1 - q**n_e) / (1 - q))
                 t_train = n_e * te
-                if window is None or not np.isfinite(fw) or fw <= 0:
+                if region is None or not np.isfinite(fw) or fw <= 0:
                     n_tile = 1
                 else:
-                    n_tile = max(1, int(2 * window[0] / (lim.slice_pitch * fw)))
+                    n_tile = max(1, int(2 * region[0] / (lim.slice_pitch * fw)))
                 for x_rec in RECOVERY_MULTIPLES:
                     tr = t_train + x_rec * t1
                     rec = 1 - math.exp(-x_rec)

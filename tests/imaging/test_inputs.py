@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import ast
 import dataclasses
+import inspect
+import math
 import re
 from pathlib import Path
 
@@ -19,10 +21,11 @@ import yaml
 
 import nv_maser.imaging
 from nv_maser import basis
-from nv_maser.imaging import _inputs, coil_network, head
+from nv_maser.imaging import _inputs, coil_network, head, tissue
 from nv_maser.imaging.calculator import Limits, make_grid, noise_density
-from nv_maser.imaging.coil import spiral_coil
+from nv_maser.imaging.coil import Coil, spiral_coil
 from nv_maser.imaging.head import match_capacitors
+from nv_maser.imaging.protocol import sequence_optimum
 
 from . import _reference as ref
 
@@ -37,7 +40,11 @@ def test_the_limits_of_the_head_are_the_keys_of_the_basis() -> None:
     limits = Limits()
 
     assert limits.p_peak == basis.requirement("REQ-RFC-008").limit("rf_peak_power_min_W")
-    assert limits.p_avg == basis.requirement("REQ-RFC-011").limit("rf_average_power_limit_W")
+    # a protocol plans the share of the limit that the basis allows it (all of it in the first issue)
+    share = _inputs.number_or("rf_average_power_protocol_max_fraction", 1.0)
+    assert 0.9 <= share <= 1.0
+    assert limits.p_avg == basis.requirement("REQ-RFC-011").limit("rf_average_power_limit_W") * share
+    assert limits.p_avg == _inputs.average_power_for_protocols_W()
     assert limits.t_pre == basis.value("rx_preamp_noise_temperature_budget_K")
     assert limits.n_tau == basis.value("rf_ringdown_time_constants_count")
     assert limits.t_fix == basis.value("rf_dead_time_fixed_s")
@@ -90,6 +97,49 @@ def test_every_input_without_a_key_is_named_in_the_change_request() -> None:
     assert typed, "premise: the module types some inputs"
     assert typed == asked, f"only in the code: {typed - asked}; only in the request: {asked - typed}"
     assert request["basis_id"] and request["status"] == "proposed"
+
+
+def test_the_coil_circuit_and_the_tissue_take_their_inputs_from_the_one_module() -> None:
+    """Capacitor Q, lead resistance, tissue conductivity and temperature are typed once, in _inputs.py.
+
+    They are not small: capacitors and leads are 13 to 14 % of the resistance of the coil circuit.
+    """
+    for coil_class in (Coil, coil_network.CalibratedCoil):
+        defaults = {
+            name: parameter.default
+            for name, parameter in inspect.signature(coil_class.resistances).parameters.items()
+        }
+        assert defaults["q_cap"] is _inputs.CAPACITOR_Q
+        assert defaults["r_lead"] is _inputs.LEAD_RESISTANCE_OHM
+        assert defaults["sigma_body"] is _inputs.TISSUE_CONDUCTIVITY_S_PER_M
+    search = inspect.signature(sequence_optimum).parameters
+    assert search["body_sigma"].default is _inputs.TISSUE_CONDUCTIVITY_S_PER_M
+    assert search["temp_k"].default is _inputs.MAGNETISATION_TEMPERATURE_K
+    assert inspect.signature(tissue.m0_per_tesla).parameters["temp_k"].default is _inputs.MAGNETISATION_TEMPERATURE_K
+    assert tissue.TISSUES["muscle"]["sigma"] is _inputs.TISSUE_CONDUCTIVITY_S_PER_M
+    assert search["window"].default == "basis", "the window of the search is read from the basis, not typed"
+    assert _inputs.window() == (
+        basis.value("perf_window_thickness_m") / 2,
+        basis.value("perf_window_diameter_m") / 2,
+    )
+    # no module of the package types them a second time
+    typed = ("2000.0", "0.55", "310.15")  # 0.010 is also a length here; the signatures above hold it
+    found = []
+    for path in sorted(PACKAGE.glob("*.py")):
+        if path.name in ("_inputs.py", "published.py"):
+            continue  # the one place; instruments of other people with their own assumptions
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            code = line.split("#")[0]
+            if any(re.search(rf"(?<![\w.]){re.escape(literal)}(?![\w.])", code) for literal in typed):
+                found.append(f"{path.name}:{number}: {line.strip()}")
+    assert not found, "\n".join(found)
+    # what they amount to at the 10 mm station of the first-order coil
+    coil = head.rf_coil(head.FIRST_ISSUE)
+    f = basis.value("plate_larmor_Hz")[1]
+    with_them, without = coil.resistances(f), coil.resistances(f, q_cap=math.inf, r_lead=0.0)
+    share = (with_them["R_total"] - without["R_total"]) / with_them["R_total"]
+    assert share == pytest.approx(0.135, abs=0.005)
+    assert without["Q"] / with_them["Q"] == pytest.approx(1 / (1 - share), rel=1e-9, abs=0)
 
 
 def test_no_other_module_of_the_package_types_a_design_number_of_the_head() -> None:
@@ -195,12 +245,12 @@ def test_the_calibrated_coil_returns_the_totals_of_the_network_at_its_own_stack(
         found = coil.resistances(station["f_Hz"])
         assert found["R_total"] == pytest.approx(station["R_total_ohm"], rel=1e-3)
         assert found["Q"] == pytest.approx(station["Q"], rel=1e-3)
-        assert found["L"] == pytest.approx(station["L_H"], rel=1e-9)
+        assert found["L"] == pytest.approx(station["L_H"], rel=1e-9, abs=0)
     depths = np.array(stored["b1_axis"]["depth_m"])
     axis = np.stack([0 * depths, 0 * depths, depths], 1)
     assert coil.b1(axis)[:, 2] == pytest.approx(stored["b1_axis"]["T_per_A"], rel=1e-6)
     assert coil.filament_b1(axis)[:, 2] == pytest.approx(stored["b1_axis"]["perfect_image_T_per_A"], rel=1e-6)
-    assert coil.inductance() == pytest.approx(np.mean([s["L_H"] for s in stored["stations"]]), rel=1e-9)
+    assert coil.inductance() == pytest.approx(np.mean([s["L_H"] for s in stored["stations"]]), rel=1e-9, abs=0)
 
 
 def test_the_network_corrects_the_first_order_coil_in_the_direction_the_verification_found() -> None:
@@ -261,8 +311,15 @@ def test_the_noise_density_is_the_sum_of_three_johnson_sources() -> None:
     limits = Limits(t_pre=75.0)
     k = 1.380649e-23
 
-    assert noise_density(resistances, limits) == pytest.approx(
-        4 * k * (300.0 * 0.104 + 310.0 * 0.001 + 75.0 * 0.105)
+    expected = 4 * k * (300.0 * 0.104 + 310.0 * 0.001 + 75.0 * 0.105)
+    assert 2.1e-21 < expected < 2.3e-21, "premise: far below the default absolute tolerance of approx"
+    assert noise_density(resistances, limits) == pytest.approx(expected, rel=1e-12, abs=0)
+    # each source counts with its own temperature
+    assert noise_density(dict(R_total=0.105, R_body=0.0), limits) == pytest.approx(
+        4 * k * (300.0 + 75.0) * 0.105, rel=1e-12, abs=0
+    )
+    assert noise_density(resistances, Limits(t_pre=0.0)) == pytest.approx(
+        4 * k * (300.0 * 0.104 + 310.0 * 0.001), rel=1e-12, abs=0
     )
 
 
