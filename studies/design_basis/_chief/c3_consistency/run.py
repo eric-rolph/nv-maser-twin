@@ -19,7 +19,13 @@ Nets (every check can fail; plant.py plants 42 errors and records which check ca
                    the text of the first issue that the key now carries; the revision history lists exactly these
   F  lists         depth lists have as many entries as plate_depth_m, other lists the length of the table below; order
                    with depth where the physics gives one
-  G  relations     counts, sums, limits against model values, "normal" against "never exceeded", ranges
+  G  relations     counts, sums, limits against model values, "normal" against "never exceeded", ranges; model
+                   values against their neighbours (pulse, power, voltage, slice, receive state)
+  K  pins          typed second entries that no flag renews (pins.py): every hand-typed number that is new or
+                   changed, every value of a check that is new or moved, the keys every requirement prints and
+                   their order, the number of tokens in each template; cells of the generated tables 2.1, 8.1 and
+                   8.3 against the keys; evidence values recomputed; the list of moved headline numbers against
+                   its table
   H  validation    the two typed lists of which item can fail which requirement agree; classes of compute; every
                    requirement of the gate of section 10.3 has a bench test and the gate names the new safety rows
   I  prose         the numbers typed into templates, basis columns and validation texts, and the limit texts of the
@@ -138,6 +144,7 @@ try:
     import basis_data as bd  # noqa: E402
     import reissue_data as rd  # noqa: E402
     import build_basis as bb  # noqa: E402
+    import pins  # noqa: E402
     KIND = {p[0]: (p[1].kind if isinstance(p[1], S.Val) else "typed") for p in bd.PARAMS if p[0] != "__"}
     SRC = {p[0]: p[1] for p in bd.PARAMS if p[0] != "__"}
     RAW = {name: committed(rel) for name, rel in bb.PATHS.items()}
@@ -347,6 +354,8 @@ def sources():
     for which in ("c1", "c2"):
         printed = [r["check"][:50] for r in C[which]["V_validation"] + (cal if which == "c1" else []) if float(f"{r['max_rel_error']:.1e}") > float(f"{r['tolerance']:.1e}")]
         check("B", f"every error of {which} is at or below its tolerance also as table 8.4 prints the two", not printed, printed)
+    baths = sorted({r["T_bath_K"] for r in C["c2"]["planning_table"]})
+    check("B", "every row of the planning table of c2 was computed at the bath the basis states", baths == [PAR["perf_maser_bath_temperature_model_K"]], baths)
     check("B", "the committed c1 results are a full run", C["c1"].get("quick") is False, C["c1"].get("quick"))
     stale = [rel for rel, digest in (C["c1"].get("input_files") or {}).items() if hashlib.sha256(committed(rel)).hexdigest() != digest]
     check("B", "the files c1 read are the ones in the tree (hash)", bool(C["c1"].get("input_files")) and not stale, stale)
@@ -701,6 +710,13 @@ def first_issue():
         else:
             derived_bad.append((key, "new", "no register row names it"))
     check("E", "every hand-typed value that is new or differs from the first issue is entered a second time: in a register row, or it is the number the first issue printed", not typed_bad, typed_bad)
+    hand = sorted(k for k in PAR if KIND[k] in ("typed", "inp") and (k in new or k in changed) and numeric(PAR[k]))
+    hand_bad = [(k, PAR[k], pins.HAND_TYPED.get(k, "no pin")) for k in hand if k not in pins.HAND_TYPED or not close(PAR[k], pins.HAND_TYPED[k], YAML_REL)] + [(k, "pin of a key that is not in this class") for k in pins.HAND_TYPED if k not in hand]
+    check("E", f"every hand-typed number that is new or differs from the first issue is typed a second time in pins.py ({len(hand)} keys): two limits of one unit cannot be exchanged, and an error entered in the source and in its register row alike does not pass", not hand_bad, hand_bad)
+    model = sorted(k for k in PAR if KIND[k] in ("c1", "c2", "rule") and (k in new or k in changed) and numeric(PAR[k]))
+    model_bad = [(k, PAR[k], pins.MODEL_VALUES.get(k, "no pin")) for k in model if k not in pins.MODEL_VALUES or not close(PAR[k], pins.MODEL_VALUES[k], pins.MODEL_TOLERANCE)]
+    model_bad += [(k, "pin of a key that is not in this class") for k in pins.MODEL_VALUES if k not in model]
+    check("E", f"every value of a check or a rule that is new or differs from the first issue equals its pin in pins.py within {pins.MODEL_TOLERANCE:g} ({len(model)} keys)", not model_bad, model_bad)
     check("E", "every value of a check that is new or differs from the first issue is named by a register row, and a changed one moved by no more than the bound of its row", not derived_bad, derived_bad)
     info["second_entry_of_every_value"] = classes
     info["keys_changed"], info["keys_new"] = len(changed), len(new)
@@ -856,6 +872,17 @@ def relations():
         [s_ * r / f ** 2 / (p["perf_sar_10g_model_W_per_kg_per_W"][0] * p["coil_resistance_total_ohm"][0] / p["plate_larmor_Hz"][0] ** 2)
          for s_, r, f in zip(p["perf_sar_10g_model_W_per_kg_per_W"], p["coil_resistance_total_ohm"], p["plate_larmor_Hz"])], [1.0] * 4, 3e-3))
     relation("the coil temperature of the calculator is within 1 K of the source temperature of the receiver budget", lambda: abs(p["rx_source_temperature_K"] - I.COIL_NOISE_TEMPERATURE_MODEL_K) <= 1.0)
+    gamma_rad = two_pi * p["const_proton_gamma_Hz_per_T"]
+    relation("a 180 degree pulse: gyromagnetic ratio x half of B1 per ampere x peak current x pulse length is pi", lambda: near(
+        [gamma_rad * 0.5 * b * i * t for b, i, t in zip(p["coil_b1_perp_per_ampere_model_T_per_A"], p["rf_coil_peak_current_model_A"], p["rf_pulse_180_s"])], [math.pi] * 4, 2e-3))
+    relation("peak power is half of current squared times coil resistance; tank voltage is current times reactance", lambda: (
+        near(p["rf_peak_power_model_W"], [0.5 * i * i * r for i, r in zip(p["rf_coil_peak_current_model_A"], p["coil_resistance_total_ohm"])], 2e-3)[0]
+        and near(p["rf_tank_voltage_model_V"], [i * two_pi * f * p["coil_inductance_H"] for i, f in zip(p["rf_coil_peak_current_model_A"], p["plate_larmor_Hz"])], 3e-3)[0]))
+    relation("slice: pulses rounded by the coil give the thinner slice; its bandwidth is the proton constant times gradient times thickness", lambda: (
+        all(a < b for a, b in zip(p["seq_slice_fwhm_m"], p["seq_slice_fwhm_rectangular_pulses_m"]))
+        and near(p["seq_slice_bandwidth_Hz"], [p["const_proton_gamma_Hz_per_T"] * g * w for g, w in zip(p["plate_gradient_T_per_m"], p["seq_slice_fwhm_m"])], 2e-3)[0]))
+    relation("train decay: the ratio is fluid over muscle", lambda: near(
+        p["perf_fluid_over_muscle_decay_ratio_model"], [a / b for a, b in zip(p["seq_train_decay_fluid_model_s"], p["seq_train_decay_muscle_model_s"])], 2e-3))
     relation("gradient times echo spacing is the product of the two", lambda: near(
         p["seq_gradient_times_echo_spacing_model_T_s_per_m"], [g * t for g, t in zip(p["plate_gradient_T_per_m"], p["seq_echo_spacing_s"])], 2e-3))
     relation("model SNR is calculator SNR times the tank-shape factor", lambda: near(
@@ -1058,6 +1085,170 @@ def prose():
     info["typed_numbers_that_state_a_key"] = {part: sum(len(v["states"]) for v in rec.values()) for part, rec in now.items() if part.endswith(".template.md")}
 
 
+# ------------------------------------------------------------------------------------------- K pins, tables, evidence
+DERATED = "derated"
+TABLE_21 = (
+    ("SNR per root second of a 15 mm", "/", [(DERATED, "")]),
+    ("time to SNR 20 at one depth station", "/", [("perf_time_to_snr20_s", "s")]),
+    ("echo-train decay time: muscle / free fluid", "/", [("seq_train_decay_muscle_model_s", "ms"), ("seq_train_decay_fluid_model_s", "ms")]),
+)
+TABLE_81 = (
+    ("B0 on the axis (mT)", ";", [("plate_b0_on_axis_T", "mT")]),
+    ("Larmor frequency (MHz)", ";", [("plate_larmor_Hz", "MHz")]),
+    ("gradient (T/m); kHz per mm of depth", ";", [("plate_gradient_T_per_m", "T/m"), None]),
+    ("B1 perpendicular to B0 (uT/A)", ";", [("coil_b1_perp_per_ampere_model_T_per_A", "uT/A")]),
+    ("coil resistance (mohm); Q; coil bandwidth (kHz)", ";", [("coil_resistance_total_ohm", "mohm"), ("coil_q_model", ""), ("coil_bandwidth_model_Hz", "kHz")]),
+    ("capacitor across the coil (nF)", ";", [("rf_tank_c_parallel_F", "nF"), ("rf_tank_c_series_F", "pF"), ("rf_tank_c_series_each_balanced_F", "pF")]),
+    ("receive resonance against the station frequency", ";", [("rf_tank_receive_offset_grounded_model_Hz", "kHz"), ("rf_tank_receive_offset_open_model_Hz", "kHz")]),
+    ("180 degree pulse (us); shortest allowed", ";", [("rf_pulse_180_s", "us"), ("rf_pulse_180_shortest_allowed_model_s", "us")]),
+    ("peak power (W); peak current (A); tank voltage (V)", ";", [("rf_peak_power_model_W", "W"), ("rf_coil_peak_current_model_A", "A"), ("rf_tank_voltage_model_V", "V")]),
+    ("dead time (us)", ";", [("rf_dead_time_passive_s", "us")]),
+    ("echo spacing (us); echoes; repetition (ms)", ";", [("seq_echo_spacing_s", "us"), ("seq_echo_count", ""), ("seq_repetition_time_s", "ms")]),
+    ("acquisition window open after the midpoint", ";", [("seq_acquisition_after_midpoint_min_s", "us")]),
+    ("average RF power (W); duty (%)", ";", [("rf_average_power_model_W", "W"), ("rf_duty_model_fraction", "%")]),
+    ("slice thickness on the axis, FWHM (mm)", ";", [("seq_slice_fwhm_m", "mm"), ("seq_slice_fwhm_rectangular_pulses_m", "mm")]),
+    ("slice bandwidth (kHz)", ";", [("seq_slice_bandwidth_Hz", "kHz")]),
+    ("gradient x echo spacing (mT s/m)", ";", [("seq_gradient_times_echo_spacing_model_T_s_per_m", "mT s/m")]),
+    ("train decay time, muscle; free fluid (ms); ratio", ";", [("seq_train_decay_muscle_model_s", "ms"), ("seq_train_decay_fluid_model_s", "ms"), ("perf_fluid_over_muscle_decay_ratio_model", "")]),
+    ("SNR per root second, calculator alone", ";", [("perf_snr_per_root_second_rectangular_pulses_model", "")]),
+    ("tank-shape factor (power-matched transmitter", ";", [("perf_tank_shape_factor_model", "")]),
+    ("**SNR per root second of the window, pulses rounded by the coil**", ";", [("perf_snr_per_root_second_model", "")]),
+    ("**the same, derated", ";", [(DERATED, "")]),
+    ("planning threshold of the acceptance REQ-SEQ-004", ";", [("perf_snr_per_root_second_acceptance_min", "")]),
+    ("time to SNR 20, derated (s)", ";", [("perf_time_to_snr20_s", "s")]),
+)
+# rows of table 8.3 by their second to fourth cell: the keys of cooperativity and noise at 20 dB
+TABLE_83 = (
+    (("10", "1,000", "central"), "perf_maser_c0_design", "perf_maser_noise_at_20dB_design_K", "perf_maser_external_q_design"),
+    (("10", "1,000", "conservative"), "perf_maser_c0_conservative", "perf_maser_noise_at_20dB_conservative_K", None),
+    (("2", "1,000", "central"), "perf_maser_c0_at_shimmed_field", None, None),
+)
+
+
+def cell_states(cell, value, unit, step=None):
+    """Whether the first number of a table cell states the SI value at the digits the cell prints (or to `step`)."""
+    nums = U.numbers_in(cell.replace("**", ""))
+    if not nums:
+        return False
+    n = nums[0]
+    factor, offset = OWN_UNIT[unit]
+    return abs((value - offset) / factor - n["value"]) <= 0.5 * (step or 10.0 ** (-n["decimals"])) * 1.000001 + 1e-9 * abs(n["value"])
+
+
+def table_rows(text):
+    """{first cell: the other cells} of every table row of a text."""
+    out = {}
+    for line in text.splitlines():
+        if line.startswith("| ") and line.endswith(" |"):
+            cells = [c.strip() for c in line[2:-2].split(" | ")]
+            out.setdefault(cells[0], cells[1:])
+    return out
+
+
+# the evidence values that basis_data.py computes, written a second time (each returns SI)
+def _c(which, path):
+    return own_get(C[which], path)
+
+
+_B = "8/B[]/"
+EVIDENCE_RULES = {
+    "rx_loss_grounded": lambda p: [1.0 - x for x in _c("c1", _B + "receive_snr_factor/series_capacitor_grounded")],
+    "rx_loss_tolerance": lambda p: [1.0 - x for x in _c("c1", _B + "receive_snr_factor/at_the_receive_tolerance")],
+    "alt_snr_change": lambda p: max(abs(x - 1.0) for x in _c("c1", "8/B_planning_share_with_trip_tolerance/passive_snr_over_this_issue")),
+    "snr7_loss": lambda p: [1.0 - a / b for a, b in zip(_c("c1", "7/B[]/snr_rt_s"), _c("c1", _B + "snr_rt_s"))],
+    "snr6_loss": lambda p: [1.0 - a / b for a, b in zip(_c("c1", "6/B[]/snr_rt_s"), _c("c1", _B + "snr_rt_s"))],
+    "loss30": lambda p: [1.0 - a / b for a, b in zip(_c("c1", "8/B_one_frequency_passive_30W_amplifier[]/snr_rt_s"), _c("c1", _B + "snr_rt_s"))],
+    "loss60": lambda p: [1.0 - a / b for a, b in zip(_c("c1", "8/B_one_frequency_passive_60W_snr_rt_s"), _c("c1", _B + "snr_rt_s"))],
+    "p_at_600V_min": lambda p: min(_c("c1", _B + "p_peak_at_rated_tank_voltage_W")),
+    "rx_margin": lambda p: p["rx_receiver_noise_temperature_max_K"] - max(_c("c1", _B + "receiver_two_devices_with_losses_K")),
+    "pull_holster_hi": lambda p: _c("c1", "8/C_static_field/pull_to_steel_N/face, steel 35 mm from the magnet") * (p["plate_remanence_range_T"][1] / p["plate_remanence_T"]) ** 2,
+    "front_mass": lambda p: _c("c1", "8/D_head_mass_g/solid front between cover and foil") * 1e-3,
+    "mass_margin": lambda p: p["sys_head_mass_max_kg"] - p["sys_head_mass_budget_kg"],
+    "duty_damped_max": lambda p: max(_c("c1", "8/B_one_frequency_Q_over_4_transient_10us[]/duty_fraction")),
+    "duty_30_max": lambda p: max(_c("c1", "8/B_one_frequency_passive_30W_amplifier[]/duty_fraction")),
+    "duty_30_damped_max": lambda p: max(_c("c1", "8/B_one_frequency_Q_over_4_transient_10us_30W_amplifier[]/duty_fraction")),
+    "stem_extra": lambda p: _c("c2", "heat_path/can_to_air/design_K_per_W") - I.CAN_TO_AIR_FIRST_ISSUE_K_PER_W,
+    "bw_margin": lambda p: [1e3 * _c("c2", "bandwidth_minimum_over_the_model_range_kHz/at_20dB") / p["perf_maser_bandwidth_at_20dB_min_Hz"] - 1.0,
+                            1e3 * _c("c2", "bandwidth_minimum_over_the_model_range_kHz/at_10dB") / p["perf_maser_bandwidth_at_10dB_min_Hz"] - 1.0],
+    "stem_copper": lambda p: _c("c2", "envelope/stems/re-issue, 16.4 mm/copper_cross_section_mm2") / _c("c2", "envelope/stems/first issue, 20 mm/copper_cross_section_mm2"),
+    "tank_loss": lambda p: [1.0 - max(_c("c1", _B + "tank_factor")), 1.0 - min(_c("c1", _B + "tank_factor"))],
+    "vs_panel": lambda p: [a / (I.DERATING_RECTANGULAR_PULSES * b) - 1.0 for a, b in zip(_c("c1", _B + "snr_rt_s_derated"), _c("c1", "8/B_one_frequency_passive_panel_grid_snr_rt_s"))],
+    "enface": lambda p: [314.0 * _c("c1", _B + "t_snr20_s_derated")[0] / 0.32, 9070.0 * _c("c1", _B + "t_snr20_s_derated")[2] / 9.3],
+    "t20_rise": lambda p: [a / b - 1.0 for a, b in zip(_c("c1", _B + "t_snr20_s_derated")[2:], [r["t_snr20_s_derated"] for r in load_json("first_issue", "c1_results.json")["cassettes"]["8x8x1"]["B_one_frequency_passive"]][2:])],
+}
+# evidence values whose formula is not written here a second time, with the reason
+EVIDENCE_NOT_RECOMPUTED = {}
+
+
+@net("K")
+def pinned():
+    """pins, tables and evidence"""
+    wrong = [(rid, REQ[rid]["keys"], pins.REQUIREMENT_KEYS.get(rid)) for rid in REQ if REQ[rid]["keys"] != pins.REQUIREMENT_KEYS.get(rid)]
+    check("K", f"every requirement prints the keys that pins.py lists for it, in that order ({len(REQ)} requirements): a key cannot take the place of another in a text", not wrong and set(pins.REQUIREMENT_KEYS) == set(REQ), wrong)
+    tokens = {name: len(S.placeholders(bb.template(name), S.DOUBLE)) + len(re.findall(r"\{\{[A-Z0-9_]+\}\}", bb.template(name))) for name in pins.TEMPLATE_TOKENS}
+    check("K", "every template holds the number of tokens that pins.py states: a token cannot be replaced by a typed number unnoticed", tokens == pins.TEMPLATE_TOKENS, tokens)
+    first = sorted({m for text in (MD, RAW["register"].decode("utf-8"), RAW["adr037"].decode("utf-8"), RAW["adr035"].decode("utf-8")) for m in re.findall(r"first issue(?: caught|:) (\d+) of %d\b" % pins.FIRST_ISSUE_PLANTED[1], text)})
+    check("K", "the documents state the count of planted errors that the first issue caught as pins.py holds it", first == [str(pins.FIRST_ISSUE_PLANTED[0])], first)
+    # cells of the generated tables against the keys
+    rows, bad = table_rows(MD), []
+    for table in (TABLE_21, TABLE_81):
+        for label, separator, parts in table:
+            hits = [k for k in rows if k.startswith(label)]
+            if len(hits) != 1:
+                bad.append((label, f"{len(hits)} rows"))
+                continue
+            for depth, cell in enumerate(rows[hits[0]][:4]):
+                pieces = [x.strip() for x in cell.split(separator)]
+                for piece, part in zip(pieces, parts):
+                    if part is None:
+                        continue
+                    key, unit = part
+                    value = PAR["perf_derating_fraction"] * PAR["perf_snr_per_root_second_model"][depth] if key == DERATED else PAR[key][depth]
+                    if not cell_states(piece, value, unit):
+                        bad.append((label[:40], depth, piece, value))
+                if len(pieces) < len(parts):
+                    bad.append((label[:40], depth, "cell has fewer numbers than the row states"))
+    lines83 = [[c.strip() for c in line[2:-2].split(" | ")] for line in MD[MD.index("### 8.3"):MD.index("### 8.4")].splitlines() if line.startswith("| ") and not line.startswith("| resonator") and not line.startswith("|---")]
+    for sel, c0, noise, qe in TABLE_83:
+        hit = [c for c in lines83 if tuple(c[1:4]) == sel][:1]
+        if not hit:
+            bad.append(("8.3", sel, "no row"))
+            continue
+        cells = hit[0]
+        for cell, key in ((cells[4], c0), (cells[5], noise), (cells[7].split(";")[0], qe)):
+            # the external Q is printed to the ten, and the key holds four digits of it
+            if key is not None and not cell_states(cell.replace(",", "") if key == qe else cell, PAR[key], "K" if key == noise else "", 20.0 if key == qe else None):
+                bad.append(("8.3", sel, key, cell))
+    design = [c for c in lines83 if tuple(c[1:4]) == TABLE_83[0][0]][0]
+    bw = [x.strip() for x in design[6].split("/")]
+    if not (cell_states(bw[0], PAR["perf_maser_bandwidth_at_20dB_model_range_Hz"][1], "kHz") and cell_states(bw[1], PAR["perf_maser_bandwidth_at_10dB_model_range_Hz"][1], "kHz")):
+        bad.append(("8.3", "bandwidths of the design row", design[6]))
+    check("K", f"the cells of tables 2.1, 8.1 and 8.3 that show a key state it, read here by row label ({len(TABLE_21) + len(TABLE_81)} rows of the head, {len(TABLE_83)} of the maser)", not bad, bad)
+    # evidence values of basis_data.py against the formulas written here
+    calc = sorted(k for k, v in bd.EVIDENCE.items() if v.kind == "calc")
+    evid = [(k, bd.EVIDENCE[k].value, EVIDENCE_RULES[k](PAR)) for k in calc if k in EVIDENCE_RULES and not all(abs(a - b) <= 1e-2 * abs(b) + 1e-6 for a, b in zip(flat(bd.EVIDENCE[k].value), flat(EVIDENCE_RULES[k](PAR))))]   # the source rounds its inputs to six digits; these values are printed with two or three
+    missing = [k for k in calc if k not in EVIDENCE_RULES and k not in EVIDENCE_NOT_RECOMPUTED]
+    check("K", f"evidence values that basis_data.py computes equal the formulas written here a second time ({len([k for k in calc if k in EVIDENCE_RULES])} of {len(calc)})", not evid and not missing, evid or missing)
+    info["evidence_values_not_recomputed"] = {k: EVIDENCE_NOT_RECOMPUTED[k] for k in calc if k in EVIDENCE_NOT_RECOMPUTED}
+    # the list of moved headline numbers against the table it summarises
+    reg = RAW["register"].decode("utf-8")
+    listed = re.findall(r"^- section [0-9.]+, .* \(largest change \d+ %\)$", reg[:reg.index("## 2 ")], flags=re.M)
+    table = [[c.strip() for c in line[2:-2].split(" | ")] for line in reg[reg.index("## 2 "):reg.index("## 3 ")].splitlines() if line.startswith("| ") and line.endswith(" %|".replace("|", " |"))]
+    moved = [(c[0], c[1]) for c in table if c[0] in ("2.1", "8.3") and float(c[4].rstrip(" %")) > pins.HEADLINE_THRESHOLD_PERCENT + 0.05]
+    borderline = [(c[0], c[1]) for c in table if c[0] in ("2.1", "8.3") and abs(float(c[4].rstrip(" %")) - pins.HEADLINE_THRESHOLD_PERCENT) <= 0.05]
+    absent = [m for m in moved if not any(line.startswith(f"- section {m[0]}, {m[1]}: ") for line in listed)]
+    check("K", f"the list of headline numbers of sections 2.1 and 8.3 that moved by more than {pins.HEADLINE_THRESHOLD_PERCENT:g} % holds exactly the rows of the comparison table that changed so much ({len(moved)})",
+          not absent and len(moved) <= len(listed) <= len(moved) + len(borderline) and len(table) > 50, absent or (len(listed), len(moved), len(borderline)))
+    # a value that a register row sets is printed by a requirement the row names; a comment that names a requirement names one that prints the key
+    printed = {k for r in REQ.values() for k in r["keys"]}
+    loose = [(row["id"], k) for row in rd.ROWS for k in row["set"] if numeric(PAR.get(k, "")) and k not in printed and k not in pins.SET_BUT_NOT_PRINTED]
+    check("K", "a number that a register row sets is printed by a requirement (or is in the list of pins.py with its reason)", not loose, loose)
+    comments = {p_[0]: p_[2] or "" for p_ in bd.PARAMS if p_[0] != "__"}
+    stray = [(k, c) for k, c in comments.items() if re.findall(r"REQ-[A-Z]{3}-\d{3}", c) and k not in pins.COMMENT_NAMES_ANOTHER_REQUIREMENT
+             and not any(k in REQ[rid]["keys"] for rid in re.findall(r"REQ-[A-Z]{3}-\d{3}", c) if rid in REQ)]
+    check("K", "a comment of the YAML that names requirements names one that prints the key (or the key is in the list of pins.py)", not stray, stray)
+
+
 # ------------------------------------------------------------------------------------------- J register and planted errors
 EXPECTED_ROWS = ([f"VBB K{i}" for i in range(1, 25)] + ["VBB P REQ-GRD-007", "VBB P REQ-SAF-011", "VBB P REQ-SAF-012", "VBB P REQ-SAF-013", "VBB P REQ-PLT-014", "VBB U2", "VBB U19", "VBB U21", "VBB 4.8"]
                  + [f"VBS S{i}" for i in range(1, 19)] + ["VBS P REQ-RFC-019", "VBS P REQ-SEQ-011", "VBS P REQ-SEQ-012", "VBS P REQ-ELE-007", "VBS U19", "VBS U38", "VBS V16"]
@@ -1115,9 +1306,12 @@ def register():
     check("J", "the planted errors were run with the present version of this check and of plant.py", planted.get("code_sha256") == own_code_hash(), "run plant.py again")
     check("J", "42 errors were planted: the 32 of the document report and ten new ones", [m["id"] for m in muts] == [f"M{i:02d}" for i in range(1, 33)] + [f"N{i:02d}" for i in range(1, 11)], len(muts))
     check("J", f"at least 38 of the 42 planted errors are caught ({len(caught)})", len(caught) >= 38, [m["id"] for m in muts if not m["caught"]])
+    after = [m["id"] for m in muts if m.get("caught_after_accept")]
+    check("J", f"at least 38 of them are still caught when the record of typed numbers is renewed with the error, as an intended edit requires ({len(after)})", len(after) >= 38, [m["id"] for m in muts if not m.get("caught_after_accept")])
     check("J", "the six kinds of error that must be caught are caught", all(i in caught for i in MUST_CATCH), [MUST_CATCH[i] for i in MUST_CATCH if i not in caught])
     check("J", "every planted error that is not caught has its reason, and the unplanted copy passed", planted.get("control_passed") is True and all(m["caught"] or m.get("why_not", "").strip() for m in muts))
-    info["planted_errors"] = dict(planted=len(muts), caught=len(caught), not_caught=[m["id"] for m in muts if not m["caught"]])
+    info["planted_errors"] = dict(planted=len(muts), caught=len(caught), not_caught=[m["id"] for m in muts if not m["caught"]],
+                                  caught_after_the_record_of_typed_numbers_is_renewed=len(after), not_caught_then=[m["id"] for m in muts if not m.get("caught_after_accept")])
 
 
 finish()

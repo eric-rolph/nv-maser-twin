@@ -695,12 +695,16 @@ def register(reqs):
         with open(PLANTED, encoding="utf-8") as f:
             pl = json.load(f)
         caught = sum(1 for m in pl["mutations"] if m["caught"])
+        kept = sum(1 for m in pl["mutations"] if m.get("caught_after_accept", m["caught"]))
         L += [f"`studies/design_basis/_chief/c3_consistency/plant.py` plants each error in a scratch copy of the generator, the documents and the results, regenerates where the error is in a source, and runs `c3`. "
-              f"M01 to M32 are the errors of the document report, planted again in the form the re-issued sources allow; N01 to N10 are new. **{caught} of {len(pl['mutations'])} are caught** (the first issue: 12 of 32).", "",
-              "| id | kind | planted error | caught | by |", "|---|---|---|---|---|"]
+              f"M01 to M32 are the errors of the document report, planted again in the form the re-issued sources allow; N01 to N10 are new. **{caught} of {len(pl['mutations'])} are caught** (the first issue: 12 of 32). "
+              f"An intended change of a typed number needs `build_basis.py --accept-prose`, which renews the record of typed numbers, and a wrong edit can be accepted the same way: every error planted in a source is therefore judged a second time "
+              f"after that step. **{kept} of {len(pl['mutations'])} are still caught then**, by checks that no flag renews (the relations, the typed second entries of `studies/design_basis/_chief/pins.py`, the cells of the generated tables). "
+              f"'by' names the checks that fail for the error as edited.", "",
+              "| id | kind | planted error | caught | still caught when the record is renewed | by |", "|---|---|---|---|---|---|"]
         for m in pl["mutations"]:
-            L.append(f"| {m['id']} | {m['kind']} | {cell(m['what'])} | {'yes' if m['caught'] else '**no**'} | {cell(m['by'])} |")
-        missed = [m for m in pl["mutations"] if not m["caught"]]
+            L.append(f"| {m['id']} | {m['kind']} | {cell(m['what'])} | {'yes' if m['caught'] else '**no**'} | {'yes' if m.get('caught_after_accept', m['caught']) else '**no**'} | {cell(m['by'])} |")
+        missed = [m for m in pl["mutations"] if not (m["caught"] and m.get("caught_after_accept", m["caught"]))]
         if missed:
             L += ["", "Not caught, and why:", ""] + [f"- {m['id']}: {m['why_not']}" for m in missed]
     else:

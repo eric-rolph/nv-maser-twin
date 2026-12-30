@@ -1,11 +1,11 @@
 {
  "script": "studies/design_basis/_chief/c3_consistency/plant.py",
  "note": "each error planted in its own scratch copy; caught = c3 ends with a failing check",
- "code_sha256": "1640cab05257695875b254cae22f9698b4304f4f6825a95a43731fcd0754a9a9",
+ "code_sha256": "13b0c43076c198f88454c21139fe947e18555d92b401a1f7de245f687c65da55",
  "control_passed": true,
  "planted": 42,
- "caught": 40,
- "caught_after_accept": 36,
+ "caught": 41,
+ "caught_after_accept": 41,
  "mutations": [
   {
    "id": "M01",
@@ -16,7 +16,7 @@
    ],
    "regenerated": true,
    "caught": true,
-   "by": "D: magnitudes: temperatures, lengths, fields, masses, frequencies and capacitances lie in the range of their clas; E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; G: the stack sums to the distance of the magnet face behind the skin; and 1 more",
+   "by": "D: magnitudes: temperatures, lengths, fields, masses, frequencies and capacitances lie in the range of their clas; E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; E: every hand-typed number that is new or differs from the first issue is typed a second time in pins.py (223 key; and 2 more",
    "nets": [
     "D",
     "E",
@@ -24,7 +24,7 @@
     "I"
    ],
    "caught_after_accept": true,
-   "by_after_accept": "D: magnitudes: temperatures, lengths, fields, masses, frequencies and capacitances lie in the range of their clas; E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; G: the stack sums to the distance of the magnet face behind the skin",
+   "by_after_accept": "D: magnitudes: temperatures, lengths, fields, masses, frequencies and capacitances lie in the range of their clas; E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; E: every hand-typed number that is new or differs from the first issue is typed a second time in pins.py (223 key; and 1 more",
    "nets_after_accept": [
     "D",
     "E",
@@ -41,14 +41,14 @@
    ],
    "regenerated": true,
    "caught": true,
-   "by": "E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; G: field spread: shimmed model inside the shim limit, which is the magnet allocation; goal inside the limit; I: a number with a unit that is typed into a template and stated the value of a key still states it",
+   "by": "E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; E: every hand-typed number that is new or differs from the first issue is typed a second time in pins.py (223 key; G: field spread: shimmed model inside the shim limit, which is the magnet allocation; goal inside the limit; and 1 more",
    "nets": [
     "E",
     "G",
     "I"
    ],
    "caught_after_accept": true,
-   "by_after_accept": "E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; G: field spread: shimmed model inside the shim limit, which is the magnet allocation; goal inside the limit",
+   "by_after_accept": "E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; E: every hand-typed number that is new or differs from the first issue is typed a second time in pins.py (223 key; G: field spread: shimmed model inside the shim limit, which is the magnet allocation; goal inside the limit",
    "nets_after_accept": [
     "E",
     "G"
@@ -64,14 +64,14 @@
    ],
    "regenerated": true,
    "caught": true,
-   "by": "B: values computed by a rule equal the formula written here (16 keys); E: every value of a check that is new or differs from the first issue is named by a register row, and a changed o; F: order with depth where the physics gives one (17 lists fall, 8 rise)",
+   "by": "B: values computed by a rule equal the formula written here (16 keys); E: every value of a check or a rule that is new or differs from the first issue equals its pin in pins.py within ; E: every value of a check that is new or differs from the first issue is named by a register row, and a changed o; and 1 more",
    "nets": [
     "B",
     "E",
     "F"
    ],
    "caught_after_accept": true,
-   "by_after_accept": "B: values computed by a rule equal the formula written here (16 keys); E: every value of a check that is new or differs from the first issue is named by a register row, and a changed o; F: order with depth where the physics gives one (17 lists fall, 8 rise)",
+   "by_after_accept": "B: values computed by a rule equal the formula written here (16 keys); E: every value of a check or a rule that is new or differs from the first issue equals its pin in pins.py within ; E: every value of a check that is new or differs from the first issue is named by a register row, and a changed o; and 1 more",
    "nets_after_accept": [
     "B",
     "E",
@@ -134,19 +134,21 @@
    ],
    "regenerated": true,
    "caught": true,
-   "by": "E: every requirement identifier of the first issue exists (167); H: the typed list of what each item can fail is the exact inverse of the 'verified by' lists: every requirement n; I: numbers typed into the templates, the basis columns and the validation texts, and the limit texts of the requi; and 1 more",
+   "by": "E: every requirement identifier of the first issue exists (167); H: the typed list of what each item can fail is the exact inverse of the 'verified by' lists: every requirement n; I: numbers typed into the templates, the basis columns and the validation texts, and the limit texts of the requi; and 2 more",
    "nets": [
     "E",
     "H",
     "I",
-    "J"
+    "J",
+    "K"
    ],
    "caught_after_accept": true,
-   "by_after_accept": "E: every requirement identifier of the first issue exists (167); H: the typed list of what each item can fail is the exact inverse of the 'verified by' lists: every requirement n; J: the rows name requirements, validation items and keys that exist",
+   "by_after_accept": "E: every requirement identifier of the first issue exists (167); H: the typed list of what each item can fail is the exact inverse of the 'verified by' lists: every requirement n; K: every requirement prints the keys that pins.py lists for it, in that order (184 requirements): a key cannot ta; and 1 more",
    "nets_after_accept": [
     "E",
     "H",
-    "J"
+    "J",
+    "K"
    ],
    "why_not": ""
   },
@@ -159,13 +161,13 @@
    ],
    "regenerated": true,
    "caught": true,
-   "by": "E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; G: cube count is the product of the three counts; G: magnet mass is cube count times the mass of a cube and lies in its model range, below its limit",
+   "by": "E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; E: every hand-typed number that is new or differs from the first issue is typed a second time in pins.py (223 key; G: cube count is the product of the three counts; and 1 more",
    "nets": [
     "E",
     "G"
    ],
    "caught_after_accept": true,
-   "by_after_accept": "E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; G: cube count is the product of the three counts; G: magnet mass is cube count times the mass of a cube and lies in its model range, below its limit",
+   "by_after_accept": "E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; E: every hand-typed number that is new or differs from the first issue is typed a second time in pins.py (223 key; G: cube count is the product of the three counts; and 1 more",
    "nets_after_accept": [
     "E",
     "G"
@@ -181,13 +183,13 @@
    ],
    "regenerated": true,
    "caught": true,
-   "by": "E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; G: magnet drift is negative and inside its range; bars are twice the bars of a half stack",
+   "by": "E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; E: every hand-typed number that is new or differs from the first issue is typed a second time in pins.py (223 key; G: magnet drift is negative and inside its range; bars are twice the bars of a half stack",
    "nets": [
     "E",
     "G"
    ],
    "caught_after_accept": true,
-   "by_after_accept": "E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; G: magnet drift is negative and inside its range; bars are twice the bars of a half stack",
+   "by_after_accept": "E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; E: every hand-typed number that is new or differs from the first issue is typed a second time in pins.py (223 key; G: magnet drift is negative and inside its range; bars are twice the bars of a half stack",
    "nets_after_accept": [
     "E",
     "G"
@@ -203,17 +205,19 @@
    ],
    "regenerated": true,
    "caught": true,
-   "by": "C: no number of a value or tolerance column is typed: each is printed from a key or marked as a name; E: no requirement lost a key it named in the first issue; I: numbers typed into the templates, the basis columns and the validation texts, and the limit texts of the requi",
+   "by": "C: no number of a value or tolerance column is typed: each is printed from a key or marked as a name; E: no requirement lost a key it named in the first issue; I: numbers typed into the templates, the basis columns and the validation texts, and the limit texts of the requi; and 2 more",
    "nets": [
     "C",
     "E",
-    "I"
+    "I",
+    "K"
    ],
    "caught_after_accept": true,
-   "by_after_accept": "C: no number of a value or tolerance column is typed: each is printed from a key or marked as a name; E: no requirement lost a key it named in the first issue",
+   "by_after_accept": "C: no number of a value or tolerance column is typed: each is printed from a key or marked as a name; E: no requirement lost a key it named in the first issue; K: every requirement prints the keys that pins.py lists for it, in that order (185 requirements): a key cannot ta; and 1 more",
    "nets_after_accept": [
     "C",
-    "E"
+    "E",
+    "K"
    ],
    "why_not": ""
   },
@@ -228,22 +232,24 @@
    ],
    "regenerated": true,
    "caught": true,
-   "by": "the generator refuses (ValueError: REQ-PLT-004 value {plate_face_to_skin_mm|mm|.1f}: unit 'mm' (m) does not fit a value in 1); c3: A: the generated files equal the generator: the checks ran to their end; A: parameter keys of the YAML are those of the source, in order; B: values taken from inputs.py equal the typed inputs (82 keys); and 5 more",
+   "by": "the generator refuses (ValueError: REQ-PLT-004 value {plate_face_to_skin_mm|mm|.1f}: unit 'mm' (m) does not fit a value in 1); c3: A: the generated files equal the generator: the checks ran to their end; A: parameter keys of the YAML are those of the source, in order; B: values taken from inputs.py equal the typed inputs (82 keys); and 6 more",
    "nets": [
     "A",
     "B",
     "C",
     "E",
-    "I"
+    "I",
+    "K"
    ],
    "caught_after_accept": true,
-   "by_after_accept": "the generator refuses (ValueError: REQ-PLT-004 value {plate_face_to_skin_mm|mm|.1f}: unit 'mm' (m) does not fit a value in 1); c3: A: the generated files equal the generator: the checks ran to their end; A: parameter keys of the YAML are those of the source, in order; B: values taken from inputs.py equal the typed inputs (82 keys); and 5 more",
+   "by_after_accept": "the generator refuses (ValueError: REQ-PLT-004 value {plate_face_to_skin_mm|mm|.1f}: unit 'mm' (m) does not fit a value in 1); c3: A: the generated files equal the generator: the checks ran to their end; A: parameter keys of the YAML are those of the source, in order; B: values taken from inputs.py equal the typed inputs (82 keys); and 6 more",
    "nets_after_accept": [
     "A",
     "B",
     "C",
     "E",
-    "I"
+    "I",
+    "K"
    ],
    "why_not": ""
   },
@@ -256,15 +262,17 @@
    ],
    "regenerated": true,
    "caught": true,
-   "by": "B: values computed by a rule equal the formula written here (16 keys); G: acceptance SNR is below the derated model SNR, with and without the bring-up amplifier",
+   "by": "B: values computed by a rule equal the formula written here (16 keys); E: every value of a check or a rule that is new or differs from the first issue equals its pin in pins.py within ; G: acceptance SNR is below the derated model SNR, with and without the bring-up amplifier",
    "nets": [
     "B",
+    "E",
     "G"
    ],
    "caught_after_accept": true,
-   "by_after_accept": "B: values computed by a rule equal the formula written here (16 keys); G: acceptance SNR is below the derated model SNR, with and without the bring-up amplifier",
+   "by_after_accept": "B: values computed by a rule equal the formula written here (16 keys); E: every value of a check or a rule that is new or differs from the first issue equals its pin in pins.py within ; G: acceptance SNR is below the derated model SNR, with and without the bring-up amplifier",
    "nets_after_accept": [
     "B",
+    "E",
     "G"
    ],
    "why_not": ""
@@ -301,7 +309,7 @@
    ],
    "regenerated": false,
    "caught": true,
-   "by": "A: docs/design-basis/design_basis.yaml is what the generator writes, byte for byte; B: values taken from inputs.py equal the typed inputs (82 keys); C: every requirement and validation text of the YAML equals the text printed here from its source with own reader; and 7 more",
+   "by": "A: docs/design-basis/design_basis.yaml is what the generator writes, byte for byte; B: values taken from inputs.py equal the typed inputs (82 keys); C: every requirement and validation text of the YAML equals the text printed here from its source with own reader; and 8 more",
    "nets": [
     "A",
     "B",
@@ -311,7 +319,7 @@
     "J"
    ],
    "caught_after_accept": true,
-   "by_after_accept": "A: docs/design-basis/design_basis.yaml is what the generator writes, byte for byte; B: values taken from inputs.py equal the typed inputs (82 keys); C: every requirement and validation text of the YAML equals the text printed here from its source with own reader; and 7 more",
+   "by_after_accept": "A: docs/design-basis/design_basis.yaml is what the generator writes, byte for byte; B: values taken from inputs.py equal the typed inputs (82 keys); C: every requirement and validation text of the YAML equals the text printed here from its source with own reader; and 8 more",
    "nets_after_accept": [
     "A",
     "B",
@@ -371,13 +379,16 @@
    ],
    "regenerated": true,
    "caught": true,
-   "by": "I: numbers typed into the templates, the basis columns and the validation texts, and the limit texts of the requi",
+   "by": "I: numbers typed into the templates, the basis columns and the validation texts, and the limit texts of the requi; K: every template holds the number of tokens that pins.py states: a token cannot be replaced by a typed number un",
    "nets": [
-    "I"
+    "I",
+    "K"
    ],
-   "caught_after_accept": false,
-   "by_after_accept": "",
-   "nets_after_accept": [],
+   "caught_after_accept": true,
+   "by_after_accept": "K: every template holds the number of tokens that pins.py states: a token cannot be replaced by a typed number un",
+   "nets_after_accept": [
+    "K"
+   ],
    "why_not": ""
   },
   {
@@ -389,12 +400,12 @@
    ],
    "regenerated": true,
    "caught": true,
-   "by": "E: every value of a check that is new or differs from the first issue is named by a register row, and a changed o",
+   "by": "E: every value of a check or a rule that is new or differs from the first issue equals its pin in pins.py within ; E: every value of a check that is new or differs from the first issue is named by a register row, and a changed o",
    "nets": [
     "E"
    ],
    "caught_after_accept": true,
-   "by_after_accept": "E: every value of a check that is new or differs from the first issue is named by a register row, and a changed o",
+   "by_after_accept": "E: every value of a check or a rule that is new or differs from the first issue equals its pin in pins.py within ; E: every value of a check that is new or differs from the first issue is named by a register row, and a changed o",
    "nets_after_accept": [
     "E"
    ],
@@ -409,14 +420,14 @@
    ],
    "regenerated": true,
    "caught": true,
-   "by": "B: values computed by a rule equal the formula written here (16 keys); E: no key of the first issue changed from number to text or changed the length of its list; F: every list has its length: 4 entries for the depth stations, otherwise the length of the table (64 other lists; and 1 more",
+   "by": "B: values computed by a rule equal the formula written here (16 keys); E: no key of the first issue changed from number to text or changed the length of its list; E: every value of a check or a rule that is new or differs from the first issue equals its pin in pins.py within ; and 2 more",
    "nets": [
     "B",
     "E",
     "F"
    ],
    "caught_after_accept": true,
-   "by_after_accept": "B: values computed by a rule equal the formula written here (16 keys); E: no key of the first issue changed from number to text or changed the length of its list; F: every list has its length: 4 entries for the depth stations, otherwise the length of the table (64 other lists; and 1 more",
+   "by_after_accept": "B: values computed by a rule equal the formula written here (16 keys); E: no key of the first issue changed from number to text or changed the length of its list; E: every value of a check or a rule that is new or differs from the first issue equals its pin in pins.py within ; and 2 more",
    "nets_after_accept": [
     "B",
     "E",
@@ -498,14 +509,14 @@
    ],
    "regenerated": true,
    "caught": true,
-   "by": "E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; G: maser-module distances: without a can farther than with one, and both cover the model distances; I: a number with a unit that is typed into a template and stated the value of a key still states it",
+   "by": "E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; E: every hand-typed number that is new or differs from the first issue is typed a second time in pins.py (224 key; G: maser-module distances: without a can farther than with one, and both cover the model distances; and 1 more",
    "nets": [
     "E",
     "G",
     "I"
    ],
    "caught_after_accept": true,
-   "by_after_accept": "E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; G: maser-module distances: without a can farther than with one, and both cover the model distances",
+   "by_after_accept": "E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; E: every hand-typed number that is new or differs from the first issue is typed a second time in pins.py (224 key; G: maser-module distances: without a can farther than with one, and both cover the model distances",
    "nets_after_accept": [
     "E",
     "G"
@@ -521,7 +532,7 @@
    ],
    "regenerated": true,
    "caught": true,
-   "by": "E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; G: housing walls cover the model wall at the highest remanence plus the housing tolerance; the pole ends need the; I: a number with a unit that is typed into a template and stated the value of a key still states it; and 1 more",
+   "by": "E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; E: every hand-typed number that is new or differs from the first issue is typed a second time in pins.py (222 key; G: housing walls cover the model wall at the highest remanence plus the housing tolerance; the pole ends need the; and 2 more",
    "nets": [
     "E",
     "G",
@@ -529,7 +540,7 @@
     "J"
    ],
    "caught_after_accept": true,
-   "by_after_accept": "E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; G: housing walls cover the model wall at the highest remanence plus the housing tolerance; the pole ends need the; J: every value a row gives is the value of the basis",
+   "by_after_accept": "E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; E: every hand-typed number that is new or differs from the first issue is typed a second time in pins.py (222 key; G: housing walls cover the model wall at the highest remanence plus the housing tolerance; the pole ends need the; and 1 more",
    "nets_after_accept": [
     "E",
     "G",
@@ -546,14 +557,14 @@
    ],
    "regenerated": true,
    "caught": true,
-   "by": "E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; G: tank voltage, coil current, peak power, average power and duty of the model lie inside their limits; I: a number with a unit that is typed into a template and stated the value of a key still states it",
+   "by": "E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; E: every hand-typed number that is new or differs from the first issue is typed a second time in pins.py (223 key; G: tank voltage, coil current, peak power, average power and duty of the model lie inside their limits; and 1 more",
    "nets": [
     "E",
     "G",
     "I"
    ],
    "caught_after_accept": true,
-   "by_after_accept": "E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; G: tank voltage, coil current, peak power, average power and duty of the model lie inside their limits",
+   "by_after_accept": "E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; E: every hand-typed number that is new or differs from the first issue is typed a second time in pins.py (223 key; G: tank voltage, coil current, peak power, average power and duty of the model lie inside their limits",
    "nets_after_accept": [
     "E",
     "G"
@@ -569,12 +580,12 @@
    ],
    "regenerated": true,
    "caught": true,
-   "by": "E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row",
+   "by": "E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; E: every hand-typed number that is new or differs from the first issue is typed a second time in pins.py (223 key",
    "nets": [
     "E"
    ],
    "caught_after_accept": true,
-   "by_after_accept": "E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row",
+   "by_after_accept": "E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; E: every hand-typed number that is new or differs from the first issue is typed a second time in pins.py (223 key",
    "nets_after_accept": [
     "E"
    ],
@@ -589,18 +600,20 @@
    ],
    "regenerated": true,
    "caught": true,
-   "by": "D: magnitudes: temperatures, lengths, fields, masses, frequencies and capacitances lie in the range of their clas; E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; G: the tank resonates at the station frequency; and 1 more",
+   "by": "D: magnitudes: temperatures, lengths, fields, masses, frequencies and capacitances lie in the range of their clas; E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; E: every hand-typed number that is new or differs from the first issue is typed a second time in pins.py (223 key; and 4 more",
    "nets": [
     "D",
     "E",
-    "G"
+    "G",
+    "K"
    ],
    "caught_after_accept": true,
-   "by_after_accept": "D: magnitudes: temperatures, lengths, fields, masses, frequencies and capacitances lie in the range of their clas; E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; G: the tank resonates at the station frequency; and 1 more",
+   "by_after_accept": "D: magnitudes: temperatures, lengths, fields, masses, frequencies and capacitances lie in the range of their clas; E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; E: every hand-typed number that is new or differs from the first issue is typed a second time in pins.py (223 key; and 4 more",
    "nets_after_accept": [
     "D",
     "E",
-    "G"
+    "G",
+    "K"
    ],
    "why_not": ""
   },
@@ -613,23 +626,25 @@
    ],
    "regenerated": true,
    "caught": true,
-   "by": "B: values taken from c1 equal its results at the stated rounding (80 keys); C: texts printed a second time: the checks ran to their end; D: every unit a value is converted with is in that table; and 5 more",
+   "by": "B: values taken from c1 equal its results at the stated rounding (80 keys); C: texts printed a second time: the checks ran to their end; D: every unit a value is converted with is in that table; and 7 more",
    "nets": [
     "B",
     "C",
     "D",
     "E",
     "G",
-    "I"
+    "I",
+    "K"
    ],
    "caught_after_accept": true,
-   "by_after_accept": "B: values taken from c1 equal its results at the stated rounding (80 keys); C: texts printed a second time: the checks ran to their end; D: every unit a value is converted with is in that table; and 4 more",
+   "by_after_accept": "B: values taken from c1 equal its results at the stated rounding (80 keys); C: texts printed a second time: the checks ran to their end; D: every unit a value is converted with is in that table; and 6 more",
    "nets_after_accept": [
     "B",
     "C",
     "D",
     "E",
-    "G"
+    "G",
+    "K"
    ],
    "why_not": ""
   },
@@ -666,14 +681,14 @@
    ],
    "regenerated": true,
    "caught": true,
-   "by": "E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; G: face temperature: tissue guideline, trip, limit and never-exceed value in this order; I: a number with a unit that is typed into a template and stated the value of a key still states it",
+   "by": "E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; E: every hand-typed number that is new or differs from the first issue is typed a second time in pins.py (224 key; G: face temperature: tissue guideline, trip, limit and never-exceed value in this order; and 1 more",
    "nets": [
     "E",
     "G",
     "I"
    ],
    "caught_after_accept": true,
-   "by_after_accept": "E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; G: face temperature: tissue guideline, trip, limit and never-exceed value in this order",
+   "by_after_accept": "E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; E: every hand-typed number that is new or differs from the first issue is typed a second time in pins.py (224 key; G: face temperature: tissue guideline, trip, limit and never-exceed value in this order",
    "nets_after_accept": [
     "E",
     "G"
@@ -822,18 +837,20 @@
    ],
    "regenerated": true,
    "caught": true,
-   "by": "B: c1 was run with the present inputs.py; B: c2 was run with the present inputs.py; C: a limit is written in full: a key that is a limit by its name, or a proof load, is printed in the value, toler; and 2 more",
+   "by": "B: c1 was run with the present inputs.py; B: c2 was run with the present inputs.py; C: a limit is written in full: a key that is a limit by its name, or a proof load, is printed in the value, toler; and 3 more",
    "nets": [
     "B",
     "C",
+    "E",
     "I",
     "J"
    ],
    "caught_after_accept": true,
-   "by_after_accept": "B: c1 was run with the present inputs.py; B: c2 was run with the present inputs.py; C: a limit is written in full: a key that is a limit by its name, or a proof load, is printed in the value, toler; and 1 more",
+   "by_after_accept": "B: c1 was run with the present inputs.py; B: c2 was run with the present inputs.py; C: a limit is written in full: a key that is a limit by its name, or a proof load, is printed in the value, toler; and 2 more",
    "nets_after_accept": [
     "B",
     "C",
+    "E",
     "J"
    ],
    "why_not": ""
@@ -847,13 +864,16 @@
    ],
    "regenerated": true,
    "caught": true,
-   "by": "I: numbers typed into the templates, the basis columns and the validation texts, and the limit texts of the requi",
+   "by": "I: numbers typed into the templates, the basis columns and the validation texts, and the limit texts of the requi; K: every requirement prints the keys that pins.py lists for it, in that order (185 requirements): a key cannot ta; K: a number that a register row sets is printed by a requirement (or is in the list of pins.py with its reason); and 1 more",
    "nets": [
-    "I"
+    "I",
+    "K"
    ],
-   "caught_after_accept": false,
-   "by_after_accept": "",
-   "nets_after_accept": [],
+   "caught_after_accept": true,
+   "by_after_accept": "K: every requirement prints the keys that pins.py lists for it, in that order (185 requirements): a key cannot ta; K: a number that a register row sets is printed by a requirement (or is in the list of pins.py with its reason); K: a comment of the YAML that names requirements names one that prints the key (or the key is in the list of pins",
+   "nets_after_accept": [
+    "K"
+   ],
    "why_not": ""
   },
   {
@@ -885,13 +905,16 @@
    ],
    "regenerated": true,
    "caught": true,
-   "by": "I: numbers typed into the templates, the basis columns and the validation texts, and the limit texts of the requi",
+   "by": "I: numbers typed into the templates, the basis columns and the validation texts, and the limit texts of the requi; K: the documents state the count of planted errors that the first issue caught as pins.py holds it",
    "nets": [
-    "I"
+    "I",
+    "K"
    ],
-   "caught_after_accept": false,
-   "by_after_accept": "",
-   "nets_after_accept": [],
+   "caught_after_accept": true,
+   "by_after_accept": "K: the documents state the count of planted errors that the first issue caught as pins.py holds it",
+   "nets_after_accept": [
+    "K"
+   ],
    "why_not": ""
   },
   {
@@ -904,14 +927,17 @@
    ],
    "regenerated": true,
    "caught": true,
-   "by": "I: numbers typed into the templates, the basis columns and the validation texts, and the limit texts of the requi; I: a number with a unit that is typed into a template and stated the value of a key still states it",
+   "by": "E: every hand-typed number that is new or differs from the first issue is typed a second time in pins.py (222 key; I: numbers typed into the templates, the basis columns and the validation texts, and the limit texts of the requi; I: a number with a unit that is typed into a template and stated the value of a key still states it",
    "nets": [
+    "E",
     "I"
    ],
-   "caught_after_accept": false,
-   "by_after_accept": "",
-   "nets_after_accept": [],
-   "why_not": "the wrong value was entered in both places, and no relation of the basis ties the drop height to another value: the second entry protects against a slip, not against a decision recorded wrongly twice"
+   "caught_after_accept": true,
+   "by_after_accept": "E: every hand-typed number that is new or differs from the first issue is typed a second time in pins.py (222 key",
+   "nets_after_accept": [
+    "E"
+   ],
+   "why_not": ""
   },
   {
    "id": "N09",
@@ -937,13 +963,17 @@
     "studies/design_basis/_chief/basis_data.py"
    ],
    "regenerated": true,
-   "caught": false,
-   "by": "",
-   "nets": [],
-   "caught_after_accept": false,
-   "by_after_accept": "",
-   "nets_after_accept": [],
-   "why_not": "the comments of the YAML are free text: nothing compares them with the requirement that names the key"
+   "caught": true,
+   "by": "K: a comment of the YAML that names requirements names one that prints the key (or the key is in the list of pins",
+   "nets": [
+    "K"
+   ],
+   "caught_after_accept": true,
+   "by_after_accept": "K: a comment of the YAML that names requirements names one that prints the key (or the key is in the list of pins",
+   "nets_after_accept": [
+    "K"
+   ],
+   "why_not": ""
   }
  ]
 }

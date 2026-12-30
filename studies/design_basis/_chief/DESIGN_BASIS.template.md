@@ -462,7 +462,7 @@ Work proceeds on the default of each item.
 | `research/_reissue_register.md` | disposition of every correction; first issue against re-issue; planted errors; who must follow |
 | `studies/design_basis/_chief/c1_baseline_head/` | the head as it will be built: field and frequency table for the real pitch and stand-off, operating points with pulses rounded by the tuned coil and the coil of the second verification, cassette comparison in the same frame, static-field, wall, force and gradient-board numbers (about 5 min, 2 threads) |
 | `studies/design_basis/_chief/c2_maser_planning/` | planning table of the maser stage with the exact line, heat path and feed-forward, envelope, trim (seconds) |
-| `studies/design_basis/_chief/c3_consistency/` | the generated files equal the generator byte for byte; every value equals its source; units, limits and relations hold; `plant.py` plants {{N_PLANTED}} errors, of which {{N_CAUGHT}} are caught |
+| `studies/design_basis/_chief/c3_consistency/` | the generated files equal the generator byte for byte; every value equals its source; units, limits and relations hold; `plant.py` plants {{N_PLANTED}} errors, of which {{N_CAUGHT}} are caught; `pins.py` one folder up holds the typed second entries that the check compares with |
 | `docs/audit/2026-12-28/raw/` | findings F1 to F7 |
 
 Literature opened by the chief for this document (everything else is cited through the memos, which list their sources):

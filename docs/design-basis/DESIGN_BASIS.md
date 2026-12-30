@@ -822,7 +822,7 @@ Severity is the consequence if the risk materialises. "Retired by" names the sim
 - Head: a stack that fits (wire centre 1.33 mm, 0.6 mm board with one coil per layer, cassette skin), magnet face unchanged; solid front; balanced tank with a defined receive state; conductive lining; masses of the three cassettes in the same frame.
 - Signal: the coil is lossier (Q 65 to 78), so the deep stations are power limited and take 7 / 10 % longer to SNR 20 at 15 and 20 mm; acquisition window, phantom and an acceptance tied to the twin with the measured coil.
 - Maser: the two plates are tied to each other; room limit against thermal resistance; a consistent pair of Q0 and Q0 x eta; stems that clear the bore; trim about a set point; bandwidths with the exact line; external Q range; feed-forward derived from the heat path.
-- Document: 261 new keys, so that every numeric limit has one; verified-by lists that name items which can fail; a consistency check that regenerates the files and catches 40 of 42 planted errors.
+- Document: 261 new keys, so that every numeric limit has one; verified-by lists that name items which can fail; a consistency check that regenerates the files and catches 41 of 42 planted errors.
 
 ### 10.3 Gate before any human contact
 
@@ -958,7 +958,7 @@ Work proceeds on the default of each item.
 | `research/_reissue_register.md` | disposition of every correction; first issue against re-issue; planted errors; who must follow |
 | `studies/design_basis/_chief/c1_baseline_head/` | the head as it will be built: field and frequency table for the real pitch and stand-off, operating points with pulses rounded by the tuned coil and the coil of the second verification, cassette comparison in the same frame, static-field, wall, force and gradient-board numbers (about 5 min, 2 threads) |
 | `studies/design_basis/_chief/c2_maser_planning/` | planning table of the maser stage with the exact line, heat path and feed-forward, envelope, trim (seconds) |
-| `studies/design_basis/_chief/c3_consistency/` | the generated files equal the generator byte for byte; every value equals its source; units, limits and relations hold; `plant.py` plants 42 errors, of which 40 are caught |
+| `studies/design_basis/_chief/c3_consistency/` | the generated files equal the generator byte for byte; every value equals its source; units, limits and relations hold; `plant.py` plants 42 errors, of which 41 are caught; `pins.py` one folder up holds the typed second entries that the check compares with |
 | `docs/audit/2026-12-28/raw/` | findings F1 to F7 |
 
 Literature opened by the chief for this document (everything else is cited through the memos, which list their sources):
@@ -1139,7 +1139,7 @@ First issue: DB-2026-12-29 (ADR-035). This issue: DB-2026-12-29-R1 (ADR-037). Th
 | `plate_chain_end_cube_pull_N` | 110.5 | 116.0 | VBB K13 |
 | `coil_inductance_H` | 4.96e-07 | 4.91e-07 | VBS S1 |
 | `coil_wire_centre_to_skin_m` | 0.0012 | 0.00133 | VBB K4; VBS S1 |
-| `coil_b1_perp_per_ampere_min_T_per_A` | [0.000108, 6.2e-05, 3.4e-05, 1.9e-05] | [9.57e-05, 5.44e-05, 2.97e-05, 1.67e-05] | VBS S1 |
+| `coil_b1_perp_per_ampere_min_T_per_A` | [0.000108, 6.2e-05, 3.4e-05, 1.9e-05] | [9.57e-05, 5.44e-05, 2.97e-05, 1.67e-05] | VBS S1; VBS S11; VBD 15 |
 | `coil_resistance_total_ohm` | [0.1094, 0.1051, 0.1002, 0.09521] | [0.1163, 0.1124, 0.1081, 0.1036] | VBS S1 |
 | `coil_q_model` | [83.7, 80.1, 76.0, 71.6] | [77.86, 74.01, 69.7, 65.12] | VBS S1 |
 | `rf_tank_c_parallel_F` | [5.648e-09, 6.706e-09, 8.193e-09, 1.023e-08] | [5.708e-09, 6.774e-09, 8.271e-09, 1.032e-08] | VBS S1 |

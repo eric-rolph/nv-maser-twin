@@ -451,6 +451,7 @@
   "ADR-035.template.md": 23,
   "ADR-037.template.md": 7
  },
+ "evidence_values_not_recomputed": {},
  "register_rows": {
   "adopted as proposed": 106,
   "adopted with another value": 35,
@@ -458,14 +459,17 @@
  },
  "planted_errors": {
   "planted": 42,
-  "caught": 40,
+  "caught": 41,
   "not_caught": [
-   "N09",
-   "N10"
+   "N09"
+  ],
+  "caught_after_the_record_of_typed_numbers_is_renewed": 41,
+  "not_caught_then": [
+   "N09"
   ]
  },
- "checks_run": 174,
- "checks_passed": 174,
+ "checks_run": 190,
+ "checks_passed": 190,
  "all_passed": true,
  "checks": [
   {
@@ -680,6 +684,12 @@
   },
   {
    "net": "B",
+   "check": "every row of the planning table of c2 was computed at the bath the basis states",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "B",
    "check": "the committed c1 results are a full run",
    "ok": true,
    "detail": ""
@@ -837,6 +847,18 @@
   {
    "net": "E",
    "check": "every hand-typed value that is new or differs from the first issue is entered a second time: in a register row, or it is the number the first issue printed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "E",
+   "check": "every hand-typed number that is new or differs from the first issue is typed a second time in pins.py (222 keys): two limits of one unit cannot be exchanged, and an error entered in the source and in its register row alike does not pass",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "E",
+   "check": "every value of a check or a rule that is new or differs from the first issue equals its pin in pins.py within 0.001 (109 keys)",
    "ok": true,
    "detail": ""
   },
@@ -1071,6 +1093,30 @@
   {
    "net": "G",
    "check": "the coil temperature of the calculator is within 1 K of the source temperature of the receiver budget",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "a 180 degree pulse: gyromagnetic ratio x half of B1 per ampere x peak current x pulse length is pi",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "peak power is half of current squared times coil resistance; tank voltage is current times reactance",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "slice: pulses rounded by the coil give the thinner slice; its bandwidth is the proton constant times gradient times thickness",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "train decay: the ratio is fluid over muscle",
    "ok": true,
    "detail": ""
   },
@@ -1435,6 +1481,54 @@
    "detail": ""
   },
   {
+   "net": "K",
+   "check": "every requirement prints the keys that pins.py lists for it, in that order (185 requirements): a key cannot take the place of another in a text",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "K",
+   "check": "every template holds the number of tokens that pins.py states: a token cannot be replaced by a typed number unnoticed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "K",
+   "check": "the documents state the count of planted errors that the first issue caught as pins.py holds it",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "K",
+   "check": "the cells of tables 2.1, 8.1 and 8.3 that show a key state it, read here by row label (26 rows of the head, 3 of the maser)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "K",
+   "check": "evidence values that basis_data.py computes equal the formulas written here a second time (22 of 22)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "K",
+   "check": "the list of headline numbers of sections 2.1 and 8.3 that moved by more than 5 % holds exactly the rows of the comparison table that changed so much (19)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "K",
+   "check": "a number that a register row sets is printed by a requirement (or is in the list of pins.py with its reason)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "K",
+   "check": "a comment of the YAML that names requirements names one that prints the key (or the key is in the list of pins.py)",
+   "ok": true,
+   "detail": ""
+  },
+  {
    "net": "J",
    "check": "the register has a row for every correction, proposed requirement and uncertain verdict of the four reports, the plan requests, the chief's changes and the issues of the review (145)",
    "ok": true,
@@ -1496,7 +1590,13 @@
   },
   {
    "net": "J",
-   "check": "at least 38 of the 42 planted errors are caught (40)",
+   "check": "at least 38 of the 42 planted errors are caught (41)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "J",
+   "check": "at least 38 of them are still caught when the record of typed numbers is renewed with the error, as an intended edit requires (41)",
    "ok": true,
    "detail": ""
   },
