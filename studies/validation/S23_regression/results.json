@@ -444,6 +444,6 @@
   "nv_maser": "2.0.0.dev0"
  },
  "machine": "local",
- "runtime_s": 58.9,
+ "runtime_s": 72.0,
  "command": "python studies/validation/S23_regression/run.py"
 }
