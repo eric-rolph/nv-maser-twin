@@ -243,7 +243,7 @@ class Coil:
         side = (0.010 / 1050.0) ** (1.0 / 3.0)  # 10 g cube of tissue at 1050 kg/m3: 21.2 mm
         nn = max(1, int(round(side / step)))
         avg = ndimage.uniform_filter(a2, size=nn, mode="constant")
-        res = (float(avg.max()), float(a2.max()))
+        res = (float(np.max(avg)), float(np.max(a2)))
         self._cache[key] = res
         return res
 

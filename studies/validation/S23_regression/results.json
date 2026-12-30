@@ -23,7 +23,7 @@
   "src/nv_maser/imaging/_inputs.py": "ed3bcee206d151cfa53327e5971d19b63149d30333b91d2887a21a450407be0f",
   "src/nv_maser/imaging/acceptance.py": "84643ad7859c16b1a0b17b6405c95651882103e1331bde274ac6418e468a2bb7",
   "src/nv_maser/imaging/calculator.py": "7d0b11f45e8ef662f0c8a8143070245459c0df28f62f5da9700a96b874d5e54b",
-  "src/nv_maser/imaging/coil.py": "8bac0b4aaa54519a44265a5f48e968c8446573ec2700b56a5b312952fe6fefdc",
+  "src/nv_maser/imaging/coil.py": "b81275691cec5a354417c34cf65918e423da340c5e7e7ee9cb1f314165614202",
   "src/nv_maser/imaging/coil_network.py": "ff7522dd0387059cc1429b87820efe5d132ecadc578cac24a1e2e3c00cf91875",
   "src/nv_maser/imaging/cpmg.py": "99bffd7b42201440780beaa0265325787d96319a2f81b4f35e44385438526561",
   "src/nv_maser/imaging/gradients.py": "e5379a76ed7d03b2f74ae8616c9092210cc34da990076dacec8c4bb3403cbd53",
@@ -967,10 +967,10 @@
   "pins_with_surviving_mutants": [],
   "tests": {
    "exit_code": 0,
-   "passed": 308,
+   "passed": 310,
    "skipped": 0,
    "failed": 0,
-   "summary": "308 passed"
+   "summary": "310 passed"
   },
   "basis_keys_named_by_requirements": 536,
   "basis_keys_with_a_pin": [
@@ -1109,6 +1109,6 @@
   "nv_maser": "2.0.0.dev0"
  },
  "machine": "local",
- "runtime_s": 215.3,
+ "runtime_s": 195.2,
  "command": "python studies/validation/S23_regression/run.py"
 }
