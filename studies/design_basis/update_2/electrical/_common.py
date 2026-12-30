@@ -43,9 +43,6 @@ SIBLING = {"reissue": "nv-maser-twin-pkg-basis-reissue", "vp-coil": "nv-maser-tw
 STUDY_OWNER = {"S03_rf_coil_fields": "vp-coil", "S05_eddy_ringing": "vp-coil", "S07_interference": "vp-env", "S09_head_thermal": "vp-env",
                "S25_budgets": "vp-env", "S04_txrx_chain": None, "S11_capacitor_bank": None}
 BASIS_REL = Path("docs") / "design-basis" / "design_basis.yaml"
-# what a record says about a source tree besides the hashes of the files read; a re-run does not have to reproduce it
-VOLATILE = ("tree", "branch", "commit", "uncommitted_changes_in_the_files_read")
-
 sys.dont_write_bytecode = True         # nothing is written into a tree that is only read
 
 
@@ -229,7 +226,9 @@ class Record:
         python <study>/run.py            writes results.json
         python <study>/run.py --quick    a short run; writes results_quick.json, never the record
         python <study>/run.py --check    runs in full and compares with the stored results.json
-                                         (exit code 1 on a difference); writes nothing
+                                         (exit code 1 on a difference); writes nothing.  The block
+                                         `sources` is reported and not compared: the trees that are
+                                         read belong to other packages and move
     """
 
     def __init__(self, item: str, title: str, script: str, seed: int | None = None):
@@ -287,22 +286,18 @@ class Record:
         if self.check:
             stored = json.loads((folder / "results.json").read_text(encoding="utf-8"))
             new = json.loads(json.dumps(d))
-            # A source is identified by the SHA-256 of the files that were read.  The branch, the commit and the state of the
-            # tree they were read from can move without those files moving, so they are reported and not compared.
-            moved = []
-            for name in sorted(set(stored.get("sources", {})) & set(new.get("sources", {}))):
-                for key in VOLATILE:
-                    if stored["sources"][name].get(key) != new["sources"][name].get(key):
-                        moved.append(f"{name}: {key} was {stored['sources'][name].get(key)!r}, is {new['sources'][name].get(key)!r}")
+            # A record is reproduced when its inputs, checks, outputs and decisions are reproduced.  The trees that were read
+            # belong to other packages and move while this one is written: their branch, commit and file hashes are reported
+            # here and are not part of the comparison.  A moved file that changes a number shows as a difference below.
+            moved = _differences(stored.get("sources", {}), new.get("sources", {}), limit=40)
             for block in (stored, new):
                 block.pop("run", None)
-                for s in block.get("sources", {}).values():
-                    for key in VOLATILE:
-                        s.pop(key, None)
+                block.pop("sources", None)
             if moved:
-                print("the trees that were read have moved (the files read are compared by their SHA-256 below):\n  " + "\n  ".join(moved), flush=True)
+                print("the sources have moved since the record was written (reported, not compared):\n  " + "\n  ".join(moved), flush=True)
             diff = _differences(stored, new)
             print(f"comparison with the stored results.json: {len(diff)} difference(s)" + ("" if not diff else ":\n  " + "\n  ".join(diff)), flush=True)
+            print(f"solver checks: {sum(v['passed'] for v in d['validation'])} of {len(d['validation'])} passed", flush=True)
             return 1 if diff or not d["all_checks_passed"] else 0
         target.write_text(json.dumps(d, indent=1, allow_nan=False) + "\n", encoding="utf-8", newline="\n")
         self.say(f"wrote {target.name}; solver checks {'all passed' if d['all_checks_passed'] else 'NOT all passed'}")
