@@ -1,8 +1,12 @@
 {
+ "schema_version": 1,
  "id": "S11",
  "title": "Switched capacitor bank of the optional third build",
+ "package": null,
  "quick": false,
  "seed": null,
+ "solver": null,
+ "compute": "local-light",
  "inputs": {
   "PIN diode": {
    "value": {
@@ -124,6 +128,13 @@
    ],
    "source": "studies/validation/S04_txrx_chain/results.json (95th percentile over the component tolerances, cards matched to the coil)"
   }
+ },
+ "input_hashes": {
+  "studies/validation/S04_txrx_chain/circuit.py": "98a258cc0fc2b8cb157a83ff212a281a829a8ff87bd91465395538d4cdd7c75b",
+  "studies/validation/S04_txrx_chain/linecheck.py": "1eba43132bd803b8abfe39e9fbaacb5cbb091dbe0fc0134291a7d9a47c8d108f",
+  "studies/validation/S04_txrx_chain/parts.py": "9c5fac896297f9efc1ed89c92211bf2d29a3d8cbb897b2353173052dc087996f",
+  "studies/validation/S04_txrx_chain/results.json": "c185b0199f682f4385f6038d9d1735183c5b4d903afa64baf93d9dca62b9e4ca",
+  "studies/validation/S11_capacitor_bank/run.py": "95fdc714865b96c9bbc43327d9711264d5b6fd2678f0a0b701e6677a108d0773"
  },
  "validation": [
   {
@@ -459,6 +470,9 @@
    "note": "100 mA and at most 1.0 V per conducting diode; the head budget of REQ-SYS-003 is 2.5 W in total; with the bias left on it would be 2.40 W"
   }
  ],
+ "bench_predictions": [],
+ "risks": [],
+ "change_requests": [],
  "outputs": {
   "bank": {
    "c_fixed_F": 5.626497017510577e-09,
@@ -952,13 +966,14 @@
   "The diode model keeps the stored charge (transit time = carrier lifetime) but not the change of the I-region resistance with bias current: the 0.80 ohm of the data sheet (maximum at 100 mA) is used in every transient, and the Q for other currents is taken from the typical curve.  The off-state loss is a resistor behind a blocking capacitor across each open diode; the data sheet gives it at 100 MHz only."
  ],
  "status": "requirement not met",
- "basis_sha256": "c46ee68b57e5daf72fc02817061b62ce2c2ac14857e9a230d7c51603a714cf03",
+ "basis_sha256": "537b3af19fe9f132fa8f5f7cf0e7946ca3c20aeb97ce30dce4d09e4a83a5482e",
  "versions": {
   "python": "3.13.17",
   "numpy": "2.4.3",
-  "scipy": "1.17.1"
+  "scipy": "1.17.1",
+  "nv_maser": "2.0.0.dev0"
  },
  "machine": "local",
- "runtime_s": 17.8,
+ "runtime_s": 25.3,
  "command": "python studies/validation/S11_capacitor_bank/run.py"
 }

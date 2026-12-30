@@ -219,6 +219,7 @@ def main():
         d4 = json.loads(s04.read_text(encoding="utf-8"))
         tx = d4.get("outputs", {}).get("transmit", {})
         if all(str(d) in tx for d in depths) and not d4.get("quick", True):
+            rec.input_file(s04)
             v_tank = [tx[str(d)]["ideal 50 ohm"]["1.00"]["tank_voltage_peak_V"] for d in depths]
             i_coil = [tx[str(d)]["ideal 50 ohm"]["1.00"]["coil_current_peak_A"] for d in depths]
             src = "studies/validation/S04_txrx_chain/results.json (simulated 180 degree pulse, matched source)"
