@@ -1,5 +1,24 @@
 # Rebuild plan: from the design basis to checked designs in both repositories
 
+> **Where this plan stands (29 December 2026, evening).** The programme was paused here on purpose. The table says what is done; the rest of this page is the plan as it was written and is not rewritten package by package.
+>
+> | State | What |
+> |---|---|
+> | Merged, twin | twin-basis, twin-legacy-cut, basis-reissue, twin-imaging-core; the studies S22 and S23 for the current issue of the design basis; the studies S01, S03, S04, S05, S07, S09, S10, S11, S25 and S26 for the first issue |
+> | Merged, hardware | hw-foundation, hw-gate, hw-base-unit, hw-maser-detect |
+> | Finished, not reviewed, not applied | Update 2 of the design basis, head envelope (front, layer stack, mass, plate): branch `advance/pkg-basis-update-2a` |
+> | Reviewed, corrections open | Maser magnet, S15, S16 and S21: branch `advance/pkg-vp-magnet` |
+> | Unfinished | Update 2, head electrical (`advance/pkg-basis-update-2b`): the simulations exist, the decisions are not written down. Virtual scan S02 (`advance/pkg-vp-scan`). Resonator in three dimensions S14 (`advance/pkg-vp-resonator`). Driver board of the maser's field coils (hardware, `advance/pkg-hw-maser-driver`): not fully routed |
+> | Not started | Every other package |
+>
+> What to do next, in this order:
+>
+> 1. Review the head envelope decisions. They change the front so that the face stays below its temperature limit.
+> 2. Finish the electrical decisions and have their physics checked. Move the 20 mm station out of 2170 to 2194 kHz, where 47 CFR 18.303 forbids operation. Correct the grid of the screen model (fingers that are not a whole number of cells are rounded), choose an inductor that fits the 13.4 mm deep bay, and write the change list.
+> 3. Apply both as the next issue of the design basis and copy it into the hardware repository.
+> 4. Adapt the ten studies of the first issue to that issue and run them again. Until then `NV_MASER_STUDY_BASIS` runs them as they were recorded.
+> 5. Then the head can be drawn: hw-head-mech, hw-head-electronics and hw-base-safety.
+
 Status: revision 2 of 2026-12-29, written after the review of the first plan (28 gaps: 3 blockers, 16 major, 9 minor; all checked against the sources, see section 16). It replaces the first plan in place. Design basis in force when it was written: DB-2026-12-29; its re-issue is package basis-reissue of wave 2. Both repositories are worked on their integration branch `advance/2026-12-28`. This file is a working document of the programme, not a guide: paths in it are relative to the repository named in each section.
 
 The plan has 41 packages (24 in the twin repository, 17 in the hardware repository) in 15 waves of at most three, plus two things that run outside the wave table and are described in section 3: the stream of validation studies, and the steps of the orchestrator between waves. Wave 1 was already running when this revision was written, and the worktree of basis-reissue had been cut.
