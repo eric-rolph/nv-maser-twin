@@ -65,8 +65,11 @@ muscle, 0.8 W outside the coil, 25 C room:
 | cast compound over the whole face (wording of the re-issue) | 41.35 C | 0.92 W | 0.90 W | 117 g |
 | cast compound over the board outline | 41.9 C | 0.82 W | 0.82 W | 74 g |
 
-No front of the basis holds 41 C at the 1.0 W the deepest protocol uses. The first two rows
-reproduce S09 (44.2 C and 0.55 W; 42.4 C and 0.74 W there, on the first-issue stack).
+With the bare copper lining the re-issue prescribes, no front of the basis holds 41 C at the 1.0 W
+the deepest protocol uses. The first two rows
+reproduce S09 (44.2 C and 0.55 W; 42.4 C and 0.74 W there, on the first-issue stack). S09 now
+also reports a radiating bay (its fix round, coarse grid, under review: 0.87 W hollow, 0.95 W
+solid); the same cases here give 0.88 and 0.95 W (rows D1 and D2 of `s1_front/README.md`).
 
 ## 2 The front
 
@@ -95,7 +98,7 @@ Thirty-four constructions were computed (table in `s1_front/README.md`). What th
 
 **Chosen (G1 in the tables):** cover film 0.50 mm; screen flex and winding cast into a skin of
 the former compound (2 W/m/K) that reaches from the cover to 1.70 mm behind the skin over the
-whole face; an aluminium nitride substrate of 101.6 x 101.6 x 0.635 mm, bought and not machined,
+whole face; an aluminium nitride substrate of 101.6 x 101.6 x 0.635 mm, ordered to size as fired,
 bonded to the back of the winding by the casting; rigid closed-cell foam from the sheet to the RF
 foil, with the cast former disc of 44 mm in its centre; lining lacquered; housing of
 118 x 116 x 38 mm with elastomer stops. Face 38.2 C at 1.0 W of RF and 1.8 W in the head; 41 C at
@@ -110,16 +113,20 @@ would hold 2.31 W at 12 g more and is the reserve.
 | face after 1.0 W is switched on in a seated head | 36.4 / 37.3 / 37.7 / 38.0 C after 1 / 10 / 30 / 60 min; steady 38.2 C; 41 C is not reached (the front of the re-issue reaches it after 58 min) |
 | mass of the front | 56 g (skin 30, sheet 22, foam 4), against 117 g for the front the re-issue words; the former disc falls from 17 to 10 g |
 | thickness added | none: the sheet and the foam take the place of the former casting |
-| B1, coil resistance, Q | unchanged by the sheet (non-conducting, non-magnetic; permittivity 8.5, loss factor 0.0003 at 1 MHz, L) |
+| B1, coil resistance, Q | unchanged by the sheet: non-conducting, non-magnetic; permittivity 8.5 and loss factor 0.0003 at 1 MHz (L) in a stray capacitance of some pF beside a tank of 6 to 11 nF (E) |
 | gradient switching | unchanged: no conductor added |
 | ringing | not modelled: the acoustic modes of a ceramic plate bonded to the winding at 2.2 to 2.9 MHz are an open point for T-V6 |
 
-**Materials.** Opened on 2026-12-29: the substrate pages of one maker (MARUWA). Aluminium
+**Materials.** Opened on 2026-12-29: the substrate page of one maker
+([MARUWA](https://www.maruwa-g.com/e/products/ceramic/000314.html), aluminium nitride). Aluminium
 nitride, grade AN-170: 180 W/m/K, permittivity 8.5 and loss factor 0.3e-3 at 1 MHz, 3.30 g/cm3,
-bending strength 450 MPa, standard thickness 0.25 to 1.5 mm, standard size up to 5.5 x 7.5 inch
+bending strength 450 MPa, thickness 0.25 to 1.5 mm, size up to 5.5 x 7.5 inch
 (L). Alumina 96 %, grade HA-96-2: 24 W/m/K, permittivity 9.8, loss factor 0.2e-3, 3.75 g/cm3,
-400 MPa, 0.25 to 1.20 mm (L). An insulating ceramic of this size is therefore a catalogue item;
-stock and price at a distributor were not opened (UNVERIFIED). Not opened, and bracketed in the
+400 MPa, 0.25 to 1.20 mm (L). The sizes are the largest the maker lists, so a sheet of this size and thickness is inside its
+normal range, to be ordered to size. It is not a proven stock item: the one distributor list
+opened ([Valley Design](https://valleydesign.com/aluminum-nitride/stockpage/)) has aluminium nitride as fired only as 4.5 inch square of 1.016 mm; cut to
+101.6 mm, that sheet is row G6 (2.31 W) and takes 12 g of the 24 g of mass margin. The 4 inch
+square of 0.635 mm on that list is alumina, which is not enough. No price was opened. Not opened, and bracketed in the
 model instead: the casting compound (2 W/m/K is the requirement of the basis; one data sheet
 found by search lists 1.25 W/m/K at 1.95 g/ml, so the model was also run at 1.0 W/m/K), the foam
 (0.035 W/m/K, run at 0.06), the polycarbonate film, the elastomer.

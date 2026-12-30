@@ -192,7 +192,9 @@ skin as made; that the sheet is whole after casting; how the bay really sheds he
 ## Sources
 
 Aluminium nitride and alumina: substrate pages of MARUWA, opened 2026-12-29 (values in
-`results.json`). Casting compound, foam, elastomer and conducting pad: class values, no data
+`results.json`; the aluminium nitride page, read a second time, is
+https://www.maruwa-g.com/e/products/ceramic/000314.html and gives sizes as the largest made, not
+as stock). Casting compound, foam, elastomer and conducting pad: class values, no data
 sheet opened (UNVERIFIED), bracketed. Tissue values, films and emissivities: those of S09
 (tissue values UNVERIFIED there), bracketed here by factors of 0.5 to 2 on perfusion and 0.8 to
 1.2 on conductivity and by its six tissue stacks.

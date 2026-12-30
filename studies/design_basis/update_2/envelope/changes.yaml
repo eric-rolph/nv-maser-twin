@@ -22,8 +22,8 @@ changes:
     keys: []
     new_keys:
       - {key: head_front_skin_thickness_m, value: 0.0012, meaning: "cast compound between the back of the cover and the front of the spreader sheet, over the whole face; the screen flex and the winding lie in it", source: "M: s1_front, s2_stack table_2_chosen_stack"}
-      - {key: head_spreader_thickness_m, value: 0.000635, meaning: "ceramic spreader sheet directly behind the winding", source: "L: standard substrate thickness (MARUWA aluminium nitride page, 0.25 to 1.5 mm); M: s1_front"}
-      - {key: head_spreader_edge_m, value: 0.1016, meaning: "edge of the square spreader sheet, bought as a stock substrate and not machined", source: "L: 4 x 4 inch, inside the standard sizes of the data sheet; M: s1_front"}
+      - {key: head_spreader_thickness_m, value: 0.000635, meaning: "ceramic spreader sheet directly behind the winding", source: "L: inside the thickness range of the maker (MARUWA AN-170, 0.25 to 1.5 mm, tolerance +-10 %); M: s1_front"}
+      - {key: head_spreader_edge_m, value: 0.1016, meaning: "edge of the square spreader sheet (4 x 4 inch), ordered to size as fired", source: "L: inside the largest size of the maker (MARUWA AN-170, 5.5 x 7.5 inch); not found in stock at this size and thickness; M: s1_front"}
       - {key: head_spreader_conductivity_min_W_per_m_K, value: 150.0, meaning: "thermal conductivity of the spreader sheet at 25 C; the limits were computed down to 126 W/m/K", source: "L: MARUWA AN-170, 180 W/m/K; M: s1_front bracket, sheet conductivity x 0.7"}
       - {key: head_spreader_material, value: "aluminium nitride substrate, as fired, not metallised", meaning: "material of the spreader sheet; an alumina sheet of the same size holds 41 C only up to 1.37 W", source: "M: s1_front candidates G1 and G2"}
       - {key: head_front_backing_conductivity_max_W_per_m_K, value: 0.06, meaning: "rigid closed-cell foam between spreader sheet and RF foil, around the former disc", source: "E: foam of the 110 kg/m3 class, UNVERIFIED (no data sheet opened); M: s1_front bracket at 0.06"}
@@ -57,10 +57,11 @@ changes:
       - "face in steady state at 1.0 W of RF and 1.8 W in the head, 25 C room: 41.35 C (front as the re-issue words it) -> 38.2 C"
       - "RF power that holds 41 C with the 1.8 W head budget, 25 C room: 0.92 W -> 2.12 W; in a 30 C room without diode bias 0.90 W -> 1.90 W"
       - "mass of the front: 117 g (as worded; the re-issue lists 49.7 g) -> 56 g"
-      - "no change of B1, coil Q or gradient switching: the sheet is a non-conducting, non-magnetic ceramic (permittivity 8.5, loss factor 0.0003 at 1 MHz)"
+      - "no change of B1 or gradient switching: the sheet is a non-conducting, non-magnetic ceramic. Coil Q: loss factor 0.0003 at 1 MHz in a stray capacitance of some pF beside a tank of 6 to 11 nF is negligible (E)"
     follow_up:
       - "S05 or T-V6: ring-down with the ceramic sheet bonded to the winding (acoustic modes of the sheet at 2.2 to 2.9 MHz were not modelled)"
       - "open the data sheet of the casting compound and of the foam that are bought; both are UNVERIFIED here"
+      - "order the spreader sheet to size: the one stock list that was opened (Valley Design, 2026-12-29) has aluminium nitride as fired only as 4.5 inch square of 1.016 mm, which has to be cut to 101.6 mm; that sheet holds 41 C up to 2.31 W and takes 12 g of the 24 g of mass margin, and 0.38 mm of the foam. The 4 inch square of 0.635 mm on the same list is alumina, which is not enough (1.37 W)"
 
   - id: U2-ENV-02
     title: "Stack between skin and magnet face: film cover, winding nearer the skin, wider clearance at the cassette"
@@ -123,6 +124,7 @@ changes:
       - "time to SNR 20: 0.48 / 2.5 / 14.2 / 91.7 s -> 0.46 / 2.4 / 13.7 / 88.9 s; eight-station depth profile 84.2 s -> 81.2 s"
       - "alternatives that were computed and not chosen: printed cover of 0.80 mm with the magnet face at 7.10 mm (94.1 s at 20 mm), cast or milled cover of 1.00 mm with the face at 7.30 mm (109 s), spreader sheet in front of the winding (115 s), 0.8 mm gradient board with the face at 7.20 mm (90.0 s)"
       - "B0, Larmor frequencies and gradient of the plate are unchanged: the magnet face does not move"
+      - "coil-to-skin capacitance: the winding is 0.16 mm nearer to the skin than in the re-issue and 0.03 mm nearer than in the first issue, for which the second verification gives 31.9 pF (29.5 pF at 1.33 mm); about 32.5 pF by extrapolation (E), an input for the screen and body-current work of part electrical"
       - "the gradient board is not bonded to the magnet (register request vp-coil-10): no absorbing compound behind the cubes, no mass for it"
     follow_up:
       - "inputs.py: replace STACK by the layer list of this entry; FOIL_FRONT_M is the far face of the layer 'foam backing and former disc, sheet to foil'; then re-run c1: the B1 and gradient keys of this entry are what c1 returned when called with this stack from s2_stack/run.py, and the remaining c1 keys (SNR, time to SNR 20, pulse, power and capacitor tables) follow from the same run and are not listed as key changes, because the review round of the re-issue was still moving them (planning share of the power limit) when this was written"
@@ -175,7 +177,7 @@ changes:
       - "stuck transmitter: 43 C is kept up to 124 J (nominal) and 56 J (every adverse end at once) on the study grid, 91 and 35 J on the coarse grid; the 0.3 s and 30 J of REQ-SAF-015 hold in all four"
       - "gradient: the 1.0 A r.m.s. over 10 s of REQ-GRD-007 keeps 43 C in steady state for the nominal head (1.22 A allowed) but not at the lowest single end (0.92 A) or with every adverse end at once (0.71 A); part electrical sets the limit (0.6 A keeps 43 C everywhere, normal use is 0.21 A)"
     follow_up:
-      - "part electrical (trips): REQ-GRD-007 at 0.6 A r.m.s. or lower; REQ-SAF-015 unchanged"
+      - "part electrical (trips): REQ-GRD-007 at 0.6 A r.m.s. or lower; the 0.3 s and 30 J of REQ-SAF-015 hold with this front, and a lower value set by part electrical is compatible with it"
       - "re-run S09 after the update is applied"
 
   - id: U2-ENV-04
