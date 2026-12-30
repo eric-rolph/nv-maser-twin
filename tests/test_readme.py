@@ -50,6 +50,7 @@ def test_the_numbers_of_the_front_page_are_those_of_the_design_basis(page: str) 
         f"{b['sys_head_mass_budget_kg']:.2f} kg by the parts list, against a limit of {b['sys_head_mass_max_kg']:.2f} kg",
         f"must stay at or below {b['safe_face_temperature_max_K'] - 273.15:.0f} °C",
         f"transmits at {station:.3f} MHz",
+        f"the field over the diamond is even to {b['shim_spread_after_shimming_max_T'] * 1e6:.0f} µT",
         f"The current issue, {b['basis_id']},",
     ):
         assert words in page, words

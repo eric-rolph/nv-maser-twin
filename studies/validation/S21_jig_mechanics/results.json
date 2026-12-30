@@ -1,0 +1,1155 @@
+{
+ "schema_version": 1,
+ "id": "S21",
+ "title": "Magnet jig under load",
+ "package": null,
+ "quick": false,
+ "seed": 21,
+ "solver": null,
+ "compute": "local-light",
+ "inputs": {
+  "materials": {
+   "value": {
+    "aluminium": {
+     "E": 68900000000.0,
+     "nu": 0.33,
+     "alpha": 2.36e-05,
+     "yield_Pa": 276000000.0,
+     "shear_ultimate_Pa": 207000000.0,
+     "bearing_yield_Pa": 386000000.0,
+     "dE_dT_rel": -0.00048
+    },
+    "sm2co17": {
+     "E": 150000000000.0,
+     "nu": 0.27,
+     "alpha_across": 1.3e-05,
+     "flexural_Pa": 120000000.0
+    },
+    "titanium_gr5": {
+     "E": 114000000000.0,
+     "alpha": 8.6e-06,
+     "yield_Pa": 830000000.0
+    },
+    "brass": {
+     "E": 100000000000.0,
+     "alpha": 1.9e-05,
+     "yield_Pa": 250000000.0
+    },
+    "epoxy": {
+     "E": 3000000000.0,
+     "G": 1100000000.0,
+     "creep_factor": 3.0
+    },
+    "peek": {
+     "E": 3600000000.0,
+     "creep_factor": 2.0
+    }
+   },
+   "source": "handbook values for 6061-T6, titanium grade 5, half-hard brass, structural epoxy and PEEK (not opened here: UNVERIFIED); Sm2Co17 expansion across the easy axis and flexural strength as read by _verify_magnet_system.md and system.md (L via the memos); Young's modulus of Sm2Co17 150 GPa is an engineering estimate"
+  },
+  "reference jig": {
+   "value": {
+    "bore_radius": 0.01275,
+    "outer_radius": 0.038,
+    "slit_width": 0.0004,
+    "pad_circle_radius": 0.041,
+    "pads": 3,
+    "pad_area": 6.26e-05,
+    "lug_thickness": 0.008,
+    "contact_stiffness_Pa_per_m": 2000000000000.0,
+    "screw_stress_area": 8.78e-06,
+    "screw_pitch_diameter": 0.003545,
+    "thread_engagement": 0.006,
+    "screw_grip": 0.016,
+    "preload_N": 300.0,
+    "preload_scatter": 0.25,
+    "spring_washer_stiffness_N_per_m": 1500000.0,
+    "settling_m": 6e-06,
+    "settling_after_retightening_m": 1e-06,
+    "pin_diameter": 0.004,
+    "pins": 2,
+    "pin_clearance_max": 2.4e-05,
+    "pin_position_tolerance": 1e-05,
+    "pad_coplanarity": 1.5e-05,
+    "friction": 0.2,
+    "handling_acceleration_g": 3.0,
+    "jig_half_mass_kg": 0.15,
+    "cover_plate_thickness": 0.004,
+    "cover_screw_circle": 0.036,
+    "bond_thickness": 5e-05,
+    "load_eccentricity_sigma": 0.0005,
+    "temperature_lag_between_halves_K": 1.0
+   },
+   "source": "this study: the basis fixes aluminium, guide pins and a metal-to-metal gap stop (REQ-MAG-006); every dimension here is an engineering assumption (E), settling of screw joints after VDI 2230 guide values (not opened: UNVERIFIED)"
+  },
+  "smallest safety factor accepted": {
+   "value": 2.0,
+   "source": "engineering choice; the basis asks for 'a safety factor' without a number"
+  },
+  "temperature cycle (K)": {
+   "value": 10.0,
+   "source": "validation plan S21 of the design basis"
+  },
+  "position tolerance of a bar, tier specified (m)": {
+   "value": 5e-05,
+   "source": "maser_magnet.md 4.2"
+  },
+  "upper end of the remanence band (T)": {
+   "value": 1.12,
+   "source": "mag_remanence_range_T where the basis holds it, otherwise the text of REQ-MAG-002"
+  }
+ },
+ "input_hashes": {
+  "studies/validation/S15_magnet_xa/xalib.py": "e0ae5926a4c49bb4f44f5730b90bebeb574cab1eddde433eecf7c80308243f99",
+  "studies/validation/S21_jig_mechanics/jiglib.py": "fa259dfefb93937e16181c7acdbbe3265fb09a5b2a1e627a528c126015b3d7d5",
+  "studies/validation/S21_jig_mechanics/run.py": "0eb26beb1ab0e90ec28244930e7383c99b6b787fd9f482910fa4401d0db3c8e6"
+ },
+ "validation": [
+  {
+   "name": "repulsion of the half-stacks (N) against the basis",
+   "reference": "mag_half_stack_repulsion_N (251 N by two methods)",
+   "value": 250.9840479233447,
+   "expected": 251.0,
+   "error": 6.355409026019947e-05,
+   "tolerance": 0.01,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "largest force on a bar (N) against the basis",
+   "reference": "mag_bar_force_N",
+   "value": 28.68070692598019,
+   "expected": 28.7,
+   "error": 0.0006722325442442531,
+   "tolerance": 0.01,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "sum of the axial forces on the bars of one half-stack against the force between the half-stacks (N)",
+   "reference": "the forces inside one half-stack cancel",
+   "value": 250.98404792334665,
+   "expected": 250.9840479233447,
+   "error": 7.813635834325348e-15,
+   "tolerance": 0.001,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "work to close the half-stacks from far away (J) against the basis",
+   "reference": "mag_closing_work_J (1.25 J)",
+   "value": 1.267333758448534,
+   "expected": 1.25,
+   "error": 0.013867006758827216,
+   "tolerance": 0.02,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "plane-strain finite elements, thick-walled cylinder under internal pressure: radial displacement at the bore (m)",
+   "reference": "Lame solution, plane strain",
+   "value": 2.8783769773786207e-07,
+   "expected": 2.8795550649354513e-07,
+   "error": 0.00040912138516683796,
+   "tolerance": 0.02,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "plane-strain finite elements, thick-walled cylinder under internal pressure: radial displacement at the rim (m)",
+   "reference": "Lame solution, plane strain",
+   "value": 1.2464396602482325e-07,
+   "expected": 1.246934825708185e-07,
+   "error": 0.0003971061275567459,
+   "tolerance": 0.02,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "body load on the bar with the largest torque, integrated over the bar: torque about its axis against the force table (N m)",
+   "reference": "force table of this study; 1,600 points",
+   "value": -0.2681534264564042,
+   "expected": -0.26832112716087975,
+   "error": 0.0006249999999999123,
+   "tolerance": 0.01,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "the same: in-plane force against the force table (N)",
+   "reference": "force table of this study",
+   "value": 13.175726293227209,
+   "expected": 13.175726293227175,
+   "error": 2.561587816677244e-15,
+   "tolerance": 0.01,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "largest bar displacement, coarse mesh against fine mesh (closed ring)",
+   "reference": "mesh halved",
+   "value": 5.79612939379639e-08,
+   "expected": 5.807526662054509e-08,
+   "error": 0.001962499515083948,
+   "tolerance": 0.05,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "axisymmetric plate elements, simply supported circular plate under uniform pressure: deflection at the centre (m)",
+   "reference": "Kirchhoff plate, closed form",
+   "value": 9.490390867773829e-06,
+   "expected": 9.490390993514154e-06,
+   "error": 1.3249224928359873e-08,
+   "tolerance": 0.02,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "joint model: tilt from the pad heights against the slope of the plane through the three pads, largest difference over all draws (rad)",
+   "reference": "plane through three points",
+   "value": 8.470329472543003e-22,
+   "expected": 0.0,
+   "error": 8.470329472543003e-22,
+   "tolerance": 1e-12,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "joint model: change of the gap through the cycle, median of the draws, against springs in series without scatter (m)",
+   "reference": "k_eff / k_pad x ((alpha_aluminium - alpha_screw) x 10 K x grip + settling): the aluminium grows more than the screw and the pads are pressed harder",
+   "value": 5.8276777980300404e-08,
+   "expected": 5.727549600081006e-08,
+   "error": 0.017481856106076856,
+   "tolerance": 0.1,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "offset bound: movement of the centre of a half-stack that is warmer by the lag and held at one pad (m)",
+   "reference": "uniform expansion about the held pad",
+   "value": 9.676e-07,
+   "expected": 9.675999999986251e-07,
+   "error": 1.420986183993899e-12,
+   "tolerance": 1e-06,
+   "relative": true,
+   "passed": true
+  }
+ ],
+ "requirements": [
+  {
+   "id": "REQ-MAG-006",
+   "quantity": "smallest safety factor of jig, closing screws, gap stop and pins against the force table (it is: joint stays closed)",
+   "value": 2.619850490030527,
+   "unit": "-",
+   "limit": 2.0,
+   "comparison": ">=",
+   "passed": true,
+   "note": "loads at the upper end of the remanence band; the limit is this study's choice"
+  },
+  {
+   "id": "REQ-MAG-006",
+   "quantity": "force between the half-stacks that the fixture must hold",
+   "value": 250.9840479233447,
+   "unit": "N",
+   "limit": 251.0,
+   "comparison": "info",
+   "passed": null,
+   "note": "closing work 1.27 J; about 112 mN m on each of three M4 screws at the final gap"
+  },
+  {
+   "id": "REQ-MAG-006",
+   "quantity": "largest movement of a bar in its pocket under the force table (ring with one slit)",
+   "value": 6.224966806720318e-08,
+   "unit": "m",
+   "limit": 5e-05,
+   "comparison": "info",
+   "passed": null,
+   "note": "against the position tolerance of the bars; it is constant and is removed by the shim"
+  },
+  {
+   "id": "REQ-MAG-006",
+   "quantity": "share of the builds in which the clamped joint stays closed through the cycle (reference joint)",
+   "value": 1.0,
+   "unit": "-",
+   "limit": 1.0,
+   "comparison": ">=",
+   "passed": true,
+   "note": "a joint that opens leaves the gap to the screws instead of the stop"
+  },
+  {
+   "id": "REQ-MAG-007",
+   "quantity": "tilt of the half-stacks as assembled, from pads coplanar within the stated tolerance",
+   "value": 0.00024390243902439024,
+   "unit": "rad",
+   "limit": 0.0003,
+   "comparison": "<=",
+   "passed": true,
+   "note": ""
+  },
+  {
+   "id": "REQ-MAG-007",
+   "quantity": "lateral offset as assembled, from pin clearance and pin position",
+   "value": 3.4e-05,
+   "unit": "m",
+   "limit": 5e-05,
+   "comparison": "<=",
+   "passed": true,
+   "note": ""
+  },
+  {
+   "id": "REQ-MAG-007",
+   "quantity": "change of tilt through the 10 K cycle after shimming, 99th percentile (reference joint)",
+   "value": 9.360281332523283e-07,
+   "unit": "rad",
+   "limit": 5e-05,
+   "comparison": "<=",
+   "passed": true,
+   "note": ""
+  },
+  {
+   "id": "REQ-MAG-007",
+   "quantity": "change of lateral offset through the cycle, upper bound for a temperature lag between the half-stacks",
+   "value": 9.676e-07,
+   "unit": "m",
+   "limit": 1.5e-05,
+   "comparison": "<=",
+   "passed": true,
+   "note": "the joint does not slip (see the safety factors); the bound lets two pads slide by the differential expansion"
+  },
+  {
+   "id": "REQ-MAG-007",
+   "quantity": "spread that the movements of the registration through the cycle add over the diamond",
+   "value": 5.683352438043624e-08,
+   "unit": "T",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": ""
+  }
+ ],
+ "bench_predictions": [],
+ "risks": [],
+ "change_requests": [],
+ "outputs": {
+  "force_table": {
+   "half_stack_repulsion_N": 250.9840479233447,
+   "bar_force_N": [
+    [
+     -24.340346445013346,
+     -9.882803837714827e-14,
+     8.348492149385907
+    ],
+    [
+     -15.946887901423107,
+     12.542671336423604,
+     8.377186918231619
+    ],
+    [
+     -11.96936463273105,
+     15.831332475122924,
+     8.479165639512816
+    ],
+    [
+     -2.469671602639556e-14,
+     27.39932391645771,
+     8.477027704036155
+    ],
+    [
+     11.969364632731123,
+     15.83133247512293,
+     8.479165639512807
+    ],
+    [
+     15.946887901423024,
+     12.542671336423602,
+     8.377186918231653
+    ],
+    [
+     24.340346445013417,
+     -8.856569720227386e-15,
+     8.34849214938596
+    ],
+    [
+     15.946887901423072,
+     -12.542671336423568,
+     8.377186918231637
+    ],
+    [
+     11.96936463273108,
+     -15.831332475122954,
+     8.4791656395128
+    ],
+    [
+     2.12080795430219e-14,
+     -27.399323916457593,
+     8.477027704036123
+    ],
+    [
+     -11.969364632730832,
+     -15.831332475123162,
+     8.479165639512786
+    ],
+    [
+     -15.946887901423462,
+     -12.54267133642343,
+     8.377186918231569
+    ],
+    [
+     -17.982601043025102,
+     2.2776385608818707e-14,
+     11.648197222508804
+    ],
+    [
+     -6.398201413795671,
+     7.999676902684451,
+     11.167272487696463
+    ],
+    [
+     -12.965447673804013,
+     2.3445532563554567,
+     8.796380121527772
+    ],
+    [
+     -7.048075414799282,
+     15.508150185458208,
+     6.682553085201859
+    ],
+    [
+     0.9983298026948378,
+     8.190996773621379,
+     5.0065951907007396
+    ],
+    [
+     -0.998329802695141,
+     8.190996773621409,
+     5.006595190700717
+    ],
+    [
+     7.048075414799271,
+     15.508150185458186,
+     6.682553085201879
+    ],
+    [
+     12.965447673804052,
+     2.3445532563554683,
+     8.796380121527758
+    ],
+    [
+     6.398201413795896,
+     7.9996769026844685,
+     11.167272487696476
+    ],
+    [
+     17.98260104302483,
+     1.377942356571571e-14,
+     11.648197222508779
+    ],
+    [
+     6.398201413795805,
+     -7.999676902684443,
+     11.167272487696467
+    ],
+    [
+     12.965447673804027,
+     -2.344553256355559,
+     8.796380121527774
+    ],
+    [
+     7.048075414799305,
+     -15.508150185458152,
+     6.6825530852018895
+    ],
+    [
+     -0.998329802694654,
+     -8.190996773621382,
+     5.0065951907007005
+    ],
+    [
+     0.998329802695061,
+     -8.190996773621494,
+     5.006595190700699
+    ],
+    [
+     -7.048075414799443,
+     -15.508150185458003,
+     6.682553085201852
+    ],
+    [
+     -12.965447673803933,
+     -2.344553256355528,
+     8.796380121527763
+    ],
+    [
+     -6.398201413795787,
+     -7.999676902684592,
+     11.16727248769644
+    ]
+   ],
+   "bar_torque_about_centre_Nm": [
+    [
+     -9.824046940932986e-18,
+     0.14613909139291942,
+     2.2370471670975583e-16
+    ],
+    [
+     -0.08103340040125773,
+     0.06804782232463076,
+     0.02131516855384828
+    ],
+    [
+     -0.028140301276001027,
+     -0.02598359334352039,
+     0.02356536638676253
+    ],
+    [
+     0.035241575055507866,
+     -1.0386508581645363e-16,
+     -1.9388936210719637e-16
+    ],
+    [
+     -0.028140301276001204,
+     0.025983593343520857,
+     -0.023565366386762283
+    ],
+    [
+     -0.08103340040125775,
+     -0.0680478223246306,
+     -0.021315168553847897
+    ],
+    [
+     -7.998489769274995e-17,
+     -0.14613909139291922,
+     8.735080208119176e-17
+    ],
+    [
+     0.08103340040125803,
+     -0.06804782232463086,
+     0.021315168553848258
+    ],
+    [
+     0.02814030127600075,
+     0.025983593343520336,
+     0.023565366386762737
+    ],
+    [
+     -0.03524157505550782,
+     2.224547409250698e-17,
+     -2.7767150850248736e-16
+    ],
+    [
+     0.02814030127600096,
+     -0.025983593343520437,
+     -0.02356536638676268
+    ],
+    [
+     0.08103340040125778,
+     0.0680478223246305,
+     -0.02131516855384879
+    ],
+    [
+     1.6500148872954567e-17,
+     0.03461398135550262,
+     -3.970363708114086e-17
+    ],
+    [
+     -0.015637664769478286,
+     0.020714475604576794,
+     0.13435486480810396
+    ],
+    [
+     -0.019850321443856078,
+     0.0011559084734173424,
+     0.2683211271608793
+    ],
+    [
+     0.003011388318280349,
+     -0.011743627445795176,
+     0.20315541793784397
+    ],
+    [
+     0.015414055638728412,
+     -0.010532370547516256,
+     0.07770783780780412
+    ],
+    [
+     0.015414055638728438,
+     0.010532370547516288,
+     -0.0777078378078041
+    ],
+    [
+     0.0030113883182802392,
+     0.011743627445795263,
+     -0.20315541793784433
+    ],
+    [
+     -0.019850321443855973,
+     -0.0011559084734174014,
+     -0.26832112716087975
+    ],
+    [
+     -0.01563766476947827,
+     -0.02071447560457672,
+     -0.13435486480810377
+    ],
+    [
+     -1.0843927548986367e-17,
+     -0.03461398135550239,
+     4.3834907932475704e-17
+    ],
+    [
+     0.01563766476947833,
+     -0.02071447560457654,
+     0.13435486480810438
+    ],
+    [
+     0.019850321443855973,
+     -0.001155908473417339,
+     0.26832112716087875
+    ],
+    [
+     -0.0030113883182802965,
+     0.011743627445795199,
+     0.20315541793784356
+    ],
+    [
+     -0.01541405563872839,
+     0.010532370547516328,
+     0.077707837807804
+    ],
+    [
+     -0.015414055638728514,
+     -0.010532370547516209,
+     -0.07770783780780391
+    ],
+    [
+     -0.0030113883182800987,
+     -0.011743627445795117,
+     -0.2031554179378437
+    ],
+    [
+     0.01985032144385592,
+     0.0011559084734174357,
+     -0.26832112716087847
+    ],
+    [
+     0.015637664769478223,
+     0.020714475604576774,
+     -0.13435486480810369
+    ]
+   ],
+   "bar_centre_m": [
+    [
+     0.018162,
+     0.0,
+     0.0182395
+    ],
+    [
+     0.015728753383532978,
+     0.009080999999999999,
+     0.0182395
+    ],
+    [
+     0.009081000000000002,
+     0.015728753383532974,
+     0.0182395
+    ],
+    [
+     1.1121017583057115e-18,
+     0.018162,
+     0.0182395
+    ],
+    [
+     -0.009080999999999997,
+     0.015728753383532978,
+     0.0182395
+    ],
+    [
+     -0.015728753383532978,
+     0.009080999999999999,
+     0.0182395
+    ],
+    [
+     -0.018162,
+     2.224203516611423e-18,
+     0.0182395
+    ],
+    [
+     -0.015728753383532978,
+     -0.009080999999999995,
+     0.0182395
+    ],
+    [
+     -0.00908100000000001,
+     -0.015728753383532974,
+     0.0182395
+    ],
+    [
+     -3.336305274917134e-18,
+     -0.018162,
+     0.0182395
+    ],
+    [
+     0.009081000000000002,
+     -0.015728753383532974,
+     0.0182395
+    ],
+    [
+     0.01572875338353297,
+     -0.00908100000000001,
+     0.0182395
+    ],
+    [
+     0.029658,
+     0.0,
+     0.0182395
+    ],
+    [
+     0.027869403747268474,
+     0.010143633410752683,
+     0.0182395
+    ],
+    [
+     0.02271934609402265,
+     0.019063794928083383,
+     0.0182395
+    ],
+    [
+     0.014829000000000004,
+     0.02568458142543888,
+     0.0182395
+    ],
+    [
+     0.0051500576532458224,
+     0.029207428338836067,
+     0.0182395
+    ],
+    [
+     -0.005150057653245819,
+     0.029207428338836067,
+     0.0182395
+    ],
+    [
+     -0.014828999999999993,
+     0.025684581425438884,
+     0.0182395
+    ],
+    [
+     -0.022719346094022645,
+     0.019063794928083386,
+     0.0182395
+    ],
+    [
+     -0.02786940374726847,
+     0.010143633410752688,
+     0.0182395
+    ],
+    [
+     -0.029658,
+     3.63205747691122e-18,
+     0.0182395
+    ],
+    [
+     -0.027869403747268474,
+     -0.010143633410752681,
+     0.0182395
+    ],
+    [
+     -0.02271934609402266,
+     -0.019063794928083373,
+     0.0182395
+    ],
+    [
+     -0.014829000000000014,
+     -0.025684581425438877,
+     0.0182395
+    ],
+    [
+     -0.00515005765324582,
+     -0.029207428338836067,
+     0.0182395
+    ],
+    [
+     0.005150057653245809,
+     -0.029207428338836067,
+     0.0182395
+    ],
+    [
+     0.014828999999999981,
+     -0.025684581425438894,
+     0.0182395
+    ],
+    [
+     0.022719346094022645,
+     -0.01906379492808339,
+     0.0182395
+    ],
+    [
+     0.027869403747268474,
+     -0.01014363341075268,
+     0.0182395
+    ]
+   ],
+   "bar_layer": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "closing_curve": {
+    "gap_m": [
+     0.000479,
+     0.001,
+     0.002,
+     0.0035,
+     0.005,
+     0.0075,
+     0.01,
+     0.015,
+     0.02,
+     0.03,
+     0.04
+    ],
+    "force_N": [
+     250.9840479233447,
+     204.0664257804411,
+     149.73282754465077,
+     105.17797559649736,
+     79.67867907988203,
+     54.79191374905575,
+     39.756244971027314,
+     22.279309332724733,
+     12.965536454741503,
+     4.715337681601787,
+     1.8619064274063903
+    ]
+   },
+   "closing_work_J": 1.267333758448534,
+   "lateral_force_per_offset_N_per_m": 69556.4887355657,
+   "torque_per_tilt_Nm_per_rad": -39.65678952431273,
+   "lateral_load_on_the_joint_N": 20.812094436778285
+  },
+  "cross_section": {
+   "closed ring, coarse mesh": {
+    "points": 12682,
+    "triangles": 24832,
+    "bar_area_error": 1.1102230246251565e-16,
+    "largest_bar_displacement_m": 5.79612939379639e-08,
+    "largest_bar_rotation_rad": 2.4686378791586694e-06,
+    "stress_aluminium_p999_Pa": 278399.87350731966,
+    "stress_bar_max_Pa": 337193.1813017787,
+    "support_reaction_N_per_m": 6.392733064390223e-09,
+    "field": {
+     "centre_field_T": 1.0104930731058559e-07,
+     "spread_T": 8.106645107615783e-07,
+     "spread_nominal_T": 8.105724383334687e-07,
+     "added_spread_T": 5.717865486630419e-10
+    },
+    "field_change_through_the_cycle_T": 2.7445754335826017e-12
+   },
+   "closed ring": {
+    "points": 50684,
+    "triangles": 100304,
+    "bar_area_error": 1.1102230246251565e-16,
+    "largest_bar_displacement_m": 5.807526662054509e-08,
+    "largest_bar_rotation_rad": 2.4491070388494172e-06,
+    "stress_aluminium_p999_Pa": 283544.67626233073,
+    "stress_bar_max_Pa": 354535.7103200482,
+    "support_reaction_N_per_m": 1.5147297375620518e-08,
+    "field": {
+     "centre_field_T": 9.67038074617399e-08,
+     "spread_T": 8.106899201435202e-07,
+     "spread_nominal_T": 8.105724383334687e-07,
+     "added_spread_T": 6.382637181463553e-10
+    },
+    "field_change_through_the_cycle_T": 3.063665847102506e-12
+   },
+   "ring with one slit": {
+    "points": 50648,
+    "triangles": 100156,
+    "bar_area_error": 1.1102230246251565e-16,
+    "largest_bar_displacement_m": 6.224966806720318e-08,
+    "largest_bar_rotation_rad": 2.6939922305810967e-06,
+    "stress_aluminium_p999_Pa": 286716.5492552222,
+    "stress_bar_max_Pa": 955605.1827086924,
+    "support_reaction_N_per_m": 2.8861113610532887e-08,
+    "field": {
+     "centre_field_T": 8.471857515512937e-08,
+     "spread_T": 8.106768648827523e-07,
+     "spread_nominal_T": 8.105724383334687e-07,
+     "added_spread_T": 1.0776233883306983e-09
+    },
+    "field_change_through_the_cycle_T": 5.172592263987352e-12
+   }
+  },
+  "cover_plate": {
+   "4 mm plate, screws on the rim": {
+    "axial_shift_inner_layer_m": 1.7803209070154657e-05,
+    "axial_shift_outer_layer_m": 6.347033359093018e-06,
+    "field": {
+     "centre_field_T": -0.0005059241496274125,
+     "spread_T": 1.220919387918583e-06,
+     "spread_nominal_T": 8.105724383334687e-07,
+     "added_spread_T": 1.5632369361306005e-06
+    }
+   },
+   "6 mm plate, screws on the rim": {
+    "axial_shift_inner_layer_m": 5.275025338232166e-06,
+    "axial_shift_outer_layer_m": 1.8806025755091519e-06,
+    "field": {
+     "centre_field_T": -0.000149905185487631,
+     "spread_T": 6.280865418183441e-07,
+     "spread_nominal_T": 8.105724383334687e-07,
+     "added_spread_T": 4.6323740488984243e-07
+    }
+   },
+   "8 mm plate, screws on the rim": {
+    "axial_shift_inner_layer_m": 2.225401133769332e-06,
+    "axial_shift_outer_layer_m": 7.933791698866272e-07,
+    "field": {
+     "centre_field_T": -6.324141416275131e-05,
+     "spread_T": 7.028011893693105e-07,
+     "spread_nominal_T": 8.105724383334687e-07,
+     "added_spread_T": 1.9543391269800451e-07
+    }
+   },
+   "4 mm plate, screws on the rim and between the layers": {
+    "axial_shift_inner_layer_m": 1.8354155057442969e-07,
+    "axial_shift_outer_layer_m": 1.866266379440007e-09,
+    "field": {
+     "centre_field_T": -4.712418776753324e-06,
+     "spread_T": 8.008653690048005e-07,
+     "spread_nominal_T": 8.105724383334687e-07,
+     "added_spread_T": 1.5419466811993732e-08
+    }
+   }
+  },
+  "bond": {
+   "shear_stress_Pa": 11555.751212806354,
+   "slip_m": 5.252614187639252e-10,
+   "slip_after_creep_m": 1.5757842562917756e-09,
+   "side_pressure_Pa": 108727.47585895917,
+   "side_squeeze_after_creep_m": 5.436373792947959e-09,
+   "field": {
+    "centre_field_T": -5.2811751027892484e-08,
+    "spread_T": 8.104774193610187e-07,
+    "spread_nominal_T": 8.105724383334687e-07,
+    "added_spread_T": 1.4954406878160586e-10
+   }
+  },
+  "bars_seated_on_the_cover_plate": {
+   "gap_growth_per_K_m": 7.632000000000001e-07,
+   "field": {
+    "centre_field_T": -0.00012789166522164663,
+    "spread_T": 6.44296280332788e-07,
+    "spread_nominal_T": 8.105724383334687e-07,
+    "added_spread_T": 3.621304828717972e-07
+   }
+  },
+  "sensitivity": {
+   "tilt_T_per_rad": 0.02192086037667979,
+   "offset_T_per_m": 0.054775079820485136,
+   "gap_T_per_m": -16.757295270874994
+  },
+  "joint": {
+   "titanium screws with spring washers, retightened": {
+    "preload_change_per_screw_N": 3.4540648144062818,
+    "preload_lost_by_settling_N": 1.4391936726692838,
+    "preload_lost_without_retightening_N": 8.635162036015704,
+    "least_pad_force_N": {
+     "median": 167.2674879850033,
+     "p1": 135.51887767282506,
+     "min": 130.11653331956472
+    },
+    "joint_open_fraction": 0.0,
+    "tilt_change_rad": {
+     "median": 3.0687036311078846e-07,
+     "p99": 9.360281332523283e-07,
+     "max": 1.8052030688030887e-06
+    },
+    "gap_change_m": {
+     "median": 5.8276777980300404e-08,
+     "p99": 8.09488794612056e-08
+    },
+    "tilt_against_plane_fit_largest_difference_rad": 8.470329472543003e-22,
+    "slip_safety_factor": {
+     "median": 4.822219748035018,
+     "p1": 3.9069266599139088
+    },
+    "screw_stress_safety_factor": 19.220032140220912
+   },
+   "titanium screws without washers, retightened": {
+    "preload_change_per_screw_N": 86.35802742138162,
+    "preload_lost_by_settling_N": 35.98251142557567,
+    "preload_lost_without_retightening_N": 215.89506855345405,
+    "least_pad_force_N": {
+     "median": 50.20377383864659,
+     "p1": 5.040599860780949,
+     "min": -18.50710849155962
+    },
+    "joint_open_fraction": 0.00305,
+    "tilt_change_rad": {
+     "median": 4.089263801428477e-06,
+     "p99": 1.0782539714004152e-05,
+     "max": 1.5863302624900207e-05
+    },
+    "gap_change_m": {
+     "median": 1.4444706760169608e-06,
+     "p99": 1.690825207071312e-06
+    },
+    "tilt_against_plane_fit_largest_difference_rad": 8.470329472543003e-21,
+    "slip_safety_factor": {
+     "median": 1.4473442062590838,
+     "p1": 0.14531742231209774
+    },
+    "screw_stress_safety_factor": 14.869986224110638
+   },
+   "titanium screws without washers, not retightened": {
+    "preload_change_per_screw_N": 86.31606078108814,
+    "preload_lost_by_settling_N": 215.79015195272035,
+    "preload_lost_without_retightening_N": 215.79015195272035,
+    "least_pad_force_N": {
+     "median": -131.58710846260266,
+     "p1": -204.35487567627342,
+     "min": -238.42290073452327
+    },
+    "joint_open_fraction": 0.99985,
+    "tilt_change_rad": {
+     "median": 1.0070155552676473e-05,
+     "p99": 2.6142228112108573e-05,
+     "max": 3.647459224142418e-05
+    },
+    "gap_change_m": {
+     "median": 3.5676145295106736e-06,
+     "p99": 4.182829924418921e-06
+    },
+    "tilt_against_plane_fit_largest_difference_rad": 2.0328790734103208e-20,
+    "slip_safety_factor": {
+     "median": -3.7935761495508293,
+     "p1": -5.891426534615733
+    },
+    "screw_stress_safety_factor": 14.855792447056151
+   },
+   "brass screws without washers, retightened": {
+    "preload_change_per_screw_N": 24.519524326933116,
+    "preload_lost_by_settling_N": 33.31457109637651,
+    "preload_lost_without_retightening_N": 199.88742657825912,
+    "least_pad_force_N": {
+     "median": 114.31564260350514,
+     "p1": 78.85999983717517,
+     "min": 68.83666799181442
+    },
+    "joint_open_fraction": 0.0,
+    "tilt_change_rad": {
+     "median": 2.0370316568003028e-06,
+     "p99": 5.257009811123024e-06,
+     "max": 7.905265485792392e-06
+    },
+    "gap_change_m": {
+     "median": 6.815633201668821e-07,
+     "p99": 8.073765028338547e-07
+    },
+    "tilt_against_plane_fit_largest_difference_rad": 4.235164736271502e-21,
+    "slip_safety_factor": {
+     "median": 3.2956503138336104,
+     "p1": 2.2734857390753618
+    },
+    "screw_stress_safety_factor": 5.396229577448762
+   },
+   "brass screws with spring washers, not retightened": {
+    "preload_change_per_screw_N": 1.0567467613439931,
+    "preload_lost_by_settling_N": 8.614783380521683,
+    "preload_lost_without_retightening_N": 8.614783380521683,
+    "least_pad_force_N": {
+     "median": 162.89162026510274,
+     "p1": 130.69201468388025,
+     "min": 124.78872148070563
+    },
+    "joint_open_fraction": 0.0,
+    "tilt_change_rad": {
+     "median": 6.141067639647148e-07,
+     "p99": 1.8530060331752565e-06,
+     "max": 3.7262524404297355e-06
+    },
+    "gap_change_m": {
+     "median": 1.1516083041358411e-07,
+     "p99": 1.5948096756287236e-07
+    },
+    "tilt_against_plane_fit_largest_difference_rad": 1.6940658945086007e-21,
+    "slip_safety_factor": {
+     "median": 4.696066148265616,
+     "p1": 3.767771141368453
+    },
+    "screw_stress_safety_factor": 5.833663743979649
+   }
+  },
+  "as_assembled": {
+   "tilt_rad": 0.00024390243902439024,
+   "offset_m": 3.4e-05
+  },
+  "offset_change_bound_m": 9.676e-07,
+  "polymer_in_the_load_path": {
+   "pad_stress_Pa": 3455888.9886935856,
+   "creep_of_a_pad_column_m": 1.5359506616415936e-05,
+   "tilt_if_the_pads_differ_by_a_fifth_rad": 4.9949615012734755e-05,
+   "jig_of_peek_gap_growth_per_K_m": 2.4479999999999997e-06
+  },
+  "safety_factors": {
+   "screw_tension_while_closing": 56.52557583085927,
+   "screw_tension_clamped": 19.220032140220912,
+   "thread_in_aluminium": 18.274459392247792,
+   "pad_bearing": 63.848171407142424,
+   "joint_stays_closed": 2.619850490030527,
+   "joint_does_not_slip": 3.9069266599139088,
+   "pins_in_shear_at_the_full_lateral_load": 581.3399350199144,
+   "bar_bending": 55.638031401525566,
+   "web_stress": 962.6231925465773
+  },
+  "closing_torque_per_screw_Nm": 0.11213952959221286
+ },
+ "figures": [
+  "fig_jig_loads.png",
+  "fig_joint.png"
+ ],
+ "notes": [
+  "Every number is from a model. Nothing has been built or measured. The dimensions of the reference jig are assumptions of this study."
+ ],
+ "status": "pass",
+ "basis_sha256": "288b817fcc579c3d9979b1543ba9138dc4de7fd2c3c3aa8344803678d3fc24e5",
+ "versions": {
+  "python": "3.13.17",
+  "numpy": "2.4.3",
+  "scipy": "1.17.1",
+  "skfem": "13.0.0",
+  "nv_maser": "2.0.0.dev0"
+ },
+ "machine": "local",
+ "runtime_s": 80.2,
+ "command": "python studies/validation/S21_jig_mechanics/run.py"
+}
