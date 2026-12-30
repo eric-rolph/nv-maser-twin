@@ -38,7 +38,7 @@ def test_the_fit_does_not_depend_on_the_unit_of_the_signal(amplitude: float) -> 
 
     assert fit.converged
     assert fit.t2_s == pytest.approx(0.039, rel=1e-6)
-    assert fit.s0 == pytest.approx(amplitude, rel=1e-6)
+    assert fit.s0 == pytest.approx(amplitude, rel=1e-6, abs=0)
     assert fit.residuals_rms < 1e-6 * amplitude
 
 
@@ -80,7 +80,7 @@ def test_two_pools_are_separated_and_ordered() -> None:
     noisy = y + np.random.default_rng(5).normal(0.0, 0.003, y.size)
     plain, scaled = rx.fit_t2_biexponential(noisy, t), rx.fit_t2_biexponential(2.5e-9 * noisy, t)
     assert scaled.t2_long_s == pytest.approx(plain.t2_long_s, rel=1e-5)
-    assert scaled.s0 == pytest.approx(2.5e-9 * plain.s0, rel=1e-5)
+    assert scaled.s0 == pytest.approx(2.5e-9 * plain.s0, rel=1e-5, abs=0)
     assert scaled.aic == pytest.approx(plain.aic, abs=1e-3), "the criterion is computed on the scaled data"
 
 
@@ -106,7 +106,7 @@ def test_a_saturation_recovery_curve_gives_back_t1() -> None:
 
     assert fit.converged
     assert fit.t1_s == pytest.approx(0.171, rel=1e-5)
-    assert fit.amplitude == pytest.approx(7.5e-9, rel=1e-5)
+    assert fit.amplitude == pytest.approx(7.5e-9, rel=1e-5, abs=0)
     assert fit.r_squared == pytest.approx(1.0, abs=1e-9)
 
 

@@ -269,13 +269,13 @@ def test_the_derated_snr_is_the_snr_times_the_derating_of_the_basis() -> None:
     derating = basis.value("perf_derating_fraction")
     for point in ref.operating_points(FIRST):
         assert point["snr_per_root_second_derated"] == pytest.approx(
-            point["snr_per_root_second"] * derating, rel=1e-12
+            point["snr_per_root_second"] * derating, rel=1e-12, abs=0
         )
         assert point["snr_per_root_second"] == pytest.approx(
-            point["snr_per_root_second_rectangular_pulses"] * point["tank_shape_factor"], rel=1e-12
+            point["snr_per_root_second_rectangular_pulses"] * point["tank_shape_factor"], rel=1e-12, abs=0
         )
         assert point["time_to_snr20_s"] == pytest.approx(
-            (20.0 / point["snr_per_root_second_derated"]) ** 2, rel=1e-12
+            (20.0 / point["snr_per_root_second_derated"]) ** 2, rel=1e-12, abs=0
         )
 
 

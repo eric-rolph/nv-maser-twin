@@ -37,12 +37,12 @@ def test_the_equilibrium_magnetisation_is_the_curie_law() -> None:
     """Water at 37 C: 6.64e28 protons per m3, 3.086e-3 A/m per tesla (panel record: V1)."""
     stored = ref.panel("s01_validate")["V1_m0"]
 
-    assert tissue.proton_density_water(37.0) == pytest.approx(stored["n_h_per_m3"], rel=1e-12)
+    assert tissue.proton_density_water(37.0) == pytest.approx(stored["n_h_per_m3"], rel=1e-12, abs=0)
     assert tissue.m0_per_tesla(310.15) == pytest.approx(stored["m0_per_tesla_water_310K"], rel=1e-7)
     # independent arithmetic: n mu^2 / (k T) with mu = gamma hbar / 2
     mu = GAMMA * constants.HBAR_J_S / 2
     expected = tissue.proton_density_water(37.0) * mu**2 / (constants.BOLTZMANN_J_PER_K * 310.15)
-    assert tissue.m0_per_tesla(310.15) == pytest.approx(expected, rel=1e-12)
+    assert tissue.m0_per_tesla(310.15) == pytest.approx(expected, rel=1e-12, abs=0)
     assert tissue.m0_per_tesla(300.0, n_h=1e28) == pytest.approx(1e28 * mu**2 / (constants.BOLTZMANN_J_PER_K * 300.0))
 
 
@@ -76,7 +76,7 @@ def test_the_loop_field_is_the_closed_form_on_the_axis() -> None:
     z = np.linspace(1e-3, 0.05, 9)
     on_axis = loop_fields(np.stack([0 * z, 0 * z, z], 1), a, (0, 0, 0))[:, 2]
 
-    assert on_axis == pytest.approx(MU0 * a * a / (2 * (a * a + z * z) ** 1.5), rel=1e-12)
+    assert on_axis == pytest.approx(MU0 * a * a / (2 * (a * a + z * z) ** 1.5), rel=1e-12, abs=0)
 
 
 def test_the_loop_field_off_the_axis_agrees_with_an_independent_code_and_with_its_potential() -> None:
@@ -132,7 +132,7 @@ def test_the_block_field_on_the_axis_is_the_closed_form() -> None:
 
         return br / math.pi * (f(d) - f(d + lc))
 
-    assert field == pytest.approx([on_axis(d) for d in z], rel=1e-12)
+    assert field == pytest.approx([on_axis(d) for d in z], rel=1e-12, abs=0)
 
 
 # ── conductor losses ──────────────────────────────────────────────────────────
@@ -188,7 +188,7 @@ def test_the_tissue_loss_of_a_small_loop_is_the_dipole_result() -> None:
     a, h = 0.002, 0.02
     numeric = Coil([(0, 0, -h, a, 1.0)], ("solid", 0.2e-3)).body_integral(0.0)
 
-    assert numeric == pytest.approx((MU0 * a * a / 4) ** 2 * np.pi / (2 * h), rel=0.015)
+    assert numeric == pytest.approx((MU0 * a * a / 4) ** 2 * np.pi / (2 * h), rel=0.015, abs=0)
 
 
 def test_the_tissue_loss_of_a_loop_on_the_surface_tends_to_the_literature_value() -> None:
@@ -224,7 +224,7 @@ def test_the_mutual_inductance_is_the_neumann_integral() -> None:
         + 2 * mutual
     )
 
-    assert pair.inductance() == pytest.approx(expected, rel=1e-9)
+    assert pair.inductance() == pytest.approx(expected, rel=1e-9, abs=0)
     assert pair.inductance() == pair.inductance(), "the cached value is returned"
 
 
@@ -237,7 +237,7 @@ def test_the_mutual_inductance_of_coaxial_loops_is_maxwells_formula() -> None:
     two = Coil([(0, 0, d, a2, 1.0)], ("solid", 1e-3)).inductance()
     both = Coil([(0, 0, 0, a1, 1.0), (0, 0, d, a2, 1.0)], ("solid", 1e-3)).inductance()
 
-    assert (both - one - two) / 2 == pytest.approx(maxwell, rel=1e-6)
+    assert (both - one - two) / 2 == pytest.approx(maxwell, rel=1e-6, abs=0)
 
 
 def test_a_shield_plane_is_an_image_coil() -> None:
@@ -247,7 +247,7 @@ def test_a_shield_plane_is_an_image_coil() -> None:
     image = spiral_coil(0.009, 0.018, 5, 2 * -0.0057 + 0.0012, ("solid", 1e-3), sign=-1.0)
     points = np.array([[0.0, 0.0, 0.01], [0.004, -0.003, 0.02]])
 
-    assert coil.b1(points) == pytest.approx(free.b1(points) + image.b1(points), rel=1e-12)
+    assert coil.b1(points) == pytest.approx(free.b1(points) + image.b1(points), rel=1e-12, abs=0)
     assert len(coil.loops()) == 10 and len(coil.loops(images=False)) == 5
     assert coil.inductance() < free.inductance(), "the image lowers the inductance"
     assert free.r_shield(2.7e6) == 0.0 and coil.r_shield(2.7e6) > 0.0
@@ -276,7 +276,7 @@ def test_litz_wire_has_strand_and_bundle_terms() -> None:
     r_strand, r_prox = litz.r_conductor(2.67e6)
     length = sum(2 * np.pi * r for r in radii)
 
-    assert r_strand == pytest.approx(length * wire_skin_prox(63.3e-6, 2.67e6)[0] / 195, rel=1e-12)
+    assert r_strand == pytest.approx(length * wire_skin_prox(63.3e-6, 2.67e6)[0] / 195, rel=1e-12, abs=0)
     assert r_prox > r_strand, "at 2.67 MHz the proximity loss inside the bundle dominates"
     assert litz._wire_radius() == 0.5e-3
 

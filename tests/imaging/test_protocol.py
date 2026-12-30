@@ -61,7 +61,7 @@ def test_a_head_without_a_protocol_reports_no_snr_and_keeps_its_fields() -> None
     assert not point["feasible"] and not point["zero_signal"]
     assert point["snr_per_root_second"] == 0.0 and math.isinf(point["time_to_snr20_s"])
     assert point["pulse_180_s"] is None and point["echo_count"] is None
-    assert point["b0_T"] == pytest.approx(ref.stations(ref.first_build(), "b0_T")[1], rel=1e-12)
+    assert point["b0_T"] == pytest.approx(ref.stations(ref.first_build(), "b0_T")[1], rel=1e-12, abs=0)
     assert point["b1_perp_T_per_A"] > 0 and point["q"] > 0
 
 

@@ -38,9 +38,9 @@ def test_the_plate_is_built_from_the_keys_of_the_basis() -> None:
     assert plate.joint_m == basis.value("plate_joint_nominal_m")
     assert plate.remanence_T == basis.value("plate_remanence_T")
     assert plate.face_to_skin_m == basis.value("plate_face_to_skin_m")
-    assert plate.pitch_m == pytest.approx(basis.value("plate_pitch_m"), rel=1e-12)
+    assert plate.pitch_m == pytest.approx(basis.value("plate_pitch_m"), rel=1e-12, abs=0)
     assert plate.outline_m == pytest.approx(basis.value("plate_outline_m"), rel=1e-9)
-    assert plate.mass_kg == pytest.approx(basis.value("plate_mass_kg"), rel=1e-12)
+    assert plate.mass_kg == pytest.approx(basis.value("plate_mass_kg"), rel=1e-12, abs=0)
     assert plate.mass_kg <= basis.requirement("REQ-PLT-001").limit("plate_mass_max_kg")
 
 
@@ -77,7 +77,7 @@ def test_b0_is_parallel_to_the_skin_on_the_axis_and_even_across() -> None:
     assert np.all(on_axis[:, 0] < 0)
     assert np.abs(on_axis[:, 1:]).max() < 1e-12 * np.abs(on_axis[:, 0]).min()
     left, right = plate.b0([[0.004, 0.007, 0.01]]), plate.b0([[0.004, -0.007, 0.01]])
-    assert np.linalg.norm(left) == pytest.approx(np.linalg.norm(right), rel=1e-12)
+    assert np.linalg.norm(left) == pytest.approx(np.linalg.norm(right), rel=1e-12, abs=0)
 
 
 @pytest.mark.parametrize("cubes_along_b0", [6, 8])
@@ -130,7 +130,7 @@ def test_joints_and_remanence_move_the_field_as_c1_found() -> None:
 
     assert wide[1] / nominal[1] - 1 == pytest.approx(stored["joint_0p10_mm"]["b0_rel_change_at_10mm"], rel=1e-6)
     assert weak * 1e3 == pytest.approx(stored["br_1p42_T"]["b0_mT"], rel=1e-9)
-    assert weak / nominal == pytest.approx(1.42 / 1.45, rel=1e-12), "the field is linear in the remanence"
+    assert weak / nominal == pytest.approx(1.42 / 1.45, rel=1e-12, abs=0), "the field is linear in the remanence"
 
 
 def test_a_plate_from_a_list_of_cubes_is_the_same_magnet() -> None:
@@ -141,7 +141,9 @@ def test_a_plate_from_a_list_of_cubes_is_the_same_magnet() -> None:
     listed = plate_from_cubes(cubes, plate.cube_edge_m, plate.remanence_T)
     point = [[0.003, -0.002, 0.012]]
 
-    assert np.atleast_2d(listed.getB(point)) == pytest.approx(plate.b0(point), rel=1e-12)
+    # every component within 1e-12 of the magnitude of the field (the small ones are sums that cancel)
+    field = plate.b0(point)
+    assert np.atleast_2d(listed.getB(point)) == pytest.approx(field, rel=1e-12, abs=1e-12 * np.linalg.norm(field))
 
 
 def test_the_joint_between_chains_can_differ_from_the_joint_inside_a_chain() -> None:
