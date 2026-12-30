@@ -14,8 +14,11 @@ re-issue DB-2026-12-29-R1:
      conductor-resolved ring solver of S03 (skin and proximity effect solved, not estimated): solid wire
      and Litz, free, inside a copper can, and wound as two opposed halves that need no can
   E  what the limit is worth: SNR against front-end loss
+  F  the stability margin of the first stage with its feedback (REQ-RCV-010): return ratio of the
+     transistor pair, phase margin and distance from the critical point, over the spread of the coil,
+     the card, the feedback capacitors and the transistors
 
-Run:   python studies/design_basis/update_2/electrical/s2_front_end_loss/run.py            about 3 min, one thread
+Run:   python studies/design_basis/update_2/electrical/s2_front_end_loss/run.py            about 4 min, one thread
        python studies/design_basis/update_2/electrical/s2_front_end_loss/run.py --quick    under a minute
        python studies/design_basis/update_2/electrical/s2_front_end_loss/run.py --check    full run compared with results.json
 Nothing here has been built or measured.
@@ -45,6 +48,7 @@ _, s04_src = cm.use_study("S04_txrx_chain", ("circuit.py", "frontend.py", "parts
 rec.source("study S04 (circuit and noise solver, front-end, parts)", s04_src)
 _, s03_src = cm.use_study("S03_rf_coil_fields", ("rflib.py",))
 rec.source("study S03 (ring solver for conductors with skin and proximity effect)", s03_src)
+import circuit as ck  # noqa: E402
 import frontend as fe  # noqa: E402
 import ngspice_check as ngc  # noqa: E402
 import parts as pt  # noqa: E402
@@ -403,6 +407,101 @@ for k in SEL:
                                   for x in (0.10, 0.15, 0.20, 0.25, 0.30)}
 rec.output("snr_relative_to_a_front_end_at_0p15_dB", worth)
 rec.output("receiver_temperature_used_by_the_snr_table_of_the_basis_K", b["rx_preamp_noise_temperature_budget_K"])
+
+# ====================================================================================================== F: stability margin
+rec.say("F stability margin of the first stage")
+PM_MIN = math.degrees(b["rx_stability_phase_margin_min_rad"])
+
+
+class Loop:
+    """Return ratio of the transconductance of the input transistors in the linearised receive network of S04.
+
+    The conductance matrix is split as G = G0 + g_m u w^T (u: current from drain to source, w: gate-source voltage).
+    Return ratio T(s) = g_m w^T (G0 + s C)^-1 u; the characteristic determinant is that of the network without the
+    transconductance times 1 + T(s), so the stage is stable if T(j w) does not encircle -1 (G0 is passive)."""
+
+    def __init__(self, c):
+        x = c.dc(0.0)
+        self.g, self.c = c.small_signal(x)
+        j = c.jfet[0]
+        m = c.models[j["model"]]
+        at = lambda n: float(x[n]) if n >= 0 else 0.0                       # noqa: E731
+        _, self.gm, _ = ck.jfet_ids(at(j["g"]) - at(j["s"]), at(j["d"]) - at(j["s"]), m["BETA"] * j["area"], m["VTO"], m.get("LAMBDA", 0.0))
+        n = self.g.shape[0]
+        self.u, self.w = np.zeros(n), np.zeros(n)
+        for node, vec, sign in ((j["d"], self.u, 1.0), (j["s"], self.u, -1.0), (j["g"], self.w, 1.0), (j["s"], self.w, -1.0)):
+            if node >= 0:
+                vec[node] += sign
+        self.g0 = self.g - self.gm * np.outer(self.u, self.w)
+
+    def ratio(self, freqs):
+        a = self.g0[None, :, :] + 2j * math.pi * np.asarray(freqs)[:, None, None] * self.c[None, :, :]
+        rhs = np.broadcast_to(self.u.astype(complex)[None, :, None], (len(freqs), len(self.u), 1))
+        return self.gm * np.einsum("k,fk->f", self.w, np.linalg.solve(a, rhs)[:, :, 0])
+
+    def determinant_ratio(self, f):
+        s1, l1 = np.linalg.slogdet(self.g + 2j * math.pi * f * self.c)
+        s0, l0 = np.linalg.slogdet(self.g0 + 2j * math.pi * f * self.c)
+        return s1 / s0 * math.exp(l1 - l0)
+
+
+def margins(t, freqs, gm_scale=1.0):
+    """Smallest phase margin over all crossings of |T| = 1 (degrees), its frequency, the smallest distance |1 + T|, the largest |T|."""
+    t = t * gm_scale
+    a = np.abs(t)
+    worst = (180.0, None)
+    for i in np.flatnonzero((a[1:] - 1.0) * (a[:-1] - 1.0) < 0):
+        z = t[i] + (1.0 - a[i]) / (a[i + 1] - a[i]) * (t[i + 1] - t[i])
+        pm = 180.0 - abs(math.degrees(np.angle(z)))
+        if pm < worst[0]:
+            worst = (pm, float(freqs[i]))
+    return worst[0], worst[1], float(np.min(np.abs(1.0 + t))), float(a.max())
+
+
+SPREAD = dict(coil_q_factor=[0.65, 1.0, 1.2], coil_inductance_factor_with_the_card_unchanged=[0.975, 1.0, 1.025], feedback_capacitor_c_m_factor=[0.9, 1.1],
+              load_capacitor_c_l_factor=[0.9, 1.1], transconductance_factor=[0.7, 1.3])
+if QUICK:
+    SPREAD = dict(SPREAD, coil_q_factor=[0.65, 1.2], coil_inductance_factor_with_the_card_unchanged=[0.975, 1.025])
+rec.input("spread of the stability check", SPREAD, "E: coil Q from the limit of REQ-RFC-005 to a coil without tissue; card 2.5 % off its coil; capacitors +-10 %; transconductance +-30 %")
+stability = {}
+for k in SEL:
+    st = STS[k]
+    dp = str(st["depth_mm"])
+    bq = base(k, en2=EN_JFE / math.sqrt(2.0), q_lq=150.0)
+    cold = fe.design_cold(st, bq, ngc.DAMP_K)
+    fr = np.unique(np.concatenate([np.geomspace(1e3, 1e9, 500), st["f0"] * np.linspace(0.75, 1.45, 701)]))
+    c0 = fe.build(fe.design(st, **bq, cold=cold))
+    loop = Loop(c0)
+    for f_test in (1.01 * st["f0"], 5e6):
+        rec.validate(f"{dp} mm: 1 + return ratio at {f_test / 1e6:.2f} MHz against the ratio of the network determinants with and without the transconductance (modulus)",
+                     abs(1.0 + loop.ratio([f_test])[0]), abs(loop.determinant_ratio(f_test)), 1e-9, "matrix determinant lemma, evaluated from the S04 matrices")
+    pm, f_pm, dist, t_max = margins(loop.ratio(fr), fr)
+    row = dict(nominal=dict(phase_margin_degree=pm, at_Hz=f_pm, smallest_distance_from_the_critical_point=dist, largest_return_ratio=t_max,
+                            all_poles_in_the_left_half_plane=bool(np.all(c0.poles().real < 0))))
+    c_passive = fe.build(fe.design(st, **base(k, q_lq=150.0)))
+    pm1, f1_, dist1, t1_ = margins(Loop(c_passive).ratio(fr), fr)
+    row["build 1, no feedback"] = dict(phase_margin_degree=pm1, at_Hz=f1_, smallest_distance_from_the_critical_point=dist1, largest_return_ratio=t1_)
+    worst_row, n_var = None, 0
+    for q_f in SPREAD["coil_q_factor"]:
+        for l_f in SPREAD["coil_inductance_factor_with_the_card_unchanged"]:
+            st_v = dict(st, L=st["L"] * l_f, r_tot=st["r_tot"] * l_f / q_f, q=st["q"] * q_f)
+            for m_f in SPREAD["feedback_capacitor_c_m_factor"]:
+                for cl_f in SPREAD["load_capacitor_c_l_factor"]:
+                    d_v = fe.design(st_v, **dict(bq, r_body=0.0 if q_f > 1.0 else R_BODY[k]), cold=dict(cold, c_m=cold["c_m"] * m_f, c_l=cold["c_l"] * cl_f))
+                    c_v = fe.build(d_v)
+                    t_v = Loop(c_v).ratio(fr)
+                    for g_f in SPREAD["transconductance_factor"]:
+                        n_var += 1
+                        pm_v, f_v, dist_v, _ = margins(t_v, fr, g_f)
+                        if worst_row is None or pm_v < worst_row["phase_margin_degree"]:
+                            worst_row = dict(phase_margin_degree=pm_v, at_Hz=f_v, smallest_distance_from_the_critical_point=dist_v, coil_q_factor=q_f, coil_inductance_factor=l_f,
+                                             c_m_factor=m_f, c_l_factor=cl_f, transconductance_factor=g_f)
+    row["worst of the spread"] = dict(worst_row, variants=n_var)
+    row["limit_degree"] = PM_MIN
+    stability[dp] = row
+    rec.say(f"  {dp} mm: phase margin {pm:.0f} degrees nominal, {worst_row['phase_margin_degree']:.0f} at worst of {n_var} variants (limit {PM_MIN:.0f}); "
+            f"distance from -1 {dist:.2f} / {worst_row['smallest_distance_from_the_critical_point']:.2f}")
+rec.output("stability_of_the_first_stage", stability)
 
 # ====================================================================================================== decisions and figure
 ten = budget["10"]

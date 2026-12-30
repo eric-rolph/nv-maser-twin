@@ -3,13 +3,14 @@
 Simulation for update 2 of the design basis, part "head electrical", task 2. Study S04 found
 0.21 dB against the 0.15 dB of REQ-RCV-003 with a section inductor whose Q of 100 was an estimate.
 This study finds where the loss comes from, what meets the limit, and whether such a part can be
-wound.
+wound. It also gives the stability margin of the first stage with its feedback, which the re-issue
+asks for (REQ-RCV-010) and S04 did not compute.
 
 Everything here is a model. Nothing has been built or measured.
 
 ```text
-python studies/design_basis/update_2/electrical/s2_front_end_loss/run.py            about 2 min, one thread
-python studies/design_basis/update_2/electrical/s2_front_end_loss/run.py --quick    about 10 s
+python studies/design_basis/update_2/electrical/s2_front_end_loss/run.py            about 3 min, one thread
+python studies/design_basis/update_2/electrical/s2_front_end_loss/run.py --quick    about 20 s
 python studies/design_basis/update_2/electrical/s2_front_end_loss/run.py --check    full run compared with results.json
 ```
 
@@ -29,8 +30,13 @@ python studies/design_basis/update_2/electrical/s2_front_end_loss/run.py --check
   given at twice that value (what S03 allows for imperfect bundles). Each coil is computed free,
   inside a closed copper can of twice its diameter, and wound as two opposed halves one diameter
   apart, which pick up no uniform field and need no can.
+- **Stability**: the return ratio of the transconductance of the two input transistors in the
+  linearised receive network of S04, from 1 kHz to 1 GHz, for the design with damping (inductor of
+  Q 150, two JFE150 behind the first stage) and for 72 variants per station: coil Q from 0.65 to
+  1.2 times the model (the upper one without tissue), a card 2.5 % off its coil, feedback
+  capacitors +-10 %, transconductance +-30 %.
 
-## Solver checks (9, all pass)
+## Solver checks (17, all pass)
 
 | check | error | tolerance |
 |---|---|---|
@@ -41,6 +47,7 @@ python studies/design_basis/update_2/electrical/s2_front_end_loss/run.py --check
 | 12-turn coil, mesh used here against the fine mesh of S03 | 1.1 % | 3 % |
 | 12-turn coil at 100 Hz: inductance against Maxwell's sum over the turns | 0.12 % | 0.5 % |
 | strand-loss rule against the solved current of thin wires | 0.6 % | 5 % |
+| 1 + return ratio against the ratio of the network determinants with and without the transconductance (two frequencies, four stations) | below 1e-13 | 1e-9 |
 
 ## Results
 
@@ -105,6 +112,20 @@ At 2 to 3 MHz the current of a wound coil sits on the inner side of each wire: t
 the 12-turn test coil is 3.5 % below its low-frequency value, so turns are counted on the solved
 value.
 
+**Stability of the first stage (REQ-RCV-010, 45 degrees).**
+
+| | 5 mm | 10 mm | 15 mm | 20 mm |
+|---|---|---|---|---|
+| phase margin with damping, nominal, degrees | 64 | 63 | 62 | 62 |
+| worst of the 72 variants, degrees | 58 | 57 | 56 | 55 |
+| smallest distance of the return ratio from -1, nominal; worst | 0.85; 0.81 | 0.84; 0.80 | 0.83; 0.78 | 0.82; 0.77 |
+
+The smallest margin is at the lower edge of the tank resonance (2.09 to 2.82 MHz); the worst
+variant is the one with the highest coil Q, the largest feedback and the largest
+transconductance. Without feedback (build 1) the margin is 108 degrees. The gain steps lie behind
+the first stage and do not enter. Parasitic inductance and coupling of the board are not in the
+model, so T-V7 measures the margin.
+
 ## What this means for the design
 
 1. REQ-RCV-003 stays at 0.15 dB and is met by a section of 200 ohm whose inductor has a Q of 150
@@ -114,6 +135,8 @@ value.
    150 ohm and a third input device is fitted: loss 0.15 dB or less, receiver 22.9 K or less.
 3. With that inductor and a stage of 0.57 nV per root hertz behind the first one (two JFE150 in
    parallel), build 2 keeps the 25 K of REQ-RCV-002.
+4. Feedback damping to Q/6 is stable with 55 degrees of phase margin or more over the spread
+   (limit 45).
 
 A builder must measure first: the Q of the wound inductor on the card in the head (T-V7); the
 strand loss of the Litz wire that is bought (the ideal value and twice the ideal bracket it

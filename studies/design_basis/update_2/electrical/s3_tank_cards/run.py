@@ -1,8 +1,8 @@
 """s3 - tank cards: tuning rule, tuning range, receive trim, parts kit, bench step, second resonance.
 
-Design-basis update 2, part "head electrical", task 3.  REQ-RFC-006 and REQ-RFC-019 ask every card to
-resonate within 5 kHz of its station frequency in the transmit and in the receive state.  With the
-numbers of the re-issue DB-2026-12-29-R1:
+Design-basis update 2, part "head electrical", task 3.  REQ-RFC-006 asks every card to resonate within
+5 kHz of its station frequency in the transmit state, REQ-RFC-019 within 11 kHz of it in the receive
+state.  With the numbers of the re-issue DB-2026-12-29-R1:
 
   A  the two resonances of a card in closed form (checked against the circuit of S04), and why the
      receive resonance sits about 5 kHz below the transmit one
@@ -12,9 +12,11 @@ numbers of the re-issue DB-2026-12-29-R1:
   C  what each part moves, in kHz per per cent
   D  Monte Carlo over heads as built (coil inductance and Q, plate field) and over the way a card is
      populated: table values, values computed from the measured coil with parts as bought (1, 2, 5 %),
-     parts measured before soldering, and one bench trim with pads; yield of the 5 kHz limit in both states
+     parts measured before soldering, and one bench trim with pads; yield of the two limits
   E  the tuning range and the kit: how far the values leave the table, how many parts a card carries
   F  the second resonance of the receive network (1.20 to 1.23 f0): what a damper would cost
+  G  the switched capacitor bank of build 3 against the limits of the re-issue: the off-state
+     resistance its diodes must have (closed forms of S11)
 
 Run:   python studies/design_basis/update_2/electrical/s3_tank_cards/run.py            about 1 min, one thread
        python studies/design_basis/update_2/electrical/s3_tank_cards/run.py --quick    under 30 s
@@ -23,6 +25,7 @@ Nothing here has been built or measured.
 """
 from __future__ import annotations
 
+import json
 import math
 import os
 import sys
@@ -32,6 +35,7 @@ for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ[_v] = "1"                # one thread: the machine is shared, and a record does not depend on the thread count
 
 import numpy as np  # noqa: E402
+import yaml  # noqa: E402
 from scipy.optimize import brentq  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
@@ -56,6 +60,7 @@ R_BODY = [r["R_terms_mohm"]["tissue"] * 1e-3 for r in C1_ROWS]
 STS = fe.stations(b)
 DEPTHS = [st["depth_mm"] for st in STS]
 TOL = b["rf_tank_resonance_tolerance_Hz"]
+TOL_RX = b["rf_tank_receive_resonance_tolerance_Hz"]
 Q_C = pt.C0G["q_used"]
 Q_L = pt.INVERTER_L["q"]
 Z0Q = pt.INVERTER_L["z0_ohm"]
@@ -337,11 +342,12 @@ def run_station(k, plate_tol):
     def judge(name, c_par, c_ser, c_qa, l_q, c_g, span=0.02):
         ftx, frx = resonances(f_s, L, r, c_par, c_ser, c_qa, l_q, c_g, span=span, n=1201 if span > 0.05 else 801)
         dtx, drx, rel = ftx - f_s + drift, frx - f_s + drift, frx - ftx
-        ok_tx, ok_rx, ok_win = np.abs(dtx) <= TOL, np.abs(drx) <= TOL, (rel >= WINDOW[0]) & (rel <= WINDOW[1])
-        out[name] = dict(yield_transmit=float(ok_tx.mean()), yield_receive_within_5_kHz_of_the_station=float(ok_rx.mean()),
+        ok_tx, ok_rx, ok_win = np.abs(dtx) <= TOL, np.abs(drx) <= TOL_RX, (rel >= WINDOW[0]) & (rel <= WINDOW[1])
+        out[name] = dict(yield_transmit=float(ok_tx.mean()), yield_receive_within_the_tolerance_of_the_basis=float(ok_rx.mean()),
                          yield_both_as_the_basis_words_it=float((ok_tx & ok_rx).mean()),
                          yield_receive_in_the_window_below_transmit=float(ok_win.mean()), yield_both_with_the_window=float((ok_tx & ok_win).mean()),
                          transmit_offset_p95_Hz=float(np.percentile(np.abs(dtx), 95)), transmit_offset_max_Hz=float(np.abs(dtx).max()),
+                         receive_offset_from_the_station_Hz=[float(drx.min()), float(np.median(drx)), float(drx.max())],
                          receive_minus_transmit_Hz=[float(rel.min()), float(np.median(rel)), float(rel.max())])
         return ftx, frx
 
@@ -445,6 +451,52 @@ for k in ([1] if QUICK else [0, 1, 2, 3]):
     second[str(st["depth_mm"])] = rows
     rec.say(f"  {st['depth_mm']} mm: " + "; ".join(f"{n}: Q {v['q']:.0f}, {v['t_rx_K']:.2f} K" if v["q"] else f"{n}: no resonance, {v['t_rx_K']:.2f} K" for n, v in rows.items()))
 rec.output("second_resonance", second)
+
+# ====================================================================================================== G: the switched bank
+rec.say("G switched bank against the limits of the re-issue")
+s11_dir, s11_src = cm.use_study("S11_capacitor_bank", ("run.py", "results.json"))
+rec.source("study S11 (closed forms of the bank, data-sheet limits of the diode)", s11_src)
+s11 = cm.load_module("s11_run", s11_dir / "run.py")
+R11 = json.loads((s11_dir / "results.json").read_text(encoding="utf-8"))
+BASIS_1 = yaml.safe_load((cm.reissue_root() / "studies" / "design_basis" / "_chief" / "first_issue" / "design_basis.yaml").read_text(encoding="utf-8"))
+R_ADD_MAX, Q_BANK_MIN = b["rf_bank_added_resistance_max_ohm"], b["rf_bank_q_min"]
+RS_MAX, RS_TYP, RP_MIN = pt.MA4P7470F["rs_max_ohm"], 0.35, pt.MA4P7470F["rp_min_ohm"]
+rec.input("series resistance of a conducting diode, ohm: data-sheet maximum and typical curve at 100 mA, 100 MHz", [RS_MAX, RS_TYP], "L: MACOM DC-0007026 Rev. V3 (S11 README)")
+rec.input("off-state resistance of an open diode, ohm: data-sheet minimum at -10 V, 100 MHz", RP_MIN, "L: MACOM DC-0007026 Rev. V3; nothing is stated for 2 to 3 MHz")
+
+
+def bank_rows(basis_, rs, n_series, q_min, r_max):
+    """Added resistance and Q per station at the data-sheet floor of the off-state resistance, and the off-state resistance that keeps both limits."""
+    bank_ = s11.bank_design(basis_, pt.MA4P7470F["ct_F"] / n_series)
+    rows_ = []
+    for k_ in range(4):
+        w_ = 2 * math.pi * basis_["plate_larmor_Hz"][k_]
+        r_tot = basis_["coil_resistance_total_ohm"][k_]
+        on, feed, loss = s11.closed_form(basis_, bank_, k_, rs, rp=RP_MIN, n_series=n_series)
+        room = min(r_max, w_ * basis_["coil_inductance_H"] / q_min - r_tot) - on - feed
+        rows_.append(dict(added_ohm_at_the_data_sheet_floor=on + feed + loss, q_at_the_data_sheet_floor=w_ * basis_["coil_inductance_H"] / (r_tot + on + feed + loss),
+                          added_ohm_without_off_state_loss=on + feed, off_state_resistance_needed_per_diode_ohm=loss * RP_MIN / room if room > 0 else None))
+    return rows_
+
+
+LIMITS_1 = dict(q_min=65.0, added_ohm=0.020)
+rec.input("limits of REQ-RFC-014 in the first issue, used only to reproduce S11", LIMITS_1, "requirement text of the first issue (it had no keys for them)")
+got11 = bank_rows(BASIS_1, RS_MAX, 1, LIMITS_1["q_min"], LIMITS_1["added_ohm"])
+for k_, row_ in enumerate(got11):
+    rec.validate(f"added resistance of the bank on the first issue at {DEPTHS[k_]} mm, data-sheet limits (ohm)", row_["added_ohm_at_the_data_sheet_floor"],
+                 R11["outputs"]["stations"][k_]["added_resistance_ohm"], 1e-3, "results.json of S11")
+    rec.validate(f"off-state resistance that keeps the limits of the first issue at {DEPTHS[k_]} mm (ohm)", row_["off_state_resistance_needed_per_diode_ohm"],
+                 R11["outputs"]["verdict"]["off_state_resistance_needed_ohm"][k_], 1e-3, "results.json of S11")
+bank = {}
+for n_series in (1, 2):
+    for rs, lab in ((RS_MAX, "R_S at its maximum"), (RS_TYP, "R_S typical")):
+        rows_ = bank_rows(b, rs, n_series, Q_BANK_MIN, R_ADD_MAX)
+        name_ = f"{n_series} diode{'s in series' if n_series > 1 else ''} per branch, {lab}"
+        bank[name_] = {str(d_): r_ for d_, r_ in zip(DEPTHS, rows_)}
+        need_ = [r_["off_state_resistance_needed_per_diode_ohm"] for r_ in rows_]
+        rec.say(f"  {name_}: off-state resistance needed " + " / ".join("none" if v is None else f"{v / 1e3:.0f}" for v in need_) + " kohm per diode; at the data-sheet floor Q "
+                + " / ".join(f"{r_['q_at_the_data_sheet_floor']:.0f}" for r_ in rows_))
+rec.output("switched_bank_against_the_limits_of_the_re_issue", dict(added_resistance_max_ohm=R_ADD_MAX, q_min=Q_BANK_MIN, cases=bank))
 
 # ====================================================================================================== figure
 if not QUICK and not rec.check:

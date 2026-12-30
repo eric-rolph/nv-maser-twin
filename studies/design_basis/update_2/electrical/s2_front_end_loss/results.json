@@ -8,16 +8,16 @@
   "design basis, re-issue": {
    "tree": "worktree nv-maser-twin-pkg-basis-reissue",
    "branch": "advance/pkg-basis-reissue",
-   "commit": "d81f193",
-   "uncommitted_changes_in_the_files_read": false,
+   "commit": "6122825",
+   "uncommitted_changes_in_the_files_read": true,
    "file": "docs/design-basis/design_basis.yaml",
    "basis_id": "DB-2026-12-29-R1",
-   "sha256": "48af78195e7f2393bfb15d3d9992905f2ac6feb9439605f767a53da7e6e31bc5"
+   "sha256": "288b817fcc579c3d9979b1543ba9138dc4de7fd2c3c3aa8344803678d3fc24e5"
   },
   "study S04 (circuit and noise solver, front-end, parts)": {
    "tree": "this repository",
    "branch": "advance/pkg-basis-update-2b",
-   "commit": "4dd81fa",
+   "commit": "acee0f3",
    "uncommitted_changes_in_the_files_read": false,
    "folder": "studies/validation/S04_txrx_chain",
    "sha256": {
@@ -40,10 +40,10 @@
   "chief check c1 of the re-issue (stored results)": {
    "tree": "worktree nv-maser-twin-pkg-basis-reissue",
    "branch": "advance/pkg-basis-reissue",
-   "commit": "d81f193",
-   "uncommitted_changes_in_the_files_read": false,
+   "commit": "6122825",
+   "uncommitted_changes_in_the_files_read": true,
    "file": "studies/design_basis/_chief/c1_baseline_head/results.json",
-   "sha256": "b45c67337fb367a275e0e98620c61186c01f856d71a61834da1275d77db58a77"
+   "sha256": "0a6449a80e5839951a1241d9c559377269d813ddb9b525f70468d87454df6a44"
   }
  },
  "inputs": [
@@ -119,6 +119,34 @@
    "name": "damping factor designed for in build 2",
    "value": 6.0,
    "source": "S04 (its build 2 is designed for Q / 6, a margin over the Q / 4 of REQ-RFC-013)"
+  },
+  {
+   "name": "spread of the stability check",
+   "value": {
+    "coil_q_factor": [
+     0.65,
+     1.0,
+     1.2
+    ],
+    "coil_inductance_factor_with_the_card_unchanged": [
+     0.975,
+     1.0,
+     1.025
+    ],
+    "feedback_capacitor_c_m_factor": [
+     0.9,
+     1.1
+    ],
+    "load_capacitor_c_l_factor": [
+     0.9,
+     1.1
+    ],
+    "transconductance_factor": [
+     0.7,
+     1.3
+    ]
+   },
+   "source": "E: coil Q from the limit of REQ-RFC-005 to a coil without tissue; card 2.5 % off its coil; capacitors +-10 %; transconductance +-30 %"
   }
  ],
  "validation": [
@@ -210,6 +238,86 @@
    "tolerance": 0.05,
    "relative": true,
    "reference": "the ring solver with every wire meshed",
+   "passed": true
+  },
+  {
+   "check": "5 mm: 1 + return ratio at 2.97 MHz against the ratio of the network determinants with and without the transconductance (modulus)",
+   "value": 1.71168211033779,
+   "expected": 1.7116821103377986,
+   "error": 5.059198515761335e-15,
+   "tolerance": 1e-09,
+   "relative": true,
+   "reference": "matrix determinant lemma, evaluated from the S04 matrices",
+   "passed": true
+  },
+  {
+   "check": "5 mm: 1 + return ratio at 5.00 MHz against the ratio of the network determinants with and without the transconductance (modulus)",
+   "value": 1.3437016345901287,
+   "expected": 1.3437016345901516,
+   "error": 1.702058977866324e-14,
+   "tolerance": 1e-09,
+   "relative": true,
+   "reference": "matrix determinant lemma, evaluated from the S04 matrices",
+   "passed": true
+  },
+  {
+   "check": "10 mm: 1 + return ratio at 2.72 MHz against the ratio of the network determinants with and without the transconductance (modulus)",
+   "value": 1.7260395656590364,
+   "expected": 1.7260395656590182,
+   "error": 1.0548806624198509e-14,
+   "tolerance": 1e-09,
+   "relative": true,
+   "reference": "matrix determinant lemma, evaluated from the S04 matrices",
+   "passed": true
+  },
+  {
+   "check": "10 mm: 1 + return ratio at 5.00 MHz against the ratio of the network determinants with and without the transconductance (modulus)",
+   "value": 1.2556176506391363,
+   "expected": 1.255617650639077,
+   "error": 4.7216530832302617e-14,
+   "tolerance": 1e-09,
+   "relative": true,
+   "reference": "matrix determinant lemma, evaluated from the S04 matrices",
+   "passed": true
+  },
+  {
+   "check": "15 mm: 1 + return ratio at 2.47 MHz against the ratio of the network determinants with and without the transconductance (modulus)",
+   "value": 1.7382030301213294,
+   "expected": 1.7382030301213245,
+   "error": 2.810362899902276e-15,
+   "tolerance": 1e-09,
+   "relative": true,
+   "reference": "matrix determinant lemma, evaluated from the S04 matrices",
+   "passed": true
+  },
+  {
+   "check": "15 mm: 1 + return ratio at 5.00 MHz against the ratio of the network determinants with and without the transconductance (modulus)",
+   "value": 1.1869018955321908,
+   "expected": 1.1869018955322104,
+   "error": 1.6462965732008535e-14,
+   "tolerance": 1e-09,
+   "relative": true,
+   "reference": "matrix determinant lemma, evaluated from the S04 matrices",
+   "passed": true
+  },
+  {
+   "check": "20 mm: 1 + return ratio at 2.21 MHz against the ratio of the network determinants with and without the transconductance (modulus)",
+   "value": 1.7647148904140733,
+   "expected": 1.7647148904141312,
+   "error": 3.28402294332276e-14,
+   "tolerance": 1e-09,
+   "relative": true,
+   "reference": "matrix determinant lemma, evaluated from the S04 matrices",
+   "passed": true
+  },
+  {
+   "check": "20 mm: 1 + return ratio at 5.00 MHz against the ratio of the network determinants with and without the transconductance (modulus)",
+   "value": 1.133809732088439,
+   "expected": 1.1338097320884448,
+   "error": 5.091824108280338e-15,
+   "tolerance": 1e-09,
+   "relative": true,
+   "reference": "matrix determinant lemma, evaluated from the S04 matrices",
    "passed": true
   }
  ],
@@ -3948,7 +4056,117 @@
     "0.30 dB": 0.983377325404432
    }
   },
-  "receiver_temperature_used_by_the_snr_table_of_the_basis_K": 75.0
+  "receiver_temperature_used_by_the_snr_table_of_the_basis_K": 75.0,
+  "stability_of_the_first_stage": {
+   "5": {
+    "nominal": {
+     "phase_margin_degree": 64.2316531736293,
+     "at_Hz": 2816103.5,
+     "smallest_distance_from_the_critical_point": 0.8487142045602825,
+     "largest_return_ratio": 35.880007269784926,
+     "all_poles_in_the_left_half_plane": true
+    },
+    "build 1, no feedback": {
+     "phase_margin_degree": 108.42911099371968,
+     "at_Hz": 73068.03950529508,
+     "smallest_distance_from_the_critical_point": 0.728255795920626,
+     "largest_return_ratio": 3.189105220555177
+    },
+    "worst of the spread": {
+     "phase_margin_degree": 57.670619328428685,
+     "at_Hz": 2739754.5,
+     "smallest_distance_from_the_critical_point": 0.8073070368812908,
+     "coil_q_factor": 1.2,
+     "coil_inductance_factor": 0.975,
+     "c_m_factor": 1.1,
+     "c_l_factor": 0.9,
+     "transconductance_factor": 1.3,
+     "variants": 72
+    },
+    "limit_degree": 44.99999997722789
+   },
+   "10": {
+    "nominal": {
+     "phase_margin_degree": 63.30574014375475,
+     "at_Hz": 2583247.0,
+     "smallest_distance_from_the_critical_point": 0.8396117771133252,
+     "largest_return_ratio": 35.30544908227262,
+     "all_poles_in_the_left_half_plane": true
+    },
+    "build 1, no feedback": {
+     "phase_margin_degree": 108.34825879329914,
+     "at_Hz": 73068.03950529508,
+     "smallest_distance_from_the_critical_point": 0.7248149844679144,
+     "largest_return_ratio": 3.1951739134195742
+    },
+    "worst of the spread": {
+     "phase_margin_degree": 56.599504597562785,
+     "at_Hz": 2510441.5,
+     "smallest_distance_from_the_critical_point": 0.7954698937287384,
+     "coil_q_factor": 1.2,
+     "coil_inductance_factor": 0.975,
+     "c_m_factor": 1.1,
+     "c_l_factor": 0.9,
+     "transconductance_factor": 1.3,
+     "variants": 72
+    },
+    "limit_degree": 44.99999997722789
+   },
+   "15": {
+    "nominal": {
+     "phase_margin_degree": 62.44792463719321,
+     "at_Hz": 2336324.1,
+     "smallest_distance_from_the_critical_point": 0.830539745808359,
+     "largest_return_ratio": 34.38252639527384,
+     "all_poles_in_the_left_half_plane": true
+    },
+    "build 1, no feedback": {
+     "phase_margin_degree": 108.26360051301248,
+     "at_Hz": 75119.29493320969,
+     "smallest_distance_from_the_critical_point": 0.7268425098022535,
+     "largest_return_ratio": 3.202805172059634
+    },
+    "worst of the spread": {
+     "phase_margin_degree": 55.57041871463191,
+     "at_Hz": 2267967.7,
+     "smallest_distance_from_the_critical_point": 0.7834365052543347,
+     "coil_q_factor": 1.2,
+     "coil_inductance_factor": 0.975,
+     "c_m_factor": 1.1,
+     "c_l_factor": 0.9,
+     "transconductance_factor": 1.3,
+     "variants": 72
+    },
+    "limit_degree": 44.99999997722789
+   },
+   "20": {
+    "nominal": {
+     "phase_margin_degree": 61.86783967741033,
+     "at_Hz": 2089816.0,
+     "smallest_distance_from_the_critical_point": 0.8233281379169041,
+     "largest_return_ratio": 33.00500679055753,
+     "all_poles_in_the_left_half_plane": true
+    },
+    "build 1, no feedback": {
+     "phase_margin_degree": 108.18314753957263,
+     "at_Hz": 75119.29493320969,
+     "smallest_distance_from_the_critical_point": 0.7229872898761908,
+     "largest_return_ratio": 3.211625245421514
+    },
+    "worst of the spread": {
+     "phase_margin_degree": 54.79920237793017,
+     "at_Hz": 2026422.0,
+     "smallest_distance_from_the_critical_point": 0.7733672620846096,
+     "coil_q_factor": 1.2,
+     "coil_inductance_factor": 0.975,
+     "c_m_factor": 1.1,
+     "c_l_factor": 0.9,
+     "transconductance_factor": 1.3,
+     "variants": 72
+    },
+    "limit_degree": 44.99999997722789
+   }
+  }
  },
  "decisions": [
   {
@@ -3965,13 +4183,13 @@
  "all_checks_passed": true,
  "run": {
   "command": "python studies/design_basis/update_2/electrical/s2_front_end_loss/run.py",
-  "runtime_s": 102.5,
+  "runtime_s": 190.2,
   "versions": {
    "python": "3.13.17",
    "numpy": "2.4.3",
    "scipy": "1.17.1"
   },
   "machine": "Windows AMD64",
-  "threads": "4"
+  "threads": "1"
  }
 }
