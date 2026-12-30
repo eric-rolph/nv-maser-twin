@@ -361,6 +361,10 @@ cells, terms = xa.induced(one, (6, 6), (0.05, 0.05), orders=1)
 vol = np.prod(cells[2], axis=1)
 rec.validate("cube with susceptibility 0.05: mean polarisation at first order against 1 - chi/3 (exact by symmetry)",
              float(1 + (terms[0][:, 0] * vol).sum() / vol.sum()), 1 - 0.05 / 3, 1e-9, "demagnetising factor 1/3 of a cube")
+cells, terms = xa.induced(one, (6, 6), CHI["anisotropic"], orders=1)
+rec.validate("the same cube with the anisotropic susceptibility: mean polarisation along the easy axis at first order against 1 - chi_parallel/3",
+             float(1 + (terms[0][:, 0] * vol).sum() / vol.sum()), 1 - CHI["anisotropic"][0] / 3, 1e-9,
+             "the susceptibility across the easy axis must not enter: the mean field in the cube is along the magnetisation")
 ns = 8 if args.quick else 12
 ax = (np.arange(ns) + 0.5) / ns * 2 - 1
 g = np.stack(np.meshgrid(ax, ax, ax, indexing="ij"), -1).reshape(-1, 3)
