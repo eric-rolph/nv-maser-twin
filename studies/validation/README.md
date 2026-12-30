@@ -1,6 +1,6 @@
 # Validation studies
 
-The design basis (`docs/design-basis/DESIGN_BASIS.md`, section 11) lists 26 simulations, S01 to S26,
+The design basis (`docs/design-basis/DESIGN_BASIS.md`, section 11) lists 28 simulations, S01 to S28,
 that must be done before hardware is built. Each one lives here in its own folder and records what
 it found for the requirements it is meant to prove. Nothing here has been built or measured.
 

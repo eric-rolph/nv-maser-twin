@@ -298,16 +298,16 @@ class TestTheSourceTree:
         earlier.parent.mkdir()
         earlier.write_text(tree.basis_file.read_text(encoding="utf-8").replace("TEST-BASIS-1", "TEST-BASIS-0"),
                            encoding="utf-8", newline="\n")
-        monkeypatch.setenv(STUDY_BASIS_VARIABLE, "earlier/design_basis.yaml")
+        monkeypatch.setenv(record_module.STUDY_BASIS_VARIABLE, "earlier/design_basis.yaml")
         assert results.basis(tree.root)["basis_id"] == "TEST-BASIS-0"
         assert results.basis_sha256(tree.root) != in_force
-        monkeypatch.setenv(STUDY_BASIS_VARIABLE, str(earlier))
+        monkeypatch.setenv(record_module.STUDY_BASIS_VARIABLE, str(earlier))
         assert results.basis(tree.root)["basis_id"] == "TEST-BASIS-0"
-        monkeypatch.setenv(STUDY_BASIS_VARIABLE, " ")
+        monkeypatch.setenv(record_module.STUDY_BASIS_VARIABLE, " ")
         assert results.basis_sha256(tree.root) == in_force
 
     def test_another_issue_that_does_not_exist_is_an_error(self, tree, monkeypatch):
-        monkeypatch.setenv(STUDY_BASIS_VARIABLE, "earlier/missing.yaml")
+        monkeypatch.setenv(record_module.STUDY_BASIS_VARIABLE, "earlier/missing.yaml")
         with pytest.raises(results.ResultsError, match="names no file: earlier/missing.yaml"):
             results.basis(tree.root)
 

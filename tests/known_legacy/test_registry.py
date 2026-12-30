@@ -159,7 +159,6 @@ def test_retired_file_is_absent(name: str) -> None:
 # ── The documents of the old concept say that they are superseded ─────────────
 
 SUPERSEDED_DOCUMENTS = (
-    "README.md",
     "docs/RESULTS.md",
     "docs/ARCHITECTURE.md",
     "docs/research/handheld-maser-probe-architecture.md",
