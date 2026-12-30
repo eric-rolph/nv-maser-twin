@@ -44,7 +44,7 @@ With the seven pins of twin-basis and those of twin-imaging-core (the record lis
 | REQ-TWN-002 | open | twin-maser-core | 0 |
 | REQ-TWN-003 | pinned in part | twin-maser-core | 2: crossing field, field for the maser frequency |
 | REQ-TWN-004 | open | twin-resonator | 0 |
-| REQ-TWN-005 | complete | twin-imaging-core | 37: the c1 table at the four stations of the three cassettes against the results of c1 and against the keys of the basis, the published sensors, the three-block saddle; none fails, no +5 % mutant survives |
+| REQ-TWN-005 | complete | twin-imaging-core | 38: the c1 table at the four stations of the three cassettes against the results of c1 and against the keys of the basis, the published sensors, the three-block saddle; none fails, no +5 % mutant survives |
 | REQ-TWN-006 | open | twin-magnet-xa | 0 |
 | REQ-TWN-007 | open | twin-rx-chain | 0 |
 | REQ-TWN-008 | open | twin-release | harness and meta-test exist; 0 surviving mutants over the registry |

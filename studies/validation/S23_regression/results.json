@@ -12,7 +12,7 @@
  "compute": "local-light",
  "inputs": {
   "pin registry": {
-   "value": "45 pins in 5 test modules",
+   "value": "46 pins in 5 test modules",
    "source": "tests/**/test_*.py that use @pin"
   }
  },
@@ -20,25 +20,25 @@
   "src/nv_maser/constants.py": "3485b8016df8a8cd2af1b025030d358975c8b7e27eeec0867e41d75dca959395",
   "src/nv_maser/imaging/__init__.py": "69f3ed54559603e6668b85c9deed64228bb8715512cd44a76afee8be1ff31dd5",
   "src/nv_maser/imaging/_const.py": "04666759eb15d120c175cbd941d1c8706ded1d841e4892ee585e949462f46f48",
-  "src/nv_maser/imaging/_inputs.py": "4150975aee087f0ce19b3d6a4b9b3853ce964f392ad6cc03d7535288fb260f72",
-  "src/nv_maser/imaging/acceptance.py": "f496f02844d94460e8a04c04ddc00c5cbf649e60bbe6cb11d53f44c51c30d243",
-  "src/nv_maser/imaging/calculator.py": "ffd6130afeddf9b2eef676dd1d7f664fb922365fff5c5e32c7614992e4ada9b9",
-  "src/nv_maser/imaging/coil.py": "79a218e26c100b85cd9947655b3e83f49385176e031d7ea41e95a1290d0ad424",
-  "src/nv_maser/imaging/coil_network.py": "8cd740fcff093576d4f483647336f91d371289ecb8c2f8eb6a1b29fa48dc7df0",
+  "src/nv_maser/imaging/_inputs.py": "ed3bcee206d151cfa53327e5971d19b63149d30333b91d2887a21a450407be0f",
+  "src/nv_maser/imaging/acceptance.py": "84643ad7859c16b1a0b17b6405c95651882103e1331bde274ac6418e468a2bb7",
+  "src/nv_maser/imaging/calculator.py": "7d0b11f45e8ef662f0c8a8143070245459c0df28f62f5da9700a96b874d5e54b",
+  "src/nv_maser/imaging/coil.py": "8bac0b4aaa54519a44265a5f48e968c8446573ec2700b56a5b312952fe6fefdc",
+  "src/nv_maser/imaging/coil_network.py": "ff7522dd0387059cc1429b87820efe5d132ecadc578cac24a1e2e3c00cf91875",
   "src/nv_maser/imaging/cpmg.py": "99bffd7b42201440780beaa0265325787d96319a2f81b4f35e44385438526561",
   "src/nv_maser/imaging/gradients.py": "e5379a76ed7d03b2f74ae8616c9092210cc34da990076dacec8c4bb3403cbd53",
-  "src/nv_maser/imaging/head.py": "d44a3bdcf6136fb6641623d5ba4b12e32403d88d7d5f0842cbf1c1feee32a608",
+  "src/nv_maser/imaging/head.py": "bfa9a332828c3e9d569c116b3886031946052b2ccc0dd84bc7955c2d483581e6",
   "src/nv_maser/imaging/magnets.py": "989db2572e5a5a38ec3c5ec61d14aac18dd276924ced3a1c33df75e55c61b996",
   "src/nv_maser/imaging/plate.py": "683f5b0add92126aba1202a92d4ec7e00f5e417c83433bf042f3843d89fb0ff9",
-  "src/nv_maser/imaging/protocol.py": "20c8db14c65b7acfa7646e66dc2ed083bd3557e6c2067cc661242e23e9a8ee40",
-  "src/nv_maser/imaging/published.py": "a02cded2502a33dde98cefd84b673340fe9fe9cf4519cc8d0c7ee51ae90b8bb9",
+  "src/nv_maser/imaging/protocol.py": "5b281f53bf5d195a5b5b0b3fcf14edc5cb29b901732e463ecbfe97a29bae0a98",
+  "src/nv_maser/imaging/published.py": "5644667882235b67b8b7e2ffc306c61e5aeeff281c2d38f02a85bb7a21acf57f",
   "src/nv_maser/imaging/tank_shape.py": "c322951fa2707df084e69026d7157756bec10d1b29cccec77e66723c9a4d74e8",
-  "src/nv_maser/imaging/tissue.py": "ce20335a3a167f62e789a359011509096f2ed74fbb19c75f58a5d4d3f4756351",
+  "src/nv_maser/imaging/tissue.py": "be7c3f368302f63f135aec9e66b0952681742a60956d779b5aa07d9b3b29171c",
   "studies/design_basis/_chief/c1_baseline_head/results.json": "0c18a66820d0af57211c2333dedcf1adb692ce4af883497786515d0f77ec9503",
   "studies/design_basis/_verify_imaging/v01_fields/results.json": "3681e4e70f098786a784761afaa119480a05007e7e4cfb57e50218495678904e",
   "studies/design_basis/imaging/s01_validate/results.json": "b9f0436809829cc6d32ea178a765ed0ce8c7db164c525c17202cb6f00af63530",
   "studies/validation/S23_regression/requirements.yaml": "3c33d295d8cef4ec715edc34abff084013471bac99adb9b1a2c0316ac6483304",
-  "studies/validation/S23_regression/run.py": "a099106713e2b1702c9fa873c527bdef321683fdad094c26d8b7bb5a658abcb3",
+  "studies/validation/S23_regression/run.py": "9942f8064f0f4c3892a78df16f6cbd283e48654633f28687134605929d63bdb4",
   "tests/__init__.py": "b554ae8742cde7e5295f04800e472b1e064f4f95390017ddc8f3770aa824cc6b",
   "tests/_pins.py": "fa8e907d4b1947791a4ce4f0d0d7fc2802a3b0e84843c3a06501461c4e67c585",
   "tests/_repo_files.py": "85e74cb707b4c7702cbb4f5a28575c40bc9f9cf1d33fd00382811cd485a2063e",
@@ -47,10 +47,10 @@
   "tests/basis/test_pins.py": "4a81c1dff6c0656cbc05a49e143bcd456147c4435725d3d6e773b7e99bc286d0",
   "tests/imaging/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "tests/imaging/_reference.py": "d932d3aed73ab73eca1df8ea64e27a5da17d4977bdd277a2032aa8a9f96e94ae",
-  "tests/imaging/test_c1_table.py": "de3a054d473c16a4328ea29122fbcc88d0d0ce523bcbacc754addf014bfb0a5d",
-  "tests/imaging/test_gradients.py": "b151a01f151590bc7b02f9c402929879e2090e8ec44405096d995922df3b741c",
-  "tests/imaging/test_magnets.py": "4a43f95abf01cccf49f9dabcf85d7b5d649a86051b63a54100f72c9e42a15f7a",
-  "tests/imaging/test_published.py": "ff82947d4fa1efb2276d7e22ffc7c56e10602da87898609082066311e04454fe"
+  "tests/imaging/test_c1_table.py": "9771baba5cb60d704b8949891865baf19ba28e1f885e2906b146efa79935c4cd",
+  "tests/imaging/test_gradients.py": "35c7e4100c43ae920ddf414b19220a484e33e00097df249835982c06b4a0f6bf",
+  "tests/imaging/test_magnets.py": "c324b7cbc5c608faf315bbaf3de09ab5ca2ec81f735ebd96af110cc38e9a9fcc",
+  "tests/imaging/test_published.py": "1aa1ed7a8b8034ba900be1b8c1896aeca36b0790055f7af3dd4d603057fc42c6"
  },
  "validation": [
   {
@@ -114,7 +114,7 @@
    "passed": true
   },
   {
-   "name": "pins that do not hold, of 45",
+   "name": "pins that do not hold, of 46",
    "reference": "every pinned quantity computed once",
    "value": 0,
    "expected": 0,
@@ -124,7 +124,7 @@
    "passed": true
   },
   {
-   "name": "+5 % mutants that survive, over 45 pins",
+   "name": "+5 % mutants that survive, over 46 pins",
    "reference": "the pin-power meta-test (REQ-TWN-008)",
    "value": 0,
    "expected": 0,
@@ -218,7 +218,7 @@
   {
    "id": "REQ-TWN-005",
    "quantity": "pins that name this requirement (declared complete by its owner)",
-   "value": 37,
+   "value": 38,
    "unit": "count",
    "limit": 1,
    "comparison": ">=",
@@ -832,13 +832,26 @@
     "abs": null
    },
    {
+    "name": "imaging.greer2019.b1_model_over_implied_if_13us_is_90_degrees",
+    "requirement": [
+     "REQ-TWN-005"
+    ],
+    "basis_key": null,
+    "index": null,
+    "source": "Greer, Chen and Mandal 2019, J. Magn. Reson. 308, 106591: 13 us at 63.1 W into 2 ohm implies 113.7 uT/A if it is a true 90 degree pulse; the model gives 163.8: a recorded disagreement under this reading",
+    "module": "tests.imaging.test_published",
+    "reads": [],
+    "rel": 0.01,
+    "abs": null
+   },
+   {
     "name": "imaging.greer2019.b1_per_ampere",
     "requirement": [
      "REQ-TWN-005"
     ],
     "basis_key": null,
     "index": null,
-    "source": "Greer, Chen and Mandal 2019, J. Magn. Reson. 308, 106591: the reported 180 degree pulse of 18 us at 63.1 W into 2 ohm implies 164.3 uT/A",
+    "source": "Greer, Chen and Mandal 2019, J. Magn. Reson. 308, 106591: 18 us at 63.1 W into 2 ohm implies 164.3 uT/A if it is a true 180 degree pulse",
     "module": "tests.imaging.test_published",
     "reads": [],
     "rel": 0.01,
@@ -851,7 +864,7 @@
     ],
     "basis_key": null,
     "index": null,
-    "source": "studies/design_basis/imaging/s01_validate/results.json (V8), the model value for the other reading of the field of view: 2.5",
+    "source": "studies/design_basis/imaging/s01_validate/results.json (V8) for the reading of the memo, 2.5; the others as for the larger field of view",
     "module": "tests.imaging.test_published",
     "reads": [
      "studies/design_basis/imaging/s01_validate/results.json"
@@ -866,7 +879,7 @@
     ],
     "basis_key": null,
     "index": null,
-    "source": "studies/design_basis/imaging/s01_validate/results.json (V8), the model value the imaging panel recorded: 8.5 against a reported 'about 10'",
+    "source": "studies/design_basis/imaging/s01_validate/results.json (V8) for the reading of the memo, 8.5; for the listed pulses and for 13 us as 90 degrees the values of this calculator when the readings were added, 7.1 and 5.1 (they hold the model still, they are not references); the paper reports 'about 10'",
     "module": "tests.imaging.test_published",
     "reads": [
      "studies/design_basis/imaging/s01_validate/results.json"
@@ -909,11 +922,11 @@
     ],
     "basis_key": null,
     "index": null,
-    "source": "Sherman et al. 2024, Nat. Commun. 15, 440 report an SNR above 150 in 10 minutes; the model gives 109 with an assumed repetition time: a plausibility bound (docs/design-basis/research/imaging.md, section 4.2)",
+    "source": "Sherman et al. 2024, Nat. Commun. 15, 440 report an SNR above 150 in 10 minutes, ten scans of 16 averages; the model gives 69 for 160 averages: a plausibility bound. The imaging memo (section 4.2) has 0.73 from 400 averages, an assumed repetition of 1.5 s that the paper contradicts",
     "module": "tests.imaging.test_published",
     "reads": [],
     "rel": null,
-    "abs": 0.03
+    "abs": 0.015
    },
    {
     "name": "imaging.three_block.b0_on_axis_T",
@@ -1048,6 +1061,7 @@
      "imaging.draft.b1_per_ampere_T_per_A",
      "imaging.draft.emf_of_a_2mm_voxel_V",
      "imaging.draft.m0_at_50mT_A_per_m",
+     "imaging.greer2019.b1_model_over_implied_if_13us_is_90_degrees",
      "imaging.greer2019.b1_per_ampere",
      "imaging.greer2019.snr_per_scan_fov_13p5mm",
      "imaging.greer2019.snr_per_scan_fov_25mm",
@@ -1095,6 +1109,6 @@
   "nv_maser": "2.0.0.dev0"
  },
  "machine": "local",
- "runtime_s": 194.6,
+ "runtime_s": 230.2,
  "command": "python studies/validation/S23_regression/run.py"
 }
