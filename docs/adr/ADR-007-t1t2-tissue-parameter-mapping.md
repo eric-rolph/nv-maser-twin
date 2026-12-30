@@ -1,9 +1,11 @@
 # ADR-007: T1/T2 Tissue Parameter Mapping Strategy
 
-**Status:** Accepted  
+**Status:** Amended (2026-12-29); the curve fits are kept, the coupling to the phase-graph model is removed  
 **Date:** 2025-07-14  
 **Authors:** NV Maser Digital Twin team  
 **Tags:** Phase B, EPG, tissue characterisation, diagnostics
+
+> **Status note, 2026-12-29:** Amended after [ADR-035](ADR-035-design-basis-rebaseline.md) and the design basis ([DESIGN_BASIS.md](../design-basis/DESIGN_BASIS.md)). What is kept: the curve fits (one-pool and two-pool T2 with selection by the Akaike criterion, saturation-recovery T1), now `src/nv_maser/imaging/relaxometry.py`, scaled so that the unit of the signal does not matter. What is removed: the coupling to the extended-phase-graph adapter and to the layered depth-profile model, and with it the depth maps, the abnormality detector and the comparison of maps, which were functions of that model (audit of 2026-12-28, MRI and signal chain, finding 13: the CPMG of that adapter never applied the dephasing operator). One thing changes in meaning: in the static gradient of the plate the time constant fitted to an echo train is the decay time of the train, with diffusion and the mixing of T1 in it, not T2; quantification is item S08 of the validation plan. The text below is kept as the record of the decision of 2025-07-14; where it names a removed file it does not describe code that exists.
 
 ---
 
@@ -99,7 +101,7 @@ For HEMORRHAGE_LAYERS versus FOREARM_LAYERS:
 - The T1/T2 ratio distinguishes tissue types (fat ≈ 3.1, muscle ≈ 17.1)
   providing contrast independent of absolute field strength.
 - Round-trip EPG→fit accuracy < 0.1% for T2, < 1% for T1 (validated by
-  45 new tests in `tests/test_t1t2_estimator.py`).
+  45 new tests in `tests/test_t1t2_estimator.py` (removed)).
 - Caching by (T1, T2) key makes depth-resolved maps O(unique tissues), not
   O(depth samples), keeping latency acceptable.
 
@@ -127,8 +129,8 @@ For HEMORRHAGE_LAYERS versus FOREARM_LAYERS:
 
 - ADR-006 (`ADR-006-sota-em-simulation-scope.md`) — EPG adapter and depth
   profile
-- `src/nv_maser/physics/t1t2_estimator.py` — implementation
-- `src/nv_maser/physics/epg_adapter.py` — `epg_cpmg`, `epg_signal`
-- `src/nv_maser/physics/depth_profile.py` — `FOREARM_LAYERS`,
+- `src/nv_maser/physics/t1t2_estimator.py` (removed) — implementation
+- `src/nv_maser/physics/epg_adapter.py` (removed) — `epg_cpmg`, `epg_signal`
+- `src/nv_maser/physics/depth_profile.py` (removed) — `FOREARM_LAYERS`,
   `HEMORRHAGE_LAYERS`, `TissueLayer`
 - `tests/test_t1t2_estimator.py` — 45 tests (45 pass, 0 fail)

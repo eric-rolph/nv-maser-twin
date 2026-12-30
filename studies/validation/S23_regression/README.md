@@ -8,7 +8,7 @@ closely. Every work package declares its pins in its own test folder.
 
 `run.py` records the state of that suite. It is a status report of the tests, not a simulation.
 
-**Run.** `python -m nv_maser.results run S23` (about a minute; there is no shorter run).
+**Run.** `python -m nv_maser.results run S23` (about four minutes on two threads since the pins of the imaging calculator compute the three cassettes of the head; there is no shorter run).
 
 **What the record depends on.** The harness (`tests/_pins.py`, `tests/_repo_files.py`), every test
 module that imports the harness (those that declare pins, and the tests of the harness itself),
@@ -34,7 +34,7 @@ records and the pins (`tests/basis`, `tests/results`) pass.
 and what is still open. A requirement is judged only after its owner has set `complete: true`
 there; until then the row states how many pins name it and is not a verdict.
 
-With the seven pins of this package:
+With the seven pins of twin-basis and those of twin-imaging-core (the record lists every pin):
 
 | requirement | state | owner | pins |
 |---|---|---|---|
@@ -44,13 +44,15 @@ With the seven pins of this package:
 | REQ-TWN-002 | open | twin-maser-core | 0 |
 | REQ-TWN-003 | pinned in part | twin-maser-core | 2: crossing field, field for the maser frequency |
 | REQ-TWN-004 | open | twin-resonator | 0 |
-| REQ-TWN-005 | pinned in part | twin-imaging-core | 1: the c1 SNR table against the basis |
+| REQ-TWN-005 | complete | twin-imaging-core | 39: the c1 table at the four stations of the three cassettes against the results of c1 and against the keys of the basis, the published sensors, the three-block saddle; none fails, no +5 % mutant survives |
 | REQ-TWN-006 | open | twin-magnet-xa | 0 |
 | REQ-TWN-007 | open | twin-rx-chain | 0 |
 | REQ-TWN-008 | open | twin-release | harness and meta-test exist; 0 surviving mutants over the registry |
 
 ## What it means for the design
 
-Nothing yet: no requirement of S23 is proven. The record shows where the suite stands and who has
-to close each row. Evidence class: test results of this repository; nothing was built or measured.
+One requirement of S23 is closed by pins: REQ-TWN-005 (the imaging SNR path reproduces the chief
+check c1 within 1 %; its zero-signal rule is held by ordinary tests, because a zero has no pin
+power). The basis names S22 for it as well. For the other rows the record shows where the suite
+stands and who has to close each. Evidence class: test results of this repository; nothing was built or measured.
 The record describes the pin registry it hashed; when a package adds its pins, it runs S23 again.

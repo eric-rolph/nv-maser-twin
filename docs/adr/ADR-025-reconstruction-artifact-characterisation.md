@@ -1,9 +1,11 @@
 # ADR-025: Reconstruction Artifact Characterisation (R8 Closure)
 
-**Status:** Accepted
+**Status:** Superseded (2026-12-29); the artefact characteriser and the reconstruction it judged are retired
 **Date:** 2025-07-15
 **Risk register:** R8 — Reconstruction artifacts from non-Cartesian k-space
 **Session:** SS21
+
+> **Status note, 2026-12-29:** Superseded by [ADR-035](ADR-035-design-basis-rebaseline.md) and the design basis ([DESIGN_BASIS.md](../design-basis/DESIGN_BASIS.md)). The artefact characteriser and the reconstruction module are deleted with their tests. The audit of 2026-12-28 (MRI and signal chain, findings 3 and 11) found that the gridding reconstruction shaded the image towards the centre without the validators seeing it, and that the reconstruction study used one operator for the data and for the inversion. Reconstruction on the 3D field map of the plate (REQ-PLT-012) belongs to the virtual scans of the validation plan (item S02); no successor exists in this repository yet. The text below is kept as the record of the decision of 2025-07-15; it does not describe code that exists.
 
 ---
 
@@ -187,13 +189,13 @@ All three metrics satisfy their V1 thresholds with substantial margin.
 
 ## Implementation
 
-* **New file**: `src/nv_maser/physics/artifact_characterizer.py`  
+* **New file**: `src/nv_maser/physics/artifact_characterizer.py` (removed)  
   Exports: `ArtifactConfig`, `PSFResult`, `AliasingResult`, `RingingResult`,
   `ArtifactResult`, `generate_radial_trajectory`, `generate_spiral_trajectory`,
   `make_phantom`, `compute_psf`, `compute_aliasing`, `compute_ringing`,
   `compute_artifact_characterization`
 
-* **Tests**: `tests/test_artifact_characterizer.py` — 59 tests, 2.9 s
+* **Tests**: `tests/test_artifact_characterizer.py` (removed) — 59 tests, 2.9 s
 
 * **`physics/__init__.py`**: new exports appended.
 

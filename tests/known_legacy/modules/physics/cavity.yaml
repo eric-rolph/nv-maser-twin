@@ -1,7 +1,9 @@
 kind: module
 target: src/nv_maser/physics/cavity.py
-package: twin-maser-core
+package: twin-control-shell
+wave: 11
 disposition: replace
 note: >-
-  Fixed in place as a thin layer over maser/cqed.py; twin-maser-core then hands this entry
-  to twin-release, which removes the file.
+  Coupling wrong by a factor of 4; registered as legacy while the old control stack calls
+  it. Its successor maser/cqed.py exists from wave 3 (twin-maser-core); the file is deleted
+  with the old control stack in wave 11.

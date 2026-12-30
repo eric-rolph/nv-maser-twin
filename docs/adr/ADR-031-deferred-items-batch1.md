@@ -81,8 +81,8 @@ For the default 15 mm, 5-turn coil: SRF ≈ 387 MHz (well above 2 MHz Larmor).
 ## Tests
 
 - `tests/test_squeezing_dynamics.py` — 49 tests (new module).
-- `tests/test_t1t2_estimator.py` — 10 new tests in `TestBlandAltmanT1T2` class.
-- `tests/test_surface_coil.py` — 23 existing tests pass (no SRF assertions broken).
+- `tests/test_t1t2_estimator.py` (removed) — 10 new tests in `TestBlandAltmanT1T2` class.
+- `tests/test_surface_coil.py` (removed) — 23 existing tests pass (no SRF assertions broken).
 
 ---
 

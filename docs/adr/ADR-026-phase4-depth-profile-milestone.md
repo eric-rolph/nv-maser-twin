@@ -1,9 +1,11 @@
 # ADR-026: Phase-4 Depth-Profile Milestone Validator
 
-**Status:** Accepted  
+**Status:** Superseded (2026-12-29); the milestone validator is retired  
 **Date:** 2025-07-15  
 **Milestone:** Phase 4 — "First NMR signal" and "Resolvable layers in layered phantom"  
 **Session:** SS22  
+
+> **Status note, 2026-12-29:** Superseded by [ADR-035](ADR-035-design-basis-rebaseline.md) and the design basis ([DESIGN_BASIS.md](../design-basis/DESIGN_BASIS.md)). The validator is deleted with its tests. The audit of 2026-12-28 (MRI and signal chain, finding 4; coherence between the two repositories, finding 8) found that the milestone closed on a coil and magnet pair whose signal is zero once reciprocity is vectorial, and on a magnet the hardware did not have. In `src/nv_maser/imaging/acceptance.py` a head without signal fails every acceptance function (REQ-TWN-005). The depth profile is accepted on the bench by T-V9 and T-V10 of the design basis and simulated by its item S02. The text below is kept as the record of the decision of 2025-07-15; it does not describe code that exists.
 
 ---
 
@@ -50,7 +52,7 @@ operating point.  SNR = 3 is the conventional "first signal" threshold.
 
 ## Decision
 
-Implement `src/nv_maser/physics/phase4_validator.py` containing:
+Implement `src/nv_maser/physics/phase4_validator.py` (removed) containing:
 
 ### Data types
 

@@ -33,26 +33,43 @@ import yaml
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
 
-# The twin packages of the rebuild plan (docs/design-basis/REBUILD_PLAN.md,
-# section 3.3). An entry names the package that acts on its target next.
-PACKAGES = (
-    "twin-basis",
-    "twin-legacy-cut",
-    "twin-imaging-core",
-    "twin-maser-core",
-    "twin-rx-chain",
-    "twin-resonator",
-    "twin-plate",
-    "twin-magnet-xa",
-    "twin-rf-emi",
-    "twin-pump-heat",
-    "twin-vscan",
-    "twin-lock",
-    "twin-head-eddy",
-    "twin-maser-dynamics",
-    "twin-control",
-    "twin-release",
-)
+# The twin packages of the rebuild plan, revision 2 (docs/design-basis/REBUILD_PLAN.md,
+# section 6), each with the wave it runs in (section 4). An entry names the
+# package that acts on its target next, and that package's wave. A test
+# compares this table with the headings of the plan.
+WAVES = {
+    "twin-basis": 1,
+    "twin-legacy-cut": 1,
+    "basis-reissue": 2,
+    "twin-imaging-core": 2,
+    "twin-basis-adopt": 3,
+    "twin-maser-core": 3,
+    "twin-plate": 4,
+    "twin-rx-chain": 4,
+    "twin-resonator": 5,
+    "twin-coil-eddy": 5,
+    "twin-magnet-xa": 5,
+    "twin-pump-heat": 6,
+    "twin-head-env": 6,
+    "twin-lock": 7,
+    "twin-vscan": 7,
+    "twin-control": 8,
+    "twin-structure": 8,
+    "twin-acquire": 10,
+    "twin-maser-dynamics": 10,
+    "twin-commission": 11,
+    "twin-control-shell": 11,
+    "twin-asbuilt": 12,
+    "twin-docs": 13,
+    "twin-release": 14,
+}
+PACKAGES = tuple(WAVES)
+# Keys of the first plan that revision 2 dropped; no entry may name one.
+FIRST_PLAN_ONLY = ("twin-rf-emi", "twin-head-eddy")
+PLAN = REPO / "docs" / "design-basis" / "REBUILD_PLAN.md"
+# Every legacy section of SimConfig is removed by this package (plan, section 2.4);
+# until then a section whose module is gone stays registered as orphaned.
+SECTIONS_PACKAGE = "twin-control-shell"
 
 # Dispositions of the plan (its section 9).
 DISPOSITIONS = ("keep", "fix", "re-point", "replace", "retire")
@@ -65,9 +82,9 @@ NAMESPACES = {
 }
 
 KEYS = {
-    "module": {"kind", "target", "package", "disposition", "note"},
-    "section": {"kind", "target", "package", "disposition", "software_only", "note"},
-    "defect": {"kind", "target", "package", "audit", "note"},
+    "module": {"kind", "target", "package", "wave", "disposition", "note"},
+    "section": {"kind", "target", "package", "wave", "disposition", "software_only", "note"},
+    "defect": {"kind", "target", "package", "wave", "audit", "note"},
 }
 
 # A configuration field named with a physical unit holds a number of the
@@ -92,6 +109,7 @@ class Entry:
     target: str
     package: str
     note: str
+    wave: int = 0  # of the package, as the plan schedules it
     disposition: str = ""
     software_only: bool = False
     audit: str = ""
@@ -139,6 +157,11 @@ def parse_entry(text: str, path: str) -> Entry:
         raise RegistryError(
             f"{path}: 'package' {doc['package']!r} is not a twin package of the plan"
         )
+    if isinstance(doc["wave"], bool) or doc["wave"] != WAVES[doc["package"]]:
+        raise RegistryError(
+            f"{path}: 'wave' must be {WAVES[doc['package']]}, the wave of {doc['package']} "
+            f"in the plan, found {doc['wave']!r}"
+        )
     if kind in ("module", "section") and doc["disposition"] not in DISPOSITIONS:
         raise RegistryError(f"{path}: 'disposition' must be one of {list(DISPOSITIONS)}")
     if kind == "section" and not isinstance(doc["software_only"], bool):
@@ -154,6 +177,7 @@ def parse_entry(text: str, path: str) -> Entry:
         target=doc["target"],
         package=doc["package"],
         note=" ".join(doc["note"].split()),
+        wave=doc["wave"],
         disposition=doc.get("disposition", ""),
         software_only=doc.get("software_only", False),
         audit=" ".join(str(doc.get("audit", "")).split()),
@@ -196,6 +220,47 @@ def section_fields(section: str) -> list[str]:
 
     model = SimConfig.model_fields[section].annotation
     return list(getattr(model, "model_fields", {}))
+
+
+def plan_packages(text: str | None = None) -> dict[str, int]:
+    """The twin packages of the plan and their waves, read from the headings of its section 6."""
+    text = PLAN.read_text(encoding="utf-8") if text is None else text
+    found = re.findall(r"^### 6\.\d+ ([a-z][a-z0-9-]*) \(twin repository, wave (\d+)\)$", text, flags=re.M)
+    return {key: int(wave) for key, wave in found}
+
+
+def plan_dispositions(text: str | None = None) -> dict[str, str]:
+    """Repository path -> package, from the table of section 10.1 of the plan ('every tracked file').
+
+    A cell such as ``src/nv_maser/physics/{cavity,constants}.py`` stands for
+    one path per name between the braces; ``**`` and ``*`` are kept as they
+    are (see :func:`plan_package_of`).
+    """
+    text = PLAN.read_text(encoding="utf-8") if text is None else text
+    start = text.index("### 10.1 Twin: every tracked file")
+    table = text[start : text.index("\n### ", start + 10)]
+    owners: dict[str, str] = {}
+    for line in table.splitlines():
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if len(cells) < 5 or not cells[0].startswith("`") or cells[3] not in WAVES:
+            continue
+        pattern = cells[0].strip("`")
+        braces = re.search(r"\{([^{}]*)\}", pattern)
+        names = braces.group(1).split(",") if braces else [""]
+        for name in names:
+            path = pattern[: braces.start()] + name + pattern[braces.end() :] if braces else pattern
+            owners[path] = cells[3]
+    return owners
+
+
+def plan_package_of(target: str, owners: dict[str, str]) -> str | None:
+    """The package the plan names for a repository path; None when no row covers it."""
+    if target in owners:
+        return owners[target]
+    for pattern, package in owners.items():
+        if pattern.endswith("/**") and target.startswith(pattern[:-2]):
+            return package
+    return None
 
 
 def fields_with_a_unit(names: list[str]) -> list[str]:
@@ -252,15 +317,45 @@ def legacy_imports(path: str, repo: Path = REPO) -> set[str]:
     }
 
 
+#: Top-level folders whose Python files are searched for imports of legacy modules.
+IMPORTING_TREES = ("src", "scripts", "tests", "benchmarks", "studies")
+
+
 def import_map(repo: Path = REPO) -> dict[str, set[str]]:
-    """file -> legacy modules it imports, for the package, the scripts and the tests."""
+    """file -> legacy modules it imports, for the package, the scripts, the tests and the studies.
+
+    The studies count: a committed study that imports a legacy module stops
+    running, with its documented command, the day the module is deleted.
+    """
     files = sorted(
         p.relative_to(repo).as_posix()
-        for top in ("src", "scripts", "tests", "benchmarks")
+        for top in IMPORTING_TREES
         for p in (repo / top).rglob("*.py")
         if "__pycache__" not in p.parts
     )
     return {name: legacy_imports(name, repo) for name in files}
+
+
+
+def importers_of(dotted: list[str], repo: Path = REPO) -> dict[str, list[str]]:
+    """file -> the names of *dotted* that it imports, whether those modules still exist or not.
+
+    :func:`import_map` knows only modules that are present, so it cannot see
+    what a deletion broke. This asks the other way round: who imports
+    ``nv_maser.physics.surface_coil``, a module that is gone?
+    """
+    wanted = set(dotted)
+    found: dict[str, list[str]] = {}
+    for top in IMPORTING_TREES:
+        for path in sorted((repo / top).rglob("*.py")):
+            if "__pycache__" in path.parts:
+                continue
+            name = path.relative_to(repo).as_posix()
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+            hits = sorted(wanted & set(_imported_names(tree, *_dotted(name))))
+            if hits:
+                found[name] = hits
+    return found
 
 
 # ── Rules ─────────────────────────────────────────────────────────────────────
@@ -423,7 +518,7 @@ def _main(argv: list[str] | None = None) -> int:
     if args.package:
         for entry in entries:
             if entry.package == args.package:
-                print(f"{entry.kind:8} {entry.disposition:9} {entry.target}")
+                print(f"{entry.kind:8} {entry.disposition:9} wave {entry.wave:2} {entry.target}")
         return 0
     kinds = {kind: sum(e.kind == kind for e in entries) for kind in KEYS}
     print(", ".join(f"{count} {kind} entries" for kind, count in kinds.items()))
@@ -435,7 +530,7 @@ def _main(argv: list[str] | None = None) -> int:
                 for kind in KEYS
                 if any(e.kind == kind for e in mine)
             )
-            print(f"{package:22} {len(mine):3}  ({parts})")
+            print(f"{package:22} wave {WAVES[package]:2} {len(mine):3}  ({parts})")
     return 0
 
 

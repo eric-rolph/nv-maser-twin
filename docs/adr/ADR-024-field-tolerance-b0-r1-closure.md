@@ -1,9 +1,11 @@
 # ADR-024: B₀ Field Strength and Homogeneity Tolerance Model (R1 Closure)
 
-**Status:** Accepted
+**Status:** Superseded (2026-12-29); the sweet-spot tolerance model is retired
 **Date:** 2025-07-15
 **Risk register:** R1 — Sweet-spot magnet field too weak at target depth
 **Session:** SS20
+
+> **Status note, 2026-12-29:** Superseded by [ADR-035](ADR-035-design-basis-rebaseline.md) and the design basis ([DESIGN_BASIS.md](../design-basis/DESIGN_BASIS.md)). The field-tolerance calculator is deleted with its tests. It closed a risk for a sweet-spot magnet; the audit of 2026-12-28 (magnetics, shimming and control, finding 11) found that the default barrel magnet had no sweet spot at its stated target. The magnet of the head is the plate of stock cubes of the basis, `src/nv_maser/imaging/plate.py`: field, Larmor frequency and static gradient at the depth stations are REQ-PLT-005 to REQ-PLT-007 with their tolerances, and the plate as built is validation item S01. A three-block sweet-spot magnet stays in the twin as an optional second head (`src/nv_maser/imaging/magnets.py`), with its saddle pinned by a test. The text below is kept as the record of the decision of 2025-07-15; it does not describe code that exists.
 
 ---
 
@@ -131,8 +133,8 @@ R1 is **confirmed closed at V1 specification**.
 
 | Item | Reference |
 |------|-----------|
-| Module | `src/nv_maser/physics/field_tolerance_calculator.py` |
-| Tests  | `tests/test_field_tolerance_calculator.py` (52 tests) |
+| Module | `src/nv_maser/physics/field_tolerance_calculator.py` (removed) |
+| Tests  | `tests/test_field_tolerance_calculator.py` (removed) (52 tests) |
 | Exported | `physics.__init__` — five new public symbols |
 
 ### Key classes and functions

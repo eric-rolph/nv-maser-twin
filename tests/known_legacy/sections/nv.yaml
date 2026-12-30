@@ -1,8 +1,11 @@
 kind: section
 target: nv
-package: twin-maser-core
+package: twin-control-shell
+wave: 11
 disposition: re-point
 software_only: false
 note: >-
-  Gain medium: density, T2* and pump efficiency read the basis; twin-maser-core then hands
-  the entry to twin-control.
+  Gain medium of the old concept: density, T2* and pump efficiency. No default of a legacy
+  section is changed: the design values are keys of the basis. The section itself stays,
+  orphaned once its module is gone, until twin-control-shell removes the legacy sections in
+  wave 11.

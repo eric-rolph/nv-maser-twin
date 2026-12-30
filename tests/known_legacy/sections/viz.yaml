@@ -1,8 +1,11 @@
 kind: section
 target: viz
-package: twin-control
+package: twin-control-shell
+wave: 11
 disposition: keep
 software_only: false
 note: >-
-  Dashboard settings. The colour range field_range_tesla is the old operating point
-  (45 to 55 mT) and must follow the field of the plant that the dashboard shows.
+  Dashboard settings. The colour range field_range_tesla is the old operating point (45 to
+  55 mT) and must follow the field of the plant that the dashboard shows. The section itself
+  stays, orphaned once its module is gone, until twin-control-shell removes the legacy
+  sections in wave 11.

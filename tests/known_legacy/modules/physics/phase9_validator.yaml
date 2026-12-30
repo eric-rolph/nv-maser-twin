@@ -1,7 +1,0 @@
-kind: module
-target: src/nv_maser/physics/phase9_validator.py
-package: twin-imaging-core
-disposition: replace
-note: >-
-  Milestone that closed on a zero-signal pair; its successors are the acceptance functions
-  of T-V9, T-V10 and T-V17 (twin-vscan).

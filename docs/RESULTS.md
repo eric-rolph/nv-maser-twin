@@ -202,9 +202,9 @@ Other limits that the test suite enforces:
 Related tests are in:
 
 - `tests/test_maxwell_bloch.py`
-- `tests/test_direct_nv_readout.py`
-- `tests/test_mri_3d.py`
-- `tests/test_snr_calculator.py`
+- `tests/test_direct_nv_readout.py` (removed)
+- `tests/test_mri_3d.py` (removed)
+- `tests/test_snr_calculator.py` (removed)
 
 With `loss_type = "physics"`, training adds gain and cooperativity penalties as plain numbers. No gradient flows through them, so they only change the weight of each batch.
 

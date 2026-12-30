@@ -1,7 +1,0 @@
-kind: module
-target: src/nv_maser/physics/single_sided_magnet.py
-package: twin-imaging-core
-disposition: replace
-note: >-
-  Replaced by the imaging calculator in imaging/ (3D fields, vector reciprocity, CPMG
-  response, dead time, protocol search, gradient wire model).

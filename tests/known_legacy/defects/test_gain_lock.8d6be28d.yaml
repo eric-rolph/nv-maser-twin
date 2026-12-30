@@ -1,6 +1,7 @@
 kind: defect
 target: tests/test_gain_lock.py::TestRunGainLockSimulation::test_high_gain_loop_locks_instead_of_limit_cycling
 package: twin-maser-core
+wave: 3
 audit: >-
   Four tests execute no assertion and two always skip; they hide a non-masing 'above threshold' run and a limit-cycling gain lock (audit of 2026-12-28, engineering quality 6)
 note: >-

@@ -1,7 +1,10 @@
 kind: section
 target: coils
-package: twin-control
+package: twin-control-shell
+wave: 11
 disposition: replace
 software_only: false
 note: >-
-  Eight loop coils of the 2D model; replaced by the eight coil modes of the magnet XA.
+  Eight loop coils of the 2D model; replaced by the eight coil modes of the magnet XA. The
+  section itself stays, orphaned once its module is gone, until twin-control-shell removes
+  the legacy sections in wave 11.

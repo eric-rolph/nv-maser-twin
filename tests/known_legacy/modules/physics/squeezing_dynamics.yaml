@@ -1,6 +1,7 @@
 kind: module
 target: src/nv_maser/physics/squeezing_dynamics.py
 package: twin-maser-dynamics
+wave: 10
 disposition: keep
 note: >-
   Correct and tested; moved unchanged to the research namespace nv_maser/research/.

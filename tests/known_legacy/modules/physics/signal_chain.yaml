@@ -1,6 +1,7 @@
 kind: module
 target: src/nv_maser/physics/signal_chain.py
 package: twin-rx-chain
+wave: 4
 disposition: replace
 note: >-
   Replaced by receive/chain.py: direct chain as the default, a conventional-preamplifier

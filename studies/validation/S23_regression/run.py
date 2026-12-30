@@ -21,7 +21,7 @@ What the pins are computed from is an input of the record: the harness, every te
 declares a pin, every file a pin reads (``reads=``) and, through the record itself, every module
 of ``src/`` those test modules import.  When one of them changes, the record is stale.
 
-    python studies/validation/S23_regression/run.py            under a minute; there is no shorter run
+    python studies/validation/S23_regression/run.py            about four minutes; there is no shorter run
 
 Nothing here was built or measured.
 """

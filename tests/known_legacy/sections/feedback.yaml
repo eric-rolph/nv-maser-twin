@@ -1,8 +1,10 @@
 kind: section
 target: feedback
-package: twin-control
+package: twin-control-shell
+wave: 11
 disposition: replace
 software_only: false
 note: >-
-  Hall-array loop (16 sensors, 1 kHz) that the basis retires; replaced by the timing of
-  the new plant.
+  Hall-array loop (16 sensors, 1 kHz) that the basis retires; replaced by the timing of the
+  new plant. The section itself stays, orphaned once its module is gone, until
+  twin-control-shell removes the legacy sections in wave 11.

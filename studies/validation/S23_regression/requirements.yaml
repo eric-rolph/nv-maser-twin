@@ -38,10 +38,12 @@ REQ-TWN-004:
   open: the axisymmetric finite-element resonator model is ported and pinned by twin-resonator (S14)
 REQ-TWN-005:
   owner: twin-imaging-core
-  complete: false
+  complete: true
   open: >-
-    pinned here: the c1 table against the basis; open: the twin's own calculator reproducing that
-    table within 1 %, and the zero-signal milestone test
+    nothing open: the calculator of nv_maser.imaging is pinned against the results of c1 and the
+    keys of the basis at the four stations of the three cassettes (tests/imaging/test_c1_table.py);
+    the zero-signal rule is held by tests/imaging/test_zero_signal.py, which cannot be a pin (a
+    zero has no pin power)
 REQ-TWN-006:
   owner: twin-magnet-xa
   complete: false

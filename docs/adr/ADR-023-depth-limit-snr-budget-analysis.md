@@ -1,9 +1,11 @@
 # ADR-023: Scan-Time-Gated Depth-Limit Model (R7 — SNR at Depth)
 
-**Status:** Accepted
+**Status:** Superseded (2026-12-29); the depth-limit calculator is retired
 **Date:** 2025-07-14
 **Risk register:** R7 — SNR insufficient at 15+ mm depth
 **Session:** SS19
+
+> **Status note, 2026-12-29:** Superseded by [ADR-035](ADR-035-design-basis-rebaseline.md) and the design basis ([DESIGN_BASIS.md](../design-basis/DESIGN_BASIS.md)). The depth-limit calculator and the SNR model under it are deleted with their tests. The audit of 2026-12-28 (MRI and signal chain, findings 4 and 6) found that they set slice thickness, static gradient and receiver bandwidth independently of each other and multiplied field magnitudes without the angle between B0 and B1, so that the limit they reported belonged to no instrument. Depth is now selected by frequency, one frequency per depth station, and the SNR per root second at each station comes from one calculator, `src/nv_maser/imaging/head.py` (fields in three dimensions, vector reciprocity, CPMG response, dead time, protocol search), which reproduces the chief check of the basis (REQ-TWN-005); the acceptance is REQ-SEQ-004. Every number of that calculator is from a model. The text below is kept as the record of the decision of 2025-07-14; it does not describe code that exists.
 
 ---
 
@@ -128,7 +130,7 @@ numerical sweep is simpler, explicit, and exact.
 
 ## Validation
 
-48 unit tests across 11 test classes in `tests/test_depth_limit_calculator.py`:
+48 unit tests across 11 test classes in `tests/test_depth_limit_calculator.py` (removed):
 
 | Class | Tests | What is verified |
 |-------|-------|-----------------|
