@@ -214,7 +214,7 @@ def evaluate(case: Case, *, f_guess: float = 9.8, q0: str = "impedance", rough: 
                    energy_balance=budget["energy_balance"])
     if q0 == "impedance":
         rs1 = fem3d.surface_resistance(1.0, SIGMA_CU) * rough
-        lossy, lscore, _ = case.working_mode(mode.f, lossy=True, rs_wall=rs1, max_passes=2)
+        lossy, lscore, _ = case.working_mode(mode.f, lossy=True, rs_wall=rs1, max_passes=1)
         out.update(f_lossy_GHz=lossy.f, q0=lossy.q, te_score_lossy=lscore)
         inv_d = sum(out["inv_q_dielectric"].values())
         inv_w = 1 / lossy.q - inv_d

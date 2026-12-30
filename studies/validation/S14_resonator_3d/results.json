@@ -1,0 +1,995 @@
+{
+ "schema_version": 1,
+ "id": "S14",
+ "title": "Maser resonator XF in three dimensions",
+ "package": "vp-resonator",
+ "quick": true,
+ "seed": 14,
+ "solver": {
+  "name": "NGSolve edge elements (fem3d.py), order 1; axisymmetric: resfem on scikit-fem",
+  "version": "6.2.2608"
+ },
+ "compute": "colab",
+ "inputs": {
+  "ring_qf_GHz": {
+   "value": 350000.0,
+   "source": "class F ceramic, Q x f at 10 GHz (L, catalogue via resonator memo 4.3); tan delta = f / (Q x f)"
+  },
+  "ring_qf_second_source_GHz": {
+   "value": 250000.0,
+   "source": "second-source ceramic, typical Q 25,000 at 10 GHz (L, product page via resonator memo 4.3)"
+  },
+  "sapphire_eps_perp": {
+   "value": 9.394,
+   "source": "L, Breeze 2018 via resonator memo 4.3"
+  },
+  "sapphire_eps_par": {
+   "value": 11.58,
+   "source": "REQ-RES-012 and VM-01 of the verification report (uniaxial rods as drawn)"
+  },
+  "sapphire_qf_GHz": {
+   "value": 1150000.0,
+   "source": "E, resonator memo 4.3 (tan delta 8.5e-6 at 9.8 GHz)"
+  },
+  "silica_eps": {
+   "value": 3.8,
+   "source": "E, resonator memo 4.3"
+  },
+  "silica_tand": {
+   "value": 0.0001,
+   "source": "E, resonator memo 4.3; REQ-RES-008 asks 1e-4 or less"
+  },
+  "diamond_eps": {
+   "value": 5.7,
+   "source": "E, resonator memo 4.3"
+  },
+  "diamond_tand": {
+   "value": 2e-05,
+   "source": "E, resonator memo 4.3 (illuminated NV diamond is UNVERIFIED)"
+  },
+  "cable_eps": {
+   "value": 2.05,
+   "source": "E, PTFE; with the diameters below the line is 49 ohm"
+  },
+  "cable_diameters_mm": {
+   "value": [
+    0.287,
+    0.94,
+    1.19
+   ],
+   "source": "E, usual 0.047-inch semi-rigid cable: centre conductor, dielectric, jacket (UNVERIFIED on a data sheet)"
+  },
+  "counterbore_mm": {
+   "value": [
+    5.0,
+    2.0
+   ],
+   "source": "resonator memo 4.5: counterbore 5.00 diameter x 2.0 deep"
+  },
+  "hole_length_mm": {
+   "value": 2.0,
+   "source": "resonator memo 4.5: through hole 2.0 long beyond the counterbore"
+  },
+  "rod_step_mm": {
+   "value": 0.1,
+   "source": "E, resonator memo 4.5"
+  },
+  "loop_radius_mm": {
+   "value": 3.6,
+   "source": "REQ-RES-009: end-plate loop 2 x 2 mm at 3.6 mm radius"
+  },
+  "loop_size_mm": {
+   "value": [
+    2.0,
+    2.0
+   ],
+   "source": "REQ-RES-009"
+  },
+  "strip_stack_mm": {
+   "value": [
+    1.5,
+    2.1,
+    2.1
+   ],
+   "source": "mount A of REQ-GMD-007: three strips 0.5 x 2.1 x 2.1 (resonator memo 4.5)"
+  },
+  "copper_conductivity_S_per_m": {
+   "value": 58000000.0,
+   "source": "bulk copper at 293 K, as in the panel's solver (E, handbook)"
+  },
+  "b1_to_b0_tolerance_deg": {
+   "value": 10.0,
+   "source": "REQ-GMD-008 and REQ-RES-001: 90 +- 10 degrees"
+  },
+  "other_modes_clear_window_Hz": {
+   "value": 1000000000.0,
+   "source": "REQ-RES-012: none within 1.0 GHz"
+  },
+  "external_q_for_q0_measurement": {
+   "value": 140000.0,
+   "source": "REQ-RES-011: above 140,000 for Q0 measurements"
+  },
+  "frequency_pull_max_Hz": {
+   "value": 6000000.0,
+   "source": "REQ-RES-011: pull 6 MHz or less"
+  },
+  "surface_resistance_factor_max": {
+   "value": 1.2,
+   "source": "REQ-RES-007"
+  },
+  "support_loss_tangent_max": {
+   "value": 0.0001,
+   "source": "REQ-RES-008"
+  },
+  "insert_tilt_range_deg": {
+   "value": 4.0,
+   "source": "resonator memo RES-16: tilt +-4 degrees of the insert in the bore"
+  },
+  "lapped_height_expected_mm": {
+   "value": [
+    3.84,
+    4.17
+   ],
+   "source": "basis comment on res_ring_height_nominal_m"
+  },
+  "series_gap_fF": {
+   "value": 74.0,
+   "source": "REQ-RES-009"
+  },
+  "reissue_q0_eta_min": {
+   "value": 1640.0,
+   "source": "re-issue DB-2026-12-29-R1, register row VBM C3 (not merged into this worktree)"
+  },
+  "reissue_external_q_range": {
+   "value": [
+    650.0,
+    36000.0
+   ],
+   "source": "re-issue DB-2026-12-29-R1, register row VBM C7"
+  },
+  "reissue_free_cylinder_m": {
+   "value": 0.0234,
+   "source": "re-issue DB-2026-12-29-R1, register row VBM C4"
+  },
+  "ring_outer_diameter_mm": {
+   "value": 0.02,
+   "source": "REQ-RES-006: OD +-0.02"
+  },
+  "ring_bore_oversize_mm": {
+   "value": 0.05,
+   "source": "REQ-RES-006: bore +0.05 / -0"
+  },
+  "ring_height_as_ordered_mm": {
+   "value": 0.05,
+   "source": "L, catalogue tolerance of standard parts (resonator memo 4.3)"
+  },
+  "can_mm": {
+   "value": 0.02,
+   "source": "REQ-RES-007: +-0.02"
+  },
+  "rod_mm": {
+   "value": 0.02,
+   "source": "E, resonator memo 4.5"
+  },
+  "plate_thickness_mm": {
+   "value": 0.1,
+   "source": "REQ-GMD-007: plate thickness +-0.1 as delivered"
+  },
+  "permittivity_percent": {
+   "value": 2.0833333333333335,
+   "source": "REQ-RES-005: 24.0 +- 0.5"
+  },
+  "permittivity_residual_percent": {
+   "value": 0.1,
+   "source": "E: how well the permittivity of the lot is known when the outer diameter is ground to it"
+  },
+  "lapping_step_mm": {
+   "value": 0.01,
+   "source": "REQ-RES-006 / resonator memo RES-07: lapped in steps of 10 um or less"
+  },
+  "reassembly_MHz": {
+   "value": 1.0,
+   "source": "E: repeatability of taking the stack apart and putting it together"
+  },
+  "can_temperature_K": {
+   "value": 5.0,
+   "source": "resonator memo RES-14: can stable to +-5 K during a measurement"
+  },
+  "ring_expansion_per_K": {
+   "value": 1.1e-05,
+   "source": "L, catalogue via resfem.materials"
+  },
+  "copper_expansion_per_K": {
+   "value": 1.65e-05,
+   "source": "E, handbook, as in the resonator memo 4.5"
+  },
+  "sapphire_expansion_per_K": {
+   "value": 5.5e-06,
+   "source": "E, handbook, via resfem.materials"
+  },
+  "silica_expansion_per_K": {
+   "value": 5e-07,
+   "source": "E, handbook"
+  },
+  "sapphire_permittivity_per_K": {
+   "value": 0.00012,
+   "source": "E, resonator memo 4.8 (120 ppm/K); from memory 90 to 130 ppm/K, UNVERIFIED in a primary text"
+  },
+  "sapphire_permittivity_per_K_range": {
+   "value": [
+    9e-05,
+    0.00013
+   ],
+   "source": "E, bracket used for the uncertainty"
+  },
+  "silica_permittivity_per_K": {
+   "value": 1e-05,
+   "source": "E, order of magnitude; its share of the electric energy is 1.1 %"
+  },
+  "loop_radius_in_the_model_mm": {
+   "value": 3.7,
+   "source": "this study: 3.6 mm leaves 5 um between the cable and the spacer tube"
+  }
+ },
+ "input_hashes": {
+  "studies/design_basis/resonator/resfem/__init__.py": "78352b32fbbf984bfe9dbc21ab17358a0de0dfc4224b1496aa6a1205fa8a1eef",
+  "studies/design_basis/resonator/resfem/analytic.py": "d162e66cc56998dc957aab3c492ec78d957ef16e81a730c51bac1b2d9c7c48f4",
+  "studies/design_basis/resonator/resfem/designs.py": "faf66314789c566ed67735750df19e4141280748293332fc7c9a95ea8b913b97",
+  "studies/design_basis/resonator/resfem/materials.py": "bb975d080cffcf6b7e76b3b0a7fdcac0179f951dfb560eaf4b8d7bdabbc51485",
+  "studies/design_basis/resonator/resfem/solver.py": "5d002091c22f8915fae5841f90c48a67862d37c431251ade556e11f10995c3b2",
+  "studies/validation/S14_resonator_3d/axi.py": "ac3fb226f7134292bac5e852f3ee612b6aac815fe7dad6379168df042e02aa47",
+  "studies/validation/S14_resonator_3d/fem3d.py": "4d803b8951ad45b5607e6fd822f7bd69b800ea8488a21d916ddc80951321252c",
+  "studies/validation/S14_resonator_3d/report.py": "489c5561009b4e205d9b51555d79713dca8976e65e74bb62807609cc0c564c4f",
+  "studies/validation/S14_resonator_3d/run.py": "572ed6f8dd91e4880826649b92901405efb091c102cdc1660920074c2ecf5eae",
+  "studies/validation/S14_resonator_3d/xfgeo.py": "cd15945fde59c8f9fe3e6f2b9716c9a7bbcd46e65e9b1a9f029c43532943e81e",
+  "studies/validation/S14_resonator_3d/xflib.py": "ea8a58ef7eb259a333991ae8fc77cdad1416fa983f2e654b68a7c1a2ea6b3506"
+ },
+ "validation": [
+  {
+   "name": "axisymmetric solver: TE011 of the empty can, frequency",
+   "reference": "closed form",
+   "value": 23.847128265257286,
+   "expected": 23.84707696126001,
+   "error": 2.1513746677562195e-06,
+   "tolerance": 1e-05,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "axisymmetric solver: TE011 of the empty can, wall Q",
+   "reference": "closed form",
+   "value": 18493.03991700586,
+   "expected": 18493.596677443824,
+   "error": 3.010557911884749e-05,
+   "tolerance": 0.001,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "3D: TM010 frequency",
+   "reference": "closed form, empty can 18 x 12 mm",
+   "value": 12.755160344799958,
+   "expected": 12.749169759467783,
+   "error": 0.0004698804271333607,
+   "tolerance": 0.001,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "3D: TE111 frequency (the worse of the pair)",
+   "reference": "closed form, empty can 18 x 12 mm",
+   "value": 15.886770205550445,
+   "expected": 15.852807703560064,
+   "error": 0.0021423651018458822,
+   "tolerance": 0.001,
+   "relative": true,
+   "passed": false
+  },
+  {
+   "name": "3D: TE011 frequency (the worst of the three modes at that frequency)",
+   "reference": "closed form, empty can 18 x 12 mm",
+   "value": 24.158386119946204,
+   "expected": 23.84707696126001,
+   "error": 0.013054394850652757,
+   "tolerance": 0.001,
+   "relative": true,
+   "passed": false
+  },
+  {
+   "name": "3D: wall Q of TM010, impedance eigenvalue",
+   "reference": "closed form, empty can 18 x 12 mm",
+   "value": 8759.951327928955,
+   "expected": 8786.97271769606,
+   "error": 0.0030751648645371654,
+   "tolerance": 0.02,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "3D: wall Q of TE011, impedance eigenvalue",
+   "reference": "closed form, empty can 18 x 12 mm",
+   "value": 16446.971937401046,
+   "expected": 18493.596672410087,
+   "error": 0.1106666686454953,
+   "tolerance": 0.02,
+   "relative": true,
+   "passed": false
+  },
+  {
+   "name": "3D: wall Q of TE011, field integral over the walls",
+   "reference": "closed form, empty can 18 x 12 mm",
+   "value": 14842.020398830182,
+   "expected": 18493.596672410087,
+   "error": 0.19745084410906164,
+   "tolerance": 0.02,
+   "relative": true,
+   "passed": false
+  },
+  {
+   "name": "3D: frequency pull of TM010 by the wall reactance",
+   "reference": "-1 / (2 Q)",
+   "value": -5.707736993698438e-05,
+   "expected": -5.690241862172297e-05,
+   "error": 0.003074584868254122,
+   "tolerance": 0.02,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "3D: mode volume of TE011 on the axis",
+   "reference": "closed form, empty can 18 x 12 mm",
+   "value": 514.4895636403156,
+   "expected": 341.32398553080316,
+   "error": 0.5073349235630701,
+   "tolerance": 0.01,
+   "relative": true,
+   "passed": false
+  },
+  {
+   "name": "3D: uniaxial filling, TM010 frequency",
+   "reference": "closed form, can 8 x 5 mm filled with a uniaxial crystal 9.394 / 11.58",
+   "value": 8.431149319743412,
+   "expected": 8.429661632575332,
+   "error": 0.00017648242989146964,
+   "tolerance": 0.001,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "3D: uniaxial filling, TE111 frequency",
+   "reference": "closed form, can 8 x 5 mm filled with a uniaxial crystal 9.394 / 11.58",
+   "value": 12.130432319339004,
+   "expected": 12.12514654411598,
+   "error": 0.000435934955820328,
+   "tolerance": 0.001,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "3D: uniaxial filling, TM011 frequency",
+   "reference": "closed form, can 8 x 5 mm filled with a uniaxial crystal 9.394 / 11.58",
+   "value": 12.919910349486138,
+   "expected": 12.912494583702278,
+   "error": 0.0005743093045103244,
+   "tolerance": 0.001,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "3D: uniaxial filling, TE011 frequency",
+   "reference": "closed form, can 8 x 5 mm filled with a uniaxial crystal 9.394 / 11.58",
+   "value": 17.878962695022928,
+   "expected": 17.834045985968466,
+   "error": 0.0025185933180727313,
+   "tolerance": 0.001,
+   "relative": true,
+   "passed": false
+  },
+  {
+   "name": "3D: uniaxial lossy filling, Q of TE011 (dielectric and walls)",
+   "reference": "closed form, can 8 x 5 mm filled with a uniaxial crystal 9.394 / 11.58",
+   "value": 4004.9840074644376,
+   "expected": 4064.3240146095773,
+   "error": 0.01460021566485268,
+   "tolerance": 0.02,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "3D: ring-sized tube of permittivity 24 through a can, TE0 frequency",
+   "reference": "exact solution of the layered cylinder (resfem.analytic)",
+   "value": 12.705432660132777,
+   "expected": 12.670577858077614,
+   "error": 0.0027508454977799314,
+   "tolerance": 0.001,
+   "relative": true,
+   "passed": false
+  },
+  {
+   "name": "3D: matched port, frequency of a radiating coaxial resonator",
+   "reference": "transmission-line closed form",
+   "value": 9.800079219059251,
+   "expected": 9.797320514112178,
+   "error": 0.0002815774928562893,
+   "tolerance": 0.002,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "3D: matched port, external Q of a radiating coaxial resonator",
+   "reference": "transmission-line closed form",
+   "value": 12.762271912065811,
+   "expected": 12.760717934954428,
+   "error": 0.00012177818828881005,
+   "tolerance": 0.02,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "3D against axisymmetric, body-of-revolution XF: frequency",
+   "reference": "axisymmetric solver, element size 0.20 mm",
+   "value": 10.130952197667982,
+   "expected": 9.799737022369737,
+   "error": 0.03379837382801036,
+   "tolerance": 0.002,
+   "relative": true,
+   "passed": false
+  },
+  {
+   "name": "3D against axisymmetric: Q0 (impedance eigenvalue)",
+   "reference": "axisymmetric solver, element size 0.20 mm",
+   "value": 26513.262073256796,
+   "expected": 27889.09511134057,
+   "error": 0.04933229395185072,
+   "tolerance": 0.03,
+   "relative": true,
+   "passed": false
+  },
+  {
+   "name": "3D against axisymmetric: dielectric Q (field integrals)",
+   "reference": "axisymmetric solver, element size 0.20 mm",
+   "value": 37780.02674970436,
+   "expected": 37554.9820749418,
+   "error": 0.005992405330229673,
+   "tolerance": 0.03,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "3D against axisymmetric: mode volume at the centre",
+   "reference": "axisymmetric solver, element size 0.20 mm",
+   "value": 61.19119767364897,
+   "expected": 67.91997279116848,
+   "error": 0.09906916685918396,
+   "tolerance": 0.03,
+   "relative": true,
+   "passed": false
+  }
+ ],
+ "requirements": [
+  {
+   "id": "REQ-TWN-004",
+   "quantity": "axisymmetric model with the basis dimensions (outer diameter 6.290 mm): frequency",
+   "value": 9799737022.369736,
+   "unit": "Hz",
+   "limit": [
+    9799000000.0,
+    9801000000.0
+   ],
+   "comparison": "within",
+   "passed": true,
+   "note": "the panel tuned the outer diameter to 6.2898 mm; the basis rounds it to 6.290, which is -0.3 MHz"
+  },
+  {
+   "id": "REQ-TWN-004",
+   "quantity": "axisymmetric model: Q0 with the catalogue ceramic and bulk copper",
+   "value": 27889.09511134057,
+   "unit": "-",
+   "limit": [
+    27621.0,
+    28179.0
+   ],
+   "comparison": "within",
+   "passed": true,
+   "note": "reference 27,900"
+  },
+  {
+   "id": "REQ-TWN-004",
+   "quantity": "axisymmetric model: mode volume at the diamond centre",
+   "value": 6.791997279116848e-08,
+   "unit": "m3",
+   "limit": [
+    6.7221e-08,
+    6.857900000000001e-08
+   ],
+   "comparison": "within",
+   "passed": true,
+   "note": ""
+  },
+  {
+   "id": "REQ-TWN-004",
+   "quantity": "axisymmetric model: single-spin coupling at the centre",
+   "value": 0.15358763622291116,
+   "unit": "Hz",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "basis 0.1536 Hz"
+  },
+  {
+   "id": "REQ-RES-002",
+   "quantity": "3D model as drawn, no loop (quick run, first-order elements)",
+   "value": 10109520637.405869,
+   "unit": "Hz",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": ""
+  }
+ ],
+ "bench_predictions": [],
+ "risks": [],
+ "change_requests": [],
+ "outputs": {
+  "check_empty_can": [
+   {
+    "h": 3.0,
+    "order": 2,
+    "elements": 338,
+    "tm010": {
+     "f": 12.755160344799958,
+     "f_exact": 12.749169759467783,
+     "q_energy": 8366.764556982163,
+     "q_impedance": 8759.951327928955,
+     "q_exact": 8786.97271769606,
+     "pull": -5.707736993698438e-05,
+     "pull_exact": -5.690241862172297e-05
+    },
+    "ndof": 4257,
+    "te111": {
+     "f": [
+      15.882357489609667,
+      15.886770205550445
+     ],
+     "f_exact": 15.852807703560064
+    },
+    "te011": {
+     "f": [
+      23.955927873121542,
+      24.017334276275136,
+      24.158386119946204
+     ],
+     "f_exact": 23.84707696126001,
+     "q_energy": 14842.020398830182,
+     "q_impedance": 16446.971937401046,
+     "q_exact": 18493.596672410087,
+     "vm_axis": 514.4895636403156,
+     "vm_axis_exact": 341.32398553080316
+    }
+   }
+  ],
+  "check_uniaxial": {
+   "h": 1.2,
+   "order": 2,
+   "elements": 586,
+   "exact": {
+    "tm010": 8.429661632575332,
+    "te111": 12.12514654411598,
+    "tm011": 12.912494583702278,
+    "te011": 17.834045985968466
+   },
+   "f": {
+    "tm010": [
+     8.431149319743412
+    ],
+    "te111": [
+     12.130214244916836,
+     12.130432319339004
+    ],
+    "tm011": [
+     12.919910349486138
+    ],
+    "te011": [
+     17.878962695022928
+    ]
+   },
+   "q_te011": 4004.9840074644376,
+   "q_te011_exact": 4064.3240146095773,
+   "ndof": 6744
+  },
+  "check_tube": {
+   "f": 12.705432660132777,
+   "f_exact": 12.670577858077614,
+   "elements": 1286,
+   "ndof": 10803,
+   "energy_balance": 0.9999836288661145,
+   "share_tube": 0.9845666691652832
+  },
+  "check_coax": {
+   "f": 9.800079219059251,
+   "f_exact": 9.797320514112178,
+   "q": 12.762271912065811,
+   "q_exact": 12.760717934954428,
+   "q_energy": 12.762281761439757,
+   "elements": 8342,
+   "ndof": 68976
+  },
+  "convergence_3d": [
+   {
+    "label": "order 1, size 1.0",
+    "f_GHz": 10.130952197667982,
+    "q0": 26513.262073256796,
+    "q0_energy": 28019.80914916368,
+    "q_dielectric": 37780.02674970436,
+    "q_wall": 88905.00326535561,
+    "eta": 0.09630568587299403,
+    "vm_centre_mm3": 61.19119767364897,
+    "ndof": 35444,
+    "elements": 15967,
+    "seconds": 8.8
+   }
+  ],
+  "baseline_axisymmetric": [
+   {
+    "h": 0.3,
+    "f_GHz": 9.799797469524599,
+    "ndof": 4399,
+    "f_lossy_GHz": 9.799752201600668,
+    "q0": 27891.03883686246,
+    "q_dielectric": 37554.96621253135,
+    "q_wall": 108387.30263929271,
+    "inv_q": {
+     "wall_bottom": 9.724429817505604e-14,
+     "wall_inner": 5.518233305308837e-06,
+     "wall_side": 3.7079394935815018e-06,
+     "wall_top": 6.784103111684426e-14,
+     "diel_spacer": 1.1148033443874769e-06,
+     "diel_ring": 2.5123940598222722e-05,
+     "diel_rod": 3.353357801798942e-07,
+     "diel_sample": 5.355706806181547e-08
+    },
+    "budget_closure": 1.0000000003213738,
+    "vm_centre_mm3": 67.89040461646017,
+    "vm_max_mm3": 64.99835977408422,
+    "b_vacuum_pT": 7.752152372583454,
+    "g0_Hz": 0.15362155222827453,
+    "eta_mount_a": 0.09000985160229708,
+    "electric_share": {
+     "vacuum": 0.046989444123671766,
+     "spacer": 0.011374873032581735,
+     "bore": 0.002264981938866796,
+     "ring": 0.8972895383384887,
+     "rod": 0.039348612637229344,
+     "sample": 0.002732539557780206,
+     "joint": 1.0371381512523253e-08
+    },
+    "eta_mount_c": 0.08247566377721996,
+    "volume_mount_c_mm3": 6.020833333333333
+   },
+   {
+    "h": 0.2,
+    "f_GHz": 9.799737022369737,
+    "ndof": 8625,
+    "f_lossy_GHz": 9.799691724234671,
+    "q0": 27889.09511134057,
+    "q_dielectric": 37554.9820749418,
+    "q_wall": 108357.82281924399,
+    "inv_q": {
+     "wall_bottom": 3.006321719318314e-14,
+     "wall_inner": 5.521203488274537e-06,
+     "wall_side": 3.707479488497923e-06,
+     "wall_top": 2.8970168590624726e-14,
+     "diel_spacer": 1.11482270284333e-06,
+     "diel_ring": 2.5123886454074512e-05,
+     "diel_rod": 3.353606181876984e-07,
+     "diel_sample": 5.355576880972253e-08
+    },
+    "budget_closure": 1.0000000003214191,
+    "vm_centre_mm3": 67.91997279116848,
+    "vm_max_mm3": 65.07082612724271,
+    "b_vacuum_pT": 7.7504408806890375,
+    "g0_Hz": 0.15358763622291116,
+    "eta_mount_a": 0.09000728943007513,
+    "electric_share": {
+     "vacuum": 0.04698840946033816,
+     "spacer": 0.011375068819361338,
+     "bore": 0.0022649033123965925,
+     "ring": 0.8972876105312042,
+     "rod": 0.03935152399714491,
+     "sample": 0.0027324732946966564,
+     "joint": 1.0584857989040475e-08
+    },
+    "eta_mount_c": 0.08247395290624698,
+    "volume_mount_c_mm3": 6.020833333333333
+   }
+  ],
+  "build_up": [
+   {
+    "label": "+ counterbores and holes (as drawn, no loop)",
+    "f_GHz": 10.109520637405868,
+    "q0": 26647.103016366054,
+    "q0_energy": 28176.027047950236,
+    "q_dielectric": 37984.53413401515,
+    "q_wall": 89277.52535776001,
+    "eta": 0.0935829374144981,
+    "q0_eta": 2493.7141738582677,
+    "vm_centre_mm3": 58.30149061944215,
+    "electric_energy_not_azimuthal": 0.0008833224409245943,
+    "te_score": 0.9841292849412715,
+    "ndof": 35444,
+    "elements": 15970
+   }
+  ],
+  "as_drawn_no_loop": {
+   "f_GHz": 10.109520637405868,
+   "te_score": 0.9841292849412715,
+   "other_modes_GHz": [
+    11.00089586524734,
+    11.004018268770073
+   ],
+   "ndof": 35444,
+   "elements": 15970,
+   "scale_used": 1.0,
+   "order": 1,
+   "q0_energy": 28176.027047950236,
+   "q_dielectric": 37984.53413401515,
+   "q_wall_energy": 109114.79716259002,
+   "inv_q_dielectric": {
+    "ring": 2.448339036305964e-05,
+    "spacer": 1.2933462686455826e-06,
+    "rod": 4.4471732641129126e-07,
+    "diamond": 1.050503099587404e-07
+   },
+   "inv_q_wall_energy": {
+    "side wall": 3.809302404451625e-06,
+    "end plates, counterbores, holes": 5.355357440078149e-06
+   },
+   "electric_share": {
+    "vac": 0.05522100626011147,
+    "ring": 0.8744067986807013,
+    "spacer": 0.012933462686455824,
+    "rod": 0.052186216874794376,
+    "diamond": 0.005252515497937019
+   },
+   "energy_balance": 1.006304004909013,
+   "f_lossy_GHz": 10.109463973339407,
+   "q0": 26647.103016366054,
+   "te_score_lossy": 0.9841298809083382,
+   "q_wall": 89277.52535776001,
+   "inv_q_wall": {
+    "side wall": 4.655721107043174e-06,
+    "end plates, counterbores, holes": 6.5453062063004745e-06
+   },
+   "filling": {
+    "volume_mm3": 6.020833333333333,
+    "eta": 0.0935829374144981,
+    "eta_all_components": 0.09384587607740832,
+    "gain_factor_sin2": 0.9971981862826519,
+    "b1sq_min_over_max": 0.07360574136982126,
+    "b1sq_rms_spread": 0.14236625592565402,
+    "angle_min_deg": 76.7333898804519,
+    "angle_p01_deg": 79.65143779863075,
+    "angle_p05_deg": 82.45185072471291,
+    "angle_median_deg": 88.59536346652108,
+    "volume_fraction_within_10deg": 0.9851307189542484,
+    "mean_b1_axis": [
+     -0.035233907478926074,
+     0.00022872020991702709,
+     0.9993790669464876
+    ],
+    "mean_b1_to_b0_deg": 87.98082788244808,
+    "mean_b1_to_axis_deg": 2.019214677988983,
+    "imaginary_part_rms": 0.0
+   },
+   "eta": 0.0935829374144981,
+   "vm_centre_mm3": 58.30149061944215,
+   "b_vacuum_pT": 8.49656533131939,
+   "g0_Hz": 0.16837331002708916,
+   "q0_eta": 2493.7141738582677,
+   "electric_energy_not_azimuthal": 0.0008833224409245943,
+   "electric_energy_axial": 0.00033389236438013465,
+   "seconds": 7.5,
+   "mesh": {
+    "elements": 15970,
+    "vertices": 3061,
+    "boundaries": {
+     "wall_side": 1,
+     "wall_end": 12,
+     "iface": 25,
+     "hole_end": 2
+    },
+    "z_port": null,
+    "scale_used": 1.0,
+    "mesh_s": 2.9
+   }
+  },
+  "variants": {},
+  "holes": {},
+  "modes_no_loop": [
+   {
+    "f_GHz": 6.479715817374345,
+    "te_score": 2.4433996794387702e-09,
+    "azimuthal_order": 0,
+    "share": {
+     "vac": 0.2486,
+     "ring": 0.0845,
+     "spacer": 0.1296,
+     "rod": 0.5198,
+     "diamond": 0.0175
+    },
+    "electric_energy_not_azimuthal": 0.9990402500290393,
+    "electric_energy_axial": 0.9043589761145161
+   },
+   {
+    "f_GHz": 10.109520637405863,
+    "te_score": 0.9841292849412705,
+    "azimuthal_order": 0,
+    "share": {
+     "vac": 0.0552,
+     "ring": 0.8744,
+     "spacer": 0.0129,
+     "rod": 0.0522,
+     "diamond": 0.0053
+    },
+    "electric_energy_not_azimuthal": 0.0008833224409238172,
+    "electric_energy_axial": 0.00033389236437929927
+   },
+   {
+    "f_GHz": 11.000895865246152,
+    "te_score": 0.00027760069248044714,
+    "azimuthal_order": 1,
+    "share": {
+     "vac": 0.5402,
+     "ring": 0.0772,
+     "spacer": 0.0965,
+     "rod": 0.2823,
+     "diamond": 0.0038
+    },
+    "electric_energy_not_azimuthal": 0.8923878220522115,
+    "electric_energy_axial": 0.3813358256284146
+   },
+   {
+    "f_GHz": 11.00401826877079,
+    "te_score": 0.0016237553890003904,
+    "azimuthal_order": 1,
+    "share": {
+     "vac": 0.5406,
+     "ring": 0.077,
+     "spacer": 0.0964,
+     "rod": 0.2817,
+     "diamond": 0.0043
+    },
+    "electric_energy_not_azimuthal": 0.8924891868626954,
+    "electric_energy_axial": 0.3807327218678998
+   },
+   {
+    "f_GHz": 11.553754056799992,
+    "te_score": 4.129590061319314e-05,
+    "azimuthal_order": 1,
+    "share": {
+     "vac": 0.1771,
+     "ring": 0.5933,
+     "spacer": 0.0679,
+     "rod": 0.1545,
+     "diamond": 0.0072
+    },
+    "electric_energy_not_azimuthal": 0.660381538767852,
+    "electric_energy_axial": 0.5264732834629736
+   },
+   {
+    "f_GHz": 11.555762604714738,
+    "te_score": 1.2988747995189442e-05,
+    "azimuthal_order": 1,
+    "share": {
+     "vac": 0.178,
+     "ring": 0.5941,
+     "spacer": 0.0681,
+     "rod": 0.1515,
+     "diamond": 0.0084
+    },
+    "electric_energy_not_azimuthal": 0.6585755647336813,
+    "electric_energy_axial": 0.5257474963035798
+   }
+  ],
+  "coupling": [
+   {
+    "tag": "plain_tip0.6",
+    "rc": 3.7,
+    "tip": 0.6,
+    "turn_deg": 0.0,
+    "gap_eps": null,
+    "q_e": 19997.594908288913,
+    "q_e_energy": 19310.21997188937,
+    "f_GHz": 10.11572810218187,
+    "pull_MHz": 6.207464776002425,
+    "te_score": 0.9833718806393457
+   }
+  ],
+  "sensitivities": {
+   "f0_GHz": 9.7997974695246,
+   "q0": 27891.03883686246,
+   "inv_q": {
+    "wall_bottom": 9.724429817505603e-14,
+    "wall_inner": 5.518233305308832e-06,
+    "wall_side": 3.707939493581502e-06,
+    "wall_top": 6.784103111684422e-14,
+    "diel_spacer": 1.114803344387477e-06,
+    "diel_ring": 2.5123940598222722e-05,
+    "diel_rod": 3.3533578017989416e-07,
+    "diel_sample": 5.3557068061815455e-08
+   },
+   "h": 0.3,
+   "per_mm": {
+    "ring_outer_diameter": -1314.8659615310976,
+    "ring_bore": 577.7701093770737,
+    "ring_height": -223.79421569138634,
+    "can_diameter": -27.205562548715534,
+    "can_height": -18.267281161055138,
+    "rod_diameter_in_bore": -82.74654459539121,
+    "rod_diameter_outside": -68.18307680527269,
+    "rod_step_position": 52.32780200202569,
+    "diamond_height": 13.370443107740826
+   },
+   "log": {
+    "ring_permittivity": -0.44864559129762255,
+    "ring_size": -0.8497667655183476,
+    "can_size": -0.09471868904407085,
+    "rod_permittivity": -0.019674308392309284,
+    "rod_size": -0.05704509531217598,
+    "spacer_permittivity": -0.005687436534990937,
+    "diamond_permittivity": -0.0013662697822256393
+   },
+   "q0_rough": {
+    "1.0": 27891.03883686246,
+    "1.2": 26527.836504999348,
+    "1.5": 24716.853852305856
+   },
+   "lapping": [
+    {
+     "height_mm": 4.2,
+     "f_GHz": 9.714004048108045
+    },
+    {
+     "height_mm": 4.1,
+     "f_GHz": 9.755987681303964
+    },
+    {
+     "height_mm": 4.0,
+     "f_GHz": 9.799797469524599
+    },
+    {
+     "height_mm": 3.9,
+     "f_GHz": 9.845549759323134
+    },
+    {
+     "height_mm": 3.8,
+     "f_GHz": 9.893348963069515
+    }
+   ],
+   "MHz_per_percent_permittivity": -21.983391142073927,
+   "ring_0p1_mm_off_centre_axially_MHz": 0.13693966098138333
+  },
+  "b1_file": {
+   "name": "b1_diamond.csv",
+   "points": 896,
+   "b1_rms_T": 8.144647535265215e-12
+  }
+ },
+ "figures": [],
+ "notes": [
+  "quick run: first-order elements on one mesh; the numbers prove nothing"
+ ],
+ "status": "solver not validated",
+ "basis_sha256": "537b3af19fe9f132fa8f5f7cf0e7946ca3c20aeb97ce30dce4d09e4a83a5482e",
+ "versions": {
+  "python": "3.13.17",
+  "numpy": "2.4.3",
+  "scipy": "1.17.1",
+  "skfem": "13.0.0",
+  "nv_maser": "2.0.0.dev0",
+  "ngsolve": "6.2.2608"
+ },
+ "machine": "local",
+ "runtime_s": 49.3,
+ "command": "python studies/validation/S14_resonator_3d/run.py --quick"
+}
