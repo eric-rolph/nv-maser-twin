@@ -6,7 +6,7 @@ magnet still under 251 N, through a 10 K temperature cycle, within the stability
 
 ```bash
 python studies/validation/S21_jig_mechanics/run.py            # about two minutes on two threads
-python studies/validation/S21_jig_mechanics/run.py --quick    # coarse mesh, 2,000 draws: under a minute
+python studies/validation/S21_jig_mechanics/run.py --quick    # coarse mesh, 2,000 draws: under a minute; overwrites results.json, bring it back with git restore
 ```
 
 Files: `run.py` (the study), `jiglib.py` (mesh, plane-strain elements, plate elements), `results.json`,
@@ -81,6 +81,10 @@ The last five rows were added after the review of this package: single faults pu
 joint and the offset bound had passed the checks before (a sign of the torque load, a sign in the
 expansion of the screw, a factor in the tilt, a factor in the bound). Each of them now fails a check.
 
+**What the checks do not see.** An independent check after the review planted two more faults, and neither
+failed a check: the clamp force computed without the magnetic load, and the scatter of the contact
+stiffness set to a tenth (the tilt change fell from 0.94 to 0.32 urad in a quick run).
+
 ## Results
 
 | quantity | value | limit | requirement |
@@ -97,7 +101,8 @@ Other numbers:
 
 - **Bars in their pockets.** Largest in-plane force 27.4 N, largest torque 0.27 N m. The bars move by
   at most 58 nm in the closed ring and 62 nm with the slit, against a position tolerance of 50 um.
-  The field spread this adds is 0.6 to 1.1 nT. Largest stress in the aluminium 0.29 MPa (yield 276 MPa).
+  The field spread this adds is 0.6 to 1.1 nT. The 99.9th percentile of the stress in the aluminium is
+  0.29 MPa (yield 276 MPa).
 - **Bond.** 12 kPa of shear; slip 0.5 nm, 1.6 nm after creep. The bond is not a risk.
 - **Cover plate, if the bars rest on it.** A 4 mm plate held on its rim lets the inner bars move out by
   17.8 um and the outer ones by 6.3 um. That alone is most of the +-20 um gap tolerance of REQ-MAG-001:
@@ -121,8 +126,8 @@ Other numbers:
 
 ## What this means for the design
 
-1. REQ-MAG-006 and REQ-MAG-007 can be met by an aluminium jig with a pad-type gap stop. The elastic
-   movements are 50 times below the stability limits. What decides is that the joint stays closed and
+1. REQ-MAG-006 and REQ-MAG-007 can be met by an aluminium jig with a pad-type gap stop. The movements
+   are 15 to 50 times below the stability limits. What decides is that the joint stays closed and
    does not slip, and that depends on the screws, not on the aluminium.
 2. **Add to REQ-MAG-006** (proposal): three gap-stop pads directly under the clamp screws; a total
    screw preload of about 3.6 times the repulsion (900 N, which leaves 650 N on the pads); spring

@@ -1,8 +1,12 @@
 {
+ "schema_version": 1,
  "id": "S21",
  "title": "Magnet jig under load",
+ "package": null,
  "quick": false,
  "seed": 21,
+ "solver": null,
+ "compute": "local-light",
  "inputs": {
   "materials": {
    "value": {
@@ -94,6 +98,11 @@
    "value": 1.12,
    "source": "mag_remanence_range_T where the basis holds it, otherwise the text of REQ-MAG-002"
   }
+ },
+ "input_hashes": {
+  "studies/validation/S15_magnet_xa/xalib.py": "e0ae5926a4c49bb4f44f5730b90bebeb574cab1eddde433eecf7c80308243f99",
+  "studies/validation/S21_jig_mechanics/jiglib.py": "fa259dfefb93937e16181c7acdbbe3265fb09a5b2a1e627a528c126015b3d7d5",
+  "studies/validation/S21_jig_mechanics/run.py": "0eb26beb1ab0e90ec28244930e7383c99b6b787fd9f482910fa4401d0db3c8e6"
  },
  "validation": [
   {
@@ -311,7 +320,7 @@
   {
    "id": "REQ-MAG-007",
    "quantity": "spread that the movements of the registration through the cycle add over the diamond",
-   "value": 5.676701450845279e-08,
+   "value": 5.683352438043624e-08,
    "unit": "T",
    "limit": null,
    "comparison": "info",
@@ -319,6 +328,9 @@
    "note": ""
   }
  ],
+ "bench_predictions": [],
+ "risks": [],
+ "change_requests": [],
  "outputs": {
   "force_table": {
    "half_stack_repulsion_N": 250.9840479233447,
@@ -855,11 +867,11 @@
     "support_reaction_N_per_m": 6.392733064390223e-09,
     "field": {
      "centre_field_T": 1.0104930731058559e-07,
-     "spread_T": 8.100731774964725e-07,
-     "spread_nominal_T": 8.099811755212932e-07,
-     "added_spread_T": 5.714920709378339e-10
+     "spread_T": 8.106645107615783e-07,
+     "spread_nominal_T": 8.105724383334687e-07,
+     "added_spread_T": 5.717865486630419e-10
     },
-    "field_change_through_the_cycle_T": 2.743161940501603e-12
+    "field_change_through_the_cycle_T": 2.7445754335826017e-12
    },
    "closed ring": {
     "points": 50684,
@@ -872,11 +884,11 @@
     "support_reaction_N_per_m": 1.5147297375620518e-08,
     "field": {
      "centre_field_T": 9.67038074617399e-08,
-     "spread_T": 8.100985794497909e-07,
-     "spread_nominal_T": 8.099811755212932e-07,
-     "added_spread_T": 6.379254049243752e-10
+     "spread_T": 8.106899201435202e-07,
+     "spread_nominal_T": 8.105724383334687e-07,
+     "added_spread_T": 6.382637181463553e-10
     },
-    "field_change_through_the_cycle_T": 3.0620419436370012e-12
+    "field_change_through_the_cycle_T": 3.063665847102506e-12
    },
    "ring with one slit": {
     "points": 50648,
@@ -889,11 +901,11 @@
     "support_reaction_N_per_m": 2.8861113610532887e-08,
     "field": {
      "centre_field_T": 8.471857515512937e-08,
-     "spread_T": 8.100855271318788e-07,
-     "spread_nominal_T": 8.099811755212932e-07,
-     "added_spread_T": 1.0769952319647034e-09
+     "spread_T": 8.106768648827523e-07,
+     "spread_nominal_T": 8.105724383334687e-07,
+     "added_spread_T": 1.0776233883306983e-09
     },
-    "field_change_through_the_cycle_T": 5.169577113430577e-12
+    "field_change_through_the_cycle_T": 5.172592263987352e-12
    }
   },
   "cover_plate": {
@@ -902,9 +914,9 @@
     "axial_shift_outer_layer_m": 6.347033359093018e-06,
     "field": {
      "centre_field_T": -0.0005059241496274125,
-     "spread_T": 1.2196853691345314e-06,
-     "spread_nominal_T": 8.099811755212932e-07,
-     "added_spread_T": 1.5622197550509099e-06
+     "spread_T": 1.220919387918583e-06,
+     "spread_nominal_T": 8.105724383334687e-07,
+     "added_spread_T": 1.5632369361306005e-06
     }
    },
    "6 mm plate, screws on the rim": {
@@ -912,9 +924,9 @@
     "axial_shift_outer_layer_m": 1.8806025755091519e-06,
     "field": {
      "centre_field_T": -0.000149905185487631,
-     "spread_T": 6.273666472600188e-07,
-     "spread_nominal_T": 8.099811755212932e-07,
-     "added_spread_T": 4.629359809094951e-07
+     "spread_T": 6.280865418183441e-07,
+     "spread_nominal_T": 8.105724383334687e-07,
+     "added_spread_T": 4.6323740488984243e-07
     }
    },
    "8 mm plate, screws on the rim": {
@@ -922,9 +934,9 @@
     "axial_shift_outer_layer_m": 7.933791698866272e-07,
     "field": {
      "centre_field_T": -6.324141416275131e-05,
-     "spread_T": 7.021840004048799e-07,
-     "spread_nominal_T": 8.099811755212932e-07,
-     "added_spread_T": 1.9530674575208354e-07
+     "spread_T": 7.028011893693105e-07,
+     "spread_nominal_T": 8.105724383334687e-07,
+     "added_spread_T": 1.9543391269800451e-07
     }
    },
    "4 mm plate, screws on the rim and between the layers": {
@@ -932,9 +944,9 @@
     "axial_shift_outer_layer_m": 1.866266379440007e-09,
     "field": {
      "centre_field_T": -4.712418776753324e-06,
-     "spread_T": 8.002736741551338e-07,
-     "spread_nominal_T": 8.099811755212932e-07,
-     "added_spread_T": 1.540943336598671e-08
+     "spread_T": 8.008653690048005e-07,
+     "spread_nominal_T": 8.105724383334687e-07,
+     "added_spread_T": 1.5419466811993732e-08
     }
    }
   },
@@ -946,23 +958,23 @@
    "side_squeeze_after_creep_m": 5.436373792947959e-09,
    "field": {
     "centre_field_T": -5.2811751027892484e-08,
-    "spread_T": 8.098861537090085e-07,
-    "spread_nominal_T": 8.099811755212932e-07,
-    "added_spread_T": 1.4944675770525075e-10
+    "spread_T": 8.104774193610187e-07,
+    "spread_nominal_T": 8.105724383334687e-07,
+    "added_spread_T": 1.4954406878160586e-10
    }
   },
   "bars_seated_on_the_cover_plate": {
    "gap_growth_per_K_m": 7.632000000000001e-07,
    "field": {
     "centre_field_T": -0.00012789166522164663,
-    "spread_T": 6.436224858074997e-07,
-    "spread_nominal_T": 8.099811755212932e-07,
-    "added_spread_T": 3.61894853333146e-07
+    "spread_T": 6.44296280332788e-07,
+    "spread_nominal_T": 8.105724383334687e-07,
+    "added_spread_T": 3.621304828717972e-07
    }
   },
   "sensitivity": {
-   "tilt_T_per_rad": 0.0219074747634106,
-   "offset_T_per_m": 0.05470638312809814,
+   "tilt_T_per_rad": 0.02192086037667979,
+   "offset_T_per_m": 0.054775079820485136,
    "gap_T_per_m": -16.757295270874994
   },
   "joint": {
@@ -1129,14 +1141,15 @@
   "Every number is from a model. Nothing has been built or measured. The dimensions of the reference jig are assumptions of this study."
  ],
  "status": "pass",
- "basis_sha256": "537b3af19fe9f132fa8f5f7cf0e7946ca3c20aeb97ce30dce4d09e4a83a5482e",
+ "basis_sha256": "288b817fcc579c3d9979b1543ba9138dc4de7fd2c3c3aa8344803678d3fc24e5",
  "versions": {
   "python": "3.13.17",
   "numpy": "2.4.3",
   "scipy": "1.17.1",
-  "skfem": "13.0.0"
+  "skfem": "13.0.0",
+  "nv_maser": "2.0.0.dev0"
  },
  "machine": "local",
- "runtime_s": 98.0,
+ "runtime_s": 80.2,
  "command": "python studies/validation/S21_jig_mechanics/run.py"
 }

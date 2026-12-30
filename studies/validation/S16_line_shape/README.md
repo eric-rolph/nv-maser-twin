@@ -7,7 +7,7 @@ from a model.
 
 ```bash
 python studies/validation/S16_line_shape/run.py            # about 90 s on two threads
-python studies/validation/S16_line_shape/run.py --quick    # six builds and 40 alignment draws: about 15 s
+python studies/validation/S16_line_shape/run.py --quick    # six builds and 40 alignment draws: about 15 s; overwrites results.json, bring it back with git restore
 ```
 
 Inputs: `../S15_magnet_xa/maps_nominal.npz` (the perfect magnet: rigid bars, permeable bars, re-tuned),
@@ -24,8 +24,10 @@ the minimum), and the miscut of a plate, the pairing limit and the step of the a
 and were text or findings of the second verification before. Three verdicts depend on the issue, and
 the tables below give both: the re-issue asks for paired plates (REQ-GMD-012), gives the cradle
 6.5 degrees instead of 5 (REQ-SHM-006), and its planning values of the cooperativity are 5.075 and
-6.958 instead of 5.1 and 7.0. The numbers in this file are those of the first issue; a run on the
-re-issue moves the cooperativities by half a per cent and the other numbers in the last digit.
+6.958 instead of 5.1 and 7.0. The numbers in this file are those of the first issue. A run on the
+re-issue, in a scratch copy that is not committed, lowered the cooperativities by half a per cent, and
+with 6.5 degrees of cradle the set-point cases fell from 0.59 to 0.06 degree (one axis) and from 0.79 to
+0.51 degree (paired plates). The other numbers moved in the last digit.
 
 ## What was modelled
 
@@ -77,7 +79,7 @@ for unpaired ones, a 99th percentile of the cradle angle to about 0.2 degree.
 |---|---|---|---|---|
 | no spread at all | 0 | 0.669 | 0.400 | 7.19 |
 | perfect magnet, rigid bars | 0.81 | 0.674 | 0.398 | 7.15 |
-| perfect magnet, permeable bars | 3.4 to 5.4 | 0.750 to 0.851 | 0.373 to 0.344 | 6.69 to 6.19 |
+| perfect magnet, permeable bars | 3.4 to 5.4 | 0.750 to 0.851 | 0.372 to 0.344 | 6.69 to 6.19 |
 | perfect magnet after the re-tune of S15 | 0.61 | 0.672 | 0.399 | 7.17 |
 | 48 builds as built, median | 67 | 6.8 | 0.158 | 2.84 |
 | after the tray, median (90th percentile) | 2.11 (2.86) | 0.701 (0.729) | 0.388 | 6.98 |
@@ -102,6 +104,7 @@ Alignment (400 draws per case):
 | plates paired within 1.0 degree | 0.49 degree | 96 % | 0.998 / 0.985 | 3.1 degree |
 | catalogue plates, not paired | 2.0 degree | 14 % | 0.97 / 0.79 | 2.5 degree |
 | one axis, outer layer at the 10 degree set point | 0.59 degree | 94 % | 1.000 / 1.000 | **6.1 degree** |
+| plates paired within 1.0 degree, at the 10 degree set point | 0.79 degree | 85 % | - | 6.3 degree |
 
 - The procedure works: minimising the line frequency finds the axis to 0.06 degree with 0.1 degree
   steps, and the line is left 2.4 kHz high. The insert tilt needs 2.9 degrees of its 4.
@@ -110,15 +113,24 @@ Alignment (400 draws per case):
   0.40 MHz at the 95th percentile, which costs 3 % of the gain in the median and 21 % in the lowest
   tenth of the draws.
 - At the 10 degree set point of the rotation trim the field is turned by 3.51 degrees. The cradle
-  then needs up to 6.1 degrees; with 5 degrees it runs out in 10 % of the draws and leaves a tilt.
+  then needs 6.1 degrees at the 99th percentile (6.6 in the largest draw); with 5 degrees it runs out in
+  10 % of the draws and leaves a tilt.
+- **Paired plates at the set point are at the limit, on the wrong side.** The re-issue runs the magnet at the
+  10 degree set point with 6.5 degrees of cradle. There paired plates keep 0.51 degree at the 95th
+  percentile and 93 % of the draws are within 0.5 degree (scratch run on the re-issue). No line of the
+  record judges this case yet.
+- **What the solver checks do not see.** An independent check after the review planted three more faults
+  here (the 95th percentile computed as the 80th, the pairing angle drawn up to half the limit, the
+  99th percentile of the cradle computed as the median). In quick runs none failed a check, and each
+  turned a verdict from not met to met.
 
 ### Requirements
 
 | requirement | result | status |
 |---|---|---|
 | REQ-GMD-003 | line spread after commissioning 1.67 uT median, 2.69 uT largest of 48 builds (limit 10) | met |
-| REQ-GMD-004 | 0.06 degree for one axis; 0.49 degree for plates paired within 1.0 degree; 2.0 degree for unpaired plates | met for one axis and, at the limit, for paired plates; **not met for unpaired plates**: judged and waived under the first issue, which allows them; shown for information under the re-issue, which asks for pairing |
-| REQ-GMD-012 (re-issue only) | plates paired within 1.0 degree keep 0.49 degree at the 95th percentile; 96 % of the draws are within 0.5 degree | met at the limit: a pair at the pairing limit keeps 0.5 degree before any alignment error |
+| REQ-GMD-004 | 0.06 degree for one axis; 0.49 degree for plates paired within 1.0 degree; 2.0 degree for unpaired plates | magnet as listed: met for one axis and, at the limit, for paired plates; **not met for unpaired plates**: judged and waived under the first issue, which allows them; shown for information under the re-issue, which asks for pairing. **At the 10 degree set point, where the re-issue runs the magnet, paired plates miss the limit by a hair** (0.51 degree). The second clause of the re-issued requirement, tilt times the spread of the field direction, is **not evaluated** |
+| REQ-GMD-012 (re-issue only) | plates paired within 1.0 degree keep 0.49 degree at the 95th percentile; 96 % of the draws are within 0.5 degree | met at the limit for the magnet as listed: a pair at the pairing limit keeps 0.5 degree before any alignment error; at the 10 degree set point 0.51 degree and 93 % (scratch run on the re-issue, not judged in the record) |
 | REQ-SHM-004 | a 5 % width change is 2.1 uT; with the width good to 5 % the shim still reaches 2.4 uT | met |
 | REQ-SHM-005 | 2.11 uT at the 90th percentile of 48 builds (limit 3) | met |
 | REQ-SHM-006 | cradle 2.9 and insert tilt 2.9 degrees needed, magnet as listed; 6.1 degrees of cradle at the 10 degree set point | met as listed; at the set point **not met** with the 5 degrees of the first issue (waived, change request) and met with the 6.5 degrees of the re-issue |
@@ -133,11 +145,13 @@ Alignment (400 draws per case):
    plates leave each plate 2 degrees off in the worst twentieth of the cases, which REQ-GMD-004 does
    not allow and no adjuster removes. Pairing within 1.0 degree leaves no margin: a pair at that limit
    keeps 0.5 degree, the whole of REQ-GMD-004, before the 0.06 degree that the alignment leaves, and
-   4 % of the draws end above 0.5 degree. Pairing within about 0.85 degree would keep every pair
-   inside (an estimate from these two numbers, not a separate simulation).
+   4 % of the draws end above 0.5 degree (7 % at the 10 degree set point with 6.5 degrees of cradle).
+   Pairing within about 0.85 degree would keep every pair inside (an estimate from these two numbers,
+   0.88 degree rounded down, not a separate simulation).
 3. **Give the cradle 6.5 degrees** (as the re-issued basis does), or set its zero 3.5 degrees off, if
    the outer layer is run at a 10 degree set point (finding C20). The need is 6.1 degrees at the 99th
-   percentile. The insert tilt of 4 degrees is enough; whether the bore has room for it is finding C4
+   percentile; the largest of 400 draws needs 6.6. The insert tilt of 4 degrees is enough; whether the
+   bore has room for it is finding C4
    and belongs to S14 and S17.
 4. Alignment needs the line centre to a few kilohertz and steps of 0.1 degree; both are in
    REQ-SHM-006 already.

@@ -10,7 +10,8 @@ only what can be observed. Nothing here has been built or measured: every number
 python studies/validation/S15_magnet_xa/run.py            # full study; Monte Carlo chunks that exist are reused
 python studies/validation/S15_magnet_xa/run.py --quick    # coarse cell grids, two builds: about a minute on four threads; writes to out/quick/ only
 python studies/validation/S15_magnet_xa/run.py --stage mc --jobs 0:6    # only chunks 0 to 5 of the Monte Carlo
-python studies/validation/S15_magnet_xa/run.py --keep-chunks            # after a re-issue of the basis: see "The chunks and the design basis"
+python studies/validation/S15_magnet_xa/run.py --keep-chunks            # for the re-issue of 2026-12-29 only: see "The chunks and the design basis"
+python studies/validation/S15_magnet_xa/placement_yield.py              # what a displaced diamond costs on all 600 builds: a second
 ```
 
 The full study takes about 2.3 hours of a four-thread machine and ran on the project's Colab machine:
@@ -51,6 +52,10 @@ changes: the long axis of the diamond, 3.060 to 3.062 mm. The limits of REQ-LCK-
 (see the requirements table), and the design numbers that the first issue held only as text are keys
 in the re-issue; the script reads the key where there is one and the text otherwise, and stops when
 neither is found.
+**`--keep-chunks` is safe for this re-issue only.** It accepts a new value of any of the 27 keys, and its
+check compares the as-built spread, which does not depend on the map, the tray or the coils. In the
+re-issue only the long axis of the diamond changes, by 2 um, and the set point by its rounding. After any
+other change of those keys use `--recompute-chunks`.
 A run with `--keep-chunks` in a scratch copy of the tree with the re-issued basis passed every solver
 check and gave: as-built spread of the 48 rebuilt builds within 0.07 % of the chunk, median after tray
 and coils 1.67 uT then and 1.64 uT now (single builds move by more, because the tray is a choice of
@@ -63,6 +68,7 @@ whole cubes). After such a run S16 has to be run again, because it reads this re
 | `commission.py` | the commissioning procedure: probe map, tray solve, coil modes from the line width |
 | `mc.py` | one build, one chunk of builds, the chunk files |
 | `offset.py` | the installed diamond off the origin of the probe map |
+| `placement_yield.py` | the cost of a displaced diamond, applied to all 600 builds |
 | `run.py` | the study |
 | `mc/*.json`, `mc/A_specified_000.npz` | the Monte Carlo chunks; field maps of the first 48 builds for S16 |
 | `mc/A_specified_offset.json`, `mc/INPUTS.json` | the builds of the placement study; what every chunk signature stands for |
@@ -173,6 +179,13 @@ with the record written. The check of the coil power is wide: on the build check
 procedure leave 42 % more power than the least-squares currents (26 % on the coarse grids of a quick
 run), and the doubled estimate gave 2.3 times as much in a quick run.
 
+**What the checks do not see.** An independent check after the review planted four more faults in the
+placement study and in the commissioning, and none failed a check: the operator's model moved together
+with the diamond, the displacement scaled to a tenth, the place error of the cubes dropped, the noise of
+the line width dropped. A full run stops when `commission.py` or `offset.py` has changed, because their
+hashes are in the chunk signatures. Apart from that these parts rest on the reading of the code by two
+reviewers, not on a check of this study.
+
 Convergence of the nominal spread over the diamond with the cells across a bar (first term only):
 3.31 / 3.48 / 3.51 / 3.53 uT for 8 / 16 / 24 / 32 cells (isotropic), order 1.96, extrapolated 3.54 uT;
 5.25 / 5.66 / 5.74 / 5.77 uT (anisotropic), extrapolated 5.81 uT. Higher terms: -0.15 and -0.41 uT.
@@ -268,8 +281,26 @@ The voxels of the diamond reach 1.37 mm along B0 and the map 1.55 mm. A diamond 
 along B0 lies partly outside the mapped region, where the fitted polynomial is an extrapolation and the
 tray was not optimised. The coil modes take back most of it but not all: even ideal coil currents
 leave 1.93 uT in the median against 1.58 uT, and the 90th percentile rises from 2.11 to 2.97 uT. 0.2 mm
-along B0 and 0.5 mm along the bore cost little. The design basis sets no tolerance for the place of the
+along B0 and 0.5 mm along the bore cost less. The design basis sets no tolerance for the place of the
 diamond against the map (change request below).
+
+**On all 600 builds.** The 48 builds are the first of the Monte Carlo and end better than the 600 (median
+1.67 against 1.74 uT, 90th percentile 2.11 against 2.27 uT), so the shares in the table are too good for
+the population. Build by build, 0.2 mm along B0 costs 0.11 uT in the mean (standard error 0.02) and
+0.5 mm costs 0.58 uT (0.07). Drawn at random and added to the 600 builds, these costs leave the
+following share at or below 3 uT (`placement_yield.py`, 95 % interval of the draws):
+
+| the diamond sits | at or below 3 uT |
+|---|---|
+| at the origin of the map | 99.5 % |
+| 0.2 mm off along B0 | 98.8 % (98.3 to 99.3) |
+| 0.5 mm off along the bore | 98.1 % (97.3 to 98.8) |
+| 0.5 mm off along B0 | 84 % (81 to 87) |
+
+A 90th percentile of 48 builds moves by up to 0.2 uT when the tray picks other whole cubes: rebuilt for
+a diamond 2 um longer, the case of 0.2 mm gave 2.39 instead of 2.22 uT, while its mean cost stayed at
+0.11 uT. Not run: displacements between 0.2 and 0.5 mm, the other direction along B0, and a displaced
+diamond together with a line width that is read only to 5 %.
 
 ### Rotation trim of the outer layer
 
@@ -299,7 +330,7 @@ no difference (table above).
 | REQ-SHM-002 | weakest gradient mode 72.4 mT/m per A (limit 73); 1.31 W with all eight series-wound modes at the limit (limit 0.41 W); 16 mW typical | **not met as written**, waived, change request |
 | REQ-SHM-003 | 175 points; 2.27 uT at the 90th percentile with the map at its limits | met |
 | REQ-SHM-004 | 48 spectra; a width good to 5 % still gives 2.38 uT at the 90th percentile | met |
-| REQ-SHM-005 | 1.74 uT median, 2.27 uT at the 90th percentile, 99.5 % at or below 3 uT with the line width read to 2 %; 2.38 uT and 98 % with the 5 % of REQ-SHM-004; diamond within 0.2 mm of the map origin along B0 | met; a diamond 0.5 mm off along B0 gives 2.97 uT at the 90th percentile and 92 % (information, change request) |
+| REQ-SHM-005 | 1.74 uT median, 2.27 uT at the 90th percentile, 99.5 % at or below 3 uT with the line width read to 2 %; 2.38 uT and 98 % with the 5 % of REQ-SHM-004; diamond at the origin of the map | met with the diamond at the origin of the map; 0.2 mm off along B0 leaves about 99 %, 0.5 mm off about 84 % of the 600 builds (information, change request) |
 | REQ-GMD-003 | largest of 600 builds 3.25 uT; all reach the 4.3 uT goal | met |
 | REQ-LCK-002 | +1.54 / -1.96 mT from the 10 degree set point; +0 / -3.49 mT from the listed geometry | **not met**, waived, change request: against the first issue (+1.5 / -2 mT) the downward trim is 0.04 mT short; against the re-issue (+1.563 / -1.95 mT, the rigid-bar numbers) the upward trim is 0.026 mT short |
 | REQ-TWN-006 | 452.105 mT from the block list with the rigid-bar model (limit +-0.01 mT); full-rebuild Monte Carlo, bounded least squares with a power term and the permeable nominal spread are in this study | met as a study; bringing the model into the twin code is another package |
@@ -308,8 +339,9 @@ no difference (table above).
 
 1. **The shim works in the model with a known yield.** With bars at the acceptance limits, 99.5 % of
    600 builds end at or below 3 uT and all below 4.3 uT, with the line width read to 2 % per spectrum
-   (98 % of 150 builds with the 5 % of REQ-SHM-004) and with the diamond within about 0.2 mm of the
-   origin of the map along B0. That answers the simulation part of risk R14 for the errors modelled
+   (98 % of 150 builds with the 5 % of REQ-SHM-004) and with the diamond at the origin of the map. A
+   diamond 0.2 mm off along B0 costs about 0.1 uT and leaves about 99 %, 0.5 mm off leaves about 84 %.
+   That answers the simulation part of risk R14 for the errors modelled
    here; the bench part (T-M2, T-M6) remains.
 2. **Three map passes, and a tray solver that moves two sites at a time.** A search that changes one
    site at a time stops near 3.5 uT after the tray; the two-site moves are what brings the tray to
@@ -322,7 +354,10 @@ no difference (table above).
 5. **REQ-LCK-002** cannot be met by 0 to 15 degrees of rotation. The first issue of the basis asks for
    +1.5 / -2 mT, which needs 3.5 mT where the rotation gives 3.49 mT. The re-issue asks for
    +1.563 / -1.95 mT about a 10 degree set point, which are the numbers of rigid bars; permeable bars
-   give +1.54 / -1.96 mT. Either 0 to 16 degrees, or the trim stated as +1.53 / -1.95 mT. With the
+   give +1.54 / -1.96 mT. For the first issue 0 to 16 degrees would do. For the re-issue a wider range does
+   not help, because the set point fixes the upward trim: state the trim as +1.53 / -1.95 mT. A set point
+   slightly above 10 degrees with a range slightly above 15 degrees might meet both limits; that was not
+   simulated. With the
    10 degree set point the outer radius is 29.50 mm (anisotropic) to 29.56 mm (isotropic); the
    re-issue states 29.523 mm, the rigid-bar value, and the radius is cut for the delivered lot anyway.
 6. **REQ-SHM-002**: 0.41 W is the power of 18 loops at their limit, not of eight series-wound modes
@@ -334,11 +369,13 @@ no difference (table above).
 8. **Give the installed diamond a placement tolerance against the map** (proposal; the basis has
    none). On 48 paired builds a diamond 0.2 mm off along B0 ends at 1.72 uT in the median and
    2.22 uT at the 90th percentile (baseline 1.67 and 2.11 uT); 0.5 mm off ends at 2.06 and 2.97 uT
-   with 92 % at or below 3 uT, and ideal coil currents would still leave 1.93 uT against 1.58 uT. Either +-0.2 mm along B0 between the
-   origin of the map and the installed diamond, or a map that reaches about +-2.0 mm along B0 with the
+   with 92 % at or below 3 uT, and ideal coil currents would still leave 1.93 uT against 1.58 uT. On all
+   600 builds that is about 99 % and 84 % at or below 3 uT. Either +-0.2 mm along B0 between the
+   origin of the map and the installed diamond (a proposal, not a derived limit), or a map that
+   reaches about +-2.0 mm along B0 with the
    tray optimised over the diamond enlarged by its placement tolerance (the second was not simulated).
 9. What a builder must measure first, because the simulation could not settle it: the permeability of
    the delivered bars along and across the easy axis (it moves the centre field by 0.7 mT and the
    nominal spread by 2 uT); the moment of the shim cubes; the field map of the first assembled magnet
-   against these as-built numbers (74 uT median); and the repeatability of the map after the
+   against these as-built numbers (75 uT median); and the repeatability of the map after the
    half-stacks have been opened and closed once.
