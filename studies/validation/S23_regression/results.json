@@ -18,7 +18,7 @@
  },
  "input_hashes": {
   "src/nv_maser/constants.py": "3485b8016df8a8cd2af1b025030d358975c8b7e27eeec0867e41d75dca959395",
-  "studies/design_basis/_chief/c1_baseline_head/results.json": "0c18a66820d0af57211c2333dedcf1adb692ce4af883497786515d0f77ec9503",
+  "studies/design_basis/_chief/c1_baseline_head/results.json": "0a6449a80e5839951a1241d9c559377269d813ddb9b525f70468d87454df6a44",
   "studies/validation/S23_regression/requirements.yaml": "5d7ca3ecf71ec0ce7b1247caa5471959fccac7282a8814ba20f84a0b26a5bf2e",
   "studies/validation/S23_regression/run.py": "a099106713e2b1702c9fa873c527bdef321683fdad094c26d8b7bb5a658abcb3",
   "tests/__init__.py": "b554ae8742cde7e5295f04800e472b1e064f4f95390017ddc8f3770aa824cc6b",
@@ -132,16 +132,6 @@
  ],
  "requirements": [
   {
-   "id": "REQ-SYS-001",
-   "quantity": "pins that name this requirement",
-   "value": 0,
-   "unit": "count",
-   "limit": null,
-   "comparison": "info",
-   "passed": null,
-   "note": "not judged: open; owner twin-release; the claims test (no maser and no frequency conversion in the imaging path of the configuration and of the documents) is written by the release package"
-  },
-  {
    "id": "REQ-SYS-009",
    "quantity": "pins that name this requirement",
    "value": 0,
@@ -249,7 +239,7 @@
    "limit": null,
    "comparison": "info",
    "passed": null,
-   "note": "not judged: of 232 such keys"
+   "note": "not judged: of 536 such keys"
   }
  ],
  "bench_predictions": [],
@@ -368,7 +358,7 @@
    "failed": 0,
    "summary": "308 passed"
   },
-  "basis_keys_named_by_requirements": 232,
+  "basis_keys_named_by_requirements": 536,
   "basis_keys_with_a_pin": [
    "const_nv_ground_state_crossing_T",
    "maser_b0_T",
@@ -379,12 +369,6 @@
    "plate_mass_kg"
   ],
   "requirements": {
-   "REQ-SYS-001": {
-    "owner": "twin-release",
-    "state": "open",
-    "pins": [],
-    "open": "the claims test (no maser and no frequency conversion in the imaging path of the configuration and of the documents) is written by the release package"
-   },
    "REQ-SYS-009": {
     "owner": "twin-release",
     "state": "open",
@@ -453,13 +437,13 @@
   "The counts of the test run (outputs.tests) are those of the moment of the run; the test files of tests/basis and tests/results other than the pin modules are not inputs of this record."
  ],
  "status": "pass",
- "basis_sha256": "537b3af19fe9f132fa8f5f7cf0e7946ca3c20aeb97ce30dce4d09e4a83a5482e",
+ "basis_sha256": "288b817fcc579c3d9979b1543ba9138dc4de7fd2c3c3aa8344803678d3fc24e5",
  "versions": {
   "python": "3.13.17",
   "numpy": "2.4.3",
   "nv_maser": "2.0.0.dev0"
  },
  "machine": "local",
- "runtime_s": 68.8,
+ "runtime_s": 58.9,
  "command": "python studies/validation/S23_regression/run.py"
 }
