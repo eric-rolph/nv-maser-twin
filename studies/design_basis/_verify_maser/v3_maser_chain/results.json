@@ -1,0 +1,468 @@
+{
+ "script": "studies/design_basis/_verify_maser/v3_maser_chain/run.py",
+ "A_chain": {
+  "K_per_ppm_us": 0.09039817959512522,
+  "memo": 0.0904,
+  "C_from_g0_over_C_from_Qm": 0.9999999999999993,
+  "spin_half_Curie_route_over_matrix_element_route": 1.0000000000000002
+ },
+ "B_amplifier_noise": {
+  "1.47 GHz": {
+   "spin_noise_temperature_K": 0.0783876368649816,
+   "C0_needed_at_20dB": {
+    "231.0 K": 2.2650466499469064,
+    "100.0 K": 3.9235448183237907,
+    "60.0 K": 5.875098829374116,
+    "35.0 K": 9.365050375038303,
+    "10.0 K": 30.44123543438625
+   },
+   "T_noise_at_20dB_for_C0": {
+    "1.5": 584.3328112814893,
+    "2.0": 292.20520752099264,
+    "3.4": 121.7974386607031,
+    "5.0": 73.10950470062042,
+    "7.0": 48.76553772057907,
+    "13.7": 23.079777284944868,
+    "27.0": 11.31328082820773
+   },
+   "T_noise_at_10dB_for_C0": {
+    "2.0": 265.64109774635693,
+    "3.4": 110.72494423700289,
+    "7.0": 44.332307018708235
+   }
+  },
+  "9.8 GHz": {
+   "spin_noise_temperature_K": 0.522584245766544,
+   "C0_needed_at_20dB": {
+    "231.0 K": 2.269368297657992,
+    "100.0 K": 3.9408885179124646,
+    "60.0 K": 5.9185333830161255,
+    "35.0 K": 9.484482187448858,
+    "10.0 K": 31.852938542504603
+   },
+   "T_noise_at_20dB_for_C0": {
+    "1.5": 585.6520752099268,
+    "2.0": 293.08471680661773,
+    "3.4": 122.42042440468757,
+    "5.0": 73.6591980041361,
+    "7.0": 49.278584803860376,
+    "13.7": 23.554158277585177,
+    "27.0": 11.769949111128454
+   },
+   "T_noise_at_10dB_for_C0": {
+    "2.0": 266.4406516423798,
+    "3.4": 111.29129491335236,
+    "7.0": 44.798713458054884
+   }
+  },
+  "memo_C0_needed": {
+   "231 K": 2.3,
+   "100 K": 3.9,
+   "60 K": 5.9,
+   "35 K": 9.4,
+   "10 K": 30
+  },
+  "closed_form_high_gain_limit": "T = (T_bath + C0 T_s)/(C0 - 1); at 20 dB the exact value is 0.99 of it",
+  "unitarity_error": 8.881784197001252e-16
+ },
+ "C_Wang2024": {
+  "Q_m": 12906.979218630202,
+  "Q_m_printed": 13000.0,
+  "gain_dB_with_printed_Q": 14.807253789884882,
+  "gain_dB_printed_calc": 14.8,
+  "noise_K_exact": 405.6085950413222,
+  "noise_K_high_gain_limit": 419.47555555555556,
+  "noise_K_printed_formula_Ts_plus_Qm_over_Q0_Tbath": 171.60363636363638
+ },
+ "D_Day2024": {
+  "g0_Hz": 0.1870375784236564,
+  "g0_printed_Hz": 0.18,
+  "Gamma_eff_MHz": 5.321850126327073,
+  "kappa_s_MHz_from_g_ens": 1.782537984876912,
+  "Qi_11000": {
+   "kappa_i_MHz": 0.8909090909090909,
+   "C0_from_g_ens": 2.000807942208779,
+   "kappa_e_0.95": {
+    "gain_dB_measured": 17.0,
+    "gain_dB_from_g_ens": 29.980083952332578,
+    "kappa_s_inferred_from_gain": 1.6057447968781136,
+    "C0_inferred_from_gain": 1.8023666087407397,
+    "T_noise_K_with_inferred_kappa_s": 360.1405035698975,
+    "T_noise_K_with_kappa_s_from_g_ens": 294.40687121076104
+   },
+   "kappa_e_1.89": {
+    "gain_dB_measured": 6.5,
+    "gain_dB_from_g_ens": 8.900143706900911,
+    "kappa_s_inferred_from_gain": 1.5668370477332707,
+    "C0_inferred_from_gain": 1.7586946454148957,
+    "T_noise_K_with_inferred_kappa_s": 301.6016805519668,
+    "T_noise_K_with_kappa_s_from_g_ens": 256.7390933589455
+   }
+  },
+  "Qi_12000": {
+   "kappa_i_MHz": 0.8166666666666667,
+   "C0_from_g_ens": 2.182699573318668,
+   "kappa_e_0.95": {
+    "gain_dB_measured": 17.0,
+    "gain_dB_from_g_ens": 41.635066734846305,
+    "kappa_s_inferred_from_gain": 1.5315023726356893,
+    "C0_inferred_from_gain": 1.8753090277171707,
+    "T_noise_K_with_inferred_kappa_s": 330.1672067380161,
+    "T_noise_K_with_kappa_s_from_g_ens": 249.43471690872602
+   },
+   "kappa_e_1.89": {
+    "gain_dB_measured": 6.5,
+    "gain_dB_from_g_ens": 9.800123706845659,
+    "kappa_s_inferred_from_gain": 1.4925946234908465,
+    "C0_inferred_from_gain": 1.827666885907159,
+    "T_noise_K_with_inferred_kappa_s": 276.4986265880861,
+    "T_noise_K_with_kappa_s_from_g_ens": 223.33176612133724
+   }
+  },
+  "T_noise_measured_K": "231(14) at kappa_e 1.89 MHz, 6.5 dB",
+  "Qi_that_gives_231K_in_this_model": 14367.274254016329,
+  "inverted_spins": {
+   "nominal_NV_minus": 3611520000000000.0,
+   "ideal_one_class_dp_0.4_field_weighted": 266006400000000.0,
+   "from_g_ens_and_g0": 67792819971212.94,
+   "ratio": 0.25485409362787115,
+   "NV_minus_ppm_that_would_make_the_ratio_1": 0.7645622808836133
+  }
+ },
+ "E_operating_points": {
+  "M_ppm_us_10uT": 0.28378167507112556,
+  "drawn SrTiO3 puck, 4.5 mm3": {
+   "eta": 0.009230769230769232,
+   "C0_ceiling": 0.33985553878906954,
+   "C0_practice_u_0.25": 0.08496388469726739,
+   "C0_conservative_pump_u_1": 0.19901866469849047,
+   "memo_ceiling_practice": [
+    0.34,
+    0.08
+   ]
+  },
+  "SrTiO3 annulus (Long), 4.5 mm3": {
+   "eta": 0.0144,
+   "C0_ceiling": 1.4681759275687802,
+   "C0_practice_u_0.25": 0.36704398189219506,
+   "C0_conservative_pump_u_1": 0.8597606314974786,
+   "memo_ceiling_practice": [
+    1.47,
+    0.37
+   ]
+  },
+  "SrTiO3 annulus (Long), 18 mm3": {
+   "eta": 0.0576,
+   "C0_ceiling": 5.872703710275121,
+   "C0_practice_u_0.25": 1.4681759275687802,
+   "C0_conservative_pump_u_1": 3.4390425259899144,
+   "memo_ceiling_practice": [
+    5.9,
+    1.47
+   ]
+  },
+  "ceramic (Day), 4.5 mm3": {
+   "eta": 0.07241266375545852,
+   "C0_ceiling": 9.023609780446463,
+   "C0_practice_u_0.25": 2.255902445111616,
+   "C0_conservative_pump_u_1": 5.284206270886449,
+   "memo_ceiling_practice": [
+    9.0,
+    2.3
+   ]
+  },
+  "ceramic (Day), 6.84 mm3": {
+   "eta": 0.11,
+   "C0_ceiling": 13.707506731159137,
+   "C0_practice_u_0.25": 3.4268766827897843,
+   "C0_conservative_pump_u_1": 8.027086142839115,
+   "memo_ceiling_practice": [
+    13.7,
+    3.4
+   ]
+  },
+  "sapphire (Breeze), 11.5 mm3, printed V_m 150": {
+   "eta": 0.06899999999999999,
+   "C0_ceiling": 42.991725656817295,
+   "C0_practice_u_0.25": 10.747931414204324,
+   "C0_conservative_pump_u_1": 25.17586108435904,
+   "memo_ceiling_practice": [
+    43.0,
+    10.7
+   ]
+  },
+  "sapphire (Breeze), 11.5 mm3, V_m 358 (v5)": {
+   "eta": 0.028902541189611837,
+   "C0_ceiling": 18.008262632009476,
+   "C0_practice_u_0.25": 4.502065658002369,
+   "C0_conservative_pump_u_1": 10.545599448907723,
+   "memo_ceiling_practice": null
+  }
+ },
+ "F_XF": {
+  "XF strips, catalogue Q 35,000 (Q0 27,900)": {
+   "Q0_x_eta": 2512.0,
+   "ratio_to_reference": 2.0760330578512396,
+   "C0_ceiling": 28.457237114604755,
+   "C0_practice": 7.114309278651189,
+   "T_noise_20dB_practice_K": 48.36697559961938,
+   "Q_e_for_20dB_practice": 3733.418066857815,
+   "T_noise_20dB_ceiling_K": 11.172740704964044,
+   "Q_e_for_20dB_ceiling": 831.3754450964292
+  },
+  "XF tilted plates, catalogue Q (Q0 27,900)": {
+   "Q0_x_eta": 2309.0,
+   "ratio_to_reference": 1.9082644628099175,
+   "C0_ceiling": 26.157547968798717,
+   "C0_practice": 6.539386992199679,
+   "T_noise_20dB_practice_K": 53.33319503203502,
+   "Q_e_for_20dB_practice": 4120.902323563435,
+   "T_noise_20dB_ceiling_K": 12.146765162908872,
+   "Q_e_for_20dB_ceiling": 907.372719932162
+  },
+  "XF tilted plates, second source Q 25,000 (Q0 21,800)": {
+   "Q0_x_eta": 1804.1648745519713,
+   "ratio_to_reference": 1.4910453508693977,
+   "C0_ceiling": 20.43851418350581,
+   "C0_practice": 5.109628545876452,
+   "T_noise_20dB_practice_K": 71.70806460396227,
+   "Q_e_for_20dB_practice": 4340.140097153162,
+   "T_noise_20dB_ceiling_K": 15.568269992609341,
+   "Q_e_for_20dB_ceiling": 917.5785488532015
+  },
+  "XF tilted plates, maker's guaranteed fixture Q read as material Q 28,000 (Q0 23,750)": {
+   "Q0_x_eta": 1965.546594982079,
+   "ratio_to_reference": 1.6244186735389081,
+   "C0_ceiling": 22.26672990175518,
+   "C0_practice": 5.566682475438795,
+   "T_noise_20dB_practice_K": 64.58298152837565,
+   "Q_e_for_20dB_practice": 4255.1279372562585,
+   "T_noise_20dB_ceiling_K": 14.274403315943173,
+   "Q_e_for_20dB_ceiling": 913.7191411931384
+  },
+  "reference (Day): 11,000 x 0.11": {
+   "Q0_x_eta": 1210.0,
+   "ratio_to_reference": 1.0,
+   "C0_ceiling": 13.707506731159137,
+   "C0_practice": 3.4268766827897843,
+   "T_noise_20dB_practice_K": 121.07039699733909,
+   "Q_e_for_20dB_practice": 3708.470258840745,
+   "T_noise_20dB_ceiling_K": 23.54054970219099,
+   "Q_e_for_20dB_ceiling": 708.2427883301266
+  },
+  "C0_practice_tilted_plates_vs_sigmaB_uT": {
+   "0.0": 9.215837150170275,
+   "5.0": 8.058148067875734,
+   "10.0": 6.53938699219968,
+   "25.0": 4.255919140568212,
+   "50.0": 3.768195517045478,
+   "119.0": 2.602328229617301
+  },
+  "planning_table_tilted_plates_practice": {
+   "catalogue Q, 10 uT": {
+    "Q0_x_eta": 2309.0,
+    "C0_practice": 6.53938699219968,
+    "T_noise_20dB_K": 53.33319503203499
+   },
+   "catalogue Q, 25 uT": {
+    "Q0_x_eta": 2309.0,
+    "C0_practice": 4.255919140568212,
+    "T_noise_20dB_K": 90.37442971628104
+   },
+   "catalogue Q, 119 uT": {
+    "Q0_x_eta": 2309.0,
+    "C0_practice": 2.602328229617301,
+    "T_noise_20dB_K": 183.1062643437512
+   },
+   "guaranteed fixture Q, 10 uT": {
+    "Q0_x_eta": 1965.546594982079,
+    "C0_practice": 5.566682475438796,
+    "T_noise_20dB_K": 64.58298152837564
+   },
+   "guaranteed fixture Q, 25 uT": {
+    "Q0_x_eta": 1965.546594982079,
+    "C0_practice": 3.622870236146775,
+    "T_noise_20dB_K": 112.06209072415596
+   },
+   "guaranteed fixture Q, 119 uT": {
+    "Q0_x_eta": 1965.546594982079,
+    "C0_practice": 2.2152435646383837,
+    "T_noise_20dB_K": 241.26527669437775
+   },
+   "second source, 10 uT": {
+    "Q0_x_eta": 1804.1648745519713,
+    "C0_practice": 5.109628545876453,
+    "T_noise_20dB_K": 71.70806460396224
+   },
+   "second source, 25 uT": {
+    "Q0_x_eta": 1804.1648745519713,
+    "C0_practice": 3.32541352202104,
+    "T_noise_20dB_K": 126.33040439825761
+   },
+   "second source, 119 uT": {
+    "Q0_x_eta": 1804.1648745519713,
+    "C0_practice": 2.0333604088049166,
+    "T_noise_20dB_K": 283.63964169425054
+   }
+  },
+  "coupling_at_C0_6.54": {
+   "Q_e_for_20dB": 4120.4463406629475,
+   "Q_e_for_10dB": 2616.223557212283,
+   "oscillates_for_Q_e_above": 5036.101083032491,
+   "note": "the memo's plain loop spans Q_e 3,700 to 7,980 (4,050 to 8,440 in v5)"
+  },
+  "thermal_absorption_test_XF_tilted_plates": {
+   "thermal_population_difference": 0.0005320302912198982,
+   "C0_thermal_if_nominal_NV_density": 0.03151405766177182,
+   "delta_inverse_Q_nominal": 1.1295361169093844e-06,
+   "delta_inverse_Q_if_only_a_quarter_of_the_spins": 2.823840292273461e-07,
+   "relative_change_of_internal_loss": [
+    0.03151405766177182,
+    0.007878514415442956
+   ]
+  },
+  "bandwidth_check_Day_resonator_6.84mm3": {
+   "spin_line_FWHM_MHz_at_10uT": 1.0637799644398265,
+   "20dB_kHz_practice_C0_3.43_and_ceiling_13.7": [
+    114.5446408652928,
+    172.69950776347653
+   ],
+   "10dB_kHz_practice_and_ceiling": [
+    390.92837332816924,
+    525.661874798676
+   ],
+   "memo": "115 to 173 kHz at 20 dB, 390 to 530 kHz at 10 dB"
+  },
+  "bandwidth_XF_tilted_plates_practice_C0_6.54": {
+   "20dB_kHz": 126.21828348193483,
+   "10dB_kHz": 434.17780209561374
+  }
+ },
+ "G_cross_memo_mode_volume": {
+  "Breeze2018": {
+   "model_inversion_at_410_per_s": {
+    "Robledo 1/T1=3Omega": 0.30218398234718996,
+    "Robledo Omega=1/(2T1)": 0.2337772151848787,
+    "ZB 1/T1=3Omega": 0.20490526469140094,
+    "ZB Omega=1/(2T1)": 0.15340988419544102,
+    "Gupta 1/T1=3Omega": 0.4019095910290448,
+    "Gupta Omega=1/(2T1)": 0.3169324447197843
+   },
+   "printed V_m 150 mm3": {
+    "g0_Hz": 0.10024631177756158,
+    "C_full_inversion": 4.141880228722101,
+    "inversion_needed_for_threshold": 0.24143624266714517,
+    "threshold_reached_with_any_rate_set": true,
+    "C_implied_by_measured_clamp_0.11_over_model": 2.1948749333376836,
+    "T2star_us_needed_for_the_measured_clamp": 1.843694944003654
+   },
+   "V_m at the sample (centre) 358 mm3": {
+    "g0_Hz": 0.06488015402529734,
+    "C_full_inversion": 1.7349400567112967,
+    "inversion_needed_for_threshold": 0.5763887899940311,
+    "threshold_reached_with_any_rate_set": false,
+    "C_implied_by_measured_clamp_0.11_over_model": 5.239898090854829,
+    "T2star_us_needed_for_the_measured_clamp": 4.401514396318056
+   },
+   "V_m at the field maximum 319 mm3": {
+    "g0_Hz": 0.0687630095766854,
+    "C_full_inversion": 1.9488144112556942,
+    "inversion_needed_for_threshold": 0.5131324944152391,
+    "threshold_reached_with_any_rate_set": false,
+    "C_implied_by_measured_clamp_0.11_over_model": 4.664840858320356,
+    "T2star_us_needed_for_the_measured_clamp": 3.918466320989099
+   }
+  },
+  "Zollitsch2023": {
+   "model_inversion_at_695_per_s_T1_1.5ms": {
+    "Robledo 1/T1=3Omega": 0.19886414275977915,
+    "Robledo Omega=1/(2T1)": 0.14584591309442121,
+    "ZB 1/T1=3Omega": 0.12838686498975171,
+    "ZB Omega=1/(2T1)": 0.09189937464239006
+   },
+   "printed V_m 51 mm3": {
+    "g0_Hz_with_matrix_element": 0.17098613805414925,
+    "inverted_spins_from_measured_coupling": 5202443920212.524,
+    "fraction_of_N_3.67e13": 0.14175596512840666,
+    "fraction_of_N_2.32e13": 0.22424327242295364,
+    "measured_over_model_inversion_range": [
+     0.7128281808935402,
+     1.5425128373291392
+    ],
+    "C_full_inversion_QL_33500": 14.850357920324505,
+    "inversion_needed_QL_33500": 0.06733844432337752,
+    "C_full_inversion_QL_26000": 11.52565092323693,
+    "inversion_needed_QL_26000": 0.08676299557050565
+   },
+   "V_m at the centre 354 mm3": {
+    "g0_Hz_with_matrix_element": 0.06487246720918845,
+    "inverted_spins_from_measured_coupling": 36141683939829.36,
+    "fraction_of_N_3.67e13": 0.9847870283332251,
+    "fraction_of_N_2.32e13": 1.5578312043029896,
+    "measured_over_model_inversion_range": [
+     4.952059303736888,
+     10.715927416974786
+    ],
+    "C_full_inversion_QL_33500": 2.1376467793862544,
+    "inversion_needed_QL_33500": 0.46780413379946373,
+    "C_full_inversion_QL_26000": 1.659069142210227,
+    "inversion_needed_QL_26000": 0.6027476339339245
+   },
+   "V_m at the field maximum 309 mm3": {
+    "g0_Hz_with_matrix_element": 0.0694651138197765,
+    "inverted_spins_from_measured_coupling": 31520689634228.816,
+    "fraction_of_N_3.67e13": 0.8588743769544637,
+    "fraction_of_N_2.32e13": 1.3586504152684835,
+    "measured_over_model_inversion_range": [
+     4.318900154825566,
+     9.34581307322949
+    ],
+    "C_full_inversion_QL_33500": 2.4510299480147246,
+    "inversion_needed_QL_33500": 0.4079917509004637,
+    "C_full_inversion_QL_26000": 1.9022918999517264,
+    "inversion_needed_QL_26000": 0.5256816790448282
+   },
+   "saturated_inversion_limits": {
+    "ZB": 0.623,
+    "Robledo": 0.729
+   }
+  }
+ },
+ "H_Lband_fallback": {
+  "gain-medium memo: Q0 9,000, eta 0.0576 (18 mm3)": {
+   "Q0_x_eta": 518.4,
+   "C0_ceiling": 5.872703710275121,
+   "C0_practice": 1.4681759275687802,
+   "C_loaded_practice_beta_0.25": 1.1745407420550242,
+   "oscillates_at_practice_level_beta_0.25": true,
+   "C0_practice_with_real_pump_profile": 1.1316886023297827,
+   "oscillates_at_practice_level_beta_0.25_real_pump_profile": false
+  },
+  "resonator memo squat annulus: Q0 7,720 x eta 0.0617": {
+   "Q0_x_eta": 476.0,
+   "C0_ceiling": 5.39237454878657,
+   "C0_practice": 1.3480936371966425,
+   "C_loaded_practice_beta_0.25": 1.078474909757314,
+   "oscillates_at_practice_level_beta_0.25": true,
+   "C0_practice_with_real_pump_profile": 1.0391276518305876,
+   "oscillates_at_practice_level_beta_0.25_real_pump_profile": false
+  },
+  "same with the loss of Geyer 2005: Q0 4,940": {
+   "Q0_x_eta": 304.59067357512953,
+   "C0_ceiling": 3.450560915933375,
+   "C0_practice": 0.8626402289833438,
+   "C_loaded_practice_beta_0.25": 0.690112183186675,
+   "oscillates_at_practice_level_beta_0.25": false,
+   "C0_practice_with_real_pump_profile": 0.6649340155496247,
+   "oscillates_at_practice_level_beta_0.25_real_pump_profile": false
+  },
+  "pump_non_uniformity_4.1mm_bar": {
+   "face_to_middle_rate_ratio": 35.13169186297007,
+   "rate_at_the_middle_per_s": 120.98231337801938,
+   "inversion_at_the_middle": 0.11428798739721734,
+   "mean_inversion": 0.3403908737397684,
+   "factor_on_C0_against_uniform_pumping": 0.7708126669831712
+  },
+  "note": "the B1 weighting (stronger in the middle, where the pump is weakest) is not applied and would lower the figure further"
+ }
+}

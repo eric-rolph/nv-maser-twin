@@ -1,0 +1,335 @@
+{
+ "script": "studies/design_basis/resonator/s4_twin_compare/run.py",
+ "P_presets": {
+  "TiO2": {
+   "dimensions": {
+    "eps": 85.0,
+    "tand": 5e-05,
+    "r_diel_mm": 15.45,
+    "h_diel_mm": 16.0,
+    "r_shield_mm": 16.5,
+    "h_shield_mm": 24.0
+   },
+   "twin": {
+    "f_ghz": 1.458900112258918,
+    "vm_centre_cm3": 1.9567693673978286,
+    "pe": 0.9995577888078857,
+    "q_conductor": 10642.61323387732,
+    "q_dielectric": 20008.848136587312,
+    "q0": 6947.350059409507,
+    "fill_factor": 0.002299708936053224
+   },
+   "fem_solid": {
+    "f_ghz": 1.4138968549895494,
+    "vm_centre_cm3": 2.0220619910796875,
+    "pe": 0.9995202240690557,
+    "q_conductor": 10816.465208241416,
+    "q_dielectric": 20009.604590089097,
+    "q0": 7021.108863222263
+   },
+   "fem_with_4p4mm_bore": {
+    "f_ghz": 1.416177262327092,
+    "vm_centre_cm3": 2.415996460944969,
+    "pe": 0.9994822699567467,
+    "q_conductor": 10756.230093957021,
+    "q_dielectric": 20010.364315420185,
+    "q0": 6995.772101931616
+   },
+   "separable_textbook_f_ghz": 1.4139455796761358,
+   "twin_vs_fem_solid": {
+    "f_ghz_twin_over_fem": 1.0318292364188768,
+    "vm_centre_cm3_twin_over_fem": 0.9677098803251845,
+    "pe_twin_over_fem": 1.0000375827701384,
+    "q_conductor_twin_over_fem": 0.9839270990090523,
+    "q_dielectric_twin_over_fem": 0.9999621954797568,
+    "q0_twin_over_fem": 0.9894947072820481
+   },
+   "twin_f_error_mhz_solid": 45.0032572693686,
+   "target_miss_mhz_as_drawn_with_bore": -53.822737672907905,
+   "textbook_f_error_pct": 0.003446127375861252,
+   "fill_factor_3x3x0p5_fem_with_bore": 0.0018625855098479383
+  },
+  "SrTiO3": {
+   "dimensions": {
+    "eps": 300.0,
+    "tand": 0.0003,
+    "r_diel_mm": 6.885,
+    "h_diel_mm": 10.0,
+    "r_shield_mm": 15.0,
+    "h_shield_mm": 24.0
+   },
+   "twin": {
+    "f_ghz": 1.4793569464425238,
+    "vm_centre_cm3": 0.3167738026378167,
+    "pe": 0.9994526172870458,
+    "q_conductor": 66129.67206999562,
+    "q_dielectric": 3335.1589416829656,
+    "q0": 3175.030643603355,
+    "fill_factor": 0.014205720178019505
+   },
+   "fem_solid": {
+    "f_ghz": 1.2357782905497057,
+    "vm_centre_cm3": 0.3528158328081922,
+    "pe": 0.9979501593206898,
+    "q_conductor": 74028.7347334157,
+    "q_dielectric": 3340.180964379748,
+    "q0": 3195.9782341982427
+   },
+   "fem_with_4p4mm_bore": {
+    "f_ghz": 1.2537879067693727,
+    "vm_centre_cm3": 0.545247965599715,
+    "pe": 0.9977403196163955,
+    "q_conductor": 72326.62881259041,
+    "q_dielectric": 3340.8834846993186,
+    "q0": 3193.376290138933
+   },
+   "separable_textbook_f_ghz": 1.265015022579389,
+   "twin_vs_fem_solid": {
+    "f_ghz_twin_over_fem": 1.1971054660496327,
+    "vm_centre_cm3_twin_over_fem": 0.8978446350224603,
+    "pe_twin_over_fem": 1.00150554409188,
+    "q_conductor_twin_over_fem": 0.8932973433645013,
+    "q_dielectric_twin_over_fem": 0.9984964818522296,
+    "q0_twin_over_fem": 0.9934456404080791
+   },
+   "twin_f_error_mhz_solid": 243.57865589281812,
+   "target_miss_mhz_as_drawn_with_bore": -216.2120932306273,
+   "textbook_f_error_pct": 2.3658557730997343,
+   "fill_factor_3x3x0p5_fem_with_bore": 0.008253125704101392
+  },
+  "TiO2_SmallShield": {
+   "dimensions": {
+    "eps": 85.0,
+    "tand": 5e-05,
+    "r_diel_mm": 14.5,
+    "h_diel_mm": 16.0,
+    "r_shield_mm": 15.0,
+    "h_shield_mm": 24.0
+   },
+   "twin": {
+    "f_ghz": 1.5481574343483093,
+    "vm_centre_cm3": 1.5716662242248276,
+    "pe": 0.9995852182892083,
+    "q_conductor": 9964.92194604775,
+    "q_dielectric": 20008.29907652099,
+    "q0": 6651.975722615338,
+    "fill_factor": 0.002863203351092868
+   },
+   "fem_solid": {
+    "f_ghz": 1.5197175939127971,
+    "vm_centre_cm3": 1.595552938692568,
+    "pe": 0.9995734097766078,
+    "q_conductor": 9966.650047625339,
+    "q_dielectric": 20008.538650604725,
+    "q0": 6652.772221138278
+   },
+   "fem_with_4p4mm_bore": {
+    "f_ghz": 1.5232211388746184,
+    "vm_centre_cm3": 1.9578666539425205,
+    "pe": 0.9995201319256978,
+    "q_conductor": 9883.733473700206,
+    "q_dielectric": 20009.604974323207,
+    "q0": 6615.841948335925
+   },
+   "separable_textbook_f_ghz": 1.5197192682434078,
+   "twin_vs_fem_solid": {
+    "f_ghz_twin_over_fem": 1.0187138982594053,
+    "vm_centre_cm3_twin_over_fem": 0.9850291933984254,
+    "pe_twin_over_fem": 1.0000118135521463,
+    "q_conductor_twin_over_fem": 0.9998266115927287,
+    "q_dielectric_twin_over_fem": 0.9999880264077293,
+    "q0_twin_over_fem": 0.9998802756961362
+   },
+   "twin_f_error_mhz_solid": 28.439840435512174,
+   "target_miss_mhz_as_drawn_with_bore": 53.22113887461843,
+   "textbook_f_error_pct": 0.0001101737992170726,
+   "fill_factor_3x3x0p5_fem_with_bore": 0.0022984200639703583
+  }
+ },
+ "S_scan_twin_tuned_to_1p470": [
+  {
+   "eps": 38.0,
+   "shield_over_puck_radius": 1.07,
+   "puck_radius_mm": 29.9921353437787,
+   "fem_f_ghz": 1.4914802501696314,
+   "twin_error_pct": -1.4401967553501538,
+   "textbook_error_pct": 0.018834101643094847,
+   "vm_twin_over_fem": 1.0841138462954398,
+   "q0_twin_over_fem": 0.9988722160353013
+  },
+  {
+   "eps": 38.0,
+   "shield_over_puck_radius": 1.3,
+   "puck_radius_mm": 26.34345872360755,
+   "fem_f_ghz": 1.5020721272348905,
+   "twin_error_pct": -2.1351922223555864,
+   "textbook_error_pct": 0.40735956436070975,
+   "vm_twin_over_fem": 1.111659619686682,
+   "q0_twin_over_fem": 0.9953234571188981
+  },
+  {
+   "eps": 38.0,
+   "shield_over_puck_radius": 2.0,
+   "puck_radius_mm": 25.57392528214083,
+   "fem_f_ghz": 1.4959465817580329,
+   "twin_error_pct": -1.7344591093313322,
+   "textbook_error_pct": 0.875300869882123,
+   "vm_twin_over_fem": 1.098445297096287,
+   "q0_twin_over_fem": 0.9983534289186369
+  },
+  {
+   "eps": 85.0,
+   "shield_over_puck_radius": 1.07,
+   "puck_radius_mm": 16.08829308070672,
+   "fem_f_ghz": 1.437567471950634,
+   "twin_error_pct": 2.256069971126884,
+   "textbook_error_pct": 0.014033466053642307,
+   "vm_twin_over_fem": 0.9699033977217258,
+   "q0_twin_over_fem": 0.9893481038209126
+  },
+  {
+   "eps": 85.0,
+   "shield_over_puck_radius": 1.3,
+   "puck_radius_mm": 14.76409690387333,
+   "fem_f_ghz": 1.3879376419199145,
+   "twin_error_pct": 5.9125392670069665,
+   "textbook_error_pct": 0.42071482594667753,
+   "vm_twin_over_fem": 0.9265481457657978,
+   "q0_twin_over_fem": 0.9817546715148063
+  },
+  {
+   "eps": 85.0,
+   "shield_over_puck_radius": 2.0,
+   "puck_radius_mm": 13.866181339360166,
+   "fem_f_ghz": 1.3616196643453613,
+   "twin_error_pct": 7.959662928835987,
+   "textbook_error_pct": 1.6945830227091285,
+   "vm_twin_over_fem": 0.8439922404045364,
+   "q0_twin_over_fem": 1.2101592752658377
+  },
+  {
+   "eps": 160.0,
+   "shield_over_puck_radius": 1.07,
+   "puck_radius_mm": 10.916222720209738,
+   "fem_f_ghz": 1.4141446612457271,
+   "twin_error_pct": 3.9497613140277776,
+   "textbook_error_pct": 0.009075418698500926,
+   "vm_twin_over_fem": 0.9706594348146862,
+   "q0_twin_over_fem": 0.9774541775683568
+  },
+  {
+   "eps": 160.0,
+   "shield_over_puck_radius": 1.3,
+   "puck_radius_mm": 10.313613917456005,
+   "fem_f_ghz": 1.3197579935238306,
+   "twin_error_pct": 11.384057320616382,
+   "textbook_error_pct": 0.3223780485280603,
+   "vm_twin_over_fem": 0.9593160517512844,
+   "q0_twin_over_fem": 0.8803999551939524
+  },
+  {
+   "eps": 160.0,
+   "shield_over_puck_radius": 2.0,
+   "puck_radius_mm": 9.632415655538065,
+   "fem_f_ghz": 1.271722957132608,
+   "twin_error_pct": 15.591213617347366,
+   "textbook_error_pct": 1.7662462232193699,
+   "vm_twin_over_fem": 0.8816734513953431,
+   "q0_twin_over_fem": 1.043580727903469
+  },
+  {
+   "eps": 300.0,
+   "shield_over_puck_radius": 1.07,
+   "puck_radius_mm": 7.649503055405481,
+   "fem_f_ghz": 1.3999387364945375,
+   "twin_error_pct": 5.004594963983688,
+   "textbook_error_pct": 0.005064744405158805,
+   "vm_twin_over_fem": 0.9769776757368113,
+   "q0_twin_over_fem": 0.9842216896598749
+  },
+  {
+   "eps": 300.0,
+   "shield_over_puck_radius": 1.3,
+   "puck_radius_mm": 7.375919744201603,
+   "fem_f_ghz": 1.2730728309665937,
+   "twin_error_pct": 15.468649101865385,
+   "textbook_error_pct": 0.20441089731193518,
+   "vm_twin_over_fem": 1.0035233553457412,
+   "q0_twin_over_fem": 0.8946340032419435
+  },
+  {
+   "eps": 300.0,
+   "shield_over_puck_radius": 2.0,
+   "puck_radius_mm": 6.9241381470931636,
+   "fem_f_ghz": 1.2026847832814578,
+   "twin_error_pct": 22.22654019028891,
+   "textbook_error_pct": 1.4302208576387754,
+   "vm_twin_over_fem": 1.0121269969451605,
+   "q0_twin_over_fem": 0.9481782134677115
+  }
+ ],
+ "X_band_ring": {
+  "dimensions": {
+   "eps": 24.0,
+   "r_mm": 3.2145,
+   "h_mm": 4.0,
+   "bore_r_mm": 1.5,
+   "r_shield_mm": 9.0,
+   "h_shield_mm": 12.0
+  },
+  "twin_solid": {
+   "f_ghz": 11.369920525304549,
+   "vm_centre_cm3": 0.028543710607915225,
+   "pe": 0.9914938380987054,
+   "q_conductor": 598315.2181606293,
+   "q_dielectric": 36020.683479759835,
+   "q0": 33975.253550610716,
+   "fill_factor": 0.15765294364889412
+  },
+  "fem_solid": {
+   "f_ghz": 9.348022391559754,
+   "vm_centre_cm3": 0.0357346688467489,
+   "pe": 0.9587415237858697,
+   "q_conductor": 143501.626935645,
+   "q_dielectric": 37251.32200363951,
+   "q0": 29574.20802479672
+  },
+  "fem_ring": {
+   "f_ghz": 9.808742766600721,
+   "vm_centre_cm3": 0.07695449075227492,
+   "pe": 0.9465654292856345,
+   "q_conductor": 131282.27196858407,
+   "q_dielectric": 37730.52250034322,
+   "q0": 29307.53693512537
+  },
+  "separable_textbook_f_ghz": 9.785400752051215,
+  "twin_f_error_vs_ring_pct": 15.916186160164369,
+  "twin_f_error_vs_solid_pct": 21.629153729566887,
+  "bore_shift_pct": 4.928533070876551,
+  "twin_vm_over_fem_ring": 0.3709167629969849
+ },
+ "G_coupling": {
+  "vm_cm3": 0.07695449075227492,
+  "twin_b_zpf_pT": 7.281385126335493,
+  "this_study_b_zpf_pT": 7.281385126335493,
+  "twin_g0_hz": 0.2040608181655522,
+  "g0_with_spin1_matrix_element_hz": 0.14429253086349703,
+  "ratio": 1.4142160855061645,
+  "note": "cavity.py omits the S = 1 matrix element 1/sqrt(2) (finding F3); the vacuum field itself agrees."
+ },
+ "tune_dielectric_radius_check": {
+  "TiO2": {
+   "twin_radius_mm": 15.226280390656381,
+   "twin_f_ghz": 1.4699999999999995,
+   "fem_f_ghz_with_bore": 1.4174760396404895,
+   "miss_mhz": -52.523960359510454
+  },
+  "SrTiO3": {
+   "twin_radius_mm": 6.933451199175669,
+   "twin_f_ghz": 1.47,
+   "fem_f_ghz_with_bore": 1.2471148780404515,
+   "miss_mhz": -222.88512195954846
+  }
+ },
+ "runtime_s": 21.186715126037598
+}

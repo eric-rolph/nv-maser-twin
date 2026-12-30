@@ -1,0 +1,73 @@
+* front-end of the imaging head, 2.6965 MHz
+* Head front-end, build 2 (damped), 10 mm station.  Model of validation study S04; nothing here was built or measured.
+* As build 1, plus: Cdl (drain to ground) and Cm (drain to gate): feedback damping by the first stage (no cascode in this build: Cm includes the
+* gate-drain capacitance of the two JFE150); Cd, Rd, Dpin1 and Dpin2 (two MACOM MA4P7470F-1072T in series; Rpp/Cpp: their off-state loss at the
+* data-sheet floor of 50 kohm; Rbal: resistors that share the dc voltage), Rdrv/Vdrv: bias driver of the damper with three levels (reverse hold
+* above the tank voltage during the pulse, forward during damping, 10 V of reverse voltage per diode during reception).  Rpa opens 2 us after the pulse.
+.model dsw_x5 D(IS=2.176e-08 N=1.906 RS=0.12916 CJO=3.524e-12 VJ=0.869 M=0.03 FC=0.5 TT=3.48e-09 BV=110)
+.model dsw_x6 D(IS=2.6112e-08 N=1.906 RS=0.107633 CJO=4.2288e-12 VJ=0.869 M=0.03 FC=0.5 TT=3.48e-09 BV=110)
+.model jfe150_x2 NJF(BETA=0.066 VTO=-1.03 LAMBDA=0 IS=2e-14)
+.model pin D(IS=4e-10 N=1.8 RS=0.8 CJO=7e-13 VJ=0.7 M=0.1 FC=0.5 TT=6.5e-06 BV=800)
+Rpa src pa R = '50 + (4950)*u(time-1.66e-05)'
+Rcab00 pa cab_r00 0.069778795
+Rcab01 cab_m0 cab_r01 0.069778795
+Rcab10 cab_n0 cab_r10 0.069778795
+Rcab11 cab_m1 cab_r11 0.069778795
+Rcab20 cab_n1 cab_r20 0.069778795
+Rcab21 cab_m2 cab_r21 0.069778795
+Rcab30 cab_n2 cab_r30 0.069778795
+Rcab31 cab_m3 cab_r31 0.069778795
+Rcser a sx 0.0883574644
+Rcpar t px 0.00440074457
+Rcoil lx bx 0.100056997
+Rbody bx ex 0.000851043499
+Rcq1 a q1x 0.1
+Rlq qx g 2
+Rcq2 g q2x 0.118488277
+Rbias g 0 1000000
+Rsrc sj 0 64.0750528
+Rload dr vdd 220
+Rd xd yd 134.624617
+Rpp1 yd yp1 50000
+Rbal1 yd yd1 10000000
+Rpp2 yd1 yp2 50000
+Rbal2 yd1 0 10000000
+Rdrv zd yd R = '100000 + (-99953)*u(time-1.49e-05) + (999953)*u(time-3.89e-05)'
+Ccab0 cab_m0 0 4.76520136e-11
+Ccab1 cab_m1 0 4.76520136e-11
+Ccab2 cab_m2 0 4.76520136e-11
+Ccab3 cab_m3 0 4.76520136e-11
+Cser sx t 3.34e-10
+Cpar px 0 6.706e-09
+Cq1 q1x 0 2.95113931e-10
+Cq2 q2x 0 2.49065931e-10
+Cgs g sj 3.4e-11
+Cgd g 0 5e-12
+Csrc sj 0 1e-07
+Cdl dr 0 3.93744488e-10
+Cm dr g 3.23253987e-11
+Cd t xd 1e-09
+Cpp1 yp1 yd1 2.2e-11
+Cpp2 yp2 0 2.2e-11
+Lcab00 cab_r00 cab_m0 5.9565017e-08
+Lcab01 cab_r01 cab_n0 5.9565017e-08
+Lcab10 cab_r10 cab_m1 5.9565017e-08
+Lcab11 cab_r11 cab_n1 5.9565017e-08
+Lcab20 cab_r20 cab_m2 5.9565017e-08
+Lcab21 cab_r21 cab_n2 5.9565017e-08
+Lcab30 cab_r30 cab_m3 5.9565017e-08
+Lcab31 cab_r31 ce 5.9565017e-08
+Lcoil t lx 4.96e-07
+Lq a qx 1.18045572e-05
+Bpa src 0 V = 0 + 118.321596*sin(6.283185307179586*2696500*time+(0))*(uramp((time-0)/1e-07)-uramp((time-0)/1e-07-1)-uramp((time-1.45e-05)/1e-07)+uramp((time-1.45e-05)/1e-07-1))
+Vemf ex 0 DC 0
+Vdd vdd 0 DC 5
+Vdrv zd 0 PWL(0 -240 1.49e-05 -240 1.69e-05 6 2.69e-05 6 2.89e-05 -20 3.89e-05 -20 3.91e-05 -21)
+D1a ce a dsw_x6
+D1b a ce dsw_x6
+D2a g 0 dsw_x5
+D2b 0 g dsw_x5
+Dpin1 yd yd1 pin
+Dpin2 yd1 0 pin
+J1 dr g sj jfe150_x2
+.end

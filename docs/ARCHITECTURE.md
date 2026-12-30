@@ -1,5 +1,9 @@
 # Architecture
 
+> [!WARNING]
+> **This guide is superseded (note of 2026-12-29).** It describes the retired 50 mT, 1.47 GHz concept with the maser inside the probe, and the numbers below belong to that concept. The design basis, [DESIGN_BASIS.md](design-basis/DESIGN_BASIS.md), replaces it (decision record: [ADR-035](adr/ADR-035-design-basis-rebaseline.md)). In the basis the imaging instrument is a single-sided NMR probe with a conventional receiver, and the maser is not in the imaging path: it is a separate research module at 452.10 mT and 9.800 GHz that cannot improve the imaging signal-to-noise ratio. At 50 mT the optically pumped level is the lower level of the 1.47 GHz line, so the maser described below would absorb, not amplify. Nothing has been built or measured; the numbers of the basis are also model and literature values.
+> Since that date `FieldEnvironment.compute_uniformity_metric()` returns field statistics and the old masing metric only. The SNR, thermal load, pump saturation, Maxwell-Bloch, spectral and dipolar results that this guide names are no longer in its report, and the reinforcement-learning environment `ProbeShimmingEnv` is removed (see `changelog.d/twin-legacy-cut.md`).
+
 > NV Maser "Tricorder" Digital Twin — system architecture overview.
 
 ## System Diagram
@@ -156,8 +160,8 @@ scripts/
 ├── run_sweep.py            Hyperparameter grid search (lr × arch)
 ├── eval_baseline.py        LSQ vs NN vs PPO comparison (open + closed loop)
 ├── halbach_tolerance_study.py  Buildability: tolerances × segments × shimming
-├── real_3d_shimming_study.py   3D magpylib/Biot-Savart, cavity EM & vector B1 perp B0 audit
-├── breakthrough_validation_study.py  Tracks 1–4: Varactor+CPMG+Pre-Pol, Superradiant MB, 3D MoDL MRI, Direct NV
+├── real_3d_shimming_study.py   3D magpylib/Biot-Savart, cavity EM & vector B1 perp B0 audit (removed)
+├── breakthrough_validation_study.py  Tracks 1–4: Varactor+CPMG+Pre-Pol, Superradiant MB, 3D MoDL MRI, Direct NV (removed)
 ├── export_onnx.py          ONNX export CLI
 ├── build_dataset.py        Dataset pre-build CLI
 └── show_experiments.py     Inspect SQLite experiment history
@@ -168,7 +172,7 @@ benchmarks/
 docs/adr/                   Architecture Decision Records (ADR-001 – ADR-034)
 config/default.yaml         Lists the default parameters (YAML)
 experiments/                SQLite runs.db — training history
-tests/                      Test suite (some tests need CUDA or MRzeroCore)
+tests/                      Test suite (one test needs CUDA)
 checkpoints/                Saved model weights + optional model.onnx (git-ignored)
 ```
 
@@ -234,6 +238,11 @@ sequenceDiagram
 ```
 
 ## Physics Module Map
+
+> The imaging modules named in this map and in the tree above (`planar_gradient`, `depth_profile`,
+> `artifact_characterizer`, `snr_calculator`, `surface_coil`, the five adapters and the validators
+> of phases 4, 6 and 9, with the single-sided magnet and depth profiling) were removed in wave 2 of
+> the rebuild. Their successor is the package `nv_maser.imaging`; see `changelog.d/twin-imaging-core.md`.
 
 | Domain | Modules | Key Outputs |
 |--------|---------|-------------|

@@ -1,0 +1,151 @@
+id: CR-twin-imaging-core-01
+package: twin-imaging-core
+date: "2026-12-29"
+basis_id: DB-2026-12-29
+basis_sha256: 537b3af19fe9f132fa8f5f7cf0e7946ca3c20aeb97ce30dce4d09e4a83a5482e
+status: proposed
+summary: >-
+  Give keys to the inputs of the imaging calculator that the basis states only in prose or not
+  at all. No value changes: every proposed value is the one the chief check c1 was run with.
+  The largest of them are the capacitor Q and the lead resistance of the coil circuit, which
+  act as requirements on parts although nothing states them.
+changes:
+  - key: perf_snr_diffusion_factor
+    old: null
+    new: 1.3
+    reason: >-
+      `DIFFUSION_FACTOR_SNR`: section 8.1 says "diffusion factor 1.3" in a sentence; the SNR of
+      every station depends on it (3 to 8 % for muscle) and no key holds it.
+  - key: rx_coil_noise_temperature_K
+    old: null
+    new: 300.0
+    reason: >-
+      `COIL_TEMPERATURE_K`: temperature of the coil, tank and shield losses in the noise of the
+      SNR model. The basis has the receiver budget (75 K) as a key and not the source it adds to.
+  - key: rx_tissue_noise_temperature_K
+    old: null
+    new: 310.0
+    reason: "`BODY_TEMPERATURE_K`: temperature of the tissue loss in the same sum."
+  - key: seq_echo_spacing_min_s
+    old: null
+    new: 6.0e-05
+    reason: "`ECHO_SPACING_MIN_S`: lower bound of the echo spacing in the protocol search of c1."
+  - key: rf_pulse_90_over_180_length_ratio
+    old: null
+    new: 0.5
+    reason: >-
+      `PULSE_RATIO_90_OVER_180`: REQ-RFC-010 says "90 degree at the same amplitude and half the
+      length" in its parameter text; the CPMG response is tabulated for this ratio.
+  - key: seq_slice_pitch_over_fwhm
+    old: null
+    new: 1.3
+    reason: >-
+      `SLICE_PITCH_OVER_FWHM`: spacing of interleaved slices in the calculator. Unused by the
+      first build (one frequency per station), needed as soon as a protocol interleaves slices.
+  - key: rf_pulse_q_periods_min_count
+    old: null
+    new: 3
+    reason: >-
+      `PULSE_Q_PERIODS_MIN`: REQ-RFC-010 says "never shorter than 3 Q / w0"; the calculator
+      reads the number. Issue DB-2026-12-29-R1 has this key; nothing is left to do for it.
+  - key: rf_bring_up_loss_to_coil_dB
+    old: null
+    new: 0.1
+    reason: >-
+      `BRING_UP_LOSS_TO_COIL_DB`: c1 allows 0.1 dB between the 30 W bring-up amplifier and the
+      coil; the row of section 8.1 for that amplifier depends on it.
+  - key: perf_derating_rectangular_pulses_fraction
+    old: null
+    new: 0.7
+    reason: >-
+      `PANEL_DERATING`: derating of the imaging memo for rows of rectangular pulses
+      (0.88 x 0.80 x 0.98), used by the last row of the table of section 8.1.
+  - key: perf_table_receiver_noise_temperature_K
+    old: null
+    new: 22.0
+    reason: "`TABLE_RECEIVER_K`: the row 'with a 22 K receiver' of section 8.1."
+  - key: perf_table_peak_power_W
+    old: null
+    new: 60.0
+    reason: "`TABLE_PEAK_POWER_W`: the row '60 W at the coil' of section 8.1."
+  - key: grad_turns_per_section_count
+    old: null
+    new: 8
+    reason: >-
+      `GRAD_TURNS_PER_SECTION`: REQ-GRD-001 says "8 turns per section" in its parameter text.
+      Issue DB-2026-12-29-R1 has this key; nothing is left to do for it.
+  - key: grad_track_pitch_m
+    old: null
+    new: 0.0008
+    reason: "`GRAD_PITCH_M`: pitch of the turns of a section (imaging memo 4.6, study s04)."
+  - key: grad_x_section_m
+    old: null
+    new: [0.010, 0.036, -0.030, 0.030]
+    reason: >-
+      `GRAD_GX_SECTION_M`: x0, x1, y0, y1 of one of the two sections of the Gx coil. REQ-GRD-001
+      says "legs at +-10 mm"; the efficiency of the requirement follows from all four numbers,
+      and the board generator of the hardware repository needs them.
+  - key: grad_y_section_m
+    old: null
+    new: [0.001, 0.036, 0.001, 0.030]
+    reason: "`GRAD_GY_SECTION_M`: x0, x1, y0, y1 of one quadrant of the Gy coil."
+  - key: plate_cube_density_kg_per_m3
+    old: null
+    new: 7500.0
+    reason: >-
+      `NDFEB_DENSITY_KG_PER_M3`: density behind the masses of the magnet families in the panel's
+      comparison. The plate itself uses the vendor mass per cube (plate_mass_kg over
+      plate_cube_count), which corresponds to 7,503 kg/m3.
+  - key: seq_train_diffusion_factor_muscle
+    old: null
+    new: 1.56
+    reason: >-
+      `TRAIN_DIFFUSION_FACTOR_MUSCLE`: issue DB-2026-12-29-R1 reports the decay of the echo
+      train with the factors of the explicit trains of the second verification
+      (docs/design-basis/research/_verify_basis_signal.md, section 4.6) and types them into its
+      chief check; they belong in the basis beside the decay times they produce.
+  - key: seq_train_diffusion_factor_fluid
+    old: null
+    new: 1.48
+    reason: "`TRAIN_DIFFUSION_FACTOR_FLUID`: the same for free fluid."
+  - key: seq_train_mixing_weight
+    old: null
+    new: 0.15
+    reason: "`TRAIN_MIXING_WEIGHT`: weight of 1/T1 in the reported decay of the train (the same source)."
+  - key: rf_tuning_capacitor_q_min
+    old: null
+    new: 2000.0
+    reason: >-
+      `CAPACITOR_Q`: Q of the tuning and matching capacitors in the coil model of c1 (loss
+      w L / Q in series with the coil). An engineering estimate that no key or requirement
+      holds, although it acts as a requirement on the capacitors of the station cards. With
+      the lead resistance it is 14.2 of the 105.1 mohm of the coil circuit at 10 mm (13.5 %);
+      without the two the Q would be 92.6 instead of 80.1 and the SNR of the same protocol
+      7.5 % higher.
+  - key: rf_coil_lead_resistance_max_ohm
+    old: null
+    new: 0.010
+    reason: >-
+      `LEAD_RESISTANCE_OHM`: series resistance of joints and leads between coil and capacitors
+      in the same model: 10 of those 14.2 mohm. An engineering estimate that acts as a
+      requirement on the assembly of the head.
+  - key: perf_tissue_conductivity_S_per_m
+    old: null
+    new: 0.55
+    reason: >-
+      `TISSUE_CONDUCTIVITY_S_PER_M`: conductivity of the tissue under the coil in the tissue
+      loss of the coil (muscle; the imaging memo lists the value as not verified).
+  - key: perf_tissue_temperature_K
+    old: null
+    new: 310.15
+    reason: >-
+      `MAGNETISATION_TEMPERATURE_K`: temperature of the tissue in the equilibrium magnetisation
+      of the SNR model (37 degrees C). The noise sum uses 310 K for the same tissue
+      (`BODY_TEMPERATURE_K`); one key could serve both.
+evidence:
+  - src/nv_maser/imaging/_inputs.py
+  - tests/imaging/test_inputs.py
+  - studies/design_basis/_chief/c1_baseline_head/run.py
+  - studies/design_basis/imaging/s04_gradients/run.py
+affected_requirements: [REQ-SEQ-004, REQ-RFC-005, REQ-RFC-010, REQ-GRD-001, REQ-GRD-002, REQ-TWN-005]
+decision: ""

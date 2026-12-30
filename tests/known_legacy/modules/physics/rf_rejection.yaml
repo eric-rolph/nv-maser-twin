@@ -1,0 +1,8 @@
+kind: module
+target: src/nv_maser/physics/rf_rejection.py
+package: twin-rx-chain
+wave: 4
+disposition: retire
+note: >-
+  Ignored the frequency translation of the mixer; interference is modelled by receive/emi.py
+  (S07, twin-head-env).

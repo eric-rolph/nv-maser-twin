@@ -1,0 +1,453 @@
+{
+ "script": "studies/design_basis/_verify_basis_safety/b08_hazards/run.py",
+ "hazards": [
+  {
+   "hazard": "pinching while the plate is assembled",
+   "number": "largest force on a cube 109 N; cube joining its chain 116 N; chain sideways 87 N",
+   "reqs": [
+    "REQ-PLT-013",
+    "REQ-PLT-011"
+   ],
+   "tests": [
+    "T-V1",
+    "T-V15"
+   ],
+   "coverage": "covered by the assembly order; numbers 3 to 5 % low",
+   "gap": "T-V15 (pull of the capped head on steel, 40 N) cannot prove the retention of the cubes at 2 x 107 N: REQ-PLT-011 has no bench test",
+   "requirements_exist": true,
+   "tests_exist": true,
+   "requirement_text": {
+    "REQ-PLT-013": "Assembly order: chains of eight cubes bonded head to tail (110 N attraction), chains pressed in from the centre outwards (push 26 N, sideways 86 N), each chain clamped before the next",
+    "REQ-PLT-011": "Retention of the cubes: 2 x 107 N on any cube; 2 x 86 N sideways on a chain of eight; by bonding, not by the tray wall"
+   },
+   "bench_tests_attached_by_the_basis": {
+    "REQ-PLT-013": {
+     "T-V1": "Helmholtz coil or fixed Hall probe; lot mean entered in the twin"
+    },
+    "REQ-PLT-011": {
+     "T-V15": "spring balance, every orientation: 40 N or less"
+    }
+   }
+  },
+  {
+   "hazard": "head snapping onto steel in use; finger between head and steel",
+   "number": "face 255 N; pole end at a 5.0 mm wall 297 N; back at a 2.6 mm wall 451 N; with a 15 mm finger in between 77 N; weight 15 N",
+   "reqs": [
+    "REQ-SAF-004"
+   ],
+   "tests": [
+    "T-V15"
+   ],
+   "coverage": "storage covered (holster 35 mm: 36 / 21 / 8 N); use is not",
+   "gap": "no requirement on steel near the place of use (table, bed frame, trolley); the 255 N of the basis is not the largest value the wall rule allows",
+   "requirements_exist": true,
+   "tests_exist": true,
+   "requirement_text": {
+    "REQ-SAF-004": "Holster or cap: distance kept between every magnet face and steel: 35 (pull 36 N; 255 N for the closed head on a steel table)"
+   },
+   "bench_tests_attached_by_the_basis": {
+    "REQ-SAF-004": {
+     "T-V15": "spring balance, every orientation: 40 N or less"
+    }
+   }
+  },
+  {
+   "hazard": "flying ferromagnetic objects",
+   "number": "needle pulled with its weight at 0.175 m from the magnet centre, with 26 x its weight at 0.10 m; 3 mT at 0.22 m",
+   "reqs": [
+    "REQ-SAF-009",
+    "REQ-PLT-010"
+   ],
+   "tests": [
+    "T-V3"
+   ],
+   "coverage": "the 0.5 mT line (0.40 m) is marked and screened for implants",
+   "gap": "no rule for loose steel objects (needles, scissors, clips) inside the line; the 0.17 m of risk R18 is confirmed",
+   "requirements_exist": true,
+   "tests_exist": true,
+   "requirement_text": {
+    "REQ-SAF-009": "Static-field rules: 0.5 mT distance (0.40 m) marked; every person inside it screened for implants; never in an MRI room (227 N m at 1.5 T)",
+    "REQ-PLT-010": "Distance of the 0.5 mT contour from the magnet centre, to be marked: 0.40 along B0; 0.32 in the other directions"
+   },
+   "bench_tests_attached_by_the_basis": {
+    "REQ-SAF-009": {
+     "T-V3": "0.5 mT at 0.40 +- 0.02 m along B0 and 0.31 +- 0.02 m across; 400 mT or less on every accessible surface"
+    },
+    "REQ-PLT-010": {
+     "T-V3": "0.5 mT at 0.40 +- 0.02 m along B0 and 0.31 +- 0.02 m across; 400 mT or less on every accessible surface"
+    }
+   }
+  },
+  {
+   "hazard": "implants and pacemakers",
+   "number": "0.5 mT at 0.395 / 0.313 / 0.306 m",
+   "reqs": [
+    "REQ-SAF-009",
+    "REQ-PLT-010"
+   ],
+   "tests": [
+    "T-V3"
+   ],
+   "coverage": "covered",
+   "gap": "",
+   "requirements_exist": true,
+   "tests_exist": true,
+   "requirement_text": {
+    "REQ-SAF-009": "Static-field rules: 0.5 mT distance (0.40 m) marked; every person inside it screened for implants; never in an MRI room (227 N m at 1.5 T)",
+    "REQ-PLT-010": "Distance of the 0.5 mT contour from the magnet centre, to be marked: 0.40 along B0; 0.32 in the other directions"
+   },
+   "bench_tests_attached_by_the_basis": {
+    "REQ-SAF-009": {
+     "T-V3": "0.5 mT at 0.40 +- 0.02 m along B0 and 0.31 +- 0.02 m across; 400 mT or less on every accessible surface"
+    },
+    "REQ-PLT-010": {
+     "T-V3": "0.5 mT at 0.40 +- 0.02 m along B0 and 0.31 +- 0.02 m across; 400 mT or less on every accessible surface"
+    }
+   }
+  },
+  {
+   "hazard": "MRI room",
+   "number": "227 N m at 1.5 T; 454 to 1210 N in the fringe field",
+   "reqs": [
+    "REQ-SAF-009"
+   ],
+   "tests": [
+    "T-V3"
+   ],
+   "coverage": "rule exists",
+   "gap": "no label on the head is required; T-V3 does not check one",
+   "requirements_exist": true,
+   "tests_exist": true,
+   "requirement_text": {
+    "REQ-SAF-009": "Static-field rules: 0.5 mT distance (0.40 m) marked; every person inside it screened for implants; never in an MRI room (227 N m at 1.5 T)"
+   },
+   "bench_tests_attached_by_the_basis": {
+    "REQ-SAF-009": {
+     "T-V3": "0.5 mT at 0.40 +- 0.02 m along B0 and 0.31 +- 0.02 m across; 400 mT or less on every accessible surface"
+    }
+   }
+  },
+  {
+   "hazard": "static field on accessible surfaces",
+   "number": "skin plane 229 mT; walls for 400 mT 5.01 / 2.62 mm (5.20 / 2.73 mm with Br 1.48 T)",
+   "reqs": [
+    "REQ-SAF-003"
+   ],
+   "tests": [
+    "T-V3"
+   ],
+   "coverage": "covered; the wall values have no margin for the remanence range",
+   "gap": "",
+   "requirements_exist": true,
+   "tests_exist": true,
+   "requirement_text": {
+    "REQ-SAF-003": "Housing wall between magnet and any accessible surface: 5.0 at the pole ends; 2.6 elsewhere (400 mT)"
+   },
+   "bench_tests_attached_by_the_basis": {
+    "REQ-SAF-003": {
+     "T-V3": "0.5 mT at 0.40 +- 0.02 m along B0 and 0.31 +- 0.02 m across; 400 mT or less on every accessible surface"
+    }
+   }
+  },
+  {
+   "hazard": "burn from coil heat in normal use",
+   "number": "face 41.9 C at 1.0 W (2 W/m/K), allowed 0.83 W for 41 C; 0.37 to 1.32 W over housing, tissue and room assumptions",
+   "reqs": [
+    "REQ-SAF-001",
+    "REQ-SAF-002",
+    "REQ-RFC-011",
+    "REQ-RFC-015"
+   ],
+   "tests": [
+    "T-V11",
+    "T-V14"
+   ],
+   "coverage": "covered by the trip, not by the 1.0 W limit",
+   "gap": "the sensor reads 0.2 to 0.5 K below the hottest face point if it sits at the back of a 2 W/m/K former; ICNIRP 2004 gives 39 C (trunk) and 40 C (limbs) as local tissue temperatures",
+   "requirements_exist": true,
+   "tests_exist": true,
+   "requirement_text": {
+    "REQ-SAF-001": "Temperature of the patient-contact surface: 41 in normal use; 43 never exceeded",
+    "REQ-SAF-002": "Face-temperature trip, sensor on the former under the coil: 41, acts without software",
+    "REQ-RFC-011": "Average RF power into coil and tank, hardware limit: 1.0; 0.75 with a cast former if a session may exceed 60 min",
+    "REQ-RFC-015": "Thermal conductivity of the coil former, cast around the coil: 2 (goal 20)"
+   },
+   "bench_tests_attached_by_the_basis": {
+    "REQ-SAF-001": {
+     "T-V11": "gel phantom at 35 C, thermocouples under the cover, at the power limit: 41 C or less after 30 min and within 1.5 K of the twin; trip acts with the processor halted"
+    },
+    "REQ-SAF-002": {
+     "T-V11": "gel phantom at 35 C, thermocouples under the cover, at the power limit: 41 C or less after 30 min and within 1.5 K of the twin; trip acts with the processor halted",
+     "T-V14": "stuck transmit gate and shorted gradient command: RF average 1.0 W or less within 1 s, gradient 10 A or less"
+    },
+    "REQ-RFC-011": {
+     "T-V11": "gel phantom at 35 C, thermocouples under the cover, at the power limit: 41 C or less after 30 min and within 1.5 K of the twin; trip acts with the processor halted",
+     "T-V14": "stuck transmit gate and shorted gradient command: RF average 1.0 W or less within 1 s, gradient 10 A or less"
+    },
+    "REQ-RFC-015": {
+     "T-V11": "gel phantom at 35 C, thermocouples under the cover, at the power limit: 41 C or less after 30 min and within 1.5 K of the twin; trip acts with the processor halted"
+    }
+   }
+  },
+  {
+   "hazard": "burn from a transmitter stuck on",
+   "number": "100 W for 1 s from the 0.70 W state: face 44.3 C, 13 s above 43 C; 43 C is kept up to 68 J",
+   "reqs": [
+    "REQ-RFC-011",
+    "REQ-ELE-006"
+   ],
+   "tests": [
+    "T-V14"
+   ],
+   "coverage": "trip exists",
+   "gap": "T-V14 allows 1 s (100 J at 100 W); 43 C 'never exceeded' needs the trip within about 0.5 s or 50 J",
+   "requirements_exist": true,
+   "tests_exist": true,
+   "requirement_text": {
+    "REQ-RFC-011": "Average RF power into coil and tank, hardware limit: 1.0; 0.75 with a cast former if a session may exceed 60 min",
+    "REQ-ELE-006": "Independent hardware trips: average RF power, face temperature, gradient current and the laser interlock chain act without the processor and are only reported to it"
+   },
+   "bench_tests_attached_by_the_basis": {
+    "REQ-RFC-011": {
+     "T-V11": "gel phantom at 35 C, thermocouples under the cover, at the power limit: 41 C or less after 30 min and within 1.5 K of the twin; trip acts with the processor halted",
+     "T-V14": "stuck transmit gate and shorted gradient command: RF average 1.0 W or less within 1 s, gradient 10 A or less"
+    },
+    "REQ-ELE-006": {
+     "T-V14": "stuck transmit gate and shorted gradient command: RF average 1.0 W or less within 1 s, gradient 10 A or less",
+     "T-M9": "power through a 7 mm aperture at every joint with both heads at full power; each switch opened in turn"
+    }
+   }
+  },
+  {
+   "hazard": "burn or fire from a gradient channel stuck on",
+   "number": "10 A is 98 W (Gx) or 138 W (Gy) in the board: face 43 C after 16 / 13 s, magnet face 80 C after 117 / 74 s; track 283 K/s adiabatic",
+   "reqs": [
+    "REQ-GRD-004",
+    "REQ-ELE-006",
+    "REQ-SAF-002"
+   ],
+   "tests": [
+    "T-V14"
+   ],
+   "coverage": "NOT covered",
+   "gap": "REQ-GRD-004 limits the current, not its duration; T-V14 passes a unit that holds 10 A; nothing says that the face-temperature trip removes gradient power",
+   "requirements_exist": true,
+   "tests_exist": true,
+   "requirement_text": {
+    "REQ-GRD-004": "Gradient current, hardware limit: 10",
+    "REQ-ELE-006": "Independent hardware trips: average RF power, face temperature, gradient current and the laser interlock chain act without the processor and are only reported to it",
+    "REQ-SAF-002": "Face-temperature trip, sensor on the former under the coil: 41, acts without software"
+   },
+   "bench_tests_attached_by_the_basis": {
+    "REQ-GRD-004": {
+     "T-V14": "stuck transmit gate and shorted gradient command: RF average 1.0 W or less within 1 s, gradient 10 A or less"
+    },
+    "REQ-ELE-006": {
+     "T-V14": "stuck transmit gate and shorted gradient command: RF average 1.0 W or less within 1 s, gradient 10 A or less",
+     "T-M9": "power through a 7 mm aperture at every joint with both heads at full power; each switch opened in turn"
+    },
+    "REQ-SAF-002": {
+     "T-V11": "gel phantom at 35 C, thermocouples under the cover, at the power limit: 41 C or less after 30 min and within 1.5 K of the twin; trip acts with the processor halted",
+     "T-V14": "stuck transmit gate and shorted gradient command: RF average 1.0 W or less within 1 s, gradient 10 A or less"
+    }
+   }
+  },
+  {
+   "hazard": "electric shock from the tank",
+   "number": "tank 392 V at 100 W, 600 V at 235 W; test 4697 V r.m.s.",
+   "reqs": [
+    "REQ-SAF-006",
+    "REQ-RFC-007",
+    "REQ-SAF-007",
+    "REQ-SAF-008"
+   ],
+   "tests": [
+    "T-V13"
+   ],
+   "coverage": "dielectric test and leakage covered",
+   "gap": "no creepage and clearance requirement (8 mm / 5 mm at 328 V peak, 16 mm / 9 mm at 600 V for two means of patient protection): the joint of a cover insert 4 mm from the outer turn fails unless cemented; no hardware bound on peak RF power",
+   "requirements_exist": true,
+   "tests_exist": true,
+   "requirement_text": {
+    "REQ-SAF-006": "Insulation between coil circuit and patient: two means of patient protection at 600 V peak: 4.7 kV r.m.s. for 1 min",
+    "REQ-RFC-007": "Tank voltage rating: 600 (model peak 137 / 217 / 328 / 308)",
+    "REQ-SAF-007": "Patient leakage current, type BF applied part: 100 normal, 500 single fault (a.c.); 10 / 50 (d.c.)",
+    "REQ-SAF-008": "Supply and data link: two means of patient protection from the mains; link to any computer isolated to the same level"
+   },
+   "bench_tests_attached_by_the_basis": {
+    "REQ-SAF-006": {
+     "T-V13": "dielectric test 4.7 kV r.m.s. for 1 min, leakage currents, RF current through a 1 kohm body model"
+    },
+    "REQ-RFC-007": {
+     "T-V13": "dielectric test 4.7 kV r.m.s. for 1 min, leakage currents, RF current through a 1 kohm body model"
+    },
+    "REQ-SAF-007": {
+     "T-V13": "dielectric test 4.7 kV r.m.s. for 1 min, leakage currents, RF current through a 1 kohm body model"
+    },
+    "REQ-SAF-008": {
+     "T-V13": "dielectric test 4.7 kV r.m.s. for 1 min, leakage currents, RF current through a 1 kohm body model"
+    }
+   }
+  },
+  {
+   "hazard": "RF burn from capacitive current, also at a small return contact",
+   "number": "without screen 27 to 60 mA r.m.s. in a pulse, 4.3 mA over the sequence; 10 mA through 10 mm2 warms by 7 K",
+   "reqs": [
+    "REQ-SAF-005",
+    "REQ-RFC-016"
+   ],
+   "tests": [
+    "T-V13",
+    "T-V4"
+   ],
+   "coverage": "covered in normal condition",
+   "gap": "single fault (screen ground open) is not in the test; no smallest area or low-frequency isolation for the ground-contact electrode of IF-01; the comb needs slots of 0.2 mm or less at 2 mm pitch for a 3 % leak",
+   "requirements_exist": true,
+   "tests_exist": true,
+   "requirement_text": {
+    "REQ-SAF-005": "RF current from the coil through the body: 10 r.m.s. at any time, by balanced feed and electrostatic screen",
+    "REQ-RFC-016": "Electrostatic screen between coil and skin: slotted comb on flex, one ground point, no closed loop; coil Q loss 5 % max"
+   },
+   "bench_tests_attached_by_the_basis": {
+    "REQ-SAF-005": {
+     "T-V13": "dielectric test 4.7 kV r.m.s. for 1 min, leakage currents, RF current through a 1 kohm body model"
+    },
+    "REQ-RFC-016": {
+     "T-V4": "network analyser: 0.50 uH +- 10 %, Q 50 or more with every capacitor card, screen loss 5 % or less",
+     "T-V13": "dielectric test 4.7 kV r.m.s. for 1 min, leakage currents, RF current through a 1 kohm body model"
+    }
+   }
+  },
+  {
+   "hazard": "tissue heating by the RF field (SAR)",
+   "number": "0.22 W/kg (10 g) at 1.0 W on the 8-along plate; limit 10 W/kg",
+   "reqs": [
+    "REQ-SEQ-009"
+   ],
+   "tests": [],
+   "coverage": "covered by analysis; margin 45",
+   "gap": "",
+   "requirements_exist": true,
+   "tests_exist": true,
+   "requirement_text": {
+    "REQ-SEQ-009": "Local 10 g SAR, any protocol: 1 (model 0.38 or less at 1 W average)"
+   },
+   "bench_tests_attached_by_the_basis": {
+    "REQ-SEQ-009": {}
+   }
+  },
+  {
+   "hazard": "nerve stimulation by gradient edges",
+   "number": "71 / 86 T/s against 208 T/s; induced field 0.71 V/m against 20.8 V/m",
+   "reqs": [
+    "REQ-SAF-010",
+    "REQ-GRD-004"
+   ],
+   "tests": [
+    "T-V14"
+   ],
+   "coverage": "covered",
+   "gap": "",
+   "requirements_exist": true,
+   "tests_exist": true,
+   "requirement_text": {
+    "REQ-SAF-010": "Switched-gradient dB/dt in tissue: 80 % of the perception threshold or less: 71 / 86 T/s at 8 A and 30 us against 208 T/s",
+    "REQ-GRD-004": "Gradient current, hardware limit: 10"
+   },
+   "bench_tests_attached_by_the_basis": {
+    "REQ-SAF-010": {
+     "T-V14": "stuck transmit gate and shorted gradient command: RF average 1.0 W or less within 1 s, gradient 10 A or less"
+    },
+    "REQ-GRD-004": {
+     "T-V14": "stuck transmit gate and shorted gradient command: RF average 1.0 W or less within 1 s, gradient 10 A or less"
+    }
+   }
+  },
+  {
+   "hazard": "drop of the 1.5 kg head",
+   "number": "1 m: 4.4 m/s, 15 J; cassette 4.8 kN and 75 N per cube at 500 g",
+   "reqs": [
+    "REQ-PLT-011"
+   ],
+   "tests": [],
+   "coverage": "NOT covered",
+   "gap": "named only in the risk-analysis list of the gate and in simulation S10; no requirement, no drop test, no acceptance (magnets retained, walls intact, field map unchanged)",
+   "requirements_exist": true,
+   "tests_exist": true,
+   "requirement_text": {
+    "REQ-PLT-011": "Retention of the cubes: 2 x 107 N on any cube; 2 x 86 N sideways on a chain of eight; by bonding, not by the tray wall"
+   },
+   "bench_tests_attached_by_the_basis": {
+    "REQ-PLT-011": {
+     "T-V15": "spring balance, every orientation: 40 N or less"
+    }
+   }
+  },
+  {
+   "hazard": "cleaning, fluid ingress, skin compatibility of the cover",
+   "number": "0.7 mm cover over a coil at up to 392 V; seam of a cover insert",
+   "reqs": [],
+   "tests": [],
+   "coverage": "NOT covered",
+   "gap": "named only in the risk-analysis list of the gate; no requirement on material, sealing or cleaning agent",
+   "requirements_exist": true,
+   "tests_exist": true,
+   "requirement_text": {},
+   "bench_tests_attached_by_the_basis": {}
+  },
+  {
+   "hazard": "pull on the tether",
+   "number": "2 m tether of 0.3 to 0.4 kg/m on a 1.5 kg head",
+   "reqs": [
+    "REQ-SYS-005"
+   ],
+   "tests": [
+    "T-V7"
+   ],
+   "coverage": "not covered",
+   "gap": "no anchorage or pull requirement for the cable entry",
+   "requirements_exist": true,
+   "tests_exist": true,
+   "requirement_text": {
+    "REQ-SYS-005": "Tether: 2.0 m; 3 x RG400; 2 x AWG 18 twisted pair; 10 x AWG 26; +-5 V; 0.30 kg/m max; no ferrite within 0.3 m of the head"
+   },
+   "bench_tests_attached_by_the_basis": {
+    "REQ-SYS-005": {
+     "T-V7": "300 K dummy coil: system noise temperature of REQ-RCV-001; gain steps; no converter harmonic in band"
+    }
+   }
+  },
+  {
+   "hazard": "force and noise from gradient pulses",
+   "number": "net force 0.28 N at 8 A, 1.4 N/m on a track",
+   "reqs": [],
+   "tests": [],
+   "coverage": "no requirement needed for safety",
+   "gap": "matters for ring-down (risk R2), not for the person",
+   "requirements_exist": true,
+   "tests_exist": true,
+   "requirement_text": {},
+   "bench_tests_attached_by_the_basis": {}
+  }
+ ],
+ "hazards_without_requirement_or_test": [
+  "burn or fire from a gradient channel stuck on",
+  "drop of the 1.5 kg head",
+  "cleaning, fluid ingress, skin compatibility of the cover",
+  "pull on the tether"
+ ],
+ "all_cited_ids_exist": true,
+ "gate_10_3_note": "item 2 tests the two hardware limits and the face trip; the gradient limit it refers to is the current limit, so the gate as written is met by a unit that can hold 10 A; item 5 leaves drop and cleaning to a written analysis",
+ "safety_requirements_checked": [
+  "REQ-SAF-001",
+  "REQ-SAF-002",
+  "REQ-SAF-003",
+  "REQ-SAF-004",
+  "REQ-SAF-005",
+  "REQ-SAF-006",
+  "REQ-SAF-007",
+  "REQ-SAF-008",
+  "REQ-SAF-009",
+  "REQ-SAF-010"
+ ]
+}

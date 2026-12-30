@@ -476,13 +476,3 @@ class TestComputeSensitivityIntegration:
     def test_advantage_greater_than_10db(self, full_result: SensitivityResult) -> None:
         """Quantum Friis advantage should be substantial (> 10 dB field sensitivity)."""
         assert full_result.friis_advantage_over_thermal_db > 10.0
-
-    def test_result_exported_from_physics_init(self) -> None:
-        """SensitivityResult and compute_sensitivity importable from physics package."""
-        from nv_maser.physics import (  # noqa: F401
-            SensitivityResult,
-            compute_friis_sensitivity,
-            compute_schawlow_townes_sensitivity,
-            compute_sensitivity,
-            compute_thermal_sensitivity,
-        )

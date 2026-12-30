@@ -1,0 +1,331 @@
+{
+ "script": "studies/design_basis/_verify_maser/v5_resonator/run.py",
+ "quick": false,
+ "A_XF": {
+  "geometry": "ring 6.2898 x 3.00 x 4.00 mm eps 24.0; can 18 x 12; silica tubes 6/5 x 4; stepped sapphire rods 2.8 / 4.8; diamond cylinder r 1.0013 x 2.1; counterbores 5.0 x 2.0 and holes 3.0 x 2.0 (far end closed)",
+  "frequency_GHz": {
+   "0.1": 9.800068976298423,
+   "0.05": 9.800009957844171,
+   "0.025": 9.79996322258733
+  },
+  "frequency_extrapolated_GHz": 9.799947644168382,
+  "frequency_minus_9.8_MHz": -0.052355831618555726,
+  "electric_energy_shares": {
+   "vacuum": 0.04925940104744314,
+   "ring": 0.8972576642828497,
+   "spacer": 0.01137721001072154,
+   "rod": 0.03937040390796735,
+   "diamond": 0.0027353095913180527,
+   "cbore": 1.1159700332345037e-08
+  },
+  "Q_dielectric": {
+   "0.1": 37560.97018752893,
+   "0.05": 37556.58163562212,
+   "0.025": 37555.44466076583
+  },
+  "Q_wall_boundary_integral": {
+   "0.1": 114639.96332942048,
+   "0.05": 113446.05225108363,
+   "0.025": 112497.79394953423
+  },
+  "Q_wall_wheeler": {
+   "s_mm": 0.03,
+   "f_plus_GHz": 9.795985644205983,
+   "f_minus_GHz": 9.804050396360969,
+   "skin_depth_um": 0.6675642901376637,
+   "Q_wall": 109217.85555693535
+  },
+  "Q0_copper_wheeler": 27945.9896605999,
+  "Q0_copper_boundary_integral": 28156.03791199986,
+  "Q0_surface_resistance_x1.2_x1.5": [
+   26585.483812960825,
+   24776.199308250485
+  ],
+  "V_m_centre_mm3": 67.93600070482746,
+  "V_m_at_field_maximum_mm3": {
+   "value": 65.19624549848668,
+   "r_mm": 1.4875,
+   "z_mm": 0.0125
+  },
+  "B_zpf_centre_pT": 7.749615996779601,
+  "g0_centre_Hz": 0.15357156379218168,
+  "filling_factor": {
+   "strip stack 1.5(x) x 2.1(y) x 2.1": {
+    "eta": 0.09000220688380513,
+    "B1sq_min_over_max": 0.7991255964382602
+   },
+   "strip stack 2.1(x) x 1.5(y) x 2.1": {
+    "eta": 0.089965994471229,
+    "B1sq_min_over_max": 0.7965574414840864
+   },
+   "cuboid 1.8 x 1.9 x 2.0 (Day volume)": {
+    "eta": 0.09346030902509894,
+    "B1sq_min_over_max": 0.807784175841573
+   },
+   "tile 2.0 x 2.0 x 1.0": {
+    "eta": 0.056863350941543093,
+    "B1sq_min_over_max": 0.9006699744184614
+   }
+  },
+  "Q0_x_eta_strip_stack": {
+   "with_Q0_wheeler": 2515.200743005991,
+   "memo": 2512.0
+  },
+  "magnetic_energy_in_bore_r<1.5_|z|<2": 0.3285493862533812,
+  "rayleigh_residual": 2.438049762076844e-13,
+  "sensitivities": {
+   "outer_diameter_MHz_per_10um": -13.145743402051657,
+   "bore_MHz_per_10um": 5.781281585135467,
+   "height_MHz_per_10um": -4.476562904428327,
+   "permittivity_MHz_per_percent": -43.96506884267115,
+   "dlnf_dlneps": -0.44859757725780897,
+   "minus_half_ring_energy_share": -0.44860214941883797,
+   "all_walls_receding_MHz_per_10um": -1.3441253591643942,
+   "dlnf_dln_ring_size": -0.8501437621446293,
+   "dlnf_dln_can_size_from_side_and_end_walls": null,
+   "dlnf_dln_can_radius": -0.049996427892330136,
+   "dlnf_dln_can_height_closed_plates": -0.04708902460041512
+  },
+  "temperature_coefficient": {
+   "code_0": {
+    "ppm_per_K": -1.084344650049422,
+    "kHz_per_K": -10.626577570484336
+   },
+   "code_1": {
+    "ppm_per_K": -0.187149495533804,
+    "kHz_per_K": -1.8340650562312792
+   },
+   "code_2": {
+    "ppm_per_K": 0.710045658981814,
+    "kHz_per_K": 6.958447458021778
+   },
+   "code_4": {
+    "ppm_per_K": 2.50443596801305,
+    "kHz_per_K": 24.543472486527893
+   }
+  },
+  "coupling_loop": {
+   "radius_3.6mm": {
+    "z_tip_2.25": {
+     "Q_e": 4054.2688747301804,
+     "Q_e_if_reactance_tuned_out": 200.8615007000545
+    },
+    "z_tip_3.0": {
+     "Q_e": 5916.056735579865,
+     "Q_e_if_reactance_tuned_out": 293.10045062423774
+    },
+    "z_tip_4.0": {
+     "Q_e": 8443.711484840238,
+     "Q_e_if_reactance_tuned_out": 418.32858469115934
+    }
+   },
+   "radius_4.5mm": {
+    "z_tip_2.25": {
+     "Q_e": 9058.894667859875,
+     "Q_e_if_reactance_tuned_out": 448.8067352935868
+    },
+    "z_tip_3.0": {
+     "Q_e": 10530.20325689447,
+     "Q_e_if_reactance_tuned_out": 521.7000880330587
+    },
+    "z_tip_4.0": {
+     "Q_e": 12827.552808151266,
+     "Q_e_if_reactance_tuned_out": 635.5181629452084
+    }
+   },
+   "memo": "3,700 to 7,980 at 3.6 mm radius over 1.75 mm of travel; 8,550 to 12,260 at 4.5 mm; minimum 183 with a 74 fF gap",
+   "series_gap_fF_for_219_ohm": 74.15662244520331
+  },
+  "loss_tangent_what_if": {
+   "silica_4e-4_instead_of_1e-4": {
+    "Q0": 25497.697838411037,
+    "change_pct": -8.760798425545202
+   },
+   "diamond_1e-3_instead_of_2e-5": {
+    "Q0": 25997.655398585386,
+    "change_pct": -6.971784809472692
+   },
+   "sapphire_3e-5_instead_of_8.5e-6": {
+    "Q0": 27300.834174976382,
+    "change_pct": -2.3085798479811848
+   },
+   "ring_Q_28000_at_10GHz (guaranteed fixture Q read as material Q)": {
+    "Q0": 23773.23382868759
+   },
+   "ring_Q_25000_at_10GHz (second source)": {
+    "Q0": 21818.5330872377
+   }
+  },
+  "holes": {
+   "TE11_cutoff_GHz_empty_3mm": 58.56667138124706,
+   "TE11_dB_per_mm_empty_3mm": 10.511453294570257,
+   "TE01_dB_per_mm_empty_3mm": 22.11625789894431,
+   "TE11_dB_per_mm_sapphire_filled_3mm": 9.152823553517152,
+   "TE11_dB_per_mm_sapphire_filled_5mm_counterbore": 3.320115524614255
+  },
+  "can_eddy_time_constant_ms": {
+   "1.0 mm wall": 0.3462035104255952,
+   "0.3 mm wall": 0.10003459327560618
+  }
+ },
+ "A_bare_ring_closed_can": {
+  "f_GHz": 10.000513666070589,
+  "Q_dielectric": 37817.213424805755,
+  "Q_wall_integral": 135488.9541490514,
+  "Q0": 29565.103005204957,
+  "memo": "10.0003 GHz, Q0 29,570"
+ },
+ "B_Breeze2018_sapphire_ring": {
+  "f_GHz": 9.506596197722724,
+  "f_extrapolated_GHz": 9.506559499874353,
+  "electric_filling_ring": 0.7720129161811862,
+  "Q_dielectric": 161563.16521536876,
+  "Q_wall_integral": 85740.26756877342,
+  "Q0": 56014.05875718166,
+  "V_m_centre_mm3": 358.0949548459338,
+  "V_m_field_max_mm3": 318.8189432615041,
+  "field_max_at_r_z_mm": [
+   2.525,
+   0.025
+  ],
+  "H2max_over_H2centre": 1.1231922143102218,
+  "magnetic_filling_of_bore": 0.30751186512123047,
+  "bore_volume_mm3": 132.78334049478957,
+  "B_zpf_centre_pT": 3.3245385345196707,
+  "g_bare_gammaB_Hz": 0.09317019242991377,
+  "g0_with_matrix_element_Hz": 0.06588127487164756,
+  "published": {
+   "f_GHz": 9.22,
+   "Q0": 55000,
+   "V_m_mm3": 150,
+   "electric_filling": 0.76,
+   "magnetic_filling_of_hole": 0.14,
+   "g_s_Hz": 0.2
+  },
+  "V_m_ratio_model_over_printed": {
+   "centre": 2.387299698972892,
+   "field_max": 2.1254596217433606
+  },
+  "note": "lower bound, independent of any solver detail: V_m >= (energy in the bore)/(H_max^2) = fill x V_m, i.e. the printed pair (0.15 cm3, bore filling 0.14) would put only 21 mm3-equivalent of field in a 133 mm3 bore",
+  "sample_fill_2.1x2.1x2.6": {
+   "eta_perp": 0.03110188522428959,
+   "eta_all": 0.031111262156692084,
+   "b1sq_min_over_max": 0.8477769070797896
+  }
+ },
+ "C_Zollitsch2023_sapphire_ring": {
+  "f_GHz": 9.640071998348821,
+  "f_extrapolated_GHz": 9.640025728600902,
+  "electric_filling_ring": 0.7611236843133791,
+  "Q_dielectric": 163343.12922672895,
+  "Q_wall_integral": 85129.189374364,
+  "Q0": 55963.04755085203,
+  "V_m_centre_mm3": 354.2902477147154,
+  "V_m_field_max_mm3": 309.02249779825524,
+  "field_max_at_r_z_mm": [
+   2.525,
+   0.025
+  ],
+  "H2max_over_H2centre": 1.1464869070665953,
+  "magnetic_filling_of_bore": 0.29434678576988793,
+  "bore_volume_mm3": 122.56923737980577,
+  "B_zpf_centre_pT": 3.3657239142785516,
+  "g_bare_gammaB_Hz": 0.09432441269765639,
+  "g0_with_matrix_element_Hz": 0.06669743184995132,
+  "published": {
+   "f_GHz": 9.25,
+   "V_m_mm3": 51,
+   "g0_Hz_no_matrix_element": 0.244
+  },
+  "V_m_centre_over_2pi_mm3": 56.38704421304904,
+  "V_m_field_max_over_2pi_mm3": 49.18245805119667
+ },
+ "D_Day2024_reconstruction": {
+  "f_GHz": 9.83101277513721,
+  "f_extrapolated_GHz": 9.83092566792083,
+  "electric_filling_ring": 0.9501701521096485,
+  "Q_dielectric": 12887.058104273756,
+  "Q_wall_integral": 169502.20527772018,
+  "Q0": 11976.498658485,
+  "V_m_centre_mm3": 57.69064042902906,
+  "V_m_field_max_mm3": 48.10347246280011,
+  "field_max_at_r_z_mm": [
+   1.3874999999999997,
+   0.0125
+  ],
+  "H2max_over_H2centre": 1.1993030331363914,
+  "magnetic_filling_of_bore": 0.3526735661376401,
+  "bore_volume_mm3": 24.630086404143974,
+  "B_zpf_centre_pT": 8.422953418684802,
+  "g_bare_gammaB_Hz": 0.23605326955864156,
+  "g0_with_matrix_element_Hz": 0.16691486762617147,
+  "fill_cuboid_1.8x1.9x2.0": {
+   "eta_perp": 0.11603881299033371,
+   "eta_all": 0.11618469863495033,
+   "b1sq_min_over_max": 0.6773064986280223
+  },
+  "published": {
+   "V_m_mm3": 45.8,
+   "filling": 0.11,
+   "bore_filled_filling": 0.35,
+   "Q_i": 11000
+  },
+  "note": "the paper prints no dimensions; this is the memo's reconstruction in an 18 x 12 mm can, checked for V_m and filling only"
+ },
+ "E_Lband_squat_SrTiO3": {
+  "f_GHz": 1.469806421922781,
+  "f_extrapolated_GHz": 1.4698221739253579,
+  "electric_filling_ring": 0.9979881776409076,
+  "Q_dielectric": 8861.364907018002,
+  "Q_wall_integral": 59881.598420034876,
+  "Q0": 7719.083803398074,
+  "V_m_centre_mm3": 274.2306408465132,
+  "V_m_field_max_mm3": 256.21212528395534,
+  "field_max_at_r_z_mm": [
+   1.482474765625,
+   0.0488095238095238
+  ],
+  "H2max_over_H2centre": 1.0703265528225423,
+  "magnetic_filling_of_bore": 0.15888044672774185,
+  "bore_volume_mm3": 58.44933132003809,
+  "B_zpf_centre_pT": 1.4937916578516326,
+  "g_bare_gammaB_Hz": 0.041863511211292,
+  "g0_with_matrix_element_Hz": 0.02960197266178363,
+  "fill_bar_2.1x2.1x4.1": {
+   "eta_perp": 0.061550479752911634,
+   "eta_all": 0.061586534033877934,
+   "b1sq_min_over_max": 0.7039001833814639
+  },
+  "Q0_x_eta": 475.1133113520813,
+  "memo": {
+   "f_GHz": 1.47,
+   "Q_dielectric": 8860,
+   "Q_walls": 59910,
+   "Q0": 7720,
+   "V_m_centre_mm3": 274,
+   "eta": 0.0616,
+   "Q0_x_eta": 476
+  },
+  "MHz_per_K_from_energy_share": 2.4936440352493525
+ },
+ "F_Long2025_SrTiO3_annulus": {
+  "f_GHz": 1.458722808652573,
+  "f_extrapolated_GHz": 1.4587963750597508,
+  "published_GHz": [
+   1.4496,
+   1.4783
+  ],
+  "deviation_pct": [
+   0.6344077717819196,
+   -1.31932794021844
+  ],
+  "V_m_ring_centre_mm3": 300.5394999023638,
+  "published_V_m_mm3": 250,
+  "Q0": 8073.130203268553,
+  "published_loaded_Q": [
+   6000,
+   8200
+  ]
+ },
+ "runtime_s": 6.147010564804077
+}

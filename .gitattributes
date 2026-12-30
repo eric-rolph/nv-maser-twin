@@ -1,0 +1,17 @@
+# Line endings: every text file is stored with LF and checked out with LF on
+# all platforms. Without this, a Windows checkout with core.autocrlf=true
+# holds CRLF while Linux holds LF, and byte-level checks (generated files,
+# hashes, formatters) give different results on the two.
+* text=auto eol=lf
+
+# Binary artefacts: never converted, never diffed or merged as text.
+*.png  binary
+*.jpg  binary
+*.npz  binary
+*.npy  binary
+*.stl  binary
+*.step binary
+*.pdf  binary
+*.onnx binary
+*.pt   binary
+*.db   binary

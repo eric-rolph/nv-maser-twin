@@ -1,0 +1,4893 @@
+{
+ "script": "studies/design_basis/_chief/c1_baseline_head/run.py",
+ "basis_id": "DB-2026-12-29-R1",
+ "quick": false,
+ "seed": null,
+ "versions": {
+  "python": "3.13.17",
+  "numpy": "2.4.3",
+  "scipy": "1.17.1",
+  "magpylib": "6.3.0"
+ },
+ "inputs": {
+  "ACCEPTANCE_FRACTION_OF_TWIN": 0.9,
+  "AIR_ABOVE_ROOM_K": 2.0,
+  "BANK_ADDED_RESISTANCE_OHM": 0.01,
+  "BASIS_ID": "DB-2026-12-29-R1",
+  "BOARD_BACK_M": 0.006565,
+  "BOARD_THICKNESS_M": 0.0006,
+  "C0_RANGE_TO_ACCEPT": [
+   1.5,
+   28.0
+  ],
+  "CAN_OUTER_M": [
+   0.02,
+   0.02
+  ],
+  "CAN_TO_AIR_FIRST_ISSUE_K_PER_W": 0.97,
+  "CAN_TO_AIR_MAX_K_PER_W": 1.2,
+  "CAPACITANCE_EFFECTIVE_BALANCED_F": 9e-13,
+  "CAPACITANCE_EFFECTIVE_SINGLE_ENDED_F": 1.68e-11,
+  "CAPACITANCE_TOTAL_AT_1P20_MM_F": 3.19e-11,
+  "CAPACITANCE_TOTAL_AT_1P33_MM_F": 2.95e-11,
+  "COIL_NOISE_TEMPERATURE_MODEL_K": 300.0,
+  "COIL_RADIUS_INNER_M": 0.009000000000000001,
+  "COIL_RADIUS_OUTER_M": 0.018000000000000002,
+  "COIL_TO_FOIL_M": 0.0045000000000000005,
+  "COIL_TURNS": 5,
+  "COIL_WIRE_DIAMETER_M": 0.001,
+  "COPPER_CONDUCTIVITY_W_PER_M_K": 390.0,
+  "COPPER_RESISTIVITY_OHM_M": 1.72e-08,
+  "COVER_M": 0.0007,
+  "CUBES_ACROSS": 8,
+  "CUBES_ALONG": 8,
+  "CUBES_ALONG_ALTERNATIVES": [
+   7,
+   6
+  ],
+  "CUBE_EDGE_M": 0.0127,
+  "CUBE_MASS_KG": 0.01537,
+  "DEAD_TIME_FIXED_S": 1e-05,
+  "DEG": 0.017453292519943295,
+  "DEPTHS_M": [
+   0.005,
+   0.01,
+   0.015,
+   0.02
+  ],
+  "DERATING": 0.784,
+  "DERATING_RECTANGULAR_PULSES": 0.7,
+  "DIAMOND_ELLIPSE_AXES_M": [
+   0.0025,
+   0.003062
+  ],
+  "DIAMOND_NV_MINUS_PPM": 2.3,
+  "DIAMOND_PLATE_COUNT": 2,
+  "DIAMOND_PLATE_THICKNESS_M": 0.0005,
+  "DIAMOND_T2STAR_US": 0.5,
+  "DIAMOND_TEMPERATURE_K": 320.0,
+  "DIAMOND_TO_CAN_DESIGN_K_PER_W": 10.0,
+  "DIAMOND_TO_CAN_MAX_K_PER_W": 13.0,
+  "DIFFUSION_FACTOR_SNR": 1.3,
+  "END_SPACER_PER_ROW_G": [
+   7.4,
+   24.8
+  ],
+  "EXTERNAL_Q_RANGE": [
+   650.0,
+   36000.0
+  ],
+  "FACE_TO_SKIN_M": 0.007,
+  "FILLING_FACTOR_MOUNT_C": 0.0824,
+  "FIRST_ISSUE_BATH_K": 295.0,
+  "FIRST_ISSUE_FOIL_FRONT_M": 0.0057,
+  "FIRST_ISSUE_Q0_ETA": [
+   1804.0,
+   1966.0,
+   2309.0
+  ],
+  "FIRST_ISSUE_WIRE_CENTRE_M": 0.0012,
+  "FOIL_FRONT_M": 0.00583,
+  "FOIL_THICKNESS_M": 3.5e-05,
+  "FRONT_END_LOSS_DB": 0.15,
+  "GRAD_CURRENT_LIMIT_A": 10.0,
+  "GRAD_CURRENT_OPERATING_A": 8.0,
+  "GRAD_GX_SECTION_M": [
+   0.01,
+   0.036000000000000004,
+   -0.03,
+   0.03
+  ],
+  "GRAD_GY_SECTION_M": [
+   0.001,
+   0.036000000000000004,
+   0.001,
+   0.03
+  ],
+  "GRAD_PITCH_M": 0.0008,
+  "GRAD_PULSE_S": 0.0003,
+  "GRAD_RISE_S": 3e-05,
+  "GRAD_RMS_CURRENT_LIMIT_A": 1.0,
+  "GRAD_RMS_WINDOW_S": 10.0,
+  "GRAD_TRACK_M": [
+   0.0006,
+   7.000000000000001e-05
+  ],
+  "GRAD_TURNS": 8,
+  "GX_LAYER_M": 0.005975,
+  "GY_LAYER_M": 0.006505,
+  "HEAD_MASS_ITEMS_G": [
+   [
+    "tray and lid (2 mm floor and rim, 0.3 mm skin)",
+    57.5,
+    "M VBB b01, low column"
+   ],
+   [
+    "joint film and adhesive",
+    2.5,
+    "M VBB b01"
+   ],
+   [
+    "RF coil",
+    3.0,
+    "M VBB b01"
+   ],
+   [
+    "former, cast",
+    17.4,
+    "M VBB b01"
+   ],
+   [
+    "electrostatic screen",
+    2.1,
+    "M VBB b01"
+   ],
+   [
+    "RF foil and 0.6 mm gradient board",
+    14.5,
+    "M VBB b01, low column"
+   ],
+   [
+    "front-end board with can and one capacitor card",
+    38.2,
+    "M VBB b01"
+   ],
+   [
+    "housing",
+    186.6,
+    "M VBB b01, nominal with ribs and bosses"
+   ],
+   [
+    "solid front between cover and foil",
+    49.7,
+    "M VBB b01"
+   ],
+   [
+    "conductive lining of the housing",
+    11.0,
+    "E chief: 35 um copper over about 350 cm2"
+   ],
+   [
+    "fasteners",
+    20.0,
+    "E VBB b01"
+   ],
+   [
+    "strain relief, wiring, sensors, reference coil",
+    50.0,
+    "E SYS s4, VBB b01"
+   ]
+  ],
+  "HEAT_FULL_POWER_W": 2.1,
+  "HEAT_NOMINAL_W": 1.26,
+  "HOLSTER_DISTANCE_M": 0.035,
+  "HOUSING_OUTLINE_M": [
+   0.126,
+   0.11800000000000001,
+   0.038
+  ],
+  "INSERT_TILT_RAD": 0.06981317007977318,
+  "JOINT_M": 5e-05,
+  "LASER_APERTURE_M": 0.007,
+  "LASER_EXPOSURE_LIMIT_W_PER_M2": 10.0,
+  "LATER_STAGES_K": 0.7,
+  "LOCK_CAPTURE_RANGE_T": 1.1e-05,
+  "MAGNET_HALF_LENGTH_M": 0.03624,
+  "MASER_BATH_K": 304.8,
+  "MASER_FREQUENCY_HZ": 9800000000.0,
+  "NV_DD_DT_HZ_PER_K": -74200.0,
+  "NV_GAMMA_HZ_PER_T": 28025000000.0,
+  "NV_ZERO_FIELD_SPLITTING_HZ": 2870000000.0,
+  "OUTER_RADIUS_BLOCK_LIST_M": 0.0296575,
+  "OUTER_RADIUS_SENSITIVITY_T_PER_M": -11.64,
+  "PREAMP_DEVICES_PARALLEL": 2,
+  "PREAMP_NOISE_BUDGET_K": 75.0,
+  "PREAMP_VOLTAGE_NOISE_V_PER_RTHZ": 8e-10,
+  "Q0_ETA_MIN": 1640.0,
+  "Q0_MIN": 20000.0,
+  "REMANENCE_RANGE_T": [
+   1.42,
+   1.48
+  ],
+  "REMANENCE_T": 1.45,
+  "REMANENCE_TEMPERATURE_COEFFICIENT_PER_K": -0.0012,
+  "RESONATORS": [
+   [
+    "second-source ceramic (typical Q 25,000)",
+    21790.0,
+    1792.0
+   ],
+   [
+    "class F ceramic at its guaranteed fixture Q",
+    23770.0,
+    1952.0
+   ],
+   [
+    "class F ceramic at its catalogue Q (upside)",
+    27900.0,
+    2294.0
+   ]
+  ],
+  "RF_AVERAGE_POWER_LONG_SESSION_W": 0.6,
+  "RF_AVERAGE_POWER_PLANNING_FRACTION": 0.99,
+  "RF_AVERAGE_POWER_PLANNING_FRACTION_WITH_TRIP_TOLERANCE": 0.95,
+  "RF_AVERAGE_POWER_W": 1.0,
+  "RF_BRING_UP_LOSS_TO_COIL_DB": 0.1,
+  "RF_COIL_CURRENT_MAX_A": 50.0,
+  "RF_PEAK_POWER_BRING_UP_W": 30.0,
+  "RF_PEAK_POWER_W": 100.0,
+  "RF_TANK_RECEIVE_RESONANCE_TOLERANCE_HZ": 11000.0,
+  "RF_TANK_RESONANCE_TOLERANCE_HZ": 5000.0,
+  "RF_TANK_VOLTAGE_RATING_V": 600.0,
+  "RINGDOWN_TIME_CONSTANTS": 20,
+  "ROOM_REFERENCE_K": 298.15,
+  "SCREEN_STACK_M": 0.00013,
+  "SHIM_CUBE_EDGE_M": 0.001,
+  "SHIM_TRAY_RADIUS_M": 0.012199999999999999,
+  "SINK_K_PER_W": 1.5,
+  "STACK": [
+   [
+    "cover",
+    0.0007
+   ],
+   [
+    "electrostatic screen, copper comb",
+    3.5000000000000004e-05
+   ],
+   [
+    "screen base film and bond",
+    5e-05
+   ],
+   [
+    "wire enamel",
+    4.4999999999999996e-05
+   ],
+   [
+    "wire, radius",
+    0.0005
+   ],
+   [
+    "former, wire centre to foil",
+    0.0045000000000000005
+   ],
+   [
+    "RF foil",
+    3.5000000000000004e-05
+   ],
+   [
+    "bond",
+    5e-05
+   ],
+   [
+    "solder mask",
+    2.5e-05
+   ],
+   [
+    "gradient board, copper layer of Gx",
+    7.000000000000001e-05
+   ],
+   [
+    "gradient board, core",
+    0.00046
+   ],
+   [
+    "gradient board, copper layer of Gy",
+    7.000000000000001e-05
+   ],
+   [
+    "solder mask, back",
+    2.5e-05
+   ],
+   [
+    "clearance and bond",
+    0.000135
+   ],
+   [
+    "cassette skin",
+    0.0003
+   ]
+  ],
+  "STATIC_FIELD_LIMIT_T": 0.4,
+  "STEM_END_FROM_CENTRE_M": 0.044,
+  "STEM_FIRST_ISSUE_M": [
+   0.02,
+   0.014,
+   0.034
+  ],
+  "STEM_M": [
+   0.016399999999999998,
+   0.01,
+   0.034
+  ],
+  "TETHER_CARRIED_M": 0.4,
+  "TETHER_MASS_PER_LENGTH_KG_PER_M": 0.375,
+  "TISSUE_CONDUCTIVITY_S_PER_M": 0.55,
+  "TISSUE_DENSITY_KG_PER_M3": 1050.0,
+  "TRAIN_DIFFUSION_FACTOR_FLUID": 1.48,
+  "TRAIN_DIFFUSION_FACTOR_MUSCLE": 1.56,
+  "TRAIN_MIXING_WEIGHT": 0.15,
+  "TRIM_FIELD_CHANGE_T": [
+   -0.001563,
+   -0.003513
+  ],
+  "TRIM_RANGE_RAD": [
+   0.0,
+   0.2617993877991494
+  ],
+  "TRIM_SET_POINT_RAD": 0.17453292519943295,
+  "UTILISATION": 0.25,
+  "WALL_TOLERANCE_M": 0.0001,
+  "WIRE_CENTRE_M": 0.00133
+ },
+ "input_files": {
+  "studies/design_basis/_verify_basis_signal/s1_coil/results.json": "15ec0add484909a3abba3a9a6d83fce1ea40c9f5d8bbaaee253531e46bbaab66"
+ },
+ "conventions": {
+  "cube_mm": 12.7,
+  "br_T": 1.45,
+  "joint_mm": 0.05,
+  "standoff_mm": 7.0,
+  "ny": 8,
+  "derate": 0.7,
+  "derate_after_tank_shape": 0.784,
+  "snr": "rows with tank_factor: calculator SNR x tank-shape factor, pulse length chosen on the product; snr_rt_s_derated = snr_rt_s x 0.784.  Rows of rectangular pulses: snr_rt_s_derated = snr_rt_s x 0.7",
+  "window": "disc 15 mm x 2 mm of muscle on the axis",
+  "depths_mm": [
+   5,
+   10,
+   15,
+   20
+  ]
+ },
+ "coil_calibration": {
+  "source": "eddy-current network of VBS, studies/design_basis/_verify_basis_signal/s1_coil/results.json (wire centre 1.2 mm, foil 5.7 mm behind the skin)",
+  "f_MHz": [
+   2.1860081117021255,
+   2.411428288035482,
+   2.441290327422243,
+   2.6215297644855746,
+   2.696517535974152,
+   2.7485870489432727,
+   2.9365380742713634,
+   3.0654966530520937,
+   3.0978493755983125,
+   3.4389018674385055,
+   3.5466887545320267,
+   4.036982286669656
+  ],
+  "proximity_and_curvature_over_first_order": [
+   1.3428408030540508,
+   1.3428302657887259,
+   1.3428378649916082,
+   1.342928312292345,
+   1.3429876891334687,
+   1.3430360153014618,
+   1.3432550041228852,
+   1.3434410645779042,
+   1.3434917368811725,
+   1.3441029954554544,
+   1.344318396574066,
+   1.345298737599839
+  ],
+  "foil_35um_over_thick_copper_integral": [
+   1.2994224999750554,
+   1.2456207688437824,
+   1.2391460838800694,
+   1.2028617178825134,
+   1.1890552207621754,
+   1.1798730802457678,
+   1.1492444599179361,
+   1.1302815262200765,
+   1.1257619366424698,
+   1.0832165811971395,
+   1.071489759680379,
+   1.0267132989230636
+  ],
+  "inductance_over_filament_formula": [
+   0.9895893342597684,
+   0.9891203926721888,
+   0.9890631856070833,
+   0.9887388358441008,
+   0.988613517504035,
+   0.988529510013223,
+   0.9882449189621665,
+   0.9880648042887975,
+   0.9880213666802162,
+   0.9876007936518395,
+   0.9874804120793643,
+   0.9869007315905796
+  ],
+  "skin_term_network_over_bessel": [
+   1.0000000000000002,
+   1.0,
+   1.0000000000000002,
+   0.9999999999999999,
+   1.0000000000000002,
+   1.0000000000000002,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   0.9999999999999998,
+   1.0
+  ],
+  "b1_axis_distance_from_wire_plane_mm": [
+   6.199999999999999,
+   11.2,
+   16.2,
+   21.2
+  ],
+  "b1_real_current_over_filaments": [
+   0.9960446065288292,
+   0.9822770804289237,
+   0.978287378089399,
+   0.9783359417617535
+  ]
+ },
+ "b1_change_by_the_stack_correction": [
+  -0.012179388012477421,
+  -0.01550541720283749,
+  -0.015330174691812637,
+  -0.014335265216862125
+ ],
+ "coil_first_issue_stack_corrected": [
+  {
+   "f_MHz": 2.9365380742713634,
+   "R_skin": 0.06267189497921011,
+   "R_prox": 0.015711329291738338,
+   "R_shield": 0.02238109359778636,
+   "R_circ": 0.014526282797783162,
+   "R_body": 0.0010093044348461059,
+   "R_total": 0.11629990510136407,
+   "L": 4.906323452167399e-07,
+   "Q": 77.8381167867363,
+   "Q_unloaded": 78.519545767232
+  },
+  {
+   "f_MHz": 2.696517535974152,
+   "R_skin": 0.060158616233893764,
+   "R_prox": 0.015025770722639513,
+   "R_shield": 0.02218986781236323,
+   "R_circ": 0.01415787330540019,
+   "R_body": 0.0008510545679833235,
+   "R_total": 0.11238318264228002,
+   "L": 4.908153427344305e-07,
+   "Q": 73.99458188748504,
+   "Q_unloaded": 74.55920329307152
+  },
+  {
+   "f_MHz": 2.441290327422243,
+   "R_skin": 0.0573603405427076,
+   "R_prox": 0.014264251899231355,
+   "R_shield": 0.02200307050796995,
+   "R_circ": 0.013766039978895021,
+   "R_body": 0.0006975731726176389,
+   "R_total": 0.10809127610142157,
+   "L": 4.9103858872511e-07,
+   "Q": 69.6825889142314,
+   "Q_unloaded": 70.13521046744609
+  },
+  {
+   "f_MHz": 2.1860081117021255,
+   "R_skin": 0.05441129476560847,
+   "R_prox": 0.013463353916961567,
+   "R_shield": 0.021833699742020353,
+   "R_circ": 0.01337402451316396,
+   "R_body": 0.0005593123997391788,
+   "R_total": 0.10364168533749352,
+   "L": 4.912998048896926e-07,
+   "Q": 65.10941041101285,
+   "Q_unloaded": 65.46268614133172
+  }
+ ],
+ "V5_own_protocol_optimum_at_the_first_issue_stack": {
+  "rows": [
+   {
+    "depth_mm": 5,
+    "snr_rt_s": 37.479376039688674,
+    "t180_us": 13.313894048753825,
+    "te_us": 390.4289494126206,
+    "n_echo": 159,
+    "tr_ms": 490.3458029066489,
+    "p_peak_W": 15.630035061739063,
+    "p_avg_W": 0.06747761294075362,
+    "Q": 77.8381167867363,
+    "R_total_mohm": 116.29990510136406,
+    "b1p_uT_per_A": 107.5993559403971
+   },
+   {
+    "depth_mm": 10,
+    "snr_rt_s": 16.32442863826994,
+    "t180_us": 13.313894048753825,
+    "te_us": 402.3214085065699,
+    "n_echo": 151,
+    "tr_ms": 473.941203503795,
+    "p_peak_W": 46.34366035517918,
+    "p_avg_W": 0.19658388311683805,
+    "Q": 73.99458188748504,
+    "R_total_mohm": 112.38318264228002,
+    "b1p_uT_per_A": 61.426456772959085
+   },
+   {
+    "depth_mm": 15,
+    "snr_rt_s": 6.864730112053701,
+    "t180_us": 17.365596748300522,
+    "te_us": 426.3821420022203,
+    "n_echo": 141,
+    "tr_ms": 456.39823414951866,
+    "p_peak_W": 87.87520891561786,
+    "p_avg_W": 0.47144522316423115,
+    "Q": 69.6825889142314,
+    "R_total_mohm": 108.09127610142157,
+    "b1p_uT_per_A": 33.54111449267572
+   },
+   {
+    "depth_mm": 20,
+    "snr_rt_s": 2.699788233898127,
+    "t180_us": 29.543295790240403,
+    "te_us": 472.31028317967497,
+    "n_echo": 128,
+    "tr_ms": 352.29552404098706,
+    "p_peak_W": 92.23025464391958,
+    "p_avg_W": 0.9900000000000001,
+    "Q": 65.10941041101285,
+    "R_total_mohm": 103.64168533749351,
+    "b1p_uT_per_A": 18.844154269242022
+   }
+  ],
+  "like_for_like_snr_rt_s": [
+   37.73609695897667,
+   16.4337903761869,
+   6.907424077109939,
+   2.704860084500731
+  ],
+  "second_verification_snr_rt_s": [
+   38.6832681158,
+   16.6793360333,
+   6.9187229908,
+   2.6581462988
+  ],
+  "own_optimum_over_second_verification": [
+   0.968878222168111,
+   0.9787217312294989,
+   0.9921961207555072,
+   1.0156657799899598
+  ],
+  "note": "information: the calculator searches the repetition time on a coarse grid (recovery 1.26 or 1.8 T1), the second verification takes 1.5 T1, which is 0.7 % better at 5 mm"
+ },
+ "V_validation": [
+  {
+   "check": "6x8x1 touching cubes, face 6.0 mm: on-axis B0 (mT) against the verified table",
+   "model": [
+    98.076009,
+    86.425229,
+    74.842159,
+    64.061082
+   ],
+   "reference": [
+    98.08,
+    86.43,
+    74.84,
+    64.06
+   ],
+   "max_rel_error": 5.519641606943626e-05,
+   "tolerance": 0.0001,
+   "passed": true,
+   "source": "VI v01, IMG s09"
+  },
+  {
+   "check": "6x8x1 touching cubes, face 6.0 mm: gradient (T/m) against the verified table",
+   "model": [
+    2.267928,
+    2.354543,
+    2.25435,
+    2.04594
+   ],
+   "reference": [
+    2.268,
+    2.355,
+    2.254,
+    2.046
+   ],
+   "max_rel_error": 0.00019405864495125602,
+   "tolerance": 0.001,
+   "passed": true,
+   "source": "VI v01, IMG s09"
+  },
+  {
+   "check": "8x8x1 touching cubes, face 6.0 mm: on-axis B0 (mT) against the verified table",
+   "model": [
+    70.796469,
+    65.164947,
+    59.109182,
+    52.997221
+   ],
+   "reference": [
+    70.796,
+    65.165,
+    59.109,
+    52.997
+   ],
+   "max_rel_error": 6.623050241572059e-06,
+   "tolerance": 0.0001,
+   "passed": true,
+   "source": "VI v01, IMG s09"
+  },
+  {
+   "check": "8x8x1 touching cubes, face 6.0 mm: gradient (T/m) against the verified table",
+   "model": [
+    1.055545,
+    1.182388,
+    1.227557,
+    1.208094
+   ],
+   "reference": [
+    1.056,
+    1.182,
+    1.228,
+    1.208
+   ],
+   "max_rel_error": 0.00043073131553894584,
+   "tolerance": 0.001,
+   "passed": true,
+   "source": "VI v01, IMG s09"
+  },
+  {
+   "check": "6x8x1 dipole moment (A m2) against the first verifier",
+   "model": [
+    113.451577
+   ],
+   "reference": [
+    113.45
+   ],
+   "max_rel_error": 1.3903647432922384e-05,
+   "tolerance": 0.0001,
+   "passed": true,
+   "source": "VI"
+  },
+  {
+   "check": "8x8x1 as designed: on-axis B0 (mT) against the second verification",
+   "model": [
+    68.969281,
+    63.332016,
+    57.337598,
+    51.341888
+   ],
+   "reference": [
+    68.969280954,
+    63.332015739,
+    57.337597615,
+    51.34188756
+   ],
+   "max_rel_error": 5.74695846466966e-12,
+   "tolerance": 1e-08,
+   "passed": true,
+   "source": "VBB b07, VBS s8"
+  },
+  {
+   "check": "8x8x1 as designed: gradient (T/m) against the second verification",
+   "model": [
+    1.061317,
+    1.176953,
+    1.209052,
+    1.180869
+   ],
+   "reference": [
+    1.0613166996,
+    1.1769532446,
+    1.209051833,
+    1.1808685222
+   ],
+   "max_rel_error": 4.981548507032585e-11,
+   "tolerance": 1e-06,
+   "passed": true,
+   "source": "VBB b07"
+  },
+  {
+   "check": "6x8x1 one-frequency SNR per root second, memo settings and panel coil, against the memo table (s09)",
+   "model": [
+    42.857756,
+    14.966735,
+    6.626737,
+    2.074764
+   ],
+   "reference": [
+    42.86,
+    14.97,
+    6.63,
+    2.07
+   ],
+   "max_rel_error": 0.002301336423359057,
+   "tolerance": 0.003,
+   "passed": true,
+   "source": "IMG s09"
+  },
+  {
+   "check": "6x8x1 the same at 10 and 15 mm against the first verifier's independent search (v09)",
+   "model": [
+    14.966735,
+    6.626737
+   ],
+   "reference": [
+    14.87,
+    6.61
+   ],
+   "max_rel_error": 0.006505351470897036,
+   "tolerance": 0.015,
+   "passed": true,
+   "source": "VI v09"
+  },
+  {
+   "check": "8x8x1 one-frequency SNR per root second, memo settings and panel coil, against the memo table (s09)",
+   "model": [
+    42.601064,
+    18.65763,
+    8.406089,
+    2.746308
+   ],
+   "reference": [
+    42.6,
+    18.66,
+    8.41,
+    2.75
+   ],
+   "max_rel_error": 0.001342491754561248,
+   "tolerance": 0.003,
+   "passed": true,
+   "source": "IMG s09"
+  },
+  {
+   "check": "8x8x1 the same at 10 and 15 mm against the first verifier's independent search (v09)",
+   "model": [
+    18.65763,
+    8.406089
+   ],
+   "reference": [
+    18.42,
+    8.37
+   ],
+   "max_rel_error": 0.0129006709898849,
+   "tolerance": 0.015,
+   "passed": true,
+   "source": "VI v09"
+  },
+  {
+   "check": "tank-shape model, rectangular limit: echo energy against sslib.cpmg_asymptote",
+   "model": [
+    166.09178
+   ],
+   "reference": [
+    166.09751912682862
+   ],
+   "max_rel_error": 3.455563070164924e-05,
+   "tolerance": 0.001,
+   "passed": true,
+   "source": "closed limit"
+  },
+  {
+   "check": "tank-shape factor (matched transmitter, full Q on receive, 75 K) at the four operating points of imaging/s10 (6x8x1 plate)",
+   "model": [
+    0.824867,
+    0.875826,
+    0.864588,
+    0.941729
+   ],
+   "reference": [
+    0.8249,
+    0.8758,
+    0.8646,
+    0.9417
+   ],
+   "max_rel_error": 4.034426314514228e-05,
+   "tolerance": 0.001,
+   "passed": true,
+   "source": "IMG s10"
+  },
+  {
+   "check": "relative slice width of the same four cases against imaging/s10",
+   "model": [
+    0.754717,
+    0.830189,
+    0.811321,
+    0.933962
+   ],
+   "reference": [
+    0.7547,
+    0.8302,
+    0.8113,
+    0.934
+   ],
+   "max_rel_error": 4.0402407983419764e-05,
+   "tolerance": 0.001,
+   "passed": true,
+   "source": "IMG s10"
+  },
+  {
+   "check": "tank-shape factor at the four operating points of the first issue against the independent simulation of the second verification",
+   "model": [
+    0.825697,
+    0.817687,
+    0.825866,
+    0.903131
+   ],
+   "reference": [
+    0.8266,
+    0.8185,
+    0.8267,
+    0.9037
+   ],
+   "max_rel_error": 0.001092350644215534,
+   "tolerance": 0.002,
+   "passed": true,
+   "source": "VBS s3 A"
+  },
+  {
+   "check": "35 um foil over thick copper: the network's ratio against the plane-wave closed form (sinh 2x + sin 2x) / (cosh 2x - cos 2x)",
+   "model": [
+    1.170731,
+    1.211957,
+    1.262911,
+    1.325382
+   ],
+   "reference": [
+    1.1655251232036998,
+    1.2058831435009119,
+    1.2566586977372307,
+    1.3177549842899219
+   ],
+   "max_rel_error": 0.005787680735892975,
+   "tolerance": 0.01,
+   "passed": true,
+   "source": "closed form"
+  },
+  {
+   "check": "re-issued stack (wire centre 1.33 mm, foil 5.83 mm): change of the filament B1 on the axis against the safety verifier (relative change)",
+   "model": [
+    -0.011824,
+    -0.015401,
+    -0.015331,
+    -0.014335
+   ],
+   "reference": [
+    -0.011824260225000001,
+    -0.015401439785,
+    -0.015331445583000002,
+    -0.014335265217
+   ],
+   "max_rel_error": 2.2668089627586596e-11,
+   "tolerance": 0.001,
+   "passed": true,
+   "source": "VBB b07"
+  },
+  {
+   "check": "SNR per root second, corrected coil at the first-issue stack, like for like at the protocol of the second verification, against its independent chain (Monte Carlo Bloch trains in the 3D window)",
+   "model": [
+    37.736097,
+    16.43379,
+    6.907424,
+    2.70486
+   ],
+   "reference": [
+    38.6832681158,
+    16.6793360333,
+    6.9187229908,
+    2.6581462988
+   ],
+   "max_rel_error": 0.024485293072651793,
+   "tolerance": 0.03,
+   "passed": true,
+   "source": "VBS s4 III"
+  },
+  {
+   "check": "the same: echo spacing that follows from pulse, dead time and window (us)",
+   "model": [
+    390.428949,
+    402.321409,
+    426.382142,
+    472.310283
+   ],
+   "reference": [
+    390.428183,
+    402.320716,
+    426.381528,
+    472.309747
+   ],
+   "max_rel_error": 1.963005372029869e-06,
+   "tolerance": 0.0001,
+   "passed": true,
+   "source": "VBS s4 III"
+  },
+  {
+   "check": "8x8x1 train decay time of muscle (ms), protocols of the first issue, against explicit trains",
+   "model": [
+    39.707602,
+    38.329226,
+    37.440084,
+    36.426076
+   ],
+   "reference": [
+    39.5,
+    38.4,
+    37.4,
+    36.5
+   ],
+   "max_rel_error": 0.005255751513048912,
+   "tolerance": 0.015,
+   "passed": true,
+   "source": "VBS s5"
+  },
+  {
+   "check": "8x8x1 train decay time of free fluid (ms), the same",
+   "model": [
+    153.582939,
+    124.712529,
+    110.755642,
+    97.624785
+   ],
+   "reference": [
+    149.0,
+    124.0,
+    113.0,
+    101.0
+   ],
+   "max_rel_error": 0.033417975096394104,
+   "tolerance": 0.04,
+   "passed": true,
+   "source": "VBS s5"
+  },
+  {
+   "check": "8x8x1 ratio fluid over muscle, the same",
+   "model": [
+    3.867847,
+    3.253719,
+    2.95821,
+    2.68008
+   ],
+   "reference": [
+    3.77,
+    3.23,
+    3.01,
+    2.76
+   ],
+   "max_rel_error": 0.028956657630433202,
+   "tolerance": 0.05,
+   "passed": true,
+   "source": "VBS s5"
+  },
+  {
+   "check": "7x8x1 ratio fluid over muscle, the same",
+   "model": [
+    2.634674,
+    2.308343,
+    2.152186,
+    1.984314
+   ],
+   "reference": [
+    2.67,
+    2.31,
+    2.13,
+    2.08
+   ],
+   "max_rel_error": 0.04600264660863518,
+   "tolerance": 0.05,
+   "passed": true,
+   "source": "VBS s5"
+  },
+  {
+   "check": "6x8x1 ratio fluid over muscle, the same",
+   "model": [
+    1.794514,
+    1.622259,
+    1.566003,
+    1.523266
+   ],
+   "reference": [
+    1.87,
+    1.65,
+    1.64,
+    1.57
+   ],
+   "max_rel_error": 0.04512025946004816,
+   "tolerance": 0.05,
+   "passed": true,
+   "source": "VBS s5"
+  },
+  {
+   "check": "cuboid force, dipole limit head to tail at 0.3 m",
+   "model": [
+    -0.000414
+   ],
+   "reference": [
+    -0.0004138136705076225
+   ],
+   "max_rel_error": 3.2691891997949085e-06,
+   "tolerance": 1e-05,
+   "passed": true,
+   "source": "closed form"
+  },
+  {
+   "check": "cuboid force, dipole limit side by side at 0.3 m",
+   "model": [
+    0.000207
+   ],
+   "reference": [
+    0.00020690683525381124
+   ],
+   "max_rel_error": 3.2691891997949085e-06,
+   "tolerance": 1e-05,
+   "passed": true,
+   "source": "closed form"
+  },
+  {
+   "check": "cuboid force against magpylib getFT with 12 cells per edge, offset (13.7, 0.0, 0.0) mm",
+   "model": [
+    -74.676247
+   ],
+   "reference": [
+    -74.70117428404242
+   ],
+   "max_rel_error": 0.0003336995272532617,
+   "tolerance": 0.001,
+   "passed": true,
+   "source": "independent method"
+  },
+  {
+   "check": "cuboid force against magpylib getFT with 12 cells per edge, offset (3.0, 14.7, 1.0) mm",
+   "model": [
+    21.176045
+   ],
+   "reference": [
+    21.1758464609253
+   ],
+   "max_rel_error": 9.367724186137849e-06,
+   "tolerance": 0.001,
+   "passed": true,
+   "source": "independent method"
+  },
+  {
+   "check": "field of a long straight wire at 10 mm",
+   "model": [
+    2e-05
+   ],
+   "reference": [
+    1.9999999999999998e-05
+   ],
+   "max_rel_error": 2.202271554008206e-08,
+   "tolerance": 1e-06,
+   "passed": true,
+   "source": "closed form"
+  },
+  {
+   "check": "Gx efficiency with the coil in the plane 6.4 mm behind the skin (mT/m/A) against the safety verifier",
+   "model": [
+    9.224301,
+    5.193447,
+    2.606527,
+    1.204117
+   ],
+   "reference": [
+    9.22,
+    5.19,
+    2.61,
+    1.2
+   ],
+   "max_rel_error": 0.003431103467608887,
+   "tolerance": 0.005,
+   "passed": true,
+   "source": "VBB b06"
+  },
+  {
+   "check": "Gy efficiency, the same",
+   "model": [
+    16.230404,
+    7.948663,
+    4.18923,
+    2.317293
+   ],
+   "reference": [
+    16.23,
+    7.95,
+    4.19,
+    2.32
+   ],
+   "max_rel_error": 0.0011669789599433322,
+   "tolerance": 0.005,
+   "passed": true,
+   "source": "VBB b06"
+  },
+  {
+   "check": "resistance of the Gx and Gy coils at 20 C (ohm) against the safety verifier",
+   "model": [
+    0.980236,
+    1.383863
+   ],
+   "reference": [
+    0.98,
+    1.384
+   ],
+   "max_rel_error": 0.0002410106899903841,
+   "tolerance": 0.001,
+   "passed": true,
+   "source": "VBB b06"
+  },
+  {
+   "check": "largest switched field on the skin plane with both coils in the plane 6.4 mm behind the skin (mT/A, Gx / Gy) against the safety verifier",
+   "model": [
+    0.266907,
+    0.322337
+   ],
+   "reference": [
+    0.2669,
+    0.3223
+   ],
+   "max_rel_error": 0.00011559459902743541,
+   "tolerance": 0.002,
+   "passed": true,
+   "source": "VBB b06"
+  },
+  {
+   "check": "r.m.s. current of one gradient pulse per repetition, 8 A, 300 us flat, 30 us ramps, repetition 474 ms (A) against the hand value 8 x sqrt(320e-6 / 0.474)",
+   "model": [
+    0.207862
+   ],
+   "reference": [
+    0.20786
+   ],
+   "max_rel_error": 1.1242123169052931e-05,
+   "tolerance": 0.0001,
+   "passed": true,
+   "source": "closed form"
+  },
+  {
+   "check": "opening of the acquisition window after the midpoint, window 19.62 us, Q 77.86 at 2.9365 MHz (us) against the hand value 9.810 + 8.440",
+   "model": [
+    18.249846
+   ],
+   "reference": [
+    18.25
+   ],
+   "max_rel_error": 8.439116179315143e-06,
+   "tolerance": 0.0002,
+   "passed": true,
+   "source": "closed form"
+  },
+  {
+   "check": "8x8x1 largest force on a cube; sideways force on the outer chain; end cube against its 0.05 mm joint; insertion push of a chain 9 mm before home (N), against the closed forms of the safety verifier",
+   "model": [
+    109.177795,
+    87.22438,
+    115.968267,
+    25.537876
+   ],
+   "reference": [
+    109.2,
+    87.2,
+    116.0,
+    25.5
+   ],
+   "max_rel_error": 0.001485319022677123,
+   "tolerance": 0.005,
+   "passed": true,
+   "source": "VBB b02"
+  },
+  {
+   "check": "6x8x1 largest cube force, outer-chain sideways force, chain push against the system memo (108 / 83.8 / 25.6 N for touching cubes, coarse mesh); here 0.05 mm joints, closed form",
+   "model": [
+    108.842703,
+    85.749232,
+    25.691917
+   ],
+   "reference": [
+    108.0,
+    83.8,
+    25.6
+   ],
+   "max_rel_error": 0.023260521293042125,
+   "tolerance": 0.05,
+   "passed": true,
+   "source": "SYS s6"
+  },
+  {
+   "check": "pull to steel (N): face at 7 mm and at 35 mm; pole end at 5.0 mm and at 35 mm; back at 2.6 mm; side at 35 mm, against the safety verifier",
+   "model": [
+    254.608215,
+    35.952063,
+    296.611521,
+    21.342836,
+    451.361248,
+    8.492131
+   ],
+   "reference": [
+    254.6,
+    36.0,
+    297.0,
+    21.3,
+    451.0,
+    8.5
+   ],
+   "max_rel_error": 0.0020110931816981203,
+   "tolerance": 0.006,
+   "passed": true,
+   "source": "VBB b02"
+  },
+  {
+   "check": "walls for 400 mT (mm): pole end and back at 1.45 T and at 1.48 T, against the document and the safety verifier",
+   "model": [
+    5.013186,
+    2.619071,
+    5.195467,
+    2.731978
+   ],
+   "reference": [
+    5.013,
+    2.617,
+    5.2,
+    2.73
+   ],
+   "max_rel_error": 0.0008718114657924048,
+   "tolerance": 0.005,
+   "passed": true,
+   "source": "VBD d7, VBB b03"
+  },
+  {
+   "check": "0.5 mT distance along B0, across, normal (m); 3 mT along B0; field on the skin plane (T); dipole moment (A m2), against the safety verifier",
+   "model": [
+    0.394692,
+    0.312755,
+    0.306079,
+    0.219612,
+    0.229096,
+    151.26877
+   ],
+   "reference": [
+    0.3947,
+    0.3128,
+    0.3061,
+    0.22,
+    0.2291,
+    151.27
+   ],
+   "max_rel_error": 0.0017650023121598135,
+   "tolerance": 0.003,
+   "passed": true,
+   "source": "VBB b03"
+  },
+  {
+   "check": "local 10 g SAR per watt of average power on the first-issue coil (W/kg per W) against the safety verifier",
+   "model": [
+    0.221623,
+    0.194641,
+    0.167211,
+    0.141161
+   ],
+   "reference": [
+    0.219,
+    0.192,
+    0.165,
+    0.139
+   ],
+   "max_rel_error": 0.01554788526832418,
+   "tolerance": 0.06,
+   "passed": true,
+   "source": "VBB b05"
+  },
+  {
+   "check": "receive resonance of the first-issue cards, transmit branch open (kHz above the station frequency), against the signal verifier",
+   "model": [
+    68.973977,
+    61.72838,
+    54.200849,
+    46.861991
+   ],
+   "reference": [
+    69.0,
+    61.7,
+    54.2,
+    46.9
+   ],
+   "max_rel_error": 0.0008104314600059226,
+   "tolerance": 0.02,
+   "passed": true,
+   "source": "VBS s2"
+  },
+  {
+   "check": "the same with the series capacitor grounded (kHz below)",
+   "model": [
+    4.412243,
+    4.54628,
+    4.715623,
+    4.92254
+   ],
+   "reference": [
+    4.4,
+    4.5,
+    4.7,
+    4.9
+   ],
+   "max_rel_error": 0.010284432943289623,
+   "tolerance": 0.04,
+   "passed": true,
+   "source": "VBS s2"
+  },
+  {
+   "check": "capacitive current in a pulse without screen, single-ended, first-issue tank voltages (mA) against the safety verifier",
+   "model": [
+    30.008164,
+    43.710329,
+    59.808831,
+    50.174512
+   ],
+   "reference": [
+    30.1,
+    43.8,
+    59.9,
+    50.4
+   ],
+   "max_rel_error": 0.004473960860878812,
+   "tolerance": 0.02,
+   "passed": true,
+   "source": "VBB b05"
+  },
+  {
+   "check": "receiver estimates on the corrected coil at the first-issue stack: two devices with losses (K) against the signal verifier",
+   "model": [
+    19.465885,
+    20.659497,
+    22.28261,
+    24.430825
+   ],
+   "reference": [
+    19.4,
+    20.6,
+    22.2,
+    24.4
+   ],
+   "max_rel_error": 0.003721177240694651,
+   "tolerance": 0.01,
+   "passed": true,
+   "source": "VBS s8 L12"
+  },
+  {
+   "check": "SNR factor of the receive state on the cards of the first issue with the series capacitor grounded (noise law of the panel) against the chain of the signal verifier",
+   "model": [
+    0.996851,
+    0.996376,
+    0.995721,
+    0.994838
+   ],
+   "reference": [
+    0.993,
+    0.993,
+    0.993,
+    0.993
+   ],
+   "max_rel_error": 0.0038783505391672968,
+   "tolerance": 0.005,
+   "passed": true,
+   "source": "VBS s4 IV (printed as 0.6 % and x 0.993)"
+  },
+  {
+   "check": "re-issued cards: impedance at the feed of the tank with its two capacitors at the station frequency, 50 ohm plus the reactance left over (ohm, as 50 + |X|) against 50 ohm",
+   "model": [
+    50.0,
+    50.0,
+    50.0,
+    50.0
+   ],
+   "reference": [
+    50.0,
+    50.0,
+    50.0,
+    50.0
+   ],
+   "max_rel_error": 6.217248937900877e-15,
+   "tolerance": 1e-06,
+   "passed": true,
+   "source": "closed form"
+  },
+  {
+   "check": "average RF power with the excitation pulse over the calculator's (refocusing pulses only) at the four stations against 1 + 1 / (2 x echo count)",
+   "model": [
+    1.003145,
+    1.003311,
+    1.003546,
+    1.003906
+   ],
+   "reference": [
+    1.0031446540880504,
+    1.0033112582781456,
+    1.00354609929078,
+    1.00390625
+   ],
+   "max_rel_error": 2.220446049250313e-16,
+   "tolerance": 1e-09,
+   "passed": true,
+   "source": "closed form, echo counts of table 8.1"
+  },
+  {
+   "check": "largest average RF power of the protocols with the excitation pulse against the hardware limit, as limit over (limit + excess above it)",
+   "model": [
+    1.0
+   ],
+   "reference": [
+    1.0
+   ],
+   "max_rel_error": 0.0,
+   "tolerance": 1e-12,
+   "passed": true,
+   "source": "limit of REQ-RFC-011"
+  }
+ ],
+ "cassettes": {
+  "6x8x1": {
+   "cubes": 48,
+   "magnet_mass_kg": 0.73776,
+   "outline_mm": [
+    76.45,
+    101.95,
+    12.7
+   ],
+   "A_axis": {
+    "b0_mT": [
+     94.81496867907197,
+     83.29964297484875,
+     71.99807888795881,
+     61.57080830691647
+    ],
+    "grad_T_per_m": [
+     2.2583111607633874,
+     2.3105786958294017,
+     2.1883981941742126,
+     1.9723924719410035
+    ],
+    "f0_MHz": [
+     4.036982286669656,
+     3.5466887545320267,
+     3.0654966530520937,
+     2.6215297644855746
+    ],
+    "kHz_per_mm": [
+     96.15319480459294,
+     98.37861465305151,
+     93.17647697553012,
+     83.97949798979297
+    ]
+   },
+   "A_axis_profile": {
+    "z_mm": [
+     1.0,
+     2.0,
+     3.0,
+     4.0,
+     5.0,
+     6.0,
+     7.0,
+     8.0,
+     9.0,
+     10.0,
+     11.0,
+     12.0,
+     13.0,
+     14.0,
+     15.0,
+     16.0,
+     17.0,
+     18.0,
+     19.0,
+     20.0,
+     21.0,
+     22.0,
+     23.0,
+     24.0,
+     25.0
+    ],
+    "b0_mT": [
+     103.42385976978954,
+     101.37453386369906,
+     99.2452474861079,
+     97.05385123800977,
+     94.81496867907197,
+     92.54110851457811,
+     90.24327477194996,
+     87.93130960625606,
+     85.61408984062851,
+     83.29964297484875,
+     80.99521946061625,
+     78.70734212399341,
+     76.44184454519737,
+     74.20390492749817,
+     71.99807888795881,
+     69.82833278828804,
+     67.69807817887227,
+     65.61020734823624,
+     63.567129669929166,
+     61.57080830691647,
+     59.62279680073192,
+     57.72427509607491,
+     55.87608460465921,
+     54.07876197850454,
+     52.33257133262876
+    ]
+   },
+   "A_gradient_5_to_20mm": {
+    "min_T_per_m": 1.9723924719410035,
+    "max_T_per_m": 2.3176217901965668,
+    "depth_of_max_mm": 8.65,
+    "min_kHz_per_mm": 83.97949798979297,
+    "max_kHz_per_mm": 98.678491851765
+   },
+   "A_sensitivity": {
+    "touching_cubes": {
+     "b0_mT": [
+      95.789181070652,
+      84.07394191840464,
+      72.6051466255977,
+      62.03938716365367
+     ],
+     "grad_T_per_m": [
+      2.3040129194878967,
+      2.346833677546872,
+      2.219007861791605,
+      1.9971929992098485
+     ],
+     "b0_rel_change": [
+      0.01027487964350371,
+      0.009295345284849432,
+      0.008431721332225806,
+      0.00761040612625119
+     ],
+     "grad_rel_change": [
+      0.020237139823132466,
+      0.015690866440909668,
+      0.013987247704224659,
+      0.012573829814123805
+     ],
+     "b0_rel_change_at_10mm": 0.009295345284849432,
+     "grad_rel_change_at_10mm": 0.015690866440909668
+    },
+    "joint_0p10_mm": {
+     "b0_mT": [
+      93.8525309222069,
+      82.53410760983034,
+      71.39710899669977,
+      61.10632735546328
+     ],
+     "grad_T_per_m": [
+      2.2131780410979127,
+      2.274914628674629,
+      2.158255969263306,
+      1.9479275319448512
+     ],
+     "b0_rel_change": [
+      -0.010150694244520753,
+      -0.009190139809477249,
+      -0.008347026761564846,
+      -0.007543850149536069
+     ],
+     "grad_rel_change": [
+      -0.01998534145764841,
+      -0.015435123339077927,
+      -0.013773647314802573,
+      -0.012403687574449429
+     ],
+     "b0_rel_change_at_10mm": -0.009190139809477249,
+     "grad_rel_change_at_10mm": -0.015435123339077927
+    },
+    "joint_along_b0_0p10_mm": {
+     "b0_mT": [
+      94.06833537321889,
+      82.71561001515646,
+      71.54597975488582,
+      61.22627577441952
+     ],
+     "grad_T_per_m": [
+      2.2199736612556196,
+      2.2817034570293826,
+      2.1644543039429918,
+      1.953274346493186
+     ],
+     "b0_rel_change": [
+      -0.00787463536881261,
+      -0.007011230046551797,
+      -0.00627932217158933,
+      -0.0055957123508844075
+     ],
+     "grad_rel_change": [
+      -0.01697618121623612,
+      -0.012496972664094441,
+      -0.010941285866056027,
+      -0.009692860685583282
+     ],
+     "b0_rel_change_at_10mm": -0.007011230046551797,
+     "grad_rel_change_at_10mm": -0.012496972664094441
+    },
+    "joint_between_chains_0p15_mm": {
+     "b0_mT": [
+      94.37933590486723,
+      82.93361041066497,
+      71.69806932315745,
+      61.3292423696661
+     ],
+     "grad_T_per_m": [
+      2.2444692917600317,
+      2.296831586253295,
+      2.175866092111872,
+      1.9615942120531498
+     ],
+     "b0_rel_change": [
+      -0.004594556959452878,
+      -0.00439416726304942,
+      -0.004166910693106485,
+      -0.003923384212307646
+     ],
+     "grad_rel_change": [
+      -0.0061293010652601065,
+      -0.005949639196847212,
+      -0.005726609579418618,
+      -0.00547470143060691
+     ],
+     "b0_rel_change_at_10mm": -0.00439416726304942,
+     "grad_rel_change_at_10mm": -0.005949639196847212
+    },
+    "joint_between_chains_0p25_mm": {
+     "b0_mT": [
+      93.94627411804566,
+      82.56952008156121,
+      71.3994490587991,
+      61.088619994566166
+     ],
+     "grad_T_per_m": [
+      2.2307566625991146,
+      2.2832043165151026,
+      2.1634343230612916,
+      1.9508738882849375
+     ],
+     "b0_rel_change": [
+      -0.009161998080352007,
+      -0.008765018278745762,
+      -0.008314525031859143,
+      -0.007831443594937038
+     ],
+     "grad_rel_change": [
+      -0.012201373594132314,
+      -0.011847412669263258,
+      -0.011407371464378757,
+      -0.010909889366435221
+     ],
+     "b0_rel_change_at_10mm": -0.008765018278745762,
+     "grad_rel_change_at_10mm": -0.011847412669263258
+    },
+    "br_1p42_T": {
+     "b0_mT": [
+      92.85327967191867,
+      81.57620208571396,
+      70.50846346269068,
+      60.29692951435956
+     ],
+     "grad_T_per_m": [
+      2.2115874815745173,
+      2.2627736193632506,
+      2.143120990157482,
+      1.9315843518317999
+     ],
+     "b0_rel_change": [
+      -0.02068965517241461,
+      -0.020689655172413612,
+      -0.020689655172413945,
+      -0.020689655172414056
+     ],
+     "grad_rel_change": [
+      -0.020689655172706933,
+      -0.020689655172723365,
+      -0.020689655172109078,
+      -0.020689655172454025
+     ],
+     "b0_rel_change_at_10mm": -0.020689655172413612,
+     "grad_rel_change_at_10mm": -0.020689655172723365
+    },
+    "br_1p48_T": {
+     "b0_mT": [
+      96.77665768622511,
+      85.02308386398352,
+      73.48769431322691,
+      62.84468709947337
+     ],
+     "grad_T_per_m": [
+      2.3050348399510088,
+      2.358383772293471,
+      2.2336753981923305,
+      2.013200592050762
+     ],
+     "b0_rel_change": [
+      0.020689655172412946,
+      0.02068965517241317,
+      0.020689655172413612,
+      0.020689655172413834
+     ],
+     "grad_rel_change": [
+      0.020689655172154042,
+      0.020689655171822308,
+      0.020689655172742905,
+      0.020689655172735355
+     ],
+     "b0_rel_change_at_10mm": 0.02068965517241317,
+     "grad_rel_change_at_10mm": 0.020689655171822308
+    },
+    "face_6p0_mm": {
+     "b0_mT": [
+      97.05385123800977,
+      85.61408984062851,
+      74.20390492749817,
+      63.567129669929166
+     ],
+     "grad_T_per_m": [
+      2.217368407736869,
+      2.3171013821088327,
+      2.22259009351064,
+      2.0199906372343754
+     ],
+     "b0_rel_change": [
+      0.02361317616963987,
+      0.027784595265055057,
+      0.030637290238979986,
+      0.03242317939146577
+     ],
+     "grad_rel_change": [
+      -0.018129810336976915,
+      0.002822966511032199,
+      0.015624167223063257,
+      0.024132197810779132
+     ],
+     "b0_rel_change_at_10mm": 0.027784595265055057,
+     "grad_rel_change_at_10mm": 0.002822966511032199
+    },
+    "face_8p0_mm": {
+     "b0_mT": [
+      92.54110851457811,
+      80.99521946061625,
+      69.82833278828804,
+      59.622796800731834
+     ],
+     "grad_T_per_m": [
+      2.2875714392146804,
+      2.297176384226246,
+      2.15052316376349,
+      1.9234334848768075
+     ],
+     "b0_rel_change": [
+      -0.023982080004586348,
+      -0.027664266399416437,
+      -0.030136166591990143,
+      -0.03163855664317805
+     ],
+     "grad_rel_change": [
+      0.012956708074454149,
+      -0.005800413388796111,
+      -0.01730719322998464,
+      -0.024822132390322937
+     ],
+     "b0_rel_change_at_10mm": -0.027664266399416437,
+     "grad_rel_change_at_10mm": -0.005800413388796111
+    }
+   },
+   "A_offaxis_10mm_kHz": {
+    "x_10mm": 163.26809706799315,
+    "y_10mm": -50.595784404722494
+   },
+   "A_offaxis_warp_at_10mm_mm": {
+    "x_10mm": 1.659589308548257,
+    "y_10mm": -0.5142965733270073
+   },
+   "A_depth_of_2p5_MHz_mm": 21.4773760928194,
+   "B_one_frequency_passive": [
+    {
+     "depth_mm": 5,
+     "b0_mT": 94.81496867907197,
+     "grad_T_per_m": 2.2583111607633874,
+     "f0_MHz": 4.036982286669656,
+     "C_parallel_nF": 3.011728706812224,
+     "C_series_pF": 167.3247863811564,
+     "C_series_each_balanced_pF": 334.6495727623128,
+     "b1p_uT_per_A": 106.28886163450635,
+     "R_total_mohm": 133.13346050129286,
+     "Q": 93.35004857597683,
+     "L_uH": 0.48996499870184457,
+     "coil_bandwidth_kHz": 43.24563670027433,
+     "R_terms_mohm": {
+      "skin": 73.0606147578316,
+      "proximity_and_curvature": 18.560165709660936,
+      "foil": 23.443836066976292,
+      "capacitors_and_joints": 16.214007502441792,
+      "tissue": 1.85483646438222
+     },
+     "t180_us": 11.152751346879388,
+     "t_acq_us": 16.43563356382231,
+     "te_us": 342.0087338489532,
+     "t_dead_us": 157.21017446912575,
+     "n_echo": 155,
+     "tr_ms": 395.7062473931022,
+     "shortest_allowed_pulse_us": 11.040763085184434,
+     "t180_over_shortest_allowed": 1.0101431631881705,
+     "acquisition_after_midpoint_us": 15.578325505367443,
+     "duty_fraction": 0.004382677417566532,
+     "slice_fwhm_mm": 0.726604952830188,
+     "slice_fwhm_rectangular_pulses_mm": 0.9874374999999996,
+     "slice_bw_kHz": 69.86538757546313,
+     "p_peak_W": 26.13110641002484,
+     "i_peak_A": 19.813002153350617,
+     "tank_voltage_V": 246.2362880536321,
+     "p_avg_W": 0.11415596491114348,
+     "p_avg_with_excitation_W": 0.11452420995924394,
+     "g_te_mT_s_per_m": 0.772362140729646,
+     "tank_factor": 0.8145368968241431,
+     "snr_rt_s_rectangular_pulses": 42.37263037086819,
+     "t180_rectangular_optimum_us": 11.152751346879388,
+     "snr_rt_s_rectangular_optimum": 42.37263037086819,
+     "snr_rt_s": 34.514070852563414,
+     "snr_rt_s_derated": 27.059031548409717,
+     "t_snr20_s_derated": 0.5463053999708071,
+     "train_decay_muscle_ms": 32.60343841139576,
+     "train_decay_fluid_ms": 62.43394013360076,
+     "fluid_over_muscle": 1.9149495628589424,
+     "depth_shift_per_K_mm": 0.05038188022611793,
+     "larmor_shift_per_K_kHz": -4.844378744003587,
+     "receive_resonance_offset_kHz": {
+      "transmit_branch_open": 106.15838407645096,
+      "series_capacitor_grounded": -4.349419773553032
+     },
+     "tank_input_impedance_at_f0_ohm": [
+      49.999999999999915,
+      -1.4210854715202004e-13
+     ],
+     "receive_snr_factor": {
+      "series_capacitor_grounded": 0.9979830618165406,
+      "at_the_receive_tolerance": 0.9873059688765907,
+      "transmit_branch_open": 0.5415008586063327
+     },
+     "tank_resistance_ohm": 1160.155804408851,
+     "receiver_one_device_K": 9.988962501091686,
+     "receiver_two_devices_with_losses_K": 16.23713125434901,
+     "receiver_one_device_with_losses_K": 21.23161250489485,
+     "snr_bandwidth_one_device_kHz": 120.63144048805961,
+     "snr_bandwidth_two_devices_kHz": 170.5986191868168,
+     "sar_10g_W_per_kg_per_W": 0.33248551501430984,
+     "body_current_unscreened_single_ended_mA": 68.6142601267955,
+     "body_current_unscreened_balanced_mA": 3.6757639353640457,
+     "p_peak_at_rated_tank_voltage_W": 155.1515747419095,
+     "p_peak_at_rated_coil_current_W": 166.41682562661606,
+     "Q_with_switched_bank": 86.8281599659314
+    },
+    {
+     "depth_mm": 10,
+     "b0_mT": 83.29964297484875,
+     "grad_T_per_m": 2.3105786958294017,
+     "f0_MHz": 3.5466887545320267,
+     "C_parallel_nF": 3.9064044680653445,
+     "C_series_pF": 211.6712504177079,
+     "C_series_each_balanced_pF": 423.3425008354158,
+     "b1p_uT_per_A": 60.4740139334023,
+     "R_total_mohm": 125.80376161786042,
+     "Q": 86.84191558800333,
+     "L_uH": 0.49025279172990033,
+     "coil_bandwidth_kHz": 40.84074758735492,
+     "R_terms_mohm": {
+      "skin": 68.6333516467973,
+      "proximity_and_curvature": 17.343776832478305,
+      "foil": 22.932459241514657,
+      "capacitors_and_joints": 15.462519823535764,
+      "tissue": 1.4316540735344052
+     },
+     "t180_us": 12.185505725428415,
+     "t_acq_us": 17.95758738484186,
+     "te_us": 361.9002523081548,
+     "t_dead_us": 165.87857959894228,
+     "n_echo": 141,
+     "tr_ms": 375.5711859647442,
+     "shortest_allowed_pulse_us": 11.690893469920674,
+     "t180_over_shortest_allowed": 1.0423074811844213,
+     "acquisition_after_midpoint_us": 16.772722672368044,
+     "duty_fraction": 0.004591004647278719,
+     "slice_fwhm_mm": 0.6576377358490572,
+     "slice_fwhm_rectangular_pulses_mm": 0.8824000000000002,
+     "slice_bw_kHz": 64.69748939639966,
+     "p_peak_W": 63.89679104838739,
+     "i_peak_A": 31.87188196438611,
+     "tank_voltage_V": 348.20157408770217,
+     "p_avg_W": 0.2923138905693108,
+     "p_avg_with_excitation_W": 0.2933504646493438,
+     "g_te_mT_s_per_m": 0.8361990129985077,
+     "tank_factor": 0.8207831122196303,
+     "snr_rt_s_rectangular_pulses": 17.036532402550858,
+     "t180_rectangular_optimum_us": 12.185505725428415,
+     "snr_rt_s_rectangular_optimum": 17.036532402550858,
+     "snr_rt_s": 13.98329808679627,
+     "snr_rt_s_derated": 10.962905700048276,
+     "t_snr20_s_derated": 3.328194008584779,
+     "train_decay_muscle_ms": 31.11821988047881,
+     "train_decay_fluid_ms": 54.15900755723414,
+     "fluid_over_muscle": 1.7404275618994953,
+     "depth_shift_per_K_mm": 0.043261703983614876,
+     "larmor_shift_per_K_kHz": -4.256026505438432,
+     "receive_resonance_offset_kHz": {
+      "transmit_branch_open": 90.12859269073931,
+      "series_capacitor_grounded": -4.571527930078097
+     },
+     "tank_input_impedance_at_f0_ohm": [
+      49.99999999999987,
+      -2.2737367544323206e-13
+     ],
+     "receive_snr_factor": {
+      "series_capacitor_grounded": 0.9975034706960733,
+      "at_the_receive_tolerance": 0.9857996232460499,
+      "transmit_branch_open": 0.5824160515419086
+     },
+     "tank_resistance_ohm": 948.7513708265751,
+     "receiver_one_device_K": 12.214741587743342,
+     "receiver_two_devices_with_losses_K": 17.350020797674837,
+     "receiver_one_device_with_losses_K": 23.457391591546507,
+     "snr_bandwidth_one_device_kHz": 103.02199392803276,
+     "snr_bandwidth_two_devices_kHz": 145.6951010357426,
+     "sar_10g_W_per_kg_per_W": 0.2715806300412889,
+     "body_current_unscreened_single_ended_mA": 85.2431113896567,
+     "body_current_unscreened_balanced_mA": 4.566595253017324,
+     "p_peak_at_rated_tank_voltage_W": 189.72304603173288,
+     "p_peak_at_rated_coil_current_W": 157.25470202232552,
+     "Q_with_switched_bank": 80.44725357323759
+    },
+    {
+     "depth_mm": 15,
+     "b0_mT": 71.99807888795881,
+     "grad_T_per_m": 2.1883981941742126,
+     "f0_MHz": 3.0654966530520937,
+     "C_parallel_nF": 5.235771557593698,
+     "C_series_pF": 276.61940666959754,
+     "C_series_each_balanced_pF": 553.2388133391951,
+     "b1p_uT_per_A": 33.02692334814491,
+     "R_total_mohm": 118.33236086104237,
+     "Q": 79.84619055074987,
+     "L_uH": 0.49054292397823174,
+     "coil_bandwidth_kHz": 38.39252232207219,
+     "R_terms_mohm": {
+      "skin": 63.979938294163475,
+      "proximity_and_curvature": 16.068766031629142,
+      "foil": 22.489930795143927,
+      "capacitors_and_joints": 14.724194116815442,
+      "tissue": 1.0695316232903862
+     },
+     "t180_us": 17.365596748300522,
+     "t_acq_us": 25.59140573433764,
+     "te_us": 394.59438073407085,
+     "t_dead_us": 175.81868912571633,
+     "n_echo": 128,
+     "tr_ms": 355.7598905129438,
+     "shortest_allowed_pulse_us": 12.436401684428727,
+     "t180_over_shortest_allowed": 1.396352191650701,
+     "acquisition_after_midpoint_us": 21.08663732345464,
+     "duty_fraction": 0.006272430483771547,
+     "slice_fwhm_mm": 0.5439396226415095,
+     "slice_fwhm_rectangular_pulses_mm": 0.6551999999999999,
+     "slice_bw_kHz": 50.68237772513515,
+     "p_peak_W": 99.2197199587613,
+     "i_peak_A": 40.95078503310502,
+     "tank_voltage_V": 386.9189154647372,
+     "p_avg_W": 0.6199272054144604,
+     "p_avg_with_excitation_W": 0.6223487960606107,
+     "g_te_mT_s_per_m": 0.8635296302297324,
+     "tank_factor": 0.8727603534355118,
+     "snr_rt_s_rectangular_pulses": 6.275806808619355,
+     "t180_rectangular_optimum_us": 17.365596748300522,
+     "snr_rt_s_rectangular_optimum": 6.275806808619355,
+     "snr_rt_s": 5.477275368383619,
+     "snr_rt_s_derated": 4.294183888812758,
+     "t_snr20_s_derated": 21.691956005610724,
+     "train_decay_muscle_ms": 30.46864200294131,
+     "train_decay_fluid_ms": 51.09531848871416,
+     "fluid_over_muscle": 1.6769804996160198,
+     "depth_shift_per_K_mm": 0.03947987843142621,
+     "larmor_shift_per_K_kHz": -3.6785959836625124,
+     "receive_resonance_offset_kHz": {
+      "transmit_branch_open": 74.94897841255087,
+      "series_capacitor_grounded": -4.861106871156022
+     },
+     "tank_input_impedance_at_f0_ohm": [
+      49.99999999999963,
+      -6.821210263296962e-13
+     ],
+     "receive_snr_factor": {
+      "series_capacitor_grounded": 0.9968090174765453,
+      "at_the_receive_tolerance": 0.9839755054504118,
+      "transmit_branch_open": 0.6293919111764656
+     },
+     "tank_resistance_ohm": 754.4178072999546,
+     "receiver_one_device_K": 15.361186750270086,
+     "receiver_two_devices_with_losses_K": 18.92324337893821,
+     "receiver_one_device_with_losses_K": 26.603836754073253,
+     "snr_bandwidth_one_device_kHz": 86.36000735129034,
+     "snr_bandwidth_two_devices_kHz": 122.131493642835,
+     "sar_10g_W_per_kg_per_W": 0.21569715952571678,
+     "body_current_unscreened_single_ended_mA": 81.87028330719968,
+     "body_current_unscreened_balanced_mA": 4.385908034314269,
+     "p_peak_at_rated_tank_voltage_W": 238.59458016270347,
+     "p_peak_at_rated_coil_current_W": 147.91545107630296,
+     "Q_with_switched_bank": 73.62436232168713
+    },
+    {
+     "depth_mm": 20,
+     "b0_mT": 61.57080830691647,
+     "grad_T_per_m": 1.9723924719410035,
+     "f0_MHz": 2.6215297644855746,
+     "C_parallel_nF": 7.168596794265157,
+     "C_series_pF": 369.9970602912901,
+     "C_series_each_balanced_pF": 739.9941205825802,
+     "b1p_uT_per_A": 18.574018320004974,
+     "R_total_mohm": 111.11456011409261,
+     "Q": 72.76740183030996,
+     "L_uH": 0.4908775593265985,
+     "coil_bandwidth_kHz": 36.026155923484176,
+     "R_terms_mohm": {
+      "skin": 59.350707619794484,
+      "proximity_and_curvature": 14.80572505187664,
+      "foil": 22.133197855652305,
+      "capacitors_and_joints": 14.042758922510155,
+      "tissue": 0.7821706642590155
+     },
+     "t180_us": 32.27903042066214,
+     "t_acq_us": 47.56909746202848,
+     "te_us": 453.26900005106506,
+     "t_dead_us": 186.71043608418722,
+     "n_echo": 109,
+     "tr_ms": 335.23152444051954,
+     "shortest_allowed_pulse_us": 13.253282706314042,
+     "t180_over_shortest_allowed": 2.435549828366973,
+     "acquisition_after_midpoint_us": 32.6200705352236,
+     "duty_fraction": 0.010543620075592395,
+     "slice_fwhm_mm": 0.36204528301887007,
+     "slice_fwhm_rectangular_pulses_mm": 0.39160000000000234,
+     "slice_bw_kHz": 30.40438111749723,
+     "p_peak_W": 85.25667640545551,
+     "i_peak_A": 39.173620468253745,
+     "tank_voltage_V": 316.7390073501185,
+     "p_avg_W": 0.8948093747673619,
+     "p_avg_with_excitation_W": 0.8989140049268453,
+     "g_te_mT_s_per_m": 0.8940243634649471,
+     "tank_factor": 0.9394660894867559,
+     "snr_rt_s_rectangular_pulses": 2.096003067834789,
+     "t180_rectangular_optimum_us": 32.27903042066214,
+     "snr_rt_s_rectangular_optimum": 2.096003067834789,
+     "snr_rt_s": 1.9691238056909928,
+     "snr_rt_s_derated": 1.5437930636617383,
+     "t_snr20_s_derated": 167.83472478292592,
+     "train_decay_muscle_ms": 29.75244097748494,
+     "train_decay_fluid_ms": 47.96490260892665,
+     "fluid_over_muscle": 1.6121333589141114,
+     "depth_shift_per_K_mm": 0.037459568021769314,
+     "larmor_shift_per_K_kHz": -3.145835717382689,
+     "receive_resonance_offset_kHz": {
+      "transmit_branch_open": 61.44424439107627,
+      "series_capacitor_grounded": -5.224775944983121
+     },
+     "tank_input_impedance_at_f0_ohm": [
+      50.000000000000085,
+      1.1368683772161603e-13
+     ],
+     "receive_snr_factor": {
+      "series_capacitor_grounded": 0.995819775018945,
+      "at_the_receive_tolerance": 0.9818600652988912,
+      "transmit_branch_open": 0.6798547346262334
+     },
+     "tank_resistance_ohm": 588.3621260347346,
+     "receiver_one_device_K": 19.6966329287139,
+     "receiver_two_devices_with_losses_K": 21.090966468160115,
+     "receiver_one_device_with_losses_K": 30.939282932517067,
+     "snr_bandwidth_one_device_kHz": 71.56494442468156,
+     "snr_bandwidth_two_devices_kHz": 101.20811499586146,
+     "sar_10g_W_per_kg_per_W": 0.16799055982002634,
+     "body_current_unscreened_single_ended_mA": 57.31414650584058,
+     "body_current_unscreened_balanced_mA": 3.0704007056700315,
+     "p_peak_at_rated_tank_voltage_W": 305.93403625945405,
+     "p_peak_at_rated_coil_current_W": 138.89320014261577,
+     "Q_with_switched_bank": 66.75925534802398
+    }
+   ],
+   "B_slice_at_10mm": {
+    "fraction_within_pm1mm": 0.7192361672535341,
+    "z10_mm": 8.858333333333336,
+    "z90_mm": 11.29166666666667,
+    "extent_10_90_mm": 2.4333333333333336,
+    "r80_mm": 14.577379737113251
+   },
+   "B_one_frequency_passive_jfet_22K_snr_rt_s": [
+    38.165792151466334,
+    15.450405293302557,
+    6.010533959006578,
+    2.1416450834849674
+   ],
+   "B_one_frequency_passive_panel_grid_snr_rt_s": [
+    40.58560303313878,
+    17.036532402550858,
+    6.275806808619355,
+    1.9796526244722883
+   ],
+   "B_one_frequency_passive_rectangular_pulses": [
+    {
+     "depth_mm": 5,
+     "t180_us": 11.152751346879388,
+     "snr_rt_s": 42.37263037086819,
+     "snr_rt_s_derated_0p7": 29.66084125960773
+    },
+    {
+     "depth_mm": 10,
+     "t180_us": 12.185505725428415,
+     "snr_rt_s": 17.036532402550858,
+     "snr_rt_s_derated_0p7": 11.9255726817856
+    },
+    {
+     "depth_mm": 15,
+     "t180_us": 17.365596748300522,
+     "snr_rt_s": 6.275806808619355,
+     "snr_rt_s_derated_0p7": 4.3930647660335485
+    },
+    {
+     "depth_mm": 20,
+     "t180_us": 32.27903042066214,
+     "snr_rt_s": 2.096003067834789,
+     "snr_rt_s_derated_0p7": 1.4672021474843522
+    }
+   ],
+   "C_static_field": {
+    "dipole_moment_Am2": 113.45157736880127,
+    "d_0p5mT_m": {
+     "along_b0": 0.3569179333780631,
+     "across": 0.28643103470356196,
+     "normal": 0.2790692915856969
+    },
+    "d_3mT_m": {
+     "along_b0": 0.19656891386839168,
+     "across": 0.1611089900086659,
+     "normal": 0.14839547002469428
+    },
+    "largest_B_on_skin_plane_mT": 228.2250427746948,
+    "torque_in_1p5T_scanner_Nm": 170.1773660532019,
+    "maser_module_distance_m_for_2p3uT_swing": {
+     "shield_factor_1.0": 2.7021797262226515,
+     "shield_factor_4.1": 1.6883129266614219,
+     "shield_factor_6.2": 1.470901761593474
+    },
+    "swing_uT_on_head_reversal": {
+     "at_2.0_m_factor_4.1": 1.3835558215707473,
+     "at_3.0_m_no_can": 1.680764109167426,
+     "at_3.2_m_no_can": 1.3849069503027494
+    }
+   },
+   "D_head_mass_g": {
+    "magnet": 737.76,
+    "tray and lid (2 mm floor and rim, 0.3 mm skin)": 57.5,
+    "joint film and adhesive": 2.5,
+    "RF coil": 3.0,
+    "former, cast": 17.4,
+    "electrostatic screen": 2.1,
+    "RF foil and 0.6 mm gradient board": 14.5,
+    "front-end board with can and one capacitor card": 38.2,
+    "housing": 186.6,
+    "solid front between cover and foil": 49.7,
+    "conductive lining of the housing": 11.0,
+    "fasteners": 20.0,
+    "strain relief, wiring, sensors, reference coil": 50.0,
+    "tether carried by the hand, 0.4 m": 150.00000000000003,
+    "end spacers": 14.8,
+    "total": 1355.06,
+    "total_with_solid_spacers": 1389.8600000000001,
+    "end_spacers_solid": 49.6
+   },
+   "E_assembly": {
+    "largest_force_on_a_cube_N": 108.84270271218084,
+    "largest_force_on_a_cube_vector_N": [
+     -104.73852664060678,
+     29.607008812899043,
+     1.6387455690296364e-12
+    ],
+    "sideways_force_on_each_chain_N": [
+     -85.74923168429244,
+     -19.635547849646027,
+     -7.924298468947345,
+     -2.238520221117856,
+     2.2385202211148947,
+     7.924298468978068,
+     19.635547849657875,
+     85.74923168435693
+    ],
+    "largest_chain_force_N": 85.74923168435693,
+    "sum_of_all_forces_N": 1.3851735142159042e-10,
+    "chain_insertion_centre_outwards": {
+     "push": 25.691917010932602,
+     "lateral": 85.74923168435681,
+     "displacement_of_largest_push_mm": 10.25,
+     "push_at_9_mm": 25.25696584289869
+    },
+    "pull_to_take_end_cube_off_a_chain_N": 115.81766848964068,
+    "end_cube_against_its_gap_N": {
+     "gap_0.05_mm": 115.81766848964068,
+     "gap_0.1_mm": 112.93896923368295,
+     "gap_0.5_mm": 96.92500913074409,
+     "gap_1_mm": 83.26794226079622
+    },
+    "method": "closed form of Akoun and Yonnet for rigid polarisation; recoil permeability is not in it"
+   }
+  },
+  "7x8x1": {
+   "cubes": 56,
+   "magnet_mass_kg": 0.8607199999999999,
+   "outline_mm": [
+    89.2,
+    101.95,
+    12.7
+   ],
+   "A_axis": {
+    "b0_mT": [
+     80.76809599295258,
+     72.75793418507803,
+     64.55495131048728,
+     56.636239984726444
+    ],
+    "grad_T_per_m": [
+     1.5446331128012025,
+     1.639814783186283,
+     1.6252755121654028,
+     1.5320705502858827
+    ],
+    "f0_MHz": [
+     3.4389018674385055,
+     3.0978493755983125,
+     2.7485870489432727,
+     2.411428288035482
+    ],
+    "kHz_per_mm": [
+     65.76658308972507,
+     69.81917861038374,
+     69.20013311166032,
+     65.2317008548199
+    ]
+   },
+   "A_axis_profile": {
+    "z_mm": [
+     1.0,
+     2.0,
+     3.0,
+     4.0,
+     5.0,
+     6.0,
+     7.0,
+     8.0,
+     9.0,
+     10.0,
+     11.0,
+     12.0,
+     13.0,
+     14.0,
+     15.0,
+     16.0,
+     17.0,
+     18.0,
+     19.0,
+     20.0,
+     21.0,
+     22.0,
+     23.0,
+     24.0,
+     25.0
+    ],
+    "b0_mT": [
+     86.6717566302641,
+     85.24989886128331,
+     83.79153133848594,
+     82.29683201728825,
+     80.76809599295258,
+     79.208909302737,
+     77.62358649477794,
+     76.01679907773291,
+     74.39333346433787,
+     72.75793418507803,
+     71.11520267132083,
+     69.46953234009196,
+     67.82506767689773,
+     66.18567948802935,
+     64.55495131048728,
+     62.93617372183608,
+     61.33234438107274,
+     59.74617230931313,
+     58.18008534539194,
+     56.636239984726444,
+     55.116532990315974,
+     53.622614288948945,
+     52.15590075553638,
+     50.71759055703821,
+     49.30867778232377
+    ]
+   },
+   "A_gradient_5_to_20mm": {
+    "min_T_per_m": 1.5320705502858827,
+    "max_T_per_m": 1.6459211389698025,
+    "depth_of_max_mm": 11.7,
+    "min_kHz_per_mm": 65.2317008548199,
+    "max_kHz_per_mm": 70.07917184222893
+   },
+   "A_sensitivity": {
+    "touching_cubes": {
+     "b0_mT": [
+      81.59799263671431,
+      73.46693137086032,
+      65.13692109842309,
+      57.10453964438161
+     ],
+     "grad_T_per_m": [
+      1.5639801123876196,
+      1.665830187288636,
+      1.6495937006759387,
+      1.5531023852784902
+     ],
+     "b0_rel_change": [
+      0.010275055188055271,
+      0.009744603028156051,
+      0.009015106914676885,
+      0.008268551368902033
+     ],
+     "grad_rel_change": [
+      0.012525304181347785,
+      0.015864843010991336,
+      0.014962502251778975,
+      0.013727719646254632
+     ],
+     "b0_rel_change_at_10mm": 0.009744603028156051,
+     "grad_rel_change_at_10mm": 0.015864843010991336
+    },
+    "joint_0p10_mm": {
+     "b0_mT": [
+      79.94991090814187,
+      72.05766016826428,
+      63.97938505292872,
+      56.17252227306498
+     ],
+     "grad_T_per_m": [
+      1.5259846271332977,
+      1.6143186483329186,
+      1.601369712105477,
+      1.511356389334098
+     ],
+     "b0_rel_change": [
+      -0.010130052897149966,
+      -0.009624710001144843,
+      -0.008915911883974559,
+      -0.008187650023845583
+     ],
+     "grad_rel_change": [
+      -0.012073084225214914,
+      -0.015548179657109529,
+      -0.014708767763365382,
+      -0.013520370160446937
+     ],
+     "b0_rel_change_at_10mm": -0.009624710001144843,
+     "grad_rel_change_at_10mm": -0.015548179657109529
+    },
+    "joint_along_b0_0p10_mm": {
+     "b0_mT": [
+      80.11381574936874,
+      72.19950136600038,
+      64.09942180917375,
+      56.27231083820015
+     ],
+     "grad_T_per_m": [
+      1.5303292514073918,
+      1.6187552802200689,
+      1.6056100785369343,
+      1.5151900206269997
+     ],
+     "b0_rel_change": [
+      -0.008100726351664034,
+      -0.007675215429524651,
+      -0.007056461077982967,
+      -0.006425729296726579
+     ],
+     "grad_rel_change": [
+      -0.009260361748862467,
+      -0.012842610752230144,
+      -0.012099753845591144,
+      -0.01101811509641848
+     ],
+     "b0_rel_change_at_10mm": -0.007675215429524651,
+     "grad_rel_change_at_10mm": -0.012842610752230144
+    },
+    "joint_between_chains_0p15_mm": {
+     "b0_mT": [
+      80.43696446434981,
+      72.47144674333535,
+      64.31265352688663,
+      56.43494398623276
+     ],
+     "grad_T_per_m": [
+      1.5358825683341182,
+      1.6308222173566644,
+      1.6166848253214294,
+      1.5243115429545289
+     ],
+     "b0_rel_change": [
+      -0.004099781287795423,
+      -0.003937542275649686,
+      -0.003753357080780506,
+      -0.0035541907186630306
+     ],
+     "grad_rel_change": [
+      -0.005665128110076023,
+      -0.005483891181993994,
+      -0.005285680353682154,
+      -0.005064392974531096
+     ],
+     "b0_rel_change_at_10mm": -0.003937542275649686,
+     "grad_rel_change_at_10mm": -0.005483891181993994
+    },
+    "joint_between_chains_0p25_mm": {
+     "b0_mT": [
+      80.1072952344673,
+      72.18608680024043,
+      64.07117674976935,
+      56.23421081162829
+     ],
+     "grad_T_per_m": [
+      1.5271998130439446,
+      1.6218946844880067,
+      1.6081510338851468,
+      1.5165987055093533
+     ],
+     "b0_rel_change": [
+      -0.008181457670401682,
+      -0.007859587978171101,
+      -0.0074939962140339045,
+      -0.007098443915178332
+     ],
+     "grad_rel_change": [
+      -0.011286369308529554,
+      -0.010928123640559173,
+      -0.010536354084016541,
+      -0.010098650335418569
+     ],
+     "b0_rel_change_at_10mm": -0.007859587978171101,
+     "grad_rel_change_at_10mm": -0.010928123640559173
+    },
+    "br_1p42_T": {
+     "b0_mT": [
+      79.09703193792598,
+      71.2525976157317,
+      63.21933162820132,
+      55.46445570918037
+     ],
+     "grad_T_per_m": [
+      1.5126751863293875,
+      1.605887580775206,
+      1.5916491222590923,
+      1.5003725389005351
+     ],
+     "b0_rel_change": [
+      -0.020689655172413834,
+      -0.02068965517241228,
+      -0.02068965517241428,
+      -0.020689655172413945
+     ],
+     "grad_rel_change": [
+      -0.020689655172456578,
+      -0.020689655172612786,
+      -0.020689655172069332,
+      -0.02068965517249366
+     ],
+     "b0_rel_change_at_10mm": -0.02068965517241228,
+     "grad_rel_change_at_10mm": -0.020689655172612786
+    },
+    "br_1p48_T": {
+     "b0_mT": [
+      82.43916004797919,
+      74.26327075442454,
+      65.8905709927732,
+      57.808024260272475
+     ],
+     "grad_T_per_m": [
+      1.5765910392716298,
+      1.673741985596805,
+      1.6589019020724072,
+      1.5637685616708834
+     ],
+     "b0_rel_change": [
+      0.020689655172413834,
+      0.020689655172414723,
+      0.02068965517241339,
+      0.02068965517241317
+     ],
+     "grad_rel_change": [
+      0.020689655171558075,
+      0.02068965517227439,
+      0.020689655172496213,
+      0.020689655172267285
+     ],
+     "b0_rel_change_at_10mm": 0.020689655172414723,
+     "grad_rel_change_at_10mm": 0.02068965517227439
+    },
+    "face_6p0_mm": {
+     "b0_mT": [
+      82.29683201728825,
+      74.39333346433787,
+      66.18567948802935,
+      58.18008534539194
+     ],
+     "grad_T_per_m": [
+      1.512229084153216,
+      1.630211981953622,
+      1.6356296753052002,
+      1.5553026791124274
+     ],
+     "b0_rel_change": [
+      0.018927473843992404,
+      0.022477263786788937,
+      0.025261086011804323,
+      0.027258966362912362
+     ],
+     "grad_rel_change": [
+      -0.020978463027522154,
+      -0.00585602796798923,
+      0.006370712572911552,
+      0.01516387663884644
+     ],
+     "b0_rel_change_at_10mm": 0.022477263786788937,
+     "grad_rel_change_at_10mm": -0.00585602796798923
+    },
+    "face_8p0_mm": {
+     "b0_mT": [
+      79.208909302737,
+      71.11520267132083,
+      62.93617372183608,
+      55.116532990316195
+     ],
+     "grad_T_per_m": [
+      1.5730115353906893,
+      1.64491168300418,
+      1.611777631077005,
+      1.5070673063190958
+     ],
+     "b0_rel_change": [
+      -0.019304487385113478,
+      -0.022578039524576043,
+      -0.025075963280731917,
+      -0.026832766349250692
+     ],
+     "grad_rel_change": [
+      0.01837227387804874,
+      0.003108216775551398,
+      -0.00830498028633575,
+      -0.01631990378127257
+     ],
+     "b0_rel_change_at_10mm": -0.022578039524576043,
+     "grad_rel_change_at_10mm": 0.003108216775551398
+    }
+   },
+   "A_offaxis_10mm_kHz": {
+    "x_10mm": 139.87120409966465,
+    "y_10mm": -44.795500984352564
+   },
+   "A_offaxis_warp_at_10mm_mm": {
+    "x_10mm": 2.003334998828853,
+    "y_10mm": -0.6415930676344338
+   },
+   "A_depth_of_2p5_MHz_mm": 18.65748863620259,
+   "B_one_frequency_passive": [
+    {
+     "depth_mm": 5,
+     "b0_mT": 80.76809599295258,
+     "grad_T_per_m": 1.5446331128012025,
+     "f0_MHz": 3.4389018674385055,
+     "C_parallel_nF": 4.156287623898408,
+     "C_series_pF": 223.95040920887513,
+     "C_series_each_balanced_pF": 447.90081841775026,
+     "b1p_uT_per_A": 106.28886163450635,
+     "R_total_mohm": 124.15701604313716,
+     "Q": 85.32993230378001,
+     "L_uH": 0.49031255737310386,
+     "coil_bandwidth_kHz": 40.301237497714105,
+     "R_terms_mohm": {
+      "skin": 67.6198176509305,
+      "proximity_and_curvature": 17.065644328233738,
+      "foil": 22.82844119165541,
+      "capacitors_and_joints": 15.297154887000113,
+      "tissue": 1.3459579853173773
+     },
+     "t180_us": 12.185505725428415,
+     "t_acq_us": 17.95758738484186,
+     "te_us": 366.0737254655127,
+     "t_dead_us": 167.96531617762122,
+     "n_echo": 161,
+     "tr_ms": 379.2985274679389,
+     "shortest_allowed_pulse_us": 11.84739871332159,
+     "t180_over_shortest_allowed": 1.0285385020195739,
+     "acquisition_after_midpoint_us": 16.877059501301993,
+     "duty_fraction": 0.00518841765032435,
+     "slice_fwhm_mm": 0.9813076297169815,
+     "slice_fwhm_rectangular_pulses_mm": 1.3166912499999999,
+     "slice_bw_kHz": 64.53724976636303,
+     "p_peak_W": 20.413560826631915,
+     "i_peak_A": 18.133796941262073,
+     "tank_voltage_V": 192.11506217454814,
+     "p_avg_W": 0.10558617193261638,
+     "p_avg_with_excitation_W": 0.10591407929886673,
+     "g_te_mT_s_per_m": 0.5654495980805276,
+     "tank_factor": 0.8181481952755978,
+     "snr_rt_s_rectangular_pulses": 45.00696915257243,
+     "t180_rectangular_optimum_us": 12.185505725428415,
+     "snr_rt_s_rectangular_optimum": 45.00696915257243,
+     "snr_rt_s": 36.822370587001636,
+     "snr_rt_s_derated": 28.868738540209282,
+     "t_snr20_s_derated": 0.4799592620736412,
+     "train_decay_muscle_ms": 37.24816533867505,
+     "train_decay_fluid_ms": 106.15777014692246,
+     "fluid_over_muscle": 2.850013394799288,
+     "depth_shift_per_K_mm": 0.06274740220723024,
+     "larmor_shift_per_K_kHz": -4.126682240926206,
+     "receive_resonance_offset_kHz": {
+      "transmit_branch_open": 86.68018442281382,
+      "series_capacitor_grounded": -4.629245292033534
+     },
+     "tank_input_impedance_at_f0_ohm": [
+      50.000000000000334,
+      6.252776074688882e-13
+     ],
+     "receive_snr_factor": {
+      "series_capacitor_grounded": 0.9973715561085332,
+      "at_the_receive_tolerance": 0.9854252068145734,
+      "transmit_branch_open": 0.5923085262386021
+     },
+     "tank_resistance_ohm": 904.0117358207141,
+     "receiver_one_device_K": 12.819250421724817,
+     "receiver_two_devices_with_losses_K": 17.652275214665575,
+     "receiver_one_device_with_losses_K": 24.061900425527984,
+     "snr_bandwidth_one_device_kHz": 99.23513751036386,
+     "snr_bandwidth_two_devices_kHz": 140.33967733111564,
+     "sar_10g_W_per_kg_per_W": 0.25871080199978636,
+     "body_current_unscreened_single_ended_mA": 45.60229333276561,
+     "body_current_unscreened_balanced_mA": 2.4429799999695865,
+     "p_peak_at_rated_tank_voltage_W": 199.1124593494194,
+     "p_peak_at_rated_coil_current_W": 155.19627005392144,
+     "Q_with_switched_bank": 78.96947984139499
+    },
+    {
+     "depth_mm": 10,
+     "b0_mT": 72.75793418507803,
+     "grad_T_per_m": 1.639814783186283,
+     "f0_MHz": 3.0978493755983125,
+     "C_parallel_nF": 5.126522145321035,
+     "C_series_pF": 271.3118239769725,
+     "C_series_each_balanced_pF": 542.623647953945,
+     "b1p_uT_per_A": 60.4740139334023,
+     "R_total_mohm": 118.84505002186636,
+     "Q": 80.33725539010935,
+     "L_uH": 0.49052135857945267,
+     "coil_bandwidth_kHz": 38.56055774566206,
+     "R_terms_mohm": {
+      "skin": 64.30376470694473,
+      "proximity_and_curvature": 16.15732240922689,
+      "foil": 22.51789428245909,
+      "capacitors_and_joints": 14.773842567728499,
+      "tissue": 1.0922260555071466
+     },
+     "t180_us": 13.313894048753825,
+     "t_acq_us": 19.620475440268677,
+     "te_us": 383.1265708397403,
+     "t_dead_us": 175.09610067535888,
+     "n_echo": 149,
+     "tr_ms": 363.68757762439304,
+     "shortest_allowed_pulse_us": 12.382207550651914,
+     "t180_over_shortest_allowed": 1.0752439736041137,
+     "acquisition_after_midpoint_us": 18.065042753902283,
+     "duty_fraction": 0.0054729038953988075,
+     "slice_fwhm_mm": 0.8561509433962258,
+     "slice_fwhm_rectangular_pulses_mm": 1.134399999999999,
+     "slice_bw_kHz": 59.775755634429636,
+     "p_peak_W": 50.56423509872162,
+     "i_peak_A": 29.17065426050595,
+     "tank_voltage_V": 278.51222207458795,
+     "p_avg_W": 0.2758076701452077,
+     "p_avg_with_excitation_W": 0.27673319923965467,
+     "g_te_mT_s_per_m": 0.6282566146944728,
+     "tank_factor": 0.826860956564216,
+     "snr_rt_s_rectangular_pulses": 18.401391597784073,
+     "t180_rectangular_optimum_us": 13.313894048753825,
+     "snr_rt_s_rectangular_optimum": 18.401391597784073,
+     "snr_rt_s": 15.215392258656465,
+     "snr_rt_s_derated": 11.928867530786668,
+     "t_snr20_s_derated": 2.811004622177096,
+     "train_decay_muscle_ms": 35.81694808680777,
+     "train_decay_fluid_ms": 89.23221487715318,
+     "fluid_over_muscle": 2.4913405424964035,
+     "depth_shift_per_K_mm": 0.05324352598678534,
+     "larmor_shift_per_K_kHz": -3.7174192507179744,
+     "receive_resonance_offset_kHz": {
+      "transmit_branch_open": 75.9520548303281,
+      "series_capacitor_grounded": -4.838768332810141
+     },
+     "tank_input_impedance_at_f0_ohm": [
+      49.99999999999984,
+      -3.126388037344441e-13
+     ],
+     "receive_snr_factor": {
+      "series_capacitor_grounded": 0.9968655066018222,
+      "at_the_receive_tolerance": 0.9841115575480452,
+      "transmit_branch_open": 0.6259960747005282
+     },
+     "tank_resistance_ohm": 767.0348191115595,
+     "receiver_one_device_K": 15.108509466476221,
+     "receiver_two_devices_with_losses_K": 18.796904737041277,
+     "receiver_one_device_with_losses_K": 26.351159470279388,
+     "snr_bandwidth_one_device_kHz": 87.46028861402414,
+     "snr_bandwidth_two_devices_kHz": 123.68752632701812,
+     "sar_10g_W_per_kg_per_W": 0.21932379907003077,
+     "body_current_unscreened_single_ended_mA": 59.55387718907458,
+     "body_current_unscreened_balanced_mA": 3.190386277986139,
+     "p_peak_at_rated_tank_voltage_W": 234.66992047178542,
+     "p_peak_at_rated_coil_current_W": 148.55631252733295,
+     "Q_with_switched_bank": 74.10207170424208
+    },
+    {
+     "depth_mm": 15,
+     "b0_mT": 64.55495131048728,
+     "grad_T_per_m": 1.6252755121654028,
+     "f0_MHz": 2.7485870489432727,
+     "C_parallel_nF": 6.518659533088343,
+     "C_series_pF": 338.6832503649402,
+     "C_series_each_balanced_pF": 677.3665007298804,
+     "b1p_uT_per_A": 33.02692334814491,
+     "R_total_mohm": 113.21760777526019,
+     "Q": 74.86117068035352,
+     "L_uH": 0.4907736356723024,
+     "coil_bandwidth_kHz": 36.7157903618599,
+     "R_terms_mohm": {
+      "skin": 60.713030705328116,
+      "proximity_and_curvature": 15.176864875051299,
+      "foil": 22.230084160949087,
+      "capacitors_and_joints": 14.237801329842537,
+      "tissue": 0.8598267040891537
+     },
+     "t180_us": 17.365596748300522,
+     "t_acq_us": 25.59140573433764,
+     "te_us": 409.7395535829939,
+     "t_dead_us": 183.39127555017785,
+     "n_echo": 138,
+     "tr_ms": 348.1119275041141,
+     "shortest_allowed_pulse_us": 13.004345666263339,
+     "t180_over_shortest_allowed": 1.3353687447228817,
+     "acquisition_after_midpoint_us": 21.465266644677712,
+     "duty_fraction": 0.006909085726777339,
+     "slice_fwhm_mm": 0.722920754716981,
+     "slice_fwhm_rectangular_pulses_mm": 0.8807999999999993,
+     "slice_bw_kHz": 50.02621245559702,
+     "p_peak_W": 94.93108441446199,
+     "i_peak_A": 40.95078503310502,
+     "tank_voltage_V": 347.08258254277666,
+     "p_avg_W": 0.6535191772494776,
+     "p_avg_with_excitation_W": 0.6558870003554539,
+     "g_te_mT_s_per_m": 0.665939662804024,
+     "tank_factor": 0.8655912521462522,
+     "snr_rt_s_rectangular_pulses": 7.1898632510588305,
+     "t180_rectangular_optimum_us": 17.365596748300522,
+     "snr_rt_s_rectangular_optimum": 7.1898632510588305,
+     "snr_rt_s": 6.223482734244337,
+     "snr_rt_s_derated": 4.879210463647561,
+     "t_snr20_s_derated": 16.801996422626583,
+     "train_decay_muscle_ms": 34.92578458974508,
+     "train_decay_fluid_ms": 80.84732531666053,
+     "fluid_over_muscle": 2.314832043612814,
+     "depth_shift_per_K_mm": 0.04766326754617411,
+     "larmor_shift_per_K_kHz": -3.298304458731927,
+     "receive_resonance_offset_kHz": {
+      "transmit_branch_open": 65.2592428961168,
+      "series_capacitor_grounded": -5.108368023999035
+     },
+     "tank_input_impedance_at_f0_ohm": [
+      49.99999999999994,
+      -8.526512829121202e-14
+     ],
+     "receive_snr_factor": {
+      "series_capacitor_grounded": 0.9961507565058052,
+      "at_the_receive_tolerance": 0.9825175148513794,
+      "transmit_branch_open": 0.6646486916640264
+     },
+     "tank_resistance_ohm": 634.4935373255425,
+     "receiver_one_device_K": 18.264571889119146,
+     "receiver_two_devices_with_losses_K": 20.37493594836274,
+     "receiver_one_device_with_losses_K": 29.507221892922313,
+     "snr_bandwidth_one_device_kHz": 75.74021657795154,
+     "snr_bandwidth_two_devices_kHz": 107.11284150161461,
+     "sar_10g_W_per_kg_per_W": 0.18123884258197298,
+     "body_current_unscreened_single_ended_mA": 65.84879033635443,
+     "body_current_unscreened_balanced_mA": 3.527613768018987,
+     "p_peak_at_rated_tank_voltage_W": 283.6908327840801,
+     "p_peak_at_rated_coil_current_W": 141.52200971907524,
+     "Q_with_switched_bank": 68.7856452719318
+    },
+    {
+     "depth_mm": 20,
+     "b0_mT": 56.636239984726444,
+     "grad_T_per_m": 1.5320705502858827,
+     "f0_MHz": 2.411428288035482,
+     "C_parallel_nF": 8.477806885684867,
+     "C_series_pF": 432.9462604301955,
+     "C_series_each_balanced_pF": 865.892520860391,
+     "b1p_uT_per_A": 18.574018320004974,
+     "R_total_mohm": 107.5606618302731,
+     "Q": 69.17377793815112,
+     "L_uH": 0.4910669902235414,
+     "coil_bandwidth_kHz": 34.860439315481095,
+     "R_terms_mohm": {
+      "skin": 57.02358355712892,
+      "proximity_and_curvature": 14.172720249450203,
+      "foil": 21.98234820852609,
+      "capacitors_and_joints": 13.720188668163939,
+      "tissue": 0.6618211470039416
+     },
+     "t180_us": 29.543295790240403,
+     "t_acq_us": 43.537488532985996,
+     "te_us": 458.31988335251845,
+     "t_dead_us": 192.61954951464605,
+     "n_echo": 122,
+     "tr_ms": 358.68857903691287,
+     "shortest_allowed_pulse_us": 13.696466213598452,
+     "t180_over_shortest_allowed": 2.157001326437656,
+     "acquisition_after_midpoint_us": 30.8997217422253,
+     "duty_fraction": 0.010089682096992585,
+     "slice_fwhm_mm": 0.5040339622641515,
+     "slice_fwhm_rectangular_pulses_mm": 0.5508000000000006,
+     "slice_bw_kHz": 32.87899264708472,
+     "p_peak_W": 98.52217022233808,
+     "i_peak_A": 42.801131456699466,
+     "tank_voltage_V": 318.4565684596169,
+     "p_avg_W": 0.99,
+     "p_avg_with_excitation_W": 0.9940573770491804,
+     "g_te_mT_s_per_m": 0.7021783958948545,
+     "tank_factor": 0.9282054924696805,
+     "snr_rt_s_rectangular_pulses": 2.5809184364204536,
+     "t180_rectangular_optimum_us": 29.543295790240403,
+     "snr_rt_s_rectangular_optimum": 2.5809184364204536,
+     "snr_rt_s": 2.395622668301725,
+     "snr_rt_s_derated": 1.8781681719485526,
+     "t_snr20_s_derated": 113.39425137850553,
+     "train_decay_muscle_ms": 34.05912592011851,
+     "train_decay_fluid_ms": 73.79765738556668,
+     "fluid_over_muscle": 2.166751359346391,
+     "depth_shift_per_K_mm": 0.04436054721434976,
+     "larmor_shift_per_K_kHz": -2.8937139456425784,
+     "receive_resonance_offset_kHz": {
+      "transmit_branch_open": 55.224383900490125,
+      "series_capacitor_grounded": -5.445287378039676
+     },
+     "tank_input_impedance_at_f0_ohm": [
+      49.999999999999964,
+      -5.684341886080802e-14
+     ],
+     "receive_snr_factor": {
+      "series_capacitor_grounded": 0.9951555877655002,
+      "at_the_receive_tolerance": 0.9806621548749687,
+      "transmit_branch_open": 0.7064323808639359
+     },
+     "tank_resistance_ohm": 514.6790096391969,
+     "receiver_one_device_K": 22.51646678536178,
+     "receiver_two_devices_with_losses_K": 22.500883396484056,
+     "receiver_one_device_with_losses_K": 33.75911678916495,
+     "snr_bandwidth_one_device_kHz": 64.76809803509849,
+     "snr_bandwidth_two_devices_kHz": 91.5959226503465,
+     "sar_10g_W_per_kg_per_W": 0.14683902742345353,
+     "body_current_unscreened_single_ended_mA": 53.006612114760394,
+     "body_current_unscreened_balanced_mA": 2.8396399347193078,
+     "p_peak_at_rated_tank_voltage_W": 349.7325451958582,
+     "p_peak_at_rated_coil_current_W": 134.45082728784138,
+     "Q_with_switched_bank": 63.28968568644025
+    }
+   ],
+   "B_slice_at_10mm": {
+    "fraction_within_pm1mm": 0.631425713238006,
+    "z10_mm": 8.450000000000001,
+    "z90_mm": 11.430000000000003,
+    "extent_10_90_mm": 2.980000000000002,
+    "r80_mm": 14.983324063771699
+   },
+   "B_one_frequency_passive_jfet_22K_snr_rt_s": [
+    40.69963804959035,
+    16.798588064617174,
+    6.835982054191611,
+    2.6093854036573942
+   ],
+   "B_one_frequency_passive_panel_grid_snr_rt_s": [
+    45.00696915257243,
+    16.11363166807059,
+    7.1898632510588305,
+    2.300081393605502
+   ],
+   "B_one_frequency_passive_rectangular_pulses": [
+    {
+     "depth_mm": 5,
+     "t180_us": 12.185505725428415,
+     "snr_rt_s": 45.00696915257243,
+     "snr_rt_s_derated_0p7": 31.5048784068007
+    },
+    {
+     "depth_mm": 10,
+     "t180_us": 13.313894048753825,
+     "snr_rt_s": 18.401391597784073,
+     "snr_rt_s_derated_0p7": 12.88097411844885
+    },
+    {
+     "depth_mm": 15,
+     "t180_us": 17.365596748300522,
+     "snr_rt_s": 7.1898632510588305,
+     "snr_rt_s_derated_0p7": 5.032904275741181
+    },
+    {
+     "depth_mm": 20,
+     "t180_us": 29.543295790240403,
+     "snr_rt_s": 2.5809184364204536,
+     "snr_rt_s_derated_0p7": 1.8066429054943174
+    }
+   ],
+   "C_static_field": {
+    "dipole_moment_Am2": 132.3601735969348,
+    "d_0p5mT_m": {
+     "along_b0": 0.3766351895030667,
+     "across": 0.3002881238834913,
+     "normal": 0.2933000609625675
+    },
+    "d_3mT_m": {
+     "along_b0": 0.2085164422609425,
+     "across": 0.16733651539849645,
+     "normal": 0.1552946487341473
+    },
+    "largest_B_on_skin_plane_mT": 228.7465734403749,
+    "torque_in_1p5T_scanner_Nm": 198.54026039540219,
+    "maser_module_distance_m_for_2p3uT_swing": {
+     "shield_factor_1.0": 2.844656474719822,
+     "shield_factor_4.1": 1.7773319263608671,
+     "shield_factor_6.2": 1.5484574098417692
+    },
+    "swing_uT_on_head_reversal": {
+     "at_2.0_m_factor_4.1": 1.614148458499205,
+     "at_3.0_m_no_can": 1.9608914606953303,
+     "at_3.2_m_no_can": 1.6157247753532076
+    }
+   },
+   "D_head_mass_g": {
+    "magnet": 860.7199999999999,
+    "tray and lid (2 mm floor and rim, 0.3 mm skin)": 57.5,
+    "joint film and adhesive": 2.5,
+    "RF coil": 3.0,
+    "former, cast": 17.4,
+    "electrostatic screen": 2.1,
+    "RF foil and 0.6 mm gradient board": 14.5,
+    "front-end board with can and one capacitor card": 38.2,
+    "housing": 186.6,
+    "solid front between cover and foil": 49.7,
+    "conductive lining of the housing": 11.0,
+    "fasteners": 20.0,
+    "strain relief, wiring, sensors, reference coil": 50.0,
+    "tether carried by the hand, 0.4 m": 150.00000000000003,
+    "end spacers": 7.4,
+    "total": 1470.62,
+    "total_with_solid_spacers": 1488.02,
+    "end_spacers_solid": 24.8
+   },
+   "E_assembly": {
+    "largest_force_on_a_cube_N": 109.04793011543906,
+    "largest_force_on_a_cube_vector_N": [
+     -105.00491213228909,
+     29.418013028617832,
+     -4.762809872995016e-13
+    ],
+    "sideways_force_on_each_chain_N": [
+     -86.60112415016378,
+     -20.205430302151917,
+     -8.291421763141129,
+     -2.3649198130902973,
+     2.3649198130600952,
+     8.291421763177055,
+     20.205430302179998,
+     86.60112415022813
+    ],
+    "largest_chain_force_N": 86.60112415022813,
+    "sum_of_all_forces_N": 1.0126242045602286e-10,
+    "chain_insertion_centre_outwards": {
+     "push": 25.888294335678363,
+     "lateral": 86.60112415022799,
+     "displacement_of_largest_push_mm": 10.5,
+     "push_at_9_mm": 25.42763122909251
+    },
+    "pull_to_take_end_cube_off_a_chain_N": 115.91546203638666,
+    "end_cube_against_its_gap_N": {
+     "gap_0.05_mm": 115.91546203638666,
+     "gap_0.1_mm": 113.0365077229907,
+     "gap_0.5_mm": 97.02053679201082,
+     "gap_1_mm": 83.36102866522884
+    },
+    "method": "closed form of Akoun and Yonnet for rigid polarisation; recoil permeability is not in it"
+   }
+  },
+  "8x8x1": {
+   "cubes": 64,
+   "magnet_mass_kg": 0.98368,
+   "outline_mm": [
+    101.95,
+    101.95,
+    12.7
+   ],
+   "A_axis": {
+    "b0_mT": [
+     68.96928095432222,
+     63.33201573863603,
+     57.33759761478053,
+     51.341887559833815
+    ],
+    "grad_T_per_m": [
+     1.06131669965287,
+     1.176953244588913,
+     1.209051833007263,
+     1.1808685221671722
+    ],
+    "f0_MHz": [
+     2.9365380742713634,
+     2.696517535974152,
+     2.441290327422243,
+     2.1860081117021255
+    ],
+    "kHz_per_mm": [
+     45.188188919278055,
+     50.11170142054332,
+     51.47837837753926,
+     50.27840406729867
+    ]
+   },
+   "A_axis_profile": {
+    "z_mm": [
+     1.0,
+     2.0,
+     3.0,
+     4.0,
+     5.0,
+     6.0,
+     7.0,
+     8.0,
+     9.0,
+     10.0,
+     11.0,
+     12.0,
+     13.0,
+     14.0,
+     15.0,
+     16.0,
+     17.0,
+     18.0,
+     19.0,
+     20.0,
+     21.0,
+     22.0,
+     23.0,
+     24.0,
+     25.0
+    ],
+    "b0_mT": [
+     72.86783812021531,
+     71.97102635924068,
+     71.0157701032899,
+     70.01261894041491,
+     68.96928095432222,
+     67.89179030603832,
+     66.78515969424384,
+     65.65375284322282,
+     64.50149893263942,
+     63.33201573863603,
+     62.14867947938089,
+     60.95466353355472,
+     59.75295916529111,
+     58.54638609657059,
+     57.33759761478053,
+     56.129083003709376,
+     54.923168934295965,
+     53.7220207502746,
+     52.52764415670547,
+     51.341887559833815,
+     50.16644515024365,
+     49.00286072840197,
+     47.8525322183379,
+     46.716716786355256,
+     45.59653646818912
+    ]
+   },
+   "A_gradient_5_to_20mm": {
+    "min_T_per_m": 1.06131669965287,
+    "max_T_per_m": 1.2090685028464525,
+    "depth_of_max_mm": 14.9,
+    "min_kHz_per_mm": 45.188188919278055,
+    "max_kHz_per_mm": 51.47908813725828
+   },
+   "A_sensitivity": {
+    "touching_cubes": {
+     "b0_mT": [
+      69.72437916120057,
+      63.97473494386238,
+      57.881088885257306,
+      51.793935831416114
+     ],
+     "grad_T_per_m": [
+      1.0880251338835079,
+      1.1974945705295337,
+      1.2282087359507392,
+      1.198189020115356
+     ],
+     "b0_rel_change": [
+      0.010948326507542516,
+      0.010148409106047973,
+      0.009478793899392102,
+      0.008804667943995703
+     ],
+     "grad_rel_change": [
+      0.025165376404021167,
+      0.017452966831996264,
+      0.015844567139712495,
+      0.014667592219662628
+     ],
+     "b0_rel_change_at_10mm": 0.010148409106047973,
+     "grad_rel_change_at_10mm": 0.017452966831996264
+    },
+    "joint_0p10_mm": {
+     "b0_mT": [
+      68.22388642620318,
+      62.69742541762306,
+      56.80046877842449,
+      50.89464643587292
+     ],
+     "grad_T_per_m": [
+      1.034838812718486,
+      1.1567697234252106,
+      1.1902325632521387,
+      1.1638303434853559
+     ],
+     "b0_rel_change": [
+      -0.010807630843834626,
+      -0.01002005563239694,
+      -0.009367829464441702,
+      -0.008711037813708633
+     ],
+     "grad_rel_change": [
+      -0.024948148788240365,
+      -0.017148957493848593,
+      -0.015565312620481664,
+      -0.014428514573787798
+     ],
+     "b0_rel_change_at_10mm": -0.01002005563239694,
+     "grad_rel_change_at_10mm": -0.017148957493848593
+    },
+    "joint_along_b0_0p10_mm": {
+     "b0_mT": [
+      68.34801670256289,
+      62.80752726795941,
+      56.89601704408363,
+      50.97614943118428
+     ],
+     "grad_T_per_m": [
+      1.0374836740892346,
+      1.1596717829011338,
+      1.1931188985876,
+      1.1665414911578298
+     ],
+     "b0_rel_change": [
+      -0.009007840058108951,
+      -0.008281569196236016,
+      -0.007701413890125575,
+      -0.007123581660750222
+     ],
+     "grad_rel_change": [
+      -0.02245609210844468,
+      -0.01468321852820531,
+      -0.013178040828930593,
+      -0.012132621659733056
+     ],
+     "b0_rel_change_at_10mm": -0.008281569196236016,
+     "grad_rel_change_at_10mm": -0.01468321852820531
+    },
+    "joint_between_chains_0p15_mm": {
+     "b0_mT": [
+      68.71792643373658,
+      63.10930396013283,
+      57.14445123704128,
+      51.17723749314309
+     ],
+     "grad_T_per_m": [
+      1.0558673334912227,
+      1.1710514100833624,
+      1.2031926744645454,
+      1.1753707266996816
+     ],
+     "b0_rel_change": [
+      -0.00364444165732436,
+      -0.003516574925110705,
+      -0.0033685816248684164,
+      -0.003206934425596275
+     ],
+     "grad_rel_change": [
+      -0.005134533512409223,
+      -0.005014502090617823,
+      -0.004846077217503741,
+      -0.004655721923555789
+     ],
+     "b0_rel_change_at_10mm": -0.003516574925110705,
+     "grad_rel_change_at_10mm": -0.005014502090617823
+    },
+    "joint_between_chains_0p25_mm": {
+     "b0_mT": [
+      68.4673393209704,
+      62.887187582284895,
+      56.95173636535553,
+      51.01287615283909
+     ],
+     "grad_T_per_m": [
+      1.0504518437585986,
+      1.1651837423014288,
+      1.1973644823781715,
+      1.1698988905253087
+     ],
+     "b0_rel_change": [
+      -0.007277756508499045,
+      -0.007023748591658441,
+      -0.006729637541101563,
+      -0.006408245248312849
+     ],
+     "grad_rel_change": [
+      -0.010237147778627276,
+      -0.009999974375868304,
+      -0.009666542252387722,
+      -0.009289460626600188
+     ],
+     "b0_rel_change_at_10mm": -0.007023748591658441,
+     "grad_rel_change_at_10mm": -0.009999974375868304
+    },
+    "br_1p42_T": {
+     "b0_mT": [
+      67.54233031388793,
+      62.021698171629765,
+      56.15130249171609,
+      50.27964161031999
+     ],
+     "grad_T_per_m": [
+      1.0393584231077613,
+      1.1526024878041885,
+      1.1840369674977202,
+      1.1564367596396397
+     ],
+     "b0_rel_change": [
+      -0.02068965517241428,
+      -0.020689655172413834,
+      -0.020689655172414168,
+      -0.020689655172414168
+     ],
+     "grad_rel_change": [
+      -0.02068965517294763,
+      -0.020689655172521082,
+      -0.02068965517162613,
+      -0.020689655172359545
+     ],
+     "b0_rel_change_at_10mm": -0.020689655172413834,
+     "grad_rel_change_at_10mm": -0.020689655172521082
+    },
+    "br_1p48_T": {
+     "b0_mT": [
+      70.3962315947564,
+      64.64233330564223,
+      58.523892737844946,
+      52.404133509347595
+     ],
+     "grad_T_per_m": [
+      1.0832749761972849,
+      1.2013040013722498,
+      1.2340666985187487,
+      1.2053002846944965
+     ],
+     "b0_rel_change": [
+      0.020689655172412946,
+      0.020689655172412724,
+      0.020689655172413612,
+      0.02068965517241339
+     ],
+     "grad_rel_change": [
+      0.02068965517229393,
+      0.020689655171342025,
+      0.02068965517323318,
+      0.02068965517218313
+     ],
+     "b0_rel_change_at_10mm": 0.020689655172412724,
+     "grad_rel_change_at_10mm": 0.020689655171342025
+    },
+    "face_6p0_mm": {
+     "b0_mT": [
+      70.01261894041491,
+      64.50149893263942,
+      58.54638609657059,
+      52.52764415670547
+     ],
+     "grad_T_per_m": [
+      1.0243589128056119,
+      1.1614482423490113,
+      1.208108196602206,
+      1.1903609585551393
+     ],
+     "b0_rel_change": [
+      0.01512757522850916,
+      0.01846590828294037,
+      0.021081952018834782,
+      0.023095305864822002
+     ],
+     "grad_rel_change": [
+      -0.03482258110076486,
+      -0.013173847229009716,
+      -0.000780476385954354,
+      0.00803852097822566
+     ],
+     "b0_rel_change_at_10mm": 0.01846590828294037,
+     "grad_rel_change_at_10mm": -0.013173847229009716
+    },
+    "face_8p0_mm": {
+     "b0_mT": [
+      67.89179030603832,
+      62.14867947938089,
+      56.129083003709376,
+      50.16644515024366
+     ],
+     "grad_T_per_m": [
+      1.0928309082228194,
+      1.1891880605736926,
+      1.2075876920400463,
+      1.1697577858733876
+     ],
+     "b0_rel_change": [
+      -0.015622761806049712,
+      -0.01868464544281423,
+      -0.021077175559228944,
+      -0.022894413615399123
+     ],
+     "grad_rel_change": [
+      0.029693501082435514,
+      0.010395328821284577,
+      -0.00121098279432319,
+      -0.009408952889517042
+     ],
+     "b0_rel_change_at_10mm": -0.01868464544281423,
+     "grad_rel_change_at_10mm": 0.010395328821284577
+    }
+   },
+   "A_offaxis_10mm_kHz": {
+    "x_10mm": 114.90445554276204,
+    "y_10mm": -38.54623268924502
+   },
+   "A_offaxis_warp_at_10mm_mm": {
+    "x_10mm": 2.292966558418567,
+    "y_10mm": -0.7692062252239349
+   },
+   "A_depth_of_2p5_MHz_mm": 13.859020696658087,
+   "B_one_frequency_passive": [
+    {
+     "depth_mm": 5,
+     "b0_mT": 68.96928095432222,
+     "grad_T_per_m": 1.06131669965287,
+     "f0_MHz": 2.9365380742713634,
+     "C_parallel_nF": 5.707799546291545,
+     "C_series_pF": 299.50593467815844,
+     "C_series_each_balanced_pF": 599.0118693563169,
+     "b1p_uT_per_A": 106.28886163450635,
+     "R_total_mohm": 116.27203943595488,
+     "Q": 77.85677140850936,
+     "L_uH": 0.4906323452167399,
+     "coil_bandwidth_kHz": 37.71718273370907,
+     "R_terms_mohm": {
+      "skin": 62.67189497921011,
+      "proximity_and_curvature": 15.711329291738338,
+      "foil": 22.38109359778636,
+      "capacitors_and_joints": 14.526282797783162,
+      "tissue": 0.9814387694369151
+     },
+     "t180_us": 13.313894048753825,
+     "t_acq_us": 19.620475440268677,
+     "te_us": 390.5098330978745,
+     "t_dead_us": 178.787731804426,
+     "n_echo": 159,
+     "tr_ms": 490.3586634126042,
+     "shortest_allowed_pulse_us": 12.65907988533195,
+     "t180_over_shortest_allowed": 1.0517268371282344,
+     "acquisition_after_midpoint_us": 18.24962431035564,
+     "duty_fraction": 0.004330638488157791,
+     "slice_fwhm_mm": 1.318212264150943,
+     "slice_fwhm_rectangular_pulses_mm": 1.7466312499999992,
+     "slice_bw_kHz": 59.56762482816209,
+     "p_peak_W": 16.0139959417741,
+     "i_peak_A": 16.596908886486737,
+     "tank_voltage_V": 150.2446063785588,
+     "p_avg_W": 0.06913342646250334,
+     "p_avg_with_excitation_W": 0.06935082717464958,
+     "g_te_mT_s_per_m": 0.41445460724542926,
+     "tank_factor": 0.8225530530038921,
+     "snr_rt_s_rectangular_pulses": 44.85499964685963,
+     "t180_rectangular_optimum_us": 13.313894048753825,
+     "snr_rt_s_rectangular_optimum": 44.85499964685963,
+     "snr_rt_s": 36.8956169020129,
+     "snr_rt_s_derated": 28.92616365117811,
+     "t_snr20_s_derated": 0.47805549384253393,
+     "train_decay_muscle_ms": 40.2859654808571,
+     "train_decay_fluid_ms": 169.67221922615346,
+     "fluid_over_muscle": 4.2116954924855285,
+     "depth_shift_per_K_mm": 0.0779815649487626,
+     "larmor_shift_per_K_kHz": -3.5238456891256353,
+     "receive_resonance_offset_kHz": {
+      "transmit_branch_open": 70.97613150205743,
+      "series_capacitor_grounded": -4.955138040158432
+     },
+     "tank_input_impedance_at_f0_ohm": [
+      50.000000000000036,
+      8.526512829121202e-14
+     ],
+     "receive_snr_factor": {
+      "series_capacitor_grounded": 0.9965658333452884,
+      "at_the_receive_tolerance": 0.9834108484240327,
+      "transmit_branch_open": 0.643294231551959
+     },
+     "tank_resistance_ohm": 704.8035302345437,
+     "receiver_one_device_K": 16.442529483084996,
+     "receiver_two_devices_with_losses_K": 19.463914745345665,
+     "receiver_one_device_with_losses_K": 27.685179486888163,
+     "snr_bandwidth_one_device_kHz": 82.0036797534346,
+     "snr_bandwidth_two_devices_kHz": 115.9707160718072,
+     "sar_10g_W_per_kg_per_W": 0.20143839145646295,
+     "body_current_unscreened_single_ended_mA": 30.453696240570135,
+     "body_current_unscreened_balanced_mA": 1.6314480128876858,
+     "p_peak_at_rated_tank_voltage_W": 255.39032124328295,
+     "p_peak_at_rated_coil_current_W": 145.34004929494358,
+     "Q_with_switched_bank": 71.69097478747685
+    },
+    {
+     "depth_mm": 10,
+     "b0_mT": 63.33201573863603,
+     "grad_T_per_m": 1.176953244588913,
+     "f0_MHz": 2.696517535974152,
+     "C_parallel_nF": 6.773893443931813,
+     "C_series_pF": 350.98783625497583,
+     "C_series_each_balanced_pF": 701.9756725099517,
+     "b1p_uT_per_A": 60.4740139334023,
+     "R_total_mohm": 112.35968606283618,
+     "Q": 74.01005558301281,
+     "L_uH": 0.4908153427344305,
+     "coil_bandwidth_kHz": 36.43447521735237,
+     "R_terms_mohm": {
+      "skin": 60.15861623389377,
+      "proximity_and_curvature": 15.025770722639514,
+      "foil": 22.189867812363232,
+      "capacitors_and_joints": 14.157873305400189,
+      "tissue": 0.8275579885394784
+     },
+     "t180_us": 13.313894048753825,
+     "t_acq_us": 19.620475440268677,
+     "te_us": 402.3944720812966,
+     "t_dead_us": 184.73005129613705,
+     "n_echo": 151,
+     "tr_ms": 473.95223610357874,
+     "shortest_allowed_pulse_us": 13.10475384721028,
+     "t180_over_shortest_allowed": 1.0159591094943052,
+     "acquisition_after_midpoint_us": 18.54674028494119,
+     "duty_fraction": 0.0042558190356240715,
+     "slice_fwhm_mm": 1.1689018867924543,
+     "slice_fwhm_rectangular_pulses_mm": 1.568400000000001,
+     "slice_bw_kHz": 58.575662340853206,
+     "p_peak_W": 47.80494922299653,
+     "i_peak_A": 29.17065426050595,
+     "tank_voltage_V": 242.57576930163188,
+     "p_avg_W": 0.2027777633527451,
+     "p_avg_with_excitation_W": 0.20344921290027076,
+     "g_te_mT_s_per_m": 0.47359947952072484,
+     "tank_factor": 0.8156903532350266,
+     "snr_rt_s_rectangular_pulses": 19.682017631843454,
+     "t180_rectangular_optimum_us": 13.313894048753825,
+     "snr_rt_s_rectangular_optimum": 19.682017631843454,
+     "snr_rt_s": 16.05443191449641,
+     "snr_rt_s_derated": 12.586674620965185,
+     "t_snr20_s_derated": 2.524863944641954,
+     "train_decay_muscle_ms": 39.09524826129476,
+     "train_decay_fluid_ms": 139.94871454656226,
+     "fluid_over_muscle": 3.5796860429484694,
+     "depth_shift_per_K_mm": 0.06457216481263707,
+     "larmor_shift_per_K_kHz": -3.2358210431689822,
+     "receive_resonance_offset_kHz": {
+      "transmit_branch_open": 63.69094650832331,
+      "series_capacitor_grounded": -5.154704091787338
+     },
+     "tank_input_impedance_at_f0_ohm": [
+      49.99999999999948,
+      -8.242295734817162e-13
+     ],
+     "receive_snr_factor": {
+      "series_capacitor_grounded": 0.9960206322446788,
+      "at_the_receive_tolerance": 0.982253675526158,
+      "transmit_branch_open": 0.67080332394568
+     },
+     "tank_resistance_ohm": 615.4488688795861,
+     "receiver_one_device_K": 18.82975729041633,
+     "receiver_two_devices_with_losses_K": 20.657528649011333,
+     "receiver_one_device_with_losses_K": 30.0724072942195,
+     "snr_bandwidth_one_device_kHz": 74.02332129014228,
+     "snr_bandwidth_two_devices_kHz": 104.68478490042028,
+     "sar_10g_W_per_kg_per_W": 0.17576898442966735,
+     "body_current_unscreened_single_ended_mA": 45.149833331843226,
+     "body_current_unscreened_balanced_mA": 2.418741071348745,
+     "p_peak_at_rated_tank_voltage_W": 292.4694626991302,
+     "p_peak_at_rated_coil_current_W": 140.44960757854523,
+     "Q_with_switched_bank": 67.96149024548768
+    },
+    {
+     "depth_mm": 15,
+     "b0_mT": 57.33759761478053,
+     "grad_T_per_m": 1.209051833007263,
+     "f0_MHz": 2.441290327422243,
+     "C_parallel_nF": 8.270870274034449,
+     "C_series_pF": 423.0026576233363,
+     "C_series_each_balanced_pF": 846.0053152466726,
+     "b1p_uT_per_A": 33.02692334814491,
+     "R_total_mohm": 108.07201695625636,
+     "Q": 69.6950068104934,
+     "L_uH": 0.49103858872511,
+     "coil_bandwidth_kHz": 35.02819555008176,
+     "R_terms_mohm": {
+      "skin": 57.3603405427076,
+      "proximity_and_curvature": 14.264251899231354,
+      "foil": 22.00307050796995,
+      "capacitors_and_joints": 13.766039978895021,
+      "tissue": 0.6783140274524294
+     },
+     "t180_us": 17.365596748300522,
+     "t_acq_us": 25.59140573433764,
+     "te_us": 426.4469067555378,
+     "t_dead_us": 191.74495213644977,
+     "n_echo": 141,
+     "tr_ms": 456.4073659797364,
+     "shortest_allowed_pulse_us": 13.630871410233734,
+     "t180_over_shortest_allowed": 1.2739902113127444,
+     "acquisition_after_midpoint_us": 21.88295047399131,
+     "duty_fraction": 0.005383856885415868,
+     "slice_fwhm_mm": 0.9455849056603783,
+     "slice_fwhm_rectangular_pulses_mm": 1.1792000000000018,
+     "slice_bw_kHz": 48.67717756167471,
+     "p_peak_W": 90.61659194284246,
+     "i_peak_A": 40.95078503310502,
+     "tank_voltage_V": 308.4445872036188,
+     "p_avg_W": 0.4861428516429635,
+     "p_avg_with_excitation_W": 0.4878667624643924,
+     "g_te_mT_s_per_m": 0.5155964142930604,
+     "tank_factor": 0.8577322951558295,
+     "snr_rt_s_rectangular_pulses": 7.880584262483984,
+     "t180_rectangular_optimum_us": 17.365596748300522,
+     "snr_rt_s_rectangular_optimum": 7.880584262483984,
+     "snr_rt_s": 6.759431626629297,
+     "snr_rt_s_derated": 5.299394395277369,
+     "t_snr20_s_derated": 14.243197853463574,
+     "train_decay_muscle_ms": 38.1880359901128,
+     "train_decay_fluid_ms": 122.91747392022566,
+     "fluid_over_muscle": 3.21874301029909,
+     "depth_shift_per_K_mm": 0.05690832705376934,
+     "larmor_shift_per_K_kHz": -2.9295483929066912,
+     "receive_resonance_offset_kHz": {
+      "transmit_branch_open": 56.101669400006536,
+      "series_capacitor_grounded": -5.4115253797564655
+     },
+     "tank_input_impedance_at_f0_ohm": [
+      49.99999999999974,
+      -3.694822225952521e-13
+     ],
+     "receive_snr_factor": {
+      "series_capacitor_grounded": 0.995260442971138,
+      "at_the_receive_tolerance": 0.9808416599895412,
+      "transmit_branch_open": 0.7025431768287508
+     },
+     "tank_resistance_ohm": 524.948363955358,
+     "receiver_one_device_K": 22.075986175755354,
+     "receiver_two_devices_with_losses_K": 22.280643091680844,
+     "receiver_one_device_with_losses_K": 33.318636179558524,
+     "snr_bandwidth_one_device_kHz": 65.7258359564119,
+     "snr_bandwidth_two_devices_kHz": 92.95036860786693,
+     "sar_10g_W_per_kg_per_W": 0.14978622193836474,
+     "body_current_unscreened_single_ended_mA": 51.97590607431723,
+     "body_current_unscreened_balanced_mA": 2.784423539695566,
+     "p_peak_at_rated_tank_voltage_W": 342.8908676726676,
+     "p_peak_at_rated_coil_current_W": 135.09002119532045,
+     "Q_with_switched_bank": 63.792252829733144
+    },
+    {
+     "depth_mm": 20,
+     "b0_mT": 51.341887559833815,
+     "grad_T_per_m": 1.1808685221671722,
+     "f0_MHz": 2.1860081117021255,
+     "C_parallel_nF": 10.324334571194193,
+     "C_series_pF": 521.6900757739983,
+     "C_series_each_balanced_pF": 1043.3801515479965,
+     "b1p_uT_per_A": 18.574018320004974,
+     "R_total_mohm": 103.62624340376941,
+     "Q": 65.1191127331984,
+     "L_uH": 0.4912998048896926,
+     "coil_bandwidth_kHz": 33.56937802052815,
+     "R_terms_mohm": {
+      "skin": 54.411294765608474,
+      "proximity_and_curvature": 13.463353916961566,
+      "foil": 21.833699742020354,
+      "capacitors_and_joints": 13.37402451316396,
+      "tissue": 0.543870466015069
+     },
+     "t180_us": 29.543295790240403,
+     "t_acq_us": 43.537488532985996,
+     "te_us": 472.36679431619046,
+     "t_dead_us": 199.643004996482,
+     "n_echo": 128,
+     "tr_ms": 362.56341295649014,
+     "shortest_allowed_pulse_us": 14.22322537473615,
+     "t180_over_shortest_allowed": 2.077116477582951,
+     "acquisition_after_midpoint_us": 31.250894516317096,
+     "duty_fraction": 0.010470757316876519,
+     "slice_fwhm_mm": 0.6462792452830207,
+     "slice_fwhm_rectangular_pulses_mm": 0.7136000000000017,
+     "slice_bw_kHz": 32.49388903464854,
+     "p_peak_W": 94.91836716510548,
+     "i_peak_A": 42.801131456699466,
+     "tank_voltage_V": 288.8241334521141,
+     "p_avg_W": 0.99,
+     "p_avg_with_excitation_W": 0.9938671875,
+     "g_te_mT_s_per_m": 0.5578030783250044,
+     "tank_factor": 0.9243655992578822,
+     "snr_rt_s_rectangular_pulses": 2.883574788889787,
+     "t180_rectangular_optimum_us": 29.543295790240403,
+     "snr_rt_s_rectangular_optimum": 2.883574788889787,
+     "snr_rt_s": 2.665477337737029,
+     "snr_rt_s_derated": 2.089734232785831,
+     "t_snr20_s_derated": 91.59628865742405,
+     "train_decay_muscle_ms": 37.2427717082737,
+     "train_decay_fluid_ms": 108.5158032635595,
+     "fluid_over_muscle": 2.9137413325080765,
+     "depth_shift_per_K_mm": 0.05217368734559137,
+     "larmor_shift_per_K_kHz": -2.6232097340425504,
+     "receive_resonance_offset_kHz": {
+      "transmit_branch_open": 48.674248657585125,
+      "series_capacitor_grounded": -5.7317697757883
+     },
+     "tank_input_impedance_at_f0_ohm": [
+      49.99999999999991,
+      -8.526512829121202e-14
+     ],
+     "receive_snr_factor": {
+      "series_capacitor_grounded": 0.9942198025804839,
+      "at_the_receive_tolerance": 0.9791931040275,
+      "transmit_branch_open": 0.7370188676997598
+     },
+     "tank_resistance_ohm": 439.4269652745975,
+     "receiver_one_device_K": 26.372420769449306,
+     "receiver_two_devices_with_losses_K": 24.42886038852782,
+     "receiver_one_device_with_losses_K": 37.61507077325248,
+     "snr_bandwidth_one_device_kHz": 57.6297460995141,
+     "snr_bandwidth_two_devices_kHz": 81.50076853005082,
+     "sar_10g_W_per_kg_per_W": 0.12525066672417196,
+     "body_current_unscreened_single_ended_mA": 43.580351962471845,
+     "body_current_unscreened_balanced_mA": 2.3346617122752775,
+     "p_peak_at_rated_tank_voltage_W": 409.62438408284333,
+     "p_peak_at_rated_coil_current_W": 129.53280425471178,
+     "Q_with_switched_bank": 59.3881204216953
+    }
+   ],
+   "B_slice_at_10mm": {
+    "fraction_within_pm1mm": 0.5491662049387794,
+    "z10_mm": 8.012500000000003,
+    "z90_mm": 11.537500000000003,
+    "extent_10_90_mm": 3.5250000000000004,
+    "r80_mm": 15.572411502397435
+   },
+   "B_one_frequency_passive_jfet_22K_snr_rt_s": [
+    40.75756178742122,
+    17.75067234083714,
+    7.43250172860031,
+    2.904805515990193
+   ],
+   "B_one_frequency_passive_panel_grid_snr_rt_s": [
+    40.08848878969682,
+    17.453122647859615,
+    7.880584262483984,
+    2.586183088979033
+   ],
+   "B_one_frequency_passive_rectangular_pulses": [
+    {
+     "depth_mm": 5,
+     "t180_us": 13.313894048753825,
+     "snr_rt_s": 44.85499964685963,
+     "snr_rt_s_derated_0p7": 31.39849975280174
+    },
+    {
+     "depth_mm": 10,
+     "t180_us": 13.313894048753825,
+     "snr_rt_s": 19.682017631843454,
+     "snr_rt_s_derated_0p7": 13.777412342290416
+    },
+    {
+     "depth_mm": 15,
+     "t180_us": 17.365596748300522,
+     "snr_rt_s": 7.880584262483984,
+     "snr_rt_s_derated_0p7": 5.516408983738788
+    },
+    {
+     "depth_mm": 20,
+     "t180_us": 29.543295790240403,
+     "snr_rt_s": 2.883574788889787,
+     "snr_rt_s_derated_0p7": 2.0185023522228507
+    }
+   ],
+   "B_one_frequency_passive_30W_amplifier": [
+    {
+     "depth_mm": 5,
+     "b0_mT": 68.96928095432222,
+     "grad_T_per_m": 1.06131669965287,
+     "f0_MHz": 2.9365380742713634,
+     "C_parallel_nF": 5.707799546291545,
+     "C_series_pF": 299.50593467815844,
+     "C_series_each_balanced_pF": 599.0118693563169,
+     "b1p_uT_per_A": 106.28886163450635,
+     "R_total_mohm": 116.27203943595488,
+     "Q": 77.85677140850936,
+     "L_uH": 0.4906323452167399,
+     "coil_bandwidth_kHz": 37.71718273370907,
+     "R_terms_mohm": {
+      "skin": 62.67189497921011,
+      "proximity_and_curvature": 15.711329291738338,
+      "foil": 22.38109359778636,
+      "capacitors_and_joints": 14.526282797783162,
+      "tissue": 0.9814387694369151
+     },
+     "t180_us": 13.313894048753825,
+     "t_acq_us": 19.620475440268677,
+     "te_us": 390.5098330978745,
+     "t_dead_us": 178.787731804426,
+     "n_echo": 159,
+     "tr_ms": 490.3586634126042,
+     "shortest_allowed_pulse_us": 12.65907988533195,
+     "t180_over_shortest_allowed": 1.0517268371282344,
+     "acquisition_after_midpoint_us": 18.24962431035564,
+     "duty_fraction": 0.004330638488157791,
+     "slice_fwhm_mm": 1.318212264150943,
+     "slice_fwhm_rectangular_pulses_mm": 1.7466312499999992,
+     "slice_bw_kHz": 59.56762482816209,
+     "p_peak_W": 16.0139959417741,
+     "i_peak_A": 16.596908886486737,
+     "tank_voltage_V": 150.2446063785588,
+     "p_avg_W": 0.06913342646250334,
+     "p_avg_with_excitation_W": 0.06935082717464958,
+     "g_te_mT_s_per_m": 0.41445460724542926,
+     "tank_factor": 0.8225530530038921,
+     "snr_rt_s_rectangular_pulses": 44.85499964685963,
+     "t180_rectangular_optimum_us": 13.313894048753825,
+     "snr_rt_s_rectangular_optimum": 44.85499964685963,
+     "snr_rt_s": 36.8956169020129,
+     "snr_rt_s_derated": 28.92616365117811,
+     "t_snr20_s_derated": 0.47805549384253393,
+     "train_decay_muscle_ms": 40.2859654808571,
+     "train_decay_fluid_ms": 169.67221922615346,
+     "fluid_over_muscle": 4.2116954924855285,
+     "depth_shift_per_K_mm": 0.0779815649487626,
+     "larmor_shift_per_K_kHz": -3.5238456891256353,
+     "receive_resonance_offset_kHz": {
+      "transmit_branch_open": 70.97613150205743,
+      "series_capacitor_grounded": -4.955138040158432
+     },
+     "tank_input_impedance_at_f0_ohm": [
+      50.000000000000036,
+      8.526512829121202e-14
+     ],
+     "receive_snr_factor": {
+      "series_capacitor_grounded": 0.9965658333452884,
+      "at_the_receive_tolerance": 0.9834108484240327,
+      "transmit_branch_open": 0.643294231551959
+     },
+     "tank_resistance_ohm": 704.8035302345437,
+     "receiver_one_device_K": 16.442529483084996,
+     "receiver_two_devices_with_losses_K": 19.463914745345665,
+     "receiver_one_device_with_losses_K": 27.685179486888163,
+     "snr_bandwidth_one_device_kHz": 82.0036797534346,
+     "snr_bandwidth_two_devices_kHz": 115.9707160718072,
+     "sar_10g_W_per_kg_per_W": 0.20143839145646295,
+     "body_current_unscreened_single_ended_mA": 30.453696240570135,
+     "body_current_unscreened_balanced_mA": 1.6314480128876858,
+     "p_peak_at_rated_tank_voltage_W": 255.39032124328295,
+     "p_peak_at_rated_coil_current_W": 145.34004929494358,
+     "Q_with_switched_bank": 71.69097478747685
+    },
+    {
+     "depth_mm": 10,
+     "b0_mT": 63.33201573863603,
+     "grad_T_per_m": 1.176953244588913,
+     "f0_MHz": 2.696517535974152,
+     "C_parallel_nF": 6.773893443931813,
+     "C_series_pF": 350.98783625497583,
+     "C_series_each_balanced_pF": 701.9756725099517,
+     "b1p_uT_per_A": 60.4740139334023,
+     "R_total_mohm": 112.35968606283618,
+     "Q": 74.01005558301281,
+     "L_uH": 0.4908153427344305,
+     "coil_bandwidth_kHz": 36.43447521735237,
+     "R_terms_mohm": {
+      "skin": 60.15861623389377,
+      "proximity_and_curvature": 15.025770722639514,
+      "foil": 22.189867812363232,
+      "capacitors_and_joints": 14.157873305400189,
+      "tissue": 0.8275579885394784
+     },
+     "t180_us": 17.365596748300522,
+     "t_acq_us": 25.59140573433764,
+     "te_us": 412.4171050749123,
+     "t_dead_us": 184.73005129613705,
+     "n_echo": 148,
+     "tr_ms": 474.22840237039,
+     "shortest_allowed_pulse_us": 13.10475384721028,
+     "t180_over_shortest_allowed": 1.3251371945454196,
+     "acquisition_after_midpoint_us": 21.532205431975672,
+     "duty_fraction": 0.005437867289754813,
+     "slice_fwhm_mm": 0.9823471698113212,
+     "slice_fwhm_rectangular_pulses_mm": 1.2108000000000014,
+     "slice_bw_kHz": 49.22708806490069,
+     "p_peak_W": 28.09982598670591,
+     "i_peak_A": 22.364621601340236,
+     "tank_voltage_V": 185.97852628317796,
+     "p_avg_W": 0.15228863594595773,
+     "p_avg_with_excitation_W": 0.15280312458091028,
+     "g_te_mT_s_per_m": 0.4853956499418847,
+     "tank_factor": 0.8643284246742314,
+     "snr_rt_s_rectangular_pulses": 17.453122647859615,
+     "t180_rectangular_optimum_us": 17.365596748300522,
+     "snr_rt_s_rectangular_optimum": 17.453122647859615,
+     "snr_rt_s": 15.085230003870652,
+     "snr_rt_s_derated": 11.826820323034593,
+     "t_snr20_s_derated": 2.85972316588186,
+     "train_decay_muscle_ms": 38.85542719637129,
+     "train_decay_fluid_ms": 134.8603921807898,
+     "fluid_over_muscle": 3.470825105054679,
+     "depth_shift_per_K_mm": 0.06457216481263707,
+     "larmor_shift_per_K_kHz": -3.2358210431689822,
+     "receive_resonance_offset_kHz": {
+      "transmit_branch_open": 63.69094650832331,
+      "series_capacitor_grounded": -5.154704091787338
+     },
+     "tank_input_impedance_at_f0_ohm": [
+      49.99999999999948,
+      -8.242295734817162e-13
+     ],
+     "receive_snr_factor": {
+      "series_capacitor_grounded": 0.9960206322446788,
+      "at_the_receive_tolerance": 0.982253675526158,
+      "transmit_branch_open": 0.67080332394568
+     },
+     "tank_resistance_ohm": 615.4488688795861,
+     "receiver_one_device_K": 18.82975729041633,
+     "receiver_two_devices_with_losses_K": 20.657528649011333,
+     "receiver_one_device_with_losses_K": 30.0724072942195,
+     "snr_bandwidth_one_device_kHz": 74.02332129014228,
+     "snr_bandwidth_two_devices_kHz": 104.68478490042028,
+     "sar_10g_W_per_kg_per_W": 0.17576898442966735,
+     "body_current_unscreened_single_ended_mA": 34.61557388506578,
+     "body_current_unscreened_balanced_mA": 1.85440574384281,
+     "p_peak_at_rated_tank_voltage_W": 292.4694626991302,
+     "p_peak_at_rated_coil_current_W": 140.44960757854523,
+     "Q_with_switched_bank": 67.96149024548768
+    },
+    {
+     "depth_mm": 15,
+     "b0_mT": 57.33759761478053,
+     "grad_T_per_m": 1.209051833007263,
+     "f0_MHz": 2.441290327422243,
+     "C_parallel_nF": 8.270870274034449,
+     "C_series_pF": 423.0026576233363,
+     "C_series_each_balanced_pF": 846.0053152466726,
+     "b1p_uT_per_A": 33.02692334814491,
+     "R_total_mohm": 108.07201695625636,
+     "Q": 69.6950068104934,
+     "L_uH": 0.49103858872511,
+     "coil_bandwidth_kHz": 35.02819555008176,
+     "R_terms_mohm": {
+      "skin": 57.3603405427076,
+      "proximity_and_curvature": 14.264251899231354,
+      "foil": 22.00307050796995,
+      "capacitors_and_joints": 13.766039978895021,
+      "tissue": 0.6783140274524294
+     },
+     "t180_us": 32.27903042066214,
+     "t_acq_us": 47.56909746202848,
+     "te_us": 463.3380321555902,
+     "t_dead_us": 191.74495213644977,
+     "n_echo": 131,
+     "tr_ms": 456.9756343395879,
+     "shortest_allowed_pulse_us": 13.630871410233734,
+     "t180_over_shortest_allowed": 2.368082674188226,
+     "acquisition_after_midpoint_us": 32.87179633783673,
+     "duty_fraction": 0.009288662636141238,
+     "slice_fwhm_mm": 0.5898490566037748,
+     "slice_fwhm_rectangular_pulses_mm": 0.6380000000000015,
+     "slice_bw_kHz": 30.364472921483692,
+     "p_peak_W": 26.226853239744997,
+     "i_peak_A": 22.03086059722654,
+     "tank_voltage_V": 165.93820355723642,
+     "p_avg_W": 0.24268610889320813,
+     "p_avg_with_excitation_W": 0.24361239175157914,
+     "g_te_mT_s_per_m": 0.5601996970796945,
+     "tank_factor": 0.937002594166997,
+     "snr_rt_s_rectangular_pulses": 5.662123678286219,
+     "t180_rectangular_optimum_us": 32.27903042066214,
+     "snr_rt_s_rectangular_optimum": 5.662123678286219,
+     "snr_rt_s": 5.305424575048567,
+     "snr_rt_s_derated": 4.159452866838077,
+     "t_snr20_s_derated": 23.119986517495125,
+     "train_decay_muscle_ms": 37.235811890598264,
+     "train_decay_fluid_ms": 107.76902336729823,
+     "fluid_over_muscle": 2.8942305242042816,
+     "depth_shift_per_K_mm": 0.05690832705376934,
+     "larmor_shift_per_K_kHz": -2.9295483929066912,
+     "receive_resonance_offset_kHz": {
+      "transmit_branch_open": 56.101669400006536,
+      "series_capacitor_grounded": -5.4115253797564655
+     },
+     "tank_input_impedance_at_f0_ohm": [
+      49.99999999999974,
+      -3.694822225952521e-13
+     ],
+     "receive_snr_factor": {
+      "series_capacitor_grounded": 0.995260442971138,
+      "at_the_receive_tolerance": 0.9808416599895412,
+      "transmit_branch_open": 0.7025431768287508
+     },
+     "tank_resistance_ohm": 524.948363955358,
+     "receiver_one_device_K": 22.075986175755354,
+     "receiver_two_devices_with_losses_K": 22.280643091680844,
+     "receiver_one_device_with_losses_K": 33.318636179558524,
+     "snr_bandwidth_one_device_kHz": 65.7258359564119,
+     "snr_bandwidth_two_devices_kHz": 92.95036860786693,
+     "sar_10g_W_per_kg_per_W": 0.14978622193836474,
+     "body_current_unscreened_single_ended_mA": 27.96219755523939,
+     "body_current_unscreened_balanced_mA": 1.4979748690306818,
+     "p_peak_at_rated_tank_voltage_W": 342.8908676726676,
+     "p_peak_at_rated_coil_current_W": 135.09002119532045,
+     "Q_with_switched_bank": 63.792252829733144
+    },
+    {
+     "depth_mm": 20,
+     "b0_mT": 51.341887559833815,
+     "grad_T_per_m": 1.1808685221671722,
+     "f0_MHz": 2.1860081117021255,
+     "C_parallel_nF": 10.324334571194193,
+     "C_series_pF": 521.6900757739983,
+     "C_series_each_balanced_pF": 1043.3801515479965,
+     "b1p_uT_per_A": 18.574018320004974,
+     "R_total_mohm": 103.62624340376941,
+     "Q": 65.1191127331984,
+     "L_uH": 0.4912998048896926,
+     "coil_bandwidth_kHz": 33.56937802052815,
+     "R_terms_mohm": {
+      "skin": 54.411294765608474,
+      "proximity_and_curvature": 13.463353916961566,
+      "foil": 21.833699742020354,
+      "capacitors_and_joints": 13.37402451316396,
+      "tissue": 0.543870466015069
+     },
+     "t180_us": 54.91483865264338,
+     "t_acq_us": 57.80509331857169,
+     "te_us": 512.0059419641791,
+     "t_dead_us": 199.643004996482,
+     "n_echo": 115,
+     "tr_ms": 437.18346992569116,
+     "shortest_allowed_pulse_us": 14.22322537473615,
+     "t180_over_shortest_allowed": 3.8609272654981104,
+     "acquisition_after_midpoint_us": 38.38469690910995,
+     "duty_fraction": 0.01450801391337688,
+     "slice_fwhm_mm": 0.37390943396226517,
+     "slice_fwhm_rectangular_pulses_mm": 0.3848000000000011,
+     "slice_bw_kHz": 18.7995696053297,
+     "p_peak_W": 27.471901469939045,
+     "i_peak_A": 23.026317072159294,
+     "tank_voltage_V": 155.38271649870242,
+     "p_avg_W": 0.39683734897464384,
+     "p_avg_with_excitation_W": 0.39856272875279447,
+     "g_te_mT_s_per_m": 0.6046117000280512,
+     "tank_factor": 0.9700004561323942,
+     "snr_rt_s_rectangular_pulses": 1.9521585457579689,
+     "t180_rectangular_optimum_us": 54.91483865264338,
+     "snr_rt_s_rectangular_optimum": 1.9521585457579689,
+     "snr_rt_s": 1.893594679827981,
+     "snr_rt_s_derated": 1.4845782289851372,
+     "t_snr20_s_derated": 181.49046630001513,
+     "train_decay_muscle_ms": 36.218503491583924,
+     "train_decay_fluid_ms": 95.1295441482091,
+     "fluid_over_muscle": 2.6265454112513043,
+     "depth_shift_per_K_mm": 0.05217368734559137,
+     "larmor_shift_per_K_kHz": -2.6232097340425504,
+     "receive_resonance_offset_kHz": {
+      "transmit_branch_open": 48.674248657585125,
+      "series_capacitor_grounded": -5.7317697757883
+     },
+     "tank_input_impedance_at_f0_ohm": [
+      49.99999999999991,
+      -8.526512829121202e-14
+     ],
+     "receive_snr_factor": {
+      "series_capacitor_grounded": 0.9942198025804839,
+      "at_the_receive_tolerance": 0.9791931040275,
+      "transmit_branch_open": 0.7370188676997598
+     },
+     "tank_resistance_ohm": 439.4269652745975,
+     "receiver_one_device_K": 26.372420769449306,
+     "receiver_two_devices_with_losses_K": 24.42886038852782,
+     "receiver_one_device_with_losses_K": 37.61507077325248,
+     "snr_bandwidth_one_device_kHz": 57.6297460995141,
+     "snr_bandwidth_two_devices_kHz": 81.50076853005082,
+     "sar_10g_W_per_kg_per_W": 0.12525066672417196,
+     "body_current_unscreened_single_ended_mA": 23.44552511232979,
+     "body_current_unscreened_balanced_mA": 1.25601027387481,
+     "p_peak_at_rated_tank_voltage_W": 409.62438408284333,
+     "p_peak_at_rated_coil_current_W": 129.53280425471178,
+     "Q_with_switched_bank": 59.3881204216953
+    }
+   ],
+   "B_one_frequency_passive_60W_snr_rt_s": [
+    36.8956169020129,
+    16.05443191449641,
+    6.18012376774912,
+    2.3220095214623466
+   ],
+   "B_one_frequency_passive_long_session_power": [
+    {
+     "depth_mm": 5,
+     "snr_rt_s": 36.8956169020129,
+     "snr_rt_s_derated": 28.92616365117811,
+     "t180_us": 13.313894048753825,
+     "te_us": 390.5098330978745,
+     "n_echo": 159,
+     "tr_ms": 490.3586634126042,
+     "p_avg_W": 0.06913342646250334,
+     "p_avg_with_excitation_W": 0.06935082717464958,
+     "t_snr20_s_derated": 0.47805549384253393
+    },
+    {
+     "depth_mm": 10,
+     "snr_rt_s": 16.05443191449641,
+     "snr_rt_s_derated": 12.586674620965185,
+     "t180_us": 13.313894048753825,
+     "te_us": 402.3944720812966,
+     "n_echo": 151,
+     "tr_ms": 473.95223610357874,
+     "p_avg_W": 0.2027777633527451,
+     "p_avg_with_excitation_W": 0.20344921290027076,
+     "t_snr20_s_derated": 2.524863944641954
+    },
+    {
+     "depth_mm": 15,
+     "snr_rt_s": 6.795418062769437,
+     "snr_rt_s_derated": 5.327607761211239,
+     "t180_us": 17.365596748300522,
+     "te_us": 426.4469067555378,
+     "n_echo": 141,
+     "tr_ms": 373.5339703842471,
+     "p_avg_W": 0.594,
+     "p_avg_with_excitation_W": 0.5961063829787234,
+     "t_snr20_s_derated": 14.092742137452296
+    },
+    {
+     "depth_mm": 20,
+     "snr_rt_s": 2.599600744300204,
+     "snr_rt_s_derated": 2.0380869835313598,
+     "t180_us": 29.543295790240403,
+     "te_us": 472.36679431619046,
+     "n_echo": 85,
+     "tr_ms": 401.2746106940321,
+     "p_avg_W": 0.594,
+     "p_avg_with_excitation_W": 0.5974941176470588,
+     "t_snr20_s_derated": 96.29739982576632
+    }
+   ],
+   "B_one_frequency_Q_over_4_transient_10us": [
+    {
+     "depth_mm": 5,
+     "snr_rt_s": 64.48344869211773,
+     "gain_over_passive": 1.747726535197186,
+     "t180_us": 13.313894048753825,
+     "tank_factor": 0.8225530530038921,
+     "p_peak_W": 16.0139959417741,
+     "te_us": 137.32823539123552,
+     "t_dead_us": 52.1969329511065,
+     "g_te_mT_s_per_m": 0.14574874955457853,
+     "fluid_over_muscle": 9.852218879235204,
+     "p_avg_W": 0.2093282667343463,
+     "slice_fwhm_mm": 1.318212264150943,
+     "duty_fraction": 0.013085030481795011
+    },
+    {
+     "depth_mm": 10,
+     "snr_rt_s": 28.453641581193313,
+     "gain_over_passive": 1.7723231648888798,
+     "t180_us": 13.313894048753825,
+     "tank_factor": 0.8156903532350266,
+     "p_peak_W": 47.80494922299653,
+     "te_us": 140.299395137091,
+     "t_dead_us": 53.68251282403426,
+     "g_te_mT_s_per_m": 0.16512582832046124,
+     "fluid_over_muscle": 9.318577705972704,
+     "p_avg_W": 0.6312013766104393,
+     "slice_fwhm_mm": 1.1689018867924543,
+     "duty_fraction": 0.013217552022052666
+    },
+    {
+     "depth_mm": 15,
+     "snr_rt_s": 11.53131112766968,
+     "gain_over_passive": 1.7059586907042892,
+     "t180_us": 17.365596748300522,
+     "tank_factor": 0.8577322951558295,
+     "p_peak_W": 90.61659194284246,
+     "te_us": 153.82947855086306,
+     "t_dead_us": 55.43623803411244,
+     "g_te_mT_s_per_m": 0.18598781301247244,
+     "fluid_over_muscle": 8.748303533359788,
+     "p_avg_W": 0.99,
+     "slice_fwhm_mm": 0.9455849056603783,
+     "duty_fraction": 0.010943795154211296
+    },
+    {
+     "depth_mm": 20,
+     "snr_rt_s": 4.018121777980083,
+     "gain_over_passive": 1.5074679949788803,
+     "t180_us": 29.543295790240403,
+     "tank_factor": 0.9243655992578822,
+     "p_peak_W": 94.91836716510548,
+     "te_us": 175.4630043834714,
+     "t_dead_us": 57.4107512491205,
+     "g_te_mT_s_per_m": 0.2071987386813219,
+     "fluid_over_muscle": 8.185094678536077,
+     "p_avg_W": 0.99,
+     "slice_fwhm_mm": 0.6462792452830207,
+     "duty_fraction": 0.01046302144731275
+    }
+   ],
+   "B_one_frequency_Q_over_4_transient_30us": [
+    {
+     "depth_mm": 5,
+     "snr_rt_s": 56.541567764637605,
+     "gain_over_passive": 1.5324738413996513,
+     "t180_us": 13.313894048753825,
+     "tank_factor": 0.8225530530038921,
+     "p_peak_W": 16.0139959417741,
+     "te_us": 177.3282353912355,
+     "t_dead_us": 72.1969329511065,
+     "g_te_mT_s_per_m": 0.18820141754069333,
+     "fluid_over_muscle": 8.668115608325106,
+     "p_avg_W": 0.16122505052821148,
+     "slice_fwhm_mm": 1.318212264150943,
+     "duty_fraction": 0.010081218493285554
+    },
+    {
+     "depth_mm": 10,
+     "snr_rt_s": 24.989196633671632,
+     "gain_over_passive": 1.5565294846158677,
+     "t180_us": 13.313894048753825,
+     "tank_factor": 0.8156903532350266,
+     "p_peak_W": 47.80494922299653,
+     "te_us": 180.299395137091,
+     "t_dead_us": 73.68251282403426,
+     "g_te_mT_s_per_m": 0.21220395810401776,
+     "fluid_over_muscle": 8.03179554918011,
+     "p_avg_W": 0.4872835305211736,
+     "slice_fwhm_mm": 1.1689018867924543,
+     "duty_fraction": 0.010207047857426248
+    },
+    {
+     "depth_mm": 15,
+     "snr_rt_s": 10.394790872543142,
+     "gain_over_passive": 1.5378202557138192,
+     "t180_us": 17.365596748300522,
+     "tank_factor": 0.8577322951558295,
+     "p_peak_W": 90.61659194284246,
+     "te_us": 186.51764834105228,
+     "t_dead_us": 75.43623803411244,
+     "g_te_mT_s_per_m": 0.22550950461495337,
+     "fluid_over_muscle": 7.6979152887150555,
+     "p_avg_W": 0.99,
+     "slice_fwhm_mm": 0.9455849056603783,
+     "duty_fraction": 0.010947912283279819
+    },
+    {
+     "depth_mm": 20,
+     "snr_rt_s": 3.7510354206186127,
+     "gain_over_passive": 1.4072659210088105,
+     "t180_us": 29.543295790240403,
+     "tank_factor": 0.9243655992578822,
+     "p_peak_W": 94.91836716510548,
+     "te_us": 227.9022868214674,
+     "t_dead_us": 77.41075124912051,
+     "g_te_mT_s_per_m": 0.2691226366373852,
+     "fluid_over_muscle": 6.670090171349979,
+     "p_avg_W": 0.99,
+     "slice_fwhm_mm": 0.6462792452830207,
+     "duty_fraction": 0.010456221138523698
+    }
+   ],
+   "B_one_frequency_Q_over_2_transient_10us": [
+    {
+     "depth_mm": 5,
+     "snr_rt_s": 50.31543584210944,
+     "gain_over_passive": 1.3637239343561267,
+     "t180_us": 13.313894048753825,
+     "tank_factor": 0.8225530530038921,
+     "p_peak_W": 16.0139959417741,
+     "te_us": 221.7221012934485,
+     "t_dead_us": 94.393865902213,
+     "g_te_mT_s_per_m": 0.2353173687848621,
+     "fluid_over_muscle": 7.436031311612426,
+     "p_avg_W": 0.12777910233680914,
+     "slice_fwhm_mm": 1.318212264150943,
+     "duty_fraction": 0.007992692509755997
+    },
+    {
+     "depth_mm": 10,
+     "snr_rt_s": 22.095409226707208,
+     "gain_over_passive": 1.3762809761431718,
+     "t180_us": 13.313894048753825,
+     "tank_factor": 0.8156903532350266,
+     "p_peak_W": 47.80494922299653,
+     "te_us": 227.66442078515954,
+     "t_dead_us": 97.36502564806852,
+     "g_te_mT_s_per_m": 0.2679503787205491,
+     "fluid_over_muscle": 6.678928464826979,
+     "p_avg_W": 0.3817247843383815,
+     "slice_fwhm_mm": 1.1689018867924543,
+     "duty_fraction": 0.007998958608058103
+    },
+    {
+     "depth_mm": 15,
+     "snr_rt_s": 9.331493961941113,
+     "gain_over_passive": 1.3805145872293434,
+     "t180_us": 17.365596748300522,
+     "tank_factor": 0.8577322951558295,
+     "p_peak_W": 90.61659194284246,
+     "te_us": 244.70195461908793,
+     "t_dead_us": 100.87247606822488,
+     "g_te_mT_s_per_m": 0.2958573467726684,
+     "fluid_over_muscle": 6.098138201497328,
+     "p_avg_W": 0.99,
+     "slice_fwhm_mm": 0.9455849056603783,
+     "duty_fraction": 0.010945458524025049
+    },
+    {
+     "depth_mm": 20,
+     "snr_rt_s": 3.487870783365319,
+     "gain_over_passive": 1.3085351482772296,
+     "t180_us": 29.543295790240403,
+     "tank_factor": 0.9243655992578822,
+     "p_peak_W": 94.91836716510548,
+     "te_us": 282.72378931970843,
+     "t_dead_us": 104.821502498241,
+     "g_te_mT_s_per_m": 0.33385962327546703,
+     "fluid_over_muscle": 5.399916787853932,
+     "p_avg_W": 0.99,
+     "slice_fwhm_mm": 0.6462792452830207,
+     "duty_fraction": 0.010463231679012149
+    }
+   ],
+   "B_one_frequency_Q_over_4_transient_10us_30W_amplifier": [
+    {
+     "depth_mm": 5,
+     "snr_rt_s": 64.48344869211773,
+     "gain_over_passive": 1.747726535197186,
+     "t180_us": 13.313894048753825,
+     "tank_factor": 0.8225530530038921,
+     "p_peak_W": 16.0139959417741,
+     "te_us": 137.32823539123552,
+     "t_dead_us": 52.1969329511065,
+     "g_te_mT_s_per_m": 0.14574874955457853,
+     "fluid_over_muscle": 9.852218879235204,
+     "p_avg_W": 0.2093282667343463,
+     "slice_fwhm_mm": 1.318212264150943,
+     "duty_fraction": 0.013085030481795011
+    },
+    {
+     "depth_mm": 10,
+     "snr_rt_s": 26.332885070811354,
+     "gain_over_passive": 1.640225279290884,
+     "t180_us": 17.365596748300522,
+     "tank_factor": 0.8643284246742314,
+     "p_peak_W": 28.09982598670591,
+     "te_us": 143.01019792089593,
+     "t_dead_us": 53.68251282403426,
+     "g_te_mT_s_per_m": 0.16831631645230108,
+     "fluid_over_muscle": 9.229123936078441,
+     "p_avg_W": 0.481762593937152,
+     "slice_fwhm_mm": 0.9823471698113212,
+     "duty_fraction": 0.017162729501785837
+    },
+    {
+     "depth_mm": 15,
+     "snr_rt_s": 8.906311414256828,
+     "gain_over_passive": 1.3176124719081017,
+     "t180_us": 32.27903042066214,
+     "tank_factor": 0.937002594166997,
+     "p_peak_W": 26.226853239744997,
+     "te_us": 177.1294332474788,
+     "t_dead_us": 55.43623803411244,
+     "g_te_mT_s_per_m": 0.21415866594740188,
+     "fluid_over_muscle": 7.990313429758028,
+     "p_avg_W": 0.712581083571056,
+     "slice_fwhm_mm": 0.5898490566037748,
+     "duty_fraction": 0.027204559444941004
+    },
+    {
+     "depth_mm": 20,
+     "snr_rt_s": 3.0279917541414294,
+     "gain_over_passive": 1.136003563516384,
+     "t180_us": 54.91483865264338,
+     "tank_factor": 0.9700004561323942,
+     "p_peak_W": 27.471901469939045,
+     "te_us": 227.54143446945608,
+     "t_dead_us": 57.4107512491205,
+     "g_te_mT_s_per_m": 0.268696517453745,
+     "fluid_over_muscle": 6.679529385184454,
+     "p_avg_W": 0.99,
+     "slice_fwhm_mm": 0.37390943396226517,
+     "duty_fraction": 0.036097083395547326
+    }
+   ],
+   "B_planning_share_with_trip_tolerance": {
+    "share": 0.95,
+    "passive": [
+     {
+      "depth_mm": 5,
+      "snr_rt_s": 36.8956169020129,
+      "tr_ms": 490.3586634126042,
+      "p_avg_W": 0.06913342646250334,
+      "p_avg_with_excitation_W": 0.06935082717464958,
+      "t_snr20_s_derated": 0.47805549384253393
+     },
+     {
+      "depth_mm": 10,
+      "snr_rt_s": 16.05443191449641,
+      "tr_ms": 473.95223610357874,
+      "p_avg_W": 0.2027777633527451,
+      "p_avg_with_excitation_W": 0.20344921290027076,
+      "t_snr20_s_derated": 2.524863944641954
+     },
+     {
+      "depth_mm": 15,
+      "snr_rt_s": 6.759431626629297,
+      "tr_ms": 456.4073659797364,
+      "p_avg_W": 0.4861428516429635,
+      "p_avg_with_excitation_W": 0.4878667624643924,
+      "t_snr20_s_derated": 14.243197853463574
+     },
+     {
+      "depth_mm": 20,
+      "snr_rt_s": 2.668066029575183,
+      "tr_ms": 377.8292408704476,
+      "p_avg_W": 0.95,
+      "p_avg_with_excitation_W": 0.9537109374999999,
+      "t_snr20_s_derated": 91.41863223364147
+     }
+    ],
+    "passive_snr_over_this_issue": [
+     1.0,
+     1.0,
+     1.0,
+     1.0009711925895988
+    ],
+    "damping_Q_over_4_transient_10us_gain_over_passive": [
+     1.747726535197186,
+     1.7723231648888798,
+     1.6958730852452335,
+     1.4951261947129748
+    ],
+    "damping_Q_over_4_transient_10us_p_avg_W": [
+     0.2093282667343463,
+     0.6312013766104393,
+     0.95,
+     0.95
+    ]
+   },
+   "B_one_frequency_passive_corrected_coil_first_issue_stack": [
+    {
+     "depth_mm": 5,
+     "snr_rt_s": 37.479376039688674,
+     "snr_rt_s_derated": 29.38383081511592,
+     "b1p_uT_per_A": 107.5993559403971,
+     "R_total_mohm": 116.29990510136406,
+     "Q": 77.8381167867363,
+     "t180_us": 13.313894048753825,
+     "te_us": 390.4289494126206,
+     "p_peak_W": 15.630035061739063,
+     "p_avg_W": 0.06747761294075362
+    },
+    {
+     "depth_mm": 10,
+     "snr_rt_s": 16.32442863826994,
+     "snr_rt_s_derated": 12.798352052403633,
+     "b1p_uT_per_A": 61.426456772959085,
+     "R_total_mohm": 112.38318264228002,
+     "Q": 73.99458188748504,
+     "t180_us": 13.313894048753825,
+     "te_us": 402.3214085065699,
+     "p_peak_W": 46.34366035517918,
+     "p_avg_W": 0.19658388311683805
+    },
+    {
+     "depth_mm": 15,
+     "snr_rt_s": 6.864730112053701,
+     "snr_rt_s_derated": 5.381948407850102,
+     "b1p_uT_per_A": 33.54111449267572,
+     "R_total_mohm": 108.09127610142157,
+     "Q": 69.6825889142314,
+     "t180_us": 17.365596748300522,
+     "te_us": 426.3821420022203,
+     "p_peak_W": 87.87520891561786,
+     "p_avg_W": 0.47144522316423115
+    },
+    {
+     "depth_mm": 20,
+     "snr_rt_s": 2.699788233898127,
+     "snr_rt_s_derated": 2.1166339753761316,
+     "b1p_uT_per_A": 18.844154269242022,
+     "R_total_mohm": 103.64168533749351,
+     "Q": 65.10941041101285,
+     "t180_us": 29.543295790240403,
+     "te_us": 472.31028317967497,
+     "p_peak_W": 92.23025464391958,
+     "p_avg_W": 0.9900000000000001
+    }
+   ],
+   "C_static_field": {
+    "dipole_moment_Am2": 151.26876982506835,
+    "d_0p5mT_m": {
+     "along_b0": 0.394692452527119,
+     "across": 0.3127549455297079,
+     "normal": 0.3060785632984702
+    },
+    "d_3mT_m": {
+     "along_b0": 0.21961169949132484,
+     "across": 0.17273947484957997,
+     "normal": 0.16127067608288784
+    },
+    "largest_B_on_skin_plane_mT": 229.09583651302097,
+    "torque_in_1p5T_scanner_Nm": 226.9031547376025,
+    "housing_wall": {
+     "search": "0.5 mm grid over one quadrant of the plane, edges of the plate included, refined to 0.1 and 0.02 mm around the maximum",
+     "pole_end": {
+      "B_at_0p2_mm_T": 1.0290297132343438,
+      "wall_for_400_mT_mm_at_Br_1.45_T": 5.013186159403453,
+      "wall_for_400_mT_mm_at_Br_1.48_T": 5.19546658037788
+     },
+     "back": {
+      "B_at_0p2_mm_T": 0.9552290144878159,
+      "wall_for_400_mT_mm_at_Br_1.45_T": 2.619071019611293,
+      "wall_for_400_mT_mm_at_Br_1.48_T": 2.731977963482206
+     },
+     "side": {
+      "B_at_0p2_mm_T": 0.938187034300216,
+      "wall_for_400_mT_mm_at_Br_1.45_T": 2.1202540705972663,
+      "wall_for_400_mT_mm_at_Br_1.48_T": 2.2005721588293783
+     },
+     "requirement_mm": {
+      "pole_end": 5.3,
+      "other_faces": 2.9,
+      "rule": "distance for 400 mT at the highest remanence of the band plus 0.1 mm of housing tolerance, rounded up to 0.1 mm"
+     },
+     "field_at_the_required_walls_mT": {
+      "Br_1.45_T": {
+       "pole_end": 387.34397054810785,
+       "back": 380.5278623633956,
+       "side": 332.8829841601772
+      },
+      "Br_1.48_T": {
+       "pole_end": 395.35798373186185,
+       "back": 388.40085261919006,
+       "side": 339.77021831521535
+      }
+     },
+     "field_at_the_first_issue_walls_5p0_and_2p6_mm_mT": {
+      "Br_1.45_T": {
+       "pole_end": 400.5954077623644,
+       "back": 401.4098807174035
+      },
+      "Br_1.48_T": {
+       "pole_end": 408.8835886126203,
+       "back": 409.7149127322464
+      }
+     }
+    },
+    "housing_distance_magnet_to_surface_mm": {
+     "pole_end": 12.025,
+     "side": 8.025000000000004,
+     "back": 18.3,
+     "note": "E: outline of the system memo"
+    },
+    "pull_to_steel_N": {
+     "face, steel on the skin plane (7.0 mm from the magnet)": 254.6082145612621,
+     "face, steel 30 mm from the magnet": 47.55066934542482,
+     "face, steel 35 mm from the magnet": 35.952062671348095,
+     "face, steel 40 mm from the magnet": 27.580547087047833,
+     "face, a 15 mm finger between housing face and steel (22 mm from the magnet)": 77.3489121610646,
+     "pole end, steel 5.0 mm from the magnet (first-issue wall)": 296.6115210539605,
+     "pole end, steel at the required wall": 281.7464723849883,
+     "pole end, steel on the housing as drawn": 115.47231946105646,
+     "pole end, steel 35 mm from the magnet": 21.34283628477017,
+     "side, steel on the housing as drawn": 44.14163354945015,
+     "side, steel 35 mm from the magnet": 8.492131143914015,
+     "back, steel 2.6 mm from the magnet (first-issue wall)": 451.36124811776244,
+     "back, steel at the required wall": 429.8968510873527,
+     "back, steel on the housing as drawn": 99.09139753928558,
+     "back, steel 35 mm from the magnet": 35.95206267198031
+    },
+    "maser_module_distance_m_for_2p3uT_swing": {
+     "shield_factor_1.0": 2.9741336231417317,
+     "shield_factor_4.1": 1.8582288190681282,
+     "shield_factor_6.2": 1.6189368690175332
+    },
+    "swing_uT_on_head_reversal": {
+     "at_2.0_m_factor_4.1": 1.8447410954276628,
+     "at_3.0_m_no_can": 2.2410188122232344,
+     "at_3.2_m_no_can": 1.8465426004036658
+    }
+   },
+   "D_head_mass_g": {
+    "magnet": 983.68,
+    "tray and lid (2 mm floor and rim, 0.3 mm skin)": 57.5,
+    "joint film and adhesive": 2.5,
+    "RF coil": 3.0,
+    "former, cast": 17.4,
+    "electrostatic screen": 2.1,
+    "RF foil and 0.6 mm gradient board": 14.5,
+    "front-end board with can and one capacitor card": 38.2,
+    "housing": 186.6,
+    "solid front between cover and foil": 49.7,
+    "conductive lining of the housing": 11.0,
+    "fasteners": 20.0,
+    "strain relief, wiring, sensors, reference coil": 50.0,
+    "tether carried by the hand, 0.4 m": 150.00000000000003,
+    "total": 1586.18
+   },
+   "E_assembly": {
+    "largest_force_on_a_cube_N": 109.17779494367846,
+    "largest_force_on_a_cube_vector_N": [
+     -105.17168997293395,
+     29.303694937686064,
+     1.5951033517843444e-12
+    ],
+    "sideways_force_on_each_chain_N": [
+     -87.22438043413952,
+     -20.58864791138379,
+     -8.538306380518588,
+     -2.450072563614247,
+     2.4500725635783973,
+     8.538306380565256,
+     20.58864791141435,
+     87.22438043422254
+    ],
+    "largest_chain_force_N": 87.22438043422254,
+    "sum_of_all_forces_N": 1.470592762381803e-10,
+    "chain_insertion_centre_outwards": {
+     "push": 26.015609996100544,
+     "lateral": 87.22438043422233,
+     "displacement_of_largest_push_mm": 10.5,
+     "push_at_9_mm": 25.53787563507827
+    },
+    "pull_to_take_end_cube_off_a_chain_N": 115.96826718273503,
+    "end_cube_against_its_gap_N": {
+     "gap_0.05_mm": 115.96826718273503,
+     "gap_0.1_mm": 113.08919475291025,
+     "gap_0.5_mm": 97.0722906779643,
+     "gap_1_mm": 83.41164497371358
+    },
+    "method": "closed form of Akoun and Yonnet for rigid polarisation; recoil permeability is not in it"
+   }
+  }
+ },
+ "profile_time_8x8x1_passive_75K": {
+  "stations_mm": [
+   4,
+   6,
+   8,
+   10,
+   12,
+   14,
+   16,
+   18
+  ],
+  "t_snr20_s": [
+   0.3427096867988702,
+   0.666853211322133,
+   1.2975799126203964,
+   2.524863944641954,
+   5.044124428590884,
+   10.077054371622927,
+   20.666245354786174,
+   43.508061034504216
+  ],
+  "total_to_12mm_s": 9.876131183974238,
+  "total_to_16mm_s": 40.61943091038334,
+  "total_to_18mm_s": 84.12749194488757,
+  "total_four_card_stations_s": 108.84240594937214,
+  "note": "E: interpolation between the four computed depths; acquisition time only"
+ },
+ "G_gradient_board": {
+  "Gx": {
+   "layer_behind_skin_mm": 5.9750000000000005,
+   "efficiency_mT_per_m_per_A": [
+    9.598061532512142,
+    5.4838168686635465,
+    2.772557792898653,
+    1.2906181492895052
+   ],
+   "efficiency_in_one_plane_at_6p4_mm_mT_per_m_per_A": [
+    9.224300762497423,
+    5.193446786456971,
+    2.606527012642966,
+    1.2041173241611305
+   ],
+   "resistance_at_20_C_ohm": 0.9802361904761905,
+   "resistance_at_60_C_ohm": 1.133153036190476,
+   "track_length_m": 2.3936,
+   "power_at_the_current_limit_W": 98.02361904761905,
+   "power_at_the_operating_current_W": 62.73511619047619,
+   "power_at_the_rms_limit_W": 0.9802361904761905,
+   "power_at_the_rms_limit_60_C_W": 1.133153036190476,
+   "rms_current_one_pulse_per_repetition_at_10mm_A": 0.20787281048553563,
+   "average_power_one_pulse_per_repetition_W": 0.042357089283919076,
+   "largest_field_on_the_skin_plane_mT_per_A": 0.2828883697741894,
+   "dbdt_at_the_operating_current_and_the_shortest_rise_T_per_s": 75.43689860645051,
+   "energy_in_the_rms_window_at_the_limit_J": 9.802361904761906
+  },
+  "Gy": {
+   "layer_behind_skin_mm": 6.505,
+   "efficiency_mT_per_m_per_A": [
+    15.971949599026699,
+    7.837538105249073,
+    4.1356310698447425,
+    2.289629480969016
+   ],
+   "efficiency_in_one_plane_at_6p4_mm_mT_per_m_per_A": [
+    16.230404032044913,
+    7.948662613378581,
+    4.1892300094308315,
+    2.3172926088129313
+   ],
+   "resistance_at_20_C_ohm": 1.383862857142857,
+   "resistance_at_60_C_ohm": 1.5997454628571426,
+   "track_length_m": 3.3792,
+   "power_at_the_current_limit_W": 138.38628571428572,
+   "power_at_the_operating_current_W": 88.56722285714285,
+   "power_at_the_rms_limit_W": 1.383862857142857,
+   "power_at_the_rms_limit_60_C_W": 1.5997454628571426,
+   "rms_current_one_pulse_per_repetition_at_10mm_A": 0.20787281048553563,
+   "average_power_one_pulse_per_repetition_W": 0.059798243694944575,
+   "largest_field_on_the_skin_plane_mT_per_A": 0.317968395242698,
+   "dbdt_at_the_operating_current_and_the_shortest_rise_T_per_s": 84.79157206471946,
+   "energy_in_the_rms_window_at_the_limit_J": 13.83862857142857
+  }
+ },
+ "stack_mm": {
+  "layers": [
+   [
+    "cover",
+    0.7
+   ],
+   [
+    "electrostatic screen, copper comb",
+    0.035
+   ],
+   [
+    "screen base film and bond",
+    0.05
+   ],
+   [
+    "wire enamel",
+    0.045
+   ],
+   [
+    "wire, radius",
+    0.5
+   ],
+   [
+    "former, wire centre to foil",
+    4.5
+   ],
+   [
+    "RF foil",
+    0.035
+   ],
+   [
+    "bond",
+    0.05
+   ],
+   [
+    "solder mask",
+    0.025
+   ],
+   [
+    "gradient board, copper layer of Gx",
+    0.07
+   ],
+   [
+    "gradient board, core",
+    0.46
+   ],
+   [
+    "gradient board, copper layer of Gy",
+    0.07
+   ],
+   [
+    "solder mask, back",
+    0.025
+   ],
+   [
+    "clearance and bond",
+    0.135
+   ],
+   [
+    "cassette skin",
+    0.3
+   ]
+  ],
+  "wire_centre": 1.33,
+  "foil_front": 5.83,
+  "gx_layer": 5.9750000000000005,
+  "gy_layer": 6.505,
+  "board_back": 6.5649999999999995,
+  "magnet_face": 7.0
+ },
+ "V_calibration_reproduced": [
+  {
+   "check": "calibration reproduced: corrected coil at the first-issue stack, total resistance at the twelve station frequencies, against the eddy-current network it is calibrated on",
+   "model": [
+    116.299905,
+    112.383183,
+    108.091276,
+    103.641685,
+    124.195231,
+    118.876061,
+    113.242021,
+    107.579453,
+    133.186124,
+    125.84441,
+    118.362728,
+    111.136768
+   ],
+   "reference": [
+    116.30016931684699,
+    112.38340543114917,
+    108.09145871196634,
+    103.64183175416494,
+    124.19559373029587,
+    118.8763552747313,
+    113.2422520256476,
+    107.5796308690118,
+    133.18662360269278,
+    125.84479551607328,
+    118.36301564879929,
+    111.13697859633325
+   ],
+   "max_rel_error": 3.7492126142568694e-06,
+   "tolerance": 0.001,
+   "passed": true,
+   "source": "VBS s1"
+  },
+  {
+   "check": "calibration reproduced: the same, Q",
+   "model": [
+    77.838117,
+    73.994582,
+    69.682589,
+    65.10941,
+    85.303676,
+    80.316298,
+    74.845032,
+    69.161695,
+    93.313137,
+    86.813865,
+    79.825705,
+    72.752861
+   ],
+   "reference": [
+    77.83793995091794,
+    73.99443520062181,
+    69.68247119192777,
+    65.10931842978299,
+    85.30342708459456,
+    80.31609913840016,
+    74.84487908069403,
+    69.16158083296669,
+    93.31278674018664,
+    86.81359926145018,
+    79.82551121936315,
+    72.75272323524436
+   ],
+   "max_rel_error": 3.7492266709016064e-06,
+   "tolerance": 0.001,
+   "passed": true,
+   "source": "VBS s1"
+  },
+  {
+   "check": "calibration reproduced: the same, B1 on the axis at 5 / 10 / 15 / 20 mm (uT/A)",
+   "model": [
+    107.599356,
+    61.426457,
+    33.541114,
+    18.844154
+   ],
+   "reference": [
+    107.599,
+    61.426,
+    33.541,
+    18.844
+   ],
+   "max_rel_error": 8.186650499952819e-06,
+   "tolerance": 0.0001,
+   "passed": true,
+   "source": "VBS s1"
+  },
+  {
+   "check": "one formula on both sides: skin term, Bessel solution of the calculator against the network at the twelve frequencies",
+   "model": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "reference": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "max_rel_error": 2.220446049250313e-16,
+   "tolerance": 0.001,
+   "passed": true,
+   "source": "VBS s1"
+  }
+ ],
+ "V_all_passed": true,
+ "runtime_s": 1438.2104959487915
+}

@@ -1,0 +1,141 @@
+{
+ "scripts": {
+  "maser_magnet/s1_requirements": {
+   "exit_code": 0,
+   "seconds": 2.5,
+   "numeric_leaves": 122,
+   "max_relative_difference": 0.0,
+   "leaves_above_1e-6": 0
+  },
+  "maser_magnet/s2_halbach_designs": {
+   "exit_code": 0,
+   "seconds": 51.2,
+   "numeric_leaves": 411,
+   "max_relative_difference": 0.0,
+   "leaves_above_1e-6": 0
+  },
+  "maser_magnet/s5_thermal_lock": {
+   "exit_code": 0,
+   "seconds": 8.0,
+   "numeric_leaves": 307,
+   "max_relative_difference": 0.0,
+   "leaves_above_1e-6": 0
+  },
+  "maser_magnet/s6_sensors_shimming": {
+   "exit_code": 0,
+   "seconds": 5.2,
+   "numeric_leaves": 204,
+   "max_relative_difference": 0.0,
+   "leaves_above_1e-6": 0
+  },
+  "system/s1_thermal_validation": {
+   "exit_code": 0,
+   "seconds": 4.7,
+   "numeric_leaves": 52,
+   "max_relative_difference": 0.0,
+   "leaves_above_1e-6": 0
+  },
+  "system/s2_pump_optics": {
+   "exit_code": 0,
+   "seconds": 2.8,
+   "numeric_leaves": 542,
+   "max_relative_difference": 0.0,
+   "leaves_above_1e-6": 0
+  },
+  "system/s3_maser_thermal": {
+   "exit_code": 0,
+   "seconds": 53.7,
+   "numeric_leaves": 5396,
+   "max_relative_difference": 0.0,
+   "leaves_above_1e-6": 0
+  },
+  "system/s4_partition": {
+   "exit_code": 0,
+   "seconds": 2.3,
+   "numeric_leaves": 194,
+   "max_relative_difference": 0.0,
+   "leaves_above_1e-6": 0
+  },
+  "system/s5_head_thermal": {
+   "exit_code": 0,
+   "seconds": 22.4,
+   "numeric_leaves": 3211,
+   "max_relative_difference": 0.0,
+   "leaves_above_1e-6": 0
+  },
+  "system/s6_static_field": {
+   "exit_code": 0,
+   "seconds": 30.1,
+   "numeric_leaves": 588,
+   "max_relative_difference": 0.0,
+   "leaves_above_1e-6": 0
+  },
+  "system/s7_laser_safety": {
+   "exit_code": 0,
+   "seconds": 2.8,
+   "numeric_leaves": 78,
+   "max_relative_difference": 0.0,
+   "leaves_above_1e-6": 0
+  },
+  "system/s8_emf_safety": {
+   "exit_code": 0,
+   "seconds": 17.1,
+   "numeric_leaves": 143,
+   "max_relative_difference": 0.0,
+   "leaves_above_1e-6": 0
+  },
+  "system/s9_plate_tolerance": {
+   "exit_code": 0,
+   "seconds": 4.2,
+   "numeric_leaves": 162,
+   "max_relative_difference": 0.0,
+   "leaves_above_1e-6": 0
+  },
+  "system/s10_tuning_bank": {
+   "exit_code": 0,
+   "seconds": 2.6,
+   "numeric_leaves": 394,
+   "max_relative_difference": 0.0,
+   "leaves_above_1e-6": 0
+  },
+  "maser_magnet/s7_coexistence": {
+   "exit_code": 0,
+   "seconds": 443.8,
+   "numeric_leaves": 683,
+   "max_relative_difference": 0.0,
+   "leaves_above_1e-6": 0
+  },
+  "maser_magnet/s3_halbach_tolerance": {
+   "exit_code": 0,
+   "seconds": 721.0,
+   "numeric_leaves": 819,
+   "max_relative_difference": 0.0,
+   "leaves_above_1e-6": 0
+  },
+  "maser_magnet/s4_yoked_dipole": {
+   "exit_code": 0,
+   "seconds": 540.6,
+   "numeric_leaves": 427,
+   "max_relative_difference": 0.0,
+   "leaves_above_1e-6": 0
+  }
+ },
+ "sources": [
+  {
+   "file": "results_quick.json",
+   "platform": "win32",
+   "numpy": "2.4.3",
+   "scipy": "1.17.1"
+  },
+  {
+   "file": "cloud/results_heavy.json",
+   "platform": "linux",
+   "numpy": "2.4.6",
+   "scipy": "1.18.1"
+  }
+ ],
+ "total_scripts": 17,
+ "total_numeric_values": 13733,
+ "all_exit_zero": true,
+ "largest_relative_difference": 0.0
+}

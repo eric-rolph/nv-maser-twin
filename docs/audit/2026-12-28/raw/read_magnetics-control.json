@@ -1,0 +1,247 @@
+{
+ "area_summary": "Scope: twin magnetics, shimming and control (2D multipole Halbach, 3D magpylib split ring and Biot-Savart shim coils, single-sided magnets, disturbance/stray-field/shield environment, Hall feedback and closed loop, CNN/MLP/LSTM controllers, PPO, training and study scripts, ONNX export, benchmarks), plus the hardware files that consume these results (shim firmware, housing, calibration maps). Read-only; every number below was computed with single-purpose snippets on 2 threads against twin:src. Reproduction scripts are kept in scratch:audit_magnetics_control (a temp folder; copy anything worth keeping).\n\nMain conclusions. (1) The three headline buildability figures are not what the modelled hardware does: the 3D yields (76/20/4 %) and the 89 % closed-loop figure come from a least-squares shim whose ridge constant is mis-scaled by about 100x for the Biot-Savart coils; with a correctly scaled or bounded solve the same code gives 100/96-100/76-98 % and about 100 % in range across seeds, at 0.1-1 W of coil power instead of 18 mW. (2) The 2D Halbach model has segmentation harmonics of the wrong order and size; with the exact ones an 8-segment 7/15 mm ring is 0 % yield, not 93 %. (3) The stray-field and shield chain is the least supported part of the design: the twin's own 3D Marble magnet gives 35-58 mT at the maser position the housing uses, in line with B0, and that saturates the 1 mm mu-metal can whose 61.2 dB the hardware BOM relies on. (4) The learned-controller results rest on a biased disturbance generator (the shipped CNN is worse than no shim on mirrored disturbances), a training loop that cannot learn at microtesla scale, and a PPO trainer with two real bugs.\n\nChecked and found correct: barrel ring formulas against magpylib (1.6e-13 relative, on and off axis); 3D split ring gives 49.98 mT along +x; using Bx for coil influence is accurate to 0.1 uT at 1 A; LeastSquaresShimmer normal equations; GAE; DAC quantiser; the absolute-mode sensor path (it behaves as an integrator; a variant I tried was not better); midplane scoring is representative for the 0.5 mm diamond; Marble flat region at 14.2-15.6 mm.\n\nCheckpoints are git-ignored, so none ship. The local copies in ~/source/repos/nv-maser-twin/checkpoints still load: best.pt strict-loads into the current CNNController and reproduces the recorded 1.23x; best_ppo.pt is an MLP policy that loads only with its stored config; model.onnx holds the best.pt weights, not the sensor-trained ones.\n\nNot re-reported because the repos already document them: coil radius 15.5 vs 16.5 mm and the cavity-can clash, the cavity section crash in real_3d_shimming_study.py, the unwinnable default training task, the server and export falling back to an untrained network, stale 98 %/36 % yields in the hardware docs. One web lookup for the MLX90393 datasheet failed (quota), so that item rests on the firmware's own constants.",
+ "findings": [
+  {
+   "title": "3D shim solve is over-regularised: ridge=1e-8 is an absolute T^2/A^2 constant that suppresses 6 of 8 coil modes, so the published 3D yields (76/20/4 %) and the 89 % closed-loop figure understate the modelled hardware",
+   "repo": "nv-maser-twin (figures also quoted in nv-maser-hardware)",
+   "files": [
+    "twin:scripts/real_3d_shimming_study.py:51-53",
+    "twin:scripts/real_3d_shimming_study.py:158-163",
+    "twin:src/nv_maser/model/lstsq_baseline.py:43",
+    "twin:src/nv_maser/model/lstsq_baseline.py:65-68",
+    "twin:src/nv_maser/config.py:653-661",
+    "twin:tests/test_halbach_3d.py:67-83",
+    "twin:docs/RESULTS.md:58-93",
+    "twin:README.md",
+    "hardware:README.md:66-67"
+   ],
+   "kind": "bug",
+   "evidence": "LeastSquaresShimmer adds (ridge/num_coils) to the Gram matrix in raw T^2/A^2. For the Biot-Savart coils the centred Gram eigenvalues over the active zone are [2.06e-9, 1.70e-9, 1.74e-10, 6.9e-11, 1.2e-11, 1.2e-11, 2.8e-14, 9.0e-15]; ridge=1e-8 adds 1.25e-9, i.e. shrink factors [0.62, 0.58, 0.12, 0.05, 0.009, 0.009, 0, 0]. Re-running the study's 50 builds per tier: ridge=1e-8 reproduces RESULTS.md exactly (median 8.39/15.63/22.83 uT, yield 76/20/4 %, 17.9 mW). ridge=1e-10: 2.78/3.16/4.25 uT, yield 100/96/76 %, median coil power 103/387/660 mW, currents within 1 A. Bounded least squares (scipy lsq_linear, |I| <= 1 A): 2.68/2.83/3.30 uT, yield 100/100/98 %, 0.52/1.07/1.29 W. Closed-loop stress test: seed 42 goes from 89.0 % / 9.70 uT to 100 % / 3.18 uT; 12 disturbance seeds 41.2 % to 99.8 %; 12 magnet builds 63.5 % to 100 %. The true vector |B| confirms the result (2.748 uT against 2.749 uT linearised). Same root cause in training: current_penalty_weight=1e-6 shrinks the 2D polynomial coil modes by [0.96, 0.96, 0.82, 0.75, 0.54, 0.41, 0.41, 0.26]; the config comment compares it with field_scale_factor^2 rather than the variance per A^2 over the active zone. Repro: scratch:audit_magnetics_control/chk_ridge3d.py and scratch:audit_magnetics_control/chk_closed_loop5.py",
+   "fix": "Make the regulariser scale-free and physical. (a) Solve the static shim as bounded-variable least squares (scipy.optimize.lsq_linear with +/-max_current) or truncated SVD. (b) If a penalty is wanted, express it as coil power: minimise Var(B) + mu*R*sum(I^2), or use ridge_rel*trace(G)/C. (c) Have the study print the yield-versus-power curve, since the real trade is 18 mW against 0.1-1 W next to the magnets. (d) Add a test that the solver residual is within a few percent of the bounded optimum and update tests/test_halbach_3d.py. (e) Regenerate RESULTS.md, both READMEs and the hardware targets table. Note the 8-loop layout has only 6 effective modes (singular values 45, 41, 13, 8.3, 3.4, 3.4, 0.17, 0.10 uT rms per A), which is a coil-layout improvement opportunity.",
+   "effort": "S",
+   "confidence": "High: the published numbers were reproduced exactly, then only the ridge was changed",
+   "severity": "critical"
+  },
+  {
+   "title": "2D Halbach model: segmentation harmonics have the wrong order (spurious kN-1) and amplitude, and ideal_b0 uses sin(pi/N)/(pi/N); the 8-segment 93 % yield is an artefact",
+   "repo": "nv-maser-twin",
+   "files": [
+    "twin:src/nv_maser/physics/halbach.py:6-9",
+    "twin:src/nv_maser/physics/halbach.py:63-100",
+    "twin:src/nv_maser/config.py:65",
+    "twin:src/nv_maser/config.py:151-162",
+    "twin:tests/test_halbach.py:44-48",
+    "twin:tests/test_halbach.py:70-83",
+    "twin:scripts/halbach_tolerance_study.py",
+    "twin:docs/RESULTS.md:41-56"
+   ],
+   "kind": "physics-error",
+   "evidence": "Symmetry: for a K=2 ring of N identical segments magnetised at 2*phi_j, B*(z) = sum c_p z^p with c_p proportional to sum_j exp(-i p phi_j), non-zero only for p = kN. The bore field therefore has harmonics r^(kN) cos(kN theta) only (order n = kN+1). The code also adds n = kN-1 (r^(kN-2)), which cannot exist. Magpylib check with 8 uniformly magnetised 45-degree CylinderSegments (r 7/15 mm, 2 m long): Bx on a circle contains only m = 8, 16, 24. The m=8 amplitude extrapolated to r_in is -0.2946 B0, matching the closed form (-1)^k (m+1)/(m+2) * 2/(m ln(r2/r1)) * (1-(r1/r2)^m); the code has +0.0312 at m=8 (9.4x too small) plus a spurious 0.0417 at m=6. Centre field: magpylib 0.96063 T = Br ln(r2/r1) sin(2pi/N)/(2pi/N); ideal_b0_tesla returns 1.03978 T (+8.2 % at N=8, +2.0 % at N=16). Consequence: a perfect 8-segment ring has 27.5 uT std over the active zone (23.6 uT after least-squares shim) against the 11.36 uT limit; the code gives 9.3 and 8.6 uT. Re-running the study logic with 200 builds: current code reproduces RESULTS.md (8 segments 93/48.5/29.5/3 %); with the exact harmonics 8 segments give 0/0/0/0 %, while 16 and 24 segments barely move (100/94.5/86/25 and 100/99/93.5/39.5 %). Two tests pin the wrong behaviour (test_harmonics_at_kN_pm_1, test_ideal_b0_formula). Repro: scratch:audit_magnetics_control/chk_halbach.py and scratch:audit_magnetics_control/chk_halbach3.py",
+   "fix": "Replace compute_segmentation_harmonics with the exact annular-sector coefficients at orders n = kN+1 only (formula above; offer the discrete-bar variant (kN+1)(r/R)^(kN) as an option). Change ideal_b0_tesla and the three docstrings to sin(2pi/N)/(2pi/N). Derive the manufacturing-error spectrum from the same per-segment integral instead of a flat spectrum. Add a magpylib regression test, update the two pinned tests, and regenerate the 2D table and the hardware reference maps.",
+   "effort": "M",
+   "confidence": "High: analytic derivation and magpylib agree to 4 digits",
+   "severity": "high"
+  },
+  {
+   "title": "Imaging-magnet stray field and mu-metal shield are not modelled consistently with the twin's own 3D magnet or the hardware layout: the real stray is 35-58 mT in line with B0 and saturates the 1 mm can, so 61.2 dB (30 mT to 26 uT) does not hold",
+   "repo": "nv-maser-twin and nv-maser-hardware",
+   "files": [
+    "twin:src/nv_maser/physics/disturbance.py:75-145",
+    "twin:src/nv_maser/physics/shielding.py:47",
+    "twin:src/nv_maser/physics/shielding.py:141-185",
+    "twin:src/nv_maser/physics/shielding.py:309-361",
+    "twin:scripts/real_3d_shimming_study.py:140-150",
+    "twin:docs/RESULTS.md:85",
+    "hardware:cad/probe-housing/generate_probe_housing.py:3-45",
+    "hardware:bom/mechanical/maser_halbach_bom.csv:9",
+    "hardware:docs/SUBSYSTEMS.md:68",
+    "hardware:assembly/phase1-maser-assembly.md:32-33"
+   ],
+   "kind": "physics-error",
+   "evidence": "(1) The disturbance model is a z-directed point dipole of 20.7 A m^2 (150 g) placed 50 mm to the side: -16.6 mT at the maser. The magnet modelled elsewhere in the twin (MarbleMagnetConfig) is 947 g, 145.8 A m^2, magnetised along x. Its x half-span (38.8 mm) plus the shield radius (28 mm) is 66.8 mm, so the 50 mm lateral position lies inside the hardware. (2) The housing puts the maser behind the magnet on its axis. Evaluating the twin's own magpylib Marble model there: 70 mm behind the top face B = (-58.3, 0, 0) mT; 83 mm: (-35.2, 0, 0) mT with dBx/dz = -1.26 T/m and 71 uT std across the 6x6 mm zone; 100 mm: -20.1 mT. This lies in the plane of the Halbach dipole field, so it changes |B| at first order, whereas the modelled Bz would only add in quadrature (Bz^2/2B0). (3) shielding.py uses a constant mu_r = 5e4 with no saturation. Flux gathering gives a wall flux density of about 1.5 B_ext R/t (sphere) or 2 B_ext R/t (cylinder, transverse field). For R = 27.5 mm, t = 1 mm the wall reaches 0.75 T at 18 mT (sphere) or 13.6 mT (cylinder); the 30 mT the script assumes would need 1.24-1.65 T, and 35-58 mT would need 1.9-3.2 T. (4) The split ring's own leakage at r = 27 mm is 8.6-15.5 mT mean (27.6 mT peak), 5 mm from a high-permeability wall. Neither that flux loading nor the wall's effect on B0 and homogeneity is modelled, although r_mid and gap are tuned to 1e-4. Repro: scratch:audit_magnetics_control/chk_stray_field.py",
+   "fix": "(a) Replace the point dipole with the actual magnet collection: evaluate build_marble_single_sided_magnet (or the barrel) at the maser position and orientation taken from one shared geometry config, and add the vector field before taking |B|. (b) In shielding.py compute the wall flux density and derate or raise when it exceeds about 0.4-0.5 T (iterate mu_r(B) from a B-H table); support a high-saturation outer layer. (c) Add a geometry check that magnet, shield and housing do not overlap. (d) Model the shield-Halbach coupling and re-tune r_mid and gap with the can present. (e) Until then mark the 61.2 dB figure and the stress-test stray term as unvalidated in RESULTS.md and in the hardware BOM and SUBSYSTEMS.md.",
+   "effort": "M (L including the shield-magnet coupling model)",
+   "confidence": "High on the computed fields and geometry; medium-high on the saturation thresholds (textbook B_sat of 0.75-0.8 T and a flux-gathering estimate)",
+   "severity": "high"
+  },
+  {
+   "title": "PPO trainer: evaluation reseeds the shared training env, so every rollout after the first replays the same 128 disturbances, and log-probabilities are evaluated on clamped actions",
+   "repo": "nv-maser-twin",
+   "files": [
+    "twin:src/nv_maser/rl/ppo.py:115-151",
+    "twin:src/nv_maser/rl/ppo.py:303-337",
+    "twin:src/nv_maser/rl/ppo.py:352",
+    "twin:src/nv_maser/rl/ppo.py:462-463",
+    "twin:src/nv_maser/rl/env.py:76-81",
+    "twin:scripts/train_ppo.py:28"
+   ],
+   "kind": "bug",
+   "evidence": "(a) PPOTrainer.evaluate() calls self.env.reset(seed=10_000+ep) on the env used for collection, and env.reset(seed) replaces disturbance_gen.rng. train() evaluates after every update, so each later collect_rollout() starts from the identical generator state. Measured with a spy on reset: rollouts 2, 3 and 4 produce identical disturbance sequences (18 unique of 36 episodes over 4 rollouts). With the defaults that is two distinct sets of 128 disturbances for a 50k-step run. (b) forward() computes log_prob on the raw sample but returns and stores the clamped action; evaluate() scores the clamped action. With unchanged weights the importance ratio should be 1. It is 1.000000 on unclamped samples but 1.02-11.4 (median 1.96) on the 14.7 % of samples with a clamped dimension, and median 4.4 (max 596) once the policy mean nears 0.9 A, against a clip window of 0.8-1.2. (c) With the MLP encoder (the train_ppo.py default) Dropout is active in update() but not in the rollout: ratio 0.84-1.35 on unclamped samples with unchanged weights. The recorded PPO result is 1.07x against 1.24x for least squares. Repro: scratch:audit_magnetics_control/chk_ppo.py and scratch:audit_magnetics_control/chk_ppo2.py",
+   "fix": "Use a separate evaluation env (or save and restore the generator state) and draw training seeds from a SeedSequence. Store the pre-clamp action in the buffer and clamp only when calling env.step, or use a tanh-squashed Gaussian with the Jacobian term. Remove Dropout from the PPO encoder. Report the time limit as truncated and bootstrap from it. Add tests: two consecutive rollouts differ; evaluate(obs, stored_action) returns the stored log-probability.",
+   "effort": "S",
+   "confidence": "High: both effects measured directly",
+   "severity": "high"
+  },
+  {
+   "title": "DisturbanceGenerator samples wave-vectors only in the first quadrant, uses rad/mm where the config says cycles across the grid, and ties the transient rate to the call rate; the shipped CNN does worse than no shim on mirrored disturbances",
+   "repo": "nv-maser-twin",
+   "files": [
+    "twin:src/nv_maser/physics/disturbance.py:176-190",
+    "twin:src/nv_maser/physics/disturbance.py:218",
+    "twin:src/nv_maser/physics/disturbance.py:255-262",
+    "twin:src/nv_maser/config.py:174-189",
+    "twin:config/default.yaml:28-29",
+    "twin:docs/RESULTS.md:22-39"
+   ],
+   "kind": "bug",
+   "evidence": "kx and ky are both drawn from uniform(min, max) > 0, so mode directions span only 3.8-86.2 degrees. Over 4000 samples corr(dB/dx, dB/dy) = +0.47 and corr(xy term, x^2+y^2 term) = +0.75; an isotropic source gives 0. The local supervised checkpoint ~/source/repos/nv-maser-twin/checkpoints/best.pt reproduces the recorded result on fresh samples (3343 uT, 1.233x, against least squares 3311 uT, 1.244x). On the same samples mirrored in y it leaves 4375 uT (0.942x, worse than no correction) while least squares is unchanged. So the statement that the CNN is at the linear optimum holds only on the biased distribution. Units: the phase is kx*x[mm], so max_spatial_freq = 1.5 means 1.5 rad/mm = 2.39 cycles across the 10 mm grid (1.43 across the active zone), not the documented at most about 2 cycles across grid. Implementing the documented meaning changes the least-squares baseline from 1.25x to 1.60x; the 3D stress test relies on the rad/mm reading. Transients: _maybe_spawn_transient uses p = rate x 1 ms per generate() call, so a configured 20 Hz gives 22 per second at a 1 ms loop, 199 at 100 us and 2.2 at 10 ms. Repro: scratch:audit_magnetics_control/chk_dist.py and scratch:audit_magnetics_control/chk_ckpt.py",
+   "fix": "Sample a direction angle uniformly in [0, 2pi) and a magnitude separately. Put the unit in the field name (rad_per_mm) or convert from cycles with 2pi/extent. Spawn transients from a Poisson process in elapsed time and expose dt. Add tests for isotropy (correlations near 0), for the documented wavelength and for rate independence of the step size. Retrain, re-record the controller table, and add a mirrored and rotated evaluation set to eval_baseline.py.",
+   "effort": "S (plus a retrain)",
+   "confidence": "High",
+   "severity": "high"
+  },
+  {
+   "title": "Supervised controller training is not scale-invariant: with the loss in T^2 and raw-Tesla inputs on a 50 mT carrier, nothing is learned at realistic microtesla disturbance levels",
+   "repo": "nv-maser-twin",
+   "files": [
+    "twin:src/nv_maser/model/controller.py:87-97",
+    "twin:src/nv_maser/model/controller.py:139-148",
+    "twin:src/nv_maser/model/controller.py:208-220",
+    "twin:src/nv_maser/model/loss.py:51-57",
+    "twin:src/nv_maser/model/training.py:67-71",
+    "twin:src/nv_maser/model/training.py:130-139",
+    "twin:src/nv_maser/rl/ppo.py:106-113"
+   ],
+   "kind": "bug",
+   "evidence": "Same physical task in every run (3 modes, 50 uT amplitude, k <= 0.2 rad/mm, coils 0.1 mT/A), 3000 samples, 12 epochs, CPU. As shipped, the validation loss stays at 1.07e-10 T^2 from the first to the best epoch and the trained CNN gives 0.94x (worse than no shim), where least squares gives 70x. With the identical problem expressed in units of 0.1 mT (all field quantities x1e4, penalty x1e8) the same code learns: validation loss 1.0e-2 to 4.8e-4, 5.3x, and 7.1x with the carrier also removed. Gradients of a 1e-10 loss sit far below Adam's eps of 1e-8, and the first BatchNorm sees a 0.05 T carrier with zero padding. The default task trains only because its disturbances are 5 mT. The PPO path already centres and scales its input (ppo.py:106-113); the supervised models do not. Repro: scratch:audit_magnetics_control/chk_train_scale.py",
+   "fix": "Put normalisation inside the model so it is exported with it: subtract the per-sample mean and divide by a reference scale (for example field_scale_factor times max_current, or a config field). Compute the loss on the normalised field and replace the absolute current penalty with a relative one. Add a test that the training improvement is unchanged when all field quantities are rescaled by 1e-2 and 1e2.",
+   "effort": "S-M",
+   "confidence": "High: four short training runs differing only in units and carrier",
+   "severity": "high"
+  },
+  {
+   "title": "The headline closed-loop result (89 % of the time in range) is one seed; across seeds the same script averages 41 %, range 0-98.5 %",
+   "repo": "nv-maser-twin",
+   "files": [
+    "twin:scripts/real_3d_shimming_study.py:103-176",
+    "twin:scripts/eval_baseline.py:125-172",
+    "twin:docs/RESULTS.md:83-93",
+    "twin:README.md"
+   ],
+   "kind": "inconsistency",
+   "evidence": "Reproduced 89.0 % and 9.70 uT (shim off: 0 % and 17.89 uT) with disturbance seed 42 and magnet seed 42. That magnet's static-shim residual is 11.30 uT against the 11.36 uT limit, so the outcome sits on a knife edge. Same code with disturbance seeds 0-11: time in range 0, 0, 0, 97, 93, 5, 0, 31.5, 75.5, 98.5, 0, 94.5 % (mean 41.2 %, standard deviation 43.8). Magnet seeds 0-11 with disturbance seed 42: mean 63.5 %, range 0-99.5 %. Sparse sensing and transients are not the cause (full-field feedback 40.5 %, no transients 48.4 %); the over-regularised solver of the first finding is. eval_baseline.run_closed_loop likewise compares controllers on a single disturbance realisation (seed 42) whose phase moves 0.03 rad during the 50 ms run. Repro: scratch:audit_magnetics_control/chk_closed_loop3.py",
+   "fix": "Loop the stress test over several magnet builds and disturbance seeds; report the median, the interquartile range and the share of runs at least 95 % in range, and print the seeds. Do the same in eval_baseline.run_closed_loop (mean with a confidence interval over at least 30 realisations). Run a small multi-seed version in CI.",
+   "effort": "S",
+   "confidence": "High",
+   "severity": "medium"
+  },
+  {
+   "title": "Train/eval leakage under the shipped default.yaml, unseeded training, a sweep that overwrites best.pt, and artefacts without provenance; two shipped hardware reference maps no longer match the model",
+   "repo": "nv-maser-twin and nv-maser-hardware",
+   "files": [
+    "twin:config/default.yaml:41",
+    "twin:src/nv_maser/main.py:64-99",
+    "twin:src/nv_maser/model/training.py:87-115",
+    "twin:src/nv_maser/model/training.py:241-259",
+    "twin:scripts/run_sweep.py:49-55",
+    "twin:src/nv_maser/export/onnx_export.py:51-80",
+    "twin:scripts/train_sensor_controller.py:40-41",
+    "twin:scripts/train_sensor_controller.py:135",
+    "twin:tests/test_onnx_export.py:74-88",
+    "twin:docs/RESULTS.md:226-228",
+    "hardware:calibration/halbach_16seg_precision_ref.npz",
+    "hardware:calibration/halbach_24seg_precision_ref.npz",
+    "hardware:calibration/README.md:10-13"
+   ],
+   "kind": "infra",
+   "evidence": "(a) default.yaml sets disturbance.seed: 42, while the SimConfig default is None. cmd_evaluate and eval_baseline build a fresh FieldEnvironment and call generate_training_data(500); with that seed the 500 test fields are bit-identical to the first 500 training fields (np.array_equal is True; the train split is samples 0-8999). (b) Trainer never seeds torch or numpy, so weights and shuffling differ per run. (c) run_sweep.py trains 9 configurations with the default checkpoint_dir, each overwriting checkpoints/best.pt; the survivor is the last run (LSTM), which the default CNN loaders cannot load. (d) best.pt meta holds only arch, grid_size and num_coils, so nothing ties it to the coil basis, current limit, B0 or code version. ONNX files have empty metadata_props. Both the export command and train_sensor_controller.py write checkpoints/model.onnx: the local file matches best.pt (max difference 1.2e-4 A) and differs from sensor_best.pt by up to 1.98 A, while RESULTS.md describes model.onnx as the sensor-trained export. The only onnxruntime test checks the output shape of a random model. (e) Regenerating halbach_16seg_precision_ref.npz and halbach_24seg_precision_ref.npz with their stated parameters gives rms differences of 55.6 and 45.4 uT over the active zone and a correlation of -0.17 (uniformity 3356 to 2870 ppm and 2740 to 2344 ppm); the 3D reference still matches bit for bit. The maps predate commit cea1793 (cos(n theta) changed to cos((n-1) theta)). The same change explains the 2D yield rows marked Not traced: evaluating with cos(n theta) reproduces the old 1.5/0/0, 61.5/5.5/2.5 and 82/15/5.5 % exactly. Repro: scratch:audit_magnetics_control/chk_leak.py and scratch:audit_magnetics_control/chk_calib.py",
+   "fix": "Draw evaluation data from a separate stream (SeedSequence.spawn or seed plus offset) and assert it is disjoint from training. Add training.seed and seed torch, numpy and the DataLoader. Give each sweep run its own checkpoint_dir. Store the model config, a coil-basis hash, a physics-config hash, the git SHA and the normalisation in checkpoint meta and in ONNX metadata_props, and verify them on load. Use distinct default ONNX names and add a PyTorch-versus-onnxruntime numeric parity test. Regenerate the two hardware maps from a script that records the twin commit, and replace Not traced with the cea1793 explanation.",
+   "effort": "M",
+   "confidence": "High",
+   "severity": "medium"
+  },
+  {
+   "title": "ClosedLoopSimulator scores each step on the same disturbance sample it measured (no sample-to-actuation delay), and the firmware it is said to match scans the Hall array in at least 19 ms with a range that cannot hold 50 mT",
+   "repo": "nv-maser-twin and nv-maser-hardware",
+   "files": [
+    "twin:src/nv_maser/physics/closed_loop.py:162-204",
+    "twin:src/nv_maser/physics/closed_loop.py:256-261",
+    "twin:src/nv_maser/physics/feedback.py:46-62",
+    "twin:src/nv_maser/physics/feedback.py:107-115",
+    "twin:src/nv_maser/config.py:731-735",
+    "hardware:firmware/shimming-controller/src/main.cpp:64-102",
+    "hardware:firmware/shimming-controller/src/main.cpp:144-152",
+    "hardware:firmware/shimming-controller/include/shim_config.h:8-23",
+    "hardware:firmware/shimming-controller/README.md:3-9"
+   ],
+   "kind": "missing-feature",
+   "evidence": "In _step the disturbance is generated at time t, measured, corrected and then scored against that same sample. Computation latency only shortens coil settling and the dt_disturbance_us argument is never used, so the loop rate cannot affect the score. The firmware reads 16 sensors one after another with delayMicroseconds(1200) each: at least 19.2 ms per scan (about 50 Hz), not the 1 kHz that the twin and the firmware README state. It scales int16 counts by 0.15 uT per count, which is +/-4.9 mT full scale, for a 50 mT Bx. Its control law is I = clip(I + 0.5 K (B - B0)) on 16 raw readings; the twin simulates reconstruct-then-solve with unit gain, and no code exports the 8x16 K matrix (the firmware ships K = 0). Re-scoring the stress scenario (correctly scaled solver, 6 seeds) with currents held while the disturbance advances: at 1 kHz 99.8 % becomes 98.5 % in range; with a 20 ms scan 99.2 % becomes 91.7 % (worst 27 uT). Sensor noise up to 2 uT changes little (3.23 to 3.37 uT). Minor: readings are taken at the nearest grid node but reconstructed at nominal coordinates (60-79 um offset, 2.5-3.7 % error on a pure gradient). Repro: scratch:audit_magnetics_control/chk_latency.py",
+   "fix": "Advance the disturbance on a fine clock, hold currents between controller updates and score every sub-step. Model per-sensor acquisition time, range, step size and noise in HallSensorArray (new FeedbackConfig fields, bilinear sampling at the true positions). Add the firmware's incremental law as a controller mode, plus an exporter that writes K (solver composed with reconstruction) and golden test vectors. In the firmware pick a gain and resolution that cover 50 mT, or use burst mode, and state the real loop rate.",
+   "effort": "M",
+   "confidence": "High for the twin behaviour and the firmware arithmetic (taken from its own constants); medium on MLX90393 behaviour beyond those constants, check the datasheet",
+   "severity": "medium"
+  },
+  {
+   "title": "Config switches and documented features that no code implements: copper-wall eddy lag, two-node thermal model, LSTM memory, train_rl --config",
+   "repo": "nv-maser-twin",
+   "files": [
+    "twin:src/nv_maser/config.py:785-793",
+    "twin:src/nv_maser/config.py:923-944",
+    "twin:src/nv_maser/physics/halbach_3d.py:107-113",
+    "twin:src/nv_maser/physics/thermal.py:54-70",
+    "twin:src/nv_maser/physics/thermal.py:154-176",
+    "twin:src/nv_maser/model/controller.py:151-220",
+    "twin:docs/adr/ADR-004-temporal-controller-lstm.md",
+    "twin:scripts/train_rl.py:111-115",
+    "twin:scripts/train_rl.py:213-236",
+    "twin:tests/test_cli.py:80-95"
+   ],
+   "kind": "inconsistency",
+   "evidence": "A search of src shows that eddy_time_constant_us, use_two_node_ode, diamond_heat_capacity_j_per_c, housing_heat_capacity_j_per_c, housing_to_ambient_resistance_c_per_w and sensor_bandwidth_hz are read nowhere. halbach_3d.py says the 0.565 ms eddy lag of the copper wall is modelled through FeedbackConfig.eddy_time_constant_us, but CoilDynamics uses only L/R (36 us), so shim fields pass through the can instantly. ThermalModel.temperature_at draws independent N(0, 0.1 C) noise at every 1 ms query (no thermal mass), and ThermalState.effective_coil_time_constant_us always returns inf. LSTMController feeds a length-1 sequence and discards the state: the output for frame B after three frames of A equals the output for B alone (torch.equal is True), while ADR-004 (Accepted) specifies sequence input and a preserved hidden state. train_rl.py parses --config into cfg, then train() builds ShimmingEnv() and the policy from defaults; the README lists train_rl.py --config my_config.yaml and the test checks only the exit code. Repro: scratch:audit_magnetics_control/chk_vector.py",
+   "fix": "Implement or remove each one. Add a first-order eddy low-pass on the coil field in ClosedLoopSimulator, with the time constant taken from the can geometry. Implement the two-node RC thermal model with correlated noise, or delete the fields. Give LSTMController an explicit (h, c) interface and sequence training, or rename it and amend ADR-004. Pass cfg into train() in train_rl.py and assert that an override takes effect. Add a test that every config field is referenced by code.",
+   "effort": "S each (M for real sequence training)",
+   "confidence": "High",
+   "severity": "medium"
+  },
+  {
+   "title": "Default barrel imaging magnet has no sweet spot at its stated target: saddle at 5.2 mm and 147 mT, and 34 mT falling at 3.8 T/m at 20 mm; two magnet types are placeholders",
+   "repo": "nv-maser-twin",
+   "files": [
+    "twin:src/nv_maser/config.py:1135-1194",
+    "twin:src/nv_maser/physics/single_sided_magnet.py:286-293",
+    "twin:src/nv_maser/physics/single_sided_magnet.py:348-368",
+    "twin:src/nv_maser/physics/single_sided_magnet.py:495-498",
+    "twin:src/nv_maser/physics/single_sided_magnet.py:559-647",
+    "twin:tests/test_single_sided_magnet.py:171-205",
+    "twin:docs/adr/ADR-023-depth-limit-snr-budget-analysis.md:154"
+   ],
+   "kind": "physics-error",
+   "evidence": "The ring formulas are right: on-axis and off-axis Bz agree with magpylib to 1.6e-13 relative. But for the default rings the only point with dBz/dz = 0 is at 5.18 mm, with 147.1 mT and a second derivative of -8498 T/m^2. At the configured target_depth_mm = 20 the field is 34.4 mT, falling at about 3.8 T/m (59.2 mT at 15 mm, 21.0 mT at 25 mm). validate_sweet_spot_milestone on the default returns pass = False (1.7e6 ppm), while decision records describe a 50 mT sweet spot at 20 mm; target_depth_mm and target_b0_tesla are used by no solver. _u_shaped_on_axis models two coaxial rings and returns Bz, although the field over the gap of a U magnet is parallel to the surface. The type halbach_single_sided raises ValueError. field_map_2d for non-barrel types copies the on-axis value to every lateral position, so a volumetric uniformity check on the Marble type would see no lateral variation. The tests assert only that a sweet spot exists inside the computation extent. Repro: scratch:audit_magnetics_control/chk_barrel.py",
+   "fix": "Add a small optimiser (scipy) over ring radii, heights, recesses and polarities that enforces B = target and dB/dz = 0 and minimises the second derivative at the target depth under a mass limit, and ship its result as the default; or make Marble the default and label the barrel as an example. Route non-barrel field maps through magpylib. Implement or remove the two placeholder types. Add a test that the default configuration meets the Phase-2 milestone, or is an explicit expected failure.",
+   "effort": "M",
+   "confidence": "High",
+   "severity": "medium"
+  },
+  {
+   "title": "RL reward-shaping terms are 35 to 1e6 times larger than the variance reward and are levels rather than improvements; the default ProbeShimmingEnv is outside coil authority",
+   "repo": "nv-maser-twin",
+   "files": [
+    "twin:src/nv_maser/rl/env.py:136-150",
+    "twin:src/nv_maser/rl/probe_env.py:83-87",
+    "twin:src/nv_maser/rl/probe_env.py:191-192",
+    "twin:src/nv_maser/config.py:679-690"
+   ],
+   "kind": "bug",
+   "evidence": "With training.reward_shaping = True a zero action earns 1.79e-4 (0.1 x a gain budget of 0.0018, refreshed only every tenth step), while the best possible one-step variance reward (least squares) is 5.1e-6. The bonus is 35 times the task signal and is paid every step whatever the action, although the config text says it adds the gain-budget improvement. ProbeShimmingEnv with use_probe_reward = True adds 0.1 x SNR in dB = 5.42 per step, about 1e6 times the variance term (and x1e4 again under PPO's reward_scale), while its docstring calls the weight small relative to the variance reduction term. Its default stray field (mean -32.6 mT, 4.26 mT std, 2.46 mT/mm over the active zone) needs 2.5-4.3 A on four coils against a 1 A limit and 1.0 mT/mm of gradient authority. Both shaping options are off by default. Repro: scratch:audit_magnetics_control/chk_ppo.py",
+   "fix": "Shape with differences of a normalised potential (for example log variance or gain budget), computed every step. Normalise the variance reward by the initial variance. Default the probe env to the shielded stray field, or scale the coil authority. Add a test that a zero action earns no positive shaped reward.",
+   "effort": "S",
+   "confidence": "High",
+   "severity": "low"
+  }
+ ],
+ "new_capabilities": [
+  "Shield, magnet and stray-field co-simulation with saturation. Model the mu-metal can (and candidate multi-layer stacks with a high-saturation outer layer) as a soft-magnetic body with a B-H curve, using magpylib-material-response or a small magnetostatic FEM, driven by the actual 3D imaging magnet at the housing position and by the split ring 5 mm inside the wall. Outputs: wall flux-density map, residual vector field and gradient at the diamond, the shift in B0 and in homogeneity caused by the can, and a search over separation, wall thickness and layer count that meets the 11.4 uT limit. This replaces the unvalidated 61.2 dB figure that both repos depend on.",
+  "Firmware-in-the-loop shim controller. From the twin, generate the 8x16 gain matrix (bounded or power-aware least squares composed with the Hall reconstruction) as a C header with golden input/output vectors. Simulate the exact firmware law in the twin: sequential Hall scan timing, sensor range, step size and noise, incremental gain with anti-windup, DAC quantisation, coil L/R and copper-can eddy lag, with currents held between updates and scoring on every sub-step. Add a host-compiled build of the firmware control function to CI and compare it with the twin on the golden vectors, and report stability margin against loop gain and scan time.",
+  "Tolerance-aware magnet and shim co-design. (a) A bar-assignment optimiser that takes the measured remanence and angle of each purchased bar and chooses pockets to cancel low-order harmonics, with predicted yield before and after and a pocket table for the jig. (b) Robust optimisation of ring geometry (radius, gap, bar size, segment count) for yield at the masing limit instead of a single ideal-parts tuning. (c) Shim-coil layout optimisation for conditioning: the present 8 loops give only 6 usable modes (singular values 45, 41, 13, 8.3, 3.4, 3.4, 0.17, 0.10 uT rms per amp), so search positions, tilts and turns for the best residual at a fixed power budget and publish the yield-versus-coil-power Pareto front."
+ ]
+}

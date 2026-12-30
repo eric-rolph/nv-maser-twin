@@ -1,0 +1,9 @@
+kind: module
+target: src/nv_maser/physics/constants.py
+package: twin-control-shell
+wave: 11
+disposition: replace
+note: >-
+  CODATA 2018 copy with three names; registered as legacy while the old control stack
+  imports it. Its successor nv_maser/constants.py exists; the file is deleted with the old
+  control stack in wave 11.

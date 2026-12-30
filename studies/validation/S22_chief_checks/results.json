@@ -1,0 +1,1400 @@
+{
+ "schema_version": 1,
+ "id": "S22",
+ "title": "Chief checks of the design basis: head as built, maser planning, consistency",
+ "package": "twin-basis",
+ "quick": false,
+ "seed": null,
+ "solver": {
+  "name": "chief checks c1 (magpylib, imaging calculator), c2 (gain-medium library), c3",
+  "version": "magpylib 6.3.0"
+ },
+ "compute": "local-light",
+ "inputs": {
+  "c1 results": {
+   "value": "re-run by this script",
+   "source": "studies/design_basis/_chief/c1_baseline_head/"
+  },
+  "caches of the chief scripts": {
+   "value": "none before the run; written by the run and removed after it: ['imaging/out/cpmg_table_r0.50.npz']",
+   "source": "folders named out/ under studies/design_basis/ (not committed)"
+  },
+  "cassette": {
+   "value": "8x8x1",
+   "source": "design_basis.yaml plate_cubes_*_count"
+  },
+  "depth stations": {
+   "value": [
+    0.005,
+    0.01,
+    0.015,
+    0.02
+   ],
+   "source": "design_basis.yaml plate_depth_m"
+  }
+ },
+ "input_hashes": {
+  "docs/adr/ADR-035-design-basis-rebaseline.md": "fcd5ab83959bfb1dd29d55739c0dbb669397a780217f11d5e908127182c8ad77",
+  "docs/design-basis/DESIGN_BASIS.md": "edcbba8a6247899908212db57001280899a403355d8dce8fc47148eac7c4265e",
+  "src/nv_maser/basis/design_basis.yaml": "288b817fcc579c3d9979b1543ba9138dc4de7fd2c3c3aa8344803678d3fc24e5",
+  "studies/design_basis/_chief/basis_data.py": "b881122e6d5b61dca921e09ea7f453afe6fcc65089a5ac766e0e6e73547f44ad",
+  "studies/design_basis/_chief/basis_src.py": "ec49431549228f231697eaa3b92e4b9e176c044518b321981f8dca0e053cf337",
+  "studies/design_basis/_chief/basis_units.py": "e499c1fcf7644c6d57b8099e141a151ce86acb7091b5dff3323ed08c2edc9594",
+  "studies/design_basis/_chief/build_basis.py": "23ecb93c40c44ebbbdb5d62561e66c48c60185ac2956afc1777e3f17abae3eee",
+  "studies/design_basis/_chief/c1_baseline_head/c1lib.py": "81f22f749debfea5ef2487d1c77396d4c95a782281fc191d969a8cea020bd222",
+  "studies/design_basis/_chief/c1_baseline_head/results.json": "0a6449a80e5839951a1241d9c559377269d813ddb9b525f70468d87454df6a44",
+  "studies/design_basis/_chief/c1_baseline_head/run.py": "31e366cdab531d9393687d0fdafe7a969a9783a6d2194b6def4c75ad9a4a3c24",
+  "studies/design_basis/_chief/c2_maser_planning/results.json": "a8315a35cdd15a982d3602073dfdbe4f0587806d8e45b03507eb11b67903d137",
+  "studies/design_basis/_chief/c2_maser_planning/run.py": "9a7414a7eb6f0c594ba6e66c3f3b9f10675f7a7593edc5201055a853612d0374",
+  "studies/design_basis/_chief/c3_consistency/results.json": "9510dae4e0fa07545e016dabbedc1af0dcb05796641af3e1ce99694e9ad54d4e",
+  "studies/design_basis/_chief/c3_consistency/run.py": "b28e62181b7049b1602b0eb4469c29d4f0ca22f6331877494b9b6ba1f05a2110",
+  "studies/design_basis/_chief/inputs.py": "5919d00f7b0cd59b0559ecef0b1cb92c4c40db6e556283c1319e9fd65c6795bc",
+  "studies/design_basis/_chief/pins.py": "ebbe4b8543f130807d9ce3d80870444fc0edbcd4b93699a7779d7e0bc66a6b1e",
+  "studies/design_basis/_chief/reissue_data.py": "5556efa1b40bfeda901f0c9d12fcf7b22f68d8018c09979ca1aaefcd44577d79",
+  "studies/design_basis/gain_medium/nvgm/__init__.py": "ce17b3eca320a0918de95db153020875a90c95b461c827c99a584c6a7ebe19c3",
+  "studies/design_basis/gain_medium/nvgm/constants.py": "a1e0fa260dc711b9addee5ac5a36c05e284e680767e3235e87f64a54f673ecc5",
+  "studies/design_basis/gain_medium/nvgm/levels.py": "02f100c6de2729d0c1a24db45defc7d1487c9dc37238d9475ceb23398db7b4a7",
+  "studies/design_basis/gain_medium/nvgm/linewidth.py": "66b69e318f4f793ab706882630476369e6849865fc0f670daed6f2cea8d42909",
+  "studies/design_basis/gain_medium/nvgm/maser.py": "8c32d1d33dfd8033fee4b0858f36fe42ae2f495ea50f727099bfaf96446c2e72",
+  "studies/design_basis/gain_medium/nvgm/pump.py": "e4d108298191ae8b785245860373372bdf01867837a76ad895fe2f415166dd26",
+  "studies/design_basis/imaging/families.py": "cafca7d16f7a523fd33dbc50fdc072b15a6c04195088581e6e9a176a8bf898a6",
+  "studies/design_basis/imaging/magnets.py": "550e82492094459a2df33d9b77f63f633eab69028beb13675d0b057d614e331a",
+  "studies/design_basis/imaging/s02b_purity/run.py": "4d30904517a214c8aa01b208508dcd1cc1b0d10f7e048a55d49414771975b5a6",
+  "studies/design_basis/imaging/sslib.py": "bfd8be080c5cff4ced3510dd5d75deecfc05b12a413d2597a1a537c2ad22fb7b",
+  "studies/design_basis/imaging/stack.py": "f1c4afe6a9732e1ecbc80f9a7f1c4837caea3a76636b8098d624051a35e3fcd9",
+  "studies/validation/S22_chief_checks/run.py": "a6dcacb059bde37c2ce9f8b61e6643e2d205952c22497b9e25c904cf695d9cf8"
+ },
+ "validation": [
+  {
+   "name": "c1: the script ran to its end (exit code)",
+   "reference": "exit code 0",
+   "value": 0,
+   "expected": 0,
+   "error": 0,
+   "tolerance": 0,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: a second run reproduces the committed results.json (largest relative difference)",
+   "reference": "studies/design_basis/_chief/c1_baseline_head/results.json",
+   "value": 0.0,
+   "expected": 0.0,
+   "error": 0.0,
+   "tolerance": 1e-06,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c2: the script ran to its end (exit code)",
+   "reference": "exit code 0",
+   "value": 0,
+   "expected": 0,
+   "error": 0,
+   "tolerance": 0,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c2: a second run reproduces the committed results.json (largest relative difference)",
+   "reference": "studies/design_basis/_chief/c2_maser_planning/results.json",
+   "value": 0.0,
+   "expected": 0.0,
+   "error": 0.0,
+   "tolerance": 1e-06,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c3: the script ran to its end (exit code)",
+   "reference": "exit code 0",
+   "value": 0,
+   "expected": 0,
+   "error": 0,
+   "tolerance": 0,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c3: a second run reproduces the committed results.json (largest relative difference)",
+   "reference": "studies/design_basis/_chief/c3_consistency/results.json",
+   "value": 0.0,
+   "expected": 0.0,
+   "error": 0.0,
+   "tolerance": 1e-06,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: 6x8x1 touching cubes, face 6.0 mm: on-axis B0 (mT) against the verified table",
+   "reference": "the work order's threshold; of the order of half a unit of the last digit of the verifier's table (0.005 mT in 64 to 98 mT: 5e-5 to 8e-5)",
+   "value": 5.519641606943626e-05,
+   "expected": 0.0,
+   "error": 5.519641606943626e-05,
+   "tolerance": 6e-05,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: 6x8x1 touching cubes, face 6.0 mm: gradient (T/m) against the verified table",
+   "reference": "table quoted with four digits",
+   "value": 0.00019405864495125602,
+   "expected": 0.0,
+   "error": 0.00019405864495125602,
+   "tolerance": 0.001,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: 8x8x1 touching cubes, face 6.0 mm: on-axis B0 (mT) against the verified table",
+   "reference": "the work order's threshold; of the order of half a unit of the last digit of the verifier's table (0.005 mT in 64 to 98 mT: 5e-5 to 8e-5)",
+   "value": 6.623050241572059e-06,
+   "expected": 0.0,
+   "error": 6.623050241572059e-06,
+   "tolerance": 6e-05,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: 8x8x1 touching cubes, face 6.0 mm: gradient (T/m) against the verified table",
+   "reference": "table quoted with four digits",
+   "value": 0.00043073131553894584,
+   "expected": 0.0,
+   "error": 0.00043073131553894584,
+   "tolerance": 0.001,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: 6x8x1 dipole moment (A m2) against the first verifier",
+   "reference": "verifier value quoted with five digits",
+   "value": 1.3903647432922384e-05,
+   "expected": 0.0,
+   "error": 1.3903647432922384e-05,
+   "tolerance": 0.0001,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: 8x8x1 as designed: on-axis B0 (mT) against the second verification",
+   "reference": "the work order's threshold; of the order of half a unit of the last digit of the verifier's table (0.005 mT in 64 to 98 mT: 5e-5 to 8e-5)",
+   "value": 5.74695846466966e-12,
+   "expected": 0.0,
+   "error": 5.74695846466966e-12,
+   "tolerance": 6e-05,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: 8x8x1 as designed: gradient (T/m) against the second verification",
+   "reference": "closed form of the second verification, quoted with eleven digits",
+   "value": 4.981548507032585e-11,
+   "expected": 0.0,
+   "error": 4.981548507032585e-11,
+   "tolerance": 1e-06,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: 6x8x1 one-frequency SNR per root second, memo settings and panel coil, against the memo table (s09)",
+   "reference": "memo table quoted with three digits: 0.25 % (the work order's 0.23 % is the observed 0.2301 % rounded down)",
+   "value": 0.002301336423359057,
+   "expected": 0.0,
+   "error": 0.002301336423359057,
+   "tolerance": 0.0025,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: 6x8x1 the same at 10 and 15 mm against the first verifier's independent search (v09)",
+   "reference": "another optimiser on another pulse-length grid: the 1.3 % that the basis states for REQ-SEQ-004",
+   "value": 0.006505351470897036,
+   "expected": 0.0,
+   "error": 0.006505351470897036,
+   "tolerance": 0.013,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: 8x8x1 one-frequency SNR per root second, memo settings and panel coil, against the memo table (s09)",
+   "reference": "memo table quoted with three digits: 0.25 % (the work order's 0.23 % is the observed 0.2301 % rounded down)",
+   "value": 0.001342491754561248,
+   "expected": 0.0,
+   "error": 0.001342491754561248,
+   "tolerance": 0.0025,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: 8x8x1 the same at 10 and 15 mm against the first verifier's independent search (v09)",
+   "reference": "another optimiser on another pulse-length grid: the 1.3 % that the basis states for REQ-SEQ-004",
+   "value": 0.0129006709898849,
+   "expected": 0.0,
+   "error": 0.0129006709898849,
+   "tolerance": 0.013,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: tank-shape model, rectangular limit: echo energy against sslib.cpmg_asymptote",
+   "reference": "same model, re-implemented",
+   "value": 3.455563070164924e-05,
+   "expected": 0.0,
+   "error": 3.455563070164924e-05,
+   "tolerance": 0.001,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: tank-shape factor (matched transmitter, full Q on receive, 75 K) at the four operating points of imaging/s10 (6x8x1 plate)",
+   "reference": "same model, re-implemented",
+   "value": 4.034426314514228e-05,
+   "expected": 0.0,
+   "error": 4.034426314514228e-05,
+   "tolerance": 0.001,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: relative slice width of the same four cases against imaging/s10",
+   "reference": "same model, re-implemented",
+   "value": 4.0402407983419764e-05,
+   "expected": 0.0,
+   "error": 4.0402407983419764e-05,
+   "tolerance": 0.001,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: tank-shape factor at the four operating points of the first issue against the independent simulation of the second verification",
+   "reference": "an independent time-domain simulation, quoted with four digits",
+   "value": 0.001092350644215534,
+   "expected": 0.0,
+   "error": 0.001092350644215534,
+   "tolerance": 0.002,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: 35 um foil over thick copper: the network's ratio against the plane-wave closed form (sinh 2x + sin 2x) / (cosh 2x - cos 2x)",
+   "reference": "network ratio against a plane-wave closed form: a coil of five turns is not a plane wave",
+   "value": 0.005787680735892975,
+   "expected": 0.0,
+   "error": 0.005787680735892975,
+   "tolerance": 0.01,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: re-issued stack (wire centre 1.33 mm, foil 5.83 mm): change of the filament B1 on the axis against the safety verifier (relative change)",
+   "reference": "the same filaments in two stacks, quoted with ten digits",
+   "value": 2.2668089627586596e-11,
+   "expected": 0.0,
+   "error": 2.2668089627586596e-11,
+   "tolerance": 0.001,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: SNR per root second, corrected coil at the first-issue stack, like for like at the protocol of the second verification, against its independent chain (Monte Carlo Bloch trains in the 3D window)",
+   "reference": "an independent chain with Monte Carlo trains in the 3D window",
+   "value": 0.024485293072651793,
+   "expected": 0.0,
+   "error": 0.024485293072651793,
+   "tolerance": 0.03,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: the same: echo spacing that follows from pulse, dead time and window (us)",
+   "reference": "arithmetic of one rule, quoted with nine digits",
+   "value": 1.963005372029869e-06,
+   "expected": 0.0,
+   "error": 1.963005372029869e-06,
+   "tolerance": 0.0001,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: 8x8x1 train decay time of muscle (ms), protocols of the first issue, against explicit trains",
+   "reference": "explicit trains quoted with three digits",
+   "value": 0.005255751513048912,
+   "expected": 0.0,
+   "error": 0.005255751513048912,
+   "tolerance": 0.015,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: 8x8x1 train decay time of free fluid (ms), the same",
+   "reference": "explicit trains quoted with three digits; one diffusion factor for three cassettes",
+   "value": 0.033417975096394104,
+   "expected": 0.0,
+   "error": 0.033417975096394104,
+   "tolerance": 0.04,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: 8x8x1 ratio fluid over muscle, the same",
+   "reference": "ratio of the two rows above, one pair of factors for three cassettes",
+   "value": 0.028956657630433202,
+   "expected": 0.0,
+   "error": 0.028956657630433202,
+   "tolerance": 0.05,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: 7x8x1 ratio fluid over muscle, the same",
+   "reference": "ratio of the two rows above, one pair of factors for three cassettes",
+   "value": 0.04600264660863518,
+   "expected": 0.0,
+   "error": 0.04600264660863518,
+   "tolerance": 0.05,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: 6x8x1 ratio fluid over muscle, the same",
+   "reference": "ratio of the two rows above, one pair of factors for three cassettes",
+   "value": 0.04512025946004816,
+   "expected": 0.0,
+   "error": 0.04512025946004816,
+   "tolerance": 0.05,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: cuboid force, dipole limit head to tail at 0.3 m",
+   "reference": "closed form; the next multipole term at 0.3 m is of the order of 3e-6",
+   "value": 3.2691891997949085e-06,
+   "expected": 0.0,
+   "error": 3.2691891997949085e-06,
+   "tolerance": 1e-05,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: cuboid force, dipole limit side by side at 0.3 m",
+   "reference": "closed form; the next multipole term at 0.3 m is of the order of 3e-6",
+   "value": 3.2691891997949085e-06,
+   "expected": 0.0,
+   "error": 3.2691891997949085e-06,
+   "tolerance": 1e-05,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: cuboid force against magpylib getFT with 12 cells per edge, offset (13.7, 0.0, 0.0) mm",
+   "reference": "independent numerical method with 12 cells per edge",
+   "value": 0.0003336995272532617,
+   "expected": 0.0,
+   "error": 0.0003336995272532617,
+   "tolerance": 0.001,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: cuboid force against magpylib getFT with 12 cells per edge, offset (3.0, 14.7, 1.0) mm",
+   "reference": "independent numerical method with 12 cells per edge",
+   "value": 9.367724186137849e-06,
+   "expected": 0.0,
+   "error": 9.367724186137849e-06,
+   "tolerance": 0.001,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: field of a long straight wire at 10 mm",
+   "reference": "closed form; a segment of 100 m",
+   "value": 2.202271554008206e-08,
+   "expected": 0.0,
+   "error": 2.202271554008206e-08,
+   "tolerance": 1e-06,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: Gx efficiency with the coil in the plane 6.4 mm behind the skin (mT/m/A) against the safety verifier",
+   "reference": "verifier values quoted with three digits",
+   "value": 0.003431103467608887,
+   "expected": 0.0,
+   "error": 0.003431103467608887,
+   "tolerance": 0.005,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: Gy efficiency, the same",
+   "reference": "verifier values quoted with three to four digits",
+   "value": 0.0011669789599433322,
+   "expected": 0.0,
+   "error": 0.0011669789599433322,
+   "tolerance": 0.005,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: resistance of the Gx and Gy coils at 20 C (ohm) against the safety verifier",
+   "reference": "verifier values quoted with three to four digits",
+   "value": 0.0002410106899903841,
+   "expected": 0.0,
+   "error": 0.0002410106899903841,
+   "tolerance": 0.001,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: largest switched field on the skin plane with both coils in the plane 6.4 mm behind the skin (mT/A, Gx / Gy) against the safety verifier",
+   "reference": "verifier values quoted with four digits; grid of 0.05 mm",
+   "value": 0.00011559459902743541,
+   "expected": 0.0,
+   "error": 0.00011559459902743541,
+   "tolerance": 0.002,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: r.m.s. current of one gradient pulse per repetition, 8 A, 300 us flat, 30 us ramps, repetition 474 ms (A) against the hand value 8 x sqrt(320e-6 / 0.474)",
+   "reference": "hand value with five digits",
+   "value": 1.1242123169052931e-05,
+   "expected": 0.0,
+   "error": 1.1242123169052931e-05,
+   "tolerance": 0.0001,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: opening of the acquisition window after the midpoint, window 19.62 us, Q 77.86 at 2.9365 MHz (us) against the hand value 9.810 + 8.440",
+   "reference": "hand value with five digits",
+   "value": 8.439116179315143e-06,
+   "expected": 0.0,
+   "error": 8.439116179315143e-06,
+   "tolerance": 0.0002,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: 8x8x1 largest force on a cube; sideways force on the outer chain; end cube against its 0.05 mm joint; insertion push of a chain 9 mm before home (N), against the closed forms of the safety verifier",
+   "reference": "closed forms of the verifier quoted with three to four digits",
+   "value": 0.001485319022677123,
+   "expected": 0.0,
+   "error": 0.001485319022677123,
+   "tolerance": 0.005,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: 6x8x1 largest cube force, outer-chain sideways force, chain push against the system memo (108 / 83.8 / 25.6 N for touching cubes, coarse mesh); here 0.05 mm joints, closed form",
+   "reference": "memo values for touching cubes on a coarse mesh; here joints of 0.05 mm, closed form",
+   "value": 0.023260521293042125,
+   "expected": 0.0,
+   "error": 0.023260521293042125,
+   "tolerance": 0.05,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: pull to steel (N): face at 7 mm and at 35 mm; pole end at 5.0 mm and at 35 mm; back at 2.6 mm; side at 35 mm, against the safety verifier",
+   "reference": "verifier values quoted with three digits",
+   "value": 0.0020110931816981203,
+   "expected": 0.0,
+   "error": 0.0020110931816981203,
+   "tolerance": 0.006,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: walls for 400 mT (mm): pole end and back at 1.45 T and at 1.48 T, against the document and the safety verifier",
+   "reference": "verifier values quoted with three to four digits",
+   "value": 0.0008718114657924048,
+   "expected": 0.0,
+   "error": 0.0008718114657924048,
+   "tolerance": 0.005,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: 0.5 mT distance along B0, across, normal (m); 3 mT along B0; field on the skin plane (T); dipole moment (A m2), against the safety verifier",
+   "reference": "contour distances, skin field and moment quoted with three to five digits",
+   "value": 0.0017650023121598135,
+   "expected": 0.0,
+   "error": 0.0017650023121598135,
+   "tolerance": 0.003,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: local 10 g SAR per watt of average power on the first-issue coil (W/kg per W) against the safety verifier",
+   "reference": "verifier values quoted with three digits, for a coil resistance that differs by up to 2 %",
+   "value": 0.01554788526832418,
+   "expected": 0.0,
+   "error": 0.01554788526832418,
+   "tolerance": 0.03,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: receive resonance of the first-issue cards, transmit branch open (kHz above the station frequency), against the signal verifier",
+   "reference": "verifier values quoted with three digits",
+   "value": 0.0008104314600059226,
+   "expected": 0.0,
+   "error": 0.0008104314600059226,
+   "tolerance": 0.02,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: the same with the series capacitor grounded (kHz below)",
+   "reference": "verifier values quoted with two digits (4.4 to 4.9 kHz)",
+   "value": 0.010284432943289623,
+   "expected": 0.0,
+   "error": 0.010284432943289623,
+   "tolerance": 0.04,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: capacitive current in a pulse without screen, single-ended, first-issue tank voltages (mA) against the safety verifier",
+   "reference": "verifier values quoted with three digits",
+   "value": 0.004473960860878812,
+   "expected": 0.0,
+   "error": 0.004473960860878812,
+   "tolerance": 0.02,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: receiver estimates on the corrected coil at the first-issue stack: two devices with losses (K) against the signal verifier",
+   "reference": "verifier values quoted with three digits",
+   "value": 0.003721177240694651,
+   "expected": 0.0,
+   "error": 0.003721177240694651,
+   "tolerance": 0.01,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: SNR factor of the receive state on the cards of the first issue with the series capacitor grounded (noise law of the panel) against the chain of the signal verifier",
+   "reference": "one value of the verifier for four stations, quoted with three digits",
+   "value": 0.0038783505391672968,
+   "expected": 0.0,
+   "error": 0.0038783505391672968,
+   "tolerance": 0.005,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: re-issued cards: impedance at the feed of the tank with its two capacitors at the station frequency, 50 ohm plus the reactance left over (ohm, as 50 + |X|) against 50 ohm",
+   "reference": "closed form",
+   "value": 6.217248937900877e-15,
+   "expected": 0.0,
+   "error": 6.217248937900877e-15,
+   "tolerance": 1e-06,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: average RF power with the excitation pulse over the calculator's (refocusing pulses only) at the four stations against 1 + 1 / (2 x echo count)",
+   "reference": "closed form",
+   "value": 2.220446049250313e-16,
+   "expected": 0.0,
+   "error": 2.220446049250313e-16,
+   "tolerance": 1e-09,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1: largest average RF power of the protocols with the excitation pulse against the hardware limit, as limit over (limit + excess above it)",
+   "reference": "no excess above the hardware limit",
+   "value": 0.0,
+   "expected": 0.0,
+   "error": 0.0,
+   "tolerance": 1e-12,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c2: inputs of the first issue, Q0 x eta 2309, 10 uT rms, bath 295 K: C0 and noise at 20 dB against the first verifier's table",
+   "reference": "verifier table quoted with two to three digits",
+   "value": 0.006095827975659329,
+   "expected": 0.0,
+   "error": 0.006095827975659329,
+   "tolerance": 0.01,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c2: inputs of the first issue, Q0 x eta 1966, 10 uT rms, bath 295 K: C0 and noise at 20 dB against the first verifier's table",
+   "reference": "verifier table quoted with two to three digits",
+   "value": 0.007706232020765702,
+   "expected": 0.0,
+   "error": 0.007706232020765702,
+   "tolerance": 0.01,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c2: inputs of the first issue, Q0 x eta 1804, 10 uT rms, bath 295 K: C0 and noise at 20 dB against the first verifier's table",
+   "reference": "verifier table quoted with two to three digits",
+   "value": 0.004880061378473077,
+   "expected": 0.0,
+   "error": 0.004880061378473077,
+   "tolerance": 0.01,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c2: C0 = 6.5, Q0 27,900: external Q for 20 dB, for 10 dB, and the oscillation limit against the first verifier",
+   "reference": "verifier values quoted with three digits",
+   "value": 0.001373411998000118,
+   "expected": 0.0,
+   "error": 0.001373411998000118,
+   "tolerance": 0.002,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c2: chain constant against the gain-medium memo (per ppm us)",
+   "reference": "memo value quoted with three digits",
+   "value": 2.0137222066063387e-05,
+   "expected": 0.0,
+   "error": 2.0137222066063387e-05,
+   "tolerance": 0.001,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c2: figure of merit at 0 / 10 / 25 / 119 uT against the gain-medium memo (ppm us, printed to two digits)",
+   "reference": "memo values quoted with two digits",
+   "value": 0.026636488703518424,
+   "expected": 0.0,
+   "error": 0.026636488703518424,
+   "tolerance": 0.05,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c2: inputs of the first issue: bandwidth at 20 dB with the Voigt triplet (kHz) against the independent code of the second verification",
+   "reference": "independent code of the verifier, quoted with four digits",
+   "value": 0.0010182607000090993,
+   "expected": 0.0,
+   "error": 0.0010182607000090993,
+   "tolerance": 0.002,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c2: the same at 10 dB",
+   "reference": "independent code of the verifier, quoted with four digits",
+   "value": 0.0005240527157575059,
+   "expected": 0.0,
+   "error": 0.0005240527157575059,
+   "tolerance": 0.002,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c2: the same rows with the line model of the first issue (one Lorentzian of the Voigt width) against the committed first-issue results",
+   "reference": "the same code on the same inputs",
+   "value": 0.0,
+   "expected": 0.0,
+   "error": 0.0,
+   "tolerance": 1e-09,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c2: exact-line width in the limit of one Lorentzian line without field spread against the library's amplifier",
+   "reference": "closed limit",
+   "value": 1.0040107634168294e-08,
+   "expected": 0.0,
+   "error": 1.0040107634168294e-08,
+   "tolerance": 1e-06,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c2: Q0 x eta of the first issue at the bath of the heat model (the default of the planning table): noise at 20 dB, central and conservative pump map (K), against the second verification",
+   "reference": "verifier values quoted to the kelvin",
+   "value": 0.005262713728764967,
+   "expected": 0.0,
+   "error": 0.005262713728764967,
+   "tolerance": 0.01,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c2: inputs of the first issue, conservative rate set: bandwidth at 20 dB against field spread, exact line (kHz), against the second verification",
+   "reference": "independent code of the verifier, quoted with three to four digits",
+   "value": 0.000405554198779301,
+   "expected": 0.0,
+   "error": 0.000405554198779301,
+   "tolerance": 0.002,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c2: the same at 10 dB",
+   "reference": "independent code of the verifier, quoted with four digits",
+   "value": 0.00016370907734541973,
+   "expected": 0.0,
+   "error": 0.00016370907734541973,
+   "tolerance": 0.002,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c2: width at -1 dB of the 20 dB amplifier for the design row and the conservative row of the first issue (kHz) against the second verification",
+   "reference": "verifier values quoted to the kilohertz",
+   "value": 0.00671174472410585,
+   "expected": 0.0,
+   "error": 0.00671174472410585,
+   "tolerance": 0.02,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c2: external Q for 20 dB at C0 = 1.5 and 28, Q0 21,790, against the second verification",
+   "reference": "verifier values quoted with three to four digits",
+   "value": 0.0004591368227733206,
+   "expected": 0.0,
+   "error": 0.0004591368227733206,
+   "tolerance": 0.002,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c2: C0 served at 20 dB by an external Q of 850 to 23,000 at Q0 21,790 (the range of the first issue) against the second verification",
+   "reference": "verifier values quoted with three to four digits",
+   "value": 0.0027312697073321734,
+   "expected": 0.0,
+   "error": 0.0027312697073321734,
+   "tolerance": 0.003,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c2: heat path, 1.26 W and 11.0 K/W: diamond temperature in a 25 C room (K), line shift (MHz), feed-forward (uT/W) against the second verification",
+   "reference": "verifier values quoted with four to five digits",
+   "value": 0.00040077821011674786,
+   "expected": 0.0,
+   "error": 0.00040077821011674786,
+   "tolerance": 0.001,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c2: heat path, 1.72 W and 12.9 K/W: line shift (MHz) and feed-forward (uT/W) against the second verification",
+   "reference": "verifier values quoted with four digits",
+   "value": 0.00021239368165248962,
+   "expected": 0.0,
+   "error": 0.00021239368165248962,
+   "tolerance": 0.001,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c2: room limit for 320 K at nominal heat with 13 + 1.2 K/W (C) and diamond temperature there at 31 C (K) against the second verification",
+   "reference": "verifier values quoted with three digits",
+   "value": 0.001555555555554533,
+   "expected": 0.0,
+   "error": 0.001555555555554533,
+   "tolerance": 0.002,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c2: hand network of the can-to-air path with the 20 / 14 mm stems (K/W) against the second verification",
+   "reference": "verifier value quoted with three digits",
+   "value": 0.002019344883350538,
+   "expected": 0.0,
+   "error": 0.002019344883350538,
+   "tolerance": 0.005,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c2: T1 at 320 K (ms) against the second verification",
+   "reference": "verifier value quoted with four digits",
+   "value": 9.200208325887971e-05,
+   "expected": 0.0,
+   "error": 9.200208325887971e-05,
+   "tolerance": 0.002,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c2: swept radius at 4 degrees: can alone, 20 mm stems at the magnet end and at the stem end (mm) against the second verification",
+   "reference": "verifier values quoted with four digits",
+   "value": 0.00037771068556402554,
+   "expected": 0.0,
+   "error": 0.00037771068556402554,
+   "tolerance": 0.001,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c2: mechanical trim about the 10 degree set point (mT) and radius change (mm) against the second verification",
+   "reference": "verifier values quoted with three digits",
+   "value": 0.002077242652715583,
+   "expected": 0.0,
+   "error": 0.002077242652715583,
+   "tolerance": 0.003,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c2: laser power through a 7 mm aperture at 10 W/m2 (mW), diamond volume (mm3), field for 9.800 GHz (mT) against the second verification",
+   "reference": "verifier values quoted with four digits",
+   "value": 0.0001172039104722078,
+   "expected": 0.0,
+   "error": 0.0001172039104722078,
+   "tolerance": 0.001,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c3: consistency checks that fail, of 190",
+   "reference": "document, YAML and decision record agree",
+   "value": 0,
+   "expected": 0,
+   "error": 0,
+   "tolerance": 0,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1 computed the depth stations of the basis (largest difference in m)",
+   "reference": "plate_depth_m",
+   "value": 0.0,
+   "expected": 0.0,
+   "error": 0.0,
+   "tolerance": 1e-09,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1 against the basis: magnet mass of the 8x8x1 cassette (relative difference)",
+   "reference": "plate_mass_kg",
+   "value": 2.0331401850177902e-05,
+   "expected": 0.0,
+   "error": 2.0331401850177902e-05,
+   "tolerance": 0.015,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1 against the basis: cubes in the 8x8x1 cassette less plate_cube_count",
+   "reference": "plate_cube_count",
+   "value": 0,
+   "expected": 0,
+   "error": 0,
+   "tolerance": 0,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1 against the basis: skin to magnet face of the stack that c1 computed (difference in m)",
+   "reference": "plate_face_to_skin_m",
+   "value": 0.0,
+   "expected": 0.0,
+   "error": 0.0,
+   "tolerance": 1e-09,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1 against the basis: B0 on the axis at 5 mm (relative difference)",
+   "reference": "plate_b0_on_axis_T",
+   "value": 1.0425484671467742e-05,
+   "expected": 0.0,
+   "error": 1.0425484671467742e-05,
+   "tolerance": 0.015,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1 against the basis: Larmor frequency at 5 mm (relative difference)",
+   "reference": "plate_larmor_Hz",
+   "value": 1.2965867993599934e-05,
+   "expected": 0.0,
+   "error": 1.2965867993599934e-05,
+   "tolerance": 0.015,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1 against the basis: static gradient at 5 mm (relative difference)",
+   "reference": "plate_gradient_T_per_m",
+   "value": 0.0002984916615174997,
+   "expected": 0.0,
+   "error": 0.0002984916615174997,
+   "tolerance": 0.015,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1 against the basis: model SNR per root second at 5 mm (relative difference)",
+   "reference": "perf_snr_per_root_second_model",
+   "value": 0.00011878314328189137,
+   "expected": 0.0,
+   "error": 0.00011878314328189137,
+   "tolerance": 0.015,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1 against the basis: shortfall of the derated model SNR at 5 mm, 100 W, below its acceptance value",
+   "reference": "perf_snr_per_root_second_acceptance_min",
+   "value": 0.0,
+   "expected": 0.0,
+   "error": 0.0,
+   "tolerance": 0,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1 against the basis: shortfall of the derated model SNR at 5 mm, 30 W bring-up amplifier, below its acceptance value",
+   "reference": "perf_snr_per_root_second_acceptance_bring_up_amplifier_min",
+   "value": 0.0,
+   "expected": 0.0,
+   "error": 0.0,
+   "tolerance": 0,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1 against the basis: B0 on the axis at 10 mm (relative difference)",
+   "reference": "plate_b0_on_axis_T",
+   "value": 3.182912736515593e-05,
+   "expected": 0.0,
+   "error": 3.182912736515593e-05,
+   "tolerance": 0.015,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1 against the basis: Larmor frequency at 10 mm (relative difference)",
+   "reference": "plate_larmor_Hz",
+   "value": 6.503235361364928e-06,
+   "expected": 0.0,
+   "error": 6.503235361364928e-06,
+   "tolerance": 0.015,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1 against the basis: static gradient at 10 mm (relative difference)",
+   "reference": "plate_gradient_T_per_m",
+   "value": 3.9724223523370604e-05,
+   "expected": 0.0,
+   "error": 3.9724223523370604e-05,
+   "tolerance": 0.015,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1 against the basis: model SNR per root second at 10 mm (relative difference)",
+   "reference": "perf_snr_per_root_second_model",
+   "value": 0.0002761317443244726,
+   "expected": 0.0,
+   "error": 0.0002761317443244726,
+   "tolerance": 0.015,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1 against the basis: shortfall of the derated model SNR at 10 mm, 100 W, below its acceptance value",
+   "reference": "perf_snr_per_root_second_acceptance_min",
+   "value": 0.0,
+   "expected": 0.0,
+   "error": 0.0,
+   "tolerance": 0,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1 against the basis: shortfall of the derated model SNR at 10 mm, 30 W bring-up amplifier, below its acceptance value",
+   "reference": "perf_snr_per_root_second_acceptance_bring_up_amplifier_min",
+   "value": 0.0,
+   "expected": 0.0,
+   "error": 0.0,
+   "tolerance": 0,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1 against the basis: B0 on the axis at 15 mm (relative difference)",
+   "reference": "plate_b0_on_axis_T",
+   "value": 4.189719601452645e-05,
+   "expected": 0.0,
+   "error": 4.189719601452645e-05,
+   "tolerance": 0.015,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1 against the basis: Larmor frequency at 15 mm (relative difference)",
+   "reference": "plate_larmor_Hz",
+   "value": 3.9620602780988376e-06,
+   "expected": 0.0,
+   "error": 3.9620602780988376e-06,
+   "tolerance": 0.015,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1 against the basis: static gradient at 15 mm (relative difference)",
+   "reference": "plate_gradient_T_per_m",
+   "value": 4.287262800907289e-05,
+   "expected": 0.0,
+   "error": 4.287262800907289e-05,
+   "tolerance": 0.015,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1 against the basis: model SNR per root second at 15 mm (relative difference)",
+   "reference": "perf_snr_per_root_second_model",
+   "value": 6.385953976871491e-05,
+   "expected": 0.0,
+   "error": 6.385953976871491e-05,
+   "tolerance": 0.015,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1 against the basis: shortfall of the derated model SNR at 15 mm, 100 W, below its acceptance value",
+   "reference": "perf_snr_per_root_second_acceptance_min",
+   "value": 0.0,
+   "expected": 0.0,
+   "error": 0.0,
+   "tolerance": 0,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1 against the basis: shortfall of the derated model SNR at 15 mm, 30 W bring-up amplifier, below its acceptance value",
+   "reference": "perf_snr_per_root_second_acceptance_bring_up_amplifier_min",
+   "value": 0.0,
+   "expected": 0.0,
+   "error": 0.0,
+   "tolerance": 0,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1 against the basis: B0 on the axis at 20 mm (relative difference)",
+   "reference": "plate_b0_on_axis_T",
+   "value": 3.6765871324838735e-05,
+   "expected": 0.0,
+   "error": 3.6765871324838735e-05,
+   "tolerance": 0.015,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1 against the basis: Larmor frequency at 20 mm (relative difference)",
+   "reference": "plate_larmor_Hz",
+   "value": 3.710751201061077e-06,
+   "expected": 0.0,
+   "error": 3.710751201061077e-06,
+   "tolerance": 0.015,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1 against the basis: static gradient at 20 mm (relative difference)",
+   "reference": "plate_gradient_T_per_m",
+   "value": 0.00011132754684830922,
+   "expected": 0.0,
+   "error": 0.00011132754684830922,
+   "tolerance": 0.015,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1 against the basis: model SNR per root second at 20 mm (relative difference)",
+   "reference": "perf_snr_per_root_second_model",
+   "value": 0.0001791135973842668,
+   "expected": 0.0,
+   "error": 0.0001791135973842668,
+   "tolerance": 0.015,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1 against the basis: shortfall of the derated model SNR at 20 mm, 100 W, below its acceptance value",
+   "reference": "perf_snr_per_root_second_acceptance_min",
+   "value": 0.0,
+   "expected": 0.0,
+   "error": 0.0,
+   "tolerance": 0,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "c1 against the basis: shortfall of the derated model SNR at 20 mm, 30 W bring-up amplifier, below its acceptance value",
+   "reference": "perf_snr_per_root_second_acceptance_bring_up_amplifier_min",
+   "value": 0.0,
+   "expected": 0.0,
+   "error": 0.0,
+   "tolerance": 0,
+   "relative": false,
+   "passed": true
+  }
+ ],
+ "requirements": [
+  {
+   "id": "REQ-TWN-003",
+   "quantity": "chain constant of c2 (per ppm us) against the pinned benchmark",
+   "value": 0.09039817959512522,
+   "unit": "1/(ppm us)",
+   "limit": [
+    0.08949599999999999,
+    0.091304
+   ],
+   "comparison": "within",
+   "passed": true,
+   "note": "",
+   "limit_key": "twn_benchmark_chain_constant"
+  },
+  {
+   "id": "REQ-TWN-003",
+   "quantity": "field for the maser frequency (c2) against the basis",
+   "value": 0.4520963425512935,
+   "unit": "T",
+   "limit": [
+    0.44757504,
+    0.45661696
+   ],
+   "comparison": "within",
+   "passed": true,
+   "note": "",
+   "limit_key": "maser_b0_T"
+  },
+  {
+   "id": "REQ-TWN-003",
+   "quantity": "level-crossing field (c2) against the basis",
+   "value": 0.1024085637823372,
+   "unit": "T",
+   "limit": [
+    0.1013859,
+    0.1034341
+   ],
+   "comparison": "within",
+   "passed": true,
+   "note": "",
+   "limit_key": "const_nv_ground_state_crossing_T"
+  },
+  {
+   "id": "REQ-TWN-003",
+   "quantity": "design row of the planning table with the exact line (c2): cooperativity, against the basis",
+   "value": 5.075359118345813,
+   "unit": "1",
+   "limit": [
+    4.998875,
+    5.1511249999999995
+   ],
+   "comparison": "within",
+   "passed": true,
+   "note": "",
+   "limit_key": "perf_maser_c0_design"
+  },
+  {
+   "id": "REQ-TWN-003",
+   "quantity": "design row of the planning table with the exact line (c2): noise temperature at 20 dB, against the basis",
+   "value": 74.62292104558334,
+   "unit": "K",
+   "limit": [
+    73.50070000000001,
+    75.7393
+   ],
+   "comparison": "within",
+   "passed": true,
+   "note": "",
+   "limit_key": "perf_maser_noise_at_20dB_design_K"
+  },
+  {
+   "id": "REQ-TWN-003",
+   "quantity": "design row of the planning table with the exact line (c2): external Q for 20 dB, against the basis",
+   "value": 4374.628419352223,
+   "unit": "1",
+   "limit": [
+    4309.375,
+    4440.625
+   ],
+   "comparison": "within",
+   "passed": true,
+   "note": "",
+   "limit_key": "perf_maser_external_q_design"
+  },
+  {
+   "id": "REQ-TWN-005",
+   "quantity": "reference SNR per root second at 5 mm that the twin's calculator has to reproduce",
+   "value": 36.8956169020129,
+   "unit": "1/sqrt(s)",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "not judged: the package has no imaging calculator yet (work package twin-imaging-core)"
+  },
+  {
+   "id": "REQ-TWN-005",
+   "quantity": "reference SNR per root second at 10 mm that the twin's calculator has to reproduce",
+   "value": 16.05443191449641,
+   "unit": "1/sqrt(s)",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "not judged: the package has no imaging calculator yet (work package twin-imaging-core)"
+  },
+  {
+   "id": "REQ-TWN-005",
+   "quantity": "reference SNR per root second at 15 mm that the twin's calculator has to reproduce",
+   "value": 6.759431626629297,
+   "unit": "1/sqrt(s)",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "not judged: the package has no imaging calculator yet (work package twin-imaging-core)"
+  },
+  {
+   "id": "REQ-TWN-005",
+   "quantity": "reference SNR per root second at 20 mm that the twin's calculator has to reproduce",
+   "value": 2.665477337737029,
+   "unit": "1/sqrt(s)",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "not judged: the package has no imaging calculator yet (work package twin-imaging-core)"
+  },
+  {
+   "id": "REQ-SYS-009",
+   "quantity": "consistency checks of c3 that fail, of 190",
+   "value": 0,
+   "unit": "count",
+   "limit": 0,
+   "comparison": "<=",
+   "passed": true,
+   "note": ""
+  },
+  {
+   "id": "REQ-SYS-009",
+   "quantity": "copies of design_basis.yaml in this repository that differ from the generated file",
+   "value": 0,
+   "unit": "count",
+   "limit": 0,
+   "comparison": "<=",
+   "passed": true,
+   "note": ""
+  }
+ ],
+ "bench_predictions": [
+  {
+   "test": "T-V2",
+   "quantity": "B0 on the axis at the depth stations",
+   "value": [
+    0.06896928095432221,
+    0.06333201573863603,
+    0.05733759761478053,
+    0.051341887559833814
+   ],
+   "unit": "T",
+   "tolerance": 0.03,
+   "note": "relative tolerance as built (REQ-PLT-005)"
+  },
+  {
+   "test": "T-V2",
+   "quantity": "static gradient on the axis at the depth stations",
+   "value": [
+    1.06131669965287,
+    1.176953244588913,
+    1.209051833007263,
+    1.1808685221671722
+   ],
+   "unit": "T/m",
+   "tolerance": 0.05,
+   "note": "relative tolerance (REQ-PLT-007)"
+  },
+  {
+   "test": "T-V18",
+   "quantity": "magnet mass",
+   "value": 0.98368,
+   "unit": "kg",
+   "tolerance": null,
+   "note": "head mass is REQ-SYS-002"
+  },
+  {
+   "test": "T-V3",
+   "quantity": "distance of the 0.5 mT contour along B0, across, normal",
+   "value": [
+    0.394692452527119,
+    0.3127549455297079,
+    0.3060785632984702
+   ],
+   "unit": "m",
+   "tolerance": null,
+   "note": ""
+  }
+ ],
+ "risks": [],
+ "change_requests": [],
+ "outputs": {
+  "run_time_s": {
+   "c1": 205.5,
+   "c2": 1.5,
+   "c3": 1.1
+  },
+  "exit_codes": {
+   "c1": 0,
+   "c2": 0,
+   "c3": 0
+  },
+  "c3_failed_checks": [],
+  "c3_checks_run": 190,
+  "c3_values_by_source": {
+   "c1": 80,
+   "c2": 20,
+   "inp": 82,
+   "rule": 16,
+   "typed": 365
+  },
+  "c1_snr_per_root_second": [
+   36.8956169020129,
+   16.05443191449641,
+   6.759431626629297,
+   2.665477337737029
+  ],
+  "c1_b0_on_axis_T": [
+   0.06896928095432221,
+   0.06333201573863603,
+   0.05733759761478053,
+   0.051341887559833814
+  ],
+  "c2_planning_rows": 36,
+  "basis_file": "docs/design-basis/design_basis.yaml"
+ },
+ "figures": [],
+ "notes": [
+  "Evidence class: model, with one exception. c1 uses magpylib and the imaging panel's calculator, c2 the gain-medium panel's library; both are study code under studies/design_basis/. The exception is the magnet mass: 64 times the mass of one cube as a vendor states it, quoted in the system memo (literature, not opened here). Nothing was built or measured.",
+  "The requirement rows compare c1 with the values and limits of design_basis.yaml. They do not show that a built plate reaches them: that is S01 (as-built tolerances) and the bench test T-V2.",
+  "REQ-TWN-005 is recorded and not judged: it asks the twin's own calculator to reproduce the c1 table, and the package has no imaging calculator yet."
+ ],
+ "status": "pass",
+ "basis_sha256": "288b817fcc579c3d9979b1543ba9138dc4de7fd2c3c3aa8344803678d3fc24e5",
+ "versions": {
+  "python": "3.13.17",
+  "nv_maser": "2.0.0.dev0",
+  "magpylib": "6.3.0",
+  "matplotlib": "3.10.8",
+  "numpy": "2.4.3",
+  "scipy": "1.17.1",
+  "yaml": "6.0.3"
+ },
+ "machine": "local",
+ "runtime_s": 208.3,
+ "command": "python studies/validation/S22_chief_checks/run.py"
+}

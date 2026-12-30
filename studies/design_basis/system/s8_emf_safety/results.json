@@ -1,0 +1,215 @@
+{
+ "script": "studies/design_basis/system/s8_emf_safety/run.py",
+ "G_gradients": {
+  "validation_efficiency_mT_per_m_per_A": {
+   "Gx at 5/10/15/20 mm": [
+    -9.224300761279618,
+    -5.193446785771361,
+    -2.6065270122988067,
+    -1.2041173240021223
+   ],
+   "imaging_memo_Gx": [
+    9.2,
+    5.2,
+    2.6,
+    1.2
+   ],
+   "Gy at 5/10/15/20 mm": [
+    -16.2304040299019,
+    -7.948662612329106,
+    -4.189230008877671,
+    -2.317292608506998
+   ],
+   "imaging_memo_Gy": [
+    16.2,
+    7.9,
+    4.2,
+    2.3
+   ]
+  },
+  "Gx": {
+   "largest_B_in_tissue_mT_per_A": 0.2668025627464711,
+   "at_depth_mm": 0.0,
+   "largest_B_by_depth_mT_per_A": {
+    "0 mm": 0.2668025627464711,
+    "1 mm": 0.2345006272793457,
+    "2 mm": 0.2076375297201024,
+    "3 mm": 0.18482330239615474,
+    "5 mm": 0.14853595737623815,
+    "8 mm": 0.11026087445966695,
+    "10 mm": 0.09217054247117086,
+    "15 mm": 0.06134486147301524,
+    "20 mm": 0.04290345421009152,
+    "30 mm": 0.02375381547383013
+   },
+   "dBdt_T_per_s_at_8A_30us": 71.14735006572562,
+   "fraction_of_normal_mode_limit": 0.3420545676236809,
+   "induced_E_estimate_V_per_m": 0.3557367503286281
+  },
+  "Gy": {
+   "largest_B_in_tissue_mT_per_A": 0.32228505718772216,
+   "at_depth_mm": 0.0,
+   "largest_B_by_depth_mT_per_A": {
+    "0 mm": 0.32228505718772216,
+    "1 mm": 0.28362940017726185,
+    "2 mm": 0.25101723262614617,
+    "3 mm": 0.2234871552166303,
+    "5 mm": 0.17927197679936258,
+    "8 mm": 0.1289404325316834,
+    "10 mm": 0.10333647912023931,
+    "15 mm": 0.059670607832194716,
+    "20 mm": 0.03515837527954621,
+    "30 mm": 0.013270857121228451
+   },
+   "dBdt_T_per_s_at_8A_30us": 85.94268191672592,
+   "fraction_of_normal_mode_limit": 0.41318597075349006,
+   "induced_E_estimate_V_per_m": 0.4297134095836296
+  },
+  "limits": {
+   "tau_ms": 0.030000000000000002,
+   "median_perception_threshold_T_per_s": 259.99999999999994,
+   "normal_mode_80pct_T_per_s": 207.99999999999997,
+   "controlled_mode_T_per_s": 259.99999999999994,
+   "current_for_normal_mode_limit_A": {
+    "Gx": 23.38808119294399,
+    "Gy": 19.361741603692693
+   }
+  },
+  "slower_edge_100us": {
+   "limit_T_per_s": 73.6,
+   "dBdt_Gy": 25.782804575017774
+  },
+  "any_edge_time": {
+   "field_step_limit_mT": 5.760000000000001,
+   "current_for_the_limit_A": {
+    "Gx": 21.588998024255996,
+    "Gy": 17.872376864947103
+   },
+   "field_step_at_10A_mT": {
+    "Gx": 2.6680256274647105,
+    "Gy": 3.2228505718772213
+   },
+   "fraction_of_limit_at_10A": {
+    "Gx": 0.4631988936570678,
+    "Gy": 0.5595226687286844
+   },
+   "fraction_of_limit_at_8A": {
+    "Gx": 0.37055911492565424,
+    "Gy": 0.44761813498294745
+   }
+  }
+ },
+ "R_rf": {
+  "validation_loop_Bz_axis": {
+   "model": 2.4148851917451937e-05,
+   "exact": 2.414885142054183e-05,
+   "rel_error": 2.0576966575092115e-08
+  },
+  "B1_on_axis_uT_per_A": [
+   108.02664443769348,
+   62.53475837313037,
+   34.28554132839169,
+   19.26144210780522
+  ],
+  "imaging_memo_B1_uT_per_A": [
+   108,
+   62.5,
+   34.3,
+   19.3
+  ],
+  "tissue_resistance_mOhm_at_3.68MHz": 1.5851885811812985,
+  "imaging_memo_tissue_resistance_mOhm": 1.6,
+  "validation_tissue_resistance_rel_error": -0.00925713676168849,
+  "ten_gram_cube_side_mm": 21.196796658966534,
+  "SAR": {
+   "5 mm": {
+    "SAR10g_W_per_kg_per_Arms2": 0.04904579552378291,
+    "point_SAR_W_per_kg_per_Arms2": 0.4717742550479583,
+    "duty": 0.00449875,
+    "I_rms2_A2": 0.712691975,
+    "coil_power_single_W": 0.09264995675000001,
+    "SAR10g_single_W_per_kg": 0.034954544877291,
+    "SAR10g_per_W_of_coil_power": 0.37727535018294545,
+    "SAR10g_at_1W_coil_power": 0.37727535018294545,
+    "SAR10g_at_2p5W_coil_power": 0.9431883754573636,
+    "point_SAR_at_1W": 3.6290327311381403,
+    "SAR10g_during_the_echo_train_W_per_kg": 0.2670196791772051
+   },
+   "10 mm": {
+    "SAR10g_W_per_kg_per_Arms2": 0.03808697146559967,
+    "point_SAR_W_per_kg_per_Arms2": 0.36636071243870444,
+    "duty": 0.005807651715039578,
+    "I_rms2_A2": 1.3548089920844328,
+    "coil_power_single_W": 0.1652866970343008,
+    "SAR10g_single_W_per_kg": 0.051600571422857636,
+    "SAR10g_per_W_of_coil_power": 0.3121882907016366,
+    "SAR10g_at_1W_coil_power": 0.3121882907016366,
+    "SAR10g_at_2p5W_coil_power": 0.7804707267540916,
+    "point_SAR_at_1W": 3.002956659333643,
+    "SAR10g_during_the_echo_train_W_per_kg": 0.3984478336103469
+   },
+   "15 mm": {
+    "SAR10g_W_per_kg_per_Arms2": 0.028565703898864342,
+    "point_SAR_W_per_kg_per_Arms2": 0.2747751062631318,
+    "duty": 0.005743454038997214,
+    "I_rms2_A2": 4.457954155988857,
+    "coil_power_single_W": 0.5082067737827297,
+    "SAR10g_single_W_per_kg": 0.1273445984146894,
+    "SAR10g_per_W_of_coil_power": 0.2505763499900381,
+    "SAR10g_at_1W_coil_power": 0.2505763499900381,
+    "SAR10g_at_2p5W_coil_power": 0.6264408749750952,
+    "point_SAR_at_1W": 2.4103079496765947,
+    "SAR10g_during_the_echo_train_W_per_kg": 0.9363956992928085
+   },
+   "20 mm": {
+    "SAR10g_W_per_kg_per_Arms2": 0.02093001478729393,
+    "point_SAR_W_per_kg_per_Arms2": 0.20132698489170603,
+    "duty": 0.010108160237388723,
+    "I_rms2_A2": 6.0505425548961425,
+    "coil_power_single_W": 0.6413575108189911,
+    "SAR10g_single_W_per_kg": 0.12663794514512747,
+    "SAR10g_per_W_of_coil_power": 0.19745296969145218,
+    "SAR10g_at_1W_coil_power": 0.19745296969145218,
+    "SAR10g_at_2p5W_coil_power": 0.49363242422863046,
+    "point_SAR_at_1W": 1.8993111782236418,
+    "SAR10g_during_the_echo_train_W_per_kg": 0.9156285202353159
+   }
+  },
+  "limits_W_per_kg": {
+   "local 10 g, head and trunk": 10.0,
+   "local 10 g, extremities": 20.0,
+   "any 10 s": "3 x the 6 min limit"
+  },
+  "imaging_memo_SAR10g_agile_W_per_kg": [
+   0.05,
+   0.11,
+   0.25,
+   0.5
+  ],
+  "margin_at_1W_worst": 26.505839820043576,
+  "coil_power_for_10_W_per_kg_W": {
+   "5 mm": 26.505839820043576,
+   "10 mm": 32.031950902211,
+   "15 mm": 39.907996107364326,
+   "20 mm": 50.64497138547167
+  }
+ },
+ "C_capacitive_rf": {
+  "coil_to_skin_capacitance_pF": 16.093346926754332,
+  "15 mm (largest tank voltage, 392 V peak)": {
+   "single_ended_no_screen_mA_rms_during_pulse": 89.32630600231603,
+   "single_ended_no_screen_mA_rms_averaged": 6.769645852513271,
+   "balanced_feed_2pct_imbalance_mA_rms_averaged": 0.1353929170502654,
+   "screen_3pct_leak_mA_rms_averaged": 0.20308937557539813
+  },
+  "10 mm (248 V peak)": {
+   "single_ended_no_screen_mA_rms_during_pulse": 65.25454165675745,
+   "single_ended_no_screen_mA_rms_averaged": 4.972914878607038,
+   "balanced_feed_2pct_imbalance_mA_rms_averaged": 0.09945829757214077,
+   "screen_3pct_leak_mA_rms_averaged": 0.14918744635821113
+  },
+  "limit_mA_rms": 10.0,
+  "source": "IEC 60601-1:2005, 8.7.3 e): no leakage current above 10 mA r.m.s. measured with a non-frequency-weighted device (L)"
+ },
+ "runtime_s": 12.099091529846191
+}

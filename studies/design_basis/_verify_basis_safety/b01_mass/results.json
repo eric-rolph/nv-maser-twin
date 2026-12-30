@@ -1,0 +1,172 @@
+{
+ "script": "studies/design_basis/_verify_basis_safety/b01_mass/run.py",
+ "A_items_8_along": {
+  "magnet, 64 cubes": {
+   "low_g": 983.68,
+   "nominal_g": 983.68,
+   "high_g": 996.3334911999999,
+   "chief_g": 983.68,
+   "how": "64 x 12.7^3 mm3 = 131.10 cm3; 7.503 g/cm3 (vendor mass per cube, L via the system memo) to 7.6 g/cm3 (L, Arnold N52 sheet). Cubes at +0.1 mm (the size tolerance as bought) weigh 2.4 % more."
+  },
+  "tray and lid": {
+   "low_g": 57.547552837500014,
+   "nominal_g": 82.79617500000003,
+   "high_g": 102.11528250000005,
+   "chief_g": 85.33333333333333,
+   "how": "closed 2 mm shell 55.2 cm3 in glass-filled plastic (nominal) or laminate (high); low: floor and rim of 2 mm with a 0.3 mm laminate skin on the board side, which is all the stack of REQ-PLT-004 leaves in front of the magnet (b07)"
+  },
+  "joint film and adhesive": {
+   "low_g": 2.527408,
+   "nominal_g": 2.527408,
+   "high_g": 8.0,
+   "chief_g": 8.0,
+   "how": "112 joints of 0.05 mm and a 0.1 mm floor bond: 1.94 cm3"
+  },
+  "RF coil": {
+   "low_g": 2.9845683708894217,
+   "nominal_g": 2.9845683708894217,
+   "high_g": 2.9845683708894217,
+   "chief_g": 3.0,
+   "how": "424 mm of 1.0 mm copper"
+  },
+  "former, cast": {
+   "low_g": 15.993021160931177,
+   "nominal_g": 17.44693217556128,
+   "high_g": 20.354754204821493,
+   "chief_g": 15.0,
+   "how": "44 mm x 5 mm less the wire: 7.27 cm3 at 2.2 / 2.4 / 2.8 g/cm3; an alumina disc is 29.7 g"
+  },
+  "electrostatic screen and cover insert": {
+   "low_g": 2.14505960900554,
+   "nominal_g": 2.14505960900554,
+   "high_g": 6.0,
+   "chief_g": 6.0,
+   "how": "flex comb 44 mm (35 um copper, 75 um polyimide) and a 50 mm x 0.7 mm cover disc"
+  },
+  "RF shield foil and gradient board": {
+   "low_g": 14.54642656,
+   "nominal_g": 20.97850656,
+   "high_g": 27.0,
+   "chief_g": 27.0,
+   "how": "foil 35 um over 82 x 106 mm 2.7 g; traces of both coils (5.77 m of 0.6 x 0.07 mm) 2.2 g; laminate 0.6 mm (low) or 1.0 mm"
+  },
+  "front-end board with can and capacitor card": {
+   "low_g": 28.232,
+   "nominal_g": 38.232,
+   "high_g": 45.232,
+   "chief_g": 35.0,
+   "how": "board 60 x 45 x 1.6 mm 8.0 g, parts 8 g, brass can 0.3 mm 12.2 g; nominal adds 10 g for one plug-in capacitor card with contacts for 45 A peak, which the list of the basis does not name"
+  },
+  "housing, polycarbonate": {
+   "low_g": 172.4238936419121,
+   "nominal_g": 186.5890930019121,
+   "high_g": 207.9001714019121,
+   "chief_g": 177.5536944831707,
+   "how": "box 126 x 118 x 38 mm, walls 2.6 mm: 118.0 cm3; grip of the system memo 29.4 cm3; nominal adds 10 % for ribs and bosses; high: solid 5.0 mm end walls (135.8 cm3) instead of 2.6 mm plus air (the 5.0 mm of REQ-SAF-003 is a distance, and 12 mm are available)"
+  },
+  "fasteners (brass, titanium, nylon)": {
+   "low_g": 12.0,
+   "nominal_g": 20.0,
+   "high_g": 25.0,
+   "chief_g": 25.0,
+   "how": "E: eight M3 brass screws with inserts are 12 g"
+  },
+  "strain relief, wiring, sensors, reference coil": {
+   "low_g": 40.0,
+   "nominal_g": 50.0,
+   "high_g": 60.0,
+   "chief_g": 50.0,
+   "how": "E: nylon gland 13 g; 0.1 m of the three coaxial lines and the gradient pairs inside the head 25 g; sensors, reference coil, electrode lead"
+  },
+  "tether carried by the hand, 0.4 m": {
+   "low_g": 120.0,
+   "nominal_g": 149.9292890172063,
+   "high_g": 160.0,
+   "chief_g": 119.7,
+   "how": "conductors as listed in REQ-SYS-005 add up to 375 g/m with the overall braid (323 g/m without it); the basis allows 300 g/m (low column)"
+  }
+ },
+ "A_totals_g": {
+  "low_g": 1452.079930180238,
+  "nominal_g": 1557.3090317345745,
+  "high_g": 1660.920267677623,
+  "chief_g": 1535.267027816504
+ },
+ "A_root_sum_square_of_the_item_ranges_g": 50.06161278860691,
+ "A_margin_to_the_1600_g_limit_g": {
+  "chief": 64.73297218349603,
+  "my_nominal": 42.690968265425454,
+  "my_high": -60.92026767762309
+ },
+ "A_magnet": {
+  "volume_cm3": 131.096512,
+  "mass_at_7p503_g": 983.68,
+  "mass_at_7p6_g": 996.3334911999999,
+  "mass_with_cubes_at_plus_0p1_mm_g": [
+   1007.0999805016935,
+   1020.0547328000001
+  ],
+  "requirement_REQ_PLT_001_max_g": 1000.0,
+  "seven_along_g": 860.72,
+  "six_along_g": 737.7600000000001
+ },
+ "B_not_in_the_list_of_the_basis": {
+  "solid plastic front around the former": "50 g, not counted: the head thermal models (system memo s5, and b04 here) fill the 5.0 mm between cover and RF foil with plastic over the whole face; the mass list has a 2.5 mm shell.  With air there the face is 1.9 K hotter at 1 W (b04)",
+  "plug-in capacitor card with high-current contacts": "10 g, counted above in the nominal column",
+  "connectors at the head, if the tether is to be detachable (three coaxial, one multi-pin, non-magnetic)": "40 to 60 g, not counted; the budget holds only for a fixed pigtail",
+  "contact frame or strap named as the mitigation of risk R4": "20 to 40 g if it is part of the head, not counted",
+  "cover plate of the cassette (IF-02) if it is a part separate from the tray lid": "10 to 20 g, not counted",
+  "end spacers of the 7- and 6-along cassettes": "7 g (ribbed) to 25 g (solid) per missing row, counted in section C",
+  "adhesive, sensors, screws": "present in the list of the basis",
+  "holster or cap (REQ-SAF-004)": "not carried in use; not part of the head mass"
+ },
+ "B_solid_front_g": 49.65258525906465,
+ "B_nominal_with_solid_front_g": 1606.9616169936392,
+ "B_chief_with_solid_front_g": 1584.9196130755686,
+ "C_other_cassettes_in_the_same_frame": {
+  "7x8x1": {
+   "chief_g_with_housing_and_tray_scaled_down": 1385.963513908252,
+   "chief_items_in_the_same_frame_g": [
+    1419.6518712040038,
+    1436.985537641504
+   ],
+   "my_nominal_in_the_same_frame_g": [
+    1441.6938751220744,
+    1459.0275415595745
+   ],
+   "cubes_removed_g": 122.96,
+   "end_spacers_g": [
+    7.428714187499999,
+    24.762380625
+   ],
+   "housing_and_tray_reduction_assumed_by_the_chief_g": 25.34351390825202
+  },
+  "6x8x1": {
+   "chief_g_with_housing_and_tray_scaled_down": 1236.66,
+   "chief_items_in_the_same_frame_g": [
+    1304.0367145915038,
+    1338.7040474665039
+   ],
+   "my_nominal_in_the_same_frame_g": [
+    1326.0787185095744,
+    1360.7460513845745
+   ],
+   "cubes_removed_g": 245.92,
+   "end_spacers_g": [
+    14.857428374999998,
+    49.52476125
+   ],
+   "housing_and_tray_reduction_assumed_by_the_chief_g": 50.68702781650403
+  }
+ },
+ "D_tether_g_per_m": {
+  "3 x RG400 at 70 g/m (L via the system memo: Pasternack sheet, not re-opened)": 210.0,
+  "2 twisted pairs AWG 18: 4 x (7.3 g/m copper + 2.7 g/m insulation of 0.4 mm)": 40.058701010806324,
+  "10 x AWG 26 and 3 supply cores at 2 g/m": 26.0,
+  "overall braid, tinned copper 0.15 mm wires, 85 % coverage on 11 mm": 51.64063172836246,
+  "jacket 13 mm outside, 1.0 mm wall, 1.25 g/cm3": 47.12388980384689,
+  "total": 374.8232225430157,
+  "without_overall_braid": 323.1825908146532,
+  "basis_limit": 300.0
+ }
+}

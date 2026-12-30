@@ -4,6 +4,8 @@
 **Date**: SS27  
 **Deciders**: Engineering team
 
+> **Status note, 2026-12-29:** Accepted; the reason given for one deferral does not hold. Decision 1 says the exact Kitagawa–Ueda formula "requires numerically challenging evaluation of cos^{N-2}(θ) terms for N ∼ 10¹²". Evaluated in log space (`log1p`, `expm1`) it is stable and about ten lines. At N = 10¹² its minimum is ξ² = 1.04 × 10⁻⁸ (−79.8 dB), equal to the asymptote ½(3/N)^(2/3). The parabolic form that `oat_xi2_ideal` implements gives 1/√(3N), which is −62.4 dB, so the shipped model understates ideal one-axis-twisting squeezing by 17.4 dB at that N. Both figures were recomputed for this note. The code was not changed here; it belongs to the physics work.
+
 ---
 
 ## Context
@@ -79,8 +81,8 @@ For the default 15 mm, 5-turn coil: SRF ≈ 387 MHz (well above 2 MHz Larmor).
 ## Tests
 
 - `tests/test_squeezing_dynamics.py` — 49 tests (new module).
-- `tests/test_t1t2_estimator.py` — 10 new tests in `TestBlandAltmanT1T2` class.
-- `tests/test_surface_coil.py` — 23 existing tests pass (no SRF assertions broken).
+- `tests/test_t1t2_estimator.py` (removed) — 10 new tests in `TestBlandAltmanT1T2` class.
+- `tests/test_surface_coil.py` (removed) — 23 existing tests pass (no SRF assertions broken).
 
 ---
 

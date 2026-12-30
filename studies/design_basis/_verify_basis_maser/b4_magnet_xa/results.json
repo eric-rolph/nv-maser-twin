@@ -1,0 +1,430 @@
+{
+ "script": "studies/design_basis/_verify_basis_maser/b4_magnet_xa/run.py",
+ "inputs": {
+  "block_list": "studies/design_basis/maser_magnet/s2_halbach_designs/blocks_XA.csv",
+  "polarisation_T": 1.0768225,
+  "density_kg_m3": 8300.0
+ },
+ "A_validation": {
+  "closed_form_against_quadrature_of_surface_charges_max_rel": 1.4447056538465262e-13,
+  "cube_centre_B_over_J": 0.6666666666666667,
+  "long_bar_magnetised_across_centre_B_over_J": 0.5000000031830989,
+  "against_magpylib_inside_and_outside_max_rel": 3.0283604464607196e-14
+ },
+ "B_block_list": {
+  "bars": 60,
+  "top_half": 30,
+  "inner_layer_per_half": 12,
+  "outer_layer_per_half": 18,
+  "layer_radii_mm": [
+   18.162184649059945,
+   29.657489789688892
+  ],
+  "pocket_angle_minus_twice_azimuth_max_deg": 5.684341886080802e-14,
+  "gap_from_z_centres_mm": 0.4787999999999945,
+  "B_centre_mT": [
+   452.108136022829,
+   -0.00010716909082164388,
+   0.0
+  ],
+  "B_centre_magnitude_mT": 452.10813602284173,
+  "mean_over_2mm_cube_mT": 452.1083950013217,
+  "rms_spread_2mm_cube_uT": 0.8891295261042326,
+  "rms_spread_mount_C_plates_uT": 0.7359764875855029,
+  "mount_C_points": 10200,
+  "dipole_moment_Am2": [
+   -4.886843669394396e-15,
+   -6.740474026750891e-16,
+   0.0
+  ],
+  "magnet_volume_cm3": 105.84000000000005,
+  "mass_kg": 0.8784720000000004,
+  "clear_bore_mm": 26.884548762793585,
+  "outside_diameter_mm": 69.1822954006546,
+  "length_mm": 72.4788,
+  "basis": {
+   "B_mT": "452.10 required, 452.11 (section 3.4) and 452.105 (REQ-MAG-001, REQ-TWN-006) quoted",
+   "bore_mm": 26.9,
+   "outside_mm": 69.2,
+   "length_mm": 72.5,
+   "mass_kg": 0.878,
+   "gap_mm": 0.479,
+   "radii_mm": [
+    18.162,
+    29.658
+   ]
+  },
+  "B_centre_with_text_dimensions_mT": 452.1049399388211,
+  "inner_layer_alone_mT": 294.39586394567766,
+  "outer_layer_alone_mT": 157.71227207718758,
+  "frequency_at_centre_field_GHz": 9.80033051204014
+ },
+ "C_sensitivities_and_trim": {
+  "dB_d_inner_radius_mT_per_mm": -32.94780034419631,
+  "dB_d_outer_radius_mT_per_mm": -11.638393248375454,
+  "dB_d_gap_mT_per_mm": -16.75729081417332,
+  "basis_mT_per_mm": {
+   "inner": -32.9,
+   "outer": -11.6,
+   "gap": -16.8
+  },
+  "outer_layer_rotation": [
+   {
+    "deg": 2.0,
+    "change_mT": -0.0625626758239406,
+    "rms_spread_uT": 0.895283027508936,
+    "field_direction_deg": 0.697622306549476
+   },
+   {
+    "deg": 4.0,
+    "change_mT": -0.25022641700894743,
+    "rms_spread_uT": 0.9371099996965341,
+    "field_direction_deg": 1.3950771619523916
+   },
+   {
+    "deg": 6.0,
+    "change_mT": -0.5629183567441021,
+    "rms_spread_uT": 1.0026566858781527,
+    "field_direction_deg": 2.092196762641599
+   },
+   {
+    "deg": 8.0,
+    "change_mT": -1.0005170237470384,
+    "rms_spread_uT": 1.0872374773385134,
+    "field_direction_deg": 2.7888125987275485
+   },
+   {
+    "deg": 10.0,
+    "change_mT": -1.5628523020797536,
+    "rms_spread_uT": 1.186276410896024,
+    "field_direction_deg": 3.484755097123226
+   },
+   {
+    "deg": 15.0,
+    "change_mT": -3.512857126974578,
+    "rms_spread_uT": 1.4734683012378,
+    "field_direction_deg": 5.220538816733048
+   }
+  ],
+  "field_direction_deg_per_deg_at_10": 0.3484755097123226,
+  "trim_about_a_10_degree_set_point_mT": {
+   "to_0_deg": 1.5628523020797536,
+   "to_15_deg": -1.9500048248948243
+  },
+  "outer_radius_change_that_restores_452p10_at_10_deg_mm": -0.13428419788942123,
+  "cradle_angle_used_by_the_trim_range_deg": {
+   "at_0_deg_relative_to_set_point": -3.484755097123226,
+   "at_15_deg_relative_to_set_point": 1.7357837196098216
+  }
+ },
+ "D_half_stack_force": {
+  "D1_surface_charge_times_field_N": {
+   "fine_rule": [
+    -1.4307999229856705e-14,
+    -8.393286066166183e-14,
+    251.00721793634915
+   ],
+   "coarser_rule": [
+    -7.933378346619557e-16,
+    -1.767463671080438e-13,
+    251.00719535659942
+   ],
+   "quadrature_points_fine": 921600
+  },
+  "axial_force_on_each_upper_bar_N": {
+   "inner_layer_min_max": [
+    8.349182466925171,
+    8.479985399108005
+   ],
+   "outer_layer_min_max": [
+    5.007137492421701,
+    11.649121154328745
+   ],
+   "sum": 251.00721793634915,
+   "all_positive_means_every_bar_is_pushed_away_from_the_gap": true
+  },
+  "D2_maxwell_stress_on_the_mid_plane_N": {
+   "panels_0p25_mm": 251.00725725442712,
+   "panels_0p5_mm": 251.00723970396655,
+   "points": [
+    1245456,
+    404496
+   ],
+   "symmetry_checked": "transverse field doubled, axial field zero; quadrant x 4"
+  },
+  "D2_symmetry_residuals_T": {
+   "max_abs_Bt_upper_minus_lower": 1.3877787807814457e-16,
+   "max_abs_Bz_upper_plus_lower": 0.0
+  },
+  "D2_quadrant_symmetry_residual_T": 1.5100964106840031e-05,
+  "force_against_gap_N": {
+   "0.479": 250.98404801619625,
+   "1.0": 204.06641909472154,
+   "2.0": 149.73282648687788,
+   "5.0": 79.67867904044834,
+   "10.0": 39.75624497396986,
+   "20.0": 12.965536456438938,
+   "40.0": 1.8619064276521209
+  },
+  "closing_work_40mm_to_0p479mm_J": 1.2461722341908161,
+  "basis": {
+   "half_stack_repulsion_N": 251.0,
+   "closing_work_J": 1.25,
+   "earlier_memos_N": [
+    219.0,
+    209.0
+   ]
+  }
+ },
+ "E_bar_loads": {
+  "unique_bars_first_quadrant_upper_half": [
+   {
+    "index": 0,
+    "layer": "inner",
+    "azimuth_deg": 0.0,
+    "force_N": [
+     -24.33854748496556,
+     1.574345737515617e-05,
+     8.349182247735998
+    ],
+    "force_magnitude_N": 25.730793572761822,
+    "in_plane_force_N": 24.33854748497065,
+    "torque_about_bar_axis_Nm": -1.1275366737753155e-08
+   },
+   {
+    "index": 1,
+    "layer": "inner",
+    "azimuth_deg": 30.0,
+    "force_N": [
+     -15.947174068307486,
+     12.542151409595832,
+     8.377903000476776
+    ],
+    "force_magnitude_N": 21.950106638272246,
+    "in_plane_force_N": 20.288369149493644,
+    "torque_about_bar_axis_Nm": 0.021300810183208785
+   },
+   {
+    "index": 2,
+    "layer": "inner",
+    "azimuth_deg": 60.0,
+    "force_N": [
+     -11.969366594939647,
+     15.830652935469482,
+     8.479985157718659
+    ],
+    "force_magnitude_N": 21.582063324030777,
+    "in_plane_force_N": 19.846292073013178,
+    "torque_about_bar_axis_Nm": 0.02355304107268613
+   },
+   {
+    "index": 3,
+    "layer": "inner",
+    "azimuth_deg": 90.0,
+    "force_N": [
+     8.968000114541189e-05,
+     27.398037801872583,
+     8.477848239488168
+    ],
+    "force_magnitude_N": 28.679720817551104,
+    "in_plane_force_N": 27.398037802019356,
+    "torque_about_bar_axis_Nm": -3.056823745991355e-07
+   },
+   {
+    "index": 24,
+    "layer": "outer",
+    "azimuth_deg": 0.0,
+    "force_N": [
+     -17.98474391925797,
+     -3.129901209743174e-07,
+     11.649120928899498
+    ],
+    "force_magnitude_N": 21.427856455030934,
+    "in_plane_force_N": 17.984743919257973,
+    "torque_about_bar_axis_Nm": 8.133514963616709e-08
+   },
+   {
+    "index": 25,
+    "layer": "outer",
+    "azimuth_deg": 20.0,
+    "force_N": [
+     -6.3979366063869545,
+     8.000908494107057,
+     11.16826289862691
+    ],
+    "force_magnitude_N": 15.15513859135795,
+    "in_plane_force_N": 10.24441943452242,
+    "torque_about_bar_axis_Nm": 0.1343564941414354
+   },
+   {
+    "index": 26,
+    "layer": "outer",
+    "azimuth_deg": 40.0,
+    "force_N": [
+     -12.96628677848904,
+     2.342958838782639,
+     8.797154851879712
+    ],
+    "force_magnitude_N": 15.843105201638982,
+    "in_plane_force_N": 13.176268399749961,
+    "torque_about_bar_axis_Nm": 0.26833896526676304
+   },
+   {
+    "index": 27,
+    "layer": "outer",
+    "azimuth_deg": 60.0,
+    "force_N": [
+     -7.048080929013142,
+     15.511207944589456,
+     6.683268713388324
+    ],
+    "force_magnitude_N": 18.301341409240173,
+    "in_plane_force_N": 17.037400525966802,
+    "torque_about_bar_axis_Nm": 0.20316288973738117
+   },
+   {
+    "index": 28,
+    "layer": "outer",
+    "azimuth_deg": 80.0,
+    "force_N": [
+     0.9998632670703821,
+     8.19084719284145,
+     5.007156630787151
+    ],
+    "force_magnitude_N": 9.652011283382912,
+    "in_plane_force_N": 8.251648580090848,
+    "torque_about_bar_axis_Nm": 0.07771246089400421
+   }
+  ],
+  "largest_force_on_a_bar_N": 28.679720817551104,
+  "largest_torque_about_bar_axis_Nm": 0.26833896526676304,
+  "basis": {
+   "force_N": 28.7,
+   "torque_Nm": 0.27
+  }
+ },
+ "F_registration": {
+  "nominal_rms_spread_cube_uT": 0.8891295261042326,
+  "nominal_rms_spread_mount_C_uT": 0.7359764875855029,
+  "cases": {
+   "tilt 0.33 mrad about y (axis across B0), pivot at the centre": {
+    "rms_spread_cube_uT": 6.372524276816969,
+    "rms_spread_mount_C_uT": 6.998793505161826,
+    "centre_field_change_uT": -0.006154322107487786
+   },
+   "tilt 1 mrad about y, pivot at the centre": {
+    "rms_spread_cube_uT": 19.14244938190417,
+    "rms_spread_mount_C_uT": 21.108535256354237,
+    "centre_field_change_uT": -0.056513515866996045
+   },
+   "tilt 1 mrad about y, pivot on the rim of the gap face (x = 30 mm)": {
+    "rms_spread_cube_uT": 19.13831315114126,
+    "rms_spread_mount_C_uT": 21.164431306293206,
+    "centre_field_change_uT": -502.7691826172132
+   },
+   "tilt 1 mrad about x (axis along B0), pivot at the centre": {
+    "rms_spread_cube_uT": 9.609297939835109,
+    "rms_spread_mount_C_uT": 10.511836410095288,
+    "centre_field_change_uT": 0.0
+   },
+   "tilt 0.3 mrad about y (the as-assembled limit of REQ-MAG-007)": {
+    "rms_spread_cube_uT": 5.805033558177659,
+    "rms_spread_mount_C_uT": 6.369858722933444,
+    "centre_field_change_uT": -0.005086216559035961
+   },
+   "tilt 0.05 mrad about y (the stability limit of REQ-MAG-007)": {
+    "rms_spread_cube_uT": 1.3056257710816634,
+    "rms_spread_mount_C_uT": 1.2858924336802686,
+    "centre_field_change_uT": -0.00014128387348932847
+   },
+   "offset 0.05 mm along x (B0)": {
+    "rms_spread_cube_uT": 3.191664455522525,
+    "rms_spread_mount_C_uT": 3.4713464014582724,
+    "centre_field_change_uT": 0.7781049516930594
+   },
+   "offset 0.2 mm along x (B0)": {
+    "rms_spread_cube_uT": 12.47208837791312,
+    "rms_spread_mount_C_uT": 13.0899425079797,
+    "centre_field_change_uT": 12.450601798386085
+   },
+   "offset 0.05 mm along y": {
+    "rms_spread_cube_uT": 1.365255786232494,
+    "rms_spread_mount_C_uT": 1.2188257108919613,
+    "centre_field_change_uT": 0.0003890943678364067
+   },
+   "offset 0.2 mm along y": {
+    "rms_spread_cube_uT": 4.2962585068582095,
+    "rms_spread_mount_C_uT": 4.013637958598555,
+    "centre_field_change_uT": 0.005718517270825174
+   },
+   "offset 0.015 mm along x (the stability limit of REQ-MAG-007)": {
+    "rms_spread_cube_uT": 1.2785529030893314,
+    "rms_spread_mount_C_uT": 1.3703277557041156,
+    "centre_field_change_uT": 0.07002913071652017
+   },
+   "twist 0.2 degree about the bore axis": {
+    "rms_spread_cube_uT": 0.8899648566178566,
+    "rms_spread_mount_C_uT": 0.7371155940691083,
+    "centre_field_change_uT": -0.6885998944383687
+   }
+  },
+  "uT_per_mrad": {
+   "about_y": 19.14244938190417,
+   "about_x": 9.609297939835109,
+   "about_y_from_0p33_mrad": 19.310679626718088
+  },
+  "uT_per_mm": {
+   "along_x_from_0p05_mm": 63.833289110450494,
+   "along_x_from_0p2_mm": 62.3604418895656,
+   "along_y_from_0p05_mm": 27.30511572464988,
+   "along_y_from_0p2_mm": 21.481292534291047
+  },
+  "basis": {
+   "uT_per_mrad": 19.0,
+   "uT_per_mm": 64.0,
+   "as_assembled": "0.3 mrad (6 uT), 0.05 mm (3.2 uT)",
+   "after_shimming": "0.05 mrad and 15 um (1 uT each)"
+  }
+ },
+ "G_thermal_drift": {
+  "B0_mT": 452.1049399388211,
+  "dlnB_dln_radial_scale": -2.087027364781521,
+  "dlnB_dln_gap": -0.017754157793588708,
+  "sum_as_in_the_basis_source": -2.10478152257511,
+  "material_uT_per_K": -158.23672897858737,
+  "jig_radial_expansion_uT_per_K": -10.379109195457481,
+  "gap_term_if_the_gap_scales_like_an_aluminium_spacer_uT_per_K": -0.08829416687228252,
+  "total_as_in_the_basis_uT_per_K": -168.70413234091714,
+  "gap_growth_if_bars_sit_on_the_outer_cover_plates_um_per_K": 0.7310169999999998,
+  "gap_term_if_bars_sit_on_the_outer_cover_plates_uT_per_K": -12.249864459104534,
+  "total_if_bars_sit_on_the_outer_cover_plates_uT_per_K": -180.8657026331494,
+  "line_drift_MHz_per_K_basis_case": -4.727933308854203,
+  "basis_uT_per_K": -169.0,
+  "kelvin_of_magnet_for_the_2p3_uT_budget_without_lock_mK": 13.633335283999816
+ },
+ "H_webs_and_demagnetising_field": {
+  "webs_mm": {
+   "inner_to_inner": 0.7999110867544611,
+   "outer_to_outer": 1.2480301619348617,
+   "inner_to_outer": 2.437966807286412
+  },
+  "outer_radius_reduction_until_an_outer_web_is_0p8_mm_mm": 1.372844063599592,
+  "field_gained_by_that_reduction_mT": 15.977699080869812,
+  "which_web_limits": "outer_to_outer",
+  "webs_after_the_0p95_mm_of_the_basis_mm": {
+   "inner_to_inner": 0.7999110867544611,
+   "outer_to_outer": 0.9379959307184522,
+   "inner_to_outer": 1.540017586043631
+  },
+  "field_gained_by_0p95_mm_mT": 11.056473585956681,
+  "basis": "0.95 mm available, -11.6 mT per mm (REQ-MAG-004); webs 0.80 / 1.25 / 2.44 mm (verifier of the magnet memo)",
+  "field_along_the_magnetisation_inside_the_bars_kA_per_m": {
+   "at_the_bar_centres": -547.7445723183818,
+   "grid_9x9x5_cell_centres (0.39 mm from the faces)": -664.9154610588422,
+   "grid_9x9x5_to_the_faces_less_2_percent (0.14 mm)": -700.8163928270957,
+   "grid_33x33x9 (0.07 mm from the faces)": -719.9189760799779,
+   "basis": "-689 kA/m (-548 at the centres); HcJ 1,500 kA/m min"
+  }
+ },
+ "run_seconds": 117.8440613746643
+}

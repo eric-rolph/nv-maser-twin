@@ -1,0 +1,12 @@
+kind: section
+target: single_sided_magnet
+package: twin-control-shell
+wave: 11
+disposition: retire
+software_only: false
+note: >-
+  Barrel and three-block magnets of the old imaging stack. Orphaned: its modules were
+  deleted with that stack (twin-imaging-core, wave 2); the magnet of the head is
+  nv_maser.imaging.plate, built from the keys of the basis. The section itself stays,
+  orphaned once its module is gone, until twin-control-shell removes the legacy sections in
+  wave 11.

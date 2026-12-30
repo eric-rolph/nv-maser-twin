@@ -1,0 +1,8 @@
+kind: module
+target: src/nv_maser/physics/feedback.py
+package: twin-control-shell
+wave: 11
+disposition: re-point
+note: >-
+  Becomes control/closed_loop.py: the plant with real timing against which the firmware is
+  tested.

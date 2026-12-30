@@ -1,0 +1,426 @@
+{
+ "script": "studies/design_basis/_verify_basis_safety/b05_rf_exposure/run.py",
+ "A_coil_model": {
+  "B1_on_axis_uT_per_A": [
+   108.02664383634654,
+   62.53475521819848,
+   34.28554354100964,
+   19.26143512400879
+  ],
+  "basis_uT_per_A": [
+   108.0,
+   62.5,
+   34.3,
+   19.3
+  ],
+  "inductance_uH_surface_current": 0.49646837121790716,
+  "basis_uH": 0.496,
+  "turn_voltage_share": [
+   0.12342726929496585,
+   0.1798496020165886,
+   0.2219466129590303,
+   0.24466963668028074,
+   0.23010687904913454
+  ],
+  "tissue_resistance_mohm": {
+   "5 mm": 1.0095663293306565,
+   "10 mm": 0.8512864026901528,
+   "15 mm": 0.6977778023807539,
+   "20 mm": 0.5594678859138164
+  },
+  "tissue_resistance_at_3p68_MHz_mohm": 1.5855154732057837,
+  "system_memo_at_3p68_MHz_mohm": 1.585
+ },
+ "B_sar": {
+  "ten_gram_cube_side_mm": 21.196796658966534,
+  "cube_centre_offset_for_the_largest_value_mm": [
+   -6.401601670516713,
+   6.348398329483298
+  ],
+  "ratio_largest_to_cube_centred_on_the_axis": 1.1110161390390927,
+  "stations": {
+   "5 mm": {
+    "SAR10g_W_per_kg_per_Arms2": 0.02395968430786562,
+    "SAR10g_W_per_kg_per_W_of_coil_power": 0.21900991140644993,
+    "point_SAR_at_the_skin_per_W": 2.132374446998303,
+    "SAR10g_of_the_protocol_W_per_kg": 0.011608806577891328,
+    "protocol_average_power_W": 0.053005850298469395,
+    "SAR10g_during_a_pulse_W_per_kg": 2.6596447565946235,
+    "duty": 0.004364795918367347
+   },
+   "10 mm": {
+    "SAR10g_W_per_kg_per_Arms2": 0.020203282212826534,
+    "SAR10g_W_per_kg_per_W_of_coil_power": 0.19222913618293563,
+    "point_SAR_at_the_skin_per_W": 1.871625331167441,
+    "SAR10g_of_the_protocol_W_per_kg": 0.028548808112750436,
+    "protocol_average_power_W": 0.14851446913636365,
+    "SAR10g_during_a_pulse_W_per_kg": 6.7240563860729265,
+    "duty": 0.004245771670190275
+   },
+   "15 mm": {
+    "SAR10g_W_per_kg_per_Arms2": 0.016560116335460114,
+    "SAR10g_W_per_kg_per_W_of_coil_power": 0.16527062211038038,
+    "point_SAR_at_the_skin_per_W": 1.609145673656982,
+    "SAR10g_of_the_protocol_W_per_kg": 0.06960547862457403,
+    "protocol_average_power_W": 0.42116062574076935,
+    "SAR10g_during_a_pulse_W_per_kg": 15.381118852957032,
+    "duty": 0.004525384615384616
+   },
+   "20 mm": {
+    "SAR10g_W_per_kg_per_Arms2": 0.013277655501616551,
+    "SAR10g_W_per_kg_per_W_of_coil_power": 0.1394565224410939,
+    "point_SAR_at_the_skin_per_W": 1.357808525700706,
+    "SAR10g_of_the_protocol_W_per_kg": 0.09803128112363808,
+    "protocol_average_power_W": 0.7029522851112702,
+    "SAR10g_during_a_pulse_W_per_kg": 13.503442033421543,
+    "duty": 0.007259725400457666
+   }
+  },
+  "system_memo_points_W_per_kg_per_W": {
+   "4.176 MHz, 130 mohm": 0.3727337415375998,
+   "3.680 MHz, 122 mohm": 0.3084301945542506,
+   "3.187 MHz, 114 mohm": 0.24755993315580258,
+   "2.728 MHz, 106 mohm": 0.19507604760055747
+  },
+  "system_memo_values": [
+   0.377,
+   0.312,
+   0.251,
+   0.198
+  ],
+  "largest_at_1_W_8_along_W_per_kg": 0.21900991140644993,
+  "largest_at_1_W_if_the_coil_had_only_winding_and_shield_loss": 0.2565276692490966,
+  "limits_ICNIRP_2004_table_2_W_per_kg": {
+   "local 10 g, head": 10.0,
+   "trunk": 10.0,
+   "extremities": 20.0,
+   "any 10 s": "3 x",
+   "averaging": "6 min",
+   "source": "ICNIRP 2004, Health Phys. 87(2):197-216, Table 2; PDF opened and read by me"
+  },
+  "basis": "REQ-SEQ-009: 1 W/kg max, model 0.38 or less at 1 W average"
+ },
+ "C_capacitance": {
+  "cover 2.9, former 4.5 (nominal)": {
+   "turn_to_skin_pF": [
+    4.655153724241863,
+    4.802849896227644,
+    5.726209670359842,
+    6.770495869871314,
+    9.908242675209255
+   ],
+   "sum_pF": 31.862951835909918,
+   "turn_to_shield_sum_pF": 10.109440003962643
+  },
+  "cover 2.9, former 3.5": {
+   "turn_to_skin_pF": [
+    4.358201893321027,
+    4.6067586633860005,
+    5.497121207172468,
+    6.486969473435389,
+    9.191601087007284
+   ],
+   "sum_pF": 30.140652324322165,
+   "turn_to_shield_sum_pF": 7.763924407057267
+  },
+  "cover 3.2, former 6.0": {
+   "turn_to_skin_pF": [
+    5.385287561787539,
+    5.450719910738415,
+    6.494133347063184,
+    7.690716027902303,
+    11.548035051490888
+   ],
+   "sum_pF": 36.56889189898233,
+   "turn_to_shield_sum_pF": 13.606312069298998
+  },
+  "all air (check against 2 pi eps0 / acosh(h/a) per length)": {
+   "turn_to_skin_pF": [
+    1.427519051791893,
+    1.5347618962681775,
+    1.832282077245056,
+    2.158210143889431,
+    2.974172540370379
+   ],
+   "sum_pF": 9.926945709564936,
+   "turn_to_shield_sum_pF": 2.2307267273640736
+  },
+  "nominal, wire centre 1.33 mm behind the skin": {
+   "turn_to_skin_pF": [
+    4.337712102235054,
+    4.4010378342464795,
+    5.246353018780652,
+    6.204363009430164,
+    9.280248756759567
+   ],
+   "sum_pF": 29.46971472145192,
+   "turn_to_shield_sum_pF": 10.52539046945527
+  },
+  "nominal on 50 um cells": {
+   "turn_to_skin_pF": [
+    4.660371571373315,
+    4.807008305688044,
+    5.7312463636466475,
+    6.776267996389418,
+    9.919937589666967
+   ],
+   "sum_pF": 31.89483182676439,
+   "turn_to_shield_sum_pF": 10.11661417348228
+  },
+  "isolated_wire_formula_pF": {
+   "air": 15.50154339897768,
+   "eps_r 2.9": 44.95447585703527
+  },
+  "system_memo_parallel_plate_estimate_pF": 16.09368830201384
+ },
+ "D_capacitive_current": {
+  "mean_turn_potentials_as_fraction_of_tank_voltage": {
+   "inner": [
+    0.061713634647482925,
+    0.21335207030326014,
+    0.4142501777910696,
+    0.6475583026107251,
+    0.8849465604754327
+   ],
+   "outer": [
+    0.9382863653525171,
+    0.7866479296967399,
+    0.5857498222089303,
+    0.3524416973892749,
+    0.11505343952456726
+   ],
+   "balanced": [
+    -0.4382863653525171,
+    -0.28664792969673986,
+    -0.0857498222089304,
+    0.1475583026107251,
+    0.38494656047543274
+   ]
+  },
+  "effective_capacitance_pF": {
+   "whole coil at the tank voltage": 31.862951835909918,
+   "inner end grounded": 16.83662388800633,
+   "outer end grounded": 15.026327947903592,
+   "balanced feed (residual)": 0.9051479700513683
+  },
+  "system_memo_pF": 16.09368830201384,
+  "grating_leak_fraction": {
+   "pitch 1.0 mm, gap 0.1 mm": 0.006988586797646869,
+   "pitch 1.0 mm, gap 0.2 mm": 0.04427851994400324,
+   "pitch 2.0 mm, gap 0.2 mm": 0.022119350631639792,
+   "pitch 2.0 mm, gap 0.5 mm": 0.1346421421496765,
+   "pitch 2.0 mm, gap 1.0 mm": 0.37313802416212777
+  },
+  "stations": {
+   "5 mm": {
+    "tank_voltage_V_peak": 137.0,
+    "duty": 0.004364795918367347,
+    "system memo assumption, 16 pF at the tank voltage": {
+     "mA_rms_during_a_pulse": 28.76544047709788,
+     "mA_rms_over_the_sequence": 1.900434911391485
+    },
+    "whole coil at the tank voltage": {
+     "mA_rms_during_a_pulse": 56.951012549796495,
+     "mA_rms_over_the_sequence": 3.7625598876157818
+    },
+    "inner end grounded": {
+     "mA_rms_during_a_pulse": 30.093344247578543,
+     "mA_rms_over_the_sequence": 1.9881650014764618
+    },
+    "outer end grounded": {
+     "mA_rms_during_a_pulse": 26.857668302217956,
+     "mA_rms_over_the_sequence": 1.77439488613932
+    },
+    "balanced feed (residual)": {
+     "mA_rms_during_a_pulse": 1.617837972680292,
+     "mA_rms_over_the_sequence": 0.10688505766857088
+    },
+    "with_a_screen_leaking_3_percent_mA_rms_during_a_pulse": 0.9028003274273563,
+    "screen_leak_allowed_for_10_mA_during_a_pulse": 0.3322993921090923
+   },
+   "10 mm": {
+    "tank_voltage_V_peak": 217.0,
+    "duty": 0.004245771670190275,
+    "system memo assumption, 16 pF at the tank voltage": {
+     "mA_rms_during_a_pulse": 41.838934387328116,
+     "mA_rms_over_the_sequence": 2.726207650582723
+    },
+    "whole coil at the tank voltage": {
+     "mA_rms_during_a_pulse": 82.83445821940117,
+     "mA_rms_over_the_sequence": 5.397459018411386
+    },
+    "inner end grounded": {
+     "mA_rms_during_a_pulse": 43.7703520122402,
+     "mA_rms_over_the_sequence": 2.852058023748546
+    },
+    "outer end grounded": {
+     "mA_rms_during_a_pulse": 39.06410620716099,
+     "mA_rms_over_the_sequence": 2.545400994662841
+    },
+    "balanced feed (residual)": {
+     "mA_rms_during_a_pulse": 2.3531229025396008,
+     "mA_rms_over_the_sequence": 0.1533285145428523
+    },
+    "with_a_screen_leaking_3_percent_mA_rms_during_a_pulse": 1.313110560367206,
+    "screen_leak_allowed_for_10_mA_during_a_pulse": 0.22846514913116397
+   },
+   "15 mm": {
+    "tank_voltage_V_peak": 328.0,
+    "duty": 0.004525384615384616,
+    "system memo assumption, 16 pF at the tank voltage": {
+     "mA_rms_during_a_pulse": 57.255267906578325,
+     "mA_rms_over_the_sequence": 3.851617924883299
+    },
+    "whole coil at the tank voltage": {
+     "mA_rms_during_a_pulse": 113.35635495258985,
+     "mA_rms_over_the_sequence": 7.625592973335213
+    },
+    "inner end grounded": {
+     "mA_rms_during_a_pulse": 59.898352276990046,
+     "mA_rms_over_the_sequence": 4.0294207980559
+    },
+    "outer end grounded": {
+     "mA_rms_during_a_pulse": 53.45800267559982,
+     "mA_rms_over_the_sequence": 3.596172175279313
+    },
+    "balanced feed (residual)": {
+     "mA_rms_during_a_pulse": 3.220174800695109,
+     "mA_rms_over_the_sequence": 0.2166243113882934
+    },
+    "with_a_screen_leaking_3_percent_mA_rms_during_a_pulse": 1.7969505683097013,
+    "screen_leak_allowed_for_10_mA_during_a_pulse": 0.1669495006099108
+   },
+   "20 mm": {
+    "tank_voltage_V_peak": 308.0,
+    "duty": 0.007259725400457666,
+    "system memo assumption, 16 pF at the tank voltage": {
+     "mA_rms_during_a_pulse": 48.14168982624749,
+     "mA_rms_over_the_sequence": 4.101865609096497
+    },
+    "whole coil at the tank voltage": {
+     "mA_rms_during_a_pulse": 95.31291494200826,
+     "mA_rms_over_the_sequence": 8.121043721448395
+    },
+    "inner end grounded": {
+     "mA_rms_during_a_pulse": 50.364062589441644,
+     "mA_rms_over_the_sequence": 4.2912207073666195
+    },
+    "outer end grounded": {
+     "mA_rms_during_a_pulse": 44.948852352566625,
+     "mA_rms_over_the_sequence": 3.8298230140817773
+    },
+    "balanced feed (residual)": {
+     "mA_rms_during_a_pulse": 2.7076051184375083,
+     "mA_rms_over_the_sequence": 0.23069884664242085
+    },
+    "with_a_screen_leaking_3_percent_mA_rms_during_a_pulse": 1.5109218776832494,
+    "screen_leak_allowed_for_10_mA_during_a_pulse": 0.19855427632036196
+   }
+  },
+  "continuous_1_W_on_the_5_mm_card": {
+   "tank_voltage_V_rms": 27.694453427596276,
+   "single_ended_no_screen_mA_rms": 8.603153708127575,
+   "with_3_percent_screen_mA_rms": 0.25809461124382727
+  },
+  "limit": "10 mA r.m.s., any waveform and frequency, normal and single-fault condition: IEC 60601-1:2005 8.7.3 e) (excerpt opened and read by me)",
+  "basis": "REQ-RFC-016: E, 65 to 89 mA of capacitive current without screen or balance (the 6-along operating points of the system memo, 16 pF)"
+ },
+ "E_voltage_and_insulation": {
+  "stations": {
+   "5 mm": {
+    "reactance_ohm": 9.160126250301953,
+    "tank_voltage_at_the_operating_point_V": 136.48588112949912,
+    "basis_V": 137.0,
+    "tank_voltage_at_100_W_V": 391.65871639816703,
+    "coil_current_at_100_W_A": 42.75691248090128,
+    "tank_voltage_at_the_50_A_limit_V": 458.00631251509765,
+    "peak_power_for_600_V_W": 234.68585160054766,
+    "series_capacitor_voltage_at_100_W_V": 379.0129848504186
+   },
+   "10 mm": {
+    "reactance_ohm": 8.411469584178178,
+    "tank_voltage_at_the_operating_point_V": 217.015915271797,
+    "basis_V": 217.0,
+    "tank_voltage_at_100_W_V": 366.9319413752856,
+    "coil_current_at_100_W_A": 43.62281022396822,
+    "tank_voltage_at_the_50_A_limit_V": 420.5734792089089,
+    "peak_power_for_600_V_W": 267.38156654082644,
+    "series_capacitor_voltage_at_100_W_V": 353.4298577150805
+   },
+   "15 mm": {
+    "reactance_ohm": 7.615397995866563,
+    "tank_voltage_at_the_operating_point_V": 328.2236536218489,
+    "basis_V": 328.0,
+    "tank_voltage_at_100_W_V": 340.23089094406424,
+    "coil_current_at_100_W_A": 44.67670516087703,
+    "tank_voltage_at_the_50_A_limit_V": 380.76989979332814,
+    "peak_power_for_600_V_W": 310.9961523171089,
+    "series_capacitor_voltage_at_100_W_V": 325.15063280212473
+   },
+   "20 mm": {
+    "reactance_ohm": 6.819014467277396,
+    "tank_voltage_at_the_operating_point_V": 307.53755247421054,
+    "basis_V": 308.0,
+    "tank_voltage_at_100_W_V": 312.5326015719785,
+    "coil_current_at_100_W_A": 45.832517744571135,
+    "tank_voltage_at_the_50_A_limit_V": 340.95072336386977,
+    "peak_power_for_600_V_W": 368.56309527647807,
+    "series_capacitor_voltage_at_100_W_V": 295.961259552465
+   }
+  },
+  "insulation_IEC_60601_1_excerpt": {
+   "table_6_two_MOPP_from_secondary_circuits_354_to_848_V_peak": "2 x (sqrt(2) U + 1,500) V r.m.s.",
+   "test_voltage_at_600_V_peak_V_rms": 4697.056274847714,
+   "test_voltage_at_the_largest_100_W_tank_voltage_V_rms": 4107.778137103851,
+   "clause_8_8_2_distance_through_solid_insulation_mm": 0.4,
+   "table_12_two_MOPP_creepage_and_clearance_mm": {
+    "up to 250 V r.m.s. (354 V d.c.)": [
+     8.0,
+     5.0
+    ],
+    "up to 400 V r.m.s. (566 V d.c.)": [
+     12.0,
+     7.0
+    ],
+    "up to 500 V r.m.s. (707 V d.c.)": [
+     16.0,
+     9.0
+    ]
+   },
+   "note": "Table 12 was read from text extracted from the PDF; its columns come out shifted by one line and were re-aligned by me (8 mm and 5 mm at 250 V r.m.s. is the well-known pair).  The cover of 0.7 mm exceeds 0.4 mm; a joint of the cover closer than 8 mm (at 328 V peak) or 16 mm (at the 600 V rating) to a coil conductor along a surface needs to be cemented or potted.",
+   "field_in_the_dielectric_at_600_V_kV_per_mm": 1.2286251124038103
+  },
+  "small_return_contact_temperature_rise_K": {
+   "100 mm2": {
+    "0.3 mA": 0.0006425984973251848,
+    "1.0 mA": 0.007139983303613165,
+    "3.0 mA": 0.06425984973251848,
+    "10.0 mA": 0.7139983303613165
+   },
+   "10 mm2": {
+    "0.3 mA": 0.006425984973251848,
+    "1.0 mA": 0.07139983303613166,
+    "3.0 mA": 0.6425984973251849,
+    "10.0 mA": 7.139983303613167
+   },
+   "1 mm2": {
+    "0.3 mA": 0.0642598497325185,
+    "1.0 mA": 0.7139983303613168,
+    "3.0 mA": 6.425984973251851,
+    "10.0 mA": 71.39983303613168
+   }
+  },
+  "small_return_contact_note": "E: all of the spreading-resistance heat taken as a disc source; IEC 60601-1 rationale (read): 10 mA gives no sensation of heating through a contact of about 1 cm2, a few times more would burn",
+  "basis": {
+   "rf_tank_voltage_model_V": [
+    137.0,
+    217.0,
+    328.0,
+    308.0
+   ],
+   "rf_tank_voltage_rating_min_V": 600.0,
+   "safe_insulation_test_voltage_V": 4700.0
+  }
+ },
+ "runtime_s": 9.250948667526245
+}

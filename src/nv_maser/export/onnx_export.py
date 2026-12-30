@@ -1,9 +1,10 @@
 """ONNX export utilities for NV Maser shimming controllers."""
 from __future__ import annotations
 
+import inspect
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import torch
 
@@ -64,20 +65,23 @@ def export_model(
     with torch.no_grad():
         dummy_output = model(dummy_input)
 
-    torch.onnx.export(
-        model,
-        dummy_input,
-        str(output_path),
-        input_names=["distorted_field"],
-        output_names=["coil_currents"],
-        dynamic_axes={
+    export_options: dict[str, Any] = {
+        "input_names": ["distorted_field"],
+        "output_names": ["coil_currents"],
+        "dynamic_axes": {
             "distorted_field": {0: "batch_size"},
             "coil_currents": {0: "batch_size"},
         },
-        opset_version=opset_version,
-        do_constant_folding=True,
-        dynamo=False,
-    )
+        "opset_version": opset_version,
+        "do_constant_folding": True,
+    }
+    # torch 2.5 added the `dynamo` switch and torch 2.9 made the new exporter
+    # the default. This export is written for the TorchScript exporter
+    # (dynamic_axes, opset 17), so ask for it where the switch exists and
+    # leave the keyword out on older torch, which has no other exporter.
+    if "dynamo" in inspect.signature(torch.onnx.export).parameters:
+        export_options["dynamo"] = False
+    torch.onnx.export(model, (dummy_input,), str(output_path), **export_options)
 
     return OnnxExportResult(
         path=output_path,

@@ -1,6 +1,7 @@
 """Tests for neural network controllers."""
 import pytest
 import torch
+from pydantic import ValidationError
 
 from nv_maser.config import CoilConfig, ModelArchitecture, ModelConfig
 from nv_maser.model.controller import CNNController, LSTMController, MLPController, build_controller
@@ -62,12 +63,39 @@ def test_factory_builds_mlp() -> None:
     assert isinstance(model, MLPController)
 
 
-def test_factory_unknown_arch() -> None:
-    """build_controller raises for unknown architecture."""
+def test_unknown_arch_cannot_be_assigned() -> None:
+    """An unknown architecture is rejected when it is set, not when it is used."""
     cfg = ModelConfig()
-    cfg.architecture = "unknown"  # type: ignore[assignment]
-    with pytest.raises((ValueError, KeyError, AttributeError)):
+    with pytest.raises(ValidationError):
+        cfg.architecture = "unknown"
+    assert cfg.architecture is ModelArchitecture.CNN
+
+
+def test_factory_unknown_arch() -> None:
+    """build_controller names the unknown architecture.
+
+    This test used to accept AttributeError, which is how it passed on the
+    `'str' object has no attribute 'value'` crash behind every `--arch` run.
+    A config that skipped validation must get a ValueError that says so.
+    """
+    cfg = ModelConfig().model_copy(update={"architecture": "unknown"})
+    with pytest.raises(ValueError, match="unknown"):
         build_controller(64, cfg, CoilConfig())
+
+
+@pytest.mark.parametrize(
+    ("arch", "expected"),
+    [("cnn", CNNController), ("mlp", MLPController), ("lstm", LSTMController)],
+)
+def test_factory_accepts_architecture_as_plain_string(arch, expected) -> None:
+    """model_copy(update=...) and model_construct() do not validate.
+
+    A plain string that names a real architecture must build that controller
+    instead of crashing on `.value`.
+    """
+    cfg = ModelConfig().model_copy(update={"architecture": arch})
+    assert isinstance(cfg.architecture, str)
+    assert isinstance(build_controller(64, cfg, CoilConfig()), expected)
 
 
 @pytest.mark.skipif(not torch.cuda.is_available(), reason="No CUDA device")
@@ -111,8 +139,14 @@ def test_factory_builds_lstm() -> None:
 
 
 def test_backward_pass(cnn_model: CNNController) -> None:
-    """Backward pass runs without error."""
+    """Backward pass reaches every parameter with a finite gradient."""
     x = _dummy_input()
     out = cnn_model(x)
     loss = out.sum()
     loss.backward()
+    parameters = list(cnn_model.parameters())
+    assert parameters, "the controller has no parameters"
+    for parameter in parameters:
+        assert parameter.grad is not None
+        assert torch.isfinite(parameter.grad).all()
+    assert any(parameter.grad.abs().sum() > 0 for parameter in parameters)

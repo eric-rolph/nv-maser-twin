@@ -1,0 +1,298 @@
+{
+  "itu_constant_check_db": 95.5128150948998,
+  "coils": {
+    "PCB 5-turn": {
+      "r_tot": 0.1003555168483262,
+      "turn_area_m2": 0.0020838184071261096,
+      "x_l": 8.275882991767634,
+      "emf_noise_v_rthz": 4.0775837548399874e-11,
+      "b_noise_equiv_fT_rthz": 1.4628951806030177
+    },
+    "Litz 2x5": {
+      "r_tot": 0.13740086488543812,
+      "turn_area_m2": 0.005078070365262541,
+      "x_l": 42.539945566451074,
+      "emf_noise_v_rthz": 4.77119314264114e-11,
+      "b_noise_equiv_fT_rthz": 0.7024225929777129
+    }
+  },
+  "ambient_median_man_made": [
+    {
+      "environment": "business",
+      "fam_db": 67.71024658347972,
+      "e_noise_uV_per_m_rthz": 0.08675832195480596,
+      "b_noise_fT_rthz": 0.28938733140362227,
+      "direct_pickup_over_thermal_PCB 5-turn": 0.19781822733487603,
+      "body_path_over_thermal_PCB 5-turn": 0.9318238529649678,
+      "direct_pickup_over_thermal_Litz 2x5": 0.4119846575219772,
+      "body_path_over_thermal_Litz 2x5": 4.093476525448832
+    },
+    {
+      "environment": "residential",
+      "fam_db": 63.41024658347972,
+      "e_noise_uV_per_m_rthz": 0.05288239837409609,
+      "b_noise_fT_rthz": 0.17639225608437653,
+      "direct_pickup_over_thermal_PCB 5-turn": 0.12057750850725078,
+      "body_path_over_thermal_PCB 5-turn": 0.5679810201106463,
+      "direct_pickup_over_thermal_Litz 2x5": 0.25111984985649977,
+      "body_path_over_thermal_Litz 2x5": 2.49512498024755
+    },
+    {
+      "environment": "rural",
+      "fam_db": 58.11024658347972,
+      "e_noise_uV_per_m_rthz": 0.02872838044684264,
+      "b_noise_fT_rthz": 0.09582515159053581,
+      "direct_pickup_over_thermal_PCB 5-turn": 0.06550377146709574,
+      "body_path_over_thermal_PCB 5-turn": 0.3085558774565193,
+      "direct_pickup_over_thermal_Litz 2x5": 0.1364209416788737,
+      "body_path_over_thermal_Litz 2x5": 1.3554774726345336
+    }
+  ],
+  "discrete_carriers": [
+    {
+      "e_field_mV_per_m": 0.01,
+      "coil": "PCB 5-turn",
+      "emf_nV": 0.9297325858977744,
+      "db_above_thermal_in_100Hz": 7.159103246504291
+    },
+    {
+      "e_field_mV_per_m": 0.01,
+      "coil": "Litz 2x5",
+      "emf_nV": 2.265671267669475,
+      "db_above_thermal_in_100Hz": 13.531397991163159
+    },
+    {
+      "e_field_mV_per_m": 1.0,
+      "coil": "PCB 5-turn",
+      "emf_nV": 92.97325858977744,
+      "db_above_thermal_in_100Hz": 47.159103246504294
+    },
+    {
+      "e_field_mV_per_m": 1.0,
+      "coil": "Litz 2x5",
+      "emf_nV": 226.56712676694747,
+      "db_above_thermal_in_100Hz": 53.53139799116316
+    },
+    {
+      "e_field_mV_per_m": 100.0,
+      "coil": "PCB 5-turn",
+      "emf_nV": 9297.325858977745,
+      "db_above_thermal_in_100Hz": 87.15910324650429
+    },
+    {
+      "e_field_mV_per_m": 100.0,
+      "coil": "Litz 2x5",
+      "emf_nV": 22656.712676694748,
+      "db_above_thermal_in_100Hz": 93.53139799116317
+    }
+  ],
+  "body_path_mitigation_litz_indoor": {
+    "assumed_indoor_excess_db": 30.0,
+    "interference_over_thermal": {
+      "no mitigation": 129.4470936885052,
+      "subject grounded through 50 Ohm": 5.139677570590848,
+      "electrostatic shield (3 % leakage)": 3.8834128106551553,
+      "balanced coil + balun (k = 0.02)": 5.177883747540206,
+      "all three": 0.006167613084709017
+    },
+    "literature_anchor": "Lena 2026: 85x -> 1.25x (hand, conductive sleeve); 55x -> 25x (head, electrode only)"
+  },
+  "gradiometers": [
+    {
+      "coil": "single loop set (reference)",
+      "b1_rel": 1.0,
+      "r_rel": 1.0,
+      "snr_rel": 1.0,
+      "uniform_field_rejection_db_at_1pct_mismatch": 0.0
+    },
+    {
+      "coil": "axial gradiometer, identical back coil 10 mm behind",
+      "b1_rel": 0.6045221937359018,
+      "r_rel": 2.0,
+      "snr_rel": 0.42746174256842395,
+      "uniform_field_rejection_db_at_1pct_mismatch": 40.0
+    },
+    {
+      "coil": "axial gradiometer, identical back coil 20 mm behind",
+      "b1_rel": 0.81688994085802,
+      "r_rel": 2.0,
+      "snr_rel": 0.5776284166637837,
+      "uniform_field_rejection_db_at_1pct_mismatch": 40.0
+    },
+    {
+      "coil": "axial gradiometer, 2x radius / 0.25x turns back coil 10 mm behind",
+      "b1_rel": 0.8227594651011861,
+      "r_rel": 1.5,
+      "snr_rel": 0.6717802901810432,
+      "uniform_field_rejection_db_at_1pct_mismatch": 40.0
+    },
+    {
+      "coil": "axial gradiometer, 2x radius / 0.25x turns back coil 20 mm behind",
+      "b1_rel": 0.892181587101781,
+      "r_rel": 1.5,
+      "snr_rel": 0.7284632154352764,
+      "uniform_field_rejection_db_at_1pct_mismatch": 40.0
+    },
+    {
+      "coil": "planar figure-8 in the same footprint (B1 parallel to skin)",
+      "b1_rel": 0.3772176248084569,
+      "r_rel": 1.0,
+      "snr_rel": 0.3772176248084569,
+      "uniform_field_rejection_db_at_1pct_mismatch": 40.0
+    },
+    {
+      "coil": "planar figure-8, two full-size lobes (60 x 30 mm footprint)",
+      "b1_rel": 0.9931197421679938,
+      "r_rel": 2.0,
+      "snr_rel": 0.7022417042172241,
+      "uniform_field_rejection_db_at_1pct_mismatch": 40.0
+    }
+  ],
+  "reference_cancellation": {
+    "rows": [
+      {
+        "interferers": 1,
+        "references": 1,
+        "noise_before_x_thermal": 100.5347127413763,
+        "noise_after_x_thermal": 1.0743341934780615,
+        "echo_amplitude_retained": 0.9922013547376346,
+        "added_reference_noise_x_thermal": 0.3522164253854364,
+        "predicted_after_if_fully_cancelled": 1.0602152660244497
+      },
+      {
+        "interferers": 1,
+        "references": 2,
+        "noise_before_x_thermal": 100.52938063709117,
+        "noise_after_x_thermal": 1.0036763192726483,
+        "echo_amplitude_retained": 0.9666918249564517,
+        "added_reference_noise_x_thermal": 0.08810399786521551,
+        "predicted_after_if_fully_cancelled": 1.0038736546198601
+      },
+      {
+        "interferers": 1,
+        "references": 3,
+        "noise_before_x_thermal": 100.53527548088373,
+        "noise_after_x_thermal": 1.012401464526398,
+        "echo_amplitude_retained": 1.0090780924829394,
+        "added_reference_noise_x_thermal": 0.1476335681815963,
+        "predicted_after_if_fully_cancelled": 1.010839092266435
+      },
+      {
+        "interferers": 2,
+        "references": 1,
+        "noise_before_x_thermal": 100.48352159293624,
+        "noise_after_x_thermal": 10.15270062448008,
+        "echo_amplitude_retained": 1.0325585604003107,
+        "added_reference_noise_x_thermal": 0.10888344862174489,
+        "predicted_after_if_fully_cancelled": 1.0059103366522109
+      },
+      {
+        "interferers": 2,
+        "references": 2,
+        "noise_before_x_thermal": 100.4853785152183,
+        "noise_after_x_thermal": 1.0191105608966162,
+        "echo_amplitude_retained": 1.0256193735188133,
+        "added_reference_noise_x_thermal": 0.1648968108431761,
+        "predicted_after_if_fully_cancelled": 1.0135042961064595
+      },
+      {
+        "interferers": 2,
+        "references": 3,
+        "noise_before_x_thermal": 100.48122635535559,
+        "noise_after_x_thermal": 0.9996445146973488,
+        "echo_amplitude_retained": 1.0012414396758533,
+        "added_reference_noise_x_thermal": 0.09389414190756094,
+        "predicted_after_if_fully_cancelled": 1.004398382059906
+      },
+      {
+        "interferers": 3,
+        "references": 1,
+        "noise_before_x_thermal": 100.4339013626907,
+        "noise_after_x_thermal": 93.5524386098616,
+        "echo_amplitude_retained": 0.9975209262861142,
+        "added_reference_noise_x_thermal": 0.07833563079791342,
+        "predicted_after_if_fully_cancelled": 1.0030635428787684
+      },
+      {
+        "interferers": 3,
+        "references": 2,
+        "noise_before_x_thermal": 100.43091737372114,
+        "noise_after_x_thermal": 55.0363735796781,
+        "echo_amplitude_retained": 1.3408173008512714,
+        "added_reference_noise_x_thermal": 1.8378408652618097,
+        "predicted_after_if_fully_cancelled": 2.092285603359703
+      },
+      {
+        "interferers": 3,
+        "references": 3,
+        "noise_before_x_thermal": 100.43273737447102,
+        "noise_after_x_thermal": 1.007482590769917,
+        "echo_amplitude_retained": 0.9845509509348267,
+        "added_reference_noise_x_thermal": 0.10490125055186249,
+        "predicted_after_if_fully_cancelled": 1.0054870821484205
+      }
+    ],
+    "drift": {
+      "stale_weights_after_5pct_coupling_change_x_thermal": 4.378826475200425,
+      "weights_re-estimated_per_shot_x_thermal": 1.0458983456719637
+    },
+    "setup": "EMI about 100x thermal in the primary (85x direct plus a 20 % delayed path); references see the EMI at 300x their own noise; 5 taps per reference; weights fitted on the same 0.33 s record"
+  },
+  "frequency_plan_flags_UNVERIFIED": [
+    {
+      "b0_mT": 20,
+      "f_MHz": 0.85154957036,
+      "inside_band": "MF AM broadcast"
+    },
+    {
+      "b0_mT": 30,
+      "f_MHz": 1.27732435554,
+      "inside_band": "MF AM broadcast"
+    },
+    {
+      "b0_mT": 45.1,
+      "f_MHz": 1.9202442811618001,
+      "inside_band": "160 m amateur"
+    },
+    {
+      "b0_mT": 47,
+      "f_MHz": 2.001141490346,
+      "inside_band": "none of the listed busy bands"
+    },
+    {
+      "b0_mT": 50,
+      "f_MHz": 2.1288739259,
+      "inside_band": "none of the listed busy bands"
+    },
+    {
+      "b0_mT": 65,
+      "f_MHz": 2.7675361036699995,
+      "inside_band": "none of the listed busy bands"
+    },
+    {
+      "b0_mT": 80,
+      "f_MHz": 3.40619828144,
+      "inside_band": "none of the listed busy bands"
+    },
+    {
+      "b0_mT": 100,
+      "f_MHz": 4.2577478518,
+      "inside_band": "none of the listed busy bands"
+    },
+    {
+      "b0_mT": 150,
+      "f_MHz": 6.386621777699999,
+      "inside_band": "none of the listed busy bands"
+    },
+    {
+      "b0_mT": 159.2,
+      "f_MHz": 6.778334580065598,
+      "inside_band": "ISM 6.78 MHz (wireless power)"
+    },
+    {
+      "b0_mT": 200,
+      "f_MHz": 8.5154957036,
+      "inside_band": "none of the listed busy bands"
+    }
+  ]
+}

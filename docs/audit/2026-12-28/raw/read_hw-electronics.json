@@ -1,0 +1,315 @@
+{
+ "area_summary": "Scope: nv-maser-hardware-advance pcb/ (three SKiDL generators, DESIGN.md, .kicad_pro), firmware/shimming-controller, the electronics BOMs, and the twin code they claim to match (closed_loop.py, feedback.py, lstsq_baseline.py, onnx_export.py, up_conversion.py, surface_coil.py, scripts/real_3d_shimming_study.py). Read-only: both repos are still clean in git status.\n\nVerdict: the electronics and firmware layer is an unexecuted draft that cannot work as committed.\n- Firmware: does not build (non-existent library dependency); builds for the wrong board; would read a 50 mT field through a +-4.9 mT scale from unconfigured sensors; collides sensors 8-15 with sensor 7 on the I2C bus; takes about 22 ms per loop instead of 1 ms; never enables the DAC reference; has no fault handling.\n- Control concept: the absolute Hall law needs about 0.03 % sensor-to-sensor gain matching, which the chosen part cannot give. A baseline-referenced law fixes this in simulation.\n- Boards: the three SKiDL scripts crash before emitting a netlist and describe block diagrams only (the README already says the KiCad projects are placeholders). The current-sense amplifier, RF tune/match capacitors and read-out frequency plan have arithmetic errors.\n- Good news from the same checks: the shim-study ridge in the twin is mis-scaled. With a correctly scaled solve the same coils reach about 2.7 uT (54 ppm) and about 100 % yield instead of the published 168 ppm and 76 %, and the firmware's integrating law beats the twin's absolute mode in the twin's own stress test (3.8 uT against 9.7 uT).\n- Concept-level: with the +28 dB varactor front end, the twin's own Friis functions show the maser contributes 0.2 K of a 319 K system. The whole 1.47 GHz chain buys about 3 % SNR over an ordinary 2 MHz preamp on a room-temperature coil.\n\nWhat was run:\n- PlatformIO 6.1.19 / ststm32 20.1.0 builds of scratch copies: as committed it fails; with the lib_deps line removed it compiles (43.5 kB flash).\n- A registry query for the missing library.\n- Single-thread twin simulations that reproduce the published 89 % / 9.70 uT and 76 / 20 / 4 % figures before varying them.\n- Datasheet checks against Melexis MLX90393 Rev 012 and TI DAC8568 (SBAS430F), TCA9548A, INA240 and OPA548.\n\nNot run:\n- SKiDL is not installed and nothing was installed; the crash is verified against the upstream Part constructor source only.\n- MLX90393 noise values could not be read from the datasheet plots. The simulations show white noise up to 5 uT does not matter; gain mismatch does.\n\nFindings 9, 10, 15, 16 and 17 reach into twin physics, cavity and diamond areas; they are included because they change the electronics requirements.\n\nScratch artefacts (outside both repos):\n- scratch:py/rf_checks.py\n- scratch:py/loop_check.py\n- scratch:py/loop_setup.py\n- scratch:py/loop_check2.py\n- scratch:py/loop_check3.py\n- scratch:py/ridge_check.py\n- scratch:py/nv_orient.py\n- scratch:py/misc_check.py\n- scratch:fw_asis (failing build copy)\n- scratch:fw_nolib (compiling build copy)",
+ "findings": [
+  {
+   "title": "MLX90393 readout is hard-coded to a +-4.9 mT scale on an unconfigured sensor, so the 50 mT field can never be measured",
+   "repo": "nv-maser-hardware",
+   "files": [
+    "hardware:firmware/shimming-controller/src/main.cpp:73-98",
+    "hardware:firmware/shimming-controller/src/main.cpp:148",
+    "hardware:bom/electronics/shimming_controller_bom.csv:8"
+   ],
+   "kind": "bug",
+   "evidence": "main.cpp:97 multiplies a signed 16-bit count by 0.15e-6 T, so |B| can never exceed 32768 x 0.15 uT = 4.915 mT. Line 148 then subtracts 0.050 T, so every sensor error is at most -45.08 mT whatever the real field is. Melexis datasheet Rev 012: Table 17 gives 0.150 uT/LSB for GAIN_SEL=7, RES=0; Table 21 gives a +-2^15 two's-complement output at RES=0, so that setting clips at +-4.9 mT. main.cpp contains no register write (command 0x60) at all; it runs on the NVM defaults (GAIN_SEL=7, RES=0, DIG_FILT=0, OSR=0), and the datasheet's parameter table notes that the default filter settings are not a permitted combination with the default HALLCONF=0xC. Table 9 specifies magnetic saturation onset at 50 mT minimum for the -011 option in the BOM, so in-plane (X) sensing at B0 = 50 mT has no linear margin even at the lowest gain. The status byte is discarded (line 88) and SM is sent without the status read the command frame includes, so a failed or unfinished conversion looks like data.",
+   "fix": "Add a per-sensor init: EX, RT, write registers 0x00 and 0x02, read them back and refuse to run on mismatch. Mount the sensors with chip Z along B0 and read Z only: GAIN_SEL=1, RES_Z=1 gives 1.936 uT/LSB and +-63 mT (Table 17), with a permitted DIG_FILT/OSR pair (e.g. OSR=0, DIG_FILT=2), SM/RM 0x38/0x48. Check the status ERROR bit and byte count on every read, and read the status after SM. Derive the scale constant in shim_config.h from the chosen gain and resolution. Add a host unit test against a register-level MLX90393 model. Confirm Z-axis linearity at 50 mT on the bench or with Melexis.",
+   "effort": "M",
+   "confidence": "high",
+   "severity": "critical"
+  },
+  {
+   "title": "Absolute-reference law I += 0.5*K*(B_meas - B0) needs about 0.03 % sensor-to-sensor gain matching; with real Hall sensors it makes the field worse than no shimming",
+   "repo": "both",
+   "files": [
+    "hardware:firmware/shimming-controller/src/main.cpp:144-151",
+    "twin:src/nv_maser/physics/feedback.py:117-133",
+    "twin:src/nv_maser/config.py:705-713"
+   ],
+   "kind": "physics-error",
+   "evidence": "I emulated main.cpp's law (K = LSQ map x RBF reconstruction from the twin, alpha = 0.5) inside the twin's own 3D stress scenario (scripts/real_3d_shimming_study.py section 2, 2 s, limit 11.36 uT). Ideal sensors: 98.6 % masing, 3.78 uT. Per-sensor gain mismatch sigma 0.01 %: 98.6 %, 4.50 uT, currents to 0.91 A. Sigma 0.1 %: 0.2 % masing, 15.3 uT, coils railed at +-1 A. Sigma 1 %: 70.6 uT (unshimmed is 19.1 uT). Offsets sigma 100 uT: 0 %, 32 uT. White noise is not the issue: 0.1, 1 and 5 uT rms give identical results. MLX90393 datasheet Table 9: sensitivity thermal drift +-3 %, offset thermal drift up to +-1000 LSB (+-150 uT at GAIN_SEL=7). The twin's HallSensorArray models only 100 nT additive noise, i.e. about 2 ppm absolute accuracy at 50 mT, so this never shows up in its results.",
+   "fix": "Use a baseline-referenced law: e[s] = B[s] - B_ref[s], with B_ref captured per sensor after a commissioning shim. Same emulation with 1 % gain mismatch plus 100 uT offsets: 98.8 % masing / 3.83 uT at ideal timing, 94.1 % / 5.37 uT with the 22 ms scan. Take the static shim from a scanned single-probe map or from ODMR linewidth, not from the array. Add per-sensor gain, offset and temperature-coefficient terms to HallSensorArray and a regression test that the controller survives 1 % mismatch.",
+   "effort": "M",
+   "confidence": "high",
+   "severity": "critical"
+  },
+  {
+   "title": "DAC8568 internal reference is never enabled, the BOM grade powers up at zero scale, and there is no output-enable interlock",
+   "repo": "nv-maser-hardware",
+   "files": [
+    "hardware:firmware/shimming-controller/src/main.cpp:115-118",
+    "hardware:firmware/shimming-controller/src/main.cpp:35-50",
+    "hardware:bom/electronics/shimming_controller_bom.csv:3",
+    "hardware:pcb/shimming-controller/generate_schematic.py:32-56"
+   ],
+   "kind": "bug",
+   "evidence": "TI SBAS430F sections 8.2.4, 8.2.8 and 8.3.1: the 2.5 V internal reference is off after power-up and is switched on only by the 32-bit command 0x08000001. The setup() comment says it initialises the internal reference, but the code only writes eight channel codes, and the BOM has no external reference, so VOUT stays near 0 V for every code. The same datasheet states grades A and C reset to zero scale and B and D to midscale; the BOM lists DAC8568ICPW (grade C, gain 2). With the firmware mapping (32768 = 0 A) zero scale is -full-scale, i.e. -1 A on all eight coils from power-up. The frame format (control 0011, address, data << 4) and SPI mode 1 are correct. OPA548 E/S (disable) and ILIM pins and the DAC's CLR/LDAC/VREF pins are absent from the generator and never driven.",
+   "fix": "Send 0x08000001 before the first channel write and wait for the reference to settle. Change the BOM to DAC8568IDPW (midscale reset). Hold every OPA548 E/S low by default (its thresholds are referenced to V-, so level-shift from the MCU) and release only after midscale is written and sensors pass self-test. Fit RCL = 57.5 kOhm for a 1 A hardware limit (ILIM = 15000 x 4.75 / (13750 + RCL)). Program the clear code to midscale and wire CLR to the fault/watchdog line.",
+   "effort": "M",
+   "confidence": "high",
+   "severity": "critical"
+  },
+  {
+   "title": "Mux scan leaves MUX0 channel 7 connected while reading MUX1, so sensors 8-15 share the bus with sensor 7",
+   "repo": "nv-maser-hardware",
+   "files": [
+    "hardware:firmware/shimming-controller/src/main.cpp:52-56",
+    "hardware:firmware/shimming-controller/src/main.cpp:68-79",
+    "hardware:firmware/shimming-controller/src/main.cpp:100-101"
+   ],
+   "kind": "bug",
+   "evidence": "select_mux_channel() writes only the addressed TCA9548A, and disable_mux() is called for both muxes only after the 16-sensor loop. After s = 7, MUX0 still holds 0x80. For s = 8..15 MUX1 enables another channel, so two MLX90393 at the same address 0x0C are on the upstream bus: both accept the SM command and both drive SDA during RM, giving the wired-AND of two different data words. In addition, select_mux_channel ignores the endTransmission() result (a failed select reads the previous sensor into the wrong slot), and a NACK on SM silently keeps the stale value (line 78).",
+   "fix": "Write 0x00 to the other mux before every select (or at least when crossing from s = 7 to s = 8). Check every endTransmission() return and count faults per sensor. A behavioural TCA9548A model in a host test catches this class of bug.",
+   "effort": "S",
+   "confidence": "high",
+   "severity": "high"
+  },
+  {
+   "title": "The loop cannot run at 1 kHz: about 22-25 ms per scan, with the I2C clock above both devices' limit",
+   "repo": "nv-maser-hardware",
+   "files": [
+    "hardware:firmware/shimming-controller/src/main.cpp:68-99",
+    "hardware:firmware/shimming-controller/src/main.cpp:113",
+    "hardware:firmware/shimming-controller/include/shim_config.h:11",
+    "hardware:pcb/shimming-controller/DESIGN.md:28-29",
+    "hardware:bom/electronics/shimming_controller_bom.csv:9"
+   ],
+   "kind": "bug",
+   "evidence": "Each of the 16 sensors gets its own SM, a blocking delayMicroseconds(1200) and an RM: 19.2 ms of delay plus about 130 bit-times of bus traffic per sensor (2.1 ms total at 1 MHz, 5.2 ms at 400 kHz), i.e. 21-25 ms per scan (40-47 Hz). CONTROL_PERIOD_US = 1000 is therefore always expired, and the line-113 comment claiming 16 sensors in under 500 us is impossible (bus traffic alone is 2.1 ms). Wire.setClock(1000000) exceeds the 400 kHz maximum of both the TCA9548A and the MLX90393 (datasheet I2C tables). 1200 us is also below the datasheet single-measurement total for three axes (220 + 360 + 3 x 259 + 100 = 1457 us nominal). Emulating the 22 ms sequential scan in the twin stress scenario with the same law: masing time falls from 98.7 % to 90.0 % over 2 s (mean 3.78 to 6.10 uT) and from 99.5 % to 60 % over the first 200 ms, because a cold start needs about five scans.",
+   "fix": "Start all conversions together (TRIG pin, or a broadcast SM), convert one axis only with a permitted filter setting, then read back at 400 kHz. In the same emulation a 7 ms simultaneous cycle gives 93.8 % and a 2 ms cycle 96.5 %. For a true 1 kHz loop move the sensors to SPI with DRDY. Run the loop from a timer and set CONTROL_PERIOD_US to the measured achievable value. Correct the rate in DESIGN.md, the BOM note and the twin's FeedbackConfig.",
+   "effort": "M",
+   "confidence": "high",
+   "severity": "high"
+  },
+  {
+   "title": "No failsafe: one bad sensor sample rails all coils, and the INA240 fault check named in the header does not exist",
+   "repo": "nv-maser-hardware",
+   "files": [
+    "hardware:firmware/shimming-controller/src/main.cpp:9",
+    "hardware:firmware/shimming-controller/src/main.cpp:28",
+    "hardware:firmware/shimming-controller/src/main.cpp:74-79",
+    "hardware:firmware/shimming-controller/src/main.cpp:129-152"
+   ],
+   "kind": "bug",
+   "evidence": "With the K matrix the twin would export for this geometry, max |K| = 1253 A/T. A sensor that NACKs from boot keeps its initial 0.0 T (line 28, line 78), so its error is -50 mT and the update is 0.5 x 1253 x 0.05 = 31 A demanded: +-1 A clamp in one iteration, held as long as the fault lasts. A 1 mT glitch on one sensor is a 0.63 A step. The header (line 9) says the loop checks INA240 fault limits, but there is no ADC read anywhere. There is no watchdog, no I2C timeout handling, no ramp-down state. The zero-K guard returns before any sensor is read, so no telemetry is ever available.",
+   "fix": "Gate every sample (status ERROR bit, |B - B_ref| window, stale counter). On N consecutive faults hold, then ramp currents to zero and assert the OPA548 disable line. Add a per-step slew limit and the independent watchdog. Read ISENSE through the ADC and trip when it disagrees with the command. Add host tests for each fault path.",
+   "effort": "M",
+   "confidence": "high",
+   "severity": "high"
+  },
+  {
+   "title": "Firmware does not build as committed and is configured for a different board than the BOM",
+   "repo": "nv-maser-hardware",
+   "files": [
+    "hardware:firmware/shimming-controller/platformio.ini:2-14",
+    "hardware:firmware/shimming-controller/src/main.cpp:21",
+    "hardware:README.md"
+   ],
+   "kind": "infra",
+   "evidence": "Running pio run on an unmodified copy (PlatformIO 6.1.19, ststm32 20.1.0) stops with: UnknownPackageError: Could not find the package with 'sparkfun/SparkFun MLX90393 Magnetometer @ ^1.0.3' requirements. pio pkg show confirms the package is not in the registry (six MLX90393 libraries exist, none from SparkFun), and main.cpp never includes it. With that one line removed the code compiles cleanly (43,524 bytes flash, 2,092 bytes RAM). board = nucleo_h743zi builds for the STM32H743ZIT6 Nucleo, whose clock setup expects an 8 MHz bypass clock from the on-board ST-LINK and calls Error_Handler if it is missing; the BOM is a bare STM32H743VIT6 on a custom PCB with no clock source listed. Pin assignments exist only implicitly through the Nucleo variant (D10 = PD14 for SYNC, SPI on PA5/PB5, I2C on PB8/PB9) and appear in neither DESIGN.md nor the generator.",
+   "fix": "Delete the lib_deps line. Add a custom board definition for the real MCU and crystal (weact_mini_h743vitx and devebox_h743vitx are VIT6 definitions already in the platform and make a starting point). Put the pin map in one header generated from the schematic source and reference it from DESIGN.md. Add CI jobs for pio run and a native unit-test environment.",
+   "effort": "S",
+   "confidence": "high",
+   "severity": "high"
+  },
+  {
+   "title": "There is no path from the twin to the firmware's K matrix, and the ONNX option cannot meet the 1 ms budget",
+   "repo": "both",
+   "files": [
+    "hardware:firmware/shimming-controller/include/shim_config.h:17-23",
+    "hardware:firmware/shimming-controller/src/main.cpp:26",
+    "hardware:bom/electronics/shimming_controller_bom.csv:2",
+    "hardware:pcb/shimming-controller/DESIGN.md:29",
+    "hardware:AGENTS.md:87",
+    "twin:src/nv_maser/export/onnx_export.py:25-90"
+   ],
+   "kind": "missing-feature",
+   "evidence": "g_kmat is zero-initialised with no loader, serial protocol or generated header, and the twin has no exporter for an 8x16 A/T matrix (no match for the struct or header name anywhere in src or scripts), so the firmware can only ever command 0 A. shim_config.h:19 documents an absolute law while main.cpp:150 implements an incremental one; sensor order, coil order and sign are defined nowhere. No .onnx or .pt file exists in either repo. The exported CNN takes a 64x64 map (the MCU would also need the 4096x16 reconstruction matrix) and costs 10.04 million multiply-accumulates per inference (32,872 parameters, matching RESULTS.md), which is 20.9 ms at one MAC per cycle on a 480 MHz Cortex-M7 and about 125 ms at 6 cycles per MAC, against under 1 ms in the BOM and under 500 us in DESIGN.md. The default CNN is trained on the 2D harmonic coil model (5 mT/A, mT-scale disturbances), not the 0.274 mT/A Biot-Savart loops. The LSQ path is 128 multiply-accumulates.",
+   "fix": "Add a twin command that writes K (from the 3D coil model, or from a measured 16x8 sensor-response matrix) with sensor order, sign, units and a checksum as a generated header plus JSON. Add a small line protocol (read sensors, step a coil, upload K, run/stop, telemetry) and a host calibration tool. Make the header comment match the implemented law. Drop ONNX from the firmware scope, or keep it only with a measured int8 build time.",
+   "effort": "M",
+   "confidence": "high",
+   "severity": "high"
+  },
+  {
+   "title": "Ridge in the 3D shim study is mis-scaled: the published 76 % / 20 % / 4 % yields and the 89 % closed-loop figure are regularisation artefacts",
+   "repo": "nv-maser-twin",
+   "files": [
+    "twin:scripts/real_3d_shimming_study.py:51-53",
+    "twin:scripts/real_3d_shimming_study.py:158-163",
+    "twin:src/nv_maser/model/lstsq_baseline.py:65-74",
+    "twin:docs/RESULTS.md:73-93",
+    "hardware:README.md"
+   ],
+   "kind": "physics-error",
+   "evidence": "The Gram eigenvalues of the centred 3D coil basis are 9e-15, 2.8e-14, 1.15e-11, 1.17e-11, 6.9e-11, 1.7e-10, 1.7e-9, 2.1e-9 T^2/A^2, while ridge/num_coils = 1.25e-9. The per-mode shrink factors are therefore 0, 0, 0.009, 0.009, 0.05, 0.12, 0.58, 0.62: six of the eight shim modes are effectively switched off. Re-running the 50-build study: ridge 1e-8 reproduces the published 8.39 uT / 76 %, 15.63 uT / 20 %, 22.83 uT / 4 % exactly. Ridge 1e-10 gives 2.78 uT / 100 % for precision builds (max 0.82 A, 103 mW). Box-constrained least squares with |I| <= 1 A gives 2.68 uT / 100 %, 2.84 uT / 100 %, 3.30 uT / 98 % for the three tiers; with |I| <= 0.5 A it gives 100 % / 84 % / 56 %. In closed loop the same ridge makes the simulator's absolute mode re-solve a shrunk one-shot every tick (9.70 uT, 89 %), while the firmware's integrating law reaches 3.78-4.02 uT and 98.6-99.5 % in the identical scenario.",
+   "fix": "Scale the ridge to the Gram spectrum (for example 1e-3 of the largest eigenvalue), or use truncated SVD with scipy.optimize.lsq_linear box bounds, and report yield against current limit. Update RESULTS.md and the hardware README table (168 ppm becomes about 54 ppm; yield at +-1 % sorting becomes about 100 % at 1 A). Carry the consequence into the driver spec: good shims need roughly 0.2-0.5 A rms per coil and 0.1-0.7 W of copper loss, not 18 mW.",
+   "effort": "S",
+   "confidence": "high",
+   "severity": "high"
+  },
+  {
+   "title": "Twin closed-loop model has zero transport delay, three unused timing parameters, and a sensor grid that cannot be built",
+   "repo": "both",
+   "files": [
+    "twin:src/nv_maser/physics/closed_loop.py:193-198",
+    "twin:src/nv_maser/physics/closed_loop.py:257",
+    "twin:src/nv_maser/config.py:731-735",
+    "twin:src/nv_maser/config.py:785-793",
+    "twin:src/nv_maser/physics/halbach_3d.py:109-112",
+    "twin:src/nv_maser/physics/feedback.py:46-57",
+    "hardware:pcb/shimming-controller/DESIGN.md:27"
+   ],
+   "kind": "inconsistency",
+   "evidence": "_step() accepts dt_disturbance_us and never uses it. sensor_bandwidth_hz and eddy_time_constant_us are read nowhere in src, scripts or tests, although the BiotSavartShimConfig docstring says the copper-wall eddy lag is modelled through the latter. The net field is scored against the same disturbance sample that was measured, so latency only shortens coil settling. HallSensorArray places 16 sensors at -2.4, -0.8, 0.8, 2.4 mm (1.6 mm pitch) in the diamond plane; the BOM part is a 3 x 3 x 1 mm QFN, so a 4x4 array needs at least 12 mm, and that volume is inside the dielectric puck and copper can where the diamond sits. DESIGN.md and shim_config.h repeat the +-2.4 mm grid. No carrier board exists in cad/ or pcb/.",
+   "fix": "Sub-step the disturbance inside a control period. Add sample-and-hold with per-sensor sample times and a first-order eddy low-pass. Give sensors buildable 3D positions (outside the can or on the end-cap planes) with a magpylib response matrix, then re-derive K and re-check the claim that 16 sensors suffice. Delete or implement the unused fields.",
+   "effort": "M",
+   "confidence": "high",
+   "severity": "high"
+  },
+  {
+   "title": "INA240A2 with a 0.1 Ohm shunt saturates at about +-0.3 to +-0.5 A and cannot sense the +-1 A range",
+   "repo": "nv-maser-hardware",
+   "files": [
+    "hardware:bom/electronics/shimming_controller_bom.csv:6-7",
+    "hardware:pcb/shimming-controller/DESIGN.md:25",
+    "hardware:pcb/shimming-controller/DESIGN.md:40"
+   ],
+   "kind": "bug",
+   "evidence": "1 A x 0.1 Ohm x 50 V/V (the A2 gain) is +-5.0 V about mid-supply. The INA240 supply is 2.7-5.5 V and its output only swings to within 0.05-0.2 V of the rails, so it clips at about +-0.48 A on 5 V and +-0.31 A on the 3.3 V needed for the STM32H743 ADC pins. The inner-loop telemetry and any over-current check built on it would be blind above that. Minor: the BOM text says the shunt is 0.1 % but WSL2512R1000FEA is the 1 % part.",
+   "fix": "Use INA240A1 (20 V/V) with a 50 mOhm shunt on 3.3 V (+-1.55 A range), or keep the A2 with a 20 mOhm shunt. Record the choice and the resulting ADC resolution in DESIGN.md, and add a one-line range assertion to a design-check script.",
+   "effort": "S",
+   "confidence": "high",
+   "severity": "high"
+  },
+  {
+   "title": "Driver stage power: +-12 V OPA548s burn tens of watts to deliver about one watt into 0.42 Ohm, and the current limit is stated two ways",
+   "repo": "nv-maser-hardware",
+   "files": [
+    "hardware:pcb/shimming-controller/DESIGN.md:25-30",
+    "hardware:pcb/shimming-controller/DESIGN.md:41",
+    "hardware:bom/electronics/shimming_controller_bom.csv:5",
+    "hardware:AGENTS.md:107"
+   ],
+   "kind": "inconsistency",
+   "evidence": "The wound coils are 0.32 Ohm / 11.7 uH (twin BiotSavartShimConfig; the README already notes the board assumes 5 Ohm). With the shunt, 1 A needs 0.42 V. From +-12 V rails each OPA548 dissipates (12 - 0.42) x 1 = 11.6 W, 93 W for eight, plus 17 mA x 24 V = 0.41 W quiescent each (3.3 W total). At 0.55 A it is 6.5 W per channel, 52 W total. That is against a probe target under 100 W, for about 0.1-1.3 W of copper loss. AGENTS.md sets a limit under 500 mA per coil while the firmware and DESIGN.md allow 1 A; the corrected shim study (ridge finding) shows 0.5 A costs yield at looser magnet tolerances.",
+   "fix": "Size the rails to the load: about +-2.5 to +-3.3 V with a low-voltage rail-to-rail power op-amp or a small class-D bridge per channel (the OPA548 needs at least +-4 V). State one current limit everywhere, chosen from the yield-against-current table. Add a per-rail power and heat table to DESIGN.md.",
+   "effort": "M",
+   "confidence": "high",
+   "severity": "medium"
+  },
+  {
+   "title": "RF coil tune/match values do not match the coil at either Larmor frequency, and the BOM capacitors do not exist in that series",
+   "repo": "nv-maser-hardware",
+   "files": [
+    "hardware:pcb/rf-coil/generate_schematic.py:42-43",
+    "hardware:pcb/rf-coil/DESIGN.md:9-11",
+    "hardware:bom/electronics/rf_coil_bom.csv:2-3"
+   ],
+   "kind": "bug",
+   "evidence": "The netlist is a series 2.2 nF into a shunt 6.8 nF across the coil. With DESIGN.md's own L = 0.85 uH and R = 0.25 Ohm the input impedance is 9.7 + 25.6j Ohm at 1.92 MHz (|S11| 0.73, 46 % of power accepted) and 142 - 265j Ohm at 2.13 MHz (|S11| 0.86). With Q = 80 it is |S11| 0.85 and 0.92; the best match anywhere from 1.5 to 2.6 MHz is 3 dB return loss. A 50 Ohm match needs about 7.5-8.0 nF and 400-610 pF at 1.92 MHz, and 6.1-6.5 nF and 320-490 pF at 2.13 MHz. The two frequencies are 209 kHz apart against a coil bandwidth near 24 kHz, so one fixed pair cannot serve both. DESIGN.md's numbers are self-inconsistent (wL/R = 41, not 80) and differ from the function it cites: compute_coil_properties at 1.92 MHz gives R_ac 0.107 Ohm, L 0.820 uH, Q 92. BOM: the ATC 100B series ends at 1000 pF, so 100B682 and 100B222 are not real parts; termination code T is tin over a nickel barrier, which is the magnetic option (TN is the non-magnetic code); voltage code 50 is 50 V, while a matched 10 W pulse puts 92-128 V peak and 6.3-8.8 A rms on the tank.",
+   "fix": "Compute the two capacitor values in the generator from the twin coil model and the chosen frequency, and add a trimmer or varactor range to cover both magnets. Choose a non-magnetic series rated at least 500 V that reaches about 8 nF (for example paralleled 1 nF 100B parts with TN termination, or a larger-case non-magnetic porcelain part). Correct the DESIGN.md numbers and say L-network, not pi. Add a test that asserts |S11| below -15 dB at the design frequency.",
+   "effort": "S",
+   "confidence": "high",
+   "severity": "high"
+  },
+  {
+   "title": "Signal-chain frequency plan: the shared LO returns the signal to 2 MHz, not to baseband, and the LO drive is 8 dB short",
+   "repo": "nv-maser-hardware",
+   "files": [
+    "hardware:pcb/signal-chain/generate_schematic.py:77-78",
+    "hardware:pcb/signal-chain/DESIGN.md:7-13",
+    "hardware:bom/electronics/signal_chain_bom.csv:3-8",
+    "hardware:docs/SUBSYSTEMS.md:129-132"
+   ],
+   "kind": "bug",
+   "evidence": "One net, LO_1468MHZ, drives both the up-converter pump and the down-mixer LO, so the mixer output is (f_LO + f_NMR) - f_LO = f_NMR = 1.92-2.13 MHz. DESIGN.md and the BOM call it baseband DC-50 kHz and digitise it with a single 1 MSPS ADS8860 (Nyquist 500 kHz), with no I/Q path. The ADE-25MH+ is a level-13 mixer (+13 dBm LO); the ADF4351 delivers at most +5 dBm, and one output is tied straight to two loads; the PA named in DESIGN.md has no BOM line. The LO is also documented as a constant: at B0 = 50.00 mT the NV line is 1468.75 MHz (1469.03 MHz at 49.99 mT), so a 1.4680 GHz LO puts the 1.92 MHz upper sideband at 1469.92 MHz, 0.9-1.2 MHz or about three linewidths off the gain line.",
+   "fix": "Keep the shared LO (its phase noise then cancels) and digitise the 2 MHz IF with a 10 MSPS or faster ADC, or with deliberate bandpass sampling plus digital down-conversion. Alternatively add a second synthesiser and an I/Q demodulator with two ADC channels. Add an LO splitter and buffer. Define the LO as nu_minus(measured B0) minus f_NMR in the docs and in a small frequency-plan script with a test.",
+   "effort": "M",
+   "confidence": "high",
+   "severity": "high"
+  },
+  {
+   "title": "Noise budget: behind the +28 dB varactor stage the maser contributes 0.2 K of a 319 K system, and the chain gains about 3 % over an ordinary 2 MHz preamp",
+   "repo": "both",
+   "files": [
+    "hardware:pcb/signal-chain/DESIGN.md:3-10",
+    "hardware:docs/SUBSYSTEMS.md:42-43",
+    "hardware:docs/SUBSYSTEMS.md:113",
+    "twin:src/nv_maser/physics/up_conversion.py:459-516"
+   ],
+   "kind": "physics-error",
+   "evidence": "Using the twin's own functions at 1.92 MHz: up-converter net gain 28.33 dB, noise temperature 18.5 K. System temperature for coil 300 K, varactor, maser (132 K, 20 dB), 0.5 dB post-amplifier is 318.7 K; the maser's share is 132 / 681 = 0.19 K, and removing the maser gives 318.5 K. A plain 0.5 dB noise-figure preamp on the same coil gives 335.4 K. The SNR ratio is 1.026 at 300 K and 1.084 with a 77 K coil (1.26 against a 1 dB preamp at 77 K). The coil's own thermal noise, 77-300 K, dominates any amplifier quieter than about 35 K, so the sub-10 K target in SUBSYSTEMS.md cannot translate into image SNR in this architecture. The twin's SNR table compares against a lossy passive mixer, never against a conventional preamp.",
+   "fix": "Add a conventional-preamp row to every SNR table in the twin and state the result in SUBSYSTEMS.md and the README. Then choose where a quantum-limited amplifier actually pays: a cryogenic or superconducting coil in the sample-noise-limited regime, or the coil-free direct NV read-out path already modelled. Size the signal-chain board for that choice.",
+   "effort": "L",
+   "confidence": "high",
+   "severity": "high"
+  },
+  {
+   "title": "Cavity-to-NV tuning tolerances are 15 to 150 times too loose, and neither firmware nor twin regulates or scores the mean field",
+   "repo": "both",
+   "files": [
+    "hardware:assembly/phase1-maser-assembly.md:30",
+    "hardware:docs/plans/phase0-1-build-plan.md:75",
+    "hardware:docs/plans/phase0-1-build-plan.md:86",
+    "hardware:firmware/shimming-controller/src/main.cpp:144-151",
+    "twin:src/nv_maser/physics/maser_gain.py:120"
+   ],
+   "kind": "physics-error",
+   "evidence": "Loaded cavity linewidths are 317 kHz (TiO2, Q_L 4632) and 694 kHz (SrTiO3, Q_L 2117); the NV linewidth is 318 kHz. The acceptance gates allow +-5 MHz (assembly guide) and +-50 MHz (build plan). At 5 MHz offset the TiO2 cavity response at the spin frequency is 0.1 % of on-resonance; at 1 MHz it is 2.5 %. N52 temperature coefficient -0.12 %/C moves B0 by 60 uT/C, which is 1.68 MHz/C. The K matrix has zero row sums (verified), so the firmware law cannot see a uniform shift. The twin's masing flag depends only on the field spread, so the stress test's 50 uT/s drift (2.8 MHz after 2 s) still scores as masing.",
+   "fix": "Specify a cavity tuner with at least +-15 MHz range and 30 kHz resolution, and a commissioning step that tunes the cavity to the ODMR-measured line within about +-50 kHz. Add a field-frequency lock: the eight loops give 0.38 mT/A of uniform field (+-12.8 MHz at 1 A), driven from maser or ODMR frequency error. Add cavity-spin detuning to the twin's masing criterion and a magnet-temperature drift case to the stress test.",
+   "effort": "M",
+   "confidence": "high",
+   "severity": "high"
+  },
+  {
+   "title": "As documented, no NV axis lies along B0: a {100} or {111} plate with its thickness along the cavity axis resonates at 2.13 or 1.71 GHz, not 1.47 GHz",
+   "repo": "nv-maser-hardware",
+   "files": [
+    "hardware:docs/SUBSYSTEMS.md:139",
+    "hardware:docs/research/diamond-and-cavity-sourcing.md:14",
+    "twin:src/nv_maser/config.py:326-335"
+   ],
+   "kind": "physics-error",
+   "evidence": "The Halbach field is transverse (+x) and SUBSYSTEMS.md puts the plate thickness along the cavity axis, so B0 lies in the plate plane. Diagonalising the ground-state Hamiltonian (D = 2.87 GHz, 28.025 GHz/T, 50 mT): field along the NV axis gives 1.4688 GHz. A {100} plate with in-plane field along [110] is 35.3 degrees off two axes and gives 2.129 GHz (2.720 GHz for [100]). A {111} plate is at best 19.5 degrees off and gives 1.707 GHz. The sourcing note offers only {100} or {111} faces. The twin assumes exact alignment through orientation_fraction = 0.25 and has no angle term. This is outside the electronics area but it sets the frequency every RF number here is built on.",
+   "fix": "Specify a {110}-cut plate with an in-plane <111> direction set along +x (or a 35.3 or 54.7 degree wedge mount) in SUBSYSTEMS.md and the sourcing note, with an ODMR alignment step and tolerance in the assembly guide. Add the angle-dependent transition frequency to the twin so misalignment appears in its results.",
+   "effort": "S",
+   "confidence": "high",
+   "severity": "high"
+  },
+  {
+   "title": "All three SKiDL generators fail before emitting a netlist, and what they describe is a block diagram",
+   "repo": "nv-maser-hardware",
+   "files": [
+    "hardware:pcb/shimming-controller/generate_schematic.py:18-88",
+    "hardware:pcb/shimming-controller/generate_schematic.py:140-148",
+    "hardware:pcb/rf-coil/generate_schematic.py:9-37",
+    "hardware:pcb/signal-chain/generate_schematic.py:9-57",
+    "hardware:README.md"
+   ],
+   "kind": "bug",
+   "evidence": "All 15 template Part(...) calls give a name and pins but no library and no tool=SKIDL (checked by AST). In upstream SKiDL the constructor falls back to the default KiCad tool and then raises ValueError because there is neither a library entry nor a part definition; the scripts catch only ImportError. This is a static check against the upstream source: SKiDL is not installed on this machine and I did not install it, so the scripts were not executed. The README lists the command as the way to create a netlist. Beyond the crash: no footprints, no ERC() call, placeholder pin numbers (the MCU has pins 1-7; pad 1 of an LQFP-100 is PE2), the TCA9548A has one HALL_BUS pin and connector J3 has four pins for 16 sensors, and the INA240s, shunts, OPA4188s, LDOs, power connector and ISENSE nets listed in DESIGN.md are absent.",
+   "fix": "Short term: pass tool=SKIDL to each template so the documented command runs, and add a CI job that runs all three scripts. Then replace the templates with KiCad library symbols and footprints using real pin maps, call ERC(), and check the netlist with kicad-cli in CI so the boards can move to layout.",
+   "effort": "L",
+   "confidence": "medium",
+   "severity": "high"
+  },
+  {
+   "title": "RF_50ohm net class width of 0.9 mm is about 29 Ohm on the standard 4-layer stackup named in the BOM",
+   "repo": "nv-maser-hardware",
+   "files": [
+    "hardware:pcb/signal-chain/signal-chain.kicad_pro:8",
+    "hardware:pcb/rf-coil/rf-coil.kicad_pro:8",
+    "hardware:bom/electronics/signal_chain_bom.csv:10"
+   ],
+   "kind": "inconsistency",
+   "evidence": "Hammerstad microstrip formula for a 0.9 mm trace over the 0.21 mm outer prepreg of a common JLCPCB 4-layer build (relative permittivity about 4.4) gives 29 Ohm; 50 Ohm needs about 0.4 mm. On a 1.6 mm two-layer board 0.9 mm would be 90 Ohm. A quarter-wave of 29 Ohm line (27 mm at 1.47 GHz) between cavity and amplifier presents a VSWR near 3, about 1.25 dB of mismatch loss ahead of the first amplifier. No stackup is recorded anywhere.",
+   "fix": "Record the stackup in DESIGN.md and set the class width from it (or use grounded coplanar waveguide), then confirm with the fabricator's impedance calculator.",
+   "effort": "S",
+   "confidence": "medium",
+   "severity": "low"
+  }
+ ],
+ "new_capabilities": [
+  "Firmware-in-the-loop twin. Compile the firmware control core for the host (a PlatformIO native environment) against register-level behavioural models: MLX90393 (gain and resolution tables, conversion timing, status bits, saturation, gain and offset drift), TCA9548A (per-mux channel state), DAC8568 (reference enable, power-on state by grade, clear code), INA240 and the current driver. Step it against the twin's 3D FieldEnvironment with a scheduler that accounts for I2C byte times and conversion delays. One pytest then shows whether the exact C++ holds the stress scenario and fails safe. Every firmware defect reported here (4.9 mT scale, mux collision, 22 ms scan, missing reference, rail on a bad sample) would have failed that test.",
+  "Calibration, export and lock toolchain that replaces the absolute Hall law. (a) A twin command that writes the K matrix (truncated SVD or box-constrained, with sensor order, sign, units and checksum) as a generated header, plus a host tool and serial protocol for coil-step system identification, per-sensor gain/offset/baseline capture and K upload, tested against the simulator above. (b) An ODMR-linewidth autoshim in the twin, using the diamond itself as the homogeneity sensor for the static shim (odmr_simulator.py already exists). (c) A field-frequency lock that drives the uniform coil mode (0.38 mT/A, +-12.8 MHz range) from maser or ODMR frequency error, with cavity detuning and magnet temperature drift added to the masing criterion and stress test.",
+  "Schematic-as-code carried to fabrication-level checks without hardware. Real KiCad symbols, footprints and pin maps in SKiDL, with ERC and kicad-cli netlist checks in CI and a generated pin header shared with the firmware so DESIGN.md, generator and firmware cannot drift. Alongside it, simulations of what the netlist implies: an ngspice model of the voltage-to-current stage into 0.32 Ohm / 11.7 uH (stability, compliance, dissipation, sense range); scikit-rf synthesis and tolerance Monte Carlo of the coil match at 1.92 and 2.13 MHz from the twin coil model; and a frequency-plan and cascade script (LO, IF, images, Friis noise, drive levels) generated from the BOM with assertions."
+ ]
+}

@@ -1,0 +1,210 @@
+{
+ "script": "studies/design_basis/_verify_basis_maser/b5_pump_heat_laser/run.py",
+ "A_geometry": {
+  "angle_plate_normal_to_axis_deg": 35.26438968275465,
+  "axis_dot_B0": -2.2194327164200568e-17,
+  "tilt_axis_dot_axis": 2.4514267852689627e-17,
+  "tilt_axis_dot_B0": -1.7796192843178415e-17,
+  "tilt_axis_dot_plate_normal": 0.0,
+  "angle_B0_to_plate_normal_deg": 54.735610317245346,
+  "relative_absorption": {
+   "polarised_perpendicular_to_B0": {
+    "aligned_class": 1.5,
+    "mean_of_the_other_three": 0.8333333333333334,
+    "mean_of_all": 1.0
+   },
+   "polarised_along_B0": {
+    "aligned_class": -6.661338147750939e-16,
+    "mean_of_the_other_three": 1.3333333333333333,
+    "mean_of_all": 0.9999999999999998
+   },
+   "unpolarised": {
+    "aligned_class": 0.7499999999999997,
+    "mean_of_the_other_three": 1.0833333333333333
+   },
+   "basis": "1.5 / 0.83; 0 / 1.33; 0.75 / 1.08"
+  },
+  "loss_at_15_degrees_of_polarisation_error": 0.06698729810778059
+ },
+ "B_refraction": {
+  "incidence_deg": 35.26438968275465,
+  "refracted_deg": 24.978418206905268,
+  "path_through_both_plates_mm": 1.103184227699247,
+  "beam_area_projected_mm2": 4.908738521234052,
+  "beam_area_inside_the_diamond_mm2": 5.449635861293996,
+  "ratio": 1.1101907012810213,
+  "illuminated_volume_mm3": 6.011952328883737,
+  "plate_face_area_mm2": 6.011952328883737,
+  "volume_of_two_plates_exact_mm3": 6.011952328883737,
+  "volume_in_the_basis_mm3": 6.05,
+  "s_reflection_sapphire_to_diamond_direct": 0.042305680209594534,
+  "s_reflection_through_an_adhesive_film_mean": 0.12554561170715695,
+  "s_reflection_through_an_adhesive_film_range": [
+   0.042305680209594534,
+   0.2015505768354552
+  ],
+  "basis": "path 1.10 mm; 5.45 mm2, 1.109 times the projected circle; bond transmission 0.87"
+ },
+ "C_pump": {
+  "absorbers_per_m3": 6.687999999999998e+23,
+  "absorption_length_mm": 0.482327519678963,
+  "absorption_length_mm_with_n_C_1.7624e29": 0.48167892480746055,
+  "absorbed_fraction_single_pass": 0.8984505894603495,
+  "optical_train_transmission": 0.7779132035717624,
+  "intensity_for_1000_per_s_isotropic_W_per_mm2": {
+   "532 nm": 0.12044905755208155,
+   "520 nm": 0.12322865118789882
+  },
+  "cases": {
+   "520 nm, perpendicular to B0, both ends": {
+    "power_inside_the_diamond_W": 1.4049123059145694,
+    "absorbed_W": 1.2622442907647133,
+    "laser_power_W": 1.8060013629592113,
+    "largest_over_least_rate": 1.7283642845797809
+   },
+   "532 nm, the same": {
+    "power_inside_the_diamond_W": 1.3732225546533385,
+    "absorbed_W": 1.2337726150331785,
+    "laser_power_W": 1.7652644901105075,
+    "largest_over_least_rate": 1.7283642845797809
+   },
+   "520 nm, perpendicular, one end only": {
+    "power_inside_the_diamond_W": 4.408699653917088,
+    "absorbed_W": 3.960998807132381,
+    "laser_power_W": 5.667341335350385,
+    "largest_over_least_rate": 9.847422990304258
+   },
+   "520 nm, unpolarised, both ends": {
+    "power_inside_the_diamond_W": 2.809824611829139,
+    "absorbed_W": 2.5244885815294267,
+    "laser_power_W": 3.6120027259184226,
+    "largest_over_least_rate": 1.7283642845797809
+   }
+  },
+  "two_heads_at_full_power": {
+   "power_inside_the_diamond_W": 2.3337396107152872,
+   "absorbed_W": 2.09674973117928,
+   "least_rate_per_s": 1661.1283144794363,
+   "transmitted_green_towards_each_opposite_head_W": 0.11849494091058543
+  },
+  "mean_rate_of_all_NV_at_nominal_power_per_s": 821.7850450055355,
+  "absorbed_W_per_mm3_per_1000_per_s_isotropic": 0.25548749793484676,
+  "cosh_ratio_closed_form": 1.7283642845797806,
+  "basis": {
+   "power_inside_W": 1.41,
+   "absorbed_W": 1.26,
+   "laser_W": 1.81,
+   "ratio": 1.74,
+   "available_W": 2.33,
+   "absorbed_full_W": 2.1,
+   "least_rate_full_per_s": 1660,
+   "green_W": 0.12
+  }
+ },
+ "D_diamond_temperature": {
+  "cases": {
+   "design values 10.03 and 0.97 K/W (system memo, 3 um bond)": {
+    "nominal_1p26W_room_25C_K": 314.01,
+    "nominal_1p26W_room_31C_K": 320.01,
+    "full_2p10W_room_25C_K": 323.25,
+    "full_2p10W_room_31C_K": 329.25,
+    "room_at_which_320K_is_reached_at_nominal_heat_C": 30.990000000000023,
+    "room_at_which_330K_is_reached_at_full_power_C": 31.75000000000002
+   },
+   "rounded design value 10.0 and model 0.97 K/W": {
+    "nominal_1p26W_room_25C_K": 313.9722,
+    "nominal_1p26W_room_31C_K": 319.9722,
+    "full_2p10W_room_25C_K": 323.18699999999995,
+    "full_2p10W_room_31C_K": 329.18699999999995,
+    "room_at_which_320K_is_reached_at_nominal_heat_C": 31.02780000000002,
+    "room_at_which_330K_is_reached_at_full_power_C": 31.81300000000002
+   },
+   "acceptance limits of REQ-THM-002: 13 and 1.2 K/W": {
+    "nominal_1p26W_room_25C_K": 318.042,
+    "nominal_1p26W_room_31C_K": 324.042,
+    "full_2p10W_room_25C_K": 329.96999999999997,
+    "full_2p10W_room_31C_K": 335.96999999999997,
+    "room_at_which_320K_is_reached_at_nominal_heat_C": 26.958000000000023,
+    "room_at_which_330K_is_reached_at_full_power_C": 25.030000000000022
+   },
+   "10 um bond: 11.93 and 0.97 K/W": {
+    "nominal_1p26W_room_25C_K": 316.404,
+    "nominal_1p26W_room_31C_K": 322.404,
+    "full_2p10W_room_25C_K": 327.24,
+    "full_2p10W_room_31C_K": 333.24,
+    "room_at_which_320K_is_reached_at_nominal_heat_C": 28.59600000000002,
+    "room_at_which_330K_is_reached_at_full_power_C": 27.76000000000002
+   }
+  },
+  "largest_total_resistance_for_320K_at_31C_K_per_W": 10.99206349206351,
+  "basis": "314 K at 1.26 W in a 25 C room; REQ-GMD-010: 320 K at nominal heat for rooms up to 31 C, 330 K accepted at full power; REQ-THM-002: 13 (design 10.0) and 1.2 K/W max",
+  "hand_network_K_per_W": {
+   "3 um bond (1e5 W/m2/K)": {
+    "one_side": {
+     "bond": 1.6666666666666667,
+     "thin_rod": 8.547526481841857,
+     "thick_rod": 5.089933304291245,
+     "seat_film": 2.4279930296246435,
+     "half_seated_length": 1.454266658368927,
+     "total": 19.18638614079334
+    },
+    "two_sides_in_parallel": 9.59319307039667
+   },
+   "10 um bond (3e4 W/m2/K)": {
+    "one_side": {
+     "bond": 5.555555555555555,
+     "thin_rod": 8.547526481841857,
+     "thick_rod": 5.089933304291245,
+     "seat_film": 2.4279930296246435,
+     "half_seated_length": 1.454266658368927,
+     "total": 23.075275029682228
+    },
+    "two_sides_in_parallel": 11.537637514841114
+   },
+   "finite_element_values_of_the_memos": "10.03 and 11.93"
+  },
+  "can_to_air_hand_K_per_W": {
+   "one_stem": 0.5441194635620354,
+   "two_stems_each_with_a_1p5_K_per_W_sink_in_parallel": 1.0220597317810176,
+   "model_of_the_memo": 0.97
+  }
+ },
+ "E_laser": {
+  "limit_long_viewing_W_per_m2": 10.0,
+  "limit_through_7mm_long_viewing_mW": 0.3848451000647497,
+  "photochemical_limit_at_520nm_W_per_m2": 25.11886431509581,
+  "C_B_at_520nm": 25.11886431509581,
+  "governing": "thermal (10 W/m2 is below the photochemical 25 W/m2)",
+  "limit_0p25s_W_per_m2": 25.455844122715714,
+  "limit_through_7mm_0p25s_mW": 0.97965568786392,
+  "one_1p5W_beam_over_the_long_viewing_limit": 3897.6720757198855,
+  "optical_density_needed_one_beam": 3.590805297660996,
+  "optical_density_needed_both_beams": 3.891835293324977,
+  "leak_behind_OD4_one_beam_mW": 0.15000000000000002,
+  "leak_behind_OD4_both_beams_mW": 0.30000000000000004,
+  "margin_of_OD4_over_the_limit": {
+   "one_beam": 2.5656340004316647,
+   "both_beams": 1.2828170002158323
+  },
+  "eye_hazard_distance_m": {
+   "0.25 s": 207.77646191955165,
+   "long viewing": 333.24567095140895
+  },
+  "skin_limit_long_W_per_m2": 2000.0,
+  "skin_ratio": {
+   "3.8 mm beam": 66.13086278056593,
+   "2.5 mm beam, actual irradiance": 152.78874536821954,
+   "2.5 mm beam, averaged over the 3.5 mm aperture of Table 7": 77.95344151439771
+  },
+  "basis": {
+   "times_the_limit": 3900,
+   "optical_density": 4,
+   "leak_limit_mW": 0.39,
+   "hazard_distance_m": [
+    208,
+    333
+   ]
+  },
+  "not_opened": "IEC 60825-1 (class limits); the Class 1 statement rests on the exposure limit"
+ }
+}

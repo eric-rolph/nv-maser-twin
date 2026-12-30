@@ -1,0 +1,633 @@
+{
+ "validation": {
+  "V1_wedge_ring_rel_err": -3.650272062394322e-08,
+  "V2_cuboid_axis_rel_err": -3.219646771412954e-15,
+  "V3_ref50_mt": {
+   "this_model": 49.98246379328678,
+   "twin": 49.9805613008379
+  },
+  "V4_cube_mean_polarisation": {
+   "moment_method": 0.9836589480135347,
+   "first_order": 0.9833333333333333,
+   "rel_err": 0.0003311335730862286
+  }
+ },
+ "designs": {
+  "XA": {
+   "name": "XA Mandhala-60 (7 x 7 x 36 mm Sm2Co17 bars)",
+   "grade": "Recoma30",
+   "n_blocks": 60,
+   "geometry": {
+    "bar_mm": [
+     7.0,
+     7.0,
+     36.0
+    ],
+    "layers": [
+     {
+      "n": 12,
+      "r_mid_mm": 18.1622,
+      "inner_mm": 13.44229603600902,
+      "outer_mm": 22.979027284902557,
+      "web_mm": 0.8000110867544532
+     },
+     {
+      "n": 18,
+      "r_mid_mm": 29.6575,
+      "inner_mm": 24.730350786178562,
+      "outer_mm": 34.59110236018155,
+      "web_mm": 1.2478669860236935
+     }
+    ],
+    "inter_layer_wall_mm": 1.7513235012760058
+   },
+   "gap_mm": 0.4789,
+   "block_length_mm": 36.0,
+   "total_length_mm": 72.4789,
+   "clear_bore_diameter_mm": 26.88459207201804,
+   "outer_diameter_mm": 69.1822047203631,
+   "mass_g": 878.472,
+   "b0_mt": 452.1061045084398,
+   "sigma_ut": 0.8854919614319927,
+   "ppm_rms": 1.9585932430502333,
+   "ptp_ut": 3.7263530213715867,
+   "sigma_eff_ut": 0.8854922286342417,
+   "dir_rms_deg": 0.0001436868414630984,
+   "quad_coeffs_t_per_m2": {
+    "xx": 5.106066950572638,
+    "yy": 3.203381718405677,
+    "zz": -0.0004816778668081535
+   },
+   "net_dipole_moment_am2": 5.338314359524835e-15,
+   "stray_field_max": {
+    "50mm_ut": 64062.33655471186,
+    "100mm_ut": 1318.0682252626045,
+    "200mm_ut": 31.32859158493813,
+    "500mm_ut": 0.29251124517681154,
+    "1000mm_ut": 0.009016087759910214
+   },
+   "field_5mm_outside_ring_mt": {
+    "mean": 19.83723942320444,
+    "max": 39.51592439071446
+   },
+   "line_drift_mhz_per_k": -4.434595752597159,
+   "b0_sensitivity": {
+    "dB0_dr1_mt_per_mm": -32.947027827015525,
+    "dB0_dr2_mt_per_mm": -11.639032328020214,
+    "dB0_dgap_mt_per_mm": -16.75706922225767
+   }
+  },
+  "XC": {
+   "name": "XC Mandhala-16 (14 x 14 x 36 mm Sm2Co17 bars)",
+   "grade": "Recoma30",
+   "n_blocks": 16,
+   "geometry": {
+    "bar_mm": [
+     14.0,
+     14.0,
+     36.0
+    ],
+    "layers": [
+     {
+      "n": 8,
+      "r_mid_mm": 23.6688,
+      "inner_mm": 13.769305063388334,
+      "outer_mm": 33.56829493661167,
+      "web_mm": 2.736368982548153
+     }
+    ],
+    "inter_layer_wall_mm": null
+   },
+   "gap_mm": 0.6626,
+   "block_length_mm": 36.0,
+   "total_length_mm": 72.6626,
+   "clear_bore_diameter_mm": 27.538610126776668,
+   "outer_diameter_mm": 67.13658987322334,
+   "mass_g": 937.0368,
+   "b0_mt": 452.11224742696197,
+   "sigma_ut": 1.6451005076815146,
+   "ppm_rms": 3.638699276659781,
+   "ptp_ut": 7.192443287895589,
+   "sigma_eff_ut": 1.6451008950057515,
+   "dir_rms_deg": 0.00015924900546961937,
+   "quad_coeffs_t_per_m2": {
+    "xx": 10.808779064141016,
+    "yy": 7.739346099940521,
+    "zz": 0.0017004945727933268
+   },
+   "net_dipole_moment_am2": 4.973005957698584e-15,
+   "stray_field_max": {
+    "50mm_ut": 68717.7632908399,
+    "100mm_ut": 1257.0135314522133,
+    "200mm_ut": 28.68226346611038,
+    "500mm_ut": 0.2653836836930615,
+    "1000mm_ut": 0.008170182603269223
+   },
+   "field_5mm_outside_ring_mt": {
+    "mean": 60.341883337614384,
+    "max": 89.72657095381152
+   },
+   "line_drift_mhz_per_k": -4.434656006949213,
+   "b0_sensitivity": {
+    "dB0_dr1_mt_per_mm": -39.86127865796412,
+    "dB0_dgap_mt_per_mm": -15.763750667438513
+   }
+  },
+  "XB": {
+   "name": "XB Wedge-32 (Sm2Co17 wedges, tuned)",
+   "grade": "Recoma30",
+   "n_blocks": 32,
+   "geometry": {
+    "wedge_r1_mm": 13.0,
+    "wedge_r2_mm": 20.6413,
+    "eps_rad": -0.001166
+   },
+   "gap_mm": 0.6324,
+   "block_length_mm": 25.0,
+   "total_length_mm": 50.632400000000004,
+   "clear_bore_diameter_mm": 26.0,
+   "outer_diameter_mm": 41.2826,
+   "mass_g": 335.14904780479475,
+   "b0_mt": 452.1068623301012,
+   "sigma_ut": 1.955690317368836,
+   "ppm_rms": 4.325725796970781,
+   "ptp_ut": 8.185539284333299,
+   "sigma_eff_ut": 1.9556925982602595,
+   "dir_rms_deg": 0.0006007516999508816,
+   "quad_coeffs_t_per_m2": {
+    "xx": 5.0922721667819335,
+    "yy": 5.093975054972321,
+    "zz": 0.0015385261391534552
+   },
+   "net_dipole_moment_am2": 0.020172635247759918,
+   "stray_field_max": {
+    "50mm_ut": 9907.3959041861,
+    "100mm_ut": 187.33176070300271,
+    "200mm_ut": 4.990665760450219,
+    "500mm_ut": 0.08005164551345308,
+    "1000mm_ut": 0.005532812571808285
+   },
+   "field_5mm_outside_ring_mt": {
+    "mean": 16.966021403423294,
+    "max": 43.26720864328644
+   },
+   "line_drift_mhz_per_k": -4.43460318588038,
+   "b0_sensitivity": {
+    "dB0_dr2_mt_per_mm": 46.10448225414315,
+    "dB0_dgap_mt_per_mm": -21.304219392437318
+   }
+  },
+  "LA": {
+   "name": "LA Mandhala-32 (8 x 8 x 32 mm Sm2Co17 bars)",
+   "grade": "Recoma30",
+   "n_blocks": 32,
+   "geometry": {
+    "bar_mm": [
+     8.0,
+     8.0,
+     32.0
+    ],
+    "layers": [
+     {
+      "n": 16,
+      "r_mid_mm": 30.4467,
+      "inner_mm": 24.78984575050762,
+      "outer_mm": 36.10355424949239,
+      "web_mm": 1.9945934106977772
+     }
+    ],
+    "inter_layer_wall_mm": null
+   },
+   "gap_mm": 3.7455000000000003,
+   "block_length_mm": 32.0,
+   "total_length_mm": 67.7455,
+   "clear_bore_diameter_mm": 49.57969150101524,
+   "outer_diameter_mm": 72.20710849898478,
+   "mass_g": 543.9488,
+   "b0_mt": 154.85987439988452,
+   "sigma_ut": 0.9257691000453274,
+   "ppm_rms": 5.978108297148521,
+   "ptp_ut": 3.2231134993454535,
+   "sigma_eff_ut": 0.9257523724233995,
+   "dir_rms_deg": 0.0005280259144958492,
+   "quad_coeffs_t_per_m2": {
+    "xx": 0.8029923341432125,
+    "yy": 0.21938727951998702,
+    "zz": -0.0005049308299498955
+   },
+   "net_dipole_moment_am2": 1.2947314098277875e-15,
+   "stray_field_max": {
+    "50mm_ut": 42464.143083688934,
+    "100mm_ut": 1022.99960618872,
+    "200mm_ut": 26.580854861044575,
+    "500mm_ut": 0.2535402345485882,
+    "1000mm_ut": 0.00783749112808987
+   },
+   "field_5mm_outside_ring_mt": {
+    "mean": 24.46071074342864,
+    "max": 46.584651210766225
+   },
+   "line_drift_mhz_per_k": -1.5189817930198672,
+   "b0_sensitivity": {
+    "dB0_dr1_mt_per_mm": -10.956574336184326,
+    "dB0_dgap_mt_per_mm": -4.074253336791567
+   }
+  },
+  "REF50": {
+   "name": "REF 50 mT split ring as in the twin",
+   "grade": "N52 (Br 1.40 T as in the twin)",
+   "n_blocks": 32,
+   "geometry": {
+    "bar_mm": [
+     3.0,
+     3.0,
+     15.0
+    ],
+    "layers": [
+     {
+      "n": 16,
+      "r_mid_mm": 20.51,
+      "inner_mm": 18.38867965644036,
+      "outer_mm": 22.631320343559647,
+      "web_mm": 4.227516854248337
+     }
+    ],
+    "inter_layer_wall_mm": null
+   },
+   "gap_mm": 5.04,
+   "block_length_mm": 15.0,
+   "total_length_mm": 35.04,
+   "clear_bore_diameter_mm": 36.77735931288072,
+   "outer_diameter_mm": 45.262640687119294,
+   "mass_g": 32.4,
+   "b0_mt": 49.98522037972933,
+   "sigma_ut": 1.8094615296789789,
+   "ppm_rms": 36.19993101826507,
+   "ptp_ut": 5.928567477435365,
+   "sigma_eff_ut": 1.809399554510214,
+   "dir_rms_deg": 0.0017299937153363708,
+   "quad_coeffs_t_per_m2": {
+    "xx": 4.328782591933543,
+    "yy": 1.3125055308244036,
+    "zz": -2.7872264058902054
+   },
+   "net_dipole_moment_am2": 2.669445784096911e-16,
+   "stray_field_max": {
+    "50mm_ut": 1073.4374245516187,
+    "100mm_ut": 32.199065619406284,
+    "200mm_ut": 0.9654847791004565,
+    "500mm_ut": 0.009745914431049926,
+    "1000mm_ut": 0.00030390578640442377
+   },
+   "field_5mm_outside_ring_mt": {
+    "mean": 10.272130904122388,
+    "max": 21.911427033932895
+   },
+   "line_drift_mhz_per_k": -1.681002961370297
+  }
+ },
+ "scan": {
+  "single_layer_x_band_br_1.10": [
+   {
+    "n": 8,
+    "bar_mm": 8.0,
+    "r_mid_mm": 18.656854249492383,
+    "clear_bore_mm": 26.000000000000004,
+    "b0_mt": 239.07350405051736,
+    "mass_g": 254.97599999999997
+   },
+   {
+    "n": 8,
+    "bar_mm": 10.0,
+    "r_mid_mm": 20.071067811865476,
+    "clear_bore_mm": 26.000000000000004,
+    "b0_mt": 321.2147377994428,
+    "mass_g": 398.40000000000003
+   },
+   {
+    "n": 8,
+    "bar_mm": 12.0,
+    "r_mid_mm": 21.48528137423857,
+    "clear_bore_mm": 26.000000000000004,
+    "b0_mt": 401.3451154803895,
+    "mass_g": 573.696
+   },
+   {
+    "n": 8,
+    "bar_mm": 14.0,
+    "r_mid_mm": 22.899494936611667,
+    "clear_bore_mm": 26.0,
+    "b0_mt": 477.7613479494122,
+    "mass_g": 780.8640000000001
+   },
+   {
+    "n": 8,
+    "bar_mm": 16.0,
+    "r_mid_mm": 24.31370849898476,
+    "clear_bore_mm": 25.999999999999996,
+    "b0_mt": 549.5992846799389,
+    "mass_g": 1019.9039999999999
+   },
+   {
+    "n": 10,
+    "bar_mm": 8.0,
+    "r_mid_mm": 19.680588085360824,
+    "clear_bore_mm": 28.242268333737066,
+    "b0_mt": 267.6923394700168,
+    "mass_g": 318.72
+   },
+   {
+    "n": 10,
+    "bar_mm": 10.0,
+    "r_mid_mm": 24.20073510670103,
+    "clear_bore_mm": 34.504444236896816,
+    "b0_mt": 270.4967099592161,
+    "mass_g": 498.0
+   },
+   {
+    "n": 10,
+    "bar_mm": 12.0,
+    "r_mid_mm": 28.720882128041204,
+    "clear_bore_mm": 40.76667060333572,
+    "b0_mt": 267.73797340688816,
+    "mass_g": 717.12
+   },
+   {
+    "n": 12,
+    "bar_mm": 8.0,
+    "r_mid_mm": 20.528203230275533,
+    "clear_bore_mm": 30.270166898161992,
+    "b0_mt": 294.2897820615532,
+    "mass_g": 382.46399999999994
+   },
+   {
+    "n": 12,
+    "bar_mm": 10.0,
+    "r_mid_mm": 25.26025403784442,
+    "clear_bore_mm": 37.041541373922115,
+    "b0_mt": 295.87052642324994,
+    "mass_g": 597.6
+   },
+   {
+    "n": 12,
+    "bar_mm": 12.0,
+    "r_mid_mm": 29.992304845413308,
+    "clear_bore_mm": 43.81302755563109,
+    "b0_mt": 291.4392277757306,
+    "mass_g": 860.5440000000001
+   },
+   {
+    "n": 16,
+    "bar_mm": 3.0,
+    "r_mid_mm": 15.121320343559644,
+    "clear_bore_mm": 26.000000000000004,
+    "b0_mt": 103.0260528060447,
+    "mass_g": 71.712
+   },
+   {
+    "n": 16,
+    "bar_mm": 5.0,
+    "r_mid_mm": 17.86211089329699,
+    "clear_bore_mm": 28.653153974728504,
+    "b0_mt": 204.29465182062245,
+    "mass_g": 199.20000000000002
+   },
+   {
+    "n": 16,
+    "bar_mm": 6.35,
+    "r_mid_mm": 22.120445633660566,
+    "clear_bore_mm": 35.26063514625197,
+    "b0_mt": 211.2987175430638,
+    "mass_g": 321.28968000000003
+   },
+   {
+    "n": 16,
+    "bar_mm": 8.0,
+    "r_mid_mm": 27.32507698299383,
+    "clear_bore_mm": 43.3364454670029,
+    "b0_mt": 212.3507516322768,
+    "mass_g": 509.95199999999994
+   },
+   {
+    "n": 16,
+    "bar_mm": 10.0,
+    "r_mid_mm": 33.63372104279177,
+    "clear_bore_mm": 53.12530646185258,
+    "b0_mt": 207.10780072071026,
+    "mass_g": 796.8000000000001
+   },
+   {
+    "n": 24,
+    "bar_mm": 3.0,
+    "r_mid_mm": 18.032261741087108,
+    "clear_bore_mm": 31.821882795054933,
+    "b0_mt": 108.22648609657706,
+    "mass_g": 107.56800000000001
+   },
+   {
+    "n": 24,
+    "bar_mm": 5.0,
+    "r_mid_mm": 27.84242857117609,
+    "clear_bore_mm": 48.613789330486696,
+    "b0_mt": 119.24105786760089,
+    "mass_g": 298.8
+   },
+   {
+    "n": 24,
+    "bar_mm": 6.35,
+    "r_mid_mm": 34.46429118148616,
+    "clear_bore_mm": 59.94832624190316,
+    "b0_mt": 118.0858586756887,
+    "mass_g": 481.93451999999996
+   },
+   {
+    "n": 24,
+    "bar_mm": 8.0,
+    "r_mid_mm": 42.55767881630961,
+    "clear_bore_mm": 73.80164913363446,
+    "b0_mt": 112.69896817023164,
+    "mass_g": 764.9279999999999
+   },
+   {
+    "n": 24,
+    "bar_mm": 10.0,
+    "r_mid_mm": 52.36784564639859,
+    "clear_bore_mm": 90.59355566906622,
+    "b0_mt": 104.05359184208756,
+    "mass_g": 1195.2
+   }
+  ],
+  "largest_b0_mt_by_bar_count": {
+   "8": 549.5992846799389,
+   "10": 270.4967099592161,
+   "12": 295.87052642324994,
+   "16": 212.3507516322768,
+   "24": 119.24105786760089
+  },
+  "note": "Single layer of square bars, 30 mm long per half, 1 mm gap, Br 1.10 T, packed around a clear bore of at least 26 mm.  Larger bars must sit on a larger radius, so the field saturates for a given bar count: about 0.12 T with 24 bars, 0.21 T with 16, 0.30 T with 12 and 0.27 T with 10; only 8 bars per ring pass 452 mT in one layer (XC).  With many small bars 452 mT needs two layers (XA) or wedges (XB).",
+  "wedge_pair_length": [
+   {
+    "ring_length_mm": 15.0,
+    "r2_mm": 23.35712816177369,
+    "gap_mm": 2.950835159669304,
+    "eps_rad": -0.005381502043680582,
+    "sigma_ut": 8.399554459402262,
+    "mass_g": 294.56296403334755
+   },
+   {
+    "ring_length_mm": 20.0,
+    "r2_mm": 21.380694318131354,
+    "gap_mm": 1.3743265892982155,
+    "eps_rad": -0.002578141329633981,
+    "sigma_ut": 4.239046451433742,
+    "mass_g": 300.5263797153644
+   },
+   {
+    "ring_length_mm": 25.0,
+    "r2_mm": 20.6413191571027,
+    "gap_mm": 0.6323948659972412,
+    "eps_rad": -0.0011658033007066046,
+    "sigma_ut": 1.9560907156237555,
+    "mass_g": 335.15007889115066
+   },
+   {
+    "ring_length_mm": 30.0,
+    "r2_mm": 20.327401597411242,
+    "gap_mm": 0.29988652986188064,
+    "eps_rad": -0.0005366660670294361,
+    "sigma_ut": 0.9023212139079073,
+    "mass_g": 382.05920274054836
+   }
+  ]
+ },
+ "remanence": {
+  "br_design_t": 1.105,
+  "permeability_factor": 0.9745,
+  "br_effective_t": 1.0768225,
+  "note": "bars ordered with Br 1.09-1.12 T; the rigid model uses Br_design x 0.9745"
+ },
+ "tuning": {
+  "XA": {
+   "r1_mm": 18.162177826491106,
+   "r2_mm": 29.657535826272746,
+   "gap_mm": 0.4789009255663748,
+   "r2_packing_limit_mm": 28.70600378739126
+  },
+  "XC": {
+   "r_mm": 23.66875816300364,
+   "gap_mm": 0.6625762795212989,
+   "r_bore_limit_mm": 22.899494936611667
+  },
+  "XB": {
+   "r2_mm": 20.6413191571027,
+   "gap_mm": 0.6323948659972412,
+   "eps_rad": -0.0011658033007066046
+  },
+  "LA": {
+   "r_mm": 30.446668940668854,
+   "gap_mm": 3.74551989648829,
+   "r_packing_limit_mm": 29.656854249492383
+  }
+ },
+ "permeability": {
+  "XA": {
+   "isotropic_mur_1.05": {
+    "b0_change_pct": -2.480832779407105,
+    "sigma_ut_rigid": 0.8384525702439667,
+    "sigma_ut_permeable": 0.8975063555715019
+   },
+   "mur_par_1.05_perp_1.15": {
+    "b0_change_pct": -2.637411350186869,
+    "sigma_ut_rigid": 0.8384525702439667,
+    "sigma_ut_permeable": 1.1024618418069116
+   },
+   "cells": 720
+  },
+  "XC": {
+   "isotropic_mur_1.05": {
+    "b0_change_pct": -2.46858762445773,
+    "sigma_ut_rigid": 1.5494246451607687,
+    "sigma_ut_permeable": 2.682151493713887
+   },
+   "mur_par_1.05_perp_1.15": {
+    "b0_change_pct": -2.6443996248184165,
+    "sigma_ut_rigid": 1.5494246451607687,
+    "sigma_ut_permeable": 2.9268901482242593
+   },
+   "cells": 768
+  },
+  "LA": {
+   "isotropic_mur_1.05": {
+    "b0_change_pct": -2.4265633249107577,
+    "sigma_ut_rigid": 0.8356028845736974,
+    "sigma_ut_permeable": 0.9960366092544921
+   },
+   "mur_par_1.05_perp_1.15": {
+    "b0_change_pct": -2.5984856882440455,
+    "sigma_ut_rigid": 0.8356028845736974,
+    "sigma_ut_permeable": 1.872006520624707
+   },
+   "cells": 384
+  },
+  "note": "relative change between rigid and permeable bars of the same remanence; the designs already carry the factor 0.9745 in BR_EFF"
+ },
+ "option_30mm_bore": {
+  "bar_mm": [
+   8.0,
+   8.0,
+   36.0
+  ],
+  "n_bars": 60,
+  "r1_mm": 20.528203230275533,
+  "r2_mm": 33.42710332142689,
+  "gap_mm": 0.8301346924907028,
+  "r2_slack_mm": 0.9627974828430517,
+  "mass_g": 1147.392,
+  "clear_bore_mm": 30.270166898161992,
+  "outer_diameter_mm": 78.13108557276527,
+  "b0_mt": 452.09999999998513,
+  "sigma_ut": 0.7606837310579161
+ },
+ "forces_and_demagnetisation": {
+  "XA": {
+   "max_force_on_a_bar_n": 28.038093037831775,
+   "max_torque_about_bar_axis_n_mm": 268.3276065087151,
+   "radial_force_range_n": [
+    -23.924659940456806,
+    27.015580046835876
+   ],
+   "axial_force_between_half_stacks_n": 218.84137887979307,
+   "bar_weight_n": 0.143630172,
+   "most_negative_h_along_m_ka_per_m": -547.7453818993945,
+   "most_negative_h_along_m_in_volume_ka_per_m": -689.4927235313564,
+   "note": "positive axial force on the top half means repulsion from the bottom half"
+  },
+  "XC": {
+   "max_force_on_a_bar_n": 87.48903163061728,
+   "max_torque_about_bar_axis_n_mm": 641.9169948420198,
+   "radial_force_range_n": [
+    -75.86181440161106,
+    78.23007863226421
+   ],
+   "axial_force_between_half_stacks_n": 285.02847325876513,
+   "bar_weight_n": 0.574520688,
+   "most_negative_h_along_m_ka_per_m": -494.61204236457496,
+   "most_negative_h_along_m_in_volume_ka_per_m": -674.7070824491295,
+   "note": "positive axial force on the top half means repulsion from the bottom half"
+  },
+  "LA": {
+   "max_force_on_a_bar_n": 15.388678706618087,
+   "max_torque_about_bar_axis_n_mm": 265.38901292175746,
+   "radial_force_range_n": [
+    -12.821537500820053,
+    12.319844968521744
+   ],
+   "axial_force_between_half_stacks_n": 67.67126399810114,
+   "bar_weight_n": 0.16675430400000002,
+   "most_negative_h_along_m_ka_per_m": -538.8314410827765,
+   "most_negative_h_along_m_in_volume_ka_per_m": -666.2331542508894,
+   "note": "positive axial force on the top half means repulsion from the bottom half"
+  }
+ },
+ "run_seconds": 39.79724907875061
+}

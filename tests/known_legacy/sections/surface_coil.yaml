@@ -1,0 +1,11 @@
+kind: section
+target: surface_coil
+package: twin-control-shell
+wave: 11
+disposition: retire
+software_only: false
+note: >-
+  Coil of the old imaging stack. Orphaned: its modules were deleted with that stack
+  (twin-imaging-core, wave 2); the coil of the head is built from the keys of the basis by
+  nv_maser.imaging.head. The section itself stays, orphaned once its module is gone, until
+  twin-control-shell removes the legacy sections in wave 11.

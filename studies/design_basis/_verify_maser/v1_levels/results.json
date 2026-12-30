@@ -1,0 +1,272 @@
+{
+ "script": "studies/design_basis/_verify_maser/v1_levels/run.py",
+ "D_MHz": 2870.0,
+ "gamma_MHz_per_mT": 28.025,
+ "validation": {
+  "aligned_levels_max_abs_err_MHz": 1.8189894035458565e-12,
+  "perpendicular_levels_max_abs_err_MHz": 5.4569682106375694e-12
+ },
+ "ground_state_crossing_mT": 102.40856378233721,
+ "operating_points": {
+  "1.470 GHz": {
+   "B_mT": 154.86173059768066,
+   "levels_MHz": [
+    -1470.0,
+    0.0,
+    7210.0
+   ],
+   "index_of_ms0_from_bottom": 1,
+   "levels_below_ms0": 1,
+   "gap_to_level_below_MHz": 1470.0,
+   "ms0_is_upper_level_of_the_line": true
+  },
+  "9.800 GHz": {
+   "B_mT": 452.0963425512935,
+   "levels_MHz": [
+    -9800.0,
+    0.0,
+    15540.0
+   ],
+   "index_of_ms0_from_bottom": 1,
+   "levels_below_ms0": 1,
+   "gap_to_level_below_MHz": 9800.0,
+   "ms0_is_upper_level_of_the_line": true
+  },
+  "9.220 GHz": {
+   "B_mT": 431.4005352363961,
+   "levels_MHz": [
+    -9220.0,
+    0.0,
+    14960.0
+   ],
+   "index_of_ms0_from_bottom": 1,
+   "levels_below_ms0": 1,
+   "gap_to_level_below_MHz": 9220.0,
+   "ms0_is_upper_level_of_the_line": true
+  },
+  "1.470 GHz below crossing": {
+   "B_mT": 49.95539696699376,
+   "levels_MHz": [
+    0.0,
+    1469.9999999999998,
+    4270.0
+   ],
+   "index_of_ms0_from_bottom": 0,
+   "ms0_is_lowest_level": true,
+   "gap_to_level_above_MHz": 1469.9999999999998
+  }
+ },
+ "fields_with_Felton_constants_mT": {
+  "1.470 GHz": 154.89557906218093,
+  "9.800 GHz": 452.044529729577
+ },
+ "tilt": {
+  "154.862 mT": {
+   "exact_MHz_per_deg2_at_0.05deg": 2.8442420210922132,
+   "second_order_MHz_per_deg2": 2.844249323773521,
+   "rel_diff": -2.5675250220347223e-06,
+   "shift_MHz_at_0.2_0.5_1.0_deg": [
+    0.11376529963695248,
+    0.7108798537155963,
+    2.841333914273946
+   ]
+  },
+  "452.096 mT": {
+   "exact_MHz_per_deg2_at_0.05deg": 1.48667788671446,
+   "second_order_MHz_per_deg2": 1.4866784565163333,
+   "rel_diff": -3.832717631047089e-07,
+   "shift_MHz_at_0.2_0.5_1.0_deg": [
+    0.05946677321117022,
+    0.37165535478197853,
+    1.4864503337248607
+   ]
+  },
+  "49.955 mT": {
+   "exact_MHz_per_deg2_at_0.05deg": 0.6893004630001086,
+   "second_order_MHz_per_deg2": 0.6893009482714537,
+   "rel_diff": -7.040050450379809e-07,
+   "shift_MHz_at_0.2_0.5_1.0_deg": [
+    0.027571727307986293,
+    0.1723131045387163,
+    0.6891068963293492
+   ]
+  },
+  "50.000 mT": {
+   "exact_MHz_per_deg2_at_0.05deg": 0.6906671350407122,
+   "second_order_MHz_per_deg2": 0.6906676224837643,
+   "rel_diff": -7.05756338148511e-07,
+   "shift_MHz_at_0.2_0.5_1.0_deg": [
+    0.027626392917682097,
+    0.17265472005442462,
+    0.6904727224386988
+   ]
+  }
+ },
+ "anticrossing_gap_at_crossing_1deg_MHz": {
+  "exact_min_gap": 70.8373895335684,
+  "formula_sqrt2_gammaB_sin": 70.83570375460656
+ },
+ "tilt_times_spread_deg2_for_0.1_FWHM": {
+  "154.862 mT": 0.011198033777764597,
+  "452.096 mT": 0.02142359691861862,
+  "49.955 mT": 0.046206232676553854,
+  "50.000 mT": 0.046114801046358164
+ },
+ "matrix_element_squared": {
+  "154.86 mT": {
+   "B1_perp_axis_x": 0.4999999999999999,
+   "B1_perp_axis_y": 0.4999999999999999,
+   "B1_along_axis": 0.0,
+   "tilt_1deg_B1_perp_to_tilt_plane": 0.5000182484348201,
+   "tilt_1deg_B1_in_tilt_plane": 0.4978212991117856
+  },
+  "452.10 mT": {
+   "B1_perp_axis_x": 0.4999999999999999,
+   "B1_perp_axis_y": 0.4999999999999999,
+   "B1_along_axis": 0.0,
+   "tilt_1deg_B1_perp_to_tilt_plane": 0.5000114669844378,
+   "tilt_1deg_B1_in_tilt_plane": 0.4996993362035856
+  },
+  "49.955 mT": {
+   "B1_perp_axis_x": 0.4999999999999999,
+   "B1_perp_axis_y": 0.4999999999999999,
+   "B1_along_axis": 0.0,
+   "tilt_1deg_B1_perp_to_tilt_plane": 0.5000167839053027,
+   "tilt_1deg_B1_in_tilt_plane": 0.499595825425295
+  }
+ },
+ "plate_orientation": {
+  "{100} plate flat, cavity axis [001]: sin^2(B1, each <111>)": [
+   0.6666666666666665,
+   0.6666666666666665,
+   0.6666666666666665,
+   0.6666666666666665
+  ],
+  "angle_of_<111>_to_[001]_deg": 54.735610317245346,
+  "{111} plate flat, cavity axis [111]: sin^2 for the [111] class": -4.440892098500626e-16,
+  "{111} plate flat: sin^2 for the other three classes": [
+   0.8888888888888888,
+   0.8888888888888888,
+   0.8888888888888888
+  ],
+  "cavity axis along in-plane [1-10] of a {100} plate: sin^2 for the 4 classes": [
+   1.0,
+   1.0,
+   0.33333333333333337,
+   0.33333333333333337
+  ]
+ },
+ "hyperfine_14N": {
+  "154.86 mT": {
+   "line_offsets_MHz_mI_+1_0_-1": [
+    -2.136062420987855,
+    0.008910982573979709,
+    2.144974508258656
+   ]
+  },
+  "452.10 mT": {
+   "line_offsets_MHz_mI_+1_0_-1": [
+    -2.13972536458823,
+    0.00101854989407002,
+    2.140744152291518
+   ]
+  }
+ },
+ "other_classes": {
+  "154.86 mT": {
+   "transitions_GHz": [
+    3.6354712842077905,
+    5.587074376139343,
+    9.222545660347134
+   ],
+   "nearest_to_maser_line_GHz": 2.165471284207791
+  },
+  "452.10 mT": {
+   "transitions_GHz": [
+    11.806821326027668,
+    13.724957267902978,
+    25.53177859393065
+   ],
+   "nearest_to_maser_line_GHz": 2.006821326027668
+  },
+  "min_distance_103_to_600_mT_MHz": 1984.3536420758974
+ },
+ "mount_C_geometry": {
+  "tilt_deg": 35.264389682754654,
+  "axis_in_crystal_coordinates_times_sqrt6": [
+   -0.9999999999999998,
+   -0.9999999999999998,
+   1.9999999999999998
+  ],
+  "axis_dot_[111]": 6.911787341393075e-17,
+  "axis_is_<112>": true,
+  "tilt_axis_dot_[111]": -1.7796192843178415e-17,
+  "angle_of_second_in_plane_<111>_to_axis_deg": 19.471220634490674,
+  "refraction_angle_in_diamond_deg": 24.97841820690528,
+  "path_per_0.5mm_plate_mm": 0.5515921138496235,
+  "path_two_plates_mm": 1.103184227699247,
+  "face_to_middle_pump_ratio_two_sided_mount C 1.10 mm": 1.7362081423100812,
+  "face_to_middle_pump_ratio_two_sided_mount A 2.10 mm": 4.51254993585954,
+  "face_to_middle_pump_ratio_two_sided_L-band bar 4.1 mm": 35.79761597977851,
+  "path_for_ratio_2_mm": 1.2642795810478238,
+  "single_pass_0.5mm_front_to_back": 2.833936307694169,
+  "fresnel_Rs_sapphire_diamond_direct": 0.04230568020959452,
+  "ellipse_minor_over_major": 0.8169934640522876,
+  "cos_tilt": 0.816496580927726,
+  "ellipse_volume_two_plates_mm3": 6.00829594999048
+ },
+ "sapphire_rod_impurity_lines_screening": {
+  "452.10 mT, 9.80 GHz": {
+   "Cr3+ c-axis at 90 deg to B0": {
+    "nearest_line_GHz": 7.246885922788717,
+    "distance_GHz": 2.5531140772112835
+   },
+   "Cr3+ c-axis at 85 deg to B0": {
+    "nearest_line_GHz": 7.528867957075391,
+    "distance_GHz": 2.2711320429246094
+   },
+   "Cr3+ c-axis at 80 deg to B0": {
+    "nearest_line_GHz": 8.311127232633215,
+    "distance_GHz": 1.4888727673667859
+   },
+   "Fe3+ c-axis at 90 deg to B0": {
+    "nearest_line_GHz": 13.832678255158978,
+    "distance_GHz": 4.032678255158977
+   },
+   "Fe3+ c-axis at 85 deg to B0": {
+    "nearest_line_GHz": 12.737177578624056,
+    "distance_GHz": 2.9371775786240555
+   },
+   "Fe3+ c-axis at 80 deg to B0": {
+    "nearest_line_GHz": 8.762259403077529,
+    "distance_GHz": 1.0377405969224718
+   }
+  },
+  "154.86 mT, 1.47 GHz": {
+   "Cr3+ c-axis at 90 deg to B0": {
+    "nearest_line_GHz": 0.749623854732512,
+    "distance_GHz": 0.7203761452674879
+   },
+   "Cr3+ c-axis at 85 deg to B0": {
+    "nearest_line_GHz": 1.2789005015358956,
+    "distance_GHz": 0.19109949846410434
+   },
+   "Cr3+ c-axis at 80 deg to B0": {
+    "nearest_line_GHz": 2.199182506066668,
+    "distance_GHz": 0.7291825060666681
+   },
+   "Fe3+ c-axis at 90 deg to B0": {
+    "nearest_line_GHz": 2.810014190924381,
+    "distance_GHz": 1.340014190924381
+   },
+   "Fe3+ c-axis at 85 deg to B0": {
+    "nearest_line_GHz": 1.8468096693285183,
+    "distance_GHz": 0.37680966932851834
+   },
+   "Fe3+ c-axis at 80 deg to B0": {
+    "nearest_line_GHz": 3.2860105056980373,
+    "distance_GHz": 1.8160105056980373
+   }
+  }
+ }
+}

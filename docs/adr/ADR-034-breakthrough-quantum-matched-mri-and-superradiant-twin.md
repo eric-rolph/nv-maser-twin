@@ -31,5 +31,11 @@ An end-to-end physics audit of `nv-maser-twin` exposed three critical limitation
 - Proved a `2 µm` Ag / slotted cavity shield suppresses low-frequency eddy noise below `1.5 fT/√Hz` (vs `31 fT/√Hz` for a solid `1 mm` copper wall), enabling `2.06 fT/√Hz` baseband (`448 kHz` crossover vs `300 K` coil) and `1.42 fT/√Hz` Floquet-dressed sensing (`2.13 MHz` crossover).
 
 ## Verification
-- `scripts/breakthrough_validation_study.py` validates all 4 tracks numerically.
-- Unit & regression suites added in `tests/test_direct_nv_readout.py`, `tests/test_mri_3d.py`, `tests/test_up_conversion.py`, `tests/test_snr_calculator.py`, `tests/test_optical_pump.py`, and `tests/test_squeezing_dynamics.py`.
+- `scripts/breakthrough_validation_study.py` (removed) validates all 4 tracks numerically.
+- Unit & regression suites added in:
+  - `tests/test_direct_nv_readout.py` (removed)
+  - `tests/test_mri_3d.py` (removed)
+  - `tests/test_up_conversion.py`
+  - `tests/test_snr_calculator.py` (removed)
+  - `tests/test_optical_pump.py`
+  - `tests/test_squeezing_dynamics.py`

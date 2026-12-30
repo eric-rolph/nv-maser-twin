@@ -1,0 +1,10 @@
+kind: section
+target: maser
+package: twin-control-shell
+wave: 11
+disposition: re-point
+software_only: false
+note: >-
+  Cavity frequency and Q of the old concept (1.47 GHz). No default of a legacy section is
+  changed: the design values are keys of the basis. The section itself stays, orphaned once
+  its module is gone, until twin-control-shell removes the legacy sections in wave 11.

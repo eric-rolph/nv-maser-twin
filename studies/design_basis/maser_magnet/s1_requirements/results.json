@@ -1,0 +1,180 @@
+{
+ "validation": {
+  "V1_aligned_max_err_mhz": 3.637978807091713e-12,
+  "V2_vs_nvgm_max_err_mhz": 1.8189894035458565e-12,
+  "V3_tilt_coeff": {
+   "154.86mT": {
+    "exact_mhz_per_deg2": 2.8442752583714532,
+    "perturbation": 2.8443044703509073
+   },
+   "452.10mT": {
+    "exact_mhz_per_deg2": 1.486674029365531,
+    "perturbation": 1.4866763111548558
+   }
+  }
+ },
+ "requirements": {
+  "X_band": {
+   "b0_mt": 452.1,
+   "line_ghz": 9.8001025,
+   "slope_khz_per_ut": 28.025,
+   "diamond_mm": [
+    2.0,
+    2.0,
+    2.0
+   ],
+   "sigma_req_ut": 10.0,
+   "sigma_req_khz": 280.25,
+   "sigma_req_ppm": 22.119000221190003,
+   "sigma_goal_ut": 4.300000000000001,
+   "sigma_goal_ppm": 9.511170095111702,
+   "gradient_limit_mt_per_m": {
+    "along_x": 17.320508075688775,
+    "along_y": 17.320508075688775,
+    "along_z": 17.320508075688775
+   },
+   "curvature_limit_t_per_m2": {
+    "along_x": 33.54101966249686,
+    "along_y": 33.54101966249686,
+    "along_z": 33.54101966249686
+   },
+   "tilt_coeff_mhz_per_deg2": 1.486674029365531,
+   "static_tilt_req_deg": 0.5,
+   "static_tilt_line_shift_mhz": 0.37166850734138274,
+   "dir_spread_limit_deg": 0.04304911415403774,
+   "drift_req_ut": 2.3,
+   "drift_req_khz": 64.4575,
+   "drift_req_ppm": 5.0873700508737,
+   "diamond_temperature_equiv_k": 0.868699460916442,
+   "materials": {
+    "N42H": {
+     "alpha_ppm_per_k": -1200.0,
+     "line_drift_mhz_per_k": -15.204123,
+     "field_drift_ut_per_k": -542.52,
+     "allowed_dt_mk_without_lock": 4.2394750423947505,
+     "trim_for_pm5k_mt": 2.7126
+    },
+    "Recoma28": {
+     "alpha_ppm_per_k": -350.0,
+     "line_drift_mhz_per_k": -4.434535875,
+     "field_drift_ut_per_k": -158.235,
+     "allowed_dt_mk_without_lock": 14.535343002496287,
+     "trim_for_pm5k_mt": 0.7911750000000001
+    },
+    "Recoma30": {
+     "alpha_ppm_per_k": -350.0,
+     "line_drift_mhz_per_k": -4.434535875,
+     "field_drift_ut_per_k": -158.235,
+     "allowed_dt_mk_without_lock": 14.535343002496287,
+     "trim_for_pm5k_mt": 0.7911750000000001
+    },
+    "Recoma18": {
+     "alpha_ppm_per_k": -450.0,
+     "line_drift_mhz_per_k": -5.701546124999999,
+     "field_drift_ut_per_k": -203.445,
+     "allowed_dt_mk_without_lock": 11.305266779719336,
+     "trim_for_pm5k_mt": 1.0172249999999998
+    },
+    "EEC2:17-TC16": {
+     "alpha_ppm_per_k": -10.0,
+     "line_drift_mhz_per_k": -0.12670102500000002,
+     "field_drift_ut_per_k": -4.521000000000001,
+     "allowed_dt_mk_without_lock": 508.73700508736994,
+     "trim_for_pm5k_mt": 0.022605
+    },
+    "EEC2:17-TC18": {
+     "alpha_ppm_per_k": -150.0,
+     "line_drift_mhz_per_k": -1.900515375,
+     "field_drift_ut_per_k": -67.815,
+     "allowed_dt_mk_without_lock": 33.915800339158004,
+     "trim_for_pm5k_mt": 0.339075
+    }
+   },
+   "structure_expansion_line_drift_mhz_per_k": -0.15204123,
+   "d_shift_line_drift_mhz_per_k": 0.0742
+  },
+  "L_band": {
+   "b0_mt": 154.85999999999999,
+   "line_ghz": 1.4699515,
+   "slope_khz_per_ut": 28.025,
+   "diamond_mm": [
+    2.1,
+    2.1,
+    4.1000000000000005
+   ],
+   "sigma_req_ut": 10.0,
+   "sigma_req_khz": 280.25,
+   "sigma_req_ppm": 64.57445434586079,
+   "sigma_goal_ut": 4.300000000000001,
+   "sigma_goal_ppm": 27.767015368720138,
+   "gradient_limit_mt_per_m": {
+    "along_x": 16.495721976846454,
+    "along_y": 16.495721976846454,
+    "along_z": 8.449028329604278
+   },
+   "curvature_limit_t_per_m2": {
+    "along_x": 30.42269357142572,
+    "along_y": 30.42269357142572,
+    "along_z": 7.981206344437084
+   },
+   "tilt_coeff_mhz_per_deg2": 2.8442752583714532,
+   "static_tilt_req_deg": 0.3,
+   "static_tilt_line_shift_mhz": 0.2559847732534308,
+   "dir_spread_limit_deg": 0.03750223061313018,
+   "drift_req_ut": 2.3,
+   "drift_req_khz": 64.4575,
+   "drift_req_ppm": 14.85212449954798,
+   "diamond_temperature_equiv_k": 0.868699460916442,
+   "materials": {
+    "N42H": {
+     "alpha_ppm_per_k": -1200.0,
+     "line_drift_mhz_per_k": -5.207941799999999,
+     "field_drift_ut_per_k": -185.83199999999997,
+     "allowed_dt_mk_without_lock": 12.376770416289984,
+     "trim_for_pm5k_mt": 0.9291599999999999
+    },
+    "Recoma28": {
+     "alpha_ppm_per_k": -350.0,
+     "line_drift_mhz_per_k": -1.5189830249999998,
+     "field_drift_ut_per_k": -54.201,
+     "allowed_dt_mk_without_lock": 42.43464142727994,
+     "trim_for_pm5k_mt": 0.271005
+    },
+    "Recoma30": {
+     "alpha_ppm_per_k": -350.0,
+     "line_drift_mhz_per_k": -1.5189830249999998,
+     "field_drift_ut_per_k": -54.201,
+     "allowed_dt_mk_without_lock": 42.43464142727994,
+     "trim_for_pm5k_mt": 0.271005
+    },
+    "Recoma18": {
+     "alpha_ppm_per_k": -450.0,
+     "line_drift_mhz_per_k": -1.952978175,
+     "field_drift_ut_per_k": -69.687,
+     "allowed_dt_mk_without_lock": 33.00472111010662,
+     "trim_for_pm5k_mt": 0.348435
+    },
+    "EEC2:17-TC16": {
+     "alpha_ppm_per_k": -10.0,
+     "line_drift_mhz_per_k": -0.043399515,
+     "field_drift_ut_per_k": -1.5486000000000002,
+     "allowed_dt_mk_without_lock": 1485.2124499547979,
+     "trim_for_pm5k_mt": 0.007743
+    },
+    "EEC2:17-TC18": {
+     "alpha_ppm_per_k": -150.0,
+     "line_drift_mhz_per_k": -0.6509927249999998,
+     "field_drift_ut_per_k": -23.228999999999996,
+     "allowed_dt_mk_without_lock": 99.01416333031987,
+     "trim_for_pm5k_mt": 0.11614499999999998
+    }
+   },
+   "structure_expansion_line_drift_mhz_per_k": -0.052079417999999995,
+   "d_shift_line_drift_mhz_per_k": 0.0742
+  }
+ },
+ "direction_spread_from_gradient_deg": {
+  "X_band": 0.004390143825521902,
+  "L_band": 0.0122063186012463
+ }
+}

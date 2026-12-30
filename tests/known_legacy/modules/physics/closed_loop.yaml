@@ -1,0 +1,9 @@
+kind: module
+target: src/nv_maser/physics/closed_loop.py
+package: twin-control-shell
+wave: 11
+disposition: re-point
+note: >-
+  Becomes control/closed_loop.py: the plant with real timing against which the firmware is
+  tested. Its thermal branch is dead since the hub cut (the environment has no thermal
+  state).

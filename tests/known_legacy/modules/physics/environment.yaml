@@ -1,0 +1,8 @@
+kind: module
+target: src/nv_maser/physics/environment.py
+package: twin-control-shell
+wave: 11
+disposition: replace
+note: >-
+  Cut down in wave 1 to field statistics plus the legacy masing metric (six physics
+  imports); replaced by control/plant.py.

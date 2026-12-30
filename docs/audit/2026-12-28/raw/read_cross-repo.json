@@ -1,0 +1,301 @@
+{
+ "area_summary": "## Scope and method\nRead-only audit of `twin:` (HEAD a24b08a) and `hardware:` (HEAD 2fbb9d8). Read both READMEs, hardware AGENTS.md, build plan, SUBSYSTEMS, assembly guide and every CAD/PCB/firmware/BOM/calibration file; twin ARCHITECTURE, CHANGELOG, RESULTS, ADR-014/033/034, all four research docs, default.yaml/config.py and the physics modules that carry shared parameters. Nothing in either repo was changed. \"Computed\" means a single-thread snippet (each under 30 s) run against the advance source; the scripts are `scratch:chk1.py` to `chk19.py` (temp folder, may be cleared).\n\nNot verified: MLX90393 noise figures against the datasheet, exact T2* coefficients for a specific diamond, and the final shield attenuation (needs FEM).\n\n## Verdict\nWhere the repos were last synchronised they agree: split-ring Halbach geometry, puck and shield dimensions, Marble blocks, gradient constants, RF coil, and the 3D reference field map (regenerating it from the twin reproduces the hardware .npz at 0.00 ppm rms). The incoherence is structural: the twin's `SimConfig`/`default.yaml` still describes the pre-ADR-033 placeholder device, the real design lives in script-only dataclasses, and hardware AGENTS.md names `default.yaml` as canonical. Three physics premises shared by both repos do not hold (findings 1 to 4 and 9).\n\n## Shared parameters\n| Parameter | Twin | Hardware | Status |\n|---|---|---|---|\n| Maser B0 | 0.05 T (default.yaml:10); 3D ideal 49.99 mT, sigma 3.11 µT | 50 mT; README 49.99; build plan and CAD 49.96 mT / 3.63 µT; firmware 0.050 | Stale 49.96. **Below the 102.4 mT level anti-crossing (finding 1)** |\n| Maser frequency | nu-(50 mT) = 1.46875 GHz; `cavity_frequency_ghz` 1.47; 1.4699 in rf_rejection, gain_bandwidth_match, mixer_nonlinearity; presets solve to 1.4589 (TiO2) and 1.4794 (SrTiO3) | \"1.47\"; CAD headers \"f0 = 1.4700\"; tables 1.459/1.479; LO 1.468; BPF 1470 MHz | **Mismatch**: 20 MHz spread against 0.15 to 0.7 MHz linewidths |\n| Halbach | default.yaml: 8 segments, R 7/15 mm, disabled; halbach_3d: 2x16 N52 3x3x15 mm, r_mid 20.51, gap 5.04, bore 38 mm, 32.4 g | CAD and CSV identical; build plan step 1 \"R_in 7.0, R_out 15.0\"; sourcing note \"7 mm / 14 mm bore\" | **Mismatch** (legacy values in canonical config and plan) |\n| Uniformity limit | 11.36 µT sigma (227 ppm) over a 6x6 mm square, from `min_gain_budget` 0.5; calibration metric is peak-to-peak over r = 3 mm | under 100 ppm target; 11.4 µT gate; FORMAT.md under 100 ppm p-p shimmed, under 1000 bare | Metric mismatch; limit not derived |\n| Yield and loop | 76/20/4 %; closed loop 89 %; 0.274 mT/A; 18 mW (coils at 16.5 mm) | README 76/20; plan, assembly, CAD, calibration, BOM: 98/36 %, 97 %, 0.354 mT/A, 16 mW | Stale, and a solver artefact (finding 5) |\n| Cavity | CavityConfig 0.5 cm3, fill 0.01, \"TE011, 12 mm bore\"; TiO2 eps 85, tan d 5e-5, puck 15.45 x 16, shield r 16.5, OD 35; SrTiO3 eps 300, 3e-4, 6.885 x 10, shield 15, OD 32; V 1.96/0.32 cm3; fill 0.0023/0.0142 | CAD dimensions match; plan \"TE011 OFHC cylinder\"; assembly \"30 mm ID\" for TiO2 (is 33); BOM resonator is sapphire; bore 4.4 mm (docstring 3.2) | Mismatch |\n| Cavity Q | `cavity_q` 10,000 documented as loaded, beta 1.0 (Q0 20,000); gain_bandwidth_match 30,000; presets Q0/QL 6,947/4,632 and 3,175/2,117 (beta 0.5) | Q0 >= 10,000 (AGENTS, SUBSYSTEMS, assembly); gate \"Q_L >= 10,000\"; boosted >= 100,000 with bandwidth >= 50 kHz | **Mismatch**: loaded vs unloaded; 1.47 GHz / 1e5 = 14.7 kHz |\n| Diamond | 3x3x0.5 mm; 1e17 cm-3 (0.57 ppm); T2* 1 µs at every density; orientation 0.25, assumed aligned | about 10 ppm; sourcing 5 to 12; assembly 3 to 10; T2* >= 1 µs with [Ns] < 50 ppm; {100} or {111} plate | **Mismatch**: 18x density; spec self-contradictory; cut vs in-plane B0 |\n| Spin linewidth | 318 kHz in thresholds; SpectralConfig default 8.65 MHz \"for 10 ppm\" | 318 kHz | Internal 27x |\n| Pump | 2.0 W CW 532 nm, waist 1.5 mm, absorbed along 0.5 mm; Track 2 uses 100 W x 200 µs at 20 Hz | 3 W CW module, f = 30 mm lens; radial 2.4 mm ports; no pulsed source | Geometry mismatch; pulsed pump has no BOM |\n| Shim coils | SimConfig: 8 polynomial patterns, 5 mT/A, radius 6 mm, 5 ohm / 100 µH; BiotSavart: 8 x 30-turn 10 mm loops at 16.5 mm, 0.32 ohm, 11.7 µH, 0.274 mT/A; +/-1 A | 8; r 15.5 mm (jig, assembly, BOM); 5 ohm / 100 µH (PCB spec, shim BOM, plan) vs 0.32 ohm (mech BOM); +/-1 A but AGENTS \"< 500 mA\"; TiO2 can radius 17.5 | **Mismatch** (README items 1, 2) |\n| Field sensors | default 4; studies 16 on a +/-2.4 mm grid in the diamond plane, 100 nT, 1 kHz | 16 x MLX90393 (3x3 mm); firmware 0.15 µT/LSB (+/-4.9 mT), 19.2 ms per scan | **Mismatch** (finding 10) |\n| Control loop | 1 kHz, 100 µs compute, 16-bit DAC | 1 kHz target, DAC8568; firmware >= 19.2 ms; AGENTS \"ONNX Runtime Micro\" (absent) | Mismatch |\n| Shield and stray | default sphere r 15 mm (65.8 dB); study r 27 mm x 1 mm, 61.2 dB; ProbeConfig 50 dB; stray source 150 g dipole | can 54 mm ID x 1 mm, 82.7 g, 61.2 dB; imaging magnet 947 g; jig OD 52 vs 54 mm | **Mismatch**, plus saturation (finding 7) |\n| Imaging magnet | default \"barrel\" (104 mT at 10 mm, 34 mT at 20 mm); Marble 45.12 mT at 15 mm, 947 g, 5,270 ppm over 6 mm | Marble; targets 50 mT, under 500 ppm over 10 mm, gradient \"5 to 15 T/m\" | Default mismatch; targets contradict each other |\n| Larmor and LO | 2.129 MHz and LO 1.46777 GHz in rf_rejection; Marble gives 1.921 MHz | 1.92/2.13 MHz; LO 1.468 GHz; 6.8 nF x 0.85 µH = 2.09 MHz; same LO up and down, so IF is 1.92 MHz, not \"DC to 50 kHz\" | Mismatch |\n| Target depth | config 20 mm; studies 15 mm measured from the magnet face, taken as the coil plane | \"tissue 15 mm deep\" | Definition: about 9 mm of stack-up ignored |\n| Maser as amplifier | T_n 5 K default in snr_calculator, 132 K in the closed-loop run; gain 30 dB | under 10 K; >= 20 dB, \"main signal advantage\" | Mismatch (finding 9) |\n| RF coil, gradients | r 15 mm, 5 turns, Q 80; Gx 1.33, Gy 10.13 mT/m/A | same | OK (gradient plate vs housing size already in README) |\n| Minor | LNA 1 dB / 30 dB, ADC 14 bit, R_th 5.0 C/W, output -67.7 dBm | 0.5 dB / 22 dB, 16 bit, 3.1 C/W, \"-69.5 dBm\" | Minor or stale |\n\n## The single biggest scientific risk\n**Masing.** It is the operating point, and it is a no-go as designed rather than a risk. At 50 mT the NV levels are E(0) = 0, E(-1) = +1.469 GHz, E(+1) = +4.271 GHz (twin constants). Green light pumps into ms = 0, the lowest level, so the 1.47 GHz line absorbs. Inversion needs B0 above D/gamma = 102.4 mT; the same constants give 9.18 GHz at 430 mT, which is Breeze 2018. Keeping 1.47 GHz needs 154.86 mT.\n- **Quantified in the twin?** No. There is no level-ordering or signed-population model, and ADR-014:124-132 asserts inversion with a table whose \"upper lasing state\" has the lower energy.\n- **What settles it in software:** a 3-level Hamiltonian plus optical-cycle rate model returning signed population difference versus field and angle, then a rerun of magnet, shim and cavity at 154.86 mT. First pass, computed: 2x16 bars of 5.75 mm square, gap 5.72 mm, same 38 mm bore, 119 g, ideal sigma 7.9 µT; precision-tier yield 20/44/94 % at +/-0.25/0.5/1.0 A, so the shim coils need about 3x more authority.\n\n**If that is fixed, threshold margin is next.** With the project's own linewidth figures for 10 ppm, the designed cavities sit at C of roughly 0.2 to 1.5, and the cavity must stay within about 0.2 MHz of the spins while build spread (1.7 MHz sigma), magnet temperature drift (1.68 MHz per degree C) and the presets (10 MHz off) are all larger. This is only partly quantified: cooperativity exists but with density-independent T2*, a 4x disagreement between the two threshold formulas, double-counted broadening and no detuning term.\n\n**Imaging.** Whether it can image does not depend on whether it can mase. SNR at depth is set by the 300 K coil. The twin already computes 7.8 at 15 mm (3 mm voxels, 256 averages, 64-echo CPMG), but the maser's share of that is 0.007 %, and a plain 0.5 dB preamp at 2 MHz gives 7.6. The real imaging risks are the Marble field (5,270 ppm over 6 mm; 34,600 ppm over the 10 mm milestone sphere against a 500 ppm target), muscle SNR 0.66 at 10 mm for the Phase 9 protocol (needs 3), and 6.7 mT/m of switched gradient against about 40 mT/m of static gradient. These are quantified but hidden, because the milestone validators still run the superseded barrel magnet.\n\nThe sibling `nv-maser-emsec` (out of scope) shares the below-anti-crossing tuning table, yet its README already states the honest \"+0.10 dB\" amplifier result that the MRI repos lack.\n\n## Roadmap: next and unfinished\n- **Hardware** is in Phase 0 with two open exit steps, both physical: diamond and copper quotes, and sorting and mapping the first magnets (build plan:48-49). No part is built; the three boards have netlist scripts only; firmware has no calibration matrix; there is no laser enclosure or interlock design and no weight or power estimate. The README lists six file conflicts to settle before ordering.\n- **Twin** has no roadmap file. Open items: 100 ppm target and Q0 target unmet; probe architecture draft awaiting physics review; `real_3d_shimming_study.py` crashes in its cavity section; CNN, PPO and MoDL results cannot be rerun; ten \"not traced\" figure changes in RESULTS; four deferred items in ADR-032 (two blocked on FEM data and field maps). Everything since 0.7.0 is unreleased, and ADR-033/034 have no changelog entry.\n- Phase 0's own exit condition (\"magnet design and signal predictions validated\") is not met: risk closures R1, R2, R3, R6, R7 and R9 were made on parameters the redesign has replaced (50 mT barrel, Q = 30,000, 15 mm spherical shield, passive mixer) and were never re-run.",
+ "findings": [
+  {
+   "title": "B0 = 50 mT is below the NV ground-state level anti-crossing: the pumped 1.47 GHz line absorbs and cannot mase",
+   "repo": "both",
+   "files": [
+    "twin:docs/adr/ADR-014-maser-amplifier-magnetic-q-noise-temperature.md:120-132",
+    "twin:src/nv_maser/physics/nv_spin.py:14-17",
+    "twin:config/default.yaml:10",
+    "twin:config/default.yaml:54",
+    "twin:src/nv_maser/physics/halbach_3d.py:59-73",
+    "twin:docs/research/four_papers_analysis.md:264-273",
+    "hardware:AGENTS.md:104",
+    "hardware:docs/SUBSYSTEMS.md:31",
+    "hardware:docs/plans/phase0-1-build-plan.md:81"
+   ],
+   "kind": "physics-error",
+   "evidence": "With the twin's own constants (D = 2.87 GHz, gamma_e = 28.025 GHz/T, H = D*Sz^2 + gamma_e*B*Sz) the levels at 50 mT are E(0) = 0, E(-1) = +1.469 GHz, E(+1) = +4.271 GHz. 532 nm pumping polarises into ms = 0, which is the LOWEST level, so the 0<->-1 line has more population in its lower state: net absorption (the regime used for NV microwave-mode cooling), not gain. |-1> drops below |0> only above B = D/gamma_e = 102.4 mT, where the line is at gamma_e*B - D. Cross-check with the same constants: 430 mT gives 9.18 GHz, the field and frequency of Breeze 2018; Jin 2015 specifies B above about 1028 G. Every NV maser in the twin's own literature matrix runs above the anti-crossing or uses microwave pi-pulse inversion at mK; the room-temperature L-band masers it cites (Wang, Long) are pentacene. ADR-014:124-132 asserts inversion with a self-contradictory table: 'ms=0, energy 0, upper lasing state' and 'ms=+1, energy D - gamma*B = 1.47 GHz, lower lasing state'. No module models level ordering or the sign of the population difference; pump_efficiency is defined as 'fraction of NVs inverted'. 50 mT is also 0.7 mT from the excited-state anti-crossing (D_es about 1.42 GHz gives 50.7 mT), where optical polarisation is most sensitive to misalignment (medium confidence on that secondary point). Computed in chk17.py.",
+   "fix": "1) Add a 3-level ground-state Hamiltonian (arbitrary field angle) plus an optical-cycle rate model that returns a signed population difference per transition; make every threshold function take it and report 'absorbing' when negative; add regression tests that 50 mT fails and 430 mT / 9.18 GHz passes. 2) Keep the 1.47 GHz cavity, LO and up-converter and move the maser magnet to (D + 1.47 GHz)/gamma_e = 154.86 mT. First pass with the existing magpylib model: 2x16 N52 bars 5.75 x 5.75 x 15 mm, r_mid 21.89 mm, gap 5.72 mm, same 38 mm bore, outer radius 24.8 mm (inside the 26 mm jig), 119 g, ideal sigma 7.9 uT; precision-tier yield with a bounded least-squares shim is 20/44/94 % at +/-0.25/0.5/1.0 A (100 % over the 3x3 mm diamond footprint at 1 A), so shim authority must rise about 3x. 3) Update ADR-014, both READMEs, SUBSYSTEMS, AGENTS, firmware NOMINAL_B0 and the Hall sensor choice (MLX90393 tops out near 50 mT). Record the alternatives in an ADR: pulsed inversion after pumping, or an L-band zero-field medium such as pentacene:p-terphenyl.",
+   "effort": "L",
+   "confidence": "high",
+   "severity": "critical"
+  },
+  {
+   "title": "Maser threshold is computed three inconsistent ways, and the 11.36 uT 'masing limit' behind every yield figure is a free parameter",
+   "repo": "nv-maser-twin",
+   "files": [
+    "twin:src/nv_maser/physics/cavity.py:105-109",
+    "twin:src/nv_maser/physics/cavity.py:203-212",
+    "twin:src/nv_maser/physics/cavity.py:288",
+    "twin:src/nv_maser/physics/environment.py:343-347",
+    "twin:src/nv_maser/physics/maser_gain.py:124-142",
+    "twin:src/nv_maser/physics/phase1_validator.py:232-262",
+    "twin:docs/adr/ADR-014-maser-amplifier-magnetic-q-noise-temperature.md:104-116",
+    "hardware:docs/plans/phase0-1-build-plan.md:88",
+    "hardware:assembly/phase1-maser-assembly.md:37"
+   ],
+   "kind": "physics-error",
+   "evidence": "(a) Computed: cooperativity / (Q_L/Q_m) = 4.000 exactly (default: C = 5.136 at gain_budget 1, Q_L/Q_m = 1.284). So 'C > 1' and 'Q_m < Q_L', presented in ADR-014 as two equivalent confirmations, put threshold a factor 4 apart; for the TiO2 cavity at 3 ppm C = 1.45 says masing while Q_m/Q_L = 1.38 says not. Cause: g0 = gamma_e*B_zpf omits the S=1 matrix element <0|Sx|-1> = 1/sqrt(2) (cavity.py:108-109), while Q_m carries sigma^2 = 0.5 and a further /2 (cavity.py:288). A Tavis-Cummings derivation gives C_true = C_code/2 = 2*Q_L/Q_m,code. (b) Inhomogeneous broadening is applied twice: N_eff is multiplied by gain_budget = Gamma_h/Gamma_eff (cavity.py:206-212) and the linewidth passed in is already Gamma_eff (environment.py:343-347). Computed C/C0 = 0.250 at gain_budget 0.5; it should be 0.5. (c) max_tolerable_b_std = Gamma_h*(1/b - 1)/gamma_e with b = min_gain_budget = 0.5 gives 11.36 uT and does not depend on cavity Q, mode volume, fill factor, NV density or pump. Consistent values for the default design would be 3.2 uT (Q_m criterion), 17.8 uT (corrected) or 47 uT (code C, single-counted): a 15x spread. Every yield number (76/20/4 %, 89 %) and the hardware gate 'at most 11.4 uT' hang on (c). Computed in chk1.py and chk15.py.",
+   "fix": "One threshold function: C_eff = dp*N*gamma_e^2*sigma^2*mu0*hbar*Q_L*T2*/V_mode x Gamma_h/Gamma_eff x L(detuning), with sigma^2 = 1/2; define Q_m as Q_L/C_eff so the two criteria coincide by construction; delete min_gain_budget and derive sigma_B,max = Gamma_h*(C0 - 1)/gamma_e per cavity and diamond; add a property test 'C > 1 iff Q_m < Q_L'; reissue the yield tables per cavity and density.",
+   "effort": "M",
+   "confidence": "high on the internal inconsistency (demonstrated); medium on which literature prefactor convention was intended",
+   "severity": "high"
+  },
+  {
+   "title": "Spin-cavity detuning is not modelled; cavity presets, per-build B0 spread and magnet temperature drift each exceed the linewidth by 5 to 30 times",
+   "repo": "both",
+   "files": [
+    "twin:src/nv_maser/physics/cavity.py:101-126",
+    "twin:src/nv_maser/physics/environment.py:197-201",
+    "twin:src/nv_maser/physics/phase1_validator.py:98",
+    "twin:src/nv_maser/physics/phase1_validator.py:268-277",
+    "twin:src/nv_maser/physics/cavity_geometry.py:49-66",
+    "twin:src/nv_maser/physics/cavity_geometry.py:429-436",
+    "twin:src/nv_maser/calibration/field_map.py:323-331",
+    "hardware:cad/cavity/cavity_1470mhz_tio2.scad:3",
+    "hardware:cad/cavity/generate_cavity_cad.py:96-109",
+    "hardware:docs/plans/phase0-1-build-plan.md:86",
+    "hardware:assembly/phase1-maser-assembly.md:30"
+   ],
+   "kind": "physics-error",
+   "evidence": "Computed: FieldEnvironment reports masing = True with C about 6.56 for B0 = 50, 49.5, 45, 30 and 155 mT (detuning from 1.25 MHz to 2.9 GHz). The default config is itself detuned: nu-(50 mT) = 1.46875 GHz against cavity 1.47 GHz is 1.25 MHz, or 8.5 cavity linewidths (147 kHz). Presets and CAD: the solver returns 1.4589 GHz (TiO2, r = 15.450 mm) and 1.4794 GHz (SrTiO3, r = 6.885 mm), which is -9.9 and +10.6 MHz, or 31 and 15 loaded linewidths, while the .scad headers say 'f0 = 1.4700 GHz'; tune_dielectric_radius gives 15.226 mm and 6.934 mm for 1.4700 GHz. The solver assumes a solid puck although the CAD drills a 4.4 mm bore (perturbation estimate about +2 %, about +30 MHz, for the 13.8 mm SrTiO3 puck; medium confidence). Over 50 precision builds the mean B0 has sigma = 60 uT = 1.69 MHz (span 8.1 MHz); standard tier 3.5 MHz. NdFeB at -0.12 %/C gives 60 uT/C = 1.68 MHz/C; the thermal model shifts B0 but the shift never reaches the gain. A variance-only shim moves the mean field by 52 uT rms (1.45 MHz). The Phase-1 gate accepts +/-50 MHz and compares the configured cavity frequency with itself; hardware gates are +/-50 MHz and +/-5 MHz; reference maps within 5 % (+/-70 MHz) are accepted. Separately, tune_dielectric_radius defaults r_shield_mm = 15.0, smaller than the TiO2 preset puck, which is the documented ValueError crash of real_3d_shimming_study.py section 4. Computed in chk5.py, chk13.py, chk19.py.",
+   "fix": "Add L(d) = 1/(1 + (2d/(kappa + Gamma))^2), or the full frequency-pulling expression, to the threshold with d = |nu_NV(mean B) - f_cav(T)|. Add the dielectric temperature coefficient (TiO2 about +450 ppm/K, SrTiO3 about +1700 ppm/K) and the bore perturbation to cavity_geometry; retune the presets and regenerate the CAD. Make the shim a constrained least squares with a mean-field setpoint: the 8 loops give 94 and 67 uT/A of uniform field each, +/-457 uT (+/-12.8 MHz) in total, enough for a frequency-lock outer loop. Tighten the Phase-1 gate to |d| <= kappa/2. Default r_shield_mm to the preset value.",
+   "effort": "M",
+   "confidence": "high",
+   "severity": "high"
+  },
+  {
+   "title": "Cooperativity at 3 to 10 ppm NV assumes T2* = 1 us; with the project's own 10 ppm linewidth figures both cavities sit at or below threshold",
+   "repo": "both",
+   "files": [
+    "twin:scripts/real_3d_shimming_study.py:245-254",
+    "twin:src/nv_maser/config.py:292-300",
+    "twin:src/nv_maser/config.py:1060-1068",
+    "twin:docs/research/four_papers_analysis.md:123-124",
+    "twin:docs/research/four_papers_analysis.md:160",
+    "twin:docs/RESULTS.md:110-111",
+    "twin:README.md:62",
+    "hardware:README.md:69",
+    "hardware:docs/research/diamond-and-cavity-sourcing.md:12-16",
+    "hardware:bom/mechanical/maser_halbach_bom.csv:5"
+   ],
+   "kind": "physics-error",
+   "evidence": "The cavity table varies only nv_density and hard-codes spin_linewidth_hz = 318_310 (script lines 246-253). The same repo's SpectralConfig default is 8.65 MHz FWHM 'for 10 ppm NV', and its literature table gives Gamma/2pi = 3.36 MHz for Kersten's 10 ppm sample (the 'T2 = 0.89 us, close' row compares a homogeneous T2 with T2*). Computed with the twin's functions at 10 ppm and gain_budget 0.575: TiO2 C = 5.54 becomes 0.52 (3.36 MHz) or 0.20 (8.65 MHz); SrTiO3 15.63 becomes 1.48 or 0.58; with a P1 + NV + 13C estimate of about 1.9 MHz, 0.93 and 2.62. Halve again for the matrix-element factor in the previous finding. validate_phase1_milestone on the real cavities: TiO2 passes only at 10 ppm with T2* = 1 us; SrTiO3 at 10 ppm passes at 0.33 us and fails at 0.095 us; at the default 0.57 ppm both fail (C = 0.27 and 0.77). The hardware spec asks for 10 ppm NV- with [Ns] < 50 ppm and T2* >= 1 us, which are mutually exclusive (about 101 kHz per ppm of P1 gives roughly 0.2 us at 50 ppm). At 10 ppm the twin's own depth-resolved pump gives a 15:1 front-to-back ratio and 1.1 W of heat in 4.5 mm3. Computed in chk13.py, chk14.py, chk15.py.",
+   "fix": "Derive T2* instead of setting it: 1/T2* = A_N*[N] + A_NV*[NV] + 13C + strain (Bauch et al., PRB 102, 134210), with [N] and 13C fraction as config fields. Enable the depth-resolved pump by default above 1 ppm. Recompute the cavity table as a density sweep and pick the density that maximises C (expected optimum well below 10 ppm unless the material is 12C-enriched with high conversion). Rewrite the diamond spec and BOM line to a consistent set.",
+   "effort": "S-M",
+   "confidence": "medium-high (exact coefficients are material-dependent; the internal inconsistency is certain)",
+   "severity": "high"
+  },
+  {
+   "title": "Headline 3D yields (76 % / 20 % / 4 %) are set by a hard-coded ridge = 1e-8, not by the magnet or the coils",
+   "repo": "both",
+   "files": [
+    "twin:scripts/real_3d_shimming_study.py:51-53",
+    "twin:scripts/real_3d_shimming_study.py:158-163",
+    "twin:scripts/halbach_tolerance_study.py:61-66",
+    "twin:src/nv_maser/model/lstsq_baseline.py:38-76",
+    "twin:docs/RESULTS.md:73-81",
+    "twin:docs/RESULTS.md:219-234",
+    "twin:README.md:60",
+    "hardware:README.md:66-67",
+    "hardware:README.md:84",
+    "hardware:docs/plans/phase0-1-build-plan.md:21-24"
+   ],
+   "kind": "bug",
+   "evidence": "I reproduced the published numbers first (precision tier: 98.0 % at coil radius 15.5 mm, 76.0 % at 16.5 mm, median 8.39 uT, 18 mW, max current 0.26 A). The ridge term lambda/8 = 1.25e-9 T^2/A^2 is the same size as the coil Gram entries, so the solver leaves error uncorrected while using a quarter of the allowed current; the 2D study uses ridge = 0.0. Replacing it with scipy.optimize.lsq_linear bounded to +/-I_max on the same 50 builds per tier, at 16.5 mm: precision 100 % (median 2.68 uT, p95 3.00), standard 100 % (2.83 uT), budget 98 % (3.30 uT) at +/-1 A, at 0.5 to 1.3 W median coil power. Precision stays 100 % at +/-0.25 A (111 mW). At 18.3 mm, outside the 35 mm TiO2 can: precision 100 % at +/-0.5 A, standard 100 % at +/-1 A. So the '98 % fell to 76 % because the coils moved 1 mm' account, the 'TiO2 leaves no room for the shim coils' conflict and the '168 ppm typical, 100 ppm target not met' row are solver artefacts; the model reaches about 54 ppm. The real trade-off is 0.1 to 1 W of coil heat next to magnets that shift 1.68 MHz per degree C. Computed in chk6.py, chk10.py, chk11.py.",
+   "fix": "Give LeastSquaresShimmer a bounded (QP) mode with an explicit current or power budget and keep the ridge only for parity with the neural controllers. Use the same solver in the 2D and 3D studies and report yield against I_max and against total power. Regenerate RESULTS, both READMEs and the hardware docs. Add a regression test that the bounded residual is never worse than the ridge residual.",
+   "effort": "S",
+   "confidence": "high",
+   "severity": "high"
+  },
+  {
+   "title": "The twin's canonical config is the superseded placeholder device; the real design lives in script-only dataclasses and nothing exports it to the hardware repo",
+   "repo": "both",
+   "files": [
+    "twin:config/default.yaml:13-23",
+    "twin:config/default.yaml:43-47",
+    "twin:config/default.yaml:59-81",
+    "twin:src/nv_maser/physics/halbach_3d.py:59-146",
+    "twin:src/nv_maser/physics/cavity_geometry.py:49-96",
+    "twin:src/nv_maser/physics/coils.py:63-112",
+    "twin:scripts/real_3d_shimming_study.py:155-156",
+    "twin:scripts/train_sensor_controller.py:73",
+    "hardware:AGENTS.md:13",
+    "hardware:README.md:111-117",
+    "hardware:pcb/shimming-controller/DESIGN.md:20-30",
+    "hardware:firmware/shimming-controller/include/shim_config.h:17-23",
+    "hardware:docs/plans/phase0-1-build-plan.md:58",
+    "hardware:docs/plans/phase0-1-build-plan.md:66-67"
+   ],
+   "kind": "inconsistency",
+   "evidence": "default.yaml / SimConfig: Halbach disabled (flat 50 mT), 8 segments at R 7/15 mm; 8 polynomial 'coils' at 5 mT/A (18x the 0.274 mT/A of the physical loops), 5 ohm / 100 uH; cavity Q = 10,000 (documented as loaded, beta 1), V = 0.5 cm3, fill 0.01, 'TE011 in 12 mm bore'; NV 0.57 ppm; 4 sensors. The designed device (2x16 split ring, 0.32 ohm loops at 16.5 mm, TE01-delta pucks with Q_L 4,632 / 2,117, V 1.96 / 0.32 cm3, fill 0.0023 / 0.0142, Marble magnet) exists only as frozen dataclass defaults and is injected by monkey-patching in two scripts. train, evaluate, serve, export, the RL environment and the API never see it. So the ONNX controller the hardware README lists as a twin deliverable is trained for coils that do not exist and expects a 64x64 map the hardware cannot measure, and the firmware needs an 8x16 matrix 'exported from halbach_3d + HallSensorArray' for which the twin has no exporter (grep finds none). Hardware AGENTS.md:13 names default.yaml the canonical parameter values; build plan steps 1 and 2 and the PCB spec ('matched to default.yaml': 5 ohm, 100 uH) copy the stale values faithfully. Quantities with three or more live values: cavity Q, maser frequency, coupling beta, thermal resistance, default imaging magnet, target depth (see the table in the summary).",
+   "fix": "1) Add config/hardware_v1.yaml as the single source: promote SplitHalbach3DConfig, BiotSavartShimConfig, DielectricCavityConfig and MarbleMagnetConfig into SimConfig, have FieldEnvironment build the base field and influence matrix from them, and keep default.yaml as an explicitly named legacy synthetic profile. 2) Add `python -m nv_maser export-hardware` producing spec.json (all shared parameters plus a provenance hash), shim_matrix.h (8x16 K, sensor order, units) and a CAD parameter JSON that the hardware generate_*.py scripts read. 3) Add a consistency check (hardware CI, or a twin test given the hardware path) that diffs spec.json against CAD headers, firmware constants, BOM notes and README tables. 4) Point AGENTS.md at the spec instead of default.yaml.",
+   "effort": "M-L",
+   "confidence": "high",
+   "severity": "high"
+  },
+  {
+   "title": "Stray-field case is 7x too weak and the mu-metal can saturates: '61.2 dB, 30 mT to 26 uT' does not survive the designed imaging magnet",
+   "repo": "both",
+   "files": [
+    "twin:src/nv_maser/physics/disturbance.py:75-81",
+    "twin:src/nv_maser/physics/disturbance.py:84-145",
+    "twin:src/nv_maser/physics/shielding.py:98-101",
+    "twin:scripts/real_3d_shimming_study.py:140-150",
+    "twin:docs/RESULTS.md:85",
+    "hardware:docs/SUBSYSTEMS.md:68",
+    "hardware:docs/plans/phase0-1-build-plan.md:36-40",
+    "hardware:bom/mechanical/maser_halbach_bom.csv:9",
+    "hardware:cad/probe-housing/generate_probe_housing.py:23-37"
+   ],
+   "kind": "physics-error",
+   "evidence": "The stress test injects a point dipole of 2.0e-5 m3 (150 g), Br 1.3 T, 20.7 A.m2, oriented along z and placed 50 mm to the side in the diamond plane (16.6 mT unshielded, 14.5 uT after 61.2 dB). The designed Marble magnet is 947 g, 1.26e-4 m3, Br 1.45 T, 145.8 A.m2 (7.04x), magnetised along x, and the housing stacks the maser can directly behind it. magpylib on the actual three-block geometry gives 58 / 39 / 27 mT at 70 / 80 / 91 mm behind the magnet face, along the maser's own B0 axis, with dBx/dz of 2.5 / 1.5 / 0.9 mT/mm. Wall flux density for the modelled sphere is about 1.5*B*R/t = 1.2 T at 30 mT and 2.4 T at 58 mT (a cylinder is worse, about 2*B*R/t), against roughly 0.75 to 0.8 T saturation for ASTM A753 Type 4. The assumed permeability of 50,000 therefore holds only below about 10 mT ambient for this 27 mm / 1 mm shell. shielding.py has no saturation term. Also unmodelled, because magpylib has no soft iron: the can's effect on the Halbach's own field 5 mm away, and its roughly 6 A.m2 induced moment disturbing the imaging sweet spot about 100 mm away at the order of 1 mT. Computed in chk12.py.",
+   "fix": "In shielding.py return the wall flux density and derate or raise when it exceeds B_sat for the material. Compute the incident field from build_marble_single_sided_magnet at the housing geometry instead of the dipole default. Evaluate a two-layer shield (outer low-carbon steel or 50 % NiFe to carry flux, inner mu-metal), a bucking magnet and a larger separation with an open FEM tool (FEMM axisymmetric or Elmer 3D) that includes both magnets, and feed the resulting residual field map, not a scalar dB, into the closed loop. Update SUBSYSTEMS, the BOM and the housing.",
+   "effort": "M",
+   "confidence": "high (moment ratio, field values and saturation arithmetic computed; FEM needed for the final attenuation)",
+   "severity": "high"
+  },
+  {
+   "title": "Phase 2/4/9 'milestone closed' results run on the superseded barrel magnet with scalar reciprocity; on the hardware's Marble magnet Phase 2 and Phase 9 fail",
+   "repo": "nv-maser-twin",
+   "files": [
+    "twin:src/nv_maser/physics/phase4_validator.py:344-358",
+    "twin:src/nv_maser/physics/phase9_validator.py:290-315",
+    "twin:src/nv_maser/physics/depth_profile.py:140",
+    "twin:src/nv_maser/physics/depth_profile.py:183-189",
+    "twin:src/nv_maser/config.py:1135-1142",
+    "twin:src/nv_maser/physics/single_sided_magnet.py:632",
+    "twin:CHANGELOG.md:159-224",
+    "twin:docs/adr/ADR-033-3d-magnetostatics-dielectric-cavity-and-vector-reciprocity.md:22-24"
+   ],
+   "kind": "inconsistency",
+   "evidence": "Computed. With defaults (barrel magnet, spiral coil, use_vector_reciprocity = False): Phase 4 closed = True (max SNR 20.75) and Phase 9 closed = True (fat 20.3, muscle 3.3), the figures in the CHANGELOG. The same geometry with the physical B1-perpendicular-to-B0 projection gives SNR = 0.000 at every depth, as ADR-033 item 4 states. The default barrel also gives 147 / 104 / 59 / 34 mT at 5 / 10 / 15 / 20 mm against a target of 50 mT at 20 mm, and fails its own sweet-spot milestone. With the hardware design (magnet_type = 'marble'): Phase 9 closed = False (fat 3.62, muscle 0.66 against a threshold of 3.0); the sweet-spot milestone fails with 34,600 ppm over the specified 10 mm sphere against 500 ppm, and b0_pass is False only because line 632 compares the signed -45.1 mT with +50 mT. Phase 4 still passes (max SNR 4.5 at shallow depth). Computed in chk3.py and chk4.py.",
+   "fix": "Default the validators to the hardware profile (Marble plus vector reciprocity). Use the field magnitude in b0_pass. Add the real stack-up offset (housing wall, gradient plate, coil board) between magnet face and skin. Re-baseline the CHANGELOG and ADR-026 to 028 claims and mark Phase 2 and Phase 9 open. Add a test that barrel plus spiral under vector reciprocity yields zero, so a scalar default cannot return.",
+   "effort": "S-M",
+   "confidence": "high",
+   "severity": "high"
+  },
+  {
+   "title": "In the twin's own best signal chain the maser contributes 0.007 % of the SNR; the 'main signal advantage' in both READMEs is not supported",
+   "repo": "both",
+   "files": [
+    "twin:src/nv_maser/physics/snr_calculator.py:337-367",
+    "twin:src/nv_maser/physics/snr_calculator.py:392-409",
+    "twin:src/nv_maser/physics/up_conversion.py:497-516",
+    "twin:docs/RESULTS.md:136-147",
+    "twin:docs/research/handheld-maser-probe-architecture.md:642",
+    "twin:docs/research/handheld-maser-probe-architecture.md:715-736",
+    "twin:docs/research/portable-mri-design-review.md:201-203",
+    "twin:docs/research/four_papers_analysis.md:47",
+    "twin:README.md:21",
+    "hardware:README.md:33-34",
+    "hardware:docs/SUBSYSTEMS.md:42-43"
+   ],
+   "kind": "inconsistency",
+   "evidence": "Computed with compute_snr_budget (Marble magnet, muscle, 15 mm, 3 mm voxel, 256 averages, 64-echo CPMG, varactor up-converter): SNR 7.797 at T_sys 318.48 K, made of 300 K coil, 18.5 K varactor tank loss and 5 K / 680 from the maser; true_chain_advantage_db = +0.71 dB against a 1 dB-NF amplifier. Replacing the maser with the BOM's own TQP3M9037 (35 K) after the varactor gives 318.53 K, an SNR ratio of 0.99993. Removing both up-converter and maser and using a 0.5 dB-NF preamp at 2 MHz gives SNR 7.60; at 0.2 dB, 7.86, which is better than the full chain. The maser noise temperature assumed is 5 K 'from Wang 2024' (snr_calculator.py:347-348), while the same repo records Wang's measured 172 K and its own closed-loop end state 132 K; the designed cavities give 115 K (TiO2) and 33 K (SrTiO3) at 10 ppm by the same formula; the hardware target is under 10 K. The project's own design review already says 'only 10 %... this is concerning' and recommends a different value proposition. The linked architecture draft's SNR section is also wrong by about 1e4 in M0 (1.69e-8 A/m; the code and the textbook value at 50 mT are 1.55e-4 A/m) and then recovers with factors that are not SNR gains (coil Q 2x, ML denoising 3 to 5x, compressed sensing 2 to 3x). Computed in chk2.py.",
+   "fix": "Add a test-locked 'maser value-add' table to RESULTS: full chain, maser removed, direct preamp, each at 300 K, 200 K and 77 K coil temperature. Take the default maser noise temperature from compute_maser_noise_temperature for the active cavity. Correct section 8 of the architecture draft from the code. Restate the README claims. Then record an explicit ADR decision: the imaging path is coil plus conventional or varactor preamp, and the maser is a separate research track.",
+   "effort": "S",
+   "confidence": "high",
+   "severity": "high"
+  },
+  {
+   "title": "Closed-loop shimming as simulated cannot be built: sensors sit inside the cavity, the Hall part clips at 4.9 mT, the firmware loop is 19x slower than assumed, and the simulator cannot tell",
+   "repo": "both",
+   "files": [
+    "twin:src/nv_maser/physics/feedback.py:46-57",
+    "twin:src/nv_maser/physics/closed_loop.py:193-261",
+    "twin:src/nv_maser/physics/disturbance.py:220-229",
+    "twin:src/nv_maser/physics/disturbance.py:255-262",
+    "twin:config/default.yaml:68-76",
+    "hardware:firmware/shimming-controller/src/main.cpp:64-102",
+    "hardware:firmware/shimming-controller/src/main.cpp:144-152",
+    "hardware:firmware/shimming-controller/include/shim_config.h:8-15",
+    "hardware:pcb/shimming-controller/DESIGN.md:27-30",
+    "hardware:bom/electronics/shimming_controller_bom.csv:5",
+    "hardware:bom/electronics/shimming_controller_bom.csv:8"
+   ],
+   "kind": "inconsistency",
+   "evidence": "The twin places 16 sensors on a +/-2.4 mm grid (1.6 mm pitch) in the diamond plane, with 100 nT noise at 1 kHz. The hardware uses 16 MLX90393 in 3x3 mm packages, which cannot sit at 1.6 mm pitch, and that plane is inside the dielectric puck and copper can. The firmware scales raw counts by 0.15 uT/LSB, so a signed 16-bit word spans +/-4.9 mT and a 50 mT field clips; any range that holds 50 mT needs at least 1.5 uT/LSB, 15x the simulated noise. Each sensor is read after delayMicroseconds(1200), 16 in series, so one loop takes at least 19.2 ms against CONTROL_PERIOD_US = 1000. The error term subtracts NOMINAL_B0 from an absolute Hall reading, which needs about 10 ppm absolute accuracy. The drivers (OPA548 on +/-12 V) and BOM assume 5 ohm / 100 uH coils; the wound coils are 0.32 ohm, so about 11.6 W drops in each op-amp at 1 A. The twin cannot evaluate any of this. Running its stress test at the firmware's 19.2 ms period gives 99.0 % 'masing' against 89.0 % at 1 kHz, because transient spawn probability uses a fixed dt_approx = 1e-3 per call (19x fewer transients at the slower rate), the field is scored at the same instant it is sensed, and hum and DC drift are spatially uniform so they never change the standard-deviation metric. Raising sensor noise 15x changes nothing (89.0 %). Computed in chk18.py.",
+   "fix": "Twin: a sensor model with explicit geometry (ring on the bore liner outside the can), range, LSB, noise against conversion time and per-sensor latency; a harmonic-extrapolation estimator; zero-order-hold scoring between updates; Poisson transients drawn as event times; spatially structured hum. Also evaluate the sensor that is physically at the diamond, namely ODMR linewidth or maser output (odmr_simulator.py exists), with extremum-seeking shimming. Hardware: choose the sensing strategy from that study; set rails and driver topology for 0.32 ohm; trigger conversions in parallel.",
+   "effort": "M-L",
+   "confidence": "high (arithmetic from firmware and twin sources; MLX90393 noise not rechecked against the datasheet)",
+   "severity": "high"
+  },
+  {
+   "title": "Diamond crystal cut and pump path do not match the field geometry",
+   "repo": "both",
+   "files": [
+    "hardware:docs/research/diamond-and-cavity-sourcing.md:14-15",
+    "hardware:docs/SUBSYSTEMS.md:139",
+    "hardware:cad/cavity/cavity_1470mhz_tio2.scad:19-21",
+    "hardware:cad/cavity/cavity_1470mhz_tio2.scad:28-34",
+    "hardware:cad/cavity/generate_cavity_cad.py:14",
+    "hardware:cad/cavity/generate_cavity_cad.py:79-84",
+    "twin:src/nv_maser/config.py:326-336",
+    "twin:src/nv_maser/config.py:465-472",
+    "twin:config/default.yaml:55-57"
+   ],
+   "kind": "inconsistency",
+   "evidence": "The Halbach field is transverse (x); the cavity axis and the plate normal are z ('thickness along the cavity axis'), so B0 lies in the plate plane. A {100} plate has its <111> axes 35.3 degrees out of plane and a {111} plate 19.5 degrees out of plane; only a {110} plate has <111> in plane. The sourcing note recommends {100} or {111} and says {111} aligns 'directly', which is true only for B0 along the normal, where the TE01-delta magnetic field would be parallel to the NV axis and not couple. The twin assumes perfect alignment (orientation_fraction 0.25). Pump: the twin absorbs along the 0.5 mm thickness with a 1.5 mm waist on the 3x3 mm face, which is an axial beam. The CAD provides radial 2.4 mm ports at the midplane and the puck has no radial hole, so the beam crosses 13 mm of TiO2 (index about 2.7, roughly 20 % Fresnel loss per face; a sintered ceramic is opaque) and meets the 0.5 mm edge. The geometric overlap of a 1.5 mm-waist beam with a 0.5 mm slab is erf(0.236) = 26 %, and at 10 ppm the absorbance along 3 mm is about 16, so only the first 0.3 mm or so is pumped. The generator docstring says a 3.2 mm bore; the code drills 4.4 mm.",
+   "fix": "Specify a {110} plate, or a 35.3 degree wedge mount for a {100} plate, and model misalignment in the twin (transverse-field mixing matters most near the anti-crossings). Move the optical port to the end-cap axis, where the TE01-delta electric field and wall current vanish, with the beam along z as the twin assumes; or add a radial bore and model it. Add pump overlap and Fresnel terms to optical_pump.py.",
+   "effort": "M",
+   "confidence": "high on the crystal geometry; medium on the optical loss numbers",
+   "severity": "medium"
+  },
+  {
+   "title": "Coil-free 'direct NV readout' assumes the diamond is 15 mm from the voxel and a 2 mT readout field; in the hardware it is about 100 mm away, inside the mu-metal can, beside a permanent 45 mT magnet",
+   "repo": "both",
+   "files": [
+    "twin:src/nv_maser/physics/direct_nv_readout.py:202-234",
+    "twin:src/nv_maser/physics/direct_nv_readout.py:271-290",
+    "twin:docs/RESULTS.md:169-178",
+    "twin:docs/adr/ADR-034-breakthrough-quantum-matched-mri-and-superradiant-twin.md:29-31",
+    "hardware:docs/SUBSYSTEMS.md:82",
+    "hardware:assembly/phase1-maser-assembly.md:59-61",
+    "hardware:cad/cavity/README.md:14"
+   ],
+   "kind": "physics-error",
+   "evidence": "b_sig = mu0*m/(2*pi*d^3) with d = depth_mm (15 mm): the voxel-to-coil distance is reused as the voxel-to-diamond distance (lines 233-234). In the housing the diamond is at least 15 mm plus the 43 mm magnet plus 35 to 50 mm, about 90 to 110 mm from the voxel, so the field there is (100/15)^3, about 300x or 50 dB, smaller, before the 1 mm mu-metal can whose purpose is to attenuate external fields. The comparison coil keeps d = 15 mm. The default readout field of 2 mT (85 kHz), used in assembly step 4.4, cannot be set because the Marble magnet is a 45 mT permanent magnet. The 0.35 T pre-polarising pulse at 15 mm depth needs about 2e4 ampere-turns, of order 10 kW in a 6 cm coil, against a total budget under 100 W.",
+   "fix": "Add an explicit sensor position and a shield transfer function to evaluate_direct_nv_vs_coil. If the result is the expected deficit of about 50 dB, mark Track 4 as not applicable to this housing and remove the slotted-silver cavity variant and assembly step 4.4 from the build path, or redesign with the diamond at the probe face, which conflicts with the Halbach and cavity.",
+   "effort": "S",
+   "confidence": "high",
+   "severity": "medium"
+  },
+  {
+   "title": "Superseded numbers remain in hardware build docs, BOMs, CAD notes, AGENTS.md and the twin changelog",
+   "repo": "both",
+   "files": [
+    "hardware:docs/plans/phase0-1-build-plan.md:19-24",
+    "hardware:docs/plans/phase0-1-build-plan.md:58",
+    "hardware:docs/plans/phase0-1-build-plan.md:66-75",
+    "hardware:docs/plans/phase0-1-build-plan.md:86-89",
+    "hardware:assembly/phase1-maser-assembly.md:12-13",
+    "hardware:assembly/phase1-maser-assembly.md:26-31",
+    "hardware:cad/maser-halbach/README.md:11-15",
+    "hardware:cad/cavity/README.md:12-13",
+    "hardware:calibration/README.md:10-24",
+    "hardware:calibration/FORMAT.md:115-129",
+    "hardware:bom/mechanical/maser_halbach_bom.csv:4-9",
+    "hardware:AGENTS.md:36",
+    "hardware:AGENTS.md:86-87",
+    "hardware:AGENTS.md:104-109",
+    "twin:CHANGELOG.md:7-28",
+    "twin:docs/ARCHITECTURE.md:277-303",
+    "twin:pyproject.toml:3"
+   ],
+   "kind": "docs",
+   "evidence": "Hardware still carries 98 % / 36 % / 97.0 % / 0.354 mT/A / 16 mW / 49.96 mT / 3.63 uT / 15.5 mm, where the twin now gives 76 / 20 / 89 / 0.274 / 18 / 49.99 / 3.11 / 16.5. Phase-1 steps still give an R 7/15 mm jig and 5 ohm / 100 uH / 6 mm coils. The plan says 'TE011 OFHC copper cylinder, Q0 >= 10,000' and gates on 'Q_L >= 10,000' against TE01-delta pucks at 6,947/4,632 and 3,175/2,117; '-69.5 dBm' against -67.7 dBm. The cavity README attributes C = 5.54 at 10 ppm and '3.58 to 17.33' to SrTiO3 (twin: 15.63; 5.54 is TiO2). The calibration README compares measurements with the 2D 7 mm-bore reference, and FORMAT.md with a flat field, since SimConfig() has the Halbach disabled. 'Uniformity ppm' is peak-to-peak over a 3 mm circle in the calibration API but a standard deviation over a 6 mm square in the masing limit, and the diamond is 3x3 mm, so 'under 100 ppm' and 'under 227 ppm' are not comparable; the primary 3D reference map (1,646 ppm p-p) fails FORMAT.md's own 'under 1,000 ppm bare' target. The BOM resonator line is sapphire; the jig is 52 mm in one place and 54 mm in another, for a 54 mm ID can. AGENTS.md has a 500 mA coil limit (design is 1 A), FreeCAD/Fusion (actual OpenSCAD), a cad/halbach path, MCU still to be decided, ONNX Runtime Micro, and phases 0 to 8 (README has 0 to 9). Twin: the CHANGELOG has no entry for ADR-033/034 and still states that an 8-segment magnet cannot be shimmed and 62 to 82 %; the ARCHITECTURE config tree omits calibration and names fields that do not exist; pyproject says 0.1.0, the changelog 0.7.0 and the API 1.0.0. SUBSYSTEMS targets contradict each other (Q-boost of 100,000 or more implies 14.7 kHz bandwidth against a 50 kHz target; sweet spot under 500 ppm against a built-in gradient of 5 to 15 T/m).",
+   "fix": "Generate every table from the exported spec proposed in the canonical-config finding and delete hand-typed numbers. Adopt one uniformity definition (standard deviation over the diamond footprint, with peak-to-peak for information). Cut a release and write the ADR-033/034 changelog entry. Rewrite AGENTS.md from the README.",
+   "effort": "S-M",
+   "confidence": "high",
+   "severity": "medium"
+  }
+ ],
+ "new_capabilities": [
+  "Operating-point solver that settles 'can it mase' in software: a signed NV level and optical-pumping model (3-level ground state at arbitrary field angle plus optical-cycle rates) feeding one unified threshold that includes spin-cavity detuning, a density-dependent linewidth (P1, NV-NV, 13C) and the correct S=1 matrix element, coupled to the TE01-delta cavity solver (with bore perturbation and dielectric temperature coefficient). Output: maps of threshold margin over B0, NV and N density, cavity material and Q, pump power and misalignment. Validate against Breeze 2018 (430 mT, 9.2 GHz) and the absorbing regime below 102.4 mT. First deliverable is the above-anti-crossing 154.86 mT redesign: magnet re-optimisation in the same 38 mm bore, bounded power-aware shim yield, and required coil authority.",
+  "Stay-masing co-simulation: one closed loop that combines thermal drift (magnet at 1.68 MHz per degree C at 50 mT, dielectric frequency drift, pump and coil heat through the existing two-node thermal ODE), a constrained shim that holds both homogeneity and mean field (frequency lock), zero-order-hold timing with event-time disturbances, and realistic sensing options compared head to head: a Hall ring outside the copper can with harmonic extrapolation against ODMR-linewidth or maser-output extremum seeking using the existing odmr_simulator. Stray field and shielding come from saturation-aware FEM maps of the real Marble magnet and can, not a scalar dB. Output: fraction of time above threshold through warm-up and a scan, and the sensor, actuator and thermal specs that follow.",
+  "Twin-to-hardware contract with an honest imaging budget: a hardware profile YAML wired through SimConfig and FieldEnvironment; an `export-hardware` command that writes spec.json, the firmware shim matrix header and CAD parameters consumed by the hardware generator scripts; a drift check that fails when CAD headers, firmware constants, BOM notes or README tables diverge from the spec; calibration format v2 with vector field, per-coil influence maps and sensor positions. On top of it, a test-locked report of SNR at depth for the full chain, the chain with the maser removed and a direct preamp, plus Phase 2/4/9 validators run on the Marble magnet with the real stack-up offsets, so README claims are generated rather than typed."
+ ]
+}

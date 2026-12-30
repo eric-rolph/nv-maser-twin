@@ -1,0 +1,9 @@
+kind: module
+target: src/nv_maser/physics/nv_spin.py
+package: twin-control-shell
+wave: 11
+disposition: replace
+note: >-
+  Wrong level order; registered as legacy while the old control stack calls it. Its
+  successor maser/levels.py exists from wave 3 (twin-maser-core); the file is deleted with
+  the old control stack in wave 11.

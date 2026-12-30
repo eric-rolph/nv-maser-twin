@@ -1,0 +1,8 @@
+kind: module
+target: src/nv_maser/physics/gain_bandwidth_match.py
+package: twin-maser-core
+wave: 3
+disposition: replace
+note: >-
+  Replaced by maser/amplifier.py: the exact reflection amplifier with gain narrowing and a
+  regime guard.

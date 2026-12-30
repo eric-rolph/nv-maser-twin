@@ -1,0 +1,522 @@
+{
+ "script": "studies/design_basis/system/s4_partition/run.py",
+ "V_checks": [
+  {
+   "check": "RG400 loss at 100 MHz: smooth-conductor formula against the data sheet",
+   "model": 0.09605816402374294,
+   "reference": 0.1444,
+   "ratio": 0.6652227425466962,
+   "note": "the formula omits stranding and braid factors; the data-sheet value scaled by sqrt(f) is used below"
+  },
+  {
+   "check": "AWG 18 copper wire resistance (handbook 20.95 mOhm/m)",
+   "model": 20.885200662083435,
+   "reference": 20.95,
+   "ratio": 0.996906952844078
+  },
+  {
+   "check": "twisted pair, 1.02 mm wire at 2.0 mm centres: L' = (mu0/pi) acosh(D/d)",
+   "model": 0.5157846139303027,
+   "reference": 0.5450311338010299,
+   "ratio": 0.946339726197359,
+   "note": "reference: wide-spacing form (mu0/pi) ln(2D/d) in uH/m; the two agree as D/d grows"
+  }
+ ],
+ "H_head": {
+  "mass": {
+   "items": [
+    {
+     "item": "imaging magnet, 48 cubes x 15.37 g",
+     "mass_g": 737.76,
+     "tag": "L",
+     "note": "K&J B888-N52 page: 15.37 g each"
+    },
+    {
+     "item": "magnet tray and lid, slotted aluminium 2 mm",
+     "mass_g": 115.77070799999998,
+     "tag": "E",
+     "note": "shell volume 42.9 cm3; glass-filled PEEK would be 64 g"
+    },
+    {
+     "item": "joint insulation, glue",
+     "mass_g": 6.0,
+     "tag": "E",
+     "note": "0.1 mm polyimide between cubes"
+    },
+    {
+     "item": "RF coil, 5 turns of 1 mm copper",
+     "mass_g": 2.977906387918686,
+     "tag": "M",
+     "note": "wire length 424 mm"
+    },
+    {
+     "item": "coil former, alumina disc 44 x 5 mm",
+     "mass_g": 29.650351464580467,
+     "tag": "E",
+     "note": "thermal path of s5; filled epoxy would be 15 g"
+    },
+    {
+     "item": "electrostatic screen and cover insert",
+     "mass_g": 6.0,
+     "tag": "E",
+     "note": "slotted 35 um copper on polyimide, 0.7 mm cover"
+    },
+    {
+     "item": "RF shield and gradient board, 82 x 106 x 1.0 mm, 2 oz copper",
+     "mass_g": 26.9591072,
+     "tag": "E",
+     "note": "FR-4 plus copper"
+    },
+    {
+     "item": "front-end board with screen can (tuning bank, switches, preamplifier)",
+     "mass_g": 35.0,
+     "tag": "E",
+     "note": "60 x 45 mm, non-magnetic parts"
+    },
+    {
+     "item": "housing, polycarbonate 2.5 mm, box 118 x 100 x 38 mm and grip",
+     "mass_g": 148.22266957327747,
+     "tag": "E",
+     "note": "shell volumes x 1.2 g/cm3"
+    },
+    {
+     "item": "fasteners, inserts (brass, titanium, nylon)",
+     "mass_g": 25.0,
+     "tag": "E",
+     "note": ""
+    },
+    {
+     "item": "strain relief, connector, wiring, sensors, reference coil",
+     "mass_g": 50.0,
+     "tag": "E",
+     "note": ""
+    },
+    {
+     "item": "tether carried by the hand, 0.4 m",
+     "mass_g": 119.68,
+     "tag": "E",
+     "note": "cable 299 g/m"
+    }
+   ],
+   "total_g": 1303.0207426257766,
+   "limit_g": 1400.0,
+   "limit_source": "imaging memo D3 (L there: 1.4 kg one-handed tool guideline)"
+  },
+  "power": {
+   "items": [
+    {
+     "item": "RF coil and tank, average (limit IMG-020)",
+     "power_W": 1.0,
+     "tag": "M",
+     "note": "imaging memo; protocols 0.09 to 2.5 W"
+    },
+    {
+     "item": "tuning-bank and switch diodes, bias and RF loss",
+     "power_W": 0.35,
+     "tag": "E",
+     "note": "8 branches, 50 mA each at 0.9 V, half of them on; drivers in the base unit"
+    },
+    {
+     "item": "preamplifier and line driver",
+     "power_W": 0.3,
+     "tag": "E",
+     "note": "JFET cascode and one op-amp from +-5 V"
+    },
+    {
+     "item": "gradient board, average",
+     "power_W": 0.1,
+     "tag": "M",
+     "note": "imaging memo: below 0.1 W"
+    },
+    {
+     "item": "sensors, identification memory, indicator",
+     "power_W": 0.05,
+     "tag": "E",
+     "note": ""
+    }
+   ],
+   "total_W": 1.8,
+   "housing_W_per_K": 0.2939625945075812,
+   "mean_surface_rise_K": 6.123228035237587,
+   "power_for_16K_mean_rise_W": 4.7034015121212995,
+   "face_limit_coil_power_W": {
+    "on tissue, polycarbonate former": {
+     "41C": 0.465568519034565,
+     "43C": 0.6879585331613558
+    },
+    "on tissue, alumina former": {
+     "41C": 0.9273231346454611,
+     "43C": 1.4021553177426889
+    },
+    "free air, polycarbonate former": {
+     "41C": 0.6048582201749876,
+     "43C": 0.7005006591195987
+    },
+    "free air, alumina former": {
+     "41C": 1.3965942801528408,
+     "43C": 1.6179873751017568
+    },
+    "on tissue, cast former 1 W/m/K": {
+     "41C": 0.6913527932074239,
+     "43C": 1.0379855817649064
+    },
+    "on tissue, cast former 2 W/m/K": {
+     "41C": 0.7753976815366307,
+     "43C": 1.1686068002250172
+    },
+    "on tissue, cast former 3 W/m/K": {
+     "41C": 0.8144314699003281,
+     "43C": 1.2290655758164506
+    }
+   }
+  },
+  "volume": {
+   "box_mm": [
+    118,
+    100,
+    38
+   ],
+   "grip_mm": "34 diameter x 110",
+   "volume_L": 0.5482712304576196
+  }
+ },
+ "B_base": {
+  "items": [
+   {
+    "item": "console: Red Pitaya SDRlab 122-16 with MaRCoS",
+    "mass_kg": 0.25,
+    "avg_W": 6.0,
+    "peak_W": 10.0,
+    "tag": "L/E",
+    "note": "board per receive memo (L); power E (5 V, 2 A supply)"
+   },
+   {
+    "item": "RF power amplifier, 30 W linear with blanking (LZY-22+ class)",
+    "mass_kg": 2.0,
+    "avg_W": 15.0,
+    "peak_W": 110.0,
+    "tag": "L/E",
+    "note": "30 W, blanking (L vendor page); mass and supply power E (class A/AB at 24 V, gated)"
+   },
+   {
+    "item": "gradient amplifier, 4 x +-10 A linear (GPA-FHDO class), two channels used",
+    "mass_kg": 1.2,
+    "avg_W": 10.0,
+    "peak_W": 260.0,
+    "tag": "L/E",
+    "note": "+-10 A per channel (L repository); 8 A x 16 V x 2 at the peak"
+   },
+   {
+    "item": "drivers for the tuning-bank and switch diodes",
+    "mass_kg": 0.1,
+    "avg_W": 2.0,
+    "peak_W": 5.0,
+    "tag": "E",
+    "note": ""
+   },
+   {
+    "item": "linear regulators for the head, interface logic",
+    "mass_kg": 0.2,
+    "avg_W": 2.0,
+    "peak_W": 3.0,
+    "tag": "E",
+    "note": ""
+   },
+   {
+    "item": "medical-grade AC-DC supplies 24 V and +-15 V, 300 W, losses",
+    "mass_kg": 1.5,
+    "avg_W": 6.0,
+    "peak_W": 40.0,
+    "tag": "E",
+    "note": "88 to 90 % efficiency"
+   },
+   {
+    "item": "fan, mains inlet and filter, isolation of data lines",
+    "mass_kg": 0.4,
+    "avg_W": 2.0,
+    "peak_W": 2.0,
+    "tag": "E",
+    "note": ""
+   },
+   {
+    "item": "aluminium enclosure 300 x 250 x 120 mm, head holster",
+    "mass_kg": 2.2,
+    "avg_W": 0.0,
+    "peak_W": 0.0,
+    "tag": "E",
+    "note": "2 mm sheet"
+   }
+  ],
+  "mass_kg": 7.8500000000000005,
+  "avg_W": 43.0,
+  "peak_W": 430.0,
+  "volume_L": 9.0,
+  "battery_hours_per_100_Wh": 2.232142857142857
+ },
+ "M_maser_module": {
+  "items": [
+   {
+    "item": "magnet XA, 60 Sm2Co17 bars",
+    "mass_kg": 0.878,
+    "avg_W": 0.0,
+    "tag": "M",
+    "note": "magnet memo; reproduced in s6"
+   },
+   {
+    "item": "magnet jig, slotted aluminium, and cradle",
+    "mass_kg": 0.45,
+    "avg_W": 0.0,
+    "tag": "E",
+    "note": ""
+   },
+   {
+    "item": "shim tray, coil former, eight shim modes",
+    "mass_kg": 0.05,
+    "avg_W": 0.08,
+    "tag": "M",
+    "note": "magnet memo: 0.08 W typical, 0.41 W at the limit"
+   },
+   {
+    "item": "lock coil pair, 2 x 150 turns",
+    "mass_kg": 0.48,
+    "avg_W": 0.1,
+    "tag": "M",
+    "note": "magnet memo: 0.38 kg copper; 85 mW at 0.3 mT, 0.95 W at 1 mT"
+   },
+   {
+    "item": "resonator can and end plates, copper",
+    "mass_kg": 0.02887224179613935,
+    "avg_W": 0.0,
+    "tag": "M",
+    "note": "from the XF dimensions"
+   },
+   {
+    "item": "two heat stems 20/14 mm x 34 mm",
+    "mass_kg": 0.09740168730448566,
+    "avg_W": 0.0,
+    "tag": "M",
+    "note": "s3"
+   },
+   {
+    "item": "two finned sinks with fans",
+    "mass_kg": 0.3,
+    "avg_W": 2.0,
+    "tag": "E",
+    "note": "1.5 K/W class each"
+   },
+   {
+    "item": "steel can 1.5 mm, 140 mm inside diameter x 120 mm",
+    "mass_kg": 1.006355760232471,
+    "avg_W": 0.0,
+    "tag": "M",
+    "note": "geometry of MM-23"
+   },
+   {
+    "item": "two pump heads 520 nm, 1.5 W, with drivers and coolers",
+    "mass_kg": 0.7,
+    "avg_W": 39.0,
+    "tag": "L",
+    "note": "Lasertack LAB-520-1500: 200 g, heat load 18 W each (plus 1.5 W of light)"
+   },
+   {
+    "item": "pump light absorbed in the module (already counted in the heads)",
+    "mass_kg": 0.0,
+    "avg_W": 0.0,
+    "tag": "M",
+    "note": "s2: 2.10 W absorbed at full power"
+   },
+   {
+    "item": "beam tubes, lenses, dichroics, photodiodes",
+    "mass_kg": 0.6,
+    "avg_W": 0.2,
+    "tag": "E",
+    "note": "25 mm lens-tube parts"
+   },
+   {
+    "item": "shim and lock driver board with microcontroller board",
+    "mass_kg": 0.35,
+    "avg_W": 6.0,
+    "tag": "E",
+    "note": "nine channels from +-5 V, class AB, plus the processor board"
+   },
+   {
+    "item": "microwave chain: synthesiser, amplifier, circulator, mixer",
+    "mass_kg": 0.9,
+    "avg_W": 12.0,
+    "tag": "L/E",
+    "note": "items verified on vendor pages; power E"
+   },
+   {
+    "item": "second digitiser for the comparison path",
+    "mass_kg": 0.25,
+    "avg_W": 6.0,
+    "tag": "L/E",
+    "note": "same board as the console"
+   },
+   {
+    "item": "supply 24 V 150 W, losses; fans",
+    "mass_kg": 0.9,
+    "avg_W": 9.0,
+    "tag": "E",
+    "note": ""
+   },
+   {
+    "item": "base plate 300 x 450 x 12.7 mm aluminium and light-tight cover",
+    "mass_kg": 5.3,
+    "avg_W": 0.0,
+    "tag": "E",
+    "note": "4.6 kg plate, 0.7 kg cover"
+   }
+  ],
+  "mass_kg": 12.290629689333096,
+  "avg_W": 74.38,
+  "volume_L": 24.3,
+  "air_flow_for_5K_rise_m3_per_h": 45.158613711105495
+ },
+ "C_tether": {
+  "length_m": 2.0,
+  "conductors": [
+   {
+    "line": "coax RG400 (non-magnetic: silver-plated copper), transmit",
+    "loss_dB": 0.0590452994911534,
+    "power_lost_fraction": 0.013503678772489813,
+    "tag": "L/M"
+   },
+   {
+    "line": "coax RG400 (non-magnetic: silver-plated copper), receive, after the preamplifier",
+    "loss_dB": 0.0590452994911534,
+    "power_lost_fraction": 0.013503678772489813,
+    "tag": "L/M"
+   },
+   {
+    "line": "coax RG400 (non-magnetic: silver-plated copper), interference reference",
+    "loss_dB": 0.0590452994911534,
+    "power_lost_fraction": 0.013503678772489813,
+    "tag": "L/M"
+   }
+  ],
+  "coax_note": "RG316 has a silver-plated copper-clad STEEL centre conductor (L, Pasternack data sheet) and must not be used at the head; RG400: 1,900 V, 0.07 kg/m, 4.95 mm (L)",
+  "transmit": {
+   "peak_power_W": 100.0,
+   "peak_voltage_V": 100.0,
+   "rms_current_A": 1.4142135623730951,
+   "average_loss_in_cable_W": 0.04051103631746944
+  },
+  "receive_if_preamp_in_base_added_K": 4.106557261872101,
+  "receive_note": "the loss is harmless behind the preamplifier; ahead of it the cable would also detune the high-impedance noise match (RX-003, RX-005)",
+  "gradient_pairs_AWG18": {
+   "Gx": {
+    "cable_resistance_mOhm": 83.54080264833374,
+    "cable_inductance_uH": 1.0315692278606055,
+    "voltage_at_8A_30us_edge_V": 11.023411548616163,
+    "driver_limit_V": 20.0,
+    "peak_loss_in_cable_W": 5.346611369493359,
+    "average_loss_in_cable_mW": 4.455509474577799
+   },
+   "Gy": {
+    "cable_resistance_mOhm": 83.54080264833374,
+    "cable_inductance_uH": 1.0315692278606055,
+    "voltage_at_8A_30us_edge_V": 15.316744881949496,
+    "driver_limit_V": 20.0,
+    "peak_loss_in_cable_W": 5.346611369493359,
+    "average_loss_in_cable_mW": 4.455509474577799
+   }
+  },
+  "bias_lines": {
+   "count": 10,
+   "wire": "AWG 26",
+   "resistance_ohm_loop": 0.5340581050314233,
+   "drop_at_100mA_V": 0.053405810503142324
+  },
+  "supply_lines": {
+   "rails": "+5 V, -5 V, 0 V analogue",
+   "current_mA": 40,
+   "drop_mV": 13.418894792495312
+  },
+  "mass_g_per_m": 299.2,
+  "outer_diameter_mm_estimate": 13.0,
+  "ferrite_rule": "common-mode chokes on the tether sit at least 0.3 m from the head (ferrite is magnetic); none inside the head"
+ },
+ "X_maser_in_head": {
+  "mass_added_g": {
+   "magnet XA": 878.0,
+   "jig and cradle": 300.0,
+   "resonator, stems, sinks": 350.0,
+   "lock coils": 480.0,
+   "shield that does not saturate (magnet memo: 4 mm steel + 1 mm mu-metal)": 1630.0
+  },
+  "mass_added_total_g": 3638.0,
+  "head_mass_with_maser_g": 4941.020742625777,
+  "factor_over_limit": 3.5293005304469833,
+  "heat_added_W": {
+   "pump light absorbed and scattered (fibre-fed, lasers stay in the base)": 2.3327588619463273,
+   "lock and shim coils (typical)": 0.2
+  },
+  "heat_added_total_W_fibre_fed": 2.5327588619463275,
+  "heat_added_total_W_lasers_in_head": 38.53275886194633,
+  "mean_surface_rise_K_fibre_fed": 14.73915029632992,
+  "mean_surface_rise_K_lasers_in_head": 137.20371100108164,
+  "plate_field_at_the_old_bay": {
+   "72 mm behind the face plane": {
+    "B_mT": 26.197001414507756,
+    "gradient_T_per_m": 0.8308319927985176,
+    "rms_over_2mm_uT": 479.68107469357744
+   },
+   "83 mm behind the face plane": {
+    "B_mT": 18.669974121288227,
+    "gradient_T_per_m": 0.5569151231739865,
+    "rms_over_2mm_uT": 321.5350962802747
+   },
+   "106 mm behind the face plane": {
+    "B_mT": 9.863737577890719,
+    "gradient_T_per_m": 0.25355880808372416,
+    "rms_over_2mm_uT": 146.39224610253882
+   }
+  },
+  "limit_rms_uT": 10.0,
+  "earth_field_swing_on_reorientation_uT": 100.0,
+  "stray_at_base": {
+   "0.3 m": {
+    "largest_B_uT": 842.5100718676881,
+    "swing_in_can_uT": 56.16733812451254
+   },
+   "0.5 m": {
+    "largest_B_uT": 181.71291189380557,
+    "swing_in_can_uT": 12.114194126253704
+   },
+   "0.75 m": {
+    "largest_B_uT": 53.810581884811015,
+    "swing_in_can_uT": 3.587372125654068
+   },
+   "1.0 m": {
+    "largest_B_uT": 22.696605145128114,
+    "swing_in_can_uT": 1.5131070096752075
+   },
+   "1.5 m": {
+    "largest_B_uT": 6.723893095790943,
+    "swing_in_can_uT": 0.4482595397193962
+   },
+   "2.0 m": {
+    "largest_B_uT": 2.836488675854017,
+    "swing_in_can_uT": 0.18909924505693446
+   },
+   "3.0 m": {
+    "largest_B_uT": 0.8404083579382894,
+    "swing_in_can_uT": 0.05602722386255263
+   }
+  },
+  "snr_gain_available": "at most 2.0 % with a perfect amplifier (receive memo, theorem); 0.44 K of 330 K with the measured 231 K maser"
+ },
+ "summary": {
+  "head_kg": 1.3030207426257767,
+  "head_W": 1.8,
+  "base_kg": 7.8500000000000005,
+  "base_avg_W": 43.0,
+  "base_peak_W": 430.0,
+  "maser_module_kg": 12.290629689333096,
+  "maser_module_avg_W": 74.38,
+  "imaging_system_avg_W": 44.8,
+  "all_units_avg_W": 119.17999999999999
+ },
+ "runtime_s": 0.20746850967407227
+}

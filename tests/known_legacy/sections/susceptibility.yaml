@@ -1,0 +1,11 @@
+kind: section
+target: susceptibility
+package: twin-control-shell
+wave: 11
+disposition: retire
+software_only: false
+note: >-
+  Susceptibility table of the old depth-profile model. Orphaned: its only user, the
+  susceptibility adapter, was deleted with the imaging stack (twin-imaging-core, wave 2).
+  The section itself stays, orphaned once its module is gone, until twin-control-shell
+  removes the legacy sections in wave 11.

@@ -1,0 +1,459 @@
+{
+ "script": "studies/design_basis/_verify_basis_maser/b1_chain/run.py",
+ "inputs": {
+  "f_Hz": 9800000000.0,
+  "nv_minus_ppm": 2.3,
+  "t2star_us": 0.5,
+  "utilisation": 0.25,
+  "diamond_K": 320.0,
+  "eta_mount_C": 0.0828,
+  "mode_volume_mm3": 67.93,
+  "diamond_volume_exact_mm3": 6.011952328883738,
+  "diamond_volume_basis_mm3": 6.05
+ },
+ "A_spin_density": {
+  "carbon_atoms_per_m3": 1.762369891882441e+29,
+  "carbon_atoms_per_m3_used_by_the_panel": 1.76e+29,
+  "nv_minus_per_m3": 4.053450751329613e+23,
+  "aligned_class_per_m3": 1.0133626878324033e+23,
+  "aligned_nv_in_the_exact_diamond_volume": 609228817111790.2,
+  "aligned_nv_in_6p05_mm3": 613084426138604.0
+ },
+ "B_T1": {
+  "coefficients": "A2 = 2.1(6)e3 /s, Delta = 73(4) meV, A3 = 2.2(5)e-11 /K^5/s (Jarmola 2012, read); constant term 0.06 /s as in the gain-medium memo (negligible)",
+  "T1_ms": {
+   "295": 5.707171685839073,
+   "300": 5.373614533401218,
+   "314": 4.569126435744989,
+   "320": 4.273606529641472,
+   "330": 3.834970466861423,
+   "350": 3.1202655280862324,
+   "400": 1.951225048900827
+  },
+  "T1_at_320K_band_from_coefficient_errors_ms": [
+   3.0163956613827456,
+   6.450804993396793
+  ],
+  "basis_T1_at_320K_ms": "4.3 ms or more (REQ-GMD-010)"
+ },
+ "C_inversion": {
+  "rate_sets_per_us": {
+   "central_from_Robledo_table": {
+    "kr0": 64.85671191553544,
+    "kr1": 65.31204644412192,
+    "k0": 10.558069381598795,
+    "k1": 79.82583454281568,
+    "s0": 3.042774665483386,
+    "s1": 1.3229455067319071
+   },
+   "conservative": {
+    "kr0": 65.9,
+    "kr1": 65.9,
+    "k0": 7.9,
+    "k1": 53.3,
+    "s0": 1.0,
+    "s1": 0.7
+   }
+  },
+  "branching_e_plus_e_minus": {
+   "central": [
+    0.29418604651162794,
+    0.03255813953488373
+   ],
+   "conservative": [
+    0.18631152125279643,
+    0.031221770551038835
+   ]
+  },
+  "saturated_inversion": {
+   "central": 0.7281553398058251,
+   "conservative": 0.6234636965116572
+  },
+  "at_320K": {
+   "central_1000_per_s": {
+    "inversion": 0.4409456212586157,
+    "closed_form": 0.44097311725553134,
+    "rel_diff": -6.235300030710267e-05,
+    "pair_polarisation": 0.5419639169373554,
+    "p0": 0.6272762965056414,
+    "p_minus": 0.1863306752470257,
+    "p_plus": 0.1863306752470257,
+    "excited_plus_singlet": 6.235300030717718e-05
+   },
+   "central_1660_per_s": {
+    "inversion": 0.5229299151306632,
+    "closed_form": 0.5229809266960189,
+    "rel_diff": -9.754001102479926e-05,
+    "pair_polarisation": 0.6218607376246291,
+    "p0": 0.6819207634167672,
+    "p_minus": 0.15899084828610402,
+    "p_plus": 0.15899084828610402,
+    "excited_plus_singlet": 9.754001102485146e-05
+   },
+   "central_3000_per_s": {
+    "inversion": 0.5981799787878336,
+    "closed_form": 0.5982795157069504,
+    "rel_diff": -0.00016637193235535808,
+    "pair_polarisation": 0.6907796240823246,
+    "p0": 0.7320645285477705,
+    "p_minus": 0.1338845497599369,
+    "p_plus": 0.1338845497599369,
+    "excited_plus_singlet": 0.00016637193235574644
+   },
+   "conservative_1000_per_s": {
+    "inversion": 0.2585596157712494,
+    "closed_form": 0.25859210238221364,
+    "rel_diff": -0.00012562878241428876,
+    "pair_polarisation": 0.343477826885343,
+    "p0": 0.5056645342533616,
+    "p_minus": 0.24710491848211216,
+    "p_plus": 0.24710491848211213,
+    "excited_plus_singlet": 0.00012562878241414579
+   },
+   "conservative_1660_per_s": {
+    "inversion": 0.33694191053502764,
+    "closed_form": 0.33700819383888175,
+    "rel_diff": -0.0001966815794567367,
+    "pair_polarisation": 0.4326149066066762,
+    "p0": 0.557895713163533,
+    "p_minus": 0.2209538026285054,
+    "p_plus": 0.22095380262850536,
+    "excited_plus_singlet": 0.0001966815794564389
+   },
+   "conservative_3000_per_s": {
+    "inversion": 0.42388887770236655,
+    "closed_form": 0.4240295042656985,
+    "rel_diff": -0.00033164334537405527,
+    "pair_polarisation": 0.5247826029173864,
+    "p0": 0.6158153706864532,
+    "p_minus": 0.19192649298408665,
+    "p_plus": 0.19192649298408662,
+    "excited_plus_singlet": 0.00033164334537356244
+   }
+  },
+  "basis_c2": {
+   "central_1000": 0.44161592979768005,
+   "conservative_1000": 0.258592111357533,
+   "central_1660": 0.5236082181934458,
+   "conservative_1660": 0.3370082030220433
+  },
+  "central_1000_with_double_quantum_rate_2_Omega": 0.44094562125861547,
+  "central_1000_with_singlet_lifetime_at_320K": 0.4409466532473566,
+  "central_1000_range_from_table_errors_and_T1_band": [
+   0.3544350589763943,
+   0.5401385102177011
+  ],
+  "other_rate_sets_1000_per_s_320K": {
+   "Gupta 2016 as quoted, 1/T1 = 3 Omega": 0.56609110355066,
+   "Robledo NV C (1.6 +- 0.4 branching, 0.17, 0.56)": 0.4843568149664188
+  },
+  "central_1000_at_temperatures_K": {
+   "295": 0.4894333646576114,
+   "300": 0.4796728455190984,
+   "314": 0.45248819667345375,
+   "320": 0.4409456212586157,
+   "330": 0.42191264297668707,
+   "350": 0.3848420395819821
+  },
+  "pump_profile_mount_C": {
+   "largest_over_least": 1.7302505381065976,
+   "mean_inversion_central": 0.47345426706742205,
+   "mean_inversion_conservative": 0.28870017124191966,
+   "system_memo": "0.47 and 0.29"
+  }
+ },
+ "D_line_shape": {
+  "lorentzian_fwhm_MHz": 0.6366197723675814,
+  "rows": {
+   "0.0": {
+    "t2star_eff_us": 0.17388185499301637,
+    "by_direct_convolution_us": 0.1738818549930164,
+    "M_ppm_us": 0.39992826648393764,
+    "single_line_fwhm_MHz": 0.6366197723675814
+   },
+   "2.0": {
+    "t2star_eff_us": 0.1691472248102876,
+    "by_direct_convolution_us": 0.16914722481028752,
+    "M_ppm_us": 0.38903861706366144,
+    "single_line_fwhm_MHz": 0.6648018018464308
+   },
+   "3.0": {
+    "t2star_eff_us": 0.16413359808489913,
+    "by_direct_convolution_us": 0.1641335980848991,
+    "M_ppm_us": 0.3775072755952679,
+    "single_line_fwhm_MHz": 0.6968190874533292
+   },
+   "4.3": {
+    "t2star_eff_us": 0.15641303226629708,
+    "by_direct_convolution_us": 0.15641303226629702,
+    "M_ppm_us": 0.3597499742124832,
+    "single_line_fwhm_MHz": 0.7507219812355027
+   },
+   "10.0": {
+    "t2star_eff_us": 0.12338333689149641,
+    "by_direct_convolution_us": 0.12338333689149641,
+    "M_ppm_us": 0.2837816748504417,
+    "single_line_fwhm_MHz": 1.0637226298248346
+   },
+   "25.0": {
+    "t2star_eff_us": 0.08029949982335598,
+    "by_direct_convolution_us": 0.08029949982335592,
+    "M_ppm_us": 0.18468884959371873,
+    "single_line_fwhm_MHz": 2.0161240451888753
+   },
+   "119.0": {
+    "t2star_eff_us": 0.04910000598147263,
+    "by_direct_convolution_us": 0.04910000598147259,
+    "M_ppm_us": 0.11293001375738702,
+    "single_line_fwhm_MHz": 8.19812083504634
+   }
+  },
+  "basis_c2_M": {
+   "0.0": 0.39992826648393753,
+   "2.0": 0.3890386170636615,
+   "3.0": 0.37750727559526803,
+   "4.3": 0.35974997421248317,
+   "10.0": 0.2837816748504418,
+   "25.0": 0.1846888495937187,
+   "119.0": 0.11293001375738704
+  },
+  "hyperfine_fraction_at_line_centre_0uT": 0.34776370998603273,
+  "field_spread_for_10_and_30_percent_loss_uT": [
+   4.286988333410909,
+   10.342034162156184
+  ],
+  "gaussian_intrinsic_line_M_over_lorentzian": {
+   "0.0": 0.8494741657437723,
+   "2.0": 0.8665645969232172,
+   "10.0": 1.016858625370695
+  }
+ },
+ "E_magnetic_Q_and_C0": {
+  "matrix_element_squared": 0.4999999999999999,
+  "chain_constant_per_ppm_us": {
+   "with_n_C_1.7624e29": 0.09051990345227894,
+   "with_the_panel_value_1.76e29": 0.09039817963857841,
+   "basis": 0.0904
+  },
+  "rows": [
+   {
+    "case": "second-source ceramic, 10 uT, 1,000 /s, central",
+    "Q0": 21790.0,
+    "Q0_eta": 1804.0,
+    "sigma_uT": 10.0,
+    "pump_per_s": 1000.0,
+    "pump_model": "central",
+    "inversion": 0.4409456212586157,
+    "C0": 5.101590659111282,
+    "Q_m": 4271.216852940512,
+    "C0_with_my_carbon_density": 5.108460101321831,
+    "C0_basis": 5.1,
+    "rel_to_basis": 0.000311893943388597
+   },
+   {
+    "case": "the same, conservative pump map",
+    "Q0": 21790.0,
+    "Q0_eta": 1804.0,
+    "sigma_uT": 10.0,
+    "pump_per_s": 1000.0,
+    "pump_model": "conservative",
+    "inversion": 0.2585596157712494,
+    "C0": 2.991446693306369,
+    "Q_m": 7284.101050089605,
+    "C0_with_my_carbon_density": 2.995474764462745,
+    "C0_basis": 3.0,
+    "rel_to_basis": -0.002851102231210323
+   },
+   {
+    "case": "the same, 2 uT",
+    "Q0": 21790.0,
+    "Q0_eta": 1804.0,
+    "sigma_uT": 2.0,
+    "pump_per_s": 1000.0,
+    "pump_model": "central",
+    "inversion": 0.4409456212586157,
+    "C0": 6.9938123238279175,
+    "Q_m": 3115.611199025383,
+    "C0_with_my_carbon_density": 7.003229698290166,
+    "C0_basis": 7.0,
+    "rel_to_basis": -0.0008839537388689589
+   },
+   {
+    "case": "the same, 2 uT, 1,660 /s",
+    "Q0": 21790.0,
+    "Q0_eta": 1804.0,
+    "sigma_uT": 2.0,
+    "pump_per_s": 1660.0,
+    "pump_model": "central",
+    "inversion": 0.5229299151306632,
+    "C0": 8.294160342266148,
+    "Q_m": 2627.1495969230914,
+    "C0_with_my_carbon_density": 8.30532867366774,
+    "C0_basis": 8.3,
+    "rel_to_basis": -0.0007035732209461631
+   },
+   {
+    "case": "class F at its guaranteed fixture Q",
+    "Q0": 23770.0,
+    "Q0_eta": 1966.0,
+    "sigma_uT": 10.0,
+    "pump_per_s": 1000.0,
+    "pump_model": "central",
+    "inversion": 0.4409456212586157,
+    "C0": 5.559715762645666,
+    "Q_m": 4275.398422290697,
+    "C0_with_my_carbon_density": 5.567202083813037,
+    "C0_basis": 5.6,
+    "rel_to_basis": -0.007193613813273769
+   },
+   {
+    "case": "class F at its catalogue Q",
+    "Q0": 27900.0,
+    "Q0_eta": 2309.0,
+    "sigma_uT": 10.0,
+    "pump_per_s": 1000.0,
+    "pump_model": "central",
+    "inversion": 0.4409456212586157,
+    "C0": 6.529696691733898,
+    "Q_m": 4272.786519367628,
+    "C0_with_my_carbon_density": 6.538489120816024,
+    "C0_basis": 6.5,
+    "rel_to_basis": 0.004568721805215059
+   }
+  ],
+  "through_g0": {
+   "vacuum_field_pT": 7.749972820476111,
+   "g0_centre_Hz": 0.15357863484874681,
+   "g0_rms_over_diamond_Hz": 0.14854875435904275,
+   "inverted_spins_of_the_aligned_class": 67068884582311.58,
+   "kappa_m_MHz": 2.294697740814446,
+   "C0": 5.101590659111284,
+   "C0_from_the_susceptibility": 5.101590659111282,
+   "collective_coupling_MHz": 0.7811725026382216,
+   "basis": {
+    "g0_Hz": 0.1536,
+    "vacuum_field_pT": 7.75
+   }
+  }
+ },
+ "F_uncertainty": {
+  "design_value": 5.101590659111282,
+  "factors": {
+   "utilisation (0.25 calibrated on one device; 1.0 is the ceiling; the earlier verifier found the chain low by 5 on two other devices)": {
+    "low": 5.101590659111282,
+    "high": 20.406362636445127,
+    "ratio_high_over_low": 4.0,
+    "note": "empirical, unexplained; bounded only by the incoming test T-M0"
+   },
+   "pump map (conservative to central rate set)": {
+    "low": 2.991446693306369,
+    "high": 5.101590659111282,
+    "ratio_high_over_low": 1.7053924679742913,
+    "note": "literature rate sets and T1 convention"
+   },
+   "T2* of the catalogue diamond (0.3 to 1.0 us; 0.5 us is unverified)": {
+    "low": 3.936561825356275,
+    "high": 6.73129683023373,
+    "ratio_high_over_low": 1.7099431252104162,
+    "note": "at 10 uT rms; the Gaussian part caps the gain from a longer T2*"
+   },
+   "field spread (10 uT limit to 2 uT expected)": {
+    "low": 5.101590659111282,
+    "high": 6.9938123238279175,
+    "ratio_high_over_low": 1.3709081718144491,
+    "note": "magnet and shim"
+   },
+   "Q0 x eta (second source to catalogue Q)": {
+    "low": 5.101590659111282,
+    "high": 6.529696691733898,
+    "ratio_high_over_low": 1.2799334811529937,
+    "note": "ring ceramic"
+   },
+   "NV- density (2.1 to 2.5 ppm, the printed error of the parent process)": {
+    "low": 4.6579740800581275,
+    "high": 5.545207238164437,
+    "ratio_high_over_low": 1.1904761904761905,
+    "note": "Edmonds 2021 via the memos"
+   },
+   "diamond temperature 330 K to 300 K (through T1)": {
+    "low": 4.881385582709795,
+    "high": 5.549651453947276,
+    "ratio_high_over_low": 1.136900857331272,
+    "note": "heat path"
+   },
+   "T1 coefficients of Jarmola 2012 (printed errors)": {
+    "low": 4.381646501123328,
+    "high": 5.885315656779853,
+    "ratio_high_over_low": 1.3431744562851038,
+    "note": "literature"
+   },
+   "intrinsic line Gaussian instead of Lorentzian": {
+    "low": 5.187596464827876,
+    "high": 5.101590659111282,
+    "ratio_high_over_low": 0.983420875871954,
+    "note": "line-shape assumption"
+   }
+  },
+  "ranking_by_ratio": [
+   [
+    4.0,
+    "utilisation (0.25 calibrated on one device; 1.0 is the ceiling; the earlier verifier found the chain low by 5 on two other devices)"
+   ],
+   [
+    1.7099431252104162,
+    "T2* of the catalogue diamond (0.3 to 1.0 us; 0.5 us is unverified)"
+   ],
+   [
+    1.7053924679742913,
+    "pump map (conservative to central rate set)"
+   ],
+   [
+    1.3709081718144491,
+    "field spread (10 uT limit to 2 uT expected)"
+   ],
+   [
+    1.3431744562851038,
+    "T1 coefficients of Jarmola 2012 (printed errors)"
+   ],
+   [
+    1.2799334811529937,
+    "Q0 x eta (second source to catalogue Q)"
+   ],
+   [
+    1.1904761904761905,
+    "NV- density (2.1 to 2.5 ppm, the printed error of the parent process)"
+   ],
+   [
+    1.136900857331272,
+    "diamond temperature 330 K to 300 K (through T1)"
+   ],
+   [
+    0.983420875871954,
+    "intrinsic line Gaussian instead of Lorentzian"
+   ]
+  ]
+ },
+ "G_requirements": {
+  "REQ-GMD-006": {
+   "limit_ppm_us": 0.4,
+   "model_value_of_the_nominal_part_ppm_us": 0.39992826648393764,
+   "margin_ppm_us": -7.173351606237777e-05,
+   "note": "the nominal part (2.3 ppm, 0.5 us) gives 0.39993: the minimum is the nominal value, without margin"
+  },
+  "REQ-GMD-011": {
+   "thermal_population_difference_295K": 0.0005320297696329024,
+   "thermal_population_difference_300K": 0.0005231529651089084,
+   "change_of_1_over_Q": {
+    "10 uT, all spins": 1.1300828997294937e-06,
+    "10 uT, a quarter": 2.825207249323734e-07,
+    "2 uT, all spins": 1.5492398820669312e-06,
+    "0 uT, all spins": 1.592604932330973e-06
+   },
+   "as_fraction_of_1_over_Q0": {
+    "Q0 27,900": 0.03152931290245287,
+    "Q0 21,790": 0.024624506385105667
+   },
+   "basis": "expected 1.1e-6; 2.8e-7 if a quarter of the spins take part; resolved to 2e-8"
+  }
+ }
+}

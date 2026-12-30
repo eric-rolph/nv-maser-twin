@@ -1,0 +1,260 @@
+{
+  "validate_wang_2024": {
+    "gain_db_model": 14.807253789884875,
+    "gain_db_paper_calc": 14.8,
+    "bandwidth_mhz_model": 0.13154685314685316,
+    "bandwidth_mhz_paper_calc": 0.13,
+    "gain_err_db": 0.007253789884874351,
+    "t_a_exact_k": 405.80053095149964,
+    "t_a_exact_rayleigh_jeans_k": 405.60859504132225,
+    "t_a_paper_eq4_k": 171.60363636363638,
+    "t_a_paper_quoted_k": 172.0,
+    "high_gain_limit_k": 290.48,
+    "note": "Eq. 4 of the paper is the high-gain, strongly over-coupled limit; at the stated critical coupling and 14.8 dB the exact expression gives the larger value."
+  },
+  "validate_day_2024": {
+    "Qi_10000": {
+      "ki_mhz": 0.98,
+      "ks_mhz": 1.6559279568241798,
+      "t_m_model_k": 332.40766292842204,
+      "ratio_to_measured_231": 1.4389942118113508
+    },
+    "Qi_11000": {
+      "ki_mhz": 0.890909090909091,
+      "ks_mhz": 1.5668370477332707,
+      "t_m_model_k": 302.2599295794647,
+      "ratio_to_measured_231": 1.3084845436340464
+    },
+    "Qi_12000": {
+      "ki_mhz": 0.8166666666666667,
+      "ks_mhz": 1.4925946234908465,
+      "t_m_model_k": 277.13681753607005,
+      "ratio_to_measured_231": 1.1997264828401302
+    },
+    "Qi_14000": {
+      "ki_mhz": 0.7,
+      "ks_mhz": 1.3759279568241796,
+      "t_m_model_k": 237.65763910628144,
+      "ratio_to_measured_231": 1.0288209485120408
+    },
+    "Qi_reproducing_231K": 14404.8648337831,
+    "weak_coupling_17dB": {
+      "t_m_model_k": 360.89340154551826,
+      "bandwidth_mhz": 0.23516429403097727,
+      "gain_bandwidth_mhz": 1.6648357059690224
+    },
+    "cold_load_cooperativity_for_66K": 3.454545454545454,
+    "paper": {
+      "t_m_measured_k": 231.0,
+      "sigma_k": 14.0,
+      "theory_within": "15 %",
+      "gbp_mhz": [
+        1.7,
+        4.5
+      ],
+      "p1db_out_dbm": -73.9,
+      "cold_load_k": 66.0
+    }
+  },
+  "project_design_1p47GHz": {
+    "f_hz": 1470000000.0,
+    "q0": 20000.0,
+    "n_thermal": 4251.871269255597,
+    "cases": {
+      "audit-corrected default (C = 0.86 at Q_L = 1e4)": {
+        "q_m": 11627.906976744187,
+        "ks_over_ki": 1.7199999999999998,
+        "rows": [
+          {
+            "beta": 0.5,
+            "stable": false,
+            "gain_db": NaN,
+            "t_a_k": null,
+            "bandwidth_khz": null
+          },
+          {
+            "beta": 1.0,
+            "stable": true,
+            "gain_db": 15.767408311306587,
+            "t_a_k": 405.90603798391754,
+            "bandwidth_khz": 20.580000000000016
+          },
+          {
+            "beta": 2.0,
+            "stable": true,
+            "gain_db": 6.547178687726605,
+            "t_a_k": 324.6265550310545,
+            "bandwidth_khz": 94.08000000000001
+          },
+          {
+            "beta": 3.0,
+            "stable": true,
+            "gain_db": 4.252161857628874,
+            "t_a_k": 260.33879129238665,
+            "bandwidth_khz": 167.58
+          },
+          {
+            "beta": 5.0,
+            "stable": true,
+            "gain_db": 2.5190451955970437,
+            "t_a_k": 183.5295857588385,
+            "bandwidth_khz": 314.58
+          },
+          {
+            "beta": 10.0,
+            "stable": true,
+            "gain_db": 1.2529361827577832,
+            "t_a_k": 104.52054609883432,
+            "bandwidth_khz": 682.08
+          }
+        ]
+      },
+      "before hyperfine/pump corrections (C = 2.57)": {
+        "q_m": 3891.0505836575876,
+        "ks_over_ki": 5.14,
+        "rows": [
+          {
+            "beta": 0.5,
+            "stable": false,
+            "gain_db": NaN,
+            "t_a_k": null,
+            "bandwidth_khz": null
+          },
+          {
+            "beta": 1.0,
+            "stable": false,
+            "gain_db": NaN,
+            "t_a_k": null,
+            "bandwidth_khz": null
+          },
+          {
+            "beta": 2.0,
+            "stable": false,
+            "gain_db": NaN,
+            "t_a_k": null,
+            "bandwidth_khz": null
+          },
+          {
+            "beta": 3.0,
+            "stable": false,
+            "gain_db": NaN,
+            "t_a_k": null,
+            "bandwidth_khz": null
+          },
+          {
+            "beta": 5.0,
+            "stable": true,
+            "gain_db": 20.528954889805277,
+            "t_a_k": 71.98771594428173,
+            "bandwidth_khz": 63.21
+          },
+          {
+            "beta": 10.0,
+            "stable": true,
+            "gain_db": 7.651035868855799,
+            "t_a_k": 60.16221251886051,
+            "bandwidth_khz": 430.71
+          }
+        ]
+      }
+    }
+  },
+  "requirement": [
+    {
+      "check_min_of_Ta_over_Tbath_over_beta_on_grid": 1.0008193287625082
+    },
+    {
+      "t_a_target_k": 100.0,
+      "gain_db": 10.0,
+      "beta": 5.210886774500415,
+      "ks_over_ki": 3.707023649573946,
+      "q_m_needed_for_q0_2e4": 5395.163853971806,
+      "bandwidth_khz": 184.03393968209548
+    },
+    {
+      "t_a_target_k": 100.0,
+      "gain_db": 20.0,
+      "beta": 3.6369947003517864,
+      "ks_over_ki": 3.975722936651462,
+      "q_m_needed_for_q0_2e4": 5030.531633787571,
+      "bandwidth_khz": 48.603474631973874
+    },
+    {
+      "t_a_target_k": 50.0,
+      "gain_db": 10.0,
+      "beta": 10.417798065306261,
+      "ks_over_ki": 6.411982059804684,
+      "q_m_needed_for_q0_2e4": 3119.1603178954033,
+      "bandwidth_khz": 367.9274764043659
+    },
+    {
+      "t_a_target_k": 50.0,
+      "gain_db": 20.0,
+      "beta": 7.2818946396833715,
+      "ks_over_ki": 6.957913796104577,
+      "q_m_needed_for_q0_2e4": 2874.4248040550747,
+      "bandwidth_khz": 97.31259200304143
+    },
+    {
+      "t_a_target_k": 30.0,
+      "gain_db": 10.0,
+      "beta": 17.38749575317112,
+      "ks_over_ki": 10.032697167981233,
+      "q_m_needed_for_q0_2e4": 1993.4818788140872,
+      "bandwidth_khz": 614.0776960114566
+    },
+    {
+      "t_a_target_k": 30.0,
+      "gain_db": 20.0,
+      "beta": 12.153615507694331,
+      "ks_over_ki": 10.94386723356809,
+      "q_m_needed_for_q0_2e4": 1827.5075504072329,
+      "bandwidth_khz": 162.41649814827872
+    },
+    {
+      "t_a_target_k": 10.0,
+      "gain_db": 10.0,
+      "beta": 52.5070453617038,
+      "ks_over_ki": 28.277087320134942,
+      "q_m_needed_for_q0_2e4": 707.2864249974865,
+      "bandwidth_khz": 1854.4019160553112
+    },
+    {
+      "t_a_target_k": 10.0,
+      "gain_db": 20.0,
+      "beta": 36.70168780083399,
+      "ks_over_ki": 31.028653655227803,
+      "q_m_needed_for_q0_2e4": 644.56551103468,
+      "bandwidth_khz": 490.4680097020546
+    },
+    {
+      "t_a_target_k": 4.0,
+      "gain_db": 10.0,
+      "beta": 133.34663164774867,
+      "ks_over_ki": 70.27275549872006,
+      "q_m_needed_for_q0_2e4": 284.60531906087385,
+      "bandwidth_khz": 4709.429896953602
+    },
+    {
+      "t_a_target_k": 4.0,
+      "gain_db": 20.0,
+      "beta": 93.34432727746454,
+      "ks_over_ki": 77.37263140883464,
+      "q_m_needed_for_q0_2e4": 258.4893344821195,
+      "bandwidth_khz": 1247.4196463442984
+    }
+  ],
+  "dynamic_range": {
+    "p1db_out_day_dbm": -73.9,
+    "scaling_db": -4.828735836087537,
+    "p1db_out_project_dbm": -78.72873583608754,
+    "p1db_in_project_dbm": -94.62873583608754,
+    "upconverted_coil_noise_in_maser_band_dbm": -102.37618839752957,
+    "noise_headroom_db": 7.7474525614420315,
+    "upconverted_nmr_echo_0p2mL_dbm": -95.71266708170981,
+    "echo_minus_p1db_db": -1.0839312456222672,
+    "upconverted_1mV_per_m_carrier_dbm": -81.73749612201482,
+    "carrier_minus_p1db_db": 12.891239714072725
+  },
+  "figure": "maser_noise_map.png"
+}

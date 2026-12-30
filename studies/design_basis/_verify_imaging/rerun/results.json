@@ -1,0 +1,132 @@
+{
+ "receive_architecture/s1_proof_f2": {
+  "numeric_leaves": 129,
+  "max_rel_diff": 0.0,
+  "key_of_max": null,
+  "n_leaves_differing_more_than_1e_6": 0,
+  "keys_only_in_original": [],
+  "n_keys_only_in_original": 0,
+  "keys_only_in_rerun": [],
+  "n_keys_only_in_rerun": 0
+ },
+ "receive_architecture/s2_chains": {
+  "numeric_leaves": 2195,
+  "max_rel_diff": 0.0,
+  "key_of_max": null,
+  "n_leaves_differing_more_than_1e_6": 0,
+  "keys_only_in_original": [],
+  "n_keys_only_in_original": 0,
+  "keys_only_in_rerun": [],
+  "n_keys_only_in_rerun": 0
+ },
+ "receive_architecture/s3_maser_amp": {
+  "numeric_leaves": 148,
+  "max_rel_diff": 0.0,
+  "key_of_max": null,
+  "n_leaves_differing_more_than_1e_6": 0,
+  "keys_only_in_original": [],
+  "n_keys_only_in_original": 0,
+  "keys_only_in_rerun": [],
+  "n_keys_only_in_rerun": 0
+ },
+ "receive_architecture/s4_upconverter": {
+  "numeric_leaves": 159,
+  "max_rel_diff": 0.0,
+  "key_of_max": null,
+  "n_leaves_differing_more_than_1e_6": 0,
+  "keys_only_in_original": [],
+  "n_keys_only_in_original": 0,
+  "keys_only_in_rerun": [],
+  "n_keys_only_in_rerun": 0
+ },
+ "receive_architecture/s5_emi": {
+  "numeric_leaves": 171,
+  "max_rel_diff": 0.0,
+  "key_of_max": null,
+  "n_leaves_differing_more_than_1e_6": 0,
+  "keys_only_in_original": [],
+  "n_keys_only_in_original": 0,
+  "keys_only_in_rerun": [],
+  "n_keys_only_in_rerun": 0
+ },
+ "receive_architecture/s6_nv_alternatives": {
+  "numeric_leaves": 141,
+  "max_rel_diff": 0.0,
+  "key_of_max": null,
+  "n_leaves_differing_more_than_1e_6": 0,
+  "keys_only_in_original": [],
+  "n_keys_only_in_original": 0,
+  "keys_only_in_rerun": [],
+  "n_keys_only_in_rerun": 0
+ },
+ "imaging/s01_validate": {
+  "numeric_leaves": 103,
+  "max_rel_diff": 0.0,
+  "key_of_max": null,
+  "n_leaves_differing_more_than_1e_6": 0,
+  "keys_only_in_original": [],
+  "n_keys_only_in_original": 0,
+  "keys_only_in_rerun": [],
+  "n_keys_only_in_rerun": 0
+ },
+ "imaging/s04_gradients": {
+  "numeric_leaves": 279,
+  "max_rel_diff": 0.0,
+  "key_of_max": null,
+  "n_leaves_differing_more_than_1e_6": 0,
+  "keys_only_in_original": [],
+  "n_keys_only_in_original": 0,
+  "keys_only_in_rerun": [],
+  "n_keys_only_in_rerun": 0
+ },
+ "imaging/s05_capability": {
+  "numeric_leaves": 6184,
+  "max_rel_diff": 0.00367648303439336,
+  "key_of_max": "/designs/M_u_halbach_multidepth/depths/5/single/r80_mm",
+  "n_leaves_differing_more_than_1e_6": 1,
+  "keys_only_in_original": [],
+  "n_keys_only_in_original": 0,
+  "keys_only_in_rerun": [],
+  "n_keys_only_in_rerun": 0
+ },
+ "imaging/s06a_diffusion": {
+  "numeric_leaves": 34,
+  "max_rel_diff": 0.0,
+  "key_of_max": null,
+  "n_leaves_differing_more_than_1e_6": 0,
+  "keys_only_in_original": [],
+  "n_keys_only_in_original": 0,
+  "keys_only_in_rerun": [],
+  "n_keys_only_in_rerun": 0
+ },
+ "imaging/s09_stock_slabs": {
+  "numeric_leaves": 752,
+  "max_rel_diff": 0.0,
+  "key_of_max": null,
+  "n_leaves_differing_more_than_1e_6": 0,
+  "keys_only_in_original": [],
+  "n_keys_only_in_original": 0,
+  "keys_only_in_rerun": [],
+  "n_keys_only_in_rerun": 0
+ },
+ "imaging/s10_tank_transient": {
+  "numeric_leaves": 213,
+  "max_rel_diff": 0.0,
+  "key_of_max": null,
+  "n_leaves_differing_more_than_1e_6": 0,
+  "keys_only_in_original": [],
+  "n_keys_only_in_original": 0,
+  "keys_only_in_rerun": [],
+  "n_keys_only_in_rerun": 0
+ },
+ "imaging/s11_coil_loss": {
+  "numeric_leaves": 526,
+  "max_rel_diff": 0.0,
+  "key_of_max": null,
+  "n_leaves_differing_more_than_1e_6": 0,
+  "keys_only_in_original": [],
+  "n_keys_only_in_original": 0,
+  "keys_only_in_rerun": [],
+  "n_keys_only_in_rerun": 0
+ }
+}

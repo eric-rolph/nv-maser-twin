@@ -1,0 +1,325 @@
+{
+ "area_summary": "Scope: twin maser core (cavity.py, amplifier.py, maxwell_bloch.py, spectral_maxwell_bloch.py, superradiance.py, q_boost.py, quantum_noise.py, maser_gain*.py, optical/pulsed pump, the maser parts of signal_chain/snr_calculator/environment, matching config). Read-only: both advance worktrees are still clean. All numbers below were computed with the twin venv against the advance sources or against two scratch copies (patch applied; self-consistent variant) under scratch:audit_core (e.g. scratch:audit_core/patched_numbers.py and scratch:audit_core/noise_checks.py). Literature was checked against primary text: Breeze 2018 (arXiv:1710.07726 PDF text) and Wang 2024 (arXiv:2312.15620 HTML, raw LaTeX of Eq. 1-4 and Methods).\n\nHeadlines:\n1. The design point cannot mase. At 50 mT the optically pumped |0> state is the lower level of the 1.47 GHz transition, so pumping gives absorption (mode cooling), not gain. Inversion needs B above 102.4 mT; 154.9 mT keeps the 1.47 GHz cavity. This affects both repos.\n2. The two threshold criteria in the twin disagree by exactly 4x. Root causes: g0 lacks the S=1 matrix element (C is 2x high) and the magnetic-Q formula has a factor 1/2 that is not in Wang Eq. 1 (Q_L/Q_m is 2x low). Four one-line changes make cavity C = Maxwell-Bloch C = Q_L/Q_m and amplifier power = Maxwell-Bloch power (verified in a scratch copy).\n3. Uncommitted patch: it applies cleanly to this branch. Hunks 1 (g0), 3 (P_out), 4 (detuning) and 5 (preset) are acceptable; hunk 2 (4 -> 2) must be dropped. Combined with hunk 1 it double counts sigma_2, leaves cavity.py a factor 2 away from the Maxwell-Bloch modules, and breaks 15 tests (2 in test_cavity.py, 13 in test_phase1_validator.py) out of 1,175 in the 30 maser-related test files I ran; the baseline had 0 failures in the 23 files run on both. The other 56 test files and the full suite were not run.\n4. Other verified defects: default Maxwell-Bloch settings report a transient 27 orders of magnitude below steady state; masing yields come from a hand-set constant unrelated to the cavity model; noise-temperature and quantum-noise chains are optimistic by 1-3 orders; saturation power is about 70 dB too low; the gain-bandwidth check ignores gain narrowing.\n\nConsequence for the roadmap: with sigma_2 and the 14N hyperfine fraction included, the default design has C about 0.86 at perfect field uniformity, and a room-temperature reflection maser at beta=1 has T_a of at least 300 K, worse than a 75 K LNA.\n\nSources: https://arxiv.org/abs/1710.07726 , https://arxiv.org/abs/2312.15620 , https://arxiv.org/abs/2110.12105 , https://arxiv.org/abs/2203.03462 , https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12241473/",
+ "findings": [
+  {
+   "title": "No population inversion at the 50 mT / 1.47 GHz operating point: pumped |0> is the lower level, so the NV ensemble absorbs",
+   "repo": "nv-maser-twin + nv-maser-hardware",
+   "files": [
+    "twin:src/nv_maser/config.py:47",
+    "twin:src/nv_maser/config.py:361-367",
+    "twin:src/nv_maser/physics/nv_spin.py:14-17",
+    "twin:src/nv_maser/physics/nv_spin.py:51-52",
+    "twin:src/nv_maser/physics/amplifier.py:216-219",
+    "twin:docs/adr/ADR-014-maser-amplifier-magnetic-q-noise-temperature.md:120-132",
+    "hardware:AGENTS.md:104",
+    "hardware:docs/plans/phase0-1-build-plan.md:81-82",
+    "hardware:docs/SUBSYSTEMS.md:31"
+   ],
+   "kind": "physics-error",
+   "evidence": "nv_spin.py's own level table gives E(|0>)=0 and E(|-1>)=D-gamma*B=+1.469 GHz at 50 mT, so the optically pumped |0> state is the LOWER level of the 1.47 GHz line. Exact spin-1 diagonalisation (scratch levels.py): at 50 mT the eigenstate with |0> character is the lowest level for the aligned and the 109.47 deg orientations. At 154.9 mT (aligned) |0> lies 1.471 GHz above |-1>; the level crossing is at D/gamma = 102.4 mT. ADR-014's table lists the 'lower lasing state' at +1.47 GHz above the 'upper lasing state' at 0 and still concludes inversion. Breeze 2018 (arXiv:1710.07726) states inversion needs fields above about 102.5 mT, where \"the energy of the |-1> sub-level dips below that of the |0> state\"; they ran at 430 mT / 9.22 GHz. Below the crossing, pumped NV ensembles have been shown to cool a cavity mode (Ng et al. APL 2021: 188 K; Fahey et al. PR Applied 2023: about 150 K). The 1.45 GHz maser the twin cites (Long 2025) uses pentacene, which inverts at zero field. No code checks level ordering: transition_frequencies returns D-gamma*B, which goes negative above 102.4 mT, so the inverted regime cannot be represented. The hardware build plan verifies ODMR at 50 mT and then steps pump power 'toward threshold', which cannot be reached.",
+   "fix": "1) nv_spin: add a function returning f=|gamma*B-D| and inversion_sign (+1 only if gamma*B>D for the aligned class); make compute_n_effective, compute_magnetic_q and the threshold report an absorber (not masing) when the sign is negative, with a clear message in phase1_validator. 2) Rebase defaults to an invertible point that keeps the 1.47 GHz cavity and RF chain: B_maser = (D+f)/gamma = 154.86 mT, f = gamma*B-D. Note df/dB changes sign and the same absolute field tolerance becomes 73 ppm instead of 227 ppm; regenerate Halbach presets, calibration maps and RESULTS. 3) Hardware: re-specify the maser ring for about 155 mT in the 38 mm bore; update AGENTS.md:104 and the Phase 1 gate. 4) Alternative that keeps 50 mT: re-scope the stage as a spin refrigerator (mode cooling) or use a zero-field gain medium.",
+   "effort": "L",
+   "confidence": "high (0.95)",
+   "severity": "critical"
+  },
+  {
+   "title": "Cooperativity and magnetic-Q thresholds disagree by exactly 4x: g0 lacks the S=1 matrix element and Q_m has a factor 1/2 that is not in Wang Eq. 1",
+   "repo": "nv-maser-twin",
+   "files": [
+    "twin:src/nv_maser/physics/cavity.py:105-109",
+    "twin:src/nv_maser/physics/cavity.py:170",
+    "twin:src/nv_maser/physics/cavity.py:288",
+    "twin:src/nv_maser/physics/amplifier.py:195-198",
+    "twin:docs/adr/ADR-014-maser-amplifier-magnetic-q-noise-temperature.md:102-116",
+    "twin:docs/research/four_papers_analysis.md:57",
+    "twin:tests/test_amplifier.py:64-78",
+    "twin:tests/test_amplifier.py:176-181",
+    "twin:docs/RESULTS.md:110"
+   ],
+   "kind": "physics-error",
+   "evidence": "Default config: C(gain_budget=1, linewidth 1/(pi T2*)) = 5.136 while Q_L/Q_m = 1.284; ratio 4.000000000000001. ADR-014 calls the two criteria equivalent. (a) Wang 2024 Eq. 1 (arXiv:2312.15620, raw LaTeX) is Q_m = 1/(gamma_e^2 mu_0 hbar Delta_n sigma^2 eta T_2) with sigma^2=0.5 and no factor 2. The paper's parameters (Delta_n=3.3e20 m^-3, eta=0.027, T2=4.24 us) give 1.29e4, matching its quoted 1.3e4; the twin returns 2.58e4 (ratio 2.0000). With the repo's own wangpaper_* test fixtures the twin predicts -2.56 dB and T_a=NaN for an amplifier the paper calculates at 14.8 dB; removing '/ 2.0' gives 15.33 dB and 125 kHz (paper: 14.8 dB, 0.13 MHz). The existing test only asserts 1e3 < Q_m < 1e6. (b) <0|Sx|-1> = 1/sqrt(2), so g0 = gamma_e*B_zpf/sqrt(2); the code uses gamma_e*B_zpf (cavity.py:36 defines _SIGMA_2 but does not apply it to g0). So C is 2x too high and Q_L/Q_m 2x too low. Effect: for one configuration (Q_L=1900) the Maxwell-Bloch solver reports +32.4 dB gain and the Wang-formula route -9.8 dB. RESULTS.md cooperativities (0.31/1.67/5.54, 0.89/4.71/15.63, closed-loop 1.09) are 2x optimistic.",
+   "fix": "cavity.py:109 -> g0_hz = gamma_e_hz * b_zpf * math.sqrt(_SIGMA_2). Drop '/ 2.0' at cavity.py:288 and amplifier.py:197. Keep the 4 at cavity.py:170. Verified in a scratch copy: cavity C = Maxwell-Bloch C = Q_L/Q_m = 2.56813 at gain_budget 1, and the Wang-route gain equals C^2/(1-C)^2. Nine tests pin the old numbers and need re-derived expectations: test_cavity (test_default_config_still_mases, test_magnetic_q_matches_wang_scale_and_amplifier_module), test_phase1_validator (test_q_ratio_approx, test_cooperativity_approx, test_lower_cavity_q_makes_oscillation_harder), test_maser_gain_frequency TestGainCurveFromMBResult (4 tests). Add an invariant test C == Q_L/Q_m and a tight Wang benchmark (Q_m = 1.29e4 within 3%). Regenerate the RESULTS tables.",
+   "effort": "S for code, M for tests and docs",
+   "confidence": "high (0.9)",
+   "severity": "high"
+  },
+  {
+   "title": "PATCH VERDICT hunk 1 (g0 gains sqrt(sigma_2) = 1/sqrt2): accept, but only together with hunk 3 and not with hunk 2",
+   "repo": "nv-maser-twin",
+   "files": [
+    "scratch:twin-uncommitted.diff:112-120",
+    "twin:src/nv_maser/physics/cavity.py:107-109"
+   ],
+   "kind": "physics-error",
+   "evidence": "Physics is correct: for a spin-1 |0> to |-1> transition driven by a linearly polarised field perpendicular to the NV axis the matrix element is 1/sqrt(2) (checked with explicit spin-1 matrices), and B_zpf = sqrt(mu0*hbar*omega/2V) is the rms vacuum field. No other module applies its own sigma_2 or sqrt(2) to g0 (grep), so there is no double count elsewhere. Every consumer reads cavity_props.single_spin_coupling_hz and follows automatically: maxwell_bloch.py:193 and :319, spectral_maxwell_bloch.py:228, superradiance.py:310, squeezing_dynamics.py:927, maser_gain_frequency.py:587. All cooperativities halve together. Applied alone, without hunk 3, the branch's (p0 - 1/C) power formula returns 0 W for the default config because C(gain_budget 0.5) drops to 1.28, below 1/p0 = 2.",
+   "fix": "Apply this hunk with hunk 3 and with the Q_m correction from the previous finding. Also read gamma_e from NVConfig instead of the hard-coded 28.025e9 at cavity.py:108. Update docstrings in config.py:414-417 and cavity.py:11.",
+   "effort": "S",
+   "confidence": "high (0.9)",
+   "severity": "medium"
+  },
+  {
+   "title": "PATCH VERDICT hunk 2 (cooperativity 4 -> 2): reject; it double counts sigma_2 and breaks 15 tests",
+   "repo": "nv-maser-twin",
+   "files": [
+    "scratch:twin-uncommitted.diff:98-110",
+    "scratch:twin-uncommitted.diff:152-162",
+    "twin:src/nv_maser/physics/maxwell_bloch.py:136-142",
+    "twin:src/nv_maser/physics/maxwell_bloch.py:207",
+    "twin:src/nv_maser/physics/maxwell_bloch.py:330",
+    "twin:src/nv_maser/physics/spectral_maxwell_bloch.py:248",
+    "twin:src/nv_maser/physics/squeezing_dynamics.py:930",
+    "twin:tests/test_cavity.py:157-163",
+    "twin:tests/test_phase1_validator.py:283"
+   ],
+   "kind": "physics-error",
+   "evidence": "The hunk's identity '2 g_N^2 = 4 g_N^2 S_z0 with S_z0 = 1/2' does not hold in this code base. N_eff = N_total * pump_efficiency is already the population difference (2*N_total*S_z0), and the collective ODE has its threshold at 8 g_tot^2 S_z0/(kappa_c kappa_s) = 4 g0^2 N_eff/(kappa_c kappa_s) = 1; the numeric steady state matches (gamma/2kappa) N_eff (1 - 1/C) with the factor 4. Breeze Eq. 4 uses the same convention (S_z = N_e - N_g = kappa_s kappa_c/4 g_s^2). The claimed identity with Q_L/Q_m holds only because the twin's Q_m carries the spurious 1/2. A factor 2 is correct only with bare g0 (Wang's Methods convention), so hunks 1 and 2 are alternatives, not a pair. With the full patch applied: cavity C = 1.284 but Maxwell-Bloch C = 2.568 for the same config (four code sites still use 4). At gain_budget 0.5 cavity.py says C = 0.642, masing False, P_out 0, while the Maxwell-Bloch solver oscillates at 3.36e-10 W. Tests on a scratch copy: 15 failures in 1,175 tests (30 files); baseline 0. Failures: test_cavity.py::TestMaserThreshold::test_cooperativity_formula, ::TestOrientationFraction::test_default_config_still_mases, and 13 in test_phase1_validator.py (the default milestone no longer closes).",
+   "fix": "Drop this hunk and keep 4 at cavity.py:170. Get C == Q_L/Q_m by removing '/ 2.0' from compute_magnetic_q in cavity.py and amplifier.py instead. If the Wang convention (bare g0, factor 2) is preferred, then drop hunk 1 and change maxwell_bloch.py, spectral_maxwell_bloch.py and squeezing_dynamics.py in the same commit.",
+   "effort": "S",
+   "confidence": "high (0.9)",
+   "severity": "high"
+  },
+  {
+   "title": "PATCH VERDICT hunk 3 (P_out uses 1 - 1/C instead of p0 - 1/C): accept; it fixes a real double count of pump efficiency",
+   "repo": "nv-maser-twin",
+   "files": [
+    "scratch:twin-uncommitted.diff:32-93",
+    "twin:src/nv_maser/physics/amplifier.py:351-356",
+    "twin:src/nv_maser/physics/maxwell_bloch.py:336-343",
+    "twin:src/nv_maser/physics/phase1_validator.py:36-42"
+   ],
+   "kind": "bug",
+   "evidence": "On this branch N_eff already contains pump_efficiency, yet amplifier.py subtracts 1/C from p0. Default config: amplifier 9.29e-10 W (gain_budget 1) and 1.68e-10 W (0.5) against Maxwell-Bloch analytic and numeric 2.451e-9 W and 9.29e-10 W, i.e. 2.6x and 5.5x low. It also returns 0 W while masing=True whenever 1 < C < 1/p0: at Q_L=3000, C=1.541, masing=True, P_out = 0.0 W (-999 dBm) against 1.068e-9 W from Maxwell-Bloch. With hunk 3 and a consistent C the three routes agree: 1.8586e-9 W at gain_budget 1 and 3.367e-10 W at 0.5 (numeric 3.358e-10). With the full patch including hunk 2 they still disagree: 6.73e-10 W against 1.859e-9 W, and 0 W against 3.36e-10 W.",
+   "fix": "Apply the hunk. Add a test that compute_output_power equals compute_steady_state_power to 1e-9 relative. Update ADR-014 section 3 and the phase1_validator docstring; with consistent constants the default milestone power is about -64.7 dBm at gain_budget 0.5.",
+   "effort": "S",
+   "confidence": "high (0.95)",
+   "severity": "medium"
+  },
+  {
+   "title": "PATCH VERDICT hunk 4 (detuning de-rating): formula is correct, but nothing calls it and nothing tests it",
+   "repo": "nv-maser-twin",
+   "files": [
+    "scratch:twin-uncommitted.diff:123-187",
+    "twin:src/nv_maser/physics/environment.py:343-347",
+    "twin:src/nv_maser/physics/environment.py:447-451",
+    "twin:src/nv_maser/physics/maser_gain.py:97-116"
+   ],
+   "kind": "missing-feature",
+   "evidence": "A linear-stability eigenvalue check of the mean-field equations with spin-cavity detuning (scratch detune_check.py) reproduces threshold C = 1 + (2*Delta/(kappa_c+kappa_s))^2 for Delta from 0 to 2.8 MHz (1.0462 at 50 kHz, 2.0004 at 232.7 kHz, 145.84 at 2.8 MHz). This equals the patch's factor 1 + (detuning/((kappa+gamma)/2))^2 with full-width linewidths in Hz. After applying the patch no caller passes detuning_hz and no test references it (grep). The gap it would close is real: the environment never compares the cavity frequency with the mean NV frequency, although MaserMetrics already computes transition_freq_mean_ghz. A mean field offset of 11.36 uT, equal to the stated uniformity limit, detunes by 318 kHz and lowers C by 2.87x; 0.1 mT lowers it by 146x.",
+   "fix": "Apply the hunk. Pass detuning_hz = mean NV frequency minus cavity frequency at both environment call sites and report it. Add three tests: zero detuning is the identity, detuning equal to the half-width halves C, and the result is symmetric in sign. Document that the Lorentzian form assumes a homogeneous line.",
+   "effort": "S",
+   "confidence": "high (0.9)",
+   "severity": "medium"
+  },
+  {
+   "title": "PATCH VERDICT hunk 5 (nested_50mt magnet preset): harmless addition; field claim roughly met, depth and uniformity claims not, and it is unused and untested",
+   "repo": "nv-maser-twin",
+   "files": [
+    "scratch:twin-uncommitted.diff:5-23",
+    "twin:src/nv_maser/physics/single_sided_magnet.py:370-427",
+    "twin:docs/RESULTS.md:125-126"
+   ],
+   "kind": "missing-test",
+   "evidence": "Evaluated on a scratch copy: Bz on axis at 15 mm is 49.50 mT (1% under target). There is a flat region between a minimum at 12.32 mm (49.44 mT) and a maximum at 16.57 mm (49.53 mT), 1,664 ppm peak to peak over 12.5 to 17.5 mm. sweet_spot() reports 12.32 mm, not the 15 mm in the docstring and target_depth_mm. validate_sweet_spot_milestone gives b0_pass True but 18,434 ppm volumetric uniformity against the 500 ppm target, so milestone_pass is False. The magnet is 143 cm3 of NdFeB, about 1.07 kg, 88 mm across. Nothing references the preset. It is a barrel magnet with axial field, which RESULTS.md shows gives 0 uT/A useful coil field with the spiral coil (only the butterfly coil works). It breaks no tests.",
+   "fix": "Keep it as an optional preset. Correct the docstring to say 49.5 mT at 15 mm with extrema at 12.3 and 16.6 mm. Add a regression test pinning those values. State that it needs the butterfly coil.",
+   "effort": "S",
+   "confidence": "high (0.85)",
+   "severity": "low"
+  },
+  {
+   "title": "Default Maxwell-Bloch settings return a transient, not a steady state; results depend on the solver because the model has no noise floor",
+   "repo": "nv-maser-twin",
+   "files": [
+    "twin:src/nv_maser/config.py:988-1001",
+    "twin:src/nv_maser/physics/maxwell_bloch.py:218-220",
+    "twin:src/nv_maser/physics/maxwell_bloch.py:241-249",
+    "twin:src/nv_maser/physics/quantum_noise.py:256-260"
+   ],
+   "kind": "bug",
+   "evidence": "Default MaxwellBlochConfig (t_max 100 us, RK45) on the default config (C=5.1): steady_state_photons = 3.7e-18, P_out = 1.6e-36 W, inversion -0.027, against the analytic 2.451e-9 W (5.45e9 photons). LSODA with the same settings gives 6.1e-40 W. The window is 50x shorter than T1 = 5 ms; the result reaches 0.91x of analytic at 10 ms, 0.999x at 30 ms and 1.000x at 60 ms. Between relaxation spikes the noiseless field falls to about 1e-30 photons, so regrowth depends on tolerances: BDF, an advertised solver_method, ends at about 1e-56 W with the inversion back at its pumped value for every t_max up to 100 ms (config with pump 0.639, gain_budget 0.857, C=5.6). Downstream with defaults: Schawlow-Townes linewidth 3.0e22 Hz, RIN floor 8e17 per Hz, phase noise +217 dBc/Hz at 1 Hz.",
+   "fix": "Default t_max to at least 10*T1 and default to LSODA. Add a thermal seed so the photon number cannot fall below about n_th (for example a constant drive of amplitude sqrt(n_th)*kappa_c/2). Check convergence (windowed mean changes by under 1%) and return a converged flag or raise. Test each advertised solver. Add a test that the default numeric power equals the analytic value within 1%.",
+   "effort": "M",
+   "confidence": "high (0.9)",
+   "severity": "high"
+  },
+  {
+   "title": "Three unreconciled masing criteria; reported yields come from a hand-set constant, and the environment counts field broadening twice",
+   "repo": "nv-maser-twin",
+   "files": [
+    "twin:src/nv_maser/physics/maser_gain.py:106-120",
+    "twin:src/nv_maser/config.py:369-379",
+    "twin:src/nv_maser/physics/closed_loop.py:296-297",
+    "twin:src/nv_maser/physics/environment.py:333-351",
+    "twin:src/nv_maser/physics/cavity.py:203-212",
+    "twin:docs/RESULTS.md:20"
+   ],
+   "kind": "inconsistency",
+   "evidence": "The masing flag behind 'yield' and 'time inside the masing limit' is gain_budget >= min_gain_budget, a free constant of 0.5; its docstring says it depends on Q, density and pump, but nothing computes it. Separately the environment multiplies N_eff by gain_budget and also divides by the broadened linewidth, so its cooperativity equals gain_budget times the Maxwell-Bloch cooperativity in the same report: 4.82 vs 5.63 at budget 0.857, 1.64 vs 3.28 at 0.499, 0.348 vs 1.512 at 0.230. One report at 38 uT field spread says masing=False (budget), cooperativity 0.35, and Maxwell-Bloch cooperativity 1.51 with 3.0e-10 W output. In the other direction, the TiO2 hardware cavity (Q_L 4632, 1.957 cm3, fill 0.0023) has C = 0.70 at perfect uniformity (0.35 after the sigma_2 fix) and cannot mase at default density, yet the budget flag says masing whenever the budget is 0.5 or more. The '11.36 uT, 227 ppm' limit is therefore not derived from the cavity model: 1/C gives 47 uT (branch formula), 17.8 uT (sigma_2-corrected, pump 0.5) or 25.9 uT (pump 0.64).",
+   "fix": "Use one criterion: masing if and only if C_eff > 1, where C_eff = C(perfect field) times the spectral overlap, applied once. Either de-rate N and pass the homogeneous linewidth, or pass the broadened linewidth with full N. Replace the config constant by a derived property min_gain_budget = 1/C(perfect field), meaning never when it is 1 or more. Have MaserMetrics.masing and the closed-loop yield use it, then regenerate the yield tables.",
+   "effort": "M",
+   "confidence": "high (0.9)",
+   "severity": "high"
+  },
+  {
+   "title": "Maser amplifier noise temperature is evaluated outside its valid regime, mapped to 0 K when gain is absent, defaulted to 5 K, and made to vanish by Q-boost",
+   "repo": "nv-maser-twin",
+   "files": [
+    "twin:src/nv_maser/physics/amplifier.py:242-284",
+    "twin:src/nv_maser/physics/amplifier.py:498-527",
+    "twin:src/nv_maser/physics/signal_chain.py:207-241",
+    "twin:src/nv_maser/physics/snr_calculator.py:338-353",
+    "twin:src/nv_maser/physics/q_boost.py:23-44",
+    "twin:src/nv_maser/physics/q_boost.py:188-226",
+    "twin:docs/RESULTS.md:93",
+    "twin:tests/test_physics_regression.py:102-146"
+   ],
+   "kind": "physics-error",
+   "evidence": "(a) T_a = Q_m/(Q0-Q_m)*T_bath + Q0/(Q0-Q_m)*T_s is the high-gain limit of a reflection amplifier, valid for Q_L < Q_m < Q0. Its minimum, at threshold, is T_bath/beta + (1+beta)|T_s|/beta = 300.2 K at beta=1. The code returns finite values in the oscillating regime: 191.5 K by default (Q_m 7788 below Q_L 1e4) and the 132 K in RESULTS.md (Q_m 6107). It labels the Q_m >= Q0 branch 'oscillation threshold'; that branch is in fact no net gain. (b) snr_calculator turns that inf into 0 K, so a maser with too little spin gain (Q_m 25000 above Q0 20000, or 1e9) counts as noiseless. (c) The default t_maser_k = 5 K is attributed to Wang 2024, which reports about 172 K at a 290 K bath; the repo's own note four_papers_analysis.md:47 says 172 K. (d) Q-boost scales Q0 as well, so wall noise disappears: T_a goes from 555 K to 0.49 K as the loop gain goes from 0.5 to 0.999, and Wang's amplifier with boost 59 comes out at 3.2 K. A feedback loop adds noise and cannot cool wall loss. (e) For Wang's inputs the implemented formula gives 419.5 K, the exact finite-gain expression about 406 K and the paper's approximate Eq. 4 172 K; the regression class named after Eq. 4 only tests algebraic limits.",
+   "fix": "Guard the regime: NaN or raise when Q_m <= Q_L, +inf when Q_m >= Q0, and never map inf to 0. Implement the exact form T_a = 4(1/Q_e)[T_bath/Q0 + |T_s|/Q_m]/(1/Q_e - 1/Q0 + 1/Q_m)^2. Remove the 5 K default and compute from config, exposing the T_bath/beta floor. For Q-boost keep Q0 physical and add a feedback-noise term. Add a numeric Wang benchmark.",
+   "effort": "M",
+   "confidence": "high (0.85)",
+   "severity": "high"
+  },
+  {
+   "title": "Quantum-noise module ignores thermal photons at room temperature and treats an oscillator's carrier-to-noise ratio as amplifier gain",
+   "repo": "nv-maser-twin",
+   "files": [
+    "twin:src/nv_maser/physics/quantum_noise.py:224-260",
+    "twin:src/nv_maser/physics/quantum_noise.py:289-318",
+    "twin:src/nv_maser/physics/quantum_noise.py:367-418",
+    "twin:src/nv_maser/physics/signal_chain.py:244-275",
+    "twin:src/nv_maser/physics/signal_chain.py:336-355",
+    "twin:src/nv_maser/physics/sensitivity.py:223-258",
+    "twin:src/nv_maser/physics/stability.py:168-192"
+   ],
+   "kind": "physics-error",
+   "evidence": "At 1.47 GHz and 300 K the thermal occupation is 4,252 photons against n_sp = 1.5. The Schawlow-Townes linewidth, phase noise, RIN and noise temperature all use n_sp alone, which is 34.5 dB optimistic, and omit the bad-cavity factor (kappa_s/(kappa_c+kappa_s))^2 = 0.47. For the converged default (5.45e9 photons) the module gives 2.0e-5 Hz where the thermal form gives 2.7e-2 Hz. The noise temperature hbar*omega*n_sp/k_B = 0.106 K is then used as the maser's amplifier noise in the Friis cascade, while amplifier.py gives 191 to 300 K for the same device. The Friis 'gain' is P_out/(k_B*T_maser*B) = 1.7e12 (122 dB), which is a CW oscillator's carrier-to-noise ratio, and yields a reported 'quantum advantage' of 82.3 dB. sensitivity.py and stability.py inherit these values.",
+   "fix": "Replace n_sp by n_sp + n_th(T, f) and multiply the linewidth by the bad-cavity factor. Take T_maser from the amplifier noise model. Take the Friis gain from compute_maser_gain, valid only below threshold, and return NaN when oscillating.",
+   "effort": "M",
+   "confidence": "high (0.85)",
+   "severity": "high"
+  },
+  {
+   "title": "Saturation power is about 70 dB too low; the config's default probe power wipes out the gain",
+   "repo": "nv-maser-twin",
+   "files": [
+    "twin:src/nv_maser/physics/maser_gain_frequency.py:311-312",
+    "twin:src/nv_maser/physics/maser_gain_frequency.py:529-536",
+    "twin:src/nv_maser/config.py:400-408"
+   ],
+   "kind": "physics-error",
+   "evidence": "n_crit = (linewidth/(2 g0))^2/N_eff = 0.42 photons, giving P_sat = -157.2 dBm, 35 dB below the thermal noise in the cavity bandwidth (-122 dBm). The package's own driven Maxwell-Bloch solver shows -0.017 dB compression at 8e5 photons (-99 dBm) and -1.19 dB at -79 dBm, for a case where the formula says -149 dBm. The textbook single-emitter value gamma_perp*gamma_par/(4 g0^2) is 1.3e9 photons; dividing by N_eff has no physical basis. With the config default probe of -120 dBm, compute_gain_curve falls from 13.98 dB to -0.011 dB. The config text calls -120 dBm '1 pW' (it is 1 fW) and attributes it to Wang, whose measurements used inputs of roughly -47 to -36 dBm.",
+   "fix": "Use n_sat = gamma_perp*gamma_par/(4 g0^2) with gamma_par = pump rate + 1/T1, apply saturation as an inversion factor 1/(1 + n/n_sat) solved self-consistently with the intracavity photon number, and test against the Maxwell-Bloch compression curve. Correct the config description.",
+   "effort": "M",
+   "confidence": "high (0.85)",
+   "severity": "medium"
+  },
+  {
+   "title": "Gain-bandwidth check uses the cold-cavity linewidth and ignores the twin's own gain-narrowing law",
+   "repo": "nv-maser-twin",
+   "files": [
+    "twin:src/nv_maser/physics/gain_bandwidth_match.py:142-163",
+    "twin:src/nv_maser/physics/gain_bandwidth_match.py:205-207",
+    "twin:src/nv_maser/physics/snr_calculator.py:353",
+    "twin:src/nv_maser/physics/amplifier.py:597-613"
+   ],
+   "kind": "inconsistency",
+   "evidence": "With the default Q of 30,000 the module reports a 'maser gain bandwidth' of 49.0 kHz, which covers the 20 kHz readout, so the check passes. amplifier.compute_maser_gain (beta=1) gives the amplifier's 3 dB bandwidth as f/(Q_m*sqrt(G)): 20.3 kHz at 3 dB gain, 11.8 kHz at 10 dB, 4.45 kHz at 20 dB and 1.50 kHz at 30 dB. With Q_L = 1e4 it is 20.1 kHz at 16 dB and 4.5 kHz at 30 dB. The SNR budget assumes a fixed 30 dB maser gain over a 10 to 20 kHz readout.",
+   "fix": "Compute the bandwidth from compute_maser_gain at the operating gain and report the maximum gain that fits the readout band. Make the SNR budget take gain from config and check it against bandwidth. Revisit the ADR-020 conclusion.",
+   "effort": "S",
+   "confidence": "high (0.9)",
+   "severity": "medium"
+  },
+  {
+   "title": "Inversion supply is optimistic: recovery rate ignores the pump, pump saturation ignores cycles per polarisation, N_eff omits the hyperfine fraction, and T2* is held fixed with density",
+   "repo": "nv-maser-twin",
+   "files": [
+    "twin:src/nv_maser/physics/maxwell_bloch.py:189-190",
+    "twin:src/nv_maser/physics/optical_pump.py:119-125",
+    "twin:src/nv_maser/physics/pulsed_pump.py:99-100",
+    "twin:src/nv_maser/physics/cavity.py:203-212",
+    "twin:src/nv_maser/config.py:326-336",
+    "twin:src/nv_maser/config.py:1060-1067"
+   ],
+   "kind": "physics-error",
+   "evidence": "(a) Maxwell-Bloch restores inversion at 1/T1 while taking the pumped inversion from the saturation curve; pulsed_pump's own equation relaxes at pump rate + 1/T1. CW power is therefore flat in laser power: 3.15 nW at 1 W and 3.44 nW at 16 W, about 55 microwave photons per NV per second while 2,349 to 37,585 optical photons are absorbed per NV per second. (b) The saturation formula gives inversion 0.44 at a pump rate of 410 per second and T1 = 4.8 ms; Breeze 2018 measured about 0.11 N there and model it as w/(w + 14.4/T1) = 0.12, so the twin is 3.7x high. (c) Breeze counts one in twelve NVs as active (four axes times three 14N hyperfine lines). The twin uses orientation_fraction 0.25 only, although the 318 kHz line is far narrower than the roughly 2.2 MHz hyperfine spacing, so N_eff and C are 3x high. (d) Density sweeps keep T2* at 1 us while SpectralConfig quotes 8.65 MHz width at 10 ppm, 27x broader. With the sigma_2 fix the default C at perfect uniformity goes 5.14 to 2.57, and to 0.86 with the hyperfine fraction.",
+   "fix": "Add hyperfine_fraction to NVConfig (1/3 for 14N, 1/2 for 15N, 1 if nuclear-polarised) and use it in N_eff. Model saturation as rate/(rate + n_cyc/T1) with n_cyc about 14 configurable, and pass an effective recovery rate rate/n_cyc + 1/T1 to Maxwell-Bloch. Add a linewidth-versus-density model for sweeps. Add tests against the Breeze figures.",
+   "effort": "M",
+   "confidence": "medium-high (0.75)",
+   "severity": "medium"
+  },
+  {
+   "title": "Spectral Maxwell-Bloch: lineshape applied twice, t2_echo_us documented but never used, dipolar refill depends on step size",
+   "repo": "nv-maser-twin",
+   "files": [
+    "twin:src/nv_maser/physics/spectral.py:134-137",
+    "twin:src/nv_maser/physics/spectral_maxwell_bloch.py:224",
+    "twin:src/nv_maser/physics/spectral_maxwell_bloch.py:240-241",
+    "twin:src/nv_maser/physics/spectral_maxwell_bloch.py:270-278",
+    "twin:src/nv_maser/physics/spectral_maxwell_bloch.py:408-422",
+    "twin:src/nv_maser/physics/dipolar.py:64-71",
+    "twin:src/nv_maser/config.py:301-309"
+   ],
+   "kind": "bug",
+   "evidence": "The bin weights already carry the lineshape and each bin's state is a per-spin inversion (the solver's energy bookkeeping requires this), yet the pumped inversion per bin is also scaled by the lineshape. The ensemble inversion is 0.7071 of the configured value and the inverted-density width is 6.0 MHz instead of 8.65 MHz. config.py says t2_echo_us is used by this solver to avoid double counting T2*; it is referenced nowhere, and the solver uses 2/T2* per packet on top of the explicit inhomogeneous distribution. The stretched-exponential refill is applied once per split interval: after one refill time the remaining deficit is 0.368 in 1 step, 0.042 in 10 steps (the solver's choice) and 4.5e-5 in 100 steps, so the dynamics are a plain exponential about 3x faster than configured and not the alpha = 0.5 law. n_bursts comes out 7, 4, 7, 7, 4, 5 for 51 to 1601 bins while peak photons converge (1.72e14; the 51-bin test grid is 11% high).",
+   "fix": "Use a uniform pumped inversion per bin. Use t2_echo_us for the packet width, or delete the field. Implement the refill as a fixed sum of exponentials fitted to the stretched law, or track hole age per bin. Replace the median-based burst counter with prominence-based peak detection and add a grid-convergence test.",
+   "effort": "M",
+   "confidence": "high (0.85) for the numerics, medium for intended physics",
+   "severity": "medium"
+  },
+  {
+   "title": "Signal-chain maser emission power breaks photon conservation and the coupling fraction",
+   "repo": "nv-maser-twin",
+   "files": [
+    "twin:src/nv_maser/physics/signal_chain.py:118-140",
+    "twin:src/nv_maser/physics/signal_chain.py:315-316"
+   ],
+   "kind": "physics-error",
+   "evidence": "The model sets emission to hbar*omega times the homogeneous linewidth per pumped spin: 5.5e-5 W (-12.6 dBm) against 2.45e-9 W (-56.1 dBm) from Maxwell-Bloch, a 43.5 dB gap. That is 5.6e19 microwave photons per second while only 7.7e17 optical photons per second are absorbed at 2 W, i.e. 73 microwave photons per pump photon. The diamond volume here is 14.1 mm3, against 5.0 mm3 in the cavity model. Coupled power is emission times beta, so 200% of the emitted power leaves the port at beta = 2; the config documents beta/(1+beta). The reported snr_db values are built on this. This module may overlap another reviewer's area.",
+   "fix": "Take the power from compute_steady_state_power or the Maxwell-Bloch result (zero below threshold), couple with beta/(1+beta), and use one source for the diamond volume. Add a test that microwave photons emitted never exceed pump photons absorbed.",
+   "effort": "S",
+   "confidence": "high (0.9)",
+   "severity": "medium"
+  },
+  {
+   "title": "'Validated against Wang 2024' values are back-fitted at the wrong frequency and medium; no tight literature benchmarks or cross-module invariant tests",
+   "repo": "nv-maser-twin",
+   "files": [
+    "twin:src/nv_maser/physics/amplifier.py:429-431",
+    "twin:src/nv_maser/physics/amplifier.py:615-617",
+    "twin:src/nv_maser/physics/maser_gain_frequency.py:62-64",
+    "twin:tests/test_amplifier.py:693-698",
+    "twin:docs/adr/ADR-015-analytical-maser-gain-bandwidth.md:153-169",
+    "twin:src/nv_maser/physics/q_boost.py:46-49",
+    "twin:docs/adr/ADR-014-maser-amplifier-magnetic-q-noise-temperature.md:214"
+   ],
+   "kind": "docs",
+   "evidence": "Q_L = 1337 and Q_m = 1589 at 2.87 GHz, described as a room-temperature NV maser, were solved backwards from 14.5 dB and 340 kHz (ADR-015), so the 'validation' is circular. The paper is a 9.4056 GHz pentacene device with Q0 = Q_e = 2.2e4 and Q_m about 1.3e4, as the repo's own research note records. With those real values the twin's gain and bandwidth formulas give 14.81 dB and 131.5 kHz, matching the paper's calculated 14.8 dB and 0.13 MHz (0.34 MHz is the measured bandwidth). So a genuine benchmark is available and passes. q_boost.py and ADR-014 cite two different titles, neither the paper's, and q_boost.py gives the wrong first-author initial. Several docstrings call the Wang device an NV maser.",
+   "fix": "Replace the back-fitted constants by the real-parameter benchmark (Q_m 1.29e4 within 3%, 14.8 dB within 0.6 dB, 0.13 MHz). Add invariants: C == Q_L/Q_m; amplifier power == Maxwell-Bloch power; default Maxwell-Bloch run converged; linewidth below cavity linewidth when masing. Correct the citations.",
+   "effort": "S",
+   "confidence": "high (0.9)",
+   "severity": "low"
+  },
+  {
+   "title": "Smaller verified defects in the maser core",
+   "repo": "nv-maser-twin",
+   "files": [
+    "twin:src/nv_maser/physics/gain_lock.py:153-159",
+    "twin:src/nv_maser/physics/gain_lock.py:18",
+    "twin:src/nv_maser/physics/amplifier.py:404-419",
+    "twin:src/nv_maser/physics/maxwell_bloch.py:251-259",
+    "twin:src/nv_maser/physics/superradiance.py:12-18"
+   ],
+   "kind": "bug",
+   "evidence": "1) GainLockResult.lock_time_t1_units returns locked_at_us unchanged (1234.0 for 1234 us; expected 0.247 at T1 = 5 ms). 2) gain_lock.py:18 calls 1/(pi T2*) a half-width; it is the full width. Line 43 says T1 = 6 ms; the default is 5 ms. 3) The spin temperature uses a different inversion definition from Q_m: at pump_efficiency 0.5 the population difference is 0.25 there and 0.5 in Q_m. Below pump_efficiency 1/3 (inside the config's 'realistic 0.2-0.4') the spin temperature turns negative while Q_m still reports gain; with Q_L = 2e6 and a 4 K bath this yields T_a = -0.45 K and below_sql = True. 4) Maxwell-Bloch gain_db omits the promptly reflected wave: it reports +2.6 dB at C = 0.257 where the reflection gain is -9.2 dB, and 0 dB for an empty critically coupled cavity that absorbs everything. 5) superradiance.py's header says peak power scales as N^2 but the code computes hbar*omega*kappa*N/4.",
+   "fix": "1) Divide by T1, passed in or stored on the result. 2) Correct the two docstrings. 3) Derive both level populations from one inversion definition, p0 = (1+2*eta)/3 and p_lower = (1-eta)/3, and clamp or raise when not inverted. 4) Compute reflection gain as |1 - kappa_e*a/V|^2 or rename the field. 5) Fix the docstring.",
+   "effort": "S",
+   "confidence": "high (0.9)",
+   "severity": "low"
+  }
+ ],
+ "new_capabilities": [
+  "NV level-structure and operating-point engine: full spin-1 Hamiltonian for all four orientations with 14N or 15N hyperfine structure and an arbitrary field vector, returning per-class transition frequencies, B1 matrix elements, and the sign and size of inversion from a multi-level optical-pumping rate model. Use it to map field versus cavity frequency for where gain exists (above 102.4 mT), to retarget the Halbach and cavity presets automatically (for example 154.9 mT with the existing 1.47 GHz cavity), and to back hard literature benchmarks (Breeze: 430 mT, 9.2 GHz, one in twelve NVs active, inversion about 0.11 N; Wang: Q_m 1.3e4, 14.8 dB, 0.13 MHz).",
+  "One stochastic Maxwell-Bloch solver with thermal and spontaneous noise, pump-rate dynamics and spin-cavity detuning, with automatic convergence and stiff integration. From a single set of equations it would give threshold, turn-on, relaxation oscillations and limit cycles, CW power versus pump power, gain compression, linewidth and phase noise including thermal photons, and amplifier gain, bandwidth and noise temperature. It replaces the five closed-form models that currently disagree and makes cross-module invariants testable.",
+  "Receiver-stage feasibility optimiser: from the solved cavity (cavity_geometry), coupling, NV parameters and a Q-boost model that includes feedback noise, compute the trade-off between gain, bandwidth, noise temperature and compression for the maser amplifier. Compare it with (a) a conventional 75 K LNA, (b) the parametric up-converter, and (c) a spin-refrigerator mode that the present 50 mT hardware could actually run, where the pumped NV ensemble cools the receive resonator (188 K and about 150 K demonstrated at room temperature). Include thermal detuning (cavity frequency drift, dD/dT, magnet temperature coefficient) and a frequency-lock loop, and output a quantitative go or no-go for the maser stage in the MRI SNR budget."
+ ]
+}

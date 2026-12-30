@@ -1,0 +1,84 @@
+{
+ "script": "studies/design_basis/resonator/s9_susceptibility/run.py",
+ "B0_mT": 452.1,
+ "chi_unit": 1e-05,
+ "validation_sphere": {
+  "d|B|/B0 per chi inside, numeric": [
+   0.6671826688243923,
+   0.6673604836054792,
+   0.6672461773821041,
+   0.6667921444647434
+  ],
+  "exact": 0.6666666666666666,
+  "max_err_pct": 0.10407254082187567
+ },
+ "validation_long_tube": {
+  "d|B|/B0 per chi in the bore, numeric": [
+   0.0007549246428589753,
+   0.0006928702850432424,
+   0.0007653163544778618
+  ],
+  "exact": 0.0,
+  "max_abs": 0.0007653163544778618
+ },
+ "parts": {
+  "ceramic ring": {
+   "per_chi_1e-5": {
+    "mean_shift_uT": 0.5897576954901338,
+    "rms_spread_uT": 0.02277346837420721,
+    "peak_to_peak_uT": 0.10162111789721218
+   },
+   "chi_assumed_SI": 2e-05,
+   "rms_spread_uT_at_assumed_chi": 0.04554693674841442
+  },
+  "sapphire rods (stepped)": {
+   "per_chi_1e-5": {
+    "mean_shift_uT": -1.216284815098609,
+    "rms_spread_uT": 0.1626492520746633,
+    "peak_to_peak_uT": 0.6282213322545912
+   },
+   "chi_assumed_SI": -1.2e-05,
+   "rms_spread_uT_at_assumed_chi": 0.1951791024895959
+  },
+  "silica spacer tubes": {
+   "per_chi_1e-5": {
+    "mean_shift_uT": -0.08973846824049272,
+    "rms_spread_uT": 0.010137199929061216,
+    "peak_to_peak_uT": 0.04358503584827369
+   },
+   "chi_assumed_SI": -1.4e-05,
+   "rms_spread_uT_at_assumed_chi": 0.014192079900685701
+  },
+  "diamond itself (as a cylinder)": {
+   "per_chi_1e-5": {
+    "mean_shift_uT": 3.1159932497943394,
+    "rms_spread_uT": 0.4353419702114912,
+    "peak_to_peak_uT": 2.0919889530289137
+   },
+   "chi_assumed_SI": -2.2e-05,
+   "rms_spread_uT_at_assumed_chi": 0.9577523344652805
+  },
+  "copper can and end plates": {
+   "per_chi_1e-5": {
+    "mean_shift_uT": -0.2578191225735185,
+    "rms_spread_uT": 0.000982776384210773,
+    "peak_to_peak_uT": 0.004447270706548205
+   },
+   "chi_assumed_SI": -9.6e-06,
+   "rms_spread_uT_at_assumed_chi": 0.000943465328842342
+  }
+ },
+ "all_parts_at_assumed_chi": {
+  "rms_spread_uT": 0.935565621431795,
+  "peak_to_peak_uT": 4.459756541304963,
+  "mean_shift_uT": -3.842987767241679
+ },
+ "requirement": {
+  "GM-04_rms_uT": 10.0,
+  "GM-04_goal_uT": 4.3,
+  "allowance_for_resonator_parts_uT": 1.0,
+  "max_abs_chi_ring_for_1uT_rms": 0.00043910746644660454,
+  "note": "chi values are handbook-order estimates (E); the ceramic's value is unknown (dopants may make it paramagnetic) and must be measured. A uniform shift is removed by the field trim."
+ },
+ "runtime_s": 55.69728922843933
+}

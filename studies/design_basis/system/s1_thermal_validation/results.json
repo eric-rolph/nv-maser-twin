@@ -1,0 +1,138 @@
+{
+ "script": "studies/design_basis/system/s1_thermal_validation/run.py",
+ "checks": [
+  {
+   "case": "V1 rod, mean rise",
+   "model": 4.273763240920787,
+   "exact": 4.273763240920927,
+   "unit": "K",
+   "rel_error": -3.2862601528904634e-14,
+   "note": ""
+  },
+  {
+   "case": "V1 rod, peak rise",
+   "model": 6.4106448613811375,
+   "exact": 6.410644861381391,
+   "unit": "K",
+   "rel_error": -3.952393967665557e-14,
+   "note": ""
+  },
+  {
+   "case": "V1 rod, heat leaving through the fixed ends",
+   "model": 0.9999999999999875,
+   "exact": 1.0,
+   "unit": "W",
+   "rel_error": -1.2545520178264269e-14,
+   "note": ""
+  },
+  {
+   "case": "V2 heated core in a convecting tube, core mean",
+   "model": 342.1794546124704,
+   "exact": 342.1794546609701,
+   "unit": "K",
+   "rel_error": -1.4173762163949277e-10,
+   "note": ""
+  },
+  {
+   "case": "V2 energy balance (Robin outflow)",
+   "model": 1.000000000085518,
+   "exact": 1.0,
+   "unit": "W",
+   "rel_error": 8.551803709622163e-11,
+   "note": ""
+  },
+  {
+   "case": "V7 same with k_z = 95 k_r in the wall (must not change)",
+   "model": 342.17945461957447,
+   "exact": 342.1794546609701,
+   "unit": "K",
+   "rel_error": -1.2097645107900235e-10,
+   "note": ""
+  },
+  {
+   "case": "V3 pin fin, base temperature (Bi = 3.8e-4)",
+   "model": 19.426198253815027,
+   "exact": 19.439405103815798,
+   "unit": "K",
+   "rel_error": -0.0006793855022949602,
+   "note": "1D fin formula, itself good to about Bi"
+  },
+  {
+   "case": "V4 lumped cooling at t = tau, 800 steps",
+   "model": 0.36813509909099235,
+   "exact": 0.36787944117144233,
+   "unit": "-",
+   "rel_error": 0.0006949502770143834,
+   "note": "errors for 200/400/800 steps +2.56e-03 +1.32e-03 +6.95e-04; observed order 0.96"
+  },
+  {
+   "case": "V5 slab centre at t = 0.5 tau1 (1,600 steps per tau1)",
+   "model": 0.7676059758604867,
+   "exact": 0.7675449654557653,
+   "unit": "-",
+   "rel_error": 7.948772706134477e-05,
+   "note": ""
+  },
+  {
+   "case": "V5 slab centre at t = 1.0 tau1 (1,600 steps per tau1)",
+   "model": 0.4684914054654466,
+   "exact": 0.4683462754504995,
+   "unit": "-",
+   "rel_error": 0.0003098775896264172,
+   "note": ""
+  },
+  {
+   "case": "V6 uniform-flux disc on a half space, mean disc rise",
+   "model": 107.24249199162422,
+   "exact": 108.07592921849363,
+   "unit": "K",
+   "rel_error": -0.007711589739695657,
+   "note": "exact 8/(3 pi^2 k a); boxes of 40 a and 80 a (105.777, 106.510 K) extrapolated in 1/R; source slice 0.01 a thick"
+  },
+  {
+   "case": "V8 XF stepped sapphire rods, 10 um adhesive: K/W (resonator s7: 13.18)",
+   "model": 13.174170336952267,
+   "exact": 13.18,
+   "unit": "K/W",
+   "rel_error": -0.0004423113086291508,
+   "note": "independent code, same assumptions"
+  },
+  {
+   "case": "V8 same case, ring rise at 1.72 W (resonator s7: 6.07 K)",
+   "model": 6.06687271233443,
+   "exact": 6.07,
+   "unit": "K",
+   "rel_error": -0.0005152038987760177,
+   "note": ""
+  },
+  {
+   "case": "V8 thin bond 1e5 W/m2/K (resonator s7: 9.52)",
+   "model": 9.511378968154109,
+   "exact": 9.52,
+   "unit": "K/W",
+   "rel_error": -0.0009055705720474316,
+   "note": ""
+  },
+  {
+   "case": "V8 tilted pair as a disc, 10 um adhesive (resonator s7: 11.19)",
+   "model": 11.184274267981905,
+   "exact": 11.19,
+   "unit": "K/W",
+   "rel_error": -0.0005116829328055683,
+   "note": ""
+  },
+  {
+   "case": "V8 tilted pair as a disc, thin bond (resonator s7: 9.30)",
+   "model": 9.291343242743773,
+   "exact": 9.3,
+   "unit": "K/W",
+   "rel_error": -0.0009308341135728648,
+   "note": ""
+  }
+ ],
+ "V4_time_order": 0.9595606531286838,
+ "V6_uncorrected_ratio_box_80a": 0.9855090782190655,
+ "max_abs_error_closed_forms": 0.007711589739695657,
+ "max_abs_error_cross_code": 0.0009308341135728648,
+ "runtime_s": 2.9310429096221924
+}

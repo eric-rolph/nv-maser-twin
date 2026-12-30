@@ -1,0 +1,7 @@
+kind: module
+target: scripts/__init__.py
+package: twin-control-shell
+wave: 11
+disposition: keep
+note: >-
+  Package marker for the scripts that tests import.

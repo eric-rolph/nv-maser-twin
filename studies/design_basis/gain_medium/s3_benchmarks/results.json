@@ -1,0 +1,249 @@
+{
+ "script": "studies/design_basis/gain_medium/s3_benchmarks/run.py",
+ "validation": {
+  "empty_cavity_reflection_err": 2.7755575615628914e-17,
+  "resonant_gain_rel_err": 2.1094237467877974e-15,
+  "noise_high_gain_limit": {
+   "exact_K": 187.84270459188642,
+   "siegman_limit_K": 187.8427163379284,
+   "gain_dB": 72.0390280826698,
+   "rel_err": 6.253126139110776e-08
+  },
+  "unitarity_err": 7.105427357601002e-15,
+  "regime_at_QmEqQL": [
+   "amplifier",
+   "oscillator"
+  ],
+  "C_equals_QL_over_Qm_rel_err": 2.220446049250313e-16,
+  "oscillator_three_level": {
+   "numeric_per_us": 0.00012565058494725417,
+   "closed_form_per_us": 0.00012565058494725415,
+   "rel_err": 2.220446049250313e-16,
+   "ZB2025_two_level_eq13_per_us": 7.680949631084678e-05,
+   "three_level_over_two_level": 1.635873049326457,
+   "note": "the mapped two-level formula is lower by 3(a+2c)/(2a+3c+b); a property of the mapping, not an error of the solver"
+  }
+ },
+ "Wang2024": {
+  "source": "arXiv:2312.15620, Eq. 1-4 and Methods",
+  "Q_m_model": 12906.979218630202,
+  "Q_m_paper": 13000.0,
+  "gain_dB_model_with_Qm_1.3e4": 14.807253789884875,
+  "gain_dB_paper_calc": 14.8,
+  "gain_dB_paper_meas_peak": 14.0,
+  "gain_dB_model_with_own_Qm": 15.220934496501403,
+  "bandwidth_MHz_model": 0.1346147166630783,
+  "bandwidth_MHz_paper_calc": 0.13,
+  "bandwidth_MHz_paper_meas": 0.34,
+  "noise_K_model_exact": 405.7721029970646,
+  "noise_K_paper_approx_eq4": 172.0,
+  "noise_K_siegman_high_gain": 419.4755555555555,
+  "note": "Paper's 172 K is |Ts| + (Qm/Q0) Tbath, valid only for Qm << Q0; it was not measured (pulsed device).  Exact reflection expression at the stated Q values gives about 406 K."
+ },
+ "Day2024": {
+  "source": "arXiv:2405.07486v2 (PRX 14, 041066)",
+  "g0_Hz_model": 0.1870375784236564,
+  "g0_Hz_paper": 0.18,
+  "Gamma_eff_MHz": 5.321850126327073,
+  "kappa_s_MHz_from_gens_1.54MHz": 1.782537984876912,
+  "kappa_i_MHz_Qi_11000": 0.8909090909090909,
+  "C0_intrinsic_kappa_s_over_kappa_i": 2.000807942208779,
+  "gain": {
+   "kappa_e_0.95MHz": {
+    "gain_dB_measured": 17.0,
+    "gain_dB_model_from_gens": 29.980083952332578,
+    "kappa_s_MHz_inferred_from_gain": 1.6057447968781136,
+    "g_ens_MHz_inferred": 1.4616371942204764
+   },
+   "kappa_e_1.89MHz": {
+    "gain_dB_measured": 6.5,
+    "gain_dB_model_from_gens": 8.900143706900911,
+    "kappa_s_MHz_inferred_from_gain": 1.5668370477332707,
+    "g_ens_MHz_inferred": 1.4438206208193978
+   }
+  },
+  "noise_at_kappa_e_1.89MHz": {
+   "Qi_11000": {
+    "gain_dB": 6.5,
+    "T_noise_K_model": 301.601680551967,
+    "T_measured_K": 231.0,
+    "ratio_model_over_measured": 1.3056349807444458,
+    "bandwidth_MHz": 1.1274793853879634,
+    "GBP_MHz": 2.382915323659219
+   },
+   "Qi_12000": {
+    "gain_dB": 6.5,
+    "T_noise_K_model": 276.49862658808627,
+    "T_measured_K": 231.0,
+    "ratio_model_over_measured": 1.196963751463577,
+    "bandwidth_MHz": 1.1431303321564887,
+    "GBP_MHz": 2.4159934281175643
+   }
+  },
+  "model_at_10dB_kappa_s_1.6MHz": {
+   "bandwidth_MHz": 0.5414327783302556,
+   "paper": "about 10 dB over about 0.8 MHz",
+   "T_noise_K": 333.4012770522626
+  },
+  "g_ens_MHz_ab_initio_uniform_pumping": 3.0505272854187804,
+  "g_ens_MHz_measured": 1.54,
+  "utilisation_factor_N_inv_measured_over_ideal": 0.25485409362787115,
+  "pump_attenuation": {
+   "optical_depth": 4.3648,
+   "w_mean_per_s": 875.2330854488047,
+   "w_front_per_s": 3869.425624576247,
+   "inversion_uniform": 0.4944311856331051,
+   "inversion_depth_averaged": 0.3711344569866627,
+   "measured_inversion_from_rho_0.5": 0.4,
+   "conclusion": "attenuation lowers the mean inversion by about a quarter and reproduces the measured polarisation; it does not explain the factor 4 in inverted spin number"
+  },
+  "C0_if_field_homogeneous_T2star_0.3us": 3.7325287557034397,
+  "C0_if_field_homogeneous_T2star_0.5us": 5.816639923324889,
+  "paper_projections": "6 ppm and Qi 20,000: below 30 K; 35 % filling with HPHT 20 ppm and doubled Qi: about 4 K; sapphire Qi > 50,000: toward 1 K"
+ },
+ "Breeze2018": {
+  "source": "arXiv:1710.07726v1 (Nature 555, 493)",
+  "g_Hz_bare_gamma_Bzpf": 0.14176969369370934,
+  "g_Hz_with_S1_matrix_element": 0.10024631177756159,
+  "g_paper_Hz": 0.2,
+  "kappa_c_per_s": 1931032.2844065262,
+  "kappa_c_paper_per_s": 1900000.0,
+  "C_paper": 10.1,
+  "C_paper_arithmetic_g_0.2_per_s_kappa_s_1e5": 10.10526315789474,
+  "C_if_g_0.2Hz_taken_literally": 398.9397989492961,
+  "T2star_us_literature_model_1ppmN_natural_C": 0.8443407218775436,
+  "C_full_inversion_T2_echo_20us_as_stated": 98.61619592195483,
+  "clamped_inversion_fraction_T2_echo_20us_as_stated": 0.010140322192020094,
+  "C_full_inversion_T2star_literature_model": 4.16328350267803,
+  "clamped_inversion_fraction_T2star_literature_model": 0.24019502860104305,
+  "clamped_inversion_measured_paper": 0.11,
+  "clamped_inversion_measured_three_level_calibration": 0.06704397141884326,
+  "T2star_us_implied_by_measured_clamp_0.11": 1.8436949440036543,
+  "threshold_pump_rate_per_s_model_T2star_literature": {
+   "ZB2025|zb2025": null,
+   "ZB2025|physical": null,
+   "Robledo2011|zb2025": 672.500308508976,
+   "Robledo2011|physical": 331.2626515914424,
+   "Gupta2016|zb2025": 310.8680385429312,
+   "Gupta2016|physical": 183.52209586773697
+  },
+  "threshold_pump_rate_per_s_paper_predicted": 330.0,
+  "operating_pump_rate_per_s_masing_observed": 410.0,
+  "output_dBm_model_clamp_0.11": {
+   "ZB2025|zb2025": -67.87483495443502,
+   "ZB2025|physical": -63.51825723201043,
+   "Robledo2011|zb2025": -60.75611728702113,
+   "Robledo2011|physical": -59.331511295329676
+  },
+  "output_dBm_measured": -90.3,
+  "output_dBm_pump_limited_bound": -56.91071167711832
+ },
+ "Zollitsch2023": {
+  "source": "arXiv:2302.10811v2 (Commun. Phys. 6, 295)",
+  "g0_Hz_bare": 0.24181091541397626,
+  "g0_Hz_paper": 0.244,
+  "g0_Hz_with_S1_matrix_element": 0.17098613805414925,
+  "g_ens_kHz_measured_at_695_per_s": 390.0,
+  "threshold_g_ens_kHz": {
+   "20000": 347.8827388646927,
+   "26000": 305.1133458997719,
+   "33500": 268.7976545739892
+  },
+  "C_at_695_per_s_from_measured_g_ens": {
+   "20000": 1.2567921310435093,
+   "26000": 1.6338297703565623,
+   "33500": 2.1051268194978783
+  },
+  "observed": "continuous masing needs Q_L > 26,000 with w > 400 /s; at Q_L = 33,500 above 200 /s; none below Q_L 20,000",
+  "diamond_temperature_K_implied_by_T1_1.5ms": 430.51885014819163,
+  "ab_initio_threshold": {
+   "N_3.67e13_their_estimate|QL_26000": {
+    "C_full_inversion": 11.52565092323693,
+    "inversion_needed": 0.08676299557050565,
+    "w_thr_ZB2025|zb2025": 368.04084099472334,
+    "w_thr_ZB2025|physical": 164.1066968429925,
+    "w_thr_Robledo2011|zb2025": 133.16726431392252,
+    "w_thr_Robledo2011|physical": 78.8464109223212
+   },
+   "N_3.67e13_their_estimate|QL_33500": {
+    "C_full_inversion": 14.850357920324505,
+    "inversion_needed": 0.06733844432337752,
+    "w_thr_ZB2025|zb2025": 197.66533256539913,
+    "w_thr_ZB2025|physical": 109.34422169711485,
+    "w_thr_Robledo2011|zb2025": 91.6632317773428,
+    "w_thr_Robledo2011|physical": 56.48542930368218
+   },
+   "N_2.32e13_their_adjusted|QL_26000": {
+    "C_full_inversion": 7.285970065915444,
+    "inversion_needed": 0.1372500835102395,
+    "w_thr_ZB2025|zb2025": null,
+    "w_thr_ZB2025|physical": null,
+    "w_thr_Robledo2011|zb2025": 358.69726848010487,
+    "w_thr_Robledo2011|physical": 162.05912508312036
+   },
+   "N_2.32e13_their_adjusted|QL_33500": {
+    "C_full_inversion": 9.38769220031413,
+    "inversion_needed": 0.10652245287361874,
+    "w_thr_ZB2025|zb2025": null,
+    "w_thr_ZB2025|physical": 248.50567189431737,
+    "w_thr_Robledo2011|zb2025": 190.13168145665264,
+    "w_thr_Robledo2011|physical": 106.05540569999027
+   }
+  },
+  "observed_threshold_per_s": {
+   "QL_33500": 200.0,
+   "QL_26000": 400.0
+  },
+  "S_z_measured_with_corrected_g0": 5202443920212.524,
+  "utilisation_measured_over_model": {
+   "ZB2025|zb2025": 1.5425128373291395,
+   "ZB2025|physical": 1.1041313699787134,
+   "Robledo2011|zb2025": 0.9719570615368104,
+   "Robledo2011|physical": 0.7128281808935403
+  },
+  "output_dBm_measured_max": -54.1,
+  "output_dBm_ZB2025_own_model": -70.0
+ },
+ "benchmark_summary": {
+  "Wang2024_Qm_model_over_paper": 0.9928445552792463,
+  "Wang2024_gain_dB_model_minus_measured": 0.8072537898848751,
+  "Wang2024_bandwidth_model_over_measured": 0.395925637244348,
+  "Day2024_g0_model_over_paper": 1.0390976579092022,
+  "Day2024_kappa_s_from_gens_over_inferred_from_gain": [
+   1.1101004271304629,
+   1.1376664774781104
+  ],
+  "Day2024_noise_model_over_measured": {
+   "Qi_11000": 1.3056349807444458,
+   "Qi_12000": 1.196963751463577
+  },
+  "Day2024_Ninv_measured_over_ab_initio": 0.25485409362787115,
+  "Breeze2018_clamp_model_over_measured_0.11": 2.1835911691003913,
+  "Zollitsch2023_threshold_model_over_observed": {
+   "N_3.67e13_their_estimate|QL_26000": {
+    "w_thr_ZB2025|zb2025": 0.9201021024868083,
+    "w_thr_ZB2025|physical": 0.41026674210748126,
+    "w_thr_Robledo2011|zb2025": 0.3329181607848063,
+    "w_thr_Robledo2011|physical": 0.197116027305803
+   },
+   "N_3.67e13_their_estimate|QL_33500": {
+    "w_thr_ZB2025|zb2025": 0.9883266628269957,
+    "w_thr_ZB2025|physical": 0.5467211084855742,
+    "w_thr_Robledo2011|zb2025": 0.458316158886714,
+    "w_thr_Robledo2011|physical": 0.2824271465184109
+   },
+   "N_2.32e13_their_adjusted|QL_26000": {
+    "w_thr_ZB2025|zb2025": null,
+    "w_thr_ZB2025|physical": null,
+    "w_thr_Robledo2011|zb2025": 0.8967431712002621,
+    "w_thr_Robledo2011|physical": 0.4051478127078009
+   },
+   "N_2.32e13_their_adjusted|QL_33500": {
+    "w_thr_ZB2025|zb2025": null,
+    "w_thr_ZB2025|physical": 1.2425283594715868,
+    "w_thr_Robledo2011|zb2025": 0.9506584072832632,
+    "w_thr_Robledo2011|physical": 0.5302770284999514
+   }
+  }
+ }
+}

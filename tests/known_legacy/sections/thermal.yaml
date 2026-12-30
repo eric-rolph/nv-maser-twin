@@ -1,0 +1,10 @@
+kind: section
+target: thermal
+package: twin-control-shell
+wave: 11
+disposition: retire
+software_only: false
+note: >-
+  Two-node heat model that nothing in the package reads since the hub cut; removed with
+  physics/thermal.py. The section itself stays, orphaned once its module is gone, until
+  twin-control-shell removes the legacy sections in wave 11.

@@ -1,215 +1,102 @@
 # NV Maser "Tricorder" digital twin
 
-A computer simulation of the core of a handheld MRI probe: a diamond microwave amplifier (a maser) that only works in a very even magnetic field, and the controller that keeps the field even.
+Physics simulations of two instruments that do not exist yet:
 
-`Python 3.10+` `PyTorch` `FastAPI` `Tests: 2,787`
+- **A hand-guided probe** that rests on the skin and measures the tissue below it by magnetic resonance, from one side. It is designed to tell tissue types apart down to 15 mm, and to measure how much signal comes back down to 20 mm.
+- **A room-temperature diamond maser** in its own case. A maser is a laser for microwaves.
+
+"NV" stands for nitrogen-vacancy, the defect in diamond that the maser uses. "Tricorder" is the nickname of the probe.
 
 > [!IMPORTANT]
-> **Everything in this repo is simulated.** It holds no measurements from a real magnet, laser or maser, and nothing has been imaged. Every field, signal and yield figure is a model result. This is a research project, not a medical device.
+> **Nothing has been built or measured.** Every number here is a model result, an engineering estimate or comes from published work. This is research, not a medical device. No part of it may touch a person before the checks in section 10.3 of the [design basis](docs/design-basis/DESIGN_BASIS.md), the document that holds every requirement, have been passed and recorded.
 
-## Two repos, one instrument
+## The design changed in December 2026
 
-| What you want | Where it is | State |
-|---|---|---|
-| Physics models, shimming controller, target specs | This repo | Runs today, simulation only |
-| Magnet and cavity drawings, circuit designs, firmware, parts lists, build plan | [nv-maser-hardware](https://github.com/eric-rolph/nv-maser-hardware) | Design files. It records no built part and no measurement yet |
+The first concept put the maser inside the probe. An audit and a new design study showed that this cannot work:
 
-Before you turn any number here into a real part, read the [safety notes in the hardware repo](https://github.com/eric-rolph/nv-maser-hardware#safety). The design uses a Class 4 laser and strong magnets.
+- At 50 mT the pumped diamond absorbs the 1.47 GHz signal instead of amplifying it.
+- Most of the noise comes from the coil and the body. No better amplifier can raise the signal-to-noise ratio by more than 2 to 12% over the planned transistor preamplifier.
 
-New to the terms?
+The design now has three units:
 
-- **Maser:** a laser for microwaves. This one would amplify a very faint MRI signal at room temperature.
-- **NV centre:** a nitrogen atom next to a gap in a diamond's crystal. Green light prepares these spots to amplify.
-- **Halbach array:** a ring of magnets arranged so that the field inside is strong and even. Here it is 50 mT.
-- **Shimming:** small coil currents that cancel what is left of the unevenness.
+| Unit | What it does |
+|---|---|
+| **Head** | The part that touches the skin: a plate of 64 stock magnet cubes, a coil that sends and receives, and a transistor preamplifier |
+| **Base unit** | On a 2 m cable: the console that sends the pulses and records the echoes, the transmitter, the amplifiers for the position coils, and the power supplies |
+| **Maser module** | A separate experiment that stands at least 3.2 m from the head and does not help the images. It is meant to amplify microwaves at 9.800 GHz in a field of 452.10 mT. Whether it reaches useful gain stays uncertain until the diamond is measured |
 
-## Quick start
+## What the design study expects
+
+| Question | Answer |
+|---|---|
+| How long does one measurement take? | 0.48 s at 5 mm depth, 2.5 s at 10 mm, 14 s at 15 mm and 92 s at 20 mm. That is one depth in a patch of muscle 15 mm wide and 2 mm thick, until the signal is 20 times the noise. Telling tissue types apart takes about twice as long. These times assume a 100 W transmitter that has not been found yet |
+| What can it tell apart? | Fat, muscle and free fluid down to 15 mm. At 20 mm it sees how much signal comes back, not which tissue it is |
+| How fine is the detail? | The measured layer is about 1 mm thick at its centre, but it is bowl-shaped: at 10 mm depth it mixes tissue from about 3.5 mm of depth. The probe sees a patch 25 to 30 mm wide |
+| What can it not do? | Make a picture within seconds, look deeper than 20 mm, or diagnose torn tendons, fractures or a collapsed lung |
+| What does the head weigh? | 1.59 kg by the parts list, against a limit of 1.60 kg. Our own checks add what the list leaves out and get 1.65 to 1.70 kg |
+
+All these times depend on the absolute signal strength, the least certain number of the head. Published probes measured between about as much as the model says and several times more, depending on how their papers are read.
+
+## Known problems
+
+- **The head gets too warm.** The surface that touches the skin must stay at or below 41 °C. At 1.0 W of radio power, which the 20 mm depth needs, the model settles at 41 to 42 °C with a solid front and at up to 44.2 °C with a hollow one, in a 25 °C room ([study S09](studies/validation/S09_head_thermal/README.md)). Faults are worse: about 45 °C after the transmitter sticks on for one second, and 57 to 68 °C after a position-coil amplifier sticks at 10 A for a minute. The circuits that must stop this are not designed yet.
+- **A cooler front is proposed, not decided.** It settles at 38.2 °C in the same model. It is on the branch [`advance/pkg-basis-update-2a`](https://github.com/eric-rolph/nv-maser-twin/tree/advance/pkg-basis-update-2a), has not been reviewed and is not part of the design basis.
+- **The 20 mm depth uses a forbidden frequency.** Each depth has its own radio frequency, and this one transmits at 2.186 MHz. US rules prohibit industrial, scientific and medical equipment from operating between 2.170 and 2.194 MHz, a safety, search and rescue band ([47 CFR 18.303](https://www.law.cornell.edu/cfr/text/47/18.303)). Whether to move this depth to another frequency or to drop it is not decided.
+- **Most studies belong to the previous issue of the design basis.** The current issue, DB-2026-12-29-R1, corrected many numbers. Only the studies S22 and S23 have been run for it; the others are marked "stale" until they are adapted and run again.
+- **Many requirements are not met or not tested yet.** Where a study found one not met, its `waivers.json` says why and what should change.
+- **Important simulations are missing.** Among them are a complete scan from pulse to picture, telling tissue types apart, movement during a scan, and for the maser its resonator in three dimensions, gain and noise, pump light and heat, and the control loop that keeps its field constant. The maser magnet has been simulated, but its review asked for corrections: that work is on the branch [`advance/pkg-vp-magnet`](https://github.com/eric-rolph/nv-maser-twin/tree/advance/pkg-vp-magnet).
+- **No outside expert has checked this work.** The reviews named in the documents are internal to the project.
+
+Do not build from this. The magnets crush fingers, the coil circuit sees more than 300 V during a pulse, and the maser is pumped with dangerous laser light. The [hardware repository](https://github.com/eric-rolph/nv-maser-hardware#safety) lists the hazards.
+
+## Try it
+
+You need Python 3.11 or newer. The installation is large because it brings PyTorch; [Contributing](CONTRIBUTING.md) shows a smaller one for Linux.
 
 ```bash
 git clone https://github.com/eric-rolph/nv-maser-twin.git
 cd nv-maser-twin
-pip install -e ".[dev,api]"      # or: make install
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -e ".[dev,sim]"
 ```
-
-Ask the model a question. This needs no training:
 
 ```bash
-# How often does a 16-segment magnet get even enough after shimming?
-python scripts/halbach_tolerance_study.py --segments 16
+python -m nv_maser.basis show                  # the design basis in brief
+python -m nv_maser.basis show REQ-SAF-001      # one requirement, its limits and what verifies it
+python -m nv_maser.results verify              # the state of every study
+python studies/validation/S25_budgets/run.py   # the mass and power budget, in a few seconds
 ```
 
-Train the controller, check it, then serve it:
+`verify` ends with an error as long as studies are stale. "Pass with waivers" does not mean passed: it means that a requirement is not met and the reason is written down.
+
+To run a study as it was recorded, name the issue it was computed for:
 
 ```bash
-python -m nv_maser train         # saves checkpoints/best.pt
-python -m nv_maser evaluate      # field error before and after correction
-python -m nv_maser serve         # then open http://localhost:8000/ui
+export NV_MASER_STUDY_BASIS=studies/design_basis/_chief/first_issue/design_basis.yaml
+python studies/validation/S10_head_structure/run.py
 ```
 
-> [!WARNING]
-> **Train before you serve.** Without `checkpoints/best.pt` the server still starts, reports `model_loaded: true`, and answers `/shim` with currents from an untrained network. Never pass those to real coils.
+Each study has a README with its method, its checks and what it means for the design. The slow ones take a `--quick` option. A run overwrites the committed results and figures of that study; `git restore` brings them back.
 
-`--config`, `--device`, `--arch`, `--epochs` and `--samples` go **before** the command: `python -m nv_maser --arch mlp train`.
+## Find your way
 
-## Baselines and buildability
-
-The maser stops working when the field varies by more than about 11.4 µT (227 ppm of 50 mT), measured as a standard deviation. The project's own target is tighter: under 100 ppm. This is what the model says about getting there:
-
-| Question | Answer from the simulation |
+| What you want | Where it is |
 |---|---|
-| Can a real magnet be shimmed into range? | With magnets sorted to ±0.5%, 76% of 50 simulated 3D builds got there. With ±1% it was 20% |
-| Does it stay in range when things drift? | 89% of a 200 ms run with heat, hum and stray fields. Without shimming, 0% |
-| Does a microwave cavity fit and work? | Two designs fit the 38 mm bore, but one leaves no room for the shim coils. Neither reaches the Q₀ ≥ 10,000 target. Both pass threshold at 10 ppm NV⁻ |
-| Does the neural network help? | Not so far. A simple least-squares solver does as well and is much faster |
-| Can the default training task be won? | No. Its disturbances are about 350 times larger than the limit, so no controller reaches masing |
+| Every decision, requirement and risk | [Design basis](docs/design-basis/DESIGN_BASIS.md), with the same numbers for programs in [design_basis.yaml](docs/design-basis/design_basis.yaml) |
+| The simulations, one folder each | [studies/validation/](studies/validation/README.md) |
+| Why the first concept failed | [Audit of 28 December 2026](docs/audit/2026-12-28/AUDIT.md) |
+| Why something was decided | [Decision records](docs/adr/) |
+| What is done and what comes next | [Rebuild plan](docs/design-basis/REBUILD_PLAN.md), a long working document that opens with a summary |
+| Drawings, circuit boards and parts lists | [nv-maser-hardware](https://github.com/eric-rolph/nv-maser-hardware) |
 
-The typical well-sorted 3D build ends at about 8.4 µT (168 ppm), so the 100 ppm target is not met yet.
+## The older code
 
-[All results, with conditions and commands →](docs/RESULTS.md)
+The controller that evens out the magnetic field, its training scripts and the web server were written for the first concept. They still run (the web server needs `pip install -e ".[api]"`) and have tests, some of which mark known defects. Their numbers describe a device that will not be built. [Results](docs/RESULTS.md) and [Architecture](docs/ARCHITECTURE.md) document them, and [tests/known_legacy/](tests/known_legacy/README.md) lists the old physics, learning and script modules and what will happen to each.
 
-## Common tasks
+## Contribute
 
-| Task | Command |
-|---|---|
-| Train another network | `python -m nv_maser --arch lstm --epochs 100 --samples 20000 train` |
-| Compare learning rates and networks (9 runs) | `python scripts/run_sweep.py --epochs 5` |
-| Look at past training runs | `python scripts/show_experiments.py --run-id 1` |
-| Build the training data first | `python -m nv_maser dataset --num-samples 50000 --cache-dir dataset_cache/` |
-| Train with reinforcement learning (PPO, recommended) | `python scripts/train_ppo.py --timesteps 50000 --arch cnn --seed 42` |
-| Train the simpler REINFORCE baseline | `python scripts/train_rl.py --episodes 500 --arch cnn --steps 50 --seed 42` |
-| Train for 16 Hall sensors | `python scripts/train_sensor_controller.py` |
-| Compare all controllers | `python scripts/eval_baseline.py` |
-| Export to ONNX (needs the `onnx` extra) | `python -m nv_maser export --output checkpoints/model.onnx --opset 17` |
-| Watch the live desktop demo (needs the `viz` extra) | `python -m nv_maser demo` |
-
-Export also accepts a missing checkpoint and then writes an untrained network, so train first. Runs are logged to `experiments/runs.db`, a local SQLite file.
-
-### Change the settings
-
-Every parameter is in `SimConfig`, and [config/default.yaml](config/default.yaml) lists the defaults. Put only what you want to change in your own file:
-
-```yaml
-# my_config.yaml
-model:
-  architecture: lstm
-training:
-  epochs: 100
-  learning_rate: 5e-4
-  auto_export_onnx: true        # export ONNX automatically after training
-coils:
-  num_coils: 16
-```
-
-```bash
-python -m nv_maser --config my_config.yaml train
-python scripts/train_rl.py --config my_config.yaml
-```
-
-### Use a measured magnet
-
-The twin can train on a measured field map instead of the simulated one. This is how data from the hardware repo would come back.
-
-```bash
-# 1. Export the simulated map as a reference
-python -m nv_maser fieldmap --output calibration/reference_map.npz
-
-# 2. Measure the real magnet and save it in the same format
-#    (see nv-maser-hardware/calibration/FORMAT.md)
-
-# 3. Point the twin at the measured map
-python -m nv_maser --config my_config.yaml train
-```
-
-```yaml
-# my_config.yaml
-calibration:
-  reference_map_path: path/to/measured_map.npz
-```
-
-The map's nominal field must be within 5% of `field.b0_tesla`. It is resampled if its grid differs. Compare two maps with `nv_maser.calibration.compare_maps`.
-
-### Test a trained policy in the closed loop
-
-```python
-from nv_maser.rl.bridge import validate_policy_closed_loop
-
-summary = validate_policy_closed_loop(
-    "checkpoints/rl/best_ppo.pt",
-    duration_us=100_000,
-    policy_type="ppo",
-)
-print(summary)  # mean_variance, mean_gain_budget, masing_fraction, ...
-```
-
-### Call the controller over HTTP
-
-`POST /shim` takes a 64×64 field map in tesla and returns eight coil currents in amps. The server listens on `127.0.0.1` unless you pass `--host`. **It has no password by default.** Set `NV_MASER_API_KEY` before you open it to a network:
-
-```bash
-NV_MASER_API_KEY=choose-a-key python -m nv_maser serve --host 0.0.0.0 --port 9000
-```
-
-[Every endpoint and field →](docs/ARCHITECTURE.md#api-endpoints)
-
-## How it works
-
-1. **Magnet:** a permanent Halbach array gives a 50 mT field with realistic errors.
-2. **Disturbance:** spatial harmonics, mains hum, spikes, slow drift and thermal noise.
-3. **Maser:** NV spins, optical pumping, heating, cavity threshold and gain.
-4. **Controller:** a CNN, MLP or LSTM reads the field and picks the coil currents.
-5. **Closed loop:** sensor, controller, DAC, coils and field, stepped through time.
-6. **Signal chain:** the resulting signal-to-noise budget, end to end.
-
-If audio is more familiar than magnets:
-
-| In audio | Here | In the code |
-|---|---|---|
-| Pure sine wave | Base field B₀ from the Halbach array | `FieldEnvironment.base_field` |
-| Noise | External interference | `DisturbanceGenerator` |
-| Auto-Tune plugin | Trained shimming controller | `ShimController` (CNN/MLP/LSTM) |
-| Inverted control signal | Corrective coil currents | Model output → coil superposition |
-| Flat output waveform | Even net field | `FieldUniformityLoss` → 0 |
-| Game environment | Reinforcement-learning task | `ShimmingEnv` (gym-style, no gym dependency) |
-| Self-learning DJ | Policy trained with PPO | `PPOTrainer` + `ActorCritic` |
-| Feedback loop monitor | Closed-loop time-stepper | `ClosedLoopSimulator` |
-
-## Find the right document
-
-| Question | Document |
-|---|---|
-| What did the simulations find? | [Results](docs/RESULTS.md) |
-| How is the code laid out, and what does the server return? | [Architecture](docs/ARCHITECTURE.md) |
-| Why was something built this way? | [34 decision records](docs/adr/) |
-| What is the probe meant to become? | [Probe architecture draft](docs/research/handheld-maser-probe-architecture.md), which still needs expert physics review |
-| Which papers is the physics based on? | [Review of four papers](docs/research/four_papers_analysis.md) |
-| How do I contribute? | [Contributing](CONTRIBUTING.md) |
-| What changed? | [Changelog](CHANGELOG.md) |
-
-Good first decision records: [controller choice](docs/adr/ADR-001-controller-architecture.md), [REST server](docs/adr/ADR-002-api-design.md), [reinforcement-learning task](docs/adr/ADR-003-rl-environment-design.md), [LSTM controller](docs/adr/ADR-004-temporal-controller-lstm.md), [first physics upgrades](docs/adr/ADR-005-phase-a-physics-upgrades.md).
-
-## Development
-
-```bash
-make install-all          # dev + api + onnx + viz extras
-make test                 # full test suite
-make test-cov             # HTML coverage report in htmlcov/
-make lint                 # ruff check
-make format               # ruff check --fix
-make benchmark            # inference latency table
-make sweep                # 9-combo hyperparameter sweep
-make export               # ONNX export
-```
-
-The latest [CI run](https://github.com/eric-rolph/nv-maser-twin/actions/workflows/ci.yml) on `main` had 2,756 tests passed and 31 skipped. The skipped ones need CUDA or the optional MRzeroCore library.
-
-| Extra | Packages | Needed for |
-|---|---|---|
-| `dev` | pytest, pytest-cov, ipykernel, jupyter, httpx, pre-commit | Tests and notebooks |
-| `api` | fastapi, uvicorn[standard] | The HTTP server |
-| `viz` | pyqtgraph, PyQt6 | The live `demo` window |
-| `onnx` | onnxscript, onnxruntime | ONNX export and checking |
-
-Optional commit checks: `pip install pre-commit`, then `pre-commit install`. For JSON logs, set `LOG_FORMAT=json` before `serve`.
+[Contributing](CONTRIBUTING.md) has the commands for the checks and explains the rules. Numbers come from the design basis. A solver is checked before its results are used. A requirement that is not met is reported as not met; nobody changes a model or a limit to make it pass.
 
 ## License
 

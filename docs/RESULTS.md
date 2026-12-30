@@ -1,5 +1,8 @@
 # Simulation results
 
+> [!WARNING]
+> **This page is superseded (note of 2026-12-29).** It describes the retired 50 mT, 1.47 GHz concept with the maser inside the probe, and the numbers below belong to that concept. The design basis, [DESIGN_BASIS.md](design-basis/DESIGN_BASIS.md), replaces it (decision record: [ADR-035](adr/ADR-035-design-basis-rebaseline.md)). In the basis the imaging instrument is a single-sided NMR probe with a conventional receiver, and the maser is not in the imaging path: it is a separate research module at 452.10 mT and 9.800 GHz that cannot improve the imaging signal-to-noise ratio. At 50 mT the optically pumped level is the lower level of the 1.47 GHz line, so the maser described below would absorb, not amplify. Nothing has been built or measured; the numbers of the basis are also model and literature values.
+
 Every number on this page comes from a model. None is a measurement.
 
 Unless a section says otherwise, the figures match what the current scripts print, checked on 22 December 2026. The section [Figures that changed](#figures-that-changed) lists older values that you may still find in decision records, the changelog and the hardware repo.
@@ -93,7 +96,7 @@ This 200 ms run combines the 3D magnet and coils with laser heating, 50 µT of o
 At the end of the shimmed run the model gives a magnetic Q of 6107, a cooperativity of 1.09 (masing needs more than 1), a 132 K amplifier noise temperature and a 78.6 dB signal-to-noise ratio. This run uses the default cavity (Q = 10,000), which is better than either cavity in the next section.
 
 > [!NOTE]
-> `python scripts/real_3d_shimming_study.py` prints the yield table, this stress test and the imaging magnet check, then stops with `ValueError: Must satisfy 0 < r_diel_mm < r_shield_mm` in its cavity section. The cavity and coil figures below come from calling the same functions directly.
+> `python scripts/real_3d_shimming_study.py` (removed) prints the yield table, this stress test and the imaging magnet check, then stops with `ValueError: Must satisfy 0 < r_diel_mm < r_shield_mm` in its cavity section. The cavity and coil figures below come from calling the same functions directly.
 
 ## Microwave cavity
 
@@ -131,7 +134,7 @@ The Marble magnet is a published three-block layout. Here it weighs 947 g and gi
 
 ## Signal and imaging studies
 
-`scripts/breakthrough_validation_study.py` runs four studies. The background is in [ADR-034](adr/ADR-034-breakthrough-quantum-matched-mri-and-superradiant-twin.md).
+`scripts/breakthrough_validation_study.py` (removed) runs four studies. The background is in [ADR-034](adr/ADR-034-breakthrough-quantum-matched-mri-and-superradiant-twin.md).
 
 ### 1. A better first amplifier stage
 
@@ -179,24 +182,29 @@ With the silver shield, the concentrator, a 20× Q-boost and 10 K system noise, 
 
 ## Physics regression tests
 
-`tests/test_physics_regression.py` checks that the models reproduce values and relationships from the four source papers. It has 35 tests in 7 classes:
+`tests/test_physics_regression.py` checks closed-form limits, scaling laws and qualitative dynamics of the models. It does not pin them against published numbers: the eight tests that claimed to were identities or bare thresholds and were removed on 2026-12-29. It has 27 tests in 7 classes:
 
 | Quantity checked | Source | Test class |
 |---|---|---|
-| Electronic feedback lifts Q from 11,000 to 650,000 | Wang et al. 2024 | `TestWang2024QBoost` |
+| Electronic feedback: Q₀/(1−G) scales with Q₀ and rises with the loop gain | Wang et al. 2024 | `TestWang2024QBoost` |
 | Amplifier noise at its analytical limits | Wang et al. 2024, Eq. 4 | `TestWang2024NoiseTemperature` |
 | Absorbed light follows P·(1−e^(−αd)) | General | `TestBeerLambertAbsorption` |
-| Dipolar refilling is a stretched exponential, α = 0.5 | Kersten et al. 2026 | `TestKersten2026DipolarRefilling` |
+| Dipolar refilling is a stretched exponential, α = 0.5, and a plain exponential at α = 1 | Kersten et al. 2026 | `TestKersten2026DipolarRefilling` |
 | ν₋ = D − γₑB₀ matches the default cavity at 50 mT | Long et al. 2025 | `TestNVTransitionFrequency` |
 | Cooperativity scales with Q and T₂*, and with the gain budget | All | `TestCooperativityScaling` |
-| Hole burning and refilled masing at microwatt level | Kersten et al. 2026 | `TestKersten2026BurstDynamics` |
+| Hole burning and dipolar refilling in a parameter set like that of the paper | Kersten et al. 2026 | `TestKersten2026BurstDynamics` |
 
 Other limits that the test suite enforces:
 
 - The up-converter gives more than 25 dB of net gain with less than 30 K of noise, and the system noise stays under 110 K at 77 K (`tests/test_up_conversion.py`).
 - The frequency-resolved and simple maser models agree on photon count within 30% for a single narrow line (`tests/test_spectral_maxwell_bloch.py`).
 
-Related tests are in `tests/test_maxwell_bloch.py`, `tests/test_direct_nv_readout.py`, `tests/test_mri_3d.py` and `tests/test_snr_calculator.py`.
+Related tests are in:
+
+- `tests/test_maxwell_bloch.py`
+- `tests/test_direct_nv_readout.py` (removed)
+- `tests/test_mri_3d.py` (removed)
+- `tests/test_snr_calculator.py` (removed)
 
 With `loss_type = "physics"`, training adds gain and cooperativity penalties as plain numbers. No gradient flows through them, so they only change the weight of each batch.
 

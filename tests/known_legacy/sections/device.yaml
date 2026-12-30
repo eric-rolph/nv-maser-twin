@@ -1,0 +1,9 @@
+kind: section
+target: device
+package: twin-control-shell
+wave: 11
+disposition: keep
+software_only: true
+note: >-
+  Compute device of torch; no device number. The section itself stays, orphaned once its
+  module is gone, until twin-control-shell removes the legacy sections in wave 11.

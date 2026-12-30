@@ -1,0 +1,8 @@
+kind: module
+target: scripts/train_sensor_controller.py
+package: twin-control-shell
+wave: 11
+disposition: re-point
+note: >-
+  Serves the line-width controller of the maser magnet (eight coil modes) instead of the
+  Hall-array loop.

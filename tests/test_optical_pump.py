@@ -178,14 +178,6 @@ class TestPumpState:
 
 
 class TestEnvironmentPumpIntegration:
-    def test_metrics_include_pump(self) -> None:
-        config = SimConfig()
-        env = FieldEnvironment(config)
-        metrics = env.compute_uniformity_metric(env.distorted_field)
-        assert "pump_rate_hz" in metrics
-        assert "pump_saturation" in metrics
-        assert "effective_pump_efficiency" in metrics
-        assert "thermal_load_w" in metrics
 
     def test_metrics_include_cavity(self) -> None:
         config = SimConfig()
@@ -305,25 +297,6 @@ class TestDepthResolvedPump:
         dr = compute_depth_resolved_pump(pump, nv, n_slices=50)
         uniform = compute_pump_state(pump, nv)
         assert dr.effective_pump_efficiency < uniform.effective_pump_efficiency
-
-
-class TestDepthResolvedEnvironmentIntegration:
-    def test_depth_resolved_metrics(self) -> None:
-        """When n_depth_slices > 1, environment returns front_back_ratio."""
-        config = SimConfig(
-            optical_pump=OpticalPumpConfig(n_depth_slices=20),
-        )
-        env = FieldEnvironment(config)
-        metrics = env.compute_uniformity_metric(env.distorted_field)
-        assert "pump_front_back_ratio" in metrics
-        assert metrics["pump_front_back_ratio"] >= 1.0
-
-    def test_uniform_no_front_back_ratio(self) -> None:
-        """When n_depth_slices = 1, no front_back_ratio key."""
-        config = SimConfig()  # default n_depth_slices=1
-        env = FieldEnvironment(config)
-        metrics = env.compute_uniformity_metric(env.distorted_field)
-        assert "pump_front_back_ratio" not in metrics
 
 
 class TestPulsedOpticalPump:

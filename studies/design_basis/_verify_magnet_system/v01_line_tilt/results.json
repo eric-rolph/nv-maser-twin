@@ -1,0 +1,89 @@
+{
+ "crossing_mt": 102.40856378233721,
+ "field_for_9p8ghz_mt": 452.0963425512935,
+ "field_for_1p47ghz_mt": 154.86173059768066,
+ "aligned_line_mhz_at_452.1": 9800.102499999997,
+ "levels_mhz_at_452.1": [
+  -9800.102499999999,
+  -1.829647544582258e-12,
+  15540.1025
+ ],
+ "aligned_line_mhz_at_154.86": 1469.9515000000004,
+ "levels_mhz_at_154.86": [
+  -1469.9515000000004,
+  4.282164900448748e-14,
+  7209.951499999999
+ ],
+ "slope_khz_per_ut": 28.025000000070577,
+ "tilt": {
+  "452.1": {
+   "exact_fit_mhz_per_deg2": 1.4866762965059903,
+   "quartic_mhz_per_deg4": -0.0002281069803920666,
+   "second_order_formula": 1.4866763111548549,
+   "shift_at_0p5deg_khz": 371.65481853116944,
+   "shift_at_0p3deg_other_plane_khz": 133.7990199590422,
+   "sign": "positive: the line is a MINIMUM at alignment",
+   "khz_per_0p1deg_at_0p5deg": 148.65610988272238
+  },
+  "154.86": {
+   "exact_fit_mhz_per_deg2": 2.844302156546606,
+   "quartic_mhz_per_deg4": -0.00291334471153061,
+   "second_order_formula": 2.8443044703509073,
+   "shift_at_0p5deg_khz": 710.8936278509645,
+   "shift_at_0p3deg_other_plane_khz": 255.96374434007885,
+   "sign": "positive: the line is a MINIMUM at alignment",
+   "khz_per_0p1deg_at_0p5deg": 284.2830334448081
+  },
+  "431.4": {
+   "exact_fit_mhz_per_deg2": 1.4996549418979352,
+   "quartic_mhz_per_deg4": -0.00023716018146110825,
+   "second_order_formula": 1.499654958154054,
+   "shift_at_0p5deg_khz": 374.89891417681065,
+   "shift_at_0p3deg_other_plane_khz": 134.967024810976,
+   "sign": "positive: the line is a MINIMUM at alignment",
+   "khz_per_0p1deg_at_0p5deg": 149.95351720244798
+  }
+ },
+ "requirements_x": {
+  "sigma_10ut_khz": 280.25,
+  "sigma_10ut_ppm": 22.119000221190003,
+  "grad_mt_per_m_over_2mm": 17.320508075688775,
+  "grad_mt_per_m_over_3mm": 11.547005383792516,
+  "curvature_t_per_m2_over_2mm": 33.54101966249686,
+  "drift_2p3ut_khz": 64.4575,
+  "drift_ppm": 5.0873700508737,
+  "diamond_kelvin_for_drift": 0.868699460916442
+ },
+ "requirements_l": {
+  "sigma_10ut_ppm": 64.57445434586077,
+  "grad_mt_per_m_over_4p1mm": 8.449028329604278,
+  "drift_ppm": 14.852124499547978
+ },
+ "drift_x_band": {
+  "N42H": {
+   "ut_per_k": -542.52,
+   "mhz_per_k": -15.204123,
+   "allowed_mk": 4.2394750423947505
+  },
+  "Sm2Co17_RECOMA": {
+   "ut_per_k": -158.235,
+   "mhz_per_k": -4.434535875,
+   "allowed_mk": 14.535343002496285
+  },
+  "SmCo5_RECOMA18-22": {
+   "ut_per_k": -203.44500000000002,
+   "mhz_per_k": -5.701546125,
+   "allowed_mk": 11.305266779719334
+  },
+  "EEC_TC18": {
+   "ut_per_k": -67.815,
+   "mhz_per_k": -1.900515375,
+   "allowed_mk": 33.915800339158004
+  },
+  "EEC_TC16": {
+   "ut_per_k": -4.521000000000001,
+   "mhz_per_k": -0.12670102500000002,
+   "allowed_mk": 508.73700508736994
+  }
+ }
+}

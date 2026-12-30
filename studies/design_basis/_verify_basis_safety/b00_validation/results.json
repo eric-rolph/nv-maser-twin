@@ -1,0 +1,385 @@
+{
+ "script": "studies/design_basis/_verify_basis_safety/b00_validation/run.py",
+ "validation": [
+  {
+   "check": "cuboid field at 3,900 random outside points against magpylib (largest |dB| / largest |B|)",
+   "model": 3.0531133177191805e-16,
+   "reference": 0.0,
+   "max_rel_error": 6.061422317612367e-16
+  },
+  {
+   "check": "centre of a cube pole face: B_x against the block axis formula (T)",
+   "model": 0.6320632946463651,
+   "reference": 0.6320632946463651,
+   "max_rel_error": 0.0,
+   "note": ""
+  },
+  {
+   "check": "8 x 8 plate (pitch 12.75 mm, face 7.0 mm): |B| at seven points against magpylib (T)",
+   "model": [
+    0.06896928095432243,
+    0.06333201573863612,
+    0.05733759761478046,
+    0.051341887559833696,
+    0.06603073016930068,
+    0.0624266959761008,
+    0.1950254886275943
+   ],
+   "reference": [
+    0.06896928095432221,
+    0.06333201573863603,
+    0.05733759761478053,
+    0.051341887559833814,
+    0.06603073016930064,
+    0.06242669597610073,
+    0.1950254886275943
+   ],
+   "max_rel_error": 3.2194710725212523e-15,
+   "note": ""
+  },
+  {
+   "check": "plate far field at 5 m, along and across the moment, against the point dipole (T)",
+   "model": [
+    2.420548166292373e-07,
+    -1.2102120937249788e-07
+   ],
+   "reference": [
+    2.420300317201093e-07,
+    -1.2101501586005465e-07
+   ],
+   "max_rel_error": 0.00010240427170068771,
+   "note": ""
+  },
+  {
+   "check": "two cubes 20 edges apart head to tail: Akoun-Yonnet F_x against the dipole formula -3 mu0 m^2 / (2 pi r^4) (N)",
+   "model": -0.0008052898375769053,
+   "reference": -0.0008052949693262521,
+   "max_rel_error": 6.372508884598665e-06,
+   "note": "dipole formula is accurate to (a/r)^2 ~ 1e-3 here"
+  },
+  {
+   "check": "same, side by side: F_y against +3 mu0 m^2 / (4 pi r^4) (N)",
+   "model": 0.0004026449113975666,
+   "reference": 0.00040264748466312605,
+   "max_rel_error": 6.390864608555109e-06,
+   "note": "repulsion"
+  },
+  {
+   "check": "same, head to tail: Akoun-Yonnet energy against the dipole energy -mu0 m^2 / (2 pi r^3) (J)",
+   "model": -6.818145254668631e-05,
+   "reference": -6.818164073628936e-05,
+   "max_rel_error": 2.760121361340676e-06,
+   "note": "fixes the sign of the energy"
+  },
+  {
+   "check": "two cubes, head to tail, gap 1 mm: Akoun-Yonnet force (N) against the gradient of its energy, the surface-charge quadrature and magpylib getFT",
+   "model": [
+    -74.67624653749864,
+    8.740137850911107e-15,
+    3.608831112634263e-14
+   ],
+   "reference": {
+    "energy_gradient": [
+     -74.67624660986716,
+     -3.6082248300317588e-09,
+     -6.800116025829084e-09
+    ],
+    "charge_quadrature": [
+     -74.67624402533656,
+     -1.3995965844615377e-15,
+     -1.0405088249343386e-15
+    ],
+    "magpylib_getFT_meshing_6": [
+     -74.88625697825078,
+     -1.0685896612017132e-13,
+     1.7459644841011368e-13
+    ]
+   },
+   "max_rel_error": 9.745644086600834e-10,
+   "rel_difference_charge_quadrature": 3.364071174129503e-08,
+   "rel_difference_magpylib_getFT": 0.002812279010926
+  },
+  {
+   "check": "two cubes, head to tail, gap 0.05 mm: Akoun-Yonnet force (N) against the gradient of its energy, the surface-charge quadrature and magpylib getFT",
+   "model": [
+    -106.05403471754236,
+    1.4885987808474657e-14,
+    3.608831112634263e-14
+   ],
+   "reference": {
+    "energy_gradient": [
+     -106.05403651456346,
+     -5.551115123125783e-10,
+     8.326672684688674e-10
+    ],
+    "charge_quadrature": [
+     -106.12995288103437,
+     -7.935384120638656e-15,
+     1.6994869053710282e-15
+    ],
+    "magpylib_getFT_meshing_6": [
+     -104.01346971368822,
+     1.6903145549918008e-14,
+     5.284661597215745e-14
+    ]
+   },
+   "max_rel_error": 1.6944394265262727e-08,
+   "rel_difference_charge_quadrature": 0.0007158441797542269,
+   "rel_difference_magpylib_getFT": 0.01924080502254208
+  },
+  {
+   "check": "two cubes, side by side, gap 0.05 mm: Akoun-Yonnet force (N) against the gradient of its energy, the surface-charge quadrature and magpylib getFT",
+   "model": [
+    5.774129780214822e-14,
+    53.0270173587711,
+    -1.8405038674434744e-13
+   ],
+   "reference": {
+    "energy_gradient": [
+     -0.0,
+     53.02701825846135,
+     -1.0685896612017132e-08
+    ],
+    "charge_quadrature": [
+     0.0,
+     53.0118615370217,
+     3.8169337482352184e-16
+    ],
+    "magpylib_getFT_meshing_6": [
+     -1.9776541515525992e-13,
+     52.00673485684474,
+     -3.795574965437254e-14
+    ]
+   },
+   "max_rel_error": 1.6967835447612388e-08,
+   "rel_difference_charge_quadrature": 0.00028581320436814605,
+   "rel_difference_magpylib_getFT": 0.019240805022528708
+  },
+  {
+   "check": "two cubes, diagonal neighbour: Akoun-Yonnet force (N) against the gradient of its energy, the surface-charge quadrature and magpylib getFT",
+   "model": [
+    11.003626366993238,
+    -22.049724482070957,
+    7.217662225268527e-14
+   ],
+   "reference": {
+    "energy_gradient": [
+     11.003626604749739,
+     -22.04972470776223,
+     -3.1051550219984847e-09
+    ],
+    "charge_quadrature": [
+     11.009356847911622,
+     -22.049718583528637,
+     -4.1335207826009857e-17
+    ],
+    "magpylib_getFT_meshing_6": [
+     10.452054617848031,
+     -21.491234774692362,
+     -3.275157922644212e-14
+    ]
+   },
+   "max_rel_error": 1.3303363048496362e-08,
+   "rel_difference_charge_quadrature": 0.00023254142862662734,
+   "rel_difference_magpylib_getFT": 0.031852937867990476
+  },
+  {
+   "check": "two cubes, general offset: Akoun-Yonnet force (N) against the gradient of its energy, the surface-charge quadrature and magpylib getFT",
+   "model": [
+    14.409667637370324,
+    0.11262286588983697,
+    0.17370677829002898
+   ],
+   "reference": {
+    "energy_gradient": [
+     14.409667629840252,
+     0.112622852935923,
+     0.17370678657632754
+    ],
+    "charge_quadrature": [
+     14.409667637369846,
+     0.11262286588988424,
+     0.17370677829018044
+    ],
+    "magpylib_getFT_meshing_6": [
+     14.409568640856392,
+     0.11476400659126607,
+     0.17380401173084437
+    ]
+   },
+   "max_rel_error": 1.1881190639506768e-09,
+   "rel_difference_charge_quadrature": 3.493778882980867e-14,
+   "rel_difference_magpylib_getFT": 0.00014888691369144887
+  },
+  {
+   "check": "two cubes, stacked in z with lateral shift: Akoun-Yonnet force (N) against the gradient of its energy, the surface-charge quadrature and magpylib getFT",
+   "model": [
+    12.850138208836324,
+    1.2761531219944373,
+    21.176044830414252
+   ],
+   "reference": {
+    "energy_gradient": [
+     12.850138206149664,
+     1.276153113391465,
+     21.176044840420793
+    ],
+    "charge_quadrature": [
+     12.850138208836098,
+     1.2761531219943785,
+     21.17604483041392
+    ],
+    "magpylib_getFT_meshing_6": [
+     12.854663205276307,
+     1.2762206396702724,
+     21.175217018186025
+    ]
+   },
+   "max_rel_error": 5.429627064185824e-10,
+   "rel_difference_charge_quadrature": 1.630374917898795e-14,
+   "rel_difference_magpylib_getFT": 0.00018548661109678055
+  },
+  {
+   "check": "one 12.7 mm N52 cube on thick steel, 20 um gap (image method): pull (N); vendor value quoted by the system memo 103.0 N (not opened by me)",
+   "model": 106.68278161018496,
+   "reference": 103.0,
+   "max_rel_error": 0.035755161263931745,
+   "note": "information: Br of the real cube and the plating are unknown"
+  },
+  {
+   "check": "loop: B_z on the axis against mu0 a^2 / (2 (a^2 + z^2)^1.5)",
+   "model": 2.4148851420541834e-05,
+   "reference": 2.414885142054183e-05,
+   "max_rel_error": 1.4030198496874025e-16,
+   "note": ""
+  },
+  {
+   "check": "loop: 2 pi r A_phi at r = 9 mm against the integral of B_z over the disc",
+   "model": 5.4871096639664905e-09,
+   "reference": 5.487109661874612e-09,
+   "max_rel_error": 3.8123505573726956e-10,
+   "note": ""
+  },
+  {
+   "check": "mutual inductance of two coaxial loops (Maxwell) against a Neumann double sum",
+   "model": 1.1269852024972517e-08,
+   "reference": 1.1269852024971418e-08,
+   "max_rel_error": 9.74720742593962e-14,
+   "note": ""
+  },
+  {
+   "check": "long straight wire: B at 10 mm against mu0 I / (2 pi r)",
+   "model": 6.000000144072753e-05,
+   "reference": 5.9999999999999995e-05,
+   "max_rel_error": 2.401212558957525e-08,
+   "note": ""
+  },
+  {
+   "check": "square loop: B_z at the centre against 2 sqrt(2) mu0 I / (pi a)",
+   "model": 3.771236166328253e-05,
+   "reference": 3.771236166328254e-05,
+   "max_rel_error": 3.5936564453516574e-16,
+   "note": ""
+  },
+  {
+   "check": "square loop: curl of the vector potential against the Biot-Savart field at an off-axis point (T)",
+   "model": [
+    3.393381329520872e-06,
+    -6.720023677063744e-06,
+    1.9872913683754756e-05
+   ],
+   "reference": [
+    3.3933813335953773e-06,
+    -6.720023678055857e-06,
+    1.98729137097311e-05
+   ],
+   "max_rel_error": 1.3071231536496748e-09,
+   "note": ""
+  },
+  {
+   "check": "rectangle 60 x 26 mm of 0.6 x 0.07 mm tape: partial-inductance sum against the handbook formula for the equivalent round wire (H)",
+   "model": 1.6286531253627955e-07,
+   "reference": 1.6268854548982046e-07,
+   "max_rel_error": 0.001086536522450787,
+   "note": "checks the bookkeeping of self and mutual terms; tape self term after Ruehli"
+  },
+  {
+   "check": "mutual inductance of two parallel filaments (closed form) against a numerical double integral (H)",
+   "model": 3.756830759024815e-08,
+   "reference": 3.756830812763188e-08,
+   "max_rel_error": 1.4304176976063243e-08,
+   "note": ""
+  },
+  {
+   "check": "two-layer slab with film coefficients: heat flux (W/m2)",
+   "model": 150.943396226465,
+   "reference": 150.94339622641508,
+   "max_rel_error": 3.308322504835815e-13,
+   "note": ""
+  },
+  {
+   "check": "hollow cylinder, fixed inside, film outside: heat flow (W)",
+   "model": 0.948866664715691,
+   "reference": 0.9490537681411553,
+   "max_rel_error": 0.0001971473395345213,
+   "note": "half-cell film resistance is linear in r, the bulk is logarithmic"
+  },
+  {
+   "check": "perfused half space, uniform surface flux 500 W/m2: surface rise against q / sqrt(k p) (K)",
+   "model": 13.60910379948919,
+   "reference": 13.608276348795433,
+   "max_rel_error": 6.0804959610506314e-05,
+   "note": "flux put into the first 0.2 mm cell; surface value by linear extrapolation"
+  },
+  {
+   "check": "uniform-flux disc on a half space: centre rise, boxes of 20 and 40 radii extrapolated in 1/R (K)",
+   "model": 20.018594636762646,
+   "reference": 20.0,
+   "max_rel_error": 0.0009297318381323195,
+   "note": ""
+  },
+  {
+   "check": "same: mean rise over the disc against 8 q a / (3 pi k) (K)",
+   "model": 16.990764048004714,
+   "reference": 16.9765272631355,
+   "max_rel_error": 0.0008386158516722624,
+   "note": ""
+  },
+  {
+   "check": "half space, constant surface flux 800 W/m2 for 60 s: surface rise, Richardson of two step ladders (K)",
+   "model": 5.084951570094844,
+   "reference": 5.086157088094892,
+   "max_rel_error": 0.0002370194194099134,
+   "note": "single ladders: 5.0759 and 5.0804"
+  },
+  {
+   "check": "lumped cooling after one time constant, Richardson of 200 and 400 backward-Euler steps",
+   "model": 0.3678849940575597,
+   "reference": 0.36787944117144233,
+   "max_rel_error": 1.5094309428338307e-05,
+   "note": "single runs: 0.36880 and 0.36834; the 0.5 um half cell adds 1e-5 to the film resistance"
+  },
+  {
+   "check": "coaxial capacitor (eps_r 3, radii 0.5 and 4 mm): charge per volt and metre against 2 pi eps / ln(b/a) (F/m)",
+   "model": 8.026146443873469e-11,
+   "reference": 8.026073586197365e-11,
+   "max_rel_error": 9.077623737454804e-06,
+   "note": "conductor cells carry a very large permittivity, so its surface is the cell face"
+  },
+  {
+   "check": "round wire (1 mm) 1.2 mm above a plane, staircase circle on 50 and 25 um cells: charge on the plane per volt (F/m)",
+   "model": [
+    3.6699001518378876e-11,
+    3.663931016408675e-11
+   ],
+   "reference": [
+    3.655032974075316e-11,
+    3.655032974075316e-11
+   ],
+   "max_rel_error": 0.00406759059850424,
+   "note": "box of +-30 mm, open top and sides (zero normal flux); the staircase error bounds the accuracy of the coil capacitance in b05"
+  }
+ ],
+ "largest_error_of_the_closed_form_checks": 0.00406759059850424,
+ "runtime_s": 1.971898078918457
+}

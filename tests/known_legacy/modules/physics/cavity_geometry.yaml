@@ -1,0 +1,8 @@
+kind: module
+target: src/nv_maser/physics/cavity_geometry.py
+package: twin-resonator
+wave: 5
+disposition: replace
+note: >-
+  Separable model with a wrong eigen-equation; replaced by the finite-element package
+  resonator/.

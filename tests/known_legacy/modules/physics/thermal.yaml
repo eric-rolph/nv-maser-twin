@@ -1,0 +1,8 @@
+kind: module
+target: src/nv_maser/physics/thermal.py
+package: twin-pump-heat
+wave: 6
+disposition: replace
+note: >-
+  Two-node model that nothing in the package calls since the hub cut; replaced by
+  maser/thermal.py and head/thermal.py (finite elements).

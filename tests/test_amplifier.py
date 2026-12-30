@@ -16,8 +16,8 @@ import math
 
 import pytest
 
-from src.nv_maser.config import CavityConfig, MaserConfig, NVConfig
-from src.nv_maser.physics.amplifier import (
+from nv_maser.config import CavityConfig, MaserConfig, NVConfig
+from nv_maser.physics.amplifier import (
     SIGMA_2,
     AmplifierProperties,
     MaserGainResult,
@@ -32,7 +32,7 @@ from src.nv_maser.physics.amplifier import (
     compute_spin_temperature,
     compute_sql_noise_temperature,
 )
-from src.nv_maser.physics.cavity import (
+from nv_maser.physics.cavity import (
     compute_cavity_properties,
     compute_full_threshold,
 )
@@ -371,16 +371,23 @@ class TestComputeOutputPower:
         maser = MaserConfig(cavity_q=10_000, coupling_beta=1.0)
         return nv, cav, maser
 
-    def test_zero_if_below_threshold(self, default_nv, default_cav, default_maser):
+    def test_zero_if_below_threshold(self, default_cav, default_maser):
+        """The only test of the below-threshold branch (0 W, -999 dBm).
+
+        It used the default configuration, which this model puts above
+        threshold, and skipped itself on every run. A thousand times fewer
+        NV centres are below threshold.
+        """
+        sparse_nv = NVConfig(nv_density_per_cm3=1e15)
         cavity_props = compute_cavity_properties(default_maser, default_cav)
         threshold = compute_full_threshold(
-            default_nv, default_maser, default_cav,
+            sparse_nv, default_maser, default_cav,
             gain_budget=1.0, spin_linewidth_hz=1e6,
         )
-        if threshold.masing:
-            pytest.skip("Default config is above threshold — skip below-threshold test")
+        assert not threshold.masing, "premise: this configuration is below threshold"
+        assert threshold.cooperativity < 1.0
         result = compute_output_power(
-            cavity_props, threshold, default_nv, default_maser
+            cavity_props, threshold, sparse_nv, default_maser
         )
         assert result.output_power_w == 0.0
         assert result.intracavity_photon_number == 0.0
@@ -400,8 +407,7 @@ class TestComputeOutputPower:
         nv, cav, maser = self._make_above_threshold_fixtures()
         cavity_props = compute_cavity_properties(maser, cav)
         threshold = compute_full_threshold(nv, maser, cav, gain_budget=1.0, spin_linewidth_hz=1e6)
-        if not threshold.masing:
-            pytest.skip("Below threshold")
+        assert threshold.masing, "premise: the high-density fixture is above threshold"
         result = compute_output_power(cavity_props, threshold, nv, maser)
         expected_dbm = 10.0 * math.log10(result.output_power_w / 1e-3)
         assert abs(result.output_power_dbm - expected_dbm) < 1e-9
@@ -416,8 +422,7 @@ class TestComputeOutputPower:
         cavity_props_high = compute_cavity_properties(maser, cav)
         thr_low = compute_full_threshold(nv_low, maser, cav, gain_budget=1.0, spin_linewidth_hz=1e6)
         thr_high = compute_full_threshold(nv_high, maser, cav, gain_budget=1.0, spin_linewidth_hz=1e6)
-        if not (thr_low.masing and thr_high.masing):
-            pytest.skip("One or both below threshold")
+        assert thr_low.masing and thr_high.masing, "premise: both are above threshold"
         r_low = compute_output_power(cavity_props_low, thr_low, nv_low, maser)
         r_high = compute_output_power(cavity_props_high, thr_high, nv_high, maser)
         assert r_high.output_power_w > r_low.output_power_w
@@ -512,16 +517,19 @@ class TestAmplifierProperties:
         self, high_inversion_nv, default_cav, default_maser
     ):
         """Higher inversion → lower Q_m → better amplifier → lower T_a."""
-        low_nv = NVConfig(pump_efficiency=0.1, nv_density_per_cm3=1e15)
+        # The low-inversion case was 10 % pump efficiency at 1e15 /cm3. There
+        # Q_m is far above Q0, the model returns nan, and the test skipped
+        # itself on every run. The default configuration (50 % pump
+        # efficiency) has a finite noise temperature to compare with.
+        low_nv = NVConfig()
+        assert low_nv.pump_efficiency < high_inversion_nv.pump_efficiency
         result_low = compute_amplifier_properties(low_nv, default_cav, default_maser)
         result_high = compute_amplifier_properties(
             high_inversion_nv, default_cav, default_maser
         )
-        # Only compare noise temps that are finite
-        if math.isnan(result_low.noise_temperature_k) or math.isnan(
-            result_high.noise_temperature_k
-        ):
-            pytest.skip("One result has nan noise temp (at threshold)")
+        assert math.isfinite(result_low.noise_temperature_k), "premise: finite T_a"
+        assert math.isfinite(result_high.noise_temperature_k), "premise: finite T_a"
+        assert result_high.magnetic_q < result_low.magnetic_q
         assert result_high.noise_temperature_k < result_low.noise_temperature_k
 
     def test_frozen_dataclass(self, default_nv, default_cav, default_maser):
@@ -944,8 +952,8 @@ class TestAmplifierQBoostIntegration:
         maser_boosted = MaserConfig(cavity_q=10_000, q_boost_gain=0.9)
         r1 = compute_amplifier_properties(default_nv, default_cav, maser_passive)
         r2 = compute_amplifier_properties(default_nv, default_cav, maser_boosted)
-        # Both must be finite for comparison (nan when at threshold)
-        if math.isnan(r1.noise_temperature_k) or math.isnan(r2.noise_temperature_k):
-            pytest.skip("Noise temp nan at threshold boundary")
+        # Both must be finite for the comparison to mean anything.
+        assert math.isfinite(r1.noise_temperature_k), "premise: finite T_a without boost"
+        assert math.isfinite(r2.noise_temperature_k), "premise: finite T_a with boost"
         assert r2.noise_temperature_k <= r1.noise_temperature_k
 

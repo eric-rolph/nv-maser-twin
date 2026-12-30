@@ -1,0 +1,1616 @@
+{
+ "script": "studies/design_basis/_chief/c3_consistency/run.py",
+ "basis_id": "DB-2026-12-29-R1",
+ "parameters": 563,
+ "requirements": 185,
+ "validation_items": 68,
+ "simulations": 28,
+ "bench_tests": 40,
+ "values_by_source": {
+  "c1": 80,
+  "c2": 20,
+  "inp": 82,
+  "rule": 16,
+  "typed": 365
+ },
+ "validation_rows_c1": 49,
+ "validation_rows_c2": 24,
+ "evidence_values_computed_in_the_source_and_not_recomputed_here": [
+  "alt_snr_change",
+  "bw_margin",
+  "duty_30_damped_max",
+  "duty_30_max",
+  "duty_damped_max",
+  "enface",
+  "front_mass",
+  "loss30",
+  "loss60",
+  "mass_margin",
+  "p_at_600V_min",
+  "pull_holster_hi",
+  "rx_loss_grounded",
+  "rx_loss_tolerance",
+  "rx_margin",
+  "snr6_loss",
+  "snr7_loss",
+  "stem_copper",
+  "stem_extra",
+  "t20_rise",
+  "tank_loss",
+  "vs_panel"
+ ],
+ "requirements_with_a_numeric_limit": 170,
+ "requirements_without_a_number": 15,
+ "numbers_marked_as_names": {
+  "REQ-SYS-005": [
+   "AWG 18",
+   "AWG 26"
+  ],
+  "REQ-RFC-017": [
+   "10"
+  ],
+  "REQ-RCV-009": [
+   "122-16"
+  ],
+  "REQ-EMI-006": [
+   "160 m",
+   "80 m"
+  ],
+  "REQ-SAF-009": [
+   "1.5 T"
+  ],
+  "REQ-GMD-001": [
+   "0",
+   "-1"
+  ],
+  "REQ-GMD-002": [
+   "452.04"
+  ],
+  "REQ-GMD-003": [
+   "22 ppm"
+  ],
+  "REQ-GMD-005": [
+   "64.5 kHz, 5 ppm"
+  ],
+  "REQ-GMD-011": [
+   "1/Q",
+   "2.8e-7"
+  ],
+  "REQ-RES-005": [
+   "23.8",
+   "0",
+   "10 GHz"
+  ],
+  "REQ-RES-006": [
+   "33 um"
+  ],
+  "REQ-RES-012": [
+   "9.394 / 11.58"
+  ],
+  "REQ-SHM-004": [
+   "2 uT rms"
+  ],
+  "REQ-SHM-005": [
+   "90th percentile 3.0"
+  ],
+  "REQ-PMP-003": [
+   ":1"
+  ],
+  "REQ-PMP-006": [
+   "520 nm",
+   ":1",
+   "532 nm"
+  ],
+  "REQ-MSR-001": [
+   "2 uT"
+  ],
+  "REQ-MSR-004": [
+   "20 dB",
+   "10 dB"
+  ],
+  "REQ-MSR-006": [
+   "50 ohm",
+   "50 ohm"
+  ],
+  "REQ-ELE-004": [
+   "4 x 4",
+   "1 kHz"
+  ],
+  "REQ-TWN-002": [
+   "S = 1",
+   "1/2"
+  ]
+ },
+ "limit_kinds": {
+  "design value": 246,
+  "goal": 4,
+  "lower limit": 73,
+  "model value": 69,
+  "range": 20,
+  "tolerance": 38,
+  "upper limit": 113
+ },
+ "limits_by_key": {
+  "sys_head_mass_max_kg": "upper limit",
+  "sys_head_mass_7_along_same_frame_range_kg": "range",
+  "sys_head_mass_6_along_same_frame_range_kg": "range",
+  "sys_head_power_avg_max_W": "upper limit",
+  "sys_head_ferromagnetic_body_max_m3": "upper limit",
+  "sys_tether_mass_per_length_max_kg_per_m": "upper limit",
+  "sys_tether_ferrite_keepout_m": "lower limit",
+  "sys_base_power_avg_max_W": "upper limit",
+  "sys_base_power_peak_max_W": "upper limit",
+  "sys_maser_module_distance_no_can_min_m": "lower limit",
+  "sys_maser_module_distance_with_can_min_m": "lower limit",
+  "sys_maser_module_can_small_signal_factor_min": "lower limit",
+  "sys_maser_module_can_centring_max_m": "upper limit",
+  "sys_maser_module_air_flow_min_m3_per_s": "lower limit",
+  "sys_maser_module_air_rise_max_K": "upper limit",
+  "plate_remanence_range_T": "range",
+  "plate_joint_max_m": "upper limit",
+  "plate_joint_between_chains_mean_max_m": "upper limit",
+  "plate_joint_between_chains_max_m": "upper limit",
+  "plate_joint_resistance_min_ohm": "lower limit",
+  "plate_mass_max_kg": "upper limit",
+  "plate_face_to_skin_tolerance_m": "tolerance",
+  "plate_gradient_range_5_to_20mm_T_per_m": "range",
+  "plate_b0_tolerance_as_built_fraction": "tolerance",
+  "plate_b0_tolerance_after_scale_fit_fraction": "tolerance",
+  "plate_gradient_tolerance_fraction": "tolerance",
+  "plate_sensor_resolution_max_K": "upper limit",
+  "plate_frequency_table_update_max_s": "upper limit",
+  "plate_frequency_table_update_max_K": "upper limit",
+  "plate_cube_moment_tolerance_fraction": "tolerance",
+  "plate_cube_direction_tolerance_rad": "tolerance",
+  "plate_cube_size_tolerance_m": "tolerance",
+  "plate_cube_sorted_moment_tolerance_fraction": "tolerance",
+  "plate_cube_sorted_direction_tolerance_rad": "tolerance",
+  "plate_cube_sorted_size_tolerance_m": "tolerance",
+  "plate_stray_0p5mT_distance_max_m": "upper limit",
+  "plate_cube_retention_min_N": "lower limit",
+  "plate_chain_retention_min_N": "lower limit",
+  "coil_inductance_tolerance_fraction": "tolerance",
+  "coil_wire_centre_to_skin_max_m": "upper limit",
+  "rf_shield_copper_thickness_min_m": "lower limit",
+  "coil_b1_tolerance_fraction": "tolerance",
+  "coil_b1_perp_per_ampere_min_T_per_A": "lower limit",
+  "coil_q_min": "lower limit",
+  "rf_tank_resonance_tolerance_Hz": "tolerance",
+  "rf_tank_receive_resonance_tolerance_Hz": "tolerance",
+  "rf_tank_voltage_rating_min_V": "lower limit",
+  "rf_peak_power_min_W": "lower limit",
+  "rf_peak_power_max_W": "upper limit",
+  "rf_transmit_loaded_q_over_q_max": "upper limit",
+  "rf_source_resistance_range_ohm": "range",
+  "rf_duty_max_fraction": "upper limit",
+  "rf_coil_peak_current_max_A": "upper limit",
+  "rf_pulse_q_periods_min_count": "lower limit",
+  "rf_average_power_protocol_max_fraction": "upper limit",
+  "rf_average_power_limit_W": "upper limit",
+  "rf_average_power_limit_long_session_W": "upper limit",
+  "rf_ringdown_residual_max_ratio": "upper limit",
+  "rf_q_damping_factor_min": "lower limit",
+  "rf_q_damping_transient_max_s": "upper limit",
+  "rf_bank_added_resistance_max_ohm": "upper limit",
+  "rf_bank_q_min": "lower limit",
+  "coil_former_conductivity_min_W_per_m_K": "lower limit",
+  "coil_former_conductivity_goal_W_per_m_K": "goal",
+  "rf_screen_q_loss_max_fraction": "upper limit",
+  "rf_screen_slot_max_m": "upper limit",
+  "rf_screen_pitch_max_m": "upper limit",
+  "coil_upgrade_figure_min_ratio": "lower limit",
+  "coil_upgrade_figure_goal_ratio": "goal",
+  "rx_system_noise_temperature_max_K": "upper limit",
+  "rx_receiver_noise_temperature_max_K": "upper limit",
+  "rx_front_end_loss_max_dB": "upper limit",
+  "rx_preamp_voltage_noise_max_V_per_rtHz": "upper limit",
+  "rx_snr_bandwidth_min_Hz": "lower limit",
+  "rx_adc_input_noise_max_dBm_per_Hz": "upper limit",
+  "rx_stability_phase_margin_min_rad": "lower limit",
+  "emi_noise_with_subject_max_ratio": "upper limit",
+  "emi_noise_with_subject_goal_ratio": "goal",
+  "emi_hardware_rejection_min_dB": "lower limit",
+  "emi_ground_contact_impedance_max_ohm": "upper limit",
+  "emi_shield_leakage_max_fraction": "upper limit",
+  "emi_coil_balance_max_fraction": "upper limit",
+  "emi_reference_channels_min_count": "lower limit",
+  "emi_converter_harmonic_keepout_Hz": "lower limit",
+  "emi_lining_copper_thickness_min_m": "lower limit",
+  "grad_efficiency_tolerance_fraction": "tolerance",
+  "grad_x_efficiency_min_T_per_m_per_A": "lower limit",
+  "grad_y_efficiency_min_T_per_m_per_A": "lower limit",
+  "grad_current_operating_max_A": "upper limit",
+  "grad_current_hardware_limit_A": "upper limit",
+  "grad_rms_current_limit_A": "upper limit",
+  "grad_trip_time_max_s": "upper limit",
+  "grad_driver_voltage_min_V": "lower limit",
+  "grad_rise_time_max_s": "upper limit",
+  "grad_residual_at_500us_max_fraction": "upper limit",
+  "seq_acquisition_after_midpoint_min_s": "lower limit",
+  "seq_second_echo_spacing_min_ratio": "lower limit",
+  "seq_gradient_times_echo_spacing_max_T_s_per_m": "upper limit",
+  "perf_snr_per_root_second_acceptance_min": "lower limit",
+  "perf_snr_per_root_second_acceptance_bring_up_amplifier_min": "lower limit",
+  "perf_slice_depth_extent_at_10mm_max_m": "upper limit",
+  "perf_fluid_over_muscle_decay_ratio_min": "lower limit",
+  "perf_depth_velocity_max_m_per_s": "upper limit",
+  "perf_sar_10g_max_W_per_kg": "upper limit",
+  "perf_sar_10g_limit_W_per_kg": "upper limit",
+  "perf_q_damping_snr_gain_min": "lower limit",
+  "safe_face_temperature_max_K": "upper limit",
+  "safe_face_temperature_never_exceed_K": "upper limit",
+  "safe_face_trip_tolerance_K": "tolerance",
+  "safe_steady_state_change_max_K": "upper limit",
+  "safe_stuck_transmitter_time_max_s": "upper limit",
+  "safe_stuck_transmitter_energy_max_J": "upper limit",
+  "safe_static_field_public_limit_T": "upper limit",
+  "safe_wall_pole_end_min_m": "lower limit",
+  "safe_wall_other_faces_min_m": "lower limit",
+  "safe_wall_tolerance_m": "tolerance",
+  "safe_holster_steel_distance_min_m": "lower limit",
+  "safe_pull_capped_max_N": "upper limit",
+  "safe_use_steel_distance_min_m": "lower limit",
+  "safe_loose_object_keepout_m": "lower limit",
+  "safe_body_rf_current_max_A": "upper limit",
+  "safe_cover_joint_creepage_min_m": "lower limit",
+  "safe_cover_joint_clearance_min_m": "lower limit",
+  "safe_patient_leakage_normal_max_A": "upper limit",
+  "safe_patient_leakage_single_fault_max_A": "upper limit",
+  "safe_patient_leakage_dc_normal_max_A": "upper limit",
+  "safe_patient_leakage_dc_single_fault_max_A": "upper limit",
+  "safe_implant_keepout_m": "lower limit",
+  "safe_dbdt_max_fraction": "upper limit",
+  "safe_drop_field_change_max_fraction": "upper limit",
+  "safe_tether_displacement_max_m": "upper limit",
+  "maser_field_spread_rms_max_T": "upper limit",
+  "maser_field_spread_rms_goal_T": "goal",
+  "maser_field_gradient_max_T_per_m": "upper limit",
+  "maser_tilt_max_rad": "upper limit",
+  "maser_tilt_times_direction_spread_max_rad2": "upper limit",
+  "maser_drift_locked_max_T": "upper limit",
+  "maser_b1_to_b0_angle_tolerance_rad": "tolerance",
+  "diamond_plate_mutual_angle_max_rad": "upper limit",
+  "diamond_plate_miscut_max_rad": "upper limit",
+  "diamond_figure_of_merit_min_s": "lower limit",
+  "diamond_plate_thickness_tolerance_m": "tolerance",
+  "diamond_plate_lateral_oversize_max_m": "upper limit",
+  "diamond_temperature_max_K": "upper limit",
+  "diamond_temperature_full_power_max_K": "upper limit",
+  "diamond_incoming_absorption_resolution_max": "upper limit",
+  "pump_wavelength_range_m": "range",
+  "pump_wavelength_selected_min_m": "lower limit",
+  "pump_rate_min_per_s": "lower limit",
+  "pump_polarisation_ratio_min": "lower limit",
+  "pump_polarisation_angle_tolerance_rad": "tolerance",
+  "pump_beam_flatness_tolerance_fraction": "tolerance",
+  "pump_end_balance_tolerance_fraction": "tolerance",
+  "pump_face_to_middle_ratio_max": "upper limit",
+  "pump_back_light_red_min_W": "lower limit",
+  "pump_back_light_green_min_W": "lower limit",
+  "res_frequency_tolerance_Hz": "tolerance",
+  "res_ring_permittivity_tolerance": "tolerance",
+  "res_ring_guaranteed_q_min": "lower limit",
+  "res_ring_tau_f_range_per_K": "range",
+  "res_ring_conductivity_min_W_per_m_K": "lower limit",
+  "res_ring_susceptibility_max": "upper limit",
+  "res_ring_outer_diameter_tolerance_m": "tolerance",
+  "res_ring_bore_oversize_max_m": "upper limit",
+  "res_can_tolerance_m": "tolerance",
+  "res_can_surface_resistance_factor_max": "upper limit",
+  "res_support_loss_tangent_max": "upper limit",
+  "res_q0_min": "lower limit",
+  "res_q0_eta_min": "lower limit",
+  "res_temperature_coefficient_max_Hz_per_K": "upper limit",
+  "res_external_q_range": "range",
+  "res_external_q_for_q0_measurement_min": "lower limit",
+  "res_external_q_pull_max_Hz": "upper limit",
+  "res_free_cylinder_in_magnet_min_m": "lower limit",
+  "res_can_eddy_time_constant_max_s": "upper limit",
+  "mag_axial_gap_tolerance_m": "tolerance",
+  "mag_face_tolerance_m": "tolerance",
+  "mag_remanence_range_T": "range",
+  "mag_reversible_coefficient_max_per_K": "upper limit",
+  "mag_coercivity_min_A_per_m": "lower limit",
+  "mag_internal_field_range_A_per_m": "range",
+  "mag_bar_moment_tolerance_fraction": "tolerance",
+  "mag_bar_direction_tolerance_rad": "tolerance",
+  "mag_clear_bore_min_m": "lower limit",
+  "mag_registration_tilt_max_rad": "upper limit",
+  "mag_registration_offset_max_m": "upper limit",
+  "mag_temperature_difference_max_K": "upper limit",
+  "mag_drift_range_T_per_K": "range",
+  "shim_cube_coercivity_min_A_per_m": "lower limit",
+  "shim_cubes_per_site_max_count": "upper limit",
+  "shim_cube_moment_tolerance_fraction": "tolerance",
+  "shim_coil_current_max_A": "upper limit",
+  "shim_first_order_authority_min_T_per_m_per_A": "lower limit",
+  "shim_coil_power_max_W": "upper limit",
+  "shim_map_points_min_count": "lower limit",
+  "shim_map_noise_max_T": "upper limit",
+  "shim_map_position_error_max_m": "upper limit",
+  "shim_spread_after_shimming_max_T": "upper limit",
+  "shim_alignment_range_rad": "range",
+  "shim_hall_readback_tolerance_fraction": "tolerance",
+  "lock_coil_range_T": "range",
+  "lock_coil_power_max_W": "upper limit",
+  "lock_coil_time_constant_max_s": "upper limit",
+  "lock_coil_nonuniformity_max_fraction": "upper limit",
+  "lock_mechanical_trim_range_rad": "range",
+  "lock_capture_range_T": "range",
+  "lock_discriminator_noise_max_T_per_rtHz": "upper limit",
+  "lock_update_rate_min_Hz": "lower limit",
+  "lock_pump_ramp_min_s": "lower limit",
+  "therm_diamond_to_can_max_K_per_W": "upper limit",
+  "therm_can_to_air_max_K_per_W": "upper limit",
+  "therm_sink_max_K_per_W": "upper limit",
+  "therm_bond_thickness_max_m": "upper limit",
+  "therm_bond_conductance_min_W_per_m2_K": "lower limit",
+  "therm_room_temperature_max_K": "upper limit",
+  "therm_room_temperature_design_max_K": "upper limit",
+  "therm_room_temperature_full_power_max_K": "upper limit",
+  "therm_peltier_clamp_min_K": "lower limit",
+  "laser_enclosure_optical_density_min": "lower limit",
+  "laser_wavelength_range_m": "range",
+  "laser_leak_max_W": "upper limit",
+  "laser_joint_overlap_min_m": "lower limit",
+  "laser_service_power_range_W": "range",
+  "laser_eyewear_optical_density_min": "lower limit",
+  "perf_maser_c0_range_to_accept": "range",
+  "perf_maser_gain_min_dB": "lower limit",
+  "perf_maser_gain_tolerance_dB": "tolerance",
+  "perf_maser_noise_acceptance_max_K": "upper limit",
+  "perf_maser_bandwidth_at_20dB_min_Hz": "lower limit",
+  "perf_maser_bandwidth_at_10dB_min_Hz": "lower limit",
+  "perf_maser_ab_snr_ratio_min": "lower limit",
+  "perf_maser_input_compression_min_dBm": "lower limit",
+  "perf_maser_gain_flatness_max_dB": "upper limit",
+  "msr_relay_insertion_loss_max_dB": "upper limit",
+  "msr_relay_isolation_min_dB": "lower limit",
+  "msr_pump_phase_noise_max_dBc_per_Hz": "upper limit",
+  "msr_input_backoff_min_dB": "lower limit",
+  "ele_lock_channel_current_max_A": "upper limit",
+  "ele_rf_frequency_range_Hz": "range",
+  "ele_rf_pulse_length_max_s": "upper limit",
+  "ele_rf_blanking_min_dB": "lower limit",
+  "ele_synthesiser_frequency_max_Hz": "upper limit",
+  "twn_cooperativity_identity_tolerance_fraction": "tolerance",
+  "twn_benchmark_tolerance_fraction": "tolerance",
+  "twn_benchmark_day_noise_range_K": "range",
+  "twn_resonator_frequency_tolerance_Hz": "tolerance",
+  "twn_closed_form_tolerance_fraction": "tolerance",
+  "twn_magnet_field_tolerance_T": "tolerance"
+ },
+ "second_entry_of_every_value": {
+  "same as the first issue": 228,
+  "register row with the value": 102,
+  "register row with a bound": 51,
+  "number of the first-issue text": 123,
+  "new value of a check, named by a row": 59
+ },
+ "keys_changed": 74,
+ "keys_new": 261,
+ "requirements_changed_in_wording_alone": [
+  "REQ-ELE-006",
+  "REQ-EMI-002",
+  "REQ-GRD-004",
+  "REQ-LAS-003",
+  "REQ-LAS-004",
+  "REQ-MSR-001",
+  "REQ-MSR-004",
+  "REQ-PLT-008",
+  "REQ-PLT-010",
+  "REQ-RES-008",
+  "REQ-RES-009",
+  "REQ-RES-012",
+  "REQ-SAF-002",
+  "REQ-SHM-004",
+  "REQ-SHM-007",
+  "REQ-SYS-008",
+  "REQ-SYS-009",
+  "REQ-THM-006",
+  "REQ-TWN-004",
+  "REQ-TWN-008"
+ ],
+ "requirements_changed": 120,
+ "requirements_new": 18,
+ "depth_lists": 59,
+ "requirements_without_a_simulation": [
+  "REQ-SYS-010",
+  "REQ-RCV-008",
+  "REQ-SAF-006",
+  "REQ-SAF-007",
+  "REQ-SAF-012",
+  "REQ-SAF-014",
+  "REQ-SAF-017",
+  "REQ-LAS-003",
+  "REQ-LAS-004"
+ ],
+ "requirements_without_a_bench_test": [
+  "REQ-SYS-009",
+  "REQ-MAG-009",
+  "REQ-PMP-005",
+  "REQ-ELE-004",
+  "REQ-TWN-001",
+  "REQ-TWN-002",
+  "REQ-TWN-003",
+  "REQ-TWN-004",
+  "REQ-TWN-005",
+  "REQ-TWN-006",
+  "REQ-TWN-007",
+  "REQ-TWN-008"
+ ],
+ "typed_numbers_recorded": {
+  "DESIGN_BASIS.template.md": 1325,
+  "ADR-035.template.md": 164,
+  "ADR-037.template.md": 53,
+  "requirements": 868,
+  "validation": 108
+ },
+ "typed_numbers_that_state_a_key": {
+  "DESIGN_BASIS.template.md": 445,
+  "ADR-035.template.md": 23,
+  "ADR-037.template.md": 7
+ },
+ "evidence_values_not_recomputed": {},
+ "register_rows": {
+  "adopted as proposed": 106,
+  "adopted with another value": 35,
+  "declined": 4
+ },
+ "planted_errors": {
+  "planted": 42,
+  "caught": 41,
+  "not_caught": [
+   "N09"
+  ],
+  "caught_after_the_record_of_typed_numbers_is_renewed": 41,
+  "not_caught_then": [
+   "N09"
+  ]
+ },
+ "checks_run": 190,
+ "checks_passed": 190,
+ "all_passed": true,
+ "checks": [
+  {
+   "net": "0",
+   "check": "sources, committed files, first issue and check results load",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "A",
+   "check": "docs/design-basis/design_basis.yaml is what the generator writes, byte for byte",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "A",
+   "check": "docs/design-basis/DESIGN_BASIS.md is what the generator writes, byte for byte",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "A",
+   "check": "docs/design-basis/research/_reissue_register.md is what the generator writes, byte for byte",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "A",
+   "check": "docs/adr/ADR-035-design-basis-rebaseline.md is what the generator writes, byte for byte",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "A",
+   "check": "docs/adr/ADR-037-design-basis-reissue.md is what the generator writes, byte for byte",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "A",
+   "check": "LF line endings in the five files",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "A",
+   "check": "the YAML is a mapping without the key 'placeholder' that marks a stand-in file",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "A",
+   "check": "schema_version is 1 and the top level is flat",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "A",
+   "check": "no top-level key is written twice",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "A",
+   "check": "no requirement or validation identifier is written twice",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "A",
+   "check": "requirement identifiers are unique in the source",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "A",
+   "check": "requirement identifiers: source, YAML and document agree, in order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "A",
+   "check": "validation identifiers: source, YAML and document agree, in order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "A",
+   "check": "every requirement has exactly the seven fields, with a parameter, a value and a basis",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "A",
+   "check": "every validation item has exactly the four fields",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "A",
+   "check": "parameter keys of the YAML are those of the source, in order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "A",
+   "check": "the basis identifier is new, names the issue it supersedes and is the one the two checks ran for",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "A",
+   "check": "basis_date is a date, not before the first issue",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "A",
+   "check": "document, register and ADR-037 name the basis identifier at their head",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "A",
+   "check": "ADR-035 points to ADR-037 in its status line, and ADR-037 states a status and what it amends",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "A",
+   "check": "the document has a section 'Revision history'",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "B",
+   "check": "values taken from c1 equal its results at the stated rounding (80 keys)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "B",
+   "check": "values taken from c2 equal its results at the stated rounding (20 keys)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "B",
+   "check": "values taken from inputs.py equal the typed inputs (82 keys)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "B",
+   "check": "values computed by a rule equal the formula written here (16 keys)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "B",
+   "check": "hand-typed values of the YAML equal the literal in basis_data.py (365 keys)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "B",
+   "check": "every rule of the source has its formula here",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "B",
+   "check": "c1 was run with the present inputs.py",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "B",
+   "check": "the validation section of c1 passes (49 comparisons)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "B",
+   "check": "c2 was run with the present inputs.py",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "B",
+   "check": "the validation section of c2 passes (24 comparisons)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "B",
+   "check": "the rows of c1 that reproduce its calibration data are kept apart from its validation and pass (4)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "B",
+   "check": "every error of c1 is at or below its tolerance also as table 8.4 prints the two",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "B",
+   "check": "every error of c2 is at or below its tolerance also as table 8.4 prints the two",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "B",
+   "check": "every row of the planning table of c2 was computed at the bath the basis states",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "B",
+   "check": "the committed c1 results are a full run",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "B",
+   "check": "the files c1 read are the ones in the tree (hash)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "B",
+   "check": "the files c2 read are the ones in the tree (hash)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "B",
+   "check": "evidence values quoted in the texts equal the results (80 values)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "C",
+   "check": "every requirement and validation text of the YAML equals the text printed here from its source with own reader, unit factors and formatter; a value of a check is rounded once",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "C",
+   "check": "a limit is written in full: a key that is a limit by its name, or a proof load, is printed in the value, tolerance and parameter columns with every digit the key holds",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "C",
+   "check": "no number of a value or tolerance column is typed: each is printed from a key or marked as a name",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "C",
+   "check": "the keys of every requirement in the YAML are the keys its text prints, then its named keys",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "C",
+   "check": "every key named by a requirement exists",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "C",
+   "check": "a requirement whose value or tolerance holds a number names at least one numeric key",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "C",
+   "check": "every numeric key a requirement prints is stated by a number of its text, in the unit after the number or of the unit column",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "C",
+   "check": "keys named without being printed are texts or truth values",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "C",
+   "check": "every unit column holds a known unit",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "D",
+   "check": "every numeric key states its SI unit in its name or is in the table of dimensionless keys",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "D",
+   "check": "keys named _count hold whole numbers",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "D",
+   "check": "the unit factors of the generator equal the table typed here (94 units)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "D",
+   "check": "every unit a value is converted with is in that table",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "D",
+   "check": "the unit a check value is converted from fits the unit in the key name",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "D",
+   "check": "magnitudes: temperatures, lengths, fields, masses, frequencies and capacitances lie in the range of their class",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "D",
+   "check": "a key named _range is a pair (low, high), except the three the table names",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "D",
+   "check": "a key named _tolerance is a positive allowance",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "E",
+   "check": "every parameter key of the first issue exists (302)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "E",
+   "check": "no key of the first issue changed from number to text or changed the length of its list",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "E",
+   "check": "every requirement identifier of the first issue exists (167)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "E",
+   "check": "every validation item of the first issue exists (58)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "E",
+   "check": "no requirement lost a key it named in the first issue",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "E",
+   "check": "every hand-typed value that is new or differs from the first issue is entered a second time: in a register row, or it is the number the first issue printed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "E",
+   "check": "every hand-typed number that is new or differs from the first issue is typed a second time in pins.py (222 keys): two limits of one unit cannot be exchanged, and an error entered in the source and in its register row alike does not pass",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "E",
+   "check": "every value of a check or a rule that is new or differs from the first issue equals its pin in pins.py within 0.001 (109 keys)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "E",
+   "check": "every value of a check that is new or differs from the first issue is named by a register row, and a changed one moved by no more than the bound of its row",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "E",
+   "check": "every requirement that is new (18) or changed in a number, its unit, its tests or its wording (120) is named by a register row",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "E",
+   "check": "register row VBD 29 names exactly the requirements whose verified-by list changed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "E",
+   "check": "every new validation item (10) is named by a register row",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "E",
+   "check": "the revision history lists exactly the new and changed requirements",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "E",
+   "check": "the revision history says of every requirement what changed (value, tolerance, unit, verified by, wording), as this check finds it by its own comparison",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "E",
+   "check": "the revision history lists exactly the changed and the new keys",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "F",
+   "check": "every list has its length: 4 entries for the depth stations, otherwise the length of the table (64 other lists)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "F",
+   "check": "every list of the table exists",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "F",
+   "check": "order with depth where the physics gives one (17 lists fall, 8 rise)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "F",
+   "check": "no list of the first issue changed its length",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "pitch is cube edge plus nominal joint",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "outline of the plate follows from counts, pitch and edge",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "cube count is the product of the three counts",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "magnet mass is cube count times the mass of a cube and lies in its model range, below its limit",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "Larmor frequencies are the proton constant times the field",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "operating band is the lowest and the highest Larmor frequency",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "the band lies between the amateur bands, inside the range of the transmitter, and holds the standard frequency",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "the depth of the standard frequency lies between the stations that bracket it",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "gradient range holds the station gradients",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "Larmor shift per kelvin is the temperature coefficient times the frequency",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "depth shift per kelvin is the Larmor shift over gradient times the proton constant",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "the stack sums to the distance of the magnet face behind the skin",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "cover, screen, wire centre, foil, board and cassette skin are the layers of the stack",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "wire centre within its upper end; Gx lies nearer the tissue than Gy",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "coil Q is reactance over resistance",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "coil bandwidth is frequency over Q",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "the tank resonates at the station frequency",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "receive state: the two offsets differ as the resonances of the coil with the capacitor across it alone and with both capacitors; open is above, grounded below the station",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "receive state: the limit holds the tolerance of the card and the largest offset with the series capacitors grounded, and the open branch is outside it",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "each capacitor of the balanced feed is twice the single-ended one",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "shortest allowed pulse is the stated number of Q periods",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "no pulse is shorter than the shortest allowed one",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "dead time is the fixed part plus the stated number of ring-down time constants",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "average RF power is peak power times duty",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "average RF power: a protocol plans no more than its share of the hardware limit; with the excitation pulse it is higher by half a pulse in the echo count and still inside the limit",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "acquisition window: the latest opening after the midpoint is half the window of the calculator plus one ring time 2 Q / w0",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "SAR per watt goes with frequency squared over coil resistance from station to station",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "the coil temperature of the calculator is within 1 K of the source temperature of the receiver budget",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "a 180 degree pulse: gyromagnetic ratio x half of B1 per ampere x peak current x pulse length is pi",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "peak power is half of current squared times coil resistance; tank voltage is current times reactance",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "slice: pulses rounded by the coil give the thinner slice; its bandwidth is the proton constant times gradient times thickness",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "train decay: the ratio is fluid over muscle",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "gradient times echo spacing is the product of the two",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "model SNR is calculator SNR times the tank-shape factor",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "time to SNR 20 follows from the derated SNR",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "acceptance SNR is below the derated model SNR, with and without the bring-up amplifier",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "tank voltage, coil current, peak power, average power and duty of the model lie inside their limits",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "the bound on peak power lies above the power asked for and below the powers that reach the current limit and the voltage rating",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "long-session power is below the hardware limit, and head power within its budget and limit",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "coil Q and bank Q of the model are above their limits",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "system noise limit is source temperature plus receiver limit; the receiver model is inside its limit",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "receiver SNR bandwidth: the limit covers the widest slice and the model covers the limit",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "gradient times echo spacing, contrast ratio, slice extent and damping gain of the model lie inside their limits",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "SAR at the hardware power limit is inside the requirement, which is inside the limit of the standard",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "gradient currents: normal use, r.m.s. limit, operating current and peak limit in this order; powers are resistance times current squared",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "head mass: budget inside the limit; in the same frame only the cassette with 6 cubes along the field meets the one-hand guideline",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "tether: the model mass per length is inside its limit, the carried length is part of the tether",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "face temperature: tissue guideline, trip, limit and never-exceed value in this order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "housing walls cover the model wall at the highest remanence plus the housing tolerance; the pole ends need the thicker wall",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "the pull limit of the capped head covers the model at the highest remanence and is below the pull of the open head",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "stray field: marked distances cover the 0.5 mT contour, the implant keep-out covers it, the loose-object keep-out covers the 3 mT contour",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "body current with the balanced feed is inside the limit; switched-gradient dB/dt is inside its share of the threshold",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "a transmitter stuck at the power asked for stays inside the energy limit for the time limit",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "leakage currents: normal below single fault, direct below alternating",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "cover joint: clearance below creepage; insulation test voltage above the working voltage, which covers the tank rating",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "maser-module distances: without a can farther than with one, and both cover the model distances",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "retention and proof loads are not below the safety factor times the model load, to the last digit",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "joints: nominal, limit inside a chain, mean and single limit between chains in this order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "maser field and frequency satisfy f = gamma B - D",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "resonator and maser frequency agree and lie in the band of the circulator; the field is above the level crossing",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "the neighbour modes lie outside the mode-free window",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "field spread: shimmed model inside the shim limit, which is the magnet allocation; goal inside the limit",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "magnet drift is negative and inside its range; bars are twice the bars of a half stack",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "magnet bore: limit below model; the free cylinder fits in it; the outer radius at the set point is inside the block-list radius by less than the stock allows",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "mechanical trim: the set point is inside its range and the field can be moved both ways",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "probe frequency of the map is the proton constant times the field of the magnet",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "shim tray: sites are azimuths times rows, rows as listed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "free cylinder between the shim cubes follows from tray radius and cube edge, and the tilted insert fits with the stated air",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "resonator limits: Q0 limit times filling factor covers the limit of Q0 x eta; planning values above the limits, below the catalogue value",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "external Q: the design value lies inside the range",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "cooperativity: conservative, design and shimmed value in this order inside the accepted range",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "maser noise and bandwidth of the model lie inside their limits",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "diamond: figure-of-merit limit below the design value; volume is that of the two elliptic plates; the tilt is the angle between a cube face normal and <111> less a right angle",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "room limits keep the diamond at or below its temperature limits with the heat path of each case",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "room limits are not more than 0.15 K below what the heat path allows",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "thermal resistances: design values inside their limits; heat is the absorbed pump power",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "feed-forward coefficient follows from the thermal resistances and the temperature coefficient of the line",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "pump-on shift of the line follows from heat, thermal resistances and the temperature coefficient",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "laser leak limit is below the exposure limit through the aperture",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "pump: powers and rates in their order; the wavelength band lies inside the band of the enclosure",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "H",
+   "check": "simulations are S items, bench tests T items; compute is one of the four classes and 'bench' for tests only",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "H",
+   "check": "every requirement names at least one validation item, and every item it names exists",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "H",
+   "check": "the 'proves' lists are the exact inverse of the 'verified by' lists",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "H",
+   "check": "the typed list of what each item can fail is the exact inverse of the 'verified by' lists: every requirement names only items that can fail it",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "H",
+   "check": "every validation item can fail at least one requirement",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "H",
+   "check": "no requirement rests on the chief's own calculation S22 alone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "H",
+   "check": "every requirement named in the gate of section 10.3 exists and has a bench test (17 requirements)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "H",
+   "check": "the gate of section 10.3 names every new requirement of the safety, gradient and plate groups (9)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "H",
+   "check": "every requirement of the safety group has a bench test",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "I",
+   "check": "numbers typed into the templates, the basis columns and the validation texts, and the limit texts of the requirements, are those last accepted (prose_numbers.json)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "I",
+   "check": "a number with a unit that is typed into a template and stated the value of a key still states it",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "I",
+   "check": "prose_numbers.json is written as the generator writes it",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "K",
+   "check": "every requirement prints the keys that pins.py lists for it, in that order (185 requirements): a key cannot take the place of another in a text",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "K",
+   "check": "every template holds the number of tokens that pins.py states: a token cannot be replaced by a typed number unnoticed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "K",
+   "check": "the documents state the count of planted errors that the first issue caught as pins.py holds it",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "K",
+   "check": "the cells of tables 2.1, 8.1 and 8.3 that show a key state it, read here by row label (26 rows of the head, 3 of the maser)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "K",
+   "check": "evidence values that basis_data.py computes equal the formulas written here a second time (22 of 22)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "K",
+   "check": "the list of headline numbers of sections 2.1 and 8.3 that moved by more than 5 % holds exactly the rows of the comparison table that changed so much (19)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "K",
+   "check": "a number that a register row sets is printed by a requirement (or is in the list of pins.py with its reason)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "K",
+   "check": "a comment of the YAML that names requirements names one that prints the key (or the key is in the list of pins.py)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "J",
+   "check": "the register has a row for every correction, proposed requirement and uncertain verdict of the four reports, the plan requests, the chief's changes and the issues of the review (145)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "J",
+   "check": "every row has a disposition (adopted as proposed, adopted with another value, declined), none is open, and states concern, proposal and reason",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "J",
+   "check": "a row of a report that is declined or adopted with another value rests on a computation of c1 or c2 or on another verifier, and its reason names it",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "J",
+   "check": "the rows name requirements, validation items and keys that exist",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "J",
+   "check": "every value a row gives is the value of the basis",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "J",
+   "check": "the register file has a line for every row and says at its top which headline numbers moved by more than 5 %",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "J",
+   "check": "the table 'Who must follow' has a row for every changed or new key (335)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "J",
+   "check": "the record of the planted errors exists (plant.py)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "J",
+   "check": "the planted errors were run with the present version of this check and of plant.py",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "J",
+   "check": "42 errors were planted: the 32 of the document report and ten new ones",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "J",
+   "check": "at least 38 of the 42 planted errors are caught (41)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "J",
+   "check": "at least 38 of them are still caught when the record of typed numbers is renewed with the error, as an intended edit requires (41)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "J",
+   "check": "the six kinds of error that must be caught are caught",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "J",
+   "check": "every planted error that is not caught has its reason, and the unplanted copy passed",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

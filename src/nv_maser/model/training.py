@@ -249,8 +249,12 @@ class Trainer:
                         "val_loss": epoch_val_loss,
                         "meta": {
                             "arch": self.config.model.architecture.value,
+                            # Everything needed to rebuild this controller
+                            # without the config file it was trained with.
+                            "model": self.config.model.model_dump(mode="json"),
                             "grid_size": self.config.grid.size,
                             "num_coils": self.config.coils.num_coils,
+                            "max_current_amps": self.config.coils.max_current_amps,
                             "epochs_trained": epoch + 1,
                             "best_val_loss": epoch_val_loss,
                         },

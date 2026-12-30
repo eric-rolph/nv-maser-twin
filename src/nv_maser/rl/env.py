@@ -29,7 +29,7 @@ class ShimmingEnv:
     def __init__(self, config: SimConfig | None = None) -> None:
         self.config = config if config is not None else SimConfig()
         self._env = FieldEnvironment(self.config)
-        # Alias so subclasses (e.g. ProbeShimmingEnv) can access the
+        # Alias so subclasses can access the
         # disturbance generator directly via self._disturbance.
         self._disturbance = self._env.disturbance_gen
 
@@ -136,14 +136,13 @@ class ShimmingEnv:
         # Optional physics reward shaping: add gain_budget improvement
         info: dict[str, float] = {"variance": corrected_var}
         if self.config.training.reward_shaping:
-            # Gate: only call the expensive physics metric every 10 steps
-            # to avoid a full ODE/linewidth solve on every step.
+            # Gate: compute the masing metric (gain budget and cavity
+            # threshold, two closed forms) only every 10 steps.
             if self._step_count % 10 == 0 or corrected_var < 1e-14:
                 phys = self._env.compute_reward_metrics(corrected)
                 self._last_gain_budget = phys["gain_budget"]
                 info["gain_budget"] = self._last_gain_budget
                 info["cooperativity"] = phys["cooperativity"]
-                info["snr_db"] = phys["snr_db"]
             else:
                 info["gain_budget"] = getattr(self, "_last_gain_budget", 0.0)
             # Reward shaping: bonus for improving gain budget

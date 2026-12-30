@@ -1,0 +1,8 @@
+kind: module
+target: scripts/export_onnx.py
+package: twin-control-shell
+wave: 11
+disposition: re-point
+note: >-
+  Serves the line-width controller of the maser magnet (eight coil modes) instead of the
+  Hall-array loop.

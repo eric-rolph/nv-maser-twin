@@ -1,10 +1,21 @@
 [project]
 name = "nv-maser-twin"
-version = "0.1.0"
+# The one place the version is written. The command line, the API and
+# nv_maser.__version__ read it from the installed package metadata.
+version = "2.0.0.dev0"
 description = "Digital Twin of an NV center maser active magnetic shimming system"
 readme = "README.md"
-requires-python = ">=3.10"
-license = { text = "MIT" }
+# The versions the CI matrix installs and tests. 3.10 reached end of life in
+# October 2026.
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+]
 dependencies = [
     "torch>=2.0",
     "numpy>=1.24",
@@ -14,42 +25,127 @@ dependencies = [
     "pyyaml>=6.0",
     "magpylib>=5.0",
     "sigpy>=0.1.25",
+    # Not imported by this package: sigpy needs it, and declares no floor.
+    # Without one, uv on Python 3.12 met a numpy newer than the current numba
+    # allows and walked numba back to 0.53.1 from 2021. uv disregards the
+    # upper bound of that release's Requires-Python (>=3.6,<3.10); its build
+    # refuses every supported Python, and the install failed. pip honours the
+    # bound; what it does without the floor was not tried. 0.61 is the first
+    # numba for Python 3.13.
+    "numba>=0.61",
 ]
 
 [project.optional-dependencies]
-dev = [
+# What `pytest` needs. CI installs this, not `dev`, so it does not download
+# the Jupyter stack.
+test = [
     "pytest>=7.0",
-    "pytest-cov",
-    "ipykernel",
-    "jupyter",
-    "httpx>=0.27.0",
-    "pre-commit>=3.7",
+    "pytest-cov>=4.1",
+    "pytest-xdist>=3.3",  # the test commands run `-n 4`
+    "httpx>=0.27.0",  # starlette's TestClient
+    "packaging>=23.0",  # version comparisons in tests/test_version.py
 ]
+notebook = ["ipykernel>=6.0", "jupyter>=1.0"]
+# Both tools are pinned: a new release must not change what "lint clean" or
+# "types clean" means between two runs. Dependabot proposes the updates. Keep
+# the ruff version in .pre-commit-config.yaml the same (a test checks).
+# The pin does not cover the type stubs that numpy, torch and pydantic ship:
+# those change with the libraries (numpy 2.5 did), and the weekly CI run is
+# what notices.
+lint = ["ruff==0.17.8", "mypy==2.5.0"]
+dev = ["nv-maser-twin[test,notebook,lint]", "pre-commit>=3.7"]
 api = ["fastapi>=0.110.0", "uvicorn[standard]>=0.27.0"]
 viz = ["pyqtgraph>=0.13", "PyQt6>=6.5"]
 onnx = [
     "onnxscript>=0.1.0",
     "onnxruntime>=1.16",
 ]
+# Solvers of the validation studies (studies/validation) and of the models
+# ported from them. Not part of `test` or `dev`: a test that needs one of
+# these carries a marker (tests/conftest.py) and is skipped without it, or
+# fails with NV_MASER_REQUIRE_TOOLS=1. The floors of scikit-fem, qutip and
+# trimesh are the versions the studies were run with; gmsh and meshio are
+# declared for the meshes of the 3D studies and were not installed when this
+# was written.
+sim = [
+    "scikit-fem>=13.0",
+    "qutip>=5.4",
+    "gmsh>=4.11",
+    "meshio>=5.3",
+    "trimesh>=5.2",
+]
+# 3D edge-element eigenmodes of the resonator study; used on the cloud machine.
+fem3d = ["ngsolve>=6.2.2404"]
 
 [project.scripts]
 nv-maser = "nv_maser.main:main"
 
 [build-system]
-requires = ["setuptools>=68.0"]
+requires = ["setuptools>=77.0.3"]  # first release with `license = "<SPDX>"`
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
+# The package's copy of the design basis (python -m nv_maser.basis sync), so
+# that a wheel and the container image carry the numbers without a source tree.
+[tool.setuptools.package-data]
+nv_maser = ["basis/design_basis.yaml", "imaging/data/*.yaml"]
+
+# ── Lint: the only place ruff rules are chosen ───────────────────────────────
+# CI, `make lint` and pre-commit all run plain `ruff check` on the same five
+# directories: src/, tests/, scripts/, benchmarks/ and studies/validation/.
 [tool.ruff]
 line-length = 100
-target-version = "py310"
+target-version = "py311"
+# Directories whose Python is left unlinted on purpose. A test fails on
+# Python code that is neither in the lint command nor listed here. The two
+# entries hold the study scripts behind the design basis (evidence, kept as
+# it was run) and the cloud runner. `studies/validation/` is linted, so the
+# entry names `studies/design_basis/` and not `studies/`: ruff applies this
+# list to every file the pre-commit hook hands it, and `studies/` would drop
+# the validation runners from the hook while CI lints them. Lint a directory
+# by moving it from here to the lint command.
+extend-exclude = ["studies/design_basis/", "tools/"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I"]
 ignore = ["E501"]
 
+[tool.ruff.lint.per-file-ignores]
+# Import order in files that belong to other work packages. Delete a line
+# when its file is next edited and run `ruff check --fix` on it.
+"src/nv_maser/physics/__init__.py" = ["I001"]
+"src/nv_maser/physics/cavity_geometry.py" = ["I001"]
+"scripts/breakthrough_validation_study.py" = ["I001"]
+"tests/test_halbach_3d.py" = ["I001"]
+"benchmarks/benchmark_inference.py" = ["I001"]
+
+# ── Types: checked for the modules listed here, growing over time ────────────
+[tool.mypy]
+python_version = "3.11"
+plugins = ["pydantic.mypy"]
+ignore_missing_imports = true
+follow_imports = "silent"
+warn_unused_ignores = true
+files = [
+    "src/nv_maser/__init__.py",
+    "src/nv_maser/__main__.py",
+    "src/nv_maser/basis",
+    "src/nv_maser/config.py",
+    "src/nv_maser/config_loader.py",
+    "src/nv_maser/constants.py",
+    "src/nv_maser/imaging",
+    "src/nv_maser/main.py",
+    "src/nv_maser/results",
+    "src/nv_maser/settings",
+    "src/nv_maser/api",
+    "src/nv_maser/export",
+    "src/nv_maser/tracking",
+    "src/nv_maser/viz/plots.py",
+]
+
+# ── Tests and coverage ───────────────────────────────────────────────────────
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-v"
@@ -58,3 +154,11 @@ filterwarnings = [
     "ignore:.*from_dynamic_axes_to_dynamic_shapes.*:DeprecationWarning",
     "ignore:.*isinstance.*LeafSpec.*:FutureWarning",
 ]
+
+# `pytest --cov` (no value) measures this package and applies this gate, so
+# the figure is the same in CI, in `make test-cov` and by hand.
+[tool.coverage.run]
+source_pkgs = ["nv_maser"]
+
+[tool.coverage.report]
+fail_under = 90

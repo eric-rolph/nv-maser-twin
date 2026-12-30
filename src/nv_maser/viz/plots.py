@@ -40,7 +40,7 @@ def plot_training_history(
     plt.tight_layout()
     if save_path is not None:
         fig.savefig(save_path, dpi=150)
-        print(f"[plots] Saved training history → {save_path}")
+        print(f"[plots] Saved training history -> {save_path}")
     return fig
 
 
@@ -112,7 +112,7 @@ def plot_field_snapshot(
 
     if save_path is not None:
         fig.savefig(save_path, dpi=150)
-        print(f"[plots] Saved snapshot → {save_path}")
+        print(f"[plots] Saved snapshot -> {save_path}")
     return fig
 
 
@@ -144,7 +144,7 @@ def plot_coil_influence(
 
     if save_path is not None:
         fig.savefig(save_path, dpi=150)
-        print(f"[plots] Saved coil influence → {save_path}")
+        print(f"[plots] Saved coil influence -> {save_path}")
     return fig
 
 
@@ -166,5 +166,5 @@ def plot_disturbance_spectrum(
     plt.tight_layout()
     if save_path is not None:
         fig.savefig(save_path, dpi=150)
-        print(f"[plots] Saved spectrum → {save_path}")
+        print(f"[plots] Saved spectrum -> {save_path}")
     return fig

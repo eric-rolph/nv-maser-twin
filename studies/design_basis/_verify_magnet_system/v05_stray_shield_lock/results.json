@@ -1,0 +1,868 @@
+{
+ "validation": {
+  "twin_three_block_far_field_over_dipole_at_5m": 1.0114572514140268,
+  "plate_48_cubes_far_field_over_dipole_at_5m": 1.007309606315578,
+  "sphere_formula_vs_thin_wall_limit": -0.0019868291887428224,
+  "cylinder_formula_vs_thin_wall_limit": -0.0014882082718493672,
+  "loop_simulation_vs_closed_form": -1.570241758841462e-07
+ },
+ "moments_am2": {
+  "twin_three_block": 145.75574579243016,
+  "plate_48_cubes": 113.45157736880121,
+  "twin_mass_kg": 0.9473900279999999
+ },
+ "sweet_spot_mt": {
+  "twin_three_block": [
+   -45.11828091221378,
+   0.0,
+   0.0
+  ],
+  "plate_48_cubes": [
+   -74.84215880264158,
+   0.0,
+   -6.288372600415926e-15
+  ]
+ },
+ "stray": {
+  "twin_three_block": {
+   "72 mm behind the face": {
+    "b_mt": 53.6587934399762,
+    "gradient_t_per_m": 2.204901681517827,
+    "sigma_ut_b0_along_x": 1254.862536560984,
+    "tilt_deg_b0_along_x": 0.0,
+    "sigma_ut_b0_along_y": 148.35466975369275,
+    "tilt_deg_b0_along_y": 6.7686505807342074,
+    "sigma_ut_b0_along_z": 1256.0771414236815,
+    "tilt_deg_b0_along_z": 6.7686505807342074,
+    "sigma_ut_stray_alone": 1255.5000252717502
+   },
+   "83 mm behind the face": {
+    "b_mt": 35.23327668470743,
+    "gradient_t_per_m": 1.2616054887674455,
+    "sigma_ut_b0_along_x": 718.0958786007803,
+    "tilt_deg_b0_along_x": 0.0,
+    "sigma_ut_b0_along_y": 56.06050176631748,
+    "tilt_deg_b0_along_y": 4.456195543043503,
+    "sigma_ut_b0_along_z": 718.5380349254827,
+    "tilt_deg_b0_along_z": 4.456195543043503,
+    "sigma_ut_stray_alone": 718.3386664251339
+   },
+   "106 mm behind the face": {
+    "b_mt": 16.830323458078464,
+    "gradient_t_per_m": 0.4875776865005849,
+    "sigma_ut_b0_along_x": 277.5457283649393,
+    "tilt_deg_b0_along_x": 0.0,
+    "sigma_ut_b0_along_y": 10.451418531723826,
+    "tilt_deg_b0_along_y": 2.131965076224579,
+    "sigma_ut_b0_along_z": 277.64794455625446,
+    "tilt_deg_b0_along_z": 2.131965076224579,
+    "sigma_ut_stray_alone": 277.60222982223695
+   },
+   "distance": {
+    "0.3 m": {
+     "on_dipole_axis_ut": 1097.138288525417,
+     "broadside_ut": 637.9121419118313,
+     "swing_on_reversal_ut": 2194.276577050834
+    },
+    "0.5 m": {
+     "on_dipole_axis_ut": 234.59146054442363,
+     "broadside_ut": 129.6843612143857,
+     "swing_on_reversal_ut": 469.18292108884725
+    },
+    "1.0 m": {
+     "on_dipole_axis_ut": 29.194653978709727,
+     "broadside_ut": 15.404611278706696,
+     "swing_on_reversal_ut": 58.389307957419454
+    },
+    "1.5 m": {
+     "on_dipole_axis_ut": 8.64311401413273,
+     "broadside_ut": 4.483006003255474,
+     "swing_on_reversal_ut": 17.28622802826546
+    },
+    "2.0 m": {
+     "on_dipole_axis_ut": 3.6452555576147985,
+     "broadside_ut": 1.8740143397823918,
+     "swing_on_reversal_ut": 7.290511115229597
+    },
+    "3.0 m": {
+     "on_dipole_axis_ut": 1.0798515956552368,
+     "broadside_ut": 0.5501346562324448,
+     "swing_on_reversal_ut": 2.1597031913104736
+    }
+   },
+   "distance_for_2p3ut_swing_unshielded_m": 2.937554592456445
+  },
+  "plate_48_cubes": {
+   "72 mm behind the face": {
+    "b_mt": 26.197001414507895,
+    "gradient_t_per_m": 0.830793074729774,
+    "sigma_ut_b0_along_x": 472.9235644401701,
+    "tilt_deg_b0_along_x": 2.338238297733455e-16,
+    "sigma_ut_b0_along_y": 27.46394896802044,
+    "tilt_deg_b0_along_y": 3.316304089652126,
+    "sigma_ut_b0_along_z": 473.07978450102576,
+    "tilt_deg_b0_along_z": 3.316304089652126,
+    "sigma_ut_stray_alone": 473.0229788179684
+   },
+   "83 mm behind the face": {
+    "b_mt": 18.669974121288007,
+    "gradient_t_per_m": 0.5568877566071004,
+    "sigma_ut_b0_along_x": 317.00473056241145,
+    "tilt_deg_b0_along_x": 2.8664469424514487e-16,
+    "sigma_ut_b0_along_y": 13.166192647683735,
+    "tilt_deg_b0_along_y": 2.3647495206959785,
+    "sigma_ut_b0_along_z": 317.1087944227653,
+    "tilt_deg_b0_along_z": 2.3647495206959785,
+    "sigma_ut_stray_alone": 317.065897054739
+   },
+   "106 mm behind the face": {
+    "b_mt": 9.863737577890792,
+    "gradient_t_per_m": 0.2535480027557628,
+    "sigma_ut_b0_along_x": 144.33195006759323,
+    "tilt_deg_b0_along_x": 1.1237469904815958e-16,
+    "sigma_ut_b0_along_y": 3.206339507418441,
+    "tilt_deg_b0_along_y": 1.2498581885254938,
+    "sigma_ut_b0_along_z": 144.37112854975052,
+    "tilt_deg_b0_along_z": 1.2498581885254938,
+    "sigma_ut_stray_alone": 144.3534193155075
+   },
+   "distance": {
+    "0.3 m": {
+     "on_dipole_axis_ut": 839.7530473720781,
+     "broadside_ut": 457.85721838353027,
+     "swing_on_reversal_ut": 1679.5060947441561
+    },
+    "0.5 m": {
+     "on_dipole_axis_ut": 181.5027702200281,
+     "broadside_ut": 96.45746546713389,
+     "swing_on_reversal_ut": 363.0055404400562
+    },
+    "1.0 m": {
+     "on_dipole_axis_ut": 22.69009645492734,
+     "broadside_ut": 11.735334215024873,
+     "swing_on_reversal_ut": 45.38019290985468
+    },
+    "1.5 m": {
+     "on_dipole_axis_ut": 6.723037424568342,
+     "broadside_ut": 3.4406775979705606,
+     "swing_on_reversal_ut": 13.446074849136684
+    },
+    "2.0 m": {
+     "on_dipole_axis_ut": 2.836285741037715,
+     "broadside_ut": 1.4435060130860116,
+     "swing_on_reversal_ut": 5.67257148207543
+    },
+    "3.0 m": {
+     "on_dipole_axis_ut": 0.8403816453118882,
+     "broadside_ut": 0.4252620312326061,
+     "swing_on_reversal_ut": 1.6807632906237764
+    }
+   },
+   "distance_for_2p3ut_swing_unshielded_m": 2.7021797262226515
+  }
+ },
+ "mumetal_can_1mm_r27": {
+  "rows": {
+   "1 mT": {
+    "self_consistent_equator_mu": 47252.64458756834,
+    "factor_self_consistent": 1086.3145511136522,
+    "wall_b_equator_t": 0.0412120275729919,
+    "factor_flux_capacity": Infinity,
+    "factor_estimate": 1086.3145511136522
+   },
+   "5 mT": {
+    "self_consistent_equator_mu": 36267.140443542026,
+    "factor_self_consistent": 833.9851365500512,
+    "wall_b_equator_t": 0.20600269343425806,
+    "factor_flux_capacity": Infinity,
+    "factor_estimate": 833.9851365500512
+   },
+   "10 mT": {
+    "self_consistent_equator_mu": 22554.75018689748,
+    "factor_self_consistent": 519.0210385757813,
+    "wall_b_equator_t": 0.41170523452935176,
+    "factor_flux_capacity": Infinity,
+    "factor_estimate": 519.0210385757813
+   },
+   "14 mT": {
+    "self_consistent_equator_mu": 11647.455780022909,
+    "factor_self_consistent": 268.4880482636708,
+    "wall_b_equator_t": 0.5753490662666934,
+    "factor_flux_capacity": Infinity,
+    "factor_estimate": 268.4880482636708
+   },
+   "17 mT": {
+    "self_consistent_equator_mu": 3793.78595615415,
+    "factor_self_consistent": 88.09470088877814,
+    "wall_b_equator_t": 0.6932898163235114,
+    "factor_flux_capacity": Infinity,
+    "factor_estimate": 88.09470088877814
+   },
+   "20 mT": {
+    "self_consistent_equator_mu": 328.2824589024041,
+    "factor_self_consistent": 8.494551860426869,
+    "wall_b_equator_t": 0.7278789259803822,
+    "factor_flux_capacity": 10.999999999999996,
+    "factor_estimate": 8.494551860426869
+   },
+   "30 mT": {
+    "self_consistent_equator_mu": 61.01769221847164,
+    "factor_self_consistent": 2.355971914275081,
+    "wall_b_equator_t": 0.7122390694677394,
+    "factor_flux_capacity": 2.5384615384615388,
+    "factor_estimate": 2.355971914275081
+   },
+   "58 mT": {
+    "self_consistent_equator_mu": 109.61404929744658,
+    "factor_self_consistent": 3.4720296582158228,
+    "wall_b_equator_t": 1.7034217848013897,
+    "factor_flux_capacity": 1.45662100456621,
+    "factor_estimate": 1.45662100456621
+   }
+  },
+  "small_signal_factor": 1149.4194003622033,
+  "small_signal_db": 61.20957046112405,
+  "saturation_onset_mt": 18.18181818181818,
+  "memo_table": {
+   "1": 1149,
+   "5": 859,
+   "10": 561,
+   "14": 311,
+   "17": 102,
+   "20": 11.6,
+   "30": 2.8,
+   "58": 1.5
+  }
+ },
+ "steel_can": {
+  "permeability_of_the_interpolated_table_at_zero_field": {
+   "chord_to_first_point": 2546.479089470325,
+   "pchip_end_slope": 2765.7402002032977
+  },
+  "data_sheet": {
+   "xc06_hc_a_per_m": "<= 100",
+   "xc06_first_table_point": "0.32 T at 100 A/m",
+   "netic_s3_6_initial_permeability": [
+    300,
+    500
+   ],
+   "netic_s3_6_maximum_permeability": [
+    3500,
+    6000
+   ]
+  },
+  "cases": {
+   "r 60 mm, mu 2766": {
+    "cylinder_transverse": 34.293126933876174,
+    "sphere": 44.85171203897203,
+    "wall_b_mt_at_50ut": 3.8833585514755544,
+    "wall_h_a_per_m_at_50ut": 1.1173423107855291
+   },
+   "r 60 mm, mu 1000": {
+    "cylinder_transverse": 13.022320196311746,
+    "sphere": 16.835079845040003,
+    "wall_b_mt_at_50ut": 3.6928350754934667,
+    "wall_h_a_per_m_at_50ut": 2.9386647814395888
+   },
+   "r 60 mm, mu 500": {
+    "cylinder_transverse": 6.999131766805483,
+    "sphere": 8.90169692514296,
+    "wall_b_mt_at_50ut": 3.4285005436001867,
+    "wall_h_a_per_m_at_50ut": 5.4566280890722
+   },
+   "r 60 mm, mu 300": {
+    "cylinder_transverse": 4.589867638310534,
+    "sphere": 5.728358566195228,
+    "wall_b_mt_at_50ut": 3.12851517402965,
+    "wall_h_a_per_m_at_50ut": 8.298644241413665
+   },
+   "r 60 mm, mu 150": {
+    "cylinder_transverse": 2.782947650208213,
+    "sphere": 3.3483918195120888,
+    "wall_b_mt_at_50ut": 2.5626750831260767,
+    "wall_h_a_per_m_at_50ut": 13.595413567264963
+   },
+   "r 70 mm, mu 2766": {
+    "cylinder_transverse": 29.686191707942616,
+    "sphere": 38.848467819360295,
+    "wall_b_mt_at_50ut": 4.509466756601474,
+    "wall_h_a_per_m_at_50ut": 1.2974897732060047
+   },
+   "r 70 mm, mu 1000": {
+    "cylinder_transverse": 11.358732077363237,
+    "sphere": 14.667277332281927,
+    "wall_b_mt_at_50ut": 4.255822689109801,
+    "wall_h_a_per_m_at_50ut": 3.3866760894723376
+   },
+   "r 70 mm, mu 500": {
+    "cylinder_transverse": 6.169002127243395,
+    "sphere": 7.819964555176868,
+    "wall_b_mt_at_50ut": 3.910196402852387,
+    "wall_h_a_per_m_at_50ut": 6.2232708597410555
+   },
+   "r 70 mm, mu 300": {
+    "cylinder_transverse": 4.0931198347107545,
+    "sphere": 5.081052226010922,
+    "wall_b_mt_at_50ut": 3.526542053873247,
+    "wall_h_a_per_m_at_50ut": 9.354443331589538
+   },
+   "r 70 mm, mu 150": {
+    "cylinder_transverse": 2.5362323340994712,
+    "sphere": 3.0268999333266615,
+    "wall_b_mt_at_50ut": 2.8266669931652886,
+    "wall_h_a_per_m_at_50ut": 14.99593414789868
+   },
+   "r 75 mm, mu 2766": {
+    "cylinder_transverse": 27.829853588887616,
+    "sphere": 36.423578560120646,
+    "wall_b_mt_at_50ut": 4.820336819810059,
+    "wall_h_a_per_m_at_50ut": 1.3869351000217691
+   },
+   "r 75 mm, mu 1000": {
+    "cylinder_transverse": 10.688398788927357,
+    "sphere": 13.791637288825587,
+    "wall_b_mt_at_50ut": 4.5322030831054185,
+    "wall_h_a_per_m_at_50ut": 3.6066126188627776
+   },
+   "r 75 mm, mu 500": {
+    "cylinder_transverse": 5.834506151480207,
+    "sphere": 7.383020611311736,
+    "wall_b_mt_at_50ut": 4.143029440678282,
+    "wall_h_a_per_m_at_50ut": 6.593836148591989
+   },
+   "r 75 mm, mu 300": {
+    "cylinder_transverse": 3.8929581571190646,
+    "sphere": 4.819585903081245,
+    "wall_b_mt_at_50ut": 3.715629657910274,
+    "wall_h_a_per_m_at_50ut": 9.85601377925447
+   },
+   "r 75 mm, mu 150": {
+    "cylinder_transverse": 2.4368198128924816,
+    "sphere": 2.897039778846024,
+    "wall_b_mt_at_50ut": 2.948145376385032,
+    "wall_h_a_per_m_at_50ut": 15.640396986839802
+   }
+  },
+  "memo_planar_fe_factor": {
+   "60 mm": 34,
+   "70 mm": 30,
+   "75 mm": 28
+  },
+  "factor_against_applied_field_r70": {
+   "initial permeability 300": {
+    "10 uT": {
+     "factor": 4.4910083041163205,
+     "wall_h_a_per_m": 1.7064266616168497,
+     "permeability": 338.33451813036896
+    },
+    "50 uT": {
+     "factor": 5.670971484196748,
+     "wall_h_a_per_m": 6.76692505109348,
+     "permeability": 452.01755627294403
+    },
+    "200 uT": {
+     "factor": 8.374146554064087,
+     "wall_h_a_per_m": 18.359969943101447,
+     "permeability": 712.4528856048105
+    },
+    "1000 uT": {
+     "factor": 15.599702196993883,
+     "wall_h_a_per_m": 49.347979277391936,
+     "permeability": 1408.5920355427586
+    },
+    "5000 uT": {
+     "factor": 25.19721284579139,
+     "wall_h_a_per_m": 152.84375247352816,
+     "permeability": 2333.254249781964
+    }
+   },
+   "initial permeability 500": {
+    "10 uT": {
+     "factor": 6.422976429832346,
+     "wall_h_a_per_m": 1.1956621932728977,
+     "permeability": 524.4689767660318
+    },
+    "50 uT": {
+     "factor": 7.2886397452659315,
+     "wall_h_a_per_m": 5.2710359117624614,
+     "permeability": 607.87064773269
+    },
+    "200 uT": {
+     "factor": 9.579528265999066,
+     "wall_h_a_per_m": 16.056078958587523,
+     "permeability": 828.5842984763381
+    },
+    "1000 uT": {
+     "factor": 16.23907470610846,
+     "wall_h_a_per_m": 47.40784956588009,
+     "permeability": 1470.1917281332835
+    },
+    "5000 uT": {
+     "factor": 25.19721284579139,
+     "wall_h_a_per_m": 152.84375247352816,
+     "permeability": 2333.254249781964
+    }
+   }
+  }
+ },
+ "xa_leakage_on_can_surfaces": {
+  "rows": {
+   "60 mm": {
+    "side_wall_mean_mt": 2.4135271174733575,
+    "side_wall_max_mt": 4.008896806340353,
+    "end_cap_max_mt": 25.041335676216313,
+    "wall_flux_density_bound_t_for_1mm": 0.28962325409680284
+   },
+   "70 mm": {
+    "side_wall_mean_mt": 1.2726087320313022,
+    "side_wall_max_mt": 2.2936021522738024,
+    "end_cap_max_mt": 10.340266431833536,
+    "wall_flux_density_bound_t_for_1mm": 0.17816522248438232
+   },
+   "85 mm": {
+    "side_wall_mean_mt": 0.5490714965365184,
+    "side_wall_max_mt": 1.1670027677101613,
+    "end_cap_max_mt": 3.37321007432435,
+    "wall_flux_density_bound_t_for_1mm": 0.09334215441120815
+   },
+   "100 mm": {
+    "side_wall_mean_mt": 0.2641071101634099,
+    "side_wall_max_mt": 0.6105736084768019,
+    "end_cap_max_mt": 1.3389710859742028,
+    "wall_flux_density_bound_t_for_1mm": 0.05282142203268198
+   },
+   "120 mm": {
+    "side_wall_mean_mt": 0.11335582853433654,
+    "side_wall_max_mt": 0.2780880631497775,
+    "end_cap_max_mt": 0.48585227719238344,
+    "wall_flux_density_bound_t_for_1mm": 0.027205398848240768
+   }
+  },
+  "memo": {
+   "60 mm": [
+    2.4,
+    25
+   ],
+   "70 mm": [
+    1.3,
+    10
+   ]
+  },
+  "note": "free-space field of the ring where the can would be; bound 2 B R / t is the memo's own upper estimate"
+ },
+ "mumetal_can_larger_radius_estimate": {
+  "r 85 mm, mu 10000": 58.789954607220366,
+  "r 85 mm, mu 20000": 116.59146865028441,
+  "r 85 mm, mu 50000": 289.996011473093,
+  "r 100 mm, mu 10000": 50.250025,
+  "r 100 mm, mu 20000": 99.50990123639852,
+  "r 100 mm, mu 50000": 247.2895305367136,
+  "r 120 mm, mu 10000": 42.14333078512401,
+  "r 120 mm, mu 20000": 83.29489126511142,
+  "r 120 mm, mu 50000": 206.74957319889307
+ },
+ "distance_for_2p3ut_swing_m": {
+  "twin_three_block_146": {
+   "S = 1": 2.937554592456445,
+   "S = 4.1": 1.8353743620712784,
+   "S = 6.2": 1.5990254766885033,
+   "S = 11.4": 1.3052218315143576,
+   "S = 30": 0.9453925919054049,
+   "swing_at_1m_ut": 58.30229831697206
+  },
+  "plate_48_cubes_113": {
+   "S = 1": 2.7021797262226515,
+   "S = 4.1": 1.6883129266614216,
+   "S = 6.2": 1.4709017615934739,
+   "S = 11.4": 1.200639463994434,
+   "S = 30": 0.8696419469881723,
+   "swing_at_1m_ut": 45.38063094752048
+  }
+ },
+ "lock_at_1m": {
+  "cases": {
+   "S 34, fc 3 Hz, noise 0.4": {
+    "disturbance_ut_peak": 0.8529411764705882,
+    "analytic_sine_rms_ut": 0.19268226382999326,
+    "analytic_noise_rms_ut": 0.8808757418074622,
+    "analytic_total_rms_ut": 0.9017031259231044,
+    "phase_margin_deg": 84.3467216740243,
+    "time_domain_rms_ut": 0.9201269622849183,
+    "time_domain_peak_ut": 3.274134553672692,
+    "lost_lock": false
+   },
+   "S 34, fc 3 Hz, noise 0.1": {
+    "disturbance_ut_peak": 0.8529411764705882,
+    "analytic_sine_rms_ut": 0.19268226382999326,
+    "analytic_noise_rms_ut": 0.22021893545186555,
+    "analytic_total_rms_ut": 0.29261379722460806,
+    "phase_margin_deg": 84.3467216740243,
+    "time_domain_rms_ut": 0.2991103865382415,
+    "time_domain_peak_ut": 0.9845214365000909,
+    "lost_lock": false
+   },
+   "S 34, fc 10 Hz, noise 0.4": {
+    "disturbance_ut_peak": 0.8529411764705882,
+    "analytic_sine_rms_ut": 0.060224501032305276,
+    "analytic_noise_rms_ut": 1.666418308924502,
+    "analytic_total_rms_ut": 1.6675062131348677,
+    "phase_margin_deg": 71.68198635815511,
+    "time_domain_rms_ut": 1.7291554868292358,
+    "time_domain_peak_ut": 6.474737156049956,
+    "lost_lock": false
+   },
+   "S 34, fc 10 Hz, noise 0.1": {
+    "disturbance_ut_peak": 0.8529411764705882,
+    "analytic_sine_rms_ut": 0.060224501032305276,
+    "analytic_noise_rms_ut": 0.4166045772311255,
+    "analytic_total_rms_ut": 0.42093510698742503,
+    "phase_margin_deg": 71.68198635815511,
+    "time_domain_rms_ut": 0.42418283860247635,
+    "time_domain_peak_ut": 1.604232576483624,
+    "lost_lock": false
+   },
+   "S 34, fc 30 Hz, noise 0.4": {
+    "disturbance_ut_peak": 0.8529411764705882,
+    "analytic_sine_rms_ut": 0.020119951772482873,
+    "analytic_noise_rms_ut": 3.247338761476997,
+    "analytic_total_rms_ut": 3.247401090757082,
+    "phase_margin_deg": 43.67818175315409,
+    "time_domain_rms_ut": 3.435814667654027,
+    "time_domain_peak_ut": 15.729917652049433,
+    "lost_lock": false
+   },
+   "S 34, fc 30 Hz, noise 0.1": {
+    "disturbance_ut_peak": 0.8529411764705882,
+    "analytic_sine_rms_ut": 0.020119951772482873,
+    "analytic_noise_rms_ut": 0.8118346903692493,
+    "analytic_total_rms_ut": 0.8120839716102405,
+    "phase_margin_deg": 43.67818175315409,
+    "time_domain_rms_ut": 0.7792681916399891,
+    "time_domain_peak_ut": 2.883490322092157,
+    "lost_lock": false
+   },
+   "S 30, fc 3 Hz, noise 0.4": {
+    "disturbance_ut_peak": 0.9666666666666667,
+    "analytic_sine_rms_ut": 0.218373232340659,
+    "analytic_noise_rms_ut": 0.8808757418074622,
+    "analytic_total_rms_ut": 0.9075400493133922,
+    "phase_margin_deg": 84.3467216740243,
+    "time_domain_rms_ut": 0.9273201958130841,
+    "time_domain_peak_ut": 3.300761759354857,
+    "lost_lock": false
+   },
+   "S 30, fc 3 Hz, noise 0.1": {
+    "disturbance_ut_peak": 0.9666666666666667,
+    "analytic_sine_rms_ut": 0.218373232340659,
+    "analytic_noise_rms_ut": 0.22021893545186555,
+    "analytic_total_rms_ut": 0.31013424211857094,
+    "phase_margin_deg": 84.3467216740243,
+    "time_domain_rms_ut": 0.31709646397616603,
+    "time_domain_peak_ut": 1.0207777431693832,
+    "lost_lock": false
+   },
+   "S 30, fc 10 Hz, noise 0.4": {
+    "disturbance_ut_peak": 0.9666666666666667,
+    "analytic_sine_rms_ut": 0.06825443450327931,
+    "analytic_noise_rms_ut": 1.666418308924502,
+    "analytic_total_rms_ut": 1.6678155318104455,
+    "phase_margin_deg": 71.68198635815511,
+    "time_domain_rms_ut": 1.7298512708710108,
+    "time_domain_peak_ut": 6.488469641899517,
+    "lost_lock": false
+   },
+   "S 30, fc 10 Hz, noise 0.1": {
+    "disturbance_ut_peak": 0.9666666666666667,
+    "analytic_sine_rms_ut": 0.06825443450327931,
+    "analytic_noise_rms_ut": 0.4166045772311255,
+    "analytic_total_rms_ut": 0.4221587871871048,
+    "phase_margin_deg": 71.68198635815511,
+    "time_domain_rms_ut": 0.42561578702588954,
+    "time_domain_peak_ut": 1.6155030618114035,
+    "lost_lock": false
+   },
+   "S 30, fc 30 Hz, noise 0.4": {
+    "disturbance_ut_peak": 0.9666666666666667,
+    "analytic_sine_rms_ut": 0.022802612008813918,
+    "analytic_noise_rms_ut": 3.247338761476997,
+    "analytic_total_rms_ut": 3.247418819755989,
+    "phase_margin_deg": 43.67818175315409,
+    "time_domain_rms_ut": 3.436005785650339,
+    "time_domain_peak_ut": 15.739926104861802,
+    "lost_lock": false
+   },
+   "S 30, fc 30 Hz, noise 0.1": {
+    "disturbance_ut_peak": 0.9666666666666667,
+    "analytic_sine_rms_ut": 0.022802612008813918,
+    "analytic_noise_rms_ut": 0.8118346903692493,
+    "analytic_total_rms_ut": 0.8121548642970498,
+    "phase_margin_deg": 43.67818175315409,
+    "time_domain_rms_ut": 0.7793838648925399,
+    "time_domain_peak_ut": 2.88741949832313,
+    "lost_lock": false
+   },
+   "S 11.4, fc 3 Hz, noise 0.4": {
+    "disturbance_ut_peak": 2.543859649122807,
+    "analytic_sine_rms_ut": 0.5746664008964711,
+    "analytic_noise_rms_ut": 0.8808757418074622,
+    "analytic_total_rms_ut": 1.0517526062835074,
+    "phase_margin_deg": 84.3467216740243,
+    "time_domain_rms_ut": 1.091121317100378,
+    "time_domain_peak_ut": 3.780588444934834,
+    "lost_lock": false
+   },
+   "S 11.4, fc 3 Hz, noise 0.1": {
+    "disturbance_ut_peak": 2.543859649122807,
+    "analytic_sine_rms_ut": 0.5746664008964711,
+    "analytic_noise_rms_ut": 0.22021893545186555,
+    "analytic_total_rms_ut": 0.6154168114789006,
+    "phase_margin_deg": 84.3467216740243,
+    "time_domain_rms_ut": 0.6267218187875037,
+    "time_domain_peak_ut": 1.528735754619298,
+    "lost_lock": false
+   },
+   "S 11.4, fc 10 Hz, noise 0.4": {
+    "disturbance_ut_peak": 2.543859649122807,
+    "analytic_sine_rms_ut": 0.1796169329033666,
+    "analytic_noise_rms_ut": 1.666418308924502,
+    "analytic_total_rms_ut": 1.6760704707453113,
+    "phase_margin_deg": 71.68198635815511,
+    "time_domain_rms_ut": 1.7441943214460367,
+    "time_domain_peak_ut": 6.680377553632339,
+    "lost_lock": false
+   },
+   "S 11.4, fc 10 Hz, noise 0.1": {
+    "disturbance_ut_peak": 2.543859649122807,
+    "analytic_sine_rms_ut": 0.1796169329033666,
+    "analytic_noise_rms_ut": 0.4166045772311255,
+    "analytic_total_rms_ut": 0.45367567309206397,
+    "phase_margin_deg": 71.68198635815511,
+    "time_domain_rms_ut": 0.45991202897616984,
+    "time_domain_peak_ut": 1.7721938569285154,
+    "lost_lock": false
+   },
+   "S 11.4, fc 30 Hz, noise 0.4": {
+    "disturbance_ut_peak": 2.543859649122807,
+    "analytic_sine_rms_ut": 0.06000687370740505,
+    "analytic_noise_rms_ut": 3.247338761476997,
+    "analytic_total_rms_ut": 3.2478931412044783,
+    "phase_margin_deg": 43.67818175315409,
+    "time_domain_rms_ut": 3.439116233835993,
+    "time_domain_peak_ut": 15.880555503092129,
+    "lost_lock": false
+   },
+   "S 11.4, fc 30 Hz, noise 0.1": {
+    "disturbance_ut_peak": 2.543859649122807,
+    "analytic_sine_rms_ut": 0.06000687370740505,
+    "analytic_noise_rms_ut": 0.8118346903692493,
+    "analytic_total_rms_ut": 0.8140493777278325,
+    "phase_margin_deg": 43.67818175315409,
+    "time_domain_rms_ut": 0.7819768524850352,
+    "time_domain_peak_ut": 2.9419955212568785,
+    "lost_lock": false
+   },
+   "S 6.2, fc 3 Hz, noise 0.4": {
+    "disturbance_ut_peak": 4.67741935483871,
+    "analytic_sine_rms_ut": 1.056644672616092,
+    "analytic_noise_rms_ut": 0.8808757418074622,
+    "analytic_total_rms_ut": 1.375659855005159,
+    "phase_margin_deg": 84.3467216740243,
+    "time_domain_rms_ut": 1.4463670597046423,
+    "time_domain_peak_ut": 4.575463314399405,
+    "lost_lock": false
+   },
+   "S 6.2, fc 3 Hz, noise 0.1": {
+    "disturbance_ut_peak": 4.67741935483871,
+    "analytic_sine_rms_ut": 1.056644672616092,
+    "analytic_noise_rms_ut": 0.22021893545186555,
+    "analytic_total_rms_ut": 1.0793490370123657,
+    "phase_margin_deg": 84.3467216740243,
+    "time_domain_rms_ut": 1.1028931504112067,
+    "time_domain_peak_ut": 2.239015201491186,
+    "lost_lock": false
+   },
+   "S 6.2, fc 10 Hz, noise 0.4": {
+    "disturbance_ut_peak": 4.67741935483871,
+    "analytic_sine_rms_ut": 0.33026339275780314,
+    "analytic_noise_rms_ut": 1.666418308924502,
+    "analytic_total_rms_ut": 1.6988301530508256,
+    "phase_margin_deg": 71.68198635815511,
+    "time_domain_rms_ut": 1.7773012941230089,
+    "time_domain_peak_ut": 6.9445062496447125,
+    "lost_lock": false
+   },
+   "S 6.2, fc 10 Hz, noise 0.1": {
+    "disturbance_ut_peak": 4.67741935483871,
+    "analytic_sine_rms_ut": 0.33026339275780314,
+    "analytic_noise_rms_ut": 0.4166045772311255,
+    "analytic_total_rms_ut": 0.5316326573545118,
+    "phase_margin_deg": 71.68198635815511,
+    "time_domain_rms_ut": 0.5411173797947654,
+    "time_domain_peak_ut": 1.9855499195602706,
+    "lost_lock": false
+   },
+   "S 6.2, fc 30 Hz, noise 0.4": {
+    "disturbance_ut_peak": 4.67741935483871,
+    "analytic_sine_rms_ut": 0.11033521939748672,
+    "analytic_noise_rms_ut": 3.247338761476997,
+    "analytic_total_rms_ut": 3.2492126573110673,
+    "phase_margin_deg": 43.67818175315409,
+    "time_domain_rms_ut": 3.4446910230490504,
+    "time_domain_peak_ut": 16.072208908933685,
+    "lost_lock": false
+   },
+   "S 6.2, fc 30 Hz, noise 0.1": {
+    "disturbance_ut_peak": 4.67741935483871,
+    "analytic_sine_rms_ut": 0.11033521939748672,
+    "analytic_noise_rms_ut": 0.8118346903692493,
+    "analytic_total_rms_ut": 0.8192981295758134,
+    "phase_margin_deg": 43.67818175315409,
+    "time_domain_rms_ut": 0.7883928362230994,
+    "time_domain_peak_ut": 3.016082373514302,
+    "lost_lock": false
+   },
+   "S 4.1, fc 3 Hz, noise 0.4": {
+    "disturbance_ut_peak": 7.073170731707318,
+    "analytic_sine_rms_ut": 1.5978529195657978,
+    "analytic_noise_rms_ut": 0.8808757418074622,
+    "analytic_total_rms_ut": 1.8245755739540608,
+    "phase_margin_deg": 84.3467216740243,
+    "time_domain_rms_ut": 1.9505496027450886,
+    "time_domain_peak_ut": 5.556301913908488,
+    "lost_lock": false
+   },
+   "S 4.1, fc 3 Hz, noise 0.1": {
+    "disturbance_ut_peak": 7.073170731707318,
+    "analytic_sine_rms_ut": 1.5978529195657978,
+    "analytic_noise_rms_ut": 0.22021893545186555,
+    "analytic_total_rms_ut": 1.6129570149562253,
+    "phase_margin_deg": 84.3467216740243,
+    "time_domain_rms_ut": 1.67211074060532,
+    "time_domain_peak_ut": 3.087328149530546,
+    "lost_lock": false
+   },
+   "S 4.1, fc 10 Hz, noise 0.4": {
+    "disturbance_ut_peak": 7.073170731707318,
+    "analytic_sine_rms_ut": 0.49942269148740964,
+    "analytic_noise_rms_ut": 1.666418308924502,
+    "analytic_total_rms_ut": 1.7396473795258984,
+    "phase_margin_deg": 71.68198635815511,
+    "time_domain_rms_ut": 1.8325586883440634,
+    "time_domain_peak_ut": 7.246537470669914,
+    "lost_lock": false
+   },
+   "S 4.1, fc 10 Hz, noise 0.1": {
+    "disturbance_ut_peak": 7.073170731707318,
+    "analytic_sine_rms_ut": 0.49942269148740964,
+    "analytic_noise_rms_ut": 0.4166045772311255,
+    "analytic_total_rms_ut": 0.6503709699413506,
+    "phase_margin_deg": 71.68198635815511,
+    "time_domain_rms_ut": 0.6632140483561481,
+    "time_domain_peak_ut": 2.2275746775808516,
+    "lost_lock": false
+   },
+   "S 4.1, fc 30 Hz, noise 0.4": {
+    "disturbance_ut_peak": 7.073170731707318,
+    "analytic_sine_rms_ut": 0.166848380552297,
+    "analytic_noise_rms_ut": 3.247338761476997,
+    "analytic_total_rms_ut": 3.2516222741708303,
+    "phase_margin_deg": 43.67818175315409,
+    "time_domain_rms_ut": 3.45282870249662,
+    "time_domain_peak_ut": 16.288313434182978,
+    "lost_lock": false
+   },
+   "S 4.1, fc 30 Hz, noise 0.1": {
+    "disturbance_ut_peak": 7.073170731707318,
+    "analytic_sine_rms_ut": 0.166848380552297,
+    "analytic_noise_rms_ut": 0.8118346903692493,
+    "analytic_total_rms_ut": 0.8288027187333901,
+    "phase_margin_deg": 43.67818175315409,
+    "time_domain_rms_ut": 0.7994930403382494,
+    "time_domain_peak_ut": 3.099645260977635,
+    "lost_lock": false
+   },
+   "S 1, fc 3 Hz, noise 0.4": {
+    "disturbance_ut_peak": 29.0,
+    "analytic_sine_rms_ut": 6.55119697021977,
+    "analytic_noise_rms_ut": 0.8808757418074622,
+    "analytic_total_rms_ut": 6.610153085604111,
+    "phase_margin_deg": 84.3467216740243,
+    "time_domain_rms_ut": 15.046285285282483,
+    "time_domain_peak_ut": 32.71827489682955,
+    "lost_lock": false
+   },
+   "S 1, fc 3 Hz, noise 0.1": {
+    "disturbance_ut_peak": 29.0,
+    "analytic_sine_rms_ut": 6.55119697021977,
+    "analytic_noise_rms_ut": 0.22021893545186555,
+    "analytic_total_rms_ut": 6.554897262516649,
+    "phase_margin_deg": 84.3467216740243,
+    "time_domain_rms_ut": 14.5980592979541,
+    "time_domain_peak_ut": 23.921142699352718,
+    "lost_lock": false
+   },
+   "S 1, fc 10 Hz, noise 0.4": {
+    "disturbance_ut_peak": 29.0,
+    "analytic_sine_rms_ut": 2.047633035098379,
+    "analytic_noise_rms_ut": 1.666418308924502,
+    "analytic_total_rms_ut": 2.640028603395235,
+    "phase_margin_deg": 71.68198635815511,
+    "time_domain_rms_ut": 3.0536812339875743,
+    "time_domain_peak_ut": 10.456002546091982,
+    "lost_lock": false
+   },
+   "S 1, fc 10 Hz, noise 0.1": {
+    "disturbance_ut_peak": 29.0,
+    "analytic_sine_rms_ut": 2.047633035098379,
+    "analytic_noise_rms_ut": 0.4166045772311255,
+    "analytic_total_rms_ut": 2.0895837911402655,
+    "phase_margin_deg": 71.68198635815511,
+    "time_domain_rms_ut": 2.2336845879097886,
+    "time_domain_peak_ut": 4.725554035685699,
+    "lost_lock": false
+   },
+   "S 1, fc 30 Hz, noise 0.4": {
+    "disturbance_ut_peak": 29.0,
+    "analytic_sine_rms_ut": 0.6840783602644176,
+    "analytic_noise_rms_ut": 3.247338761476997,
+    "analytic_total_rms_ut": 3.3186099853361815,
+    "phase_margin_deg": 43.67818175315409,
+    "time_domain_rms_ut": 3.6210011007318865,
+    "time_domain_peak_ut": 18.55234112204206,
+    "lost_lock": false
+   },
+   "S 1, fc 30 Hz, noise 0.1": {
+    "disturbance_ut_peak": 29.0,
+    "analytic_sine_rms_ut": 0.6840783602644176,
+    "analytic_noise_rms_ut": 0.8118346903692493,
+    "analytic_total_rms_ut": 1.06162082094738,
+    "phase_margin_deg": 43.67818175315409,
+    "time_domain_rms_ut": 1.056468660244165,
+    "time_domain_peak_ut": 3.8870029504304777,
+    "lost_lock": false
+   }
+  },
+  "memo_values_can_factor_34": {
+   "3 Hz": [
+    0.94,
+    0.3
+   ],
+   "10 Hz": [
+    1.75,
+    0.43
+   ]
+  },
+  "memo_values_unshielded": {
+   "3 Hz": "lost",
+   "10 Hz": [
+    3.1,
+    2.2
+   ],
+   "30 Hz": [
+    3.7,
+    1.06
+   ]
+  }
+ },
+ "run_seconds": 14.112379550933838
+}

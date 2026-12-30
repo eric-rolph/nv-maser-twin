@@ -1,0 +1,561 @@
+{
+ "R1_theorem": {
+  "cases": {
+   "A conventional": {
+    "snr_rel_coil_limit": 0.9930511294660236,
+    "memo": 0.9931,
+    "diff": -4.887053397639729e-05,
+    "snr_bw_1db_khz": 111.0,
+    "signal_bw_3db_khz": 25.6
+   },
+   "B noiseless -R 0.9 Rc": {
+    "snr_rel_coil_limit": 0.9999277329474531,
+    "memo": 0.9999,
+    "diff": 2.7732947453062984e-05,
+    "snr_bw_1db_khz": 110.2,
+    "signal_bw_3db_khz": 2.4
+   },
+   "C maser-like -R 0.9 Rc, 1 K": {
+    "snr_rel_coil_limit": 0.9984314234952002,
+    "memo": 0.9984,
+    "diff": 3.142349520024457e-05,
+    "snr_bw_1db_khz": 110.4,
+    "signal_bw_3db_khz": 2.4
+   },
+   "C transistor -R 0.9 Rc, 300 K": {
+    "snr_rel_coil_limit": 0.7254486549929418,
+    "memo": 0.7254,
+    "diff": 4.865499294171016e-05,
+    "snr_bw_1db_khz": 151.9,
+    "signal_bw_3db_khz": 2.4
+   },
+   "E cold damping 4 Rc at 0 K": {
+    "snr_rel_coil_limit": 0.860344619814003,
+    "memo": 0.8603,
+    "diff": 4.461981400305515e-05,
+    "snr_bw_1db_khz": 128.2,
+    "signal_bw_3db_khz": 128.4
+   },
+   "E cold damping 4 Rc at 66 K": {
+    "snr_rel_coil_limit": 0.669499548625827,
+    "memo": 0.6695,
+    "diff": -4.513741730383103e-07,
+    "snr_bw_1db_khz": 164.9,
+    "signal_bw_3db_khz": 128.4
+   },
+   "F resistor 4 Rc at 300 K": {
+    "snr_rel_coil_limit": 0.4322973320204105,
+    "memo": 0.4323,
+    "diff": -2.6679795895323544e-06,
+    "snr_bw_1db_khz": 255.6,
+    "signal_bw_3db_khz": 128.4
+   },
+   "G feedback damping 4 Rc": {
+    "snr_rel_coil_limit": 0.9930511294660236,
+    "memo": 0.9931,
+    "diff": -4.887053397639729e-05,
+    "snr_bw_1db_khz": 111.0,
+    "signal_bw_3db_khz": 128.4
+   }
+  },
+  "max_abs_diff_to_memo": 4.887053397639729e-05,
+  "random_search_max_snr_rel_coil_limit": 0.9997052287864737,
+  "preamp_noise_temp_k": 4.213186434144862,
+  "max_gain_over_conventional": 1.0069974949226452,
+  "memo_max_gain": 1.007,
+  "snr_bw_formula_khz": 110.27211816453364
+ },
+ "R3_maser": {
+  "wang_2024": {
+   "gain_db": 14.807253789884875,
+   "paper_gain_db": 14.8,
+   "bandwidth_MHz": 0.136150993006993,
+   "paper_bw_MHz": 0.13,
+   "t_a_exact_K": 405.8005309514996,
+   "paper_eq4_K": 171.60363636363635,
+   "unitarity": 1.0,
+   "high_gain_limit_siegman_K": 418.8888888888888
+  },
+  "day_2024": {
+   "model": {
+    "Qi_10000": {
+     "gain_db": 6.5,
+     "t_m_K": 332.40766292842216,
+     "ks_MHz": 1.65592795682418
+    },
+    "Qi_11000": {
+     "gain_db": 6.5,
+     "t_m_K": 302.2599295794647,
+     "ks_MHz": 1.5668370477332707
+    },
+    "Qi_12000": {
+     "gain_db": 6.500000000000003,
+     "t_m_K": 277.13681753607,
+     "ks_MHz": 1.4925946234908467
+    }
+   },
+   "measured_K": 231.0,
+   "sigma_K": 14.0
+  },
+  "project_1p47GHz_ks_over_ki_1p72": {
+   "rows": {
+    "beta_1": {
+     "gain_db": 15.767408311306594,
+     "t_a_K": 405.90603798391743,
+     "bandwidth_kHz": 21.1545054,
+     "simple_bw_kHz": 20.580000000000005,
+     "bound_Tbath_over_beta": 300.0
+    },
+    "beta_2": {
+     "gain_db": 6.547178687726605,
+     "t_a_K": 324.6265550310545,
+     "bandwidth_kHz": 126.05685120000001,
+     "simple_bw_kHz": 94.08,
+     "bound_Tbath_over_beta": 150.0
+    },
+    "beta_3": {
+     "gain_db": 4.252161857628874,
+     "t_a_K": 260.33879129238665,
+     "bandwidth_kHz": 336.03750180000003,
+     "simple_bw_kHz": 167.58000000000004,
+     "bound_Tbath_over_beta": 100.0
+    },
+    "beta_10": {
+     "gain_db": 1.2529361827577845,
+     "t_a_K": 104.52054609883425,
+     "bandwidth_kHz": NaN,
+     "simple_bw_kHz": 682.08,
+     "bound_Tbath_over_beta": 30.0
+    }
+   },
+   "memo": {
+    "beta_1": [
+     15.8,
+     406,
+     20.6
+    ],
+    "beta_2": [
+     6.5,
+     325,
+     94
+    ],
+    "beta_3": [
+     4.3,
+     260,
+     168
+    ],
+    "beta_10": [
+     1.25,
+     105,
+     682
+    ]
+   },
+   "n_thermal": 4251.871269255597
+  },
+  "requirement_20dB": {
+   "rows": {
+    "100K": {
+     "ks_over_ki": 3.9812506850845737,
+     "beta": 3.64375083732559,
+     "q_m_for_q0_2e4": 5023.5470162500305,
+     "analytic_ks_over_ki": 3.97
+    },
+    "50K": {
+     "ks_over_ki": 6.967348530892493,
+     "beta": 7.293425982201934,
+     "q_m_for_q0_2e4": 2870.5324430552164,
+     "analytic_ks_over_ki": 6.94
+    },
+    "30K": {
+     "ks_over_ki": 10.971214745720879,
+     "beta": 12.187040244769962,
+     "q_m_for_q0_2e4": 1822.9521947695566,
+     "analytic_ks_over_ki": 10.899999999999999
+    },
+    "10K": {
+     "ks_over_ki": 31.174358000177786,
+     "beta": 36.87977088910618,
+     "q_m_for_q0_2e4": 641.552907036159,
+     "analytic_ks_over_ki": 30.7
+    },
+    "4K": {
+     "ks_over_ki": 78.06117652816641,
+     "beta": 94.1858824233145,
+     "q_m_for_q0_2e4": 256.20930774446504,
+     "analytic_ks_over_ki": 75.25
+    }
+   },
+   "memo": {
+    "100K": 4.0,
+    "50K": 7.0,
+    "30K": 10.9,
+    "10K": 31,
+    "4K": 77
+   }
+  },
+  "dynamic_range": {
+   "p1db_in_dbm": -94.62873583608754,
+   "memo_p1db_in_dbm": -94.6,
+   "upconverted_noise_dbm": -102.37618839752957,
+   "headroom_db": 7.7474525614420315,
+   "imaging_memo_echo_peak_emf_nV": 33.619211840070385,
+   "imaging_echo_upconverted_dbm": -91.4627476219153
+  }
+ },
+ "R4_upconverter": {
+  "cases": {
+   "PCB coil, 2 pF": {
+    "gain_db": 17.690044599140858,
+    "t_added_K": 4.671933289444811,
+    "closed_form_gain_db": 17.690044599140858,
+    "closed_form_t_K": 4.6719332894448105
+   },
+   "PCB coil, 10 pF": {
+    "gain_db": 23.43922196497395,
+    "t_added_K": 0.9244463742943989,
+    "closed_form_gain_db": 23.43922196497395,
+    "closed_form_t_K": 0.9244463742943987
+   },
+   "Litz coil, 2 pF": {
+    "gain_db": 26.463905010161493,
+    "t_added_K": 0.24273172956333378,
+    "closed_form_gain_db": 26.463905010161493,
+    "closed_form_t_K": 0.2427317295633337
+   }
+  },
+  "memo": {
+   "PCB coil, 2 pF": [
+    17.7,
+    4.67
+   ],
+   "PCB coil, 10 pF": [
+    23.4,
+    0.93
+   ],
+   "Litz coil, 2 pF": [
+    26.5,
+    0.24
+   ]
+  },
+  "manley_rowe_db": 28.391416733098534,
+  "random_max_gain_over_manley_rowe": 0.9999964054016803,
+  "random_min_added_noise_K": 5.684673231458552e-10
+ },
+ "R2_chain": {
+  "t_adc_K": 15543.49912144266,
+  "t_tr_K": 10.542650003803168,
+  "t_jfet_K": 0.8858506093413494,
+  "t_later_K": 0.6804350454133293,
+  "t_rx_K": 12.163978330104701,
+  "t_sys_K": 312.62997833010473,
+  "memo_t_sys_K": 312.63,
+  "snr_vs_ideal": 0.980352718464799,
+  "tank_rp_ohm": 13170.707301929744,
+  "chain_c_t_rx_K": 30.229497074842183,
+  "chain_c_maser_term_K": 0.4371313759069895,
+  "memo_maser_term_K": 0.437,
+  "induced_gate_noise_fA_rtHz": 81.83308911465461,
+  "induced_gate_noise_temp_K_on_this_tank": 1.597069131615482,
+  "loss_sensitivity": {
+   "0.15dB": 10.542650003803168,
+   "0.3dB": 21.455791571281924,
+   "0.5dB": 36.605536290589,
+   "1.0dB": 77.67762353825019
+  },
+  "snr_factor_vs_loss": {
+   "0.3dB": 0.9829055562057709,
+   "0.5dB": 0.9605652932395515,
+   "1.0dB": 0.906904882109573
+  }
+ },
+ "R5_coils": {
+  "receive_memo_setting_free_space_2p13MHz": {
+   "coils": {
+    "solid 1.5 mm x5": {
+     "b1_uT_per_A": 42.173057824389076,
+     "L_uH": 0.4914522656648664,
+     "R_skin": 27.733281664008555,
+     "R_prox": 19.16212452495501,
+     "R_shield": 0.0,
+     "R_circ": 2.1912398284962107,
+     "R_body": 1.02410960396017,
+     "R_total_mohm": 50.11075562141995,
+     "Q": 131.1838028377022,
+     "fom": 0.0001883951054814507,
+     "tau_ring_us": 19.614641989345454
+    },
+    "litz 420x32um 2x5": {
+     "b1_uT_per_A": 97.42704650589239,
+     "L_uH": 3.1802928921705185,
+     "R_skin": 55.80969444715304,
+     "R_prox": 60.44318334928071,
+     "R_shield": 0.0,
+     "R_circ": 14.17998234717598,
+     "R_body": 6.411697909567792,
+     "R_total_mohm": 136.84455805317756,
+     "Q": 310.8632717787505,
+     "fom": 0.00026336967721203537,
+     "tau_ring_us": 46.48037068357022
+    }
+   },
+   "litz_over_solid": 1.3979645412707744,
+   "memo_litz_over_solid": 1.4210526315789471,
+   "memo": {
+    "solid": {
+     "b1": 42.17,
+     "R_coil": 46.9,
+     "L": 0.4915,
+     "Q": 131
+    },
+    "litz": {
+     "b1": 97.43,
+     "R_coil": 116.8,
+     "L": 3.18,
+     "Q": 310
+    }
+   }
+  },
+  "imaging_stack": {
+   "10mm_3.68MHz": {
+    "imaging baseline: solid 1.0 mm, 5 turns, 9-18 mm": {
+     "b1_uT_per_A": 62.66700887483393,
+     "L_uH": 0.49741126065505414,
+     "R_skin": 69.86402770499699,
+     "R_prox": 13.150279601462934,
+     "R_shield": 21.701014720926292,
+     "R_circ": 15.750289376502803,
+     "R_body": 1.5926986696970165,
+     "R_total_mohm": 122.05831007358603,
+     "Q": 94.22200541751056,
+     "fom": 0.00017937226399711084,
+     "tau_ring_us": 8.150387472269225,
+     "thermal_snr_vs_imaging_baseline": 1.0,
+     "snr_bw_1db_kHz_jfet": 105.28535144476865,
+     "t_pre_jfet_K": 10.694602819718149,
+     "dead_time_20tau_us": 163.0077494453845
+    },
+    "imaging s11: litz 330x32um, 5 turns, 9-18 mm": {
+     "b1_uT_per_A": 62.66700887483393,
+     "L_uH": 0.49741126065505414,
+     "R_skin": 46.12666323809669,
+     "R_prox": 3.5966797244326227,
+     "R_shield": 21.701014720926292,
+     "R_circ": 15.750289376502803,
+     "R_body": 1.5926986696970165,
+     "R_total_mohm": 88.76734572965542,
+     "Q": 129.55866437677534,
+     "fom": 0.00021033538903276122,
+     "tau_ring_us": 11.207077480269389,
+     "thermal_snr_vs_imaging_baseline": 1.172619357896654,
+     "snr_bw_1db_kHz_jfet": 89.78646884494613,
+     "t_pre_jfet_K": 7.777688429136365,
+     "dead_time_20tau_us": 224.14154960538778
+    },
+    "receive D4: litz 420x32um, 2x5 turns, r 15 mm": {
+     "b1_uT_per_A": 113.3591991066662,
+     "L_uH": 2.096228978838793,
+     "R_skin": 83.84907025216137,
+     "R_prox": 164.99951809440773,
+     "R_shield": 111.61815248691263,
+     "R_circ": 34.233313921884076,
+     "R_body": 4.3235872831812365,
+     "R_total_mohm": 399.023642038547,
+     "Q": 121.46304814461624,
+     "fom": 0.0001794557816185197,
+     "tau_ring_us": 10.506790866473473,
+     "thermal_snr_vs_imaging_baseline": 1.000465610566248,
+     "snr_bw_1db_kHz_jfet": 190.36345959976995,
+     "t_pre_jfet_K": 1.9685648236006783,
+     "dead_time_20tau_us": 210.13581732946946
+    },
+    "receive D4 scaled: litz 420x32um, 2x5 turns, r 18 mm": {
+     "b1_uT_per_A": 106.52927501330002,
+     "L_uH": 2.6770024685112817,
+     "R_skin": 103.81313459791407,
+     "R_prox": 205.11659608528905,
+     "R_shield": 150.16753662131242,
+     "R_circ": 40.94730673222002,
+     "R_body": 6.901858581833965,
+     "R_total_mohm": 506.94643261856965,
+     "Q": 122.0930052604,
+     "fom": 0.00014961940929611795,
+     "tau_ring_us": 10.561283387215306,
+     "thermal_snr_vs_imaging_baseline": 0.8341278967105409,
+     "snr_bw_1db_kHz_jfet": 214.5681765159368,
+     "t_pre_jfet_K": 1.5335327708350595,
+     "dead_time_20tau_us": 211.22566774430612
+    },
+    "litz 1075x20um, 2x5 turns, r 18 mm": {
+     "b1_uT_per_A": 106.52927501330002,
+     "L_uH": 2.6770024685112817,
+     "R_skin": 71.97734320451637,
+     "R_prox": 80.47202719458109,
+     "R_shield": 150.16753662131242,
+     "R_circ": 40.94730673222002,
+     "R_body": 6.901858581833965,
+     "R_total_mohm": 350.4660723344639,
+     "Q": 176.60657721347567,
+     "fom": 0.00017994756765994844,
+     "tau_ring_us": 15.276813819264712,
+     "thermal_snr_vs_imaging_baseline": 1.003207316727891,
+     "snr_bw_1db_kHz_jfet": 178.40510011631034,
+     "t_pre_jfet_K": 1.0601735655079225,
+     "dead_time_20tau_us": 305.53627638529423
+    },
+    "litz 420x32um, 10 turns single layer, 7.2-18 mm": {
+     "b1_uT_per_A": 123.85683666127443,
+     "L_uH": 1.6785334980473088,
+     "R_skin": 83.84907025216135,
+     "R_prox": 39.8942060482583,
+     "R_shield": 75.54204830193594,
+     "R_circ": 29.404573449371618,
+     "R_body": 5.3849897552902375,
+     "R_total_mohm": 234.07488780701743,
+     "Q": 165.79799423310783,
+     "fom": 0.0002560015364662818,
+     "tau_ring_us": 14.341850283667956,
+     "thermal_snr_vs_imaging_baseline": 1.4272080351865615,
+     "snr_bw_1db_kHz_jfet": 145.80139751089723,
+     "t_pre_jfet_K": 1.8010398885883672,
+     "dead_time_20tau_us": 286.8370056733591
+    }
+   },
+   "20mm_2.73MHz": {
+    "imaging baseline: solid 1.0 mm, 5 turns, 9-18 mm": {
+     "b1_uT_per_A": 19.312216804083562,
+     "L_uH": 0.49756354143861115,
+     "R_skin": 60.49020509016484,
+     "R_prox": 11.255361771568241,
+     "R_shield": 18.669680950049603,
+     "R_circ": 14.263626027764468,
+     "R_body": 0.8757338860971952,
+     "R_total_mohm": 105.55460772564436,
+     "Q": 80.78521856376764,
+     "fom": 5.944201599393934e-05,
+     "tau_ring_us": 9.427604387140905,
+     "thermal_snr_vs_imaging_baseline": 1.0,
+     "snr_bw_1db_kHz_jfet": 72.57371243330405,
+     "t_pre_jfet_K": 16.822699809174154,
+     "dead_time_20tau_us": 188.5520877428181
+    },
+    "imaging s11: litz 330x32um, 5 turns, 9-18 mm": {
+     "b1_uT_per_A": 19.312216804083562,
+     "L_uH": 0.49756354143861115,
+     "R_skin": 38.12273755397403,
+     "R_prox": 1.9808803133232753,
+     "R_shield": 18.669680950049603,
+     "R_circ": 14.263626027764468,
+     "R_body": 0.8757338860971952,
+     "R_total_mohm": 73.91265873120857,
+     "Q": 115.36930482421444,
+     "fom": 7.103505416428604e-05,
+     "tau_ring_us": 13.46355414565873,
+     "thermal_snr_vs_imaging_baseline": 1.1950310395180526,
+     "snr_bw_1db_kHz_jfet": 60.72956269200547,
+     "t_pre_jfet_K": 11.779783912085644,
+     "dead_time_20tau_us": 269.2710829131746
+    },
+    "receive D4: litz 420x32um, 2x5 turns, r 15 mm": {
+     "b1_uT_per_A": 32.253505271557344,
+     "L_uH": 2.097013082226366,
+     "R_skin": 64.83368317230631,
+     "R_prox": 90.87389540991158,
+     "R_shield": 96.00946912589663,
+     "R_circ": 27.96932213339438,
+     "R_body": 2.377600846937412,
+     "R_total_mohm": 282.0639706884463,
+     "Q": 127.41309774187636,
+     "fom": 6.0729976418257345e-05,
+     "tau_ring_us": 14.869060214305932,
+     "thermal_snr_vs_imaging_baseline": 1.021667509131072,
+     "snr_bw_1db_kHz_jfet": 118.63546835415613,
+     "t_pre_jfet_K": 2.5308181207604847,
+     "dead_time_20tau_us": 297.38120428611865
+    },
+    "receive D4 scaled: litz 420x32um, 2x5 turns, r 18 mm": {
+     "b1_uT_per_A": 38.26446870502984,
+     "L_uH": 2.678056859435186,
+     "R_skin": 80.2702744038078,
+     "R_prox": 112.96847599776952,
+     "R_shield": 129.17845703497346,
+     "R_circ": 32.94829097949452,
+     "R_body": 3.795653114835886,
+     "R_total_mohm": 359.16115153088117,
+     "Q": 127.78826931409588,
+     "fom": 6.384854574633681e-05,
+     "tau_ring_us": 14.91284259458625,
+     "thermal_snr_vs_imaging_baseline": 1.0741315663460465,
+     "snr_bw_1db_kHz_jfet": 133.87066450450527,
+     "t_pre_jfet_K": 1.9759018504242798,
+     "dead_time_20tau_us": 298.256851891725
+    },
+    "litz 1075x20um, 2x5 turns, r 18 mm": {
+     "b1_uT_per_A": 38.26446870502984,
+     "L_uH": 2.678056859435186,
+     "R_skin": 62.71791259584264,
+     "R_prox": 44.23007882317115,
+     "R_shield": 129.17845703497346,
+     "R_circ": 32.94829097949452,
+     "R_body": 3.795653114835886,
+     "R_total_mohm": 272.8703925483176,
+     "Q": 168.1992008380391,
+     "fom": 7.325166148982805e-05,
+     "tau_ring_us": 19.62878298686053,
+     "thermal_snr_vs_imaging_baseline": 1.232321284279738,
+     "snr_bw_1db_kHz_jfet": 116.68605288762406,
+     "t_pre_jfet_K": 1.5011788197696045,
+     "dead_time_20tau_us": 392.5756597372106
+    },
+    "litz 420x32um, 10 turns single layer, 7.2-18 mm": {
+     "b1_uT_per_A": 35.99057824096189,
+     "L_uH": 1.679063637375252,
+     "R_skin": 64.83368317230631,
+     "R_prox": 21.971833310546856,
+     "R_shield": 64.98897900451853,
+     "R_circ": 24.38790994590841,
+     "R_body": 2.960866136567181,
+     "R_total_mohm": 179.14327156984731,
+     "Q": 160.63020195875592,
+     "fom": 8.503320994356057e-05,
+     "tau_ring_us": 18.745483686453625,
+     "thermal_snr_vs_imaging_baseline": 1.4305236543832982,
+     "snr_bw_1db_kHz_jfet": 94.54552811147,
+     "t_pre_jfet_K": 2.5071584857942457,
+     "dead_time_20tau_us": 374.9096737290725
+    }
+   }
+  }
+ },
+ "R6_field_noise": {
+  "sum_turn_area_m2": 0.005078070365262542,
+  "coil_fT_rtHz": 0.7170538763207057,
+  "memo_fT_rtHz": 0.72,
+  "nv_best_ac_fT_rtHz": 210.0,
+  "ratio": 292.8650230266331,
+  "averaging_time_ratio": 85769.92171239032
+ },
+ "frequency_plan": {
+  "larmor_MHz_at_5_10_15_20mm": [
+   4.175829155698238,
+   3.679768342108184,
+   3.186590404359551,
+   2.727559337344854
+  ],
+  "bands_and_depths_mm": {
+   "aeronautical mobile 2.850-3.155 MHz": [
+    15.344098761822364,
+    18.666313987728135
+   ],
+   "broadcasting 90 m 3.200-3.400 MHz": [
+    12.836383389181318,
+    14.8640491127638
+   ],
+   "amateur 80 m 3.500-4.000 MHz (Region 2; 3.5-3.8 in Region 1)": [
+    6.772254035001679,
+    11.822550527390074
+   ]
+  },
+  "note": "band limits from the ITU Region tables as commonly published; see memo for the source opened"
+ },
+ "runtime_s": 92.05640411376953
+}

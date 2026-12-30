@@ -1,0 +1,4270 @@
+{
+ "script": "studies/design_basis/_verify_basis_document/d2_traceability/run.py",
+ "seed": 20261229,
+ "requirements": 167,
+ "chief_cited": [
+  "REQ-SYS-002",
+  "REQ-SYS-006",
+  "REQ-SYS-007",
+  "REQ-PLT-002",
+  "REQ-PLT-003",
+  "REQ-PLT-004",
+  "REQ-PLT-005",
+  "REQ-PLT-006",
+  "REQ-PLT-007",
+  "REQ-PLT-009",
+  "REQ-PLT-010",
+  "REQ-PLT-011",
+  "REQ-PLT-012",
+  "REQ-PLT-013",
+  "REQ-RFC-004",
+  "REQ-RFC-005",
+  "REQ-RFC-006",
+  "REQ-RFC-007",
+  "REQ-RFC-008",
+  "REQ-RFC-009",
+  "REQ-RFC-010",
+  "REQ-RFC-012",
+  "REQ-RFC-013",
+  "REQ-RFC-018",
+  "REQ-RCV-002",
+  "REQ-RCV-006",
+  "REQ-EMI-006",
+  "REQ-GRD-006",
+  "REQ-SEQ-001",
+  "REQ-SEQ-003",
+  "REQ-SEQ-004",
+  "REQ-SEQ-005",
+  "REQ-SEQ-006",
+  "REQ-SEQ-008",
+  "REQ-SEQ-010",
+  "REQ-SAF-003",
+  "REQ-SAF-004",
+  "REQ-SAF-009",
+  "REQ-RES-011",
+  "REQ-MSR-001",
+  "REQ-MSR-003",
+  "REQ-MSR-004",
+  "REQ-ELE-003",
+  "REQ-TWN-003"
+ ],
+ "others": 123,
+ "sample_in_draw_order": [
+  "REQ-LCK-003",
+  "REQ-SHM-007",
+  "REQ-LAS-001",
+  "REQ-EMI-005",
+  "REQ-TWN-002",
+  "REQ-GMD-002",
+  "REQ-RCV-009",
+  "REQ-TWN-007",
+  "REQ-RES-006",
+  "REQ-EMI-001",
+  "REQ-TWN-008",
+  "REQ-SHM-004",
+  "REQ-MAG-005",
+  "REQ-RFC-016",
+  "REQ-PMP-002",
+  "REQ-SYS-005",
+  "REQ-RES-014",
+  "REQ-RES-008",
+  "REQ-RCV-008",
+  "REQ-MAG-006",
+  "REQ-SYS-010",
+  "REQ-LCK-002",
+  "REQ-RFC-001",
+  "REQ-SHM-001",
+  "REQ-GMD-004",
+  "REQ-PMP-003",
+  "REQ-RES-005",
+  "REQ-THM-006",
+  "REQ-TWN-001",
+  "REQ-PMP-007",
+  "REQ-GMD-005",
+  "REQ-GMD-011",
+  "REQ-SEQ-009",
+  "REQ-MAG-001",
+  "REQ-MSR-008",
+  "REQ-RFC-003",
+  "REQ-SHM-005",
+  "REQ-THM-005",
+  "REQ-GMD-001",
+  "REQ-MAG-010",
+  "REQ-RES-003",
+  "REQ-GMD-007",
+  "REQ-RES-013",
+  "REQ-RES-002",
+  "REQ-PLT-008",
+  "REQ-MAG-004",
+  "REQ-PMP-005",
+  "REQ-LCK-001",
+  "REQ-EMI-002",
+  "REQ-SEQ-007",
+  "REQ-RFC-015",
+  "REQ-PMP-001",
+  "REQ-PMP-004",
+  "REQ-ELE-006",
+  "REQ-RES-009",
+  "REQ-SAF-002",
+  "REQ-RCV-003",
+  "REQ-MAG-003",
+  "REQ-GMD-008",
+  "REQ-EMI-004"
+ ],
+ "sample_in_document_order": [
+  "REQ-SYS-005",
+  "REQ-SYS-010",
+  "REQ-PLT-008",
+  "REQ-RFC-001",
+  "REQ-RFC-003",
+  "REQ-RFC-015",
+  "REQ-RFC-016",
+  "REQ-RCV-003",
+  "REQ-RCV-008",
+  "REQ-RCV-009",
+  "REQ-EMI-001",
+  "REQ-EMI-002",
+  "REQ-EMI-004",
+  "REQ-EMI-005",
+  "REQ-SEQ-007",
+  "REQ-SEQ-009",
+  "REQ-SAF-002",
+  "REQ-GMD-001",
+  "REQ-GMD-002",
+  "REQ-GMD-004",
+  "REQ-GMD-005",
+  "REQ-GMD-007",
+  "REQ-GMD-008",
+  "REQ-GMD-011",
+  "REQ-RES-002",
+  "REQ-RES-003",
+  "REQ-RES-005",
+  "REQ-RES-006",
+  "REQ-RES-008",
+  "REQ-RES-009",
+  "REQ-RES-013",
+  "REQ-RES-014",
+  "REQ-MAG-001",
+  "REQ-MAG-003",
+  "REQ-MAG-004",
+  "REQ-MAG-005",
+  "REQ-MAG-006",
+  "REQ-MAG-010",
+  "REQ-SHM-001",
+  "REQ-SHM-004",
+  "REQ-SHM-005",
+  "REQ-SHM-007",
+  "REQ-LCK-001",
+  "REQ-LCK-002",
+  "REQ-LCK-003",
+  "REQ-PMP-001",
+  "REQ-PMP-002",
+  "REQ-PMP-003",
+  "REQ-PMP-004",
+  "REQ-PMP-005",
+  "REQ-PMP-007",
+  "REQ-THM-005",
+  "REQ-THM-006",
+  "REQ-LAS-001",
+  "REQ-MSR-008",
+  "REQ-ELE-006",
+  "REQ-TWN-001",
+  "REQ-TWN-002",
+  "REQ-TWN-007",
+  "REQ-TWN-008"
+ ],
+ "chief_checks": {
+  "total": 130,
+  "by_class": {
+   "equal": 86,
+   "limit holds": 32,
+   "remark": 8,
+   "rounded differently": 3,
+   "differs": 1
+  },
+  "per_requirement": {
+   "REQ-SYS-002": {
+    "worst_class": "remark",
+    "checks": 3,
+    "classes": {
+     "equal": 1,
+     "limit holds": 1,
+     "remark": 1
+    }
+   },
+   "REQ-SYS-006": {
+    "worst_class": "limit holds",
+    "checks": 6,
+    "classes": {
+     "equal": 4,
+     "limit holds": 2
+    }
+   },
+   "REQ-SYS-007": {
+    "worst_class": "limit holds",
+    "checks": 5,
+    "classes": {
+     "equal": 3,
+     "limit holds": 2
+    }
+   },
+   "REQ-PLT-002": {
+    "worst_class": "equal",
+    "checks": 2,
+    "classes": {
+     "equal": 2
+    }
+   },
+   "REQ-PLT-003": {
+    "worst_class": "rounded differently",
+    "checks": 2,
+    "classes": {
+     "limit holds": 1,
+     "rounded differently": 1
+    }
+   },
+   "REQ-PLT-004": {
+    "worst_class": "rounded differently",
+    "checks": 2,
+    "classes": {
+     "equal": 1,
+     "rounded differently": 1
+    }
+   },
+   "REQ-PLT-005": {
+    "worst_class": "remark",
+    "checks": 4,
+    "classes": {
+     "equal": 3,
+     "remark": 1
+    }
+   },
+   "REQ-PLT-006": {
+    "worst_class": "equal",
+    "checks": 2,
+    "classes": {
+     "equal": 2
+    }
+   },
+   "REQ-PLT-007": {
+    "worst_class": "equal",
+    "checks": 2,
+    "classes": {
+     "equal": 2
+    }
+   },
+   "REQ-PLT-009": {
+    "worst_class": "equal",
+    "checks": 1,
+    "classes": {
+     "equal": 1
+    }
+   },
+   "REQ-PLT-010": {
+    "worst_class": "limit holds",
+    "checks": 3,
+    "classes": {
+     "equal": 1,
+     "limit holds": 2
+    }
+   },
+   "REQ-PLT-011": {
+    "worst_class": "limit holds",
+    "checks": 2,
+    "classes": {
+     "equal": 1,
+     "limit holds": 1
+    }
+   },
+   "REQ-PLT-012": {
+    "worst_class": "equal",
+    "checks": 1,
+    "classes": {
+     "equal": 1
+    }
+   },
+   "REQ-PLT-013": {
+    "worst_class": "rounded differently",
+    "checks": 1,
+    "classes": {
+     "rounded differently": 1
+    }
+   },
+   "REQ-RFC-004": {
+    "worst_class": "limit holds",
+    "checks": 2,
+    "classes": {
+     "equal": 1,
+     "limit holds": 1
+    }
+   },
+   "REQ-RFC-005": {
+    "worst_class": "limit holds",
+    "checks": 2,
+    "classes": {
+     "equal": 1,
+     "limit holds": 1
+    }
+   },
+   "REQ-RFC-006": {
+    "worst_class": "remark",
+    "checks": 4,
+    "classes": {
+     "equal": 3,
+     "remark": 1
+    }
+   },
+   "REQ-RFC-007": {
+    "worst_class": "limit holds",
+    "checks": 2,
+    "classes": {
+     "equal": 1,
+     "limit holds": 1
+    }
+   },
+   "REQ-RFC-008": {
+    "worst_class": "limit holds",
+    "checks": 4,
+    "classes": {
+     "equal": 3,
+     "limit holds": 1
+    }
+   },
+   "REQ-RFC-009": {
+    "worst_class": "limit holds",
+    "checks": 3,
+    "classes": {
+     "equal": 2,
+     "limit holds": 1
+    }
+   },
+   "REQ-RFC-010": {
+    "worst_class": "remark",
+    "checks": 4,
+    "classes": {
+     "equal": 2,
+     "limit holds": 1,
+     "remark": 1
+    }
+   },
+   "REQ-RFC-012": {
+    "worst_class": "equal",
+    "checks": 2,
+    "classes": {
+     "equal": 2
+    }
+   },
+   "REQ-RFC-013": {
+    "worst_class": "equal",
+    "checks": 2,
+    "classes": {
+     "equal": 2
+    }
+   },
+   "REQ-RFC-018": {
+    "worst_class": "equal",
+    "checks": 1,
+    "classes": {
+     "equal": 1
+    }
+   },
+   "REQ-RCV-002": {
+    "worst_class": "limit holds",
+    "checks": 4,
+    "classes": {
+     "equal": 3,
+     "limit holds": 1
+    }
+   },
+   "REQ-RCV-006": {
+    "worst_class": "remark",
+    "checks": 5,
+    "classes": {
+     "equal": 3,
+     "limit holds": 1,
+     "remark": 1
+    }
+   },
+   "REQ-EMI-006": {
+    "worst_class": "equal",
+    "checks": 2,
+    "classes": {
+     "equal": 2
+    }
+   },
+   "REQ-GRD-006": {
+    "worst_class": "equal",
+    "checks": 1,
+    "classes": {
+     "equal": 1
+    }
+   },
+   "REQ-SEQ-001": {
+    "worst_class": "equal",
+    "checks": 3,
+    "classes": {
+     "equal": 3
+    }
+   },
+   "REQ-SEQ-003": {
+    "worst_class": "limit holds",
+    "checks": 3,
+    "classes": {
+     "equal": 2,
+     "limit holds": 1
+    }
+   },
+   "REQ-SEQ-004": {
+    "worst_class": "remark",
+    "checks": 9,
+    "classes": {
+     "equal": 4,
+     "limit holds": 4,
+     "remark": 1
+    }
+   },
+   "REQ-SEQ-005": {
+    "worst_class": "limit holds",
+    "checks": 2,
+    "classes": {
+     "equal": 1,
+     "limit holds": 1
+    }
+   },
+   "REQ-SEQ-006": {
+    "worst_class": "equal",
+    "checks": 2,
+    "classes": {
+     "equal": 2
+    }
+   },
+   "REQ-SEQ-008": {
+    "worst_class": "limit holds",
+    "checks": 2,
+    "classes": {
+     "equal": 1,
+     "limit holds": 1
+    }
+   },
+   "REQ-SEQ-010": {
+    "worst_class": "limit holds",
+    "checks": 2,
+    "classes": {
+     "equal": 1,
+     "limit holds": 1
+    }
+   },
+   "REQ-SAF-003": {
+    "worst_class": "remark",
+    "checks": 4,
+    "classes": {
+     "equal": 1,
+     "limit holds": 2,
+     "remark": 1
+    }
+   },
+   "REQ-SAF-004": {
+    "worst_class": "remark",
+    "checks": 2,
+    "classes": {
+     "equal": 1,
+     "remark": 1
+    }
+   },
+   "REQ-SAF-009": {
+    "worst_class": "equal",
+    "checks": 2,
+    "classes": {
+     "equal": 2
+    }
+   },
+   "REQ-RES-011": {
+    "worst_class": "limit holds",
+    "checks": 4,
+    "classes": {
+     "equal": 2,
+     "limit holds": 2
+    }
+   },
+   "REQ-MSR-001": {
+    "worst_class": "equal",
+    "checks": 2,
+    "classes": {
+     "equal": 2
+    }
+   },
+   "REQ-MSR-003": {
+    "worst_class": "limit holds",
+    "checks": 6,
+    "classes": {
+     "equal": 5,
+     "limit holds": 1
+    }
+   },
+   "REQ-MSR-004": {
+    "worst_class": "differs",
+    "checks": 6,
+    "classes": {
+     "equal": 3,
+     "limit holds": 2,
+     "differs": 1
+    }
+   },
+   "REQ-ELE-003": {
+    "worst_class": "equal",
+    "checks": 1,
+    "classes": {
+     "equal": 1
+    }
+   },
+   "REQ-TWN-003": {
+    "worst_class": "equal",
+    "checks": 6,
+    "classes": {
+     "equal": 6
+    }
+   }
+  },
+  "not_equal": [
+   {
+    "id": "REQ-SYS-002",
+    "what": "head mass with the alumina former that section 3.2 calls the better option",
+    "kind": "note",
+    "cls": "remark",
+    "detail": "the alumina disc of SYS s4 weighs 29.7 g against 15 g of cast epoxy: head 1.550 kg, still below 1.60 kg; c1 also lists 1.619 kg with an aluminium tray, which section 3.2 excludes",
+    "head_with_alumina_former_kg": 1.5499
+   },
+   {
+    "id": "REQ-PLT-003",
+    "what": "change of B0 and gradient at 10 mm from touching cubes to 0.10 mm joints (c1 A_sensitivity)",
+    "quote": "-2.0 % B0 and -3.4 % gradient per 0.1 mm",
+    "kind": "stated",
+    "cls": "rounded differently",
+    "rows": [
+     {
+      "stated": "-2.0",
+      "evidence": -2.016846,
+      "cls": "equal",
+      "rel_diff": -0.00835287864642582
+     },
+     {
+      "stated": "-3.4",
+      "evidence": -3.460192,
+      "cls": "rounded differently",
+      "rel_diff": -0.017395689331510596
+     }
+    ]
+   },
+   {
+    "id": "REQ-PLT-004",
+    "what": "B0 change at 10 mm for the face 1 mm closer (c1 face_6p0_mm)",
+    "quote": "1 mm costs 1.9 % of B0 at 10 mm",
+    "kind": "stated",
+    "cls": "rounded differently",
+    "rows": [
+     {
+      "stated": "1.9",
+      "evidence": 1.846591,
+      "cls": "rounded differently",
+      "rel_diff": 0.02892312194321079
+     }
+    ]
+   },
+   {
+    "id": "REQ-PLT-005",
+    "what": "tolerance +-3 % as built against the system memo's Monte Carlo (s9, 6-along plate) and against the c1 sensitivities",
+    "kind": "note",
+    "cls": "remark",
+    "detail": "cubes accepted as bought under REQ-PLT-008 (2 %, 1 degree, 0.1 mm) give B0 within +-3 % of nominal at all four depths in 80.1 % of builds, 96.5 % for sorted cubes; 99.95 % once the mean error is removed (one scale factor).  Linear sum of the c1 sensitivities at 10 mm: Br 2.07 + joints 1.00 + face 0.2 mm x 1.85 = 3.44 %.  No model result exists for '+-2 % after one scale factor': the system memo applies +-2 % to the twin run with the measured cube moments and pitch.",
+    "fraction_within_3_percent_catalogue": 0.801,
+    "fraction_within_3_percent_sorted": 0.965,
+    "fraction_within_3_percent_scale_fitted": 0.9995,
+    "linear_sum_percent": 3.44
+   },
+   {
+    "id": "REQ-PLT-013",
+    "what": "chain attraction and insertion forces (c1 E_assembly)",
+    "quote": "(110 N attraction), chains pressed in from the centre outwards (push 26 N, sideways 86 N)",
+    "kind": "stated",
+    "cls": "rounded differently",
+    "rows": [
+     {
+      "stated": "110",
+      "evidence": 110.512658,
+      "cls": "equal",
+      "rel_diff": -0.004638911593478016
+     },
+     {
+      "stated": "26",
+      "evidence": 25.550153,
+      "cls": "equal",
+      "rel_diff": 0.0176064381316129
+     },
+     {
+      "stated": "86",
+      "evidence": 85.328833,
+      "cls": "rounded differently",
+      "rel_diff": 0.007865647433548686
+     }
+    ]
+   },
+   {
+    "id": "REQ-RFC-006",
+    "what": "trim +-2 % of the capacitance (+-1 % of the frequency) against the +-3 % of B0 that REQ-PLT-005 allows as built",
+    "kind": "note",
+    "cls": "remark",
+    "detail": "+-3 % of B0 is +-3 % of the Larmor frequency at a fixed depth: 88 / 81 / 73 / 66 kHz, that is 2.5 / 2.4 / 2.3 / 2.1 coil bandwidths (f0/Q = 35 / 34 / 32 / 31 kHz); following it needs +-6 % of capacitance.  With the capacitors left as printed the stations move by 1.9 / 1.6 / 1.4 / 1.3 mm in depth instead.  The basis does not say which of the two is meant.",
+    "coil_bandwidth_kHz": [
+     35.08,
+     33.68,
+     32.14,
+     30.52
+    ],
+    "depth_shift_mm_for_3_percent": [
+     1.95,
+     1.61,
+     1.42,
+     1.3
+    ]
+   },
+   {
+    "id": "REQ-RFC-010",
+    "what": "'the calculator's optimum sits at its shortest allowed pulse' against t180 / (3 Q / w0)",
+    "kind": "note",
+    "cls": "remark",
+    "detail": "t180 / (3 Q / w0) = 1.07 / 1.03 / 1.07 / 1.73: at 5, 10 and 15 mm the pulse is the first grid value above 3 Q / w0; at 20 mm it is 1.73 times longer, set by the 100 W limit (model need 97 W), not by the shortest allowed pulse",
+    "ratio": [
+     1.069,
+     1.026,
+     1.07,
+     1.728
+    ]
+   },
+   {
+    "id": "REQ-RCV-006",
+    "what": "is the requirement met by the design it is written for?",
+    "kind": "note",
+    "cls": "remark",
+    "detail": "the estimate with two devices (112 / 101 / 89 / 78 kHz) exceeds 55 kHz at all stations; with one device it is 55.2 kHz at 20 mm, equal to the limit",
+    "one_device_kHz": [
+     79.5,
+     71.6,
+     63.3,
+     55.2
+    ],
+    "two_devices_kHz": [
+     112.5,
+     101.2,
+     89.5,
+     78.1
+    ]
+   },
+   {
+    "id": "REQ-SEQ-004",
+    "what": "margin of the acceptance values against the uncertainties the basis itself lists",
+    "kind": "note",
+    "cls": "remark",
+    "detail": "the acceptance values sit 1.7 / 4.0 / 1.5 / 4.6 % below the derated model (100 W) and 1.7 / 4.0 / 3.1 / 3.5 % (30 W); the derating 0.784 already takes the interference allowance of 1.25 x thermal and the 0.15 dB front-end loss; the risk register gives the model more than 10 % of uncertainty (winding resistance, tank-shape model not verified by the imaging verifier)"
+   },
+   {
+    "id": "REQ-SAF-003",
+    "what": "margin of the walls against the upper end of the remanence band the basis quotes (1.48 T, +2.07 %)",
+    "kind": "note",
+    "cls": "remark",
+    "detail": "the margins are 0.24 % and 0.32 % of the wall at Br 1.45 T.  With an exponential fall-off fitted to the c1 points the 400 mT contour of a 1.48 T lot lies about 0.18 mm (pole end) and 0.08 mm (elsewhere) further out (E): 5.0 and 2.6 mm then leave a field above 400 mT on the surface",
+    "contour_shift_mm_at_1p48T": {
+     "pole_end": 0.176,
+     "back": 0.081
+    }
+   },
+   {
+    "id": "REQ-SAF-004",
+    "what": "bench criterion of T-V15 (40 N or less) against the 36 N of the requirement",
+    "kind": "note",
+    "cls": "remark",
+    "detail": "T-V15 passes up to 40 N; c1 gives 36.0 N at 35 mm and 47.6 N at 30 mm, so a holster that keeps only about 33 mm would still pass"
+   },
+   {
+    "id": "REQ-MSR-004",
+    "what": "the cited decision GM D6 against the value",
+    "kind": "note",
+    "cls": "differs",
+    "detail": "GM D6 asks 'bandwidth at least 100 kHz at 20 dB' and the maser verifier kept it ('the 100 kHz target of D6 holds', 126 kHz at C0 6.5).  The basis asks 75 kHz, which is the floor of the c2 table (75.5 kHz at 2 uT, conservative pump map, Q0 x eta 1804; 24 of 36 rows are below 100 kHz).  The change from 100 to 75 kHz is stated nowhere in sections 5 or 10.2.",
+    "rows_below_100_kHz": 24,
+    "table_rows": 36,
+    "smallest_kHz": 75.47
+   }
+  ],
+  "all": [
+   {
+    "id": "REQ-SYS-002",
+    "what": "head mass budget, three cassettes (c1 D_head_mass_g.total)",
+    "quote": "budget 1.54 (8-along cassette); 1.39 with 7-along, 1.24 with 6-along",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "1.54",
+      "evidence": 1.535267,
+      "cls": "equal",
+      "rel_diff": 0.0030828332125568173
+     },
+     {
+      "stated": "1.39",
+      "evidence": 1.385964,
+      "cls": "equal",
+      "rel_diff": 0.002912404295814024
+     },
+     {
+      "stated": "1.24",
+      "evidence": 1.23666,
+      "cls": "equal",
+      "rel_diff": 0.002700823185030565
+     }
+    ]
+   },
+   {
+    "id": "REQ-SYS-002",
+    "what": "limit against the budget of the first-build cassette",
+    "quote": "1.60 max",
+    "kind": "limit",
+    "cls": "limit holds",
+    "limit": 1.6,
+    "sense": "max",
+    "model_critical": 1.535267,
+    "margin_fraction": 0.04046
+   },
+   {
+    "id": "REQ-SYS-002",
+    "what": "head mass with the alumina former that section 3.2 calls the better option",
+    "kind": "note",
+    "cls": "remark",
+    "detail": "the alumina disc of SYS s4 weighs 29.7 g against 15 g of cast epoxy: head 1.550 kg, still below 1.60 kg; c1 also lists 1.619 kg with an aluminium tray, which section 3.2 excludes",
+    "head_with_alumina_former_kg": 1.5499
+   },
+   {
+    "id": "REQ-SYS-006",
+    "what": "base unit average and peak with the 30 W amplifier (system s4 item list summed here)",
+    "quote": "43 W and 430 W",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "43",
+      "evidence": 43.0,
+      "cls": "equal",
+      "rel_diff": 0.0
+     },
+     {
+      "stated": "430",
+      "evidence": 430.0,
+      "cls": "equal",
+      "rel_diff": 0.0
+     }
+    ]
+   },
+   {
+    "id": "REQ-SYS-006",
+    "what": "chief estimate: peak with a 100 W amplifier at 45 % efficiency = 430 - 110 + 100/0.45",
+    "kind": "stated",
+    "quote": "about 545 W peak",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "about 545",
+      "evidence": 542.22,
+      "cls": "equal (about)",
+      "rel_diff": 0.0051229508196722244
+     }
+    ]
+   },
+   {
+    "id": "REQ-SYS-006",
+    "what": "peak limit against the 100 W estimate",
+    "quote": "600 peak",
+    "kind": "limit",
+    "cls": "limit holds",
+    "limit": 600.0,
+    "sense": "max",
+    "model_critical": 542.222222,
+    "margin_fraction": 0.0963
+   },
+   {
+    "id": "REQ-SYS-006",
+    "what": "average limit against the system memo's 43 W",
+    "quote": "50 average",
+    "kind": "limit",
+    "cls": "limit holds",
+    "limit": 50.0,
+    "sense": "max",
+    "model_critical": 43.0,
+    "margin_fraction": 0.14
+   },
+   {
+    "id": "REQ-SYS-007",
+    "what": "distances for a 2.3 uT swing and dipole moment (c1)",
+    "quote": "2.3 uT swing at 2.97 m and 1.86 m for the 151.3 A m2 plate",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "2.97",
+      "evidence": 2.974134,
+      "cls": "equal",
+      "rel_diff": -0.0013898579100709435
+     },
+     {
+      "stated": "1.86",
+      "evidence": 1.858229,
+      "cls": "equal",
+      "rel_diff": 0.0009531554530297915
+     },
+     {
+      "stated": "151.3",
+      "evidence": 151.26877,
+      "cls": "equal",
+      "rel_diff": 0.0002064548747754085
+     }
+    ]
+   },
+   {
+    "id": "REQ-SYS-007",
+    "what": "limit 3.2 m against the 2.974 m of c1 (the limit must not be below the model distance)",
+    "kind": "limit",
+    "quote": "3.2 min without a can",
+    "cls": "limit holds",
+    "limit": 3.2,
+    "sense": "at least the model distance",
+    "model_critical": 2.9741,
+    "margin_fraction": 0.07058
+   },
+   {
+    "id": "REQ-SYS-007",
+    "what": "limit 2.0 m against the 1.858 m of c1 (factor 4.1)",
+    "kind": "limit",
+    "quote": "2.0 min inside an annealed 1.5 mm steel can",
+    "cls": "limit holds",
+    "limit": 2.0,
+    "sense": "at least the model distance",
+    "model_critical": 1.8582,
+    "margin_fraction": 0.07089
+   },
+   {
+    "id": "REQ-SYS-007",
+    "what": "own arithmetic: dipole moment 64 Br V / mu0 and the swing on reversal at 2.974 m",
+    "kind": "note",
+    "cls": "equal",
+    "detail": "moment 151.27 A m2 (c1 151.27); swing 2.300 uT at 2.974 m (stated 2.3)",
+    "own_moment_Am2": 151.269,
+    "own_swing_uT": 2.3
+   },
+   {
+    "id": "REQ-PLT-002",
+    "what": "cube count of the first-build cassette (c1)",
+    "kind": "note",
+    "cls": "equal",
+    "detail": "c1 cubes = 64"
+   },
+   {
+    "id": "REQ-PLT-003",
+    "what": "change of B0 and gradient at 10 mm from touching cubes to 0.10 mm joints (c1 A_sensitivity)",
+    "quote": "-2.0 % B0 and -3.4 % gradient per 0.1 mm",
+    "kind": "stated",
+    "cls": "rounded differently",
+    "rows": [
+     {
+      "stated": "-2.0",
+      "evidence": -2.016846,
+      "cls": "equal",
+      "rel_diff": -0.00835287864642582
+     },
+     {
+      "stated": "-3.4",
+      "evidence": -3.460192,
+      "cls": "rounded differently",
+      "rel_diff": -0.017395689331510596
+     }
+    ]
+   },
+   {
+    "id": "REQ-PLT-003",
+    "what": "nominal joint of c1 (0.05 mm) against the maximum",
+    "quote": "0.10 max",
+    "kind": "limit",
+    "cls": "limit holds",
+    "limit": 0.1,
+    "sense": "max",
+    "model_critical": 0.05,
+    "margin_fraction": 0.5
+   },
+   {
+    "id": "REQ-PLT-004",
+    "what": "B0 change at 10 mm for the face 1 mm closer (c1 face_6p0_mm)",
+    "quote": "1 mm costs 1.9 % of B0 at 10 mm",
+    "kind": "stated",
+    "cls": "rounded differently",
+    "rows": [
+     {
+      "stated": "1.9",
+      "evidence": 1.846591,
+      "cls": "rounded differently",
+      "rel_diff": 0.02892312194321079
+     }
+    ]
+   },
+   {
+    "id": "REQ-PLT-004",
+    "what": "stack arithmetic: wire centre 1.2 mm + shield 4.5 mm behind the coil (REQ-RFC-003) = 5.7 mm; c1 standoff",
+    "kind": "note",
+    "cls": "equal",
+    "detail": "1.2 + 4.5 = 5.7; c1 standoff 7.0 mm"
+   },
+   {
+    "id": "REQ-PLT-005",
+    "what": "B0 on the axis (c1 A_axis.b0_mT)",
+    "quote": "68.97 / 63.33 / 57.34 / 51.34",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "68.97",
+      "evidence": 68.969281,
+      "cls": "equal",
+      "rel_diff": 1.042559336322047e-05
+     },
+     {
+      "stated": "63.33",
+      "evidence": 63.332016,
+      "cls": "equal",
+      "rel_diff": -3.182811430400637e-05
+     },
+     {
+      "stated": "57.34",
+      "evidence": 57.337598,
+      "cls": "equal",
+      "rel_diff": 4.1898951463160013e-05
+     },
+     {
+      "stated": "51.34",
+      "evidence": 51.341888,
+      "cls": "equal",
+      "rel_diff": -3.676451964512445e-05
+     }
+    ]
+   },
+   {
+    "id": "REQ-PLT-005",
+    "what": "c1 against the verifier's field table (largest relative error of the two B0 checks)",
+    "quote": "validated against VI v01 to 6e-5",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "6e-5",
+      "evidence": 5.5e-05,
+      "cls": "equal",
+      "rel_diff": 0.08702709836306953
+     }
+    ]
+   },
+   {
+    "id": "REQ-PLT-005",
+    "what": "B0 change for Br 1.42 T instead of 1.45 T (c1), and for joints 0 or 0.10 mm",
+    "quote": "Br +-2.1 % (L), joints +-1 %",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "2.1",
+      "evidence": 2.068966,
+      "cls": "equal",
+      "rel_diff": 0.014999999999998015
+     },
+     {
+      "stated": "1",
+      "evidence": 1.002006,
+      "cls": "equal",
+      "rel_diff": -0.0020015490065839795
+     }
+    ]
+   },
+   {
+    "id": "REQ-PLT-005",
+    "what": "tolerance +-3 % as built against the system memo's Monte Carlo (s9, 6-along plate) and against the c1 sensitivities",
+    "kind": "note",
+    "cls": "remark",
+    "detail": "cubes accepted as bought under REQ-PLT-008 (2 %, 1 degree, 0.1 mm) give B0 within +-3 % of nominal at all four depths in 80.1 % of builds, 96.5 % for sorted cubes; 99.95 % once the mean error is removed (one scale factor).  Linear sum of the c1 sensitivities at 10 mm: Br 2.07 + joints 1.00 + face 0.2 mm x 1.85 = 3.44 %.  No model result exists for '+-2 % after one scale factor': the system memo applies +-2 % to the twin run with the measured cube moments and pitch.",
+    "fraction_within_3_percent_catalogue": 0.801,
+    "fraction_within_3_percent_sorted": 0.965,
+    "fraction_within_3_percent_scale_fitted": 0.9995,
+    "linear_sum_percent": 3.44
+   },
+   {
+    "id": "REQ-PLT-006",
+    "what": "Larmor frequency (c1 A_axis.f0_MHz)",
+    "quote": "2.937 / 2.697 / 2.441 / 2.186",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "2.937",
+      "evidence": 2.936538,
+      "cls": "equal",
+      "rel_diff": 0.00015730282290008285
+     },
+     {
+      "stated": "2.697",
+      "evidence": 2.696518,
+      "cls": "equal",
+      "rel_diff": 0.00017892115271335974
+     },
+     {
+      "stated": "2.441",
+      "evidence": 2.44129,
+      "cls": "equal",
+      "rel_diff": -0.00011892375887540423
+     },
+     {
+      "stated": "2.186",
+      "evidence": 2.186008,
+      "cls": "equal",
+      "rel_diff": -3.7107374314549497e-06
+     }
+    ]
+   },
+   {
+    "id": "REQ-PLT-006",
+    "what": "own arithmetic: 42.577478518 MHz/T x B0",
+    "kind": "note",
+    "cls": "equal",
+    "detail": "own 2.9365, 2.6965, 2.4413, 2.1860"
+   },
+   {
+    "id": "REQ-PLT-007",
+    "what": "static gradient, smallest and largest of the four stations (c1)",
+    "quote": "1.06 to 1.21",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "1.06",
+      "evidence": 1.061317,
+      "cls": "equal",
+      "rel_diff": -0.0012406284130840647
+     },
+     {
+      "stated": "1.21",
+      "evidence": 1.209052,
+      "cls": "equal",
+      "rel_diff": 0.0007842236096516674
+     }
+    ]
+   },
+   {
+    "id": "REQ-PLT-007",
+    "what": "the same in kHz per mm (c1)",
+    "quote": "45 to 51 kHz per mm of depth",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "45",
+      "evidence": 45.188189,
+      "cls": "equal",
+      "rel_diff": -0.0041645598944942495
+     },
+     {
+      "stated": "51",
+      "evidence": 51.478378,
+      "cls": "equal",
+      "rel_diff": -0.009292801999916552
+     }
+    ]
+   },
+   {
+    "id": "REQ-PLT-009",
+    "what": "depth shift per kelvin at 10 mm: 0.12 %/K x B0 / G (own arithmetic on the c1 field)",
+    "quote": "0.065 mm of depth per kelvin at 10 mm",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "0.065",
+      "evidence": 0.064572,
+      "cls": "equal",
+      "rel_diff": 0.006625690630078067
+     }
+    ]
+   },
+   {
+    "id": "REQ-PLT-010",
+    "what": "0.5 mT distances (c1)",
+    "quote": "(0.395 / 0.313 / 0.306)",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "0.395",
+      "evidence": 0.394692,
+      "cls": "equal",
+      "rel_diff": 0.0007792078893626676
+     },
+     {
+      "stated": "0.313",
+      "evidence": 0.312755,
+      "cls": "equal",
+      "rel_diff": 0.0007835350768860286
+     },
+     {
+      "stated": "0.306",
+      "evidence": 0.306079,
+      "cls": "equal",
+      "rel_diff": -0.00025667690550943307
+     }
+    ]
+   },
+   {
+    "id": "REQ-PLT-010",
+    "what": "marked distance along B0 against c1",
+    "quote": "0.40 along B0",
+    "kind": "limit",
+    "cls": "limit holds",
+    "limit": 0.4,
+    "sense": "max",
+    "model_critical": 0.394692,
+    "margin_fraction": 0.01327
+   },
+   {
+    "id": "REQ-PLT-010",
+    "what": "marked distance in the other directions against c1",
+    "quote": "0.32 in the other directions",
+    "kind": "limit",
+    "cls": "limit holds",
+    "limit": 0.32,
+    "sense": "max",
+    "model_critical": 0.312755,
+    "margin_fraction": 0.02264
+   },
+   {
+    "id": "REQ-PLT-011",
+    "what": "largest force on a cube and on an outer chain (c1 E_assembly)",
+    "quote": "106.4 N, 85.3 N; 6-along case within 1.8 % of SYS s6",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "106.4",
+      "evidence": 106.387533,
+      "cls": "equal",
+      "rel_diff": 0.00011718808531756323
+     },
+     {
+      "stated": "85.3",
+      "evidence": 85.328833,
+      "cls": "equal",
+      "rel_diff": -0.00033791016184053096
+     },
+     {
+      "stated": "1.8",
+      "evidence": 1.803642,
+      "cls": "equal",
+      "rel_diff": -0.002019171466540571
+     }
+    ]
+   },
+   {
+    "id": "REQ-PLT-011",
+    "what": "retention figures are the c1 forces rounded up",
+    "kind": "limit",
+    "quote": "2 x 107 N on any cube; 2 x 86 N sideways",
+    "cls": "limit holds",
+    "limit": 107,
+    "sense": "at least the model force",
+    "model_critical": 106.388,
+    "margin_fraction": 0.00572
+   },
+   {
+    "id": "REQ-PLT-012",
+    "what": "off-axis frequency shifts at 10 mm depth (c1) and the depth warp they mean (shift / kHz per mm)",
+    "quote": "depth warp up to 2.3 mm at 10 mm off axis removed (+115 kHz at x = 10 mm, -38.5 kHz at y = 10 mm",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "2.3",
+      "evidence": 2.292967,
+      "cls": "equal",
+      "rel_diff": 0.0030673982381511406
+     },
+     {
+      "stated": "+115",
+      "evidence": 114.904456,
+      "cls": "equal",
+      "rel_diff": 0.0008315122053940388
+     },
+     {
+      "stated": "-38.5",
+      "evidence": -38.546233,
+      "cls": "equal",
+      "rel_diff": -0.0011994087624008756
+     }
+    ]
+   },
+   {
+    "id": "REQ-PLT-013",
+    "what": "chain attraction and insertion forces (c1 E_assembly)",
+    "quote": "(110 N attraction), chains pressed in from the centre outwards (push 26 N, sideways 86 N)",
+    "kind": "stated",
+    "cls": "rounded differently",
+    "rows": [
+     {
+      "stated": "110",
+      "evidence": 110.512658,
+      "cls": "equal",
+      "rel_diff": -0.004638911593478016
+     },
+     {
+      "stated": "26",
+      "evidence": 25.550153,
+      "cls": "equal",
+      "rel_diff": 0.0176064381316129
+     },
+     {
+      "stated": "86",
+      "evidence": 85.328833,
+      "cls": "rounded differently",
+      "rel_diff": 0.007865647433548686
+     }
+    ]
+   },
+   {
+    "id": "REQ-RFC-004",
+    "what": "B1 per ampere, model (c1)",
+    "quote": "(108.0 / 62.5 / 34.3 / 19.3)",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "108.0",
+      "evidence": 108.026644,
+      "cls": "equal",
+      "rel_diff": -0.0002466412094348968
+     },
+     {
+      "stated": "62.5",
+      "evidence": 62.534755,
+      "cls": "equal",
+      "rel_diff": -0.0005557743022284943
+     },
+     {
+      "stated": "34.3",
+      "evidence": 34.285544,
+      "cls": "equal",
+      "rel_diff": 0.00042164895247452064
+     },
+     {
+      "stated": "19.3",
+      "evidence": 19.261435,
+      "cls": "equal",
+      "rel_diff": 0.0020021809533477173
+     }
+    ]
+   },
+   {
+    "id": "REQ-RFC-004",
+    "what": "the minima 108 / 62 / 34 / 19 lie at or below the model",
+    "kind": "limit",
+    "quote": "108 / 62 / 34 / 19",
+    "cls": "limit holds",
+    "limit": 108,
+    "sense": "min",
+    "model_critical": 108.0266,
+    "margin_fraction": 0.00025
+   },
+   {
+    "id": "REQ-RFC-005",
+    "what": "coil Q, smallest and largest (c1)",
+    "quote": "model 72 to 84",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "72",
+      "evidence": 71.621972,
+      "cls": "equal",
+      "rel_diff": 0.00527810129592509
+     },
+     {
+      "stated": "84",
+      "evidence": 83.706884,
+      "cls": "equal",
+      "rel_diff": 0.003501695880776718
+     }
+    ]
+   },
+   {
+    "id": "REQ-RFC-005",
+    "what": "minimum against the model",
+    "quote": "50 (model 72 to 84)",
+    "kind": "limit",
+    "cls": "limit holds",
+    "limit": 50.0,
+    "sense": "min",
+    "model_critical": 71.621972,
+    "margin_fraction": 0.43244
+   },
+   {
+    "id": "REQ-RFC-006",
+    "what": "capacitor across the coil (c1)",
+    "quote": "5.65 / 6.71 / 8.19 / 10.23 nF",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "5.65",
+      "evidence": 5.648222,
+      "cls": "equal",
+      "rel_diff": 0.00031485403436630406
+     },
+     {
+      "stated": "6.71",
+      "evidence": 6.706296,
+      "cls": "equal",
+      "rel_diff": 0.0005523360781189823
+     },
+     {
+      "stated": "8.19",
+      "evidence": 8.19288,
+      "cls": "equal",
+      "rel_diff": -0.0003515396093135475
+     },
+     {
+      "stated": "10.23",
+      "evidence": 10.233443,
+      "cls": "equal",
+      "rel_diff": -0.0003364119294396781
+     }
+    ]
+   },
+   {
+    "id": "REQ-RFC-006",
+    "what": "series capacitor (c1)",
+    "quote": "286 / 334 / 401 / 492 pF",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "286",
+      "evidence": 286.269281,
+      "cls": "equal",
+      "rel_diff": -0.000940655599113769
+     },
+     {
+      "stated": "334",
+      "evidence": 334.274454,
+      "cls": "equal",
+      "rel_diff": -0.0008210444527349306
+     },
+     {
+      "stated": "401",
+      "evidence": 400.998489,
+      "cls": "equal",
+      "rel_diff": 3.766954931899786e-06
+     },
+     {
+      "stated": "492",
+      "evidence": 491.704704,
+      "cls": "equal",
+      "rel_diff": 0.0006005550602632299
+     }
+    ]
+   },
+   {
+    "id": "REQ-RFC-006",
+    "what": "own arithmetic: 1/(w0^2 L) against the sum of the two capacitors (equal within 0.5 %; the matching condition moves the sum by about 1/(2 Q^2) and the series reactance)",
+    "kind": "note",
+    "cls": "equal",
+    "detail": "own total 5.917, 7.017, 8.561, 10.677 nF; largest deviation of the sum 0.45 %"
+   },
+   {
+    "id": "REQ-RFC-006",
+    "what": "trim +-2 % of the capacitance (+-1 % of the frequency) against the +-3 % of B0 that REQ-PLT-005 allows as built",
+    "kind": "note",
+    "cls": "remark",
+    "detail": "+-3 % of B0 is +-3 % of the Larmor frequency at a fixed depth: 88 / 81 / 73 / 66 kHz, that is 2.5 / 2.4 / 2.3 / 2.1 coil bandwidths (f0/Q = 35 / 34 / 32 / 31 kHz); following it needs +-6 % of capacitance.  With the capacitors left as printed the stations move by 1.9 / 1.6 / 1.4 / 1.3 mm in depth instead.  The basis does not say which of the two is meant.",
+    "coil_bandwidth_kHz": [
+     35.08,
+     33.68,
+     32.14,
+     30.52
+    ],
+    "depth_shift_mm_for_3_percent": [
+     1.95,
+     1.61,
+     1.42,
+     1.3
+    ]
+   },
+   {
+    "id": "REQ-RFC-007",
+    "what": "tank voltage (c1)",
+    "quote": "model peak 137 / 217 / 328 / 308",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "137",
+      "evidence": 136.908255,
+      "cls": "equal",
+      "rel_diff": 0.0006701232456949703
+     },
+     {
+      "stated": "217",
+      "evidence": 217.173423,
+      "cls": "equal",
+      "rel_diff": -0.0007985449226738591
+     },
+     {
+      "stated": "328",
+      "evidence": 328.225058,
+      "cls": "equal",
+      "rel_diff": -0.0006856834705803658
+     },
+     {
+      "stated": "308",
+      "evidence": 307.508581,
+      "cls": "equal",
+      "rel_diff": 0.0015980664758800717
+     }
+    ]
+   },
+   {
+    "id": "REQ-RFC-007",
+    "what": "rating 600 V against the largest model voltage",
+    "kind": "limit",
+    "quote": "600 (model peak",
+    "cls": "limit holds",
+    "limit": 600,
+    "sense": "at least the model voltage",
+    "model_critical": 328.225,
+    "margin_fraction": 0.45296
+   },
+   {
+    "id": "REQ-RFC-008",
+    "what": "peak power needed (c1)",
+    "quote": "model need 12 / 35 / 93 / 97",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "12",
+      "evidence": 12.222527,
+      "cls": "equal",
+      "rel_diff": -0.018206302813510027
+     },
+     {
+      "stated": "35",
+      "evidence": 35.018226,
+      "cls": "equal",
+      "rel_diff": -0.0005204579839854027
+     },
+     {
+      "stated": "93",
+      "evidence": 93.109318,
+      "cls": "equal",
+      "rel_diff": -0.001174083777458496
+     },
+     {
+      "stated": "97",
+      "evidence": 96.808833,
+      "cls": "equal",
+      "rel_diff": 0.0019746859366009182
+     }
+    ]
+   },
+   {
+    "id": "REQ-RFC-008",
+    "what": "100 W against the largest model need",
+    "kind": "limit",
+    "quote": "100 (model need",
+    "cls": "limit holds",
+    "limit": 100,
+    "sense": "at least the model need",
+    "model_critical": 96.809,
+    "margin_fraction": 0.03191
+   },
+   {
+    "id": "REQ-RFC-008",
+    "what": "SNR cost of a 30 W amplifier (c1 30 W rows against the 100 W rows)",
+    "quote": "30 W costs 0 / 4 / 19 / 27 % of SNR",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "0",
+      "evidence": 0.0,
+      "cls": "equal",
+      "rel_diff": null
+     },
+     {
+      "stated": "4",
+      "evidence": 4.147145,
+      "cls": "equal",
+      "rel_diff": -0.035481047978005185
+     },
+     {
+      "stated": "19",
+      "evidence": 19.174636,
+      "cls": "equal",
+      "rel_diff": -0.00910767006674634
+     },
+     {
+      "stated": "27",
+      "evidence": 26.935655,
+      "cls": "equal",
+      "rel_diff": 0.0023888418303530364
+     }
+    ]
+   },
+   {
+    "id": "REQ-RFC-008",
+    "what": "SNR cost of a 60 W amplifier (c1)",
+    "quote": "60 W costs 0 / 0 / 7 / 11 %",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "0",
+      "evidence": 0.0,
+      "cls": "equal",
+      "rel_diff": null
+     },
+     {
+      "stated": "0",
+      "evidence": 0.0,
+      "cls": "equal",
+      "rel_diff": null
+     },
+     {
+      "stated": "7",
+      "evidence": 7.418426,
+      "cls": "equal",
+      "rel_diff": -0.05640359097439548
+     },
+     {
+      "stated": "11",
+      "evidence": 11.314489,
+      "cls": "equal",
+      "rel_diff": -0.02779524753656925
+     }
+    ]
+   },
+   {
+    "id": "REQ-RFC-009",
+    "what": "coil peak current (c1)",
+    "quote": "model 14.9 / 25.8 / 43.1 / 45.1",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "14.9",
+      "evidence": 14.945916,
+      "cls": "equal",
+      "rel_diff": -0.0030721582706067026
+     },
+     {
+      "stated": "25.8",
+      "evidence": 25.818557,
+      "cls": "equal",
+      "rel_diff": -0.0007187628365435162
+     },
+     {
+      "stated": "43.1",
+      "evidence": 43.100355,
+      "cls": "equal",
+      "rel_diff": -8.242395147303906e-06
+     },
+     {
+      "stated": "45.1",
+      "evidence": 45.095584,
+      "cls": "equal",
+      "rel_diff": 9.792501711683712e-05
+     }
+    ]
+   },
+   {
+    "id": "REQ-RFC-009",
+    "what": "limit against the model",
+    "quote": "50 (model 14.9",
+    "kind": "limit",
+    "cls": "limit holds",
+    "limit": 50.0,
+    "sense": "max",
+    "model_critical": 45.095584,
+    "margin_fraction": 0.09809
+   },
+   {
+    "id": "REQ-RFC-009",
+    "what": "own arithmetic: I = sqrt(2 P / R) from the c1 peak power and resistance",
+    "kind": "note",
+    "cls": "equal",
+    "detail": "own 14.95, 25.82, 43.10, 45.10 A"
+   },
+   {
+    "id": "REQ-RFC-010",
+    "what": "180 degree pulse length (c1)",
+    "quote": "14.5 / 14.5 / 15.9 / 27.0",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "14.5",
+      "evidence": 14.546772,
+      "cls": "equal",
+      "rel_diff": -0.003215290798839397
+     },
+     {
+      "stated": "14.5",
+      "evidence": 14.546772,
+      "cls": "equal",
+      "rel_diff": -0.003215290798839397
+     },
+     {
+      "stated": "15.9",
+      "evidence": 15.893816,
+      "cls": "equal",
+      "rel_diff": 0.00038909941096324456
+     },
+     {
+      "stated": "27.0",
+      "evidence": 27.039422,
+      "cls": "equal",
+      "rel_diff": -0.0014579463434622082
+     }
+    ]
+   },
+   {
+    "id": "REQ-RFC-010",
+    "what": "the same with the 30 W amplifier (c1)",
+    "quote": "14.5 / 17.4 / 29.5 / 50.3",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "14.5",
+      "evidence": 14.546772,
+      "cls": "equal",
+      "rel_diff": -0.003215290798839397
+     },
+     {
+      "stated": "17.4",
+      "evidence": 17.365597,
+      "cls": "equal",
+      "rel_diff": 0.0019811154317425582
+     },
+     {
+      "stated": "29.5",
+      "evidence": 29.543296,
+      "cls": "equal",
+      "rel_diff": -0.0014655030551705113
+     },
+     {
+      "stated": "50.3",
+      "evidence": 50.260658,
+      "cls": "equal",
+      "rel_diff": 0.0007827513039367649
+     }
+    ]
+   },
+   {
+    "id": "REQ-RFC-010",
+    "what": "'the calculator's optimum sits at its shortest allowed pulse' against t180 / (3 Q / w0)",
+    "kind": "note",
+    "cls": "remark",
+    "detail": "t180 / (3 Q / w0) = 1.07 / 1.03 / 1.07 / 1.73: at 5, 10 and 15 mm the pulse is the first grid value above 3 Q / w0; at 20 mm it is 1.73 times longer, set by the 100 W limit (model need 97 W), not by the shortest allowed pulse",
+    "ratio": [
+     1.069,
+     1.026,
+     1.07,
+     1.728
+    ]
+   },
+   {
+    "id": "REQ-RFC-010",
+    "what": "never shorter than 3 Q / w0",
+    "quote": "never shorter than 3 Q / w0",
+    "kind": "limit",
+    "cls": "limit holds",
+    "limit": 3.0,
+    "sense": "min",
+    "model_critical": 3.078472,
+    "margin_fraction": 0.02616
+   },
+   {
+    "id": "REQ-RFC-012",
+    "what": "dead time (c1)",
+    "quote": "191 / 199 / 208 / 219",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "191",
+      "evidence": 191.470344,
+      "cls": "equal",
+      "rel_diff": -0.002456484049799129
+     },
+     {
+      "stated": "199",
+      "evidence": 199.012877,
+      "cls": "equal",
+      "rel_diff": -6.47032452928813e-05
+     },
+     {
+      "stated": "208",
+      "evidence": 208.102581,
+      "cls": "equal",
+      "rel_diff": -0.000492937049279166
+     },
+     {
+      "stated": "219",
+      "evidence": 218.580944,
+      "cls": "equal",
+      "rel_diff": 0.0019171673969286891
+     }
+    ]
+   },
+   {
+    "id": "REQ-RFC-012",
+    "what": "own arithmetic: 10 us + 20 x 2 Q / w0",
+    "kind": "note",
+    "cls": "equal",
+    "detail": "own 191.5, 199.0, 208.1, 218.6 us"
+   },
+   {
+    "id": "REQ-RFC-013",
+    "what": "SNR gain of damping to Q/4, 10 us and 30 us transients, smallest and largest (c1)",
+    "quote": "1.58 to 1.79 and 1.49 to 1.59",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "1.58",
+      "evidence": 1.58449,
+      "cls": "equal",
+      "rel_diff": -0.00283350933331902
+     },
+     {
+      "stated": "1.79",
+      "evidence": 1.790018,
+      "cls": "equal",
+      "rel_diff": -1.007772984236188e-05
+     },
+     {
+      "stated": "1.49",
+      "evidence": 1.494902,
+      "cls": "equal",
+      "rel_diff": -0.0032792696838061996
+     },
+     {
+      "stated": "1.59",
+      "evidence": 1.589631,
+      "cls": "equal",
+      "rel_diff": 0.00023234505781218707
+     }
+    ]
+   },
+   {
+    "id": "REQ-RFC-018",
+    "what": "tank-shape factor (c1)",
+    "quote": "0.83 / 0.82 / 0.83 / 0.90",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "0.83",
+      "evidence": 0.825697,
+      "cls": "equal",
+      "rel_diff": 0.005211278125534555
+     },
+     {
+      "stated": "0.82",
+      "evidence": 0.817687,
+      "cls": "equal",
+      "rel_diff": 0.002829122778085005
+     },
+     {
+      "stated": "0.83",
+      "evidence": 0.825866,
+      "cls": "equal",
+      "rel_diff": 0.005005597216649134
+     },
+     {
+      "stated": "0.90",
+      "evidence": 0.903131,
+      "cls": "equal",
+      "rel_diff": -0.0034668253244077287
+     }
+    ]
+   },
+   {
+    "id": "REQ-RCV-002",
+    "what": "own arithmetic on the c1 coil: tank resistance Q w L",
+    "quote": "0.49 to 0.77 kohm tank",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "0.49",
+      "evidence": 0.488393,
+      "cls": "equal",
+      "rel_diff": 0.003290228223657623
+     },
+     {
+      "stated": "0.77",
+      "evidence": 0.766776,
+      "cls": "equal",
+      "rel_diff": 0.00420518527806728
+     }
+    ]
+   },
+   {
+    "id": "REQ-RCV-002",
+    "what": "own arithmetic: e_n^2 / (4 k Q w L) for 0.8 nV/rtHz",
+    "quote": "15 to 24 K for one 0.8 nV/rtHz device",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "15",
+      "evidence": 15.113618,
+      "cls": "equal",
+      "rel_diff": -0.0075175756048071465
+     },
+     {
+      "stated": "24",
+      "evidence": 23.728332,
+      "cls": "equal",
+      "rel_diff": 0.011449116569868039
+     }
+    ]
+   },
+   {
+    "id": "REQ-RCV-002",
+    "what": "one device plus 10.5 K and 0.7 K",
+    "quote": "one device: 26 to 35",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "26",
+      "evidence": 26.313618,
+      "cls": "equal",
+      "rel_diff": -0.011918458610096237
+     },
+     {
+      "stated": "35",
+      "evidence": 34.928332,
+      "cls": "equal",
+      "rel_diff": 0.002051871099860421
+     }
+    ]
+   },
+   {
+    "id": "REQ-RCV-002",
+    "what": "limit against two devices in parallel (half the device term) plus 11.2 K",
+    "quote": "25, with two input devices in parallel",
+    "kind": "limit",
+    "cls": "limit holds",
+    "limit": 25.0,
+    "sense": "max",
+    "model_critical": 23.064166,
+    "margin_fraction": 0.07743
+   },
+   {
+    "id": "REQ-RCV-006",
+    "what": "slice bandwidth (c1)",
+    "quote": "slice bandwidth 55 / 54 / 50 / 34 kHz",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "55",
+      "evidence": 54.665303,
+      "cls": "equal",
+      "rel_diff": 0.006122655964981267
+     },
+     {
+      "stated": "54",
+      "evidence": 53.765317,
+      "cls": "equal",
+      "rel_diff": 0.004364947631568775
+     },
+     {
+      "stated": "50",
+      "evidence": 49.963166,
+      "cls": "equal",
+      "rel_diff": 0.0007372284863474637
+     },
+     {
+      "stated": "34",
+      "evidence": 34.389859,
+      "cls": "equal",
+      "rel_diff": -0.011336457947366064
+     }
+    ]
+   },
+   {
+    "id": "REQ-RCV-006",
+    "what": "the cited formula 0.509 f0 sqrt(4 k T R) / e_n evaluated here on the c1 coil (300 K, 0.8 nV/rtHz): one and two devices; agreement within 2 %",
+    "kind": "stated",
+    "quote": "80 / 72 / 63 / 55 kHz with one device, 112 / 101 / 90 / 78 kHz with two in parallel",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "80",
+      "evidence": 79.53,
+      "cls": "within 2 %",
+      "rel_diff": 0.005892982030276834
+     },
+     {
+      "stated": "72",
+      "evidence": 71.56,
+      "cls": "within 2 %",
+      "rel_diff": 0.006165773169008628
+     },
+     {
+      "stated": "63",
+      "evidence": 63.28,
+      "cls": "within 2 %",
+      "rel_diff": -0.0044552585845220255
+     },
+     {
+      "stated": "55",
+      "evidence": 55.22,
+      "cls": "within 2 %",
+      "rel_diff": -0.004037857830019423
+     },
+     {
+      "stated": "112",
+      "evidence": 112.47,
+      "cls": "within 2 %",
+      "rel_diff": -0.004216751761806664
+     },
+     {
+      "stated": "101",
+      "evidence": 101.2,
+      "cls": "within 2 %",
+      "rel_diff": -0.0019704060865727018
+     },
+     {
+      "stated": "90",
+      "evidence": 89.49,
+      "cls": "within 2 %",
+      "rel_diff": 0.0056520537564176375
+     },
+     {
+      "stated": "78",
+      "evidence": 78.1,
+      "cls": "within 2 %",
+      "rel_diff": -0.0012432073888920213
+     }
+    ]
+   },
+   {
+    "id": "REQ-RCV-006",
+    "what": "limit 55 kHz against the largest slice bandwidth",
+    "kind": "limit",
+    "quote": "55 (slice bandwidth",
+    "cls": "limit holds",
+    "limit": 55,
+    "sense": "at least the widest slice",
+    "model_critical": 54.665,
+    "margin_fraction": 0.00609
+   },
+   {
+    "id": "REQ-RCV-006",
+    "what": "is the requirement met by the design it is written for?",
+    "kind": "note",
+    "cls": "remark",
+    "detail": "the estimate with two devices (112 / 101 / 89 / 78 kHz) exceeds 55 kHz at all stations; with one device it is 55.2 kHz at 20 mm, equal to the limit",
+    "one_device_kHz": [
+     79.5,
+     71.6,
+     63.3,
+     55.2
+    ],
+    "two_devices_kHz": [
+     112.5,
+     101.2,
+     89.5,
+     78.1
+    ]
+   },
+   {
+    "id": "REQ-RCV-006",
+    "what": "own derivation without the approximation T_coil >> T_device: (f0/Q) sqrt((10^0.1 - 1)(T_coil/T_device + 1))",
+    "kind": "note",
+    "cls": "equal",
+    "detail": "one device 81.5 / 73.6 / 65.4 / 57.4 kHz, 2 to 4 % above the cited formula: the stated values are slightly on the safe side",
+    "one_device_full_kHz": [
+     81.5,
+     73.6,
+     65.4,
+     57.4
+    ]
+   },
+   {
+    "id": "REQ-EMI-006",
+    "what": "depth at which the Larmor frequency is 2.5 MHz (interpolated here on the c1 axis profile)",
+    "quote": "the 2.5 MHz standard frequency falls at about 13.9 mm",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "13.9",
+      "evidence": 13.859021,
+      "cls": "equal",
+      "rel_diff": 0.0029568638626909782
+     }
+    ]
+   },
+   {
+    "id": "REQ-EMI-006",
+    "what": "the band of the first-build cassette lies between the two amateur bands",
+    "kind": "note",
+    "cls": "equal",
+    "detail": "stations 2.186 to 2.937 MHz; 160 m band ends at 2.0 MHz, 80 m band starts at 3.5 MHz (band edges: see the literature check in the report)"
+   },
+   {
+    "id": "REQ-GRD-006",
+    "what": "radius holding 80 % of the slice signal at 10 mm (c1)",
+    "quote": "80 % of the slice signal inside 15.6 mm radius",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "15.6",
+      "evidence": 15.572412,
+      "cls": "equal",
+      "rel_diff": 0.0017716265459795833
+     }
+    ]
+   },
+   {
+    "id": "REQ-SEQ-001",
+    "what": "number of echoes (c1)",
+    "quote": "147 / 138 / 129 / 117 echoes",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "147",
+      "evidence": 147.0,
+      "cls": "equal",
+      "rel_diff": 0.0
+     },
+     {
+      "stated": "138",
+      "evidence": 138.0,
+      "cls": "equal",
+      "rel_diff": 0.0
+     },
+     {
+      "stated": "129",
+      "evidence": 129.0,
+      "cls": "equal",
+      "rel_diff": 0.0
+     },
+     {
+      "stated": "117",
+      "evidence": 117.0,
+      "cls": "equal",
+      "rel_diff": 0.0
+     }
+    ]
+   },
+   {
+    "id": "REQ-SEQ-001",
+    "what": "echo spacing (c1)",
+    "quote": "echo spacing 419 / 434 / 456 / 504 us",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "419",
+      "evidence": 418.924808,
+      "cls": "equal",
+      "rel_diff": 0.00017948768642777515
+     },
+     {
+      "stated": "434",
+      "evidence": 434.009874,
+      "cls": "equal",
+      "rel_diff": -2.2750685227282146e-05
+     },
+     {
+      "stated": "456",
+      "evidence": 455.521444,
+      "cls": "equal",
+      "rel_diff": 0.0010505675547239617
+     },
+     {
+      "stated": "504",
+      "evidence": 504.048879,
+      "cls": "equal",
+      "rel_diff": -9.697236287506716e-05
+     }
+    ]
+   },
+   {
+    "id": "REQ-SEQ-001",
+    "what": "repetition time (c1)",
+    "quote": "repetition 490 / 473 / 455 / 437 ms",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "490",
+      "evidence": 489.849547,
+      "cls": "equal",
+      "rel_diff": 0.00030714175834809545
+     },
+     {
+      "stated": "473",
+      "evidence": 473.084033,
+      "cls": "equal",
+      "rel_diff": -0.00017762898006301858
+     },
+     {
+      "stated": "455",
+      "evidence": 455.040618,
+      "cls": "equal",
+      "rel_diff": -8.926323316755085e-05
+     },
+     {
+      "stated": "437",
+      "evidence": 437.276505,
+      "cls": "equal",
+      "rel_diff": -0.0006323354153368072
+     }
+    ]
+   },
+   {
+    "id": "REQ-SEQ-003",
+    "what": "gradient x echo spacing (c1)",
+    "quote": "model 0.44 / 0.51 / 0.55 / 0.60",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "0.44",
+      "evidence": 0.444612,
+      "cls": "equal",
+      "rel_diff": -0.010372855175933643
+     },
+     {
+      "stated": "0.51",
+      "evidence": 0.510809,
+      "cls": "equal",
+      "rel_diff": -0.0015844060929380767
+     },
+     {
+      "stated": "0.55",
+      "evidence": 0.550749,
+      "cls": "equal",
+      "rel_diff": -0.0013600328506222666
+     },
+     {
+      "stated": "0.60",
+      "evidence": 0.595215,
+      "cls": "equal",
+      "rel_diff": 0.008038341984474883
+     }
+    ]
+   },
+   {
+    "id": "REQ-SEQ-003",
+    "what": "limit against the model",
+    "quote": "0.76 (model",
+    "kind": "limit",
+    "cls": "limit holds",
+    "limit": 0.76,
+    "sense": "max",
+    "model_critical": 0.595215,
+    "margin_fraction": 0.21682
+   },
+   {
+    "id": "REQ-SEQ-003",
+    "what": "own arithmetic: gradient x echo spacing",
+    "kind": "note",
+    "cls": "equal",
+    "detail": "own 0.445, 0.511, 0.551, 0.595 mT s/m"
+   },
+   {
+    "id": "REQ-SEQ-004",
+    "what": "model SNR per root second with tank-shaped pulses (c1)",
+    "quote": "36.3 / 15.9 / 6.99 / 2.80",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "36.3",
+      "evidence": 36.313151,
+      "cls": "equal",
+      "rel_diff": -0.0003621467160046957
+     },
+     {
+      "stated": "15.9",
+      "evidence": 15.921914,
+      "cls": "equal",
+      "rel_diff": -0.001376320337443406
+     },
+     {
+      "stated": "6.99",
+      "evidence": 6.993295,
+      "cls": "equal",
+      "rel_diff": -0.0004711506109943256
+     },
+     {
+      "stated": "2.80",
+      "evidence": 2.801012,
+      "cls": "equal",
+      "rel_diff": -0.00036115415888179496
+     }
+    ]
+   },
+   {
+    "id": "REQ-SEQ-004",
+    "what": "calculator alone, rectangular pulses (c1)",
+    "quote": "calculator alone 44.0 / 19.5 / 8.47 / 3.10",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "44.0",
+      "evidence": 43.978781,
+      "cls": "equal",
+      "rel_diff": 0.0004824720942142068
+     },
+     {
+      "stated": "19.5",
+      "evidence": 19.471901,
+      "cls": "equal",
+      "rel_diff": 0.0014430611533069574
+     },
+     {
+      "stated": "8.47",
+      "evidence": 8.467832,
+      "cls": "equal",
+      "rel_diff": 0.0002560344953400018
+     },
+     {
+      "stated": "3.10",
+      "evidence": 3.101446,
+      "cls": "equal",
+      "rel_diff": -0.0004660833993529877
+     }
+    ]
+   },
+   {
+    "id": "REQ-SEQ-004",
+    "what": "tank-shape factor (c1)",
+    "quote": "tank-shape factor 0.83 / 0.82 / 0.83 / 0.90",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "0.83",
+      "evidence": 0.825697,
+      "cls": "equal",
+      "rel_diff": 0.005211278125534555
+     },
+     {
+      "stated": "0.82",
+      "evidence": 0.817687,
+      "cls": "equal",
+      "rel_diff": 0.002829122778085005
+     },
+     {
+      "stated": "0.83",
+      "evidence": 0.825866,
+      "cls": "equal",
+      "rel_diff": 0.005005597216649134
+     },
+     {
+      "stated": "0.90",
+      "evidence": 0.903131,
+      "cls": "equal",
+      "rel_diff": -0.0034668253244077287
+     }
+    ]
+   },
+   {
+    "id": "REQ-SEQ-004",
+    "what": "derated model: SNR x 0.784 (own product)",
+    "quote": "times 0.784 for interference and front-end loss: 28.5 / 12.5 / 5.48 / 2.20",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "0.784",
+      "evidence": 0.784,
+      "cls": "equal",
+      "rel_diff": 0.0
+     },
+     {
+      "stated": "28.5",
+      "evidence": 28.46951,
+      "cls": "equal",
+      "rel_diff": 0.001070965402887893
+     },
+     {
+      "stated": "12.5",
+      "evidence": 12.48278,
+      "cls": "equal",
+      "rel_diff": 0.0013794759804547523
+     },
+     {
+      "stated": "5.48",
+      "evidence": 5.482743,
+      "cls": "equal",
+      "rel_diff": -0.0005003330830210618
+     },
+     {
+      "stated": "2.20",
+      "evidence": 2.195993,
+      "cls": "equal",
+      "rel_diff": 0.0018246450667183925
+     }
+    ]
+   },
+   {
+    "id": "REQ-SEQ-004",
+    "what": "acceptance values lie below the derated model (100 W)",
+    "kind": "limit",
+    "quote": "28.0 / 12.0 / 5.40 / 2.10",
+    "cls": "limit holds",
+    "limit": 28.0,
+    "sense": "acceptance at or below the model",
+    "model_critical": [
+     28.4695,
+     12.4828,
+     5.4827,
+     2.196
+    ],
+    "margin_fraction": [
+     0.0168,
+     0.0402,
+     0.0153,
+     0.0457
+    ]
+   },
+   {
+    "id": "REQ-SEQ-004",
+    "what": "bring-up acceptance values lie below the derated model (30 W)",
+    "kind": "limit",
+    "quote": "28.0 / 11.5 / 4.30 / 1.55",
+    "cls": "limit holds",
+    "limit": 28.0,
+    "sense": "acceptance at or below the model",
+    "model_critical": [
+     28.4695,
+     11.9651,
+     4.4314,
+     1.6045
+    ],
+    "margin_fraction": [
+     0.0168,
+     0.0404,
+     0.0306,
+     0.0352
+    ]
+   },
+   {
+    "id": "REQ-SEQ-004",
+    "what": "c1 calculator against the verifier's search: largest relative error in per cent is within the stated bound",
+    "quote": "within 1.3 % on the panel's pulse grid",
+    "kind": "limit",
+    "cls": "limit holds",
+    "limit": 1.3,
+    "sense": "max",
+    "model_critical": 1.29,
+    "margin_fraction": 0.00769
+   },
+   {
+    "id": "REQ-SEQ-004",
+    "what": "c1 tank-shape model against imaging s10: largest relative error is within the stated bound",
+    "quote": "within 5e-5",
+    "kind": "limit",
+    "cls": "limit holds",
+    "limit": 5e-05,
+    "sense": "max",
+    "model_critical": 4e-05,
+    "margin_fraction": 0.19311
+   },
+   {
+    "id": "REQ-SEQ-004",
+    "what": "margin of the acceptance values against the uncertainties the basis itself lists",
+    "kind": "note",
+    "cls": "remark",
+    "detail": "the acceptance values sit 1.7 / 4.0 / 1.5 / 4.6 % below the derated model (100 W) and 1.7 / 4.0 / 3.1 / 3.5 % (30 W); the derating 0.784 already takes the interference allowance of 1.25 x thermal and the 0.15 dB front-end loss; the risk register gives the model more than 10 % of uncertainty (winding resistance, tank-shape model not verified by the imaging verifier)"
+   },
+   {
+    "id": "REQ-SEQ-005",
+    "what": "10 to 90 % depth extent of one slice at 10 mm (c1)",
+    "quote": "model 3.48",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "3.48",
+      "evidence": 3.475,
+      "cls": "equal",
+      "rel_diff": 0.0014388489208628948
+     }
+    ]
+   },
+   {
+    "id": "REQ-SEQ-005",
+    "what": "limit against the model",
+    "quote": "3.7 (model 3.48",
+    "kind": "limit",
+    "cls": "limit holds",
+    "limit": 3.7,
+    "sense": "max",
+    "model_critical": 3.475,
+    "margin_fraction": 0.06081
+   },
+   {
+    "id": "REQ-SEQ-006",
+    "what": "slice FWHM with tank-shaped pulses (c1)",
+    "quote": "1.21 / 1.07 / 0.97 / 0.68",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "1.21",
+      "evidence": 1.209725,
+      "cls": "equal",
+      "rel_diff": 0.00022693438165004735
+     },
+     {
+      "stated": "1.07",
+      "evidence": 1.072909,
+      "cls": "equal",
+      "rel_diff": -0.002711723720723926
+     },
+     {
+      "stated": "0.97",
+      "evidence": 0.970566,
+      "cls": "equal",
+      "rel_diff": -0.0005832037325033278
+     },
+     {
+      "stated": "0.68",
+      "evidence": 0.683989,
+      "cls": "equal",
+      "rel_diff": -0.005831498921418372
+     }
+    ]
+   },
+   {
+    "id": "REQ-SEQ-006",
+    "what": "slice FWHM with rectangular pulses (c1)",
+    "quote": "1.60 / 1.44 / 1.29 / 0.78",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "1.60",
+      "evidence": 1.602886,
+      "cls": "equal",
+      "rel_diff": -0.0018006580317225882
+     },
+     {
+      "stated": "1.44",
+      "evidence": 1.4396,
+      "cls": "equal",
+      "rel_diff": 0.0002778549597116174
+     },
+     {
+      "stated": "1.29",
+      "evidence": 1.286,
+      "cls": "equal",
+      "rel_diff": 0.0031104199066882715
+     },
+     {
+      "stated": "0.78",
+      "evidence": 0.7796,
+      "cls": "equal",
+      "rel_diff": 0.0005130836326343422
+     }
+    ]
+   },
+   {
+    "id": "REQ-SEQ-008",
+    "what": "train decay time of fluid over muscle (c1)",
+    "quote": "model 4.1 / 3.5 / 3.1 / 2.8",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "4.1",
+      "evidence": 4.116206,
+      "cls": "equal",
+      "rel_diff": -0.003937224714958922
+     },
+     {
+      "stated": "3.5",
+      "evidence": 3.461189,
+      "cls": "equal",
+      "rel_diff": 0.01121326545496087
+     },
+     {
+      "stated": "3.1",
+      "evidence": 3.134568,
+      "cls": "equal",
+      "rel_diff": -0.011027966304420862
+     },
+     {
+      "stated": "2.8",
+      "evidence": 2.777725,
+      "cls": "equal",
+      "rel_diff": 0.008019159816597081
+     }
+    ]
+   },
+   {
+    "id": "REQ-SEQ-008",
+    "what": "limit against the model",
+    "quote": "2 (model 4.1",
+    "kind": "limit",
+    "cls": "limit holds",
+    "limit": 2.0,
+    "sense": "min",
+    "model_critical": 2.777725,
+    "margin_fraction": 0.38886
+   },
+   {
+    "id": "REQ-SEQ-010",
+    "what": "SNR gain with damping to Q/4, 10 us transient (c1)",
+    "quote": "model 1.58 to 1.79",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "1.58",
+      "evidence": 1.58449,
+      "cls": "equal",
+      "rel_diff": -0.00283350933331902
+     },
+     {
+      "stated": "1.79",
+      "evidence": 1.790018,
+      "cls": "equal",
+      "rel_diff": -1.007772984236188e-05
+     }
+    ]
+   },
+   {
+    "id": "REQ-SEQ-010",
+    "what": "limit against the model",
+    "quote": "1.5 (model 1.58",
+    "kind": "limit",
+    "cls": "limit holds",
+    "limit": 1.5,
+    "sense": "min",
+    "model_critical": 1.58449,
+    "margin_fraction": 0.05633
+   },
+   {
+    "id": "REQ-SAF-003",
+    "what": "wall at which the field falls to 400 mT (c1)",
+    "quote": "(4.99 and 2.59 mm)",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "4.99",
+      "evidence": 4.987801,
+      "cls": "equal",
+      "rel_diff": 0.00044097038592760975
+     },
+     {
+      "stated": "2.59",
+      "evidence": 2.591563,
+      "cls": "equal",
+      "rel_diff": -0.0006030241111288277
+     }
+    ]
+   },
+   {
+    "id": "REQ-SAF-003",
+    "what": "wall 5.0 mm against the 400 mT distance of c1 (nominal Br 1.45 T)",
+    "kind": "limit",
+    "quote": "5.0 at the pole ends",
+    "cls": "limit holds",
+    "limit": 5.0,
+    "sense": "at least the model distance",
+    "model_critical": 4.9878,
+    "margin_fraction": 0.00244
+   },
+   {
+    "id": "REQ-SAF-003",
+    "what": "wall 2.6 mm against the 400 mT distance of c1 (nominal Br 1.45 T)",
+    "kind": "limit",
+    "quote": "2.6 elsewhere",
+    "cls": "limit holds",
+    "limit": 2.6,
+    "sense": "at least the model distance",
+    "model_critical": 2.5916,
+    "margin_fraction": 0.00325
+   },
+   {
+    "id": "REQ-SAF-003",
+    "what": "margin of the walls against the upper end of the remanence band the basis quotes (1.48 T, +2.07 %)",
+    "kind": "note",
+    "cls": "remark",
+    "detail": "the margins are 0.24 % and 0.32 % of the wall at Br 1.45 T.  With an exponential fall-off fitted to the c1 points the 400 mT contour of a 1.48 T lot lies about 0.18 mm (pole end) and 0.08 mm (elsewhere) further out (E): 5.0 and 2.6 mm then leave a field above 400 mT on the surface",
+    "contour_shift_mm_at_1p48T": {
+     "pole_end": 0.176,
+     "back": 0.081
+    }
+   },
+   {
+    "id": "REQ-SAF-004",
+    "what": "pull to a steel plate at 35 mm and with the head on a steel table, 7.0 mm (c1)",
+    "quote": "pull 36 N; 255 N",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "36",
+      "evidence": 35.952075,
+      "cls": "equal",
+      "rel_diff": 0.0013330268444453148
+     },
+     {
+      "stated": "255",
+      "evidence": 254.614718,
+      "cls": "equal",
+      "rel_diff": 0.0015131949613686152
+     }
+    ]
+   },
+   {
+    "id": "REQ-SAF-004",
+    "what": "bench criterion of T-V15 (40 N or less) against the 36 N of the requirement",
+    "kind": "note",
+    "cls": "remark",
+    "detail": "T-V15 passes up to 40 N; c1 gives 36.0 N at 35 mm and 47.6 N at 30 mm, so a holster that keeps only about 33 mm would still pass"
+   },
+   {
+    "id": "REQ-SAF-009",
+    "what": "torque in a 1.5 T scanner (c1) and the marked distance",
+    "quote": "0.5 mT distance (0.40 m) marked; every person inside it screened for implants; never in an MRI room (227 N m at 1.5 T)",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "227",
+      "evidence": 226.903155,
+      "cls": "equal",
+      "rel_diff": 0.0004268132036748839
+     }
+    ]
+   },
+   {
+    "id": "REQ-SAF-009",
+    "what": "own arithmetic: torque = m x B = 151.27 A m2 x 1.5 T",
+    "kind": "note",
+    "cls": "equal",
+    "detail": "own 226.9 N m"
+   },
+   {
+    "id": "REQ-RES-011",
+    "what": "external Q for 20 dB and oscillation limit at the design value (c2)",
+    "quote": "4,340 for 20 dB and oscillation above 5,300",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "4,340",
+      "evidence": 4338.447592,
+      "cls": "equal",
+      "rel_diff": 0.0003578255977528366
+     },
+     {
+      "stated": "5,300",
+      "evidence": 5302.547057,
+      "cls": "equal",
+      "rel_diff": -0.0004803460198407028
+     }
+    ]
+   },
+   {
+    "id": "REQ-RES-011",
+    "what": "own arithmetic: Q_e(20 dB) = (9/11) Q0 / (C0 - 1), oscillation above Q0 / (C0 - 1)",
+    "kind": "note",
+    "cls": "equal",
+    "detail": "own 4338 and 5303"
+   },
+   {
+    "id": "REQ-RES-011",
+    "what": "range 850 to 23,000 holds the external Q for 20 dB of every row of the c2 table",
+    "quote": "adjustable 850 to 23,000",
+    "kind": "limit",
+    "cls": "limit holds",
+    "limit": 850.0,
+    "sense": "min",
+    "model_critical": 1505.115706,
+    "margin_fraction": 0.77072
+   },
+   {
+    "id": "REQ-RES-011",
+    "what": "upper end of the range",
+    "quote": "adjustable 850 to 23,000",
+    "kind": "limit",
+    "cls": "limit holds",
+    "limit": 23000.0,
+    "sense": "max",
+    "model_critical": 10939.72897,
+    "margin_fraction": 0.52436
+   },
+   {
+    "id": "REQ-MSR-001",
+    "what": "C0: design, conservative pump map, 2 uT (c2)",
+    "quote": "design value 5.1 (3.0 with the conservative pump map; 7.0 at 2 uT)",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "5.1",
+      "evidence": 5.109346,
+      "cls": "equal",
+      "rel_diff": -0.0018291770301824683
+     },
+     {
+      "stated": "3.0",
+      "evidence": 2.991823,
+      "cls": "equal",
+      "rel_diff": 0.0027332319490873114
+     },
+     {
+      "stated": "7.0",
+      "evidence": 7.004444,
+      "cls": "equal",
+      "rel_diff": -0.0006344606910616951
+     }
+    ]
+   },
+   {
+    "id": "REQ-MSR-003",
+    "what": "noise temperature at 20 dB: design and conservative (c2)",
+    "quote": "design value 72, conservative 147",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "72",
+      "evidence": 71.648636,
+      "cls": "equal",
+      "rel_diff": 0.00490399316612336
+     },
+     {
+      "stated": "147",
+      "evidence": 147.323889,
+      "cls": "equal",
+      "rel_diff": -0.0021984840475427073
+     }
+    ]
+   },
+   {
+    "id": "REQ-MSR-003",
+    "what": "own arithmetic: T = ((G-1)/G)(T_bath + C0 h f / k)/(C0 - 1) at 20 dB, bath 295 K",
+    "kind": "note",
+    "cls": "equal",
+    "detail": "own 71.65 K at C0 5.109, 147.32 K at C0 2.992"
+   },
+   {
+    "id": "REQ-MSR-003",
+    "what": "own arithmetic: C0 needed for 35 K and for 10 K at 20 dB",
+    "quote": "35 K needs C0 9.5, 10 K needs 32",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "9.5",
+      "evidence": 9.470274,
+      "cls": "equal",
+      "rel_diff": 0.0031389257046601496
+     },
+     {
+      "stated": "32",
+      "evidence": 31.680097,
+      "cls": "equal",
+      "rel_diff": 0.010097924134097915
+     }
+    ]
+   },
+   {
+    "id": "REQ-MSR-003",
+    "what": "acceptance 300 K against every row of the c2 table",
+    "quote": "300 acceptance",
+    "kind": "limit",
+    "cls": "limit holds",
+    "limit": 300.0,
+    "sense": "max",
+    "model_critical": 147.323889,
+    "margin_fraction": 0.50892
+   },
+   {
+    "id": "REQ-MSR-004",
+    "what": "bandwidths at 10 uT, conservative and central (c2)",
+    "quote": "84 to 120 and 318 to 416 kHz at 10 uT",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "84",
+      "evidence": 84.376375,
+      "cls": "equal",
+      "rel_diff": -0.00446066991563723
+     },
+     {
+      "stated": "120",
+      "evidence": 120.318438,
+      "cls": "equal",
+      "rel_diff": -0.0026466227334193165
+     },
+     {
+      "stated": "318",
+      "evidence": 318.092216,
+      "cls": "equal",
+      "rel_diff": -0.00028990456973723456
+     },
+     {
+      "stated": "416",
+      "evidence": 416.289314,
+      "cls": "equal",
+      "rel_diff": -0.0006949821884294282
+     }
+    ]
+   },
+   {
+    "id": "REQ-MSR-004",
+    "what": "75 kHz against every row of the c2 table",
+    "quote": "75 kHz at 20 dB",
+    "kind": "limit",
+    "cls": "limit holds",
+    "limit": 75.0,
+    "sense": "min",
+    "model_critical": 75.473849,
+    "margin_fraction": 0.00632
+   },
+   {
+    "id": "REQ-MSR-004",
+    "what": "250 kHz against every row of the c2 table",
+    "quote": "250 kHz at 10 dB",
+    "kind": "limit",
+    "cls": "limit holds",
+    "limit": 250.0,
+    "sense": "min",
+    "model_critical": 256.304553,
+    "margin_fraction": 0.02522
+   },
+   {
+    "id": "REQ-MSR-004",
+    "what": "the cited decision GM D6 against the value",
+    "kind": "note",
+    "cls": "differs",
+    "detail": "GM D6 asks 'bandwidth at least 100 kHz at 20 dB' and the maser verifier kept it ('the 100 kHz target of D6 holds', 126 kHz at C0 6.5).  The basis asks 75 kHz, which is the floor of the c2 table (75.5 kHz at 2 uT, conservative pump map, Q0 x eta 1804; 24 of 36 rows are below 100 kHz).  The change from 100 to 75 kHz is stated nowhere in sections 5 or 10.2.",
+    "rows_below_100_kHz": 24,
+    "table_rows": 36,
+    "smallest_kHz": 75.47
+   },
+   {
+    "id": "REQ-TWN-003",
+    "what": "chain constant (c2 K_M_per_ppm_us)",
+    "quote": "chain constant 0.0904",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "0.0904",
+      "evidence": 0.090398,
+      "cls": "equal",
+      "rel_diff": 2.0137627581942625e-05
+     }
+    ]
+   },
+   {
+    "id": "REQ-TWN-003",
+    "what": "own arithmetic: crossing D / gamma and (9,800 + 2,870) / 28.025 MHz/mT",
+    "quote": "crossing 102.41 mT; 452.10 mT for 9.800 GHz",
+    "kind": "stated",
+    "cls": "equal",
+    "rows": [
+     {
+      "stated": "102.41",
+      "evidence": 102.408564,
+      "cls": "equal",
+      "rel_diff": 1.402439024375104e-05
+     },
+     {
+      "stated": "452.10",
+      "evidence": 452.096343,
+      "cls": "equal",
+      "rel_diff": 8.089976322037053e-06
+     }
+    ]
+   },
+   {
+    "id": "REQ-ELE-003",
+    "what": "no number of its own: refers to REQ-RFC-008 and REQ-RFC-018, both checked above; the 100 W amplifier is marked UNVERIFIED by the basis itself",
+    "kind": "note",
+    "cls": "equal",
+    "detail": "see REQ-RFC-008, REQ-RFC-018"
+   },
+   {
+    "id": "REQ-SYS-006",
+    "what": "passage exists in docs/design-basis/research/system.md",
+    "kind": "quote",
+    "cls": "equal",
+    "quote": "Base unit 7.9 kg, 9 L, 43 W average, 430 W peak"
+   },
+   {
+    "id": "REQ-SYS-006",
+    "what": "passage exists in docs/design-basis/research/system.md",
+    "kind": "quote",
+    "cls": "equal",
+    "quote": "RF amplifier of 30 W with blanking 2.0 kg, 15 W, 110 W"
+   },
+   {
+    "id": "REQ-SYS-007",
+    "what": "passage exists in docs/design-basis/research/_verify_magnet_system.md",
+    "kind": "quote",
+    "cls": "equal",
+    "quote": "Factor **4.1 to 6.2** (cylinder)"
+   },
+   {
+    "id": "REQ-PLT-002",
+    "what": "passage exists in docs/design-basis/research/_verify_imaging.md",
+    "kind": "quote",
+    "cls": "equal",
+    "quote": "6 rows with retuning and cross-talk: 19.4 and 8.6 at best, 16.0 and 8.6 with the memo's tiling"
+   },
+   {
+    "id": "REQ-RFC-013",
+    "what": "passage exists in docs/design-basis/research/_verify_imaging.md",
+    "kind": "quote",
+    "cls": "equal",
+    "quote": "| VI-006 |"
+   },
+   {
+    "id": "REQ-MSR-003",
+    "what": "passage exists in docs/design-basis/research/gain_medium.md",
+    "kind": "quote",
+    "cls": "equal",
+    "quote": "First-article target: gain 10 to 20 dB, bandwidth at least 100 kHz at 20 dB, noise temperature 100 to 300 K."
+   },
+   {
+    "id": "REQ-MSR-003",
+    "what": "passage exists in docs/design-basis/research/_verify_maser.md",
+    "kind": "quote",
+    "cls": "equal",
+    "quote": "2.27 / 3.94 / 5.92 / 9.48 / 31.9 at 9.8 GHz"
+   },
+   {
+    "id": "REQ-MSR-004",
+    "what": "passage exists in docs/design-basis/research/gain_medium.md",
+    "kind": "quote",
+    "cls": "equal",
+    "quote": "bandwidth at least 100 kHz at 20 dB"
+   },
+   {
+    "id": "REQ-MSR-004",
+    "what": "passage exists in docs/design-basis/research/_verify_maser.md",
+    "kind": "quote",
+    "cls": "equal",
+    "quote": "so the 100 kHz target of D6 holds"
+   },
+   {
+    "id": "REQ-MSR-001",
+    "what": "passage exists in docs/design-basis/research/_verify_maser.md",
+    "kind": "quote",
+    "cls": "equal",
+    "quote": "Planning range: C0 = 3 to 7 and 50 to 130 K, with a further factor of about 5 either way"
+   },
+   {
+    "id": "REQ-TWN-003",
+    "what": "passage exists in docs/design-basis/research/gain_medium.md",
+    "kind": "quote",
+    "cls": "equal",
+    "quote": "Wang 2024: Q_m 12,907 against 13,000 (-0.7 %); gain 14.81 dB"
+   },
+   {
+    "id": "REQ-TWN-003",
+    "what": "passage exists in docs/design-basis/research/gain_medium.md",
+    "kind": "quote",
+    "cls": "equal",
+    "quote": "Day 2024: g0 0.187 Hz against 0.18 Hz"
+   },
+   {
+    "id": "REQ-TWN-003",
+    "what": "passage exists in docs/design-basis/research/gain_medium.md",
+    "kind": "quote",
+    "cls": "equal",
+    "quote": "noise temperature 277 to 302 K against the measured 231(14) K"
+   },
+   {
+    "id": "REQ-TWN-003",
+    "what": "passage exists in docs/design-basis/research/_verify_maser.md",
+    "kind": "quote",
+    "cls": "equal",
+    "quote": "0.090398; ratio 1 - 7e-16; 12,907 (M, v3)"
+   }
+  ]
+ },
+ "sample": {
+  "size": 60,
+  "by_verdict": {
+   "confirmed": 50,
+   "confirmed*": 9,
+   "differs": 1
+  }
+ },
+ "evidence": {
+  "REQ-SYS-005": {
+   "group": "sample",
+   "verdict": "confirmed",
+   "note": "identical to SYS-20",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/system.md",
+     "quote": "| SYS-20 | Tether | 2.0 m; 3 \u00d7 RG400; 2 \u00d7 AWG 18 pair; 10 \u00d7 AWG 26; \u00b15 V; \u2264 0.30 kg/m; no ferrite within 0.3 m of the head |",
+     "found": true
+    }
+   ]
+  },
+  "REQ-SYS-010": {
+   "group": "sample",
+   "verdict": "confirmed",
+   "note": "the eight conditions of section 10.3 are those of SYS 4.13, with 0.36 m updated to 0.40 m and V1 to V15 to T-V1 to T-V18",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/system.md",
+     "quote": "What must be true before the head touches a person:",
+     "found": true
+    },
+    {
+     "file": "docs/design-basis/research/system.md",
+     "quote": "Every person within 0.36 m has been screened",
+     "found": true
+    }
+   ]
+  },
+  "REQ-PLT-008": {
+   "group": "sample",
+   "verdict": "confirmed*",
+   "note": "0.31 mm is the 95th percentile of builds, for the 6-along plate; the requirement prints it as 'rms at 10 mm' without the percentile",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/system.md",
+     "quote": "distorted in depth over the 15 mm window by 0.74 / 0.31 / 0.16 / 0.10 mm rms (95th percentile of builds)",
+     "found": true
+    },
+    {
+     "file": "docs/design-basis/research/system.md",
+     "quote": "sorted (\u00b10.5 %, \u00b10.5\u00b0, \u00b10.05 mm) for 10 mm",
+     "found": true
+    }
+   ]
+  },
+  "REQ-RFC-001": {
+   "group": "sample",
+   "verdict": "confirmed",
+   "note": "IMG-011; inductance 0.497 uH by the verifier; the two-layer Litz coil is refuted by VI 22",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/imaging.md",
+     "quote": "| IMG-011 | RF coil | flat spiral, 5 turns, radii 9 to 18 mm, 1.0 mm solid Cu, L \u2248 0.50 \u00b5H |",
+     "found": true
+    },
+    {
+     "file": "docs/design-basis/research/_verify_imaging.md",
+     "quote": "**refuted** for the probe head",
+     "found": true
+    }
+   ]
+  },
+  "REQ-RFC-003": {
+   "group": "sample",
+   "verdict": "confirmed",
+   "note": "VI-005 and decision V7 (continuous foil; radial slots only if any)",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/_verify_imaging.md",
+     "quote": "| VI-005 | RF shield | continuous copper, \u2265 35 \u00b5m, 4.5 mm behind the coil |",
+     "found": true
+    },
+    {
+     "file": "docs/design-basis/research/_verify_imaging.md",
+     "quote": "If slots are kept they must be radial.",
+     "found": true
+    }
+   ]
+  },
+  "REQ-RFC-015": {
+   "group": "sample",
+   "verdict": "confirmed",
+   "note": "SYS-04; 45.7 and 41.7 C are in the table of SYS 4.3",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/system.md",
+     "quote": "| SYS-04 | Thermal conductivity of the coil former (44 mm \u00d7 5 mm under the coil) | \u2265 2; goal \u2265 20 | W/m/K |",
+     "found": true
+    },
+    {
+     "file": "docs/design-basis/research/system.md",
+     "quote": "| coil 1.0 W, former of 0.5 / 1 / 2 / 3 / 5 / 10 W/m/K | 43.5 / 42.4 / 41.7 / 41.4 / 41.2 / 41.0 |",
+     "found": true
+    }
+   ]
+  },
+  "REQ-RFC-016": {
+   "group": "sample",
+   "verdict": "confirmed*",
+   "note": "65 to 89 mA belongs to the tank voltages and frequencies of the 6-along plate; the same estimate with the c1 values of the 8-along cassette gives 29 to 57 mA r.m.s. (computed in run.py).  The limit and the 5 % Q loss are as in the memo",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/system.md",
+     "quote": "65 mA (248 V, 3.68 MHz) to 89 mA (392 V, 3.19 MHz) r.m.s. during pulses",
+     "found": true
+    },
+    {
+     "file": "docs/design-basis/research/system.md",
+     "quote": "coil Q with and without the screen: loss \u2264 5 %",
+     "found": true
+    }
+   ]
+  },
+  "REQ-RCV-003": {
+   "group": "sample",
+   "verdict": "confirmed",
+   "note": "RX-003; the SNR cost of larger losses is the verifier's (claim 17)",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/receive_architecture.md",
+     "quote": "| RX-003 | Loss between coil terminals and first transistor (T/R switch, protection, leads) | \u2264 0.15 | dB |",
+     "found": true
+    },
+    {
+     "file": "docs/design-basis/research/_verify_imaging.md",
+     "quote": "0.3 / 0.5 / 1.0 dB give 98.3 / 96.1 / 90.7 % of the baseline SNR",
+     "found": true
+    }
+   ]
+  },
+  "REQ-RCV-008": {
+   "group": "sample",
+   "verdict": "confirmed",
+   "note": "RX-011",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/receive_architecture.md",
+     "quote": "2 channels, 16 bit, direct sampling at f",
+     "found": true
+    }
+   ]
+  },
+  "REQ-RCV-009": {
+   "group": "sample",
+   "verdict": "confirmed",
+   "note": "RX D1 and D7",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/receive_architecture.md",
+     "quote": "Red Pitaya SDRlab 122-16 direct sampling under MaRCoS",
+     "found": true
+    },
+    {
+     "file": "docs/design-basis/research/receive_architecture.md",
+     "quote": "Use the second SDRlab input for the interference reference.",
+     "found": true
+    }
+   ]
+  },
+  "REQ-EMI-001": {
+   "group": "sample",
+   "verdict": "confirmed*",
+   "note": "limit and goal as RX-012, band as VI-009 recomputed for the real stack.  The verifier's caveat that the 85 -> 1.25 figure is relative to the 50 ohm noise floor, not to coil thermal noise, is not carried: the requirement is in units of thermal noise",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/receive_architecture.md",
+     "quote": "| RX-012 | Noise with subject in place, unshielded room, after all mitigation | \u2264 1.25 (goal 1.10) | \u00d7 thermal |",
+     "found": true
+    },
+    {
+     "file": "docs/design-basis/research/_verify_imaging.md",
+     "quote": "The 85 \u2192 1.25 figure is relative to \"the 50-ohm noise floor\", not to coil thermal noise",
+     "found": true
+    },
+    {
+     "file": "docs/design-basis/research/receive_architecture.md",
+     "quote": "| Lena et al. 2026 | 47 mT; 85 \u2192 1.25 times; 55 \u2192 25 \u2192 1.2 times | arXiv abstract |",
+     "found": true
+    }
+   ]
+  },
+  "REQ-EMI-002": {
+   "group": "sample",
+   "verdict": "confirmed",
+   "note": "RX-013",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/receive_architecture.md",
+     "quote": "| RX-013 | Hardware rejection of body-coupled interference | \u2265 40 | dB |",
+     "found": true
+    }
+   ]
+  },
+  "REQ-EMI-004": {
+   "group": "sample",
+   "verdict": "confirmed",
+   "note": "RX-015",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/receive_architecture.md",
+     "quote": "a 5 % coupling change with stale weights leaves 4.4\u00d7 thermal",
+     "found": true
+    }
+   ]
+  },
+  "REQ-EMI-005": {
+   "group": "sample",
+   "verdict": "confirmed",
+   "note": "RX-016",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/receive_architecture.md",
+     "quote": "| RX-016 | Switching converters in the probe head | none; elsewhere no harmonic inside",
+     "found": true
+    }
+   ]
+  },
+  "REQ-SEQ-007": {
+   "group": "sample",
+   "verdict": "confirmed",
+   "note": "VI-004; the 5 % loss is for the 0.6 mm slice of the 6-along plate, the 8-along slices are thicker",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/_verify_imaging.md",
+     "quote": "| VI-004 | Velocity of tissue relative to the magnet along depth during an echo train | \u2264 2 | mm/s |",
+     "found": true
+    },
+    {
+     "file": "docs/design-basis/research/_verify_imaging.md",
+     "quote": "| 10 mm, one frequency | 0.61 | 0.984 | 0.976 | 0.952 | 0.856 | 0.692 |",
+     "found": true
+    }
+   ]
+  },
+  "REQ-SEQ-009": {
+   "group": "sample",
+   "verdict": "confirmed*",
+   "note": "value as IMG-026 and SYS conclusion 5; VI 12 confirms the imaging memo's SAR.  The second confirmation cited, 'VMS', does not exist: the magnet-and-system verification has no SAR check (the word does not occur in that report)",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/imaging.md",
+     "quote": "| IMG-026 | Local 10 g SAR, any protocol | \u2264 1 (model \u2264 0.50) | W/kg |",
+     "found": true
+    },
+    {
+     "file": "docs/design-basis/research/system.md",
+     "quote": "Local 10 g SAR at 1 W is 0.38 W/kg",
+     "found": true
+    },
+    {
+     "file": "docs/design-basis/research/_verify_imaging.md",
+     "quote": "| 12 | imaging | Local 10 g SAR \u2264 0.50 W/kg, point maximum 4.5 W/kg | **confirmed** |",
+     "found": true
+    }
+   ]
+  },
+  "REQ-SAF-002": {
+   "group": "sample",
+   "verdict": "confirmed",
+   "note": "SYS-06",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/system.md",
+     "quote": "| SYS-06 | Face-temperature trip, sensor on the former under the coil | 41 \u00b1 0.5, acts without software | \u00b0C |",
+     "found": true
+    }
+   ]
+  },
+  "REQ-GMD-001": {
+   "group": "sample",
+   "verdict": "confirmed",
+   "note": "GM-01, VM 1",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/gain_medium.md",
+     "quote": "| GM-01 | transition used | ms = 0 (upper) to ms = -1 (lower), B0 along one <111> |",
+     "found": true
+    },
+    {
+     "file": "docs/design-basis/research/_verify_maser.md",
+     "quote": "102.409, 154.862, 452.096 mT",
+     "found": true
+    }
+   ]
+  },
+  "REQ-GMD-002": {
+   "group": "sample",
+   "verdict": "confirmed",
+   "note": "GM-02, VM 452.096",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/gain_medium.md",
+     "quote": "452.10 for 9.800 GHz (D = 2870 MHz, gamma = 28.025 MHz/mT); 452.04 with Felton's constants",
+     "found": true
+    }
+   ]
+  },
+  "REQ-GMD-004": {
+   "group": "sample",
+   "verdict": "confirmed*",
+   "note": "0.5 degree as GM-05 and MM-04.  GM-05a (tilt x spread of field direction at most 0.021 degree^2, confirmed by the maser verifier) is not carried",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/gain_medium.md",
+     "quote": "| GM-05 | tilt of B0 from <111> | at most 0.5 (L band: 0.3) | degree |",
+     "found": true
+    },
+    {
+     "file": "docs/design-basis/research/gain_medium.md",
+     "quote": "| GM-05a | tilt x spread of field direction over the diamond | at most 0.021 (L band: 0.011) | degree^2 |",
+     "found": true
+    }
+   ]
+  },
+  "REQ-GMD-005": {
+   "group": "sample",
+   "verdict": "confirmed",
+   "note": "GM-06, MM-05",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/gain_medium.md",
+     "quote": "| GM-06 | field drift during a measurement | at most 2.3, i.e. 5 ppm (L band: 15 ppm); requires a lock | uT |",
+     "found": true
+    },
+    {
+     "file": "docs/design-basis/research/maser_magnet.md",
+     "quote": "| MM-05 | field drift at the diamond with the lock closed | at most 2.3 (64.5 kHz) | uT |",
+     "found": true
+    }
+   ]
+  },
+  "REQ-GMD-007": {
+   "group": "sample",
+   "verdict": "confirmed",
+   "note": "RES D2, geometry confirmed by VM 21.  The ellipse fits the 3.0 x 3.0 mm plate with its axes on the diagonals (half-extent 1.40 mm)",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/resonator.md",
+     "quote": "two standard {100} plates tilted by 35.26 degrees (mount C)",
+     "found": true
+    },
+    {
+     "file": "docs/design-basis/research/resonator.md",
+     "quote": "give 6.05 mm3, a pump path of 1.10 mm (0.55 per face), pump ratio 1.74",
+     "found": true
+    },
+    {
+     "file": "docs/design-basis/research/_verify_maser.md",
+     "quote": "axis.[111] = 7e-17; refraction 24.98 degrees; 1.103 mm; 1.736; 4.513",
+     "found": true
+    }
+   ]
+  },
+  "REQ-GMD-008": {
+   "group": "sample",
+   "verdict": "confirmed",
+   "note": "GM-11, RES-01",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/gain_medium.md",
+     "quote": "| GM-11 | angle between B1 and B0 | 90 +- 10 (cos^2 loss 3 %) | degree |",
+     "found": true
+    }
+   ]
+  },
+  "REQ-GMD-011": {
+   "group": "sample",
+   "verdict": "confirmed",
+   "note": "VM-03",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/_verify_maser.md",
+     "quote": "unpumped absorption of the aligned line resolved to 2e-8 in 1/Q; expected 1.1e-6 at the nominal NV- density, 2.8e-7 if only a quarter of the spins take part",
+     "found": true
+    }
+   ]
+  },
+  "REQ-RES-002": {
+   "group": "sample",
+   "verdict": "confirmed",
+   "note": "RES-02, VM 15 and 16",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/resonator.md",
+     "quote": "| RES-02 | resonance with diamond, rods, spacers and coupling in place, after lapping | 9.800 +- 0.010 | GHz |",
+     "found": true
+    },
+    {
+     "file": "docs/design-basis/research/_verify_maser.md",
+     "quote": "9.79995 to 9.80001 GHz",
+     "found": true
+    }
+   ]
+  },
+  "REQ-RES-003": {
+   "group": "sample",
+   "verdict": "confirmed",
+   "note": "RES-03 with the planning range of VM 18",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/resonator.md",
+     "quote": "at least 20,000 (model 27,900; 24,700 with a surface-resistance factor 1.5; 21,800 with the second-source ceramic)",
+     "found": true
+    },
+    {
+     "file": "docs/design-basis/research/_verify_maser.md",
+     "quote": "Planning value until a ring is measured: Q0 21,800 to 23,800, Q0 x eta 1,800 to 1,970",
+     "found": true
+    }
+   ]
+  },
+  "REQ-RES-005": {
+   "group": "sample",
+   "verdict": "confirmed*",
+   "note": "RES-06 asked for Q of at least 35,000; the basis asks for a guaranteed 25,000 after VM 18.  Neither maker's page read by the verifier guarantees 25,000 for tau_f codes 0 to 2: the catalogue guarantees a fixture Q of 22,000 (code 0) to 25,500 (code 4), the second source states a typical 25,000.  The value stands or falls with the quotation of owner item 3",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/resonator.md",
+     "quote": "eps_r 24.0 +- 0.5; Q at least 35,000 at 10 GHz (Q x f 350,000 GHz); tau_f code 0 to +2 ppm/K; thermal conductivity at least 4 W/m/K",
+     "found": true
+    },
+    {
+     "file": "docs/design-basis/research/_verify_maser.md",
+     "quote": "unloaded Q minimum 22,000 (code 0) to 25,500 (code 4)",
+     "found": true
+    },
+    {
+     "file": "docs/design-basis/research/_verify_maser.md",
+     "quote": "typical Q 25,000 at 10 GHz",
+     "found": true
+    }
+   ]
+  },
+  "REQ-RES-006": {
+   "group": "sample",
+   "verdict": "confirmed",
+   "note": "RES-07, sensitivities confirmed by VM 16",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/resonator.md",
+     "quote": "outer diameter 6.290 for eps 24.0 (33 um smaller per per cent of permittivity above 24.0), +-0.02; bore 3.00 +0.05/-0; height 4.20 as ordered",
+     "found": true
+    },
+    {
+     "file": "docs/design-basis/research/_verify_maser.md",
+     "quote": "-13.15; +5.78; -4.48; -43.97; -10.6 kHz/K",
+     "found": true
+    }
+   ]
+  },
+  "REQ-RES-008": {
+   "group": "sample",
+   "verdict": "confirmed",
+   "note": "RES-10 with the dimension table of the memo; VM-06 asks to bound the assumed loss tangents",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/resonator.md",
+     "quote": "| spacer tubes, 2 | fused silica | outside 6.0, inside 5.0, length 4.00, between ring face and end plate |",
+     "found": true
+    },
+    {
+     "file": "docs/design-basis/research/_verify_maser.md",
+     "quote": "fused silica 1e-4, illuminated NV diamond 2e-5, sapphire 8.5e-6",
+     "found": true
+    }
+   ]
+  },
+  "REQ-RES-009": {
+   "group": "sample",
+   "verdict": "confirmed",
+   "note": "RES D6, VM V-D7",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/resonator.md",
+     "quote": "a 2 x 2 mm loop on 0.047-inch semi-rigid cable through one end plate, parallel to the axis at 3.6 mm radius",
+     "found": true
+    },
+    {
+     "file": "docs/design-basis/research/_verify_maser.md",
+     "quote": "keep RES-15 (Q_e 850 to 23,000) and build both cables from the start",
+     "found": true
+    }
+   ]
+  },
+  "REQ-RES-013": {
+   "group": "sample",
+   "verdict": "differs",
+   "note": "RES-16 gives 21.4 mm for the +-4 degree tilt and 23.4 mm for 1.7 mm of air; the requirement (and IF-07) attach '1.7 mm of air' to 21.4 mm, which leaves 0.7 mm",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/resonator.md",
+     "quote": "free cylinder needed at least 21.4 diameter (tilt +-4 degrees), 23.4 for 1.7 mm of air",
+     "found": true
+    }
+   ]
+  },
+  "REQ-RES-014": {
+   "group": "sample",
+   "verdict": "confirmed",
+   "note": "RES-21, VM 24 (0.346 ms)",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/resonator.md",
+     "quote": "| RES-21 | eddy time constant of the can for the lock field | at most 0.4 | ms | M s5: 0.35 |",
+     "found": true
+    },
+    {
+     "file": "docs/design-basis/research/_verify_maser.md",
+     "quote": "58.57 GHz; 10.51; 9.15; 3.32; 0.346 ms",
+     "found": true
+    }
+   ]
+  },
+  "REQ-MAG-001": {
+   "group": "sample",
+   "verdict": "confirmed",
+   "note": "MM-07, -09, -10, -11; rebuilt by VMS 3",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/maser_magnet.md",
+     "quote": "60 pieces 7.00 x 7.00 x 36.00, faces ground to +-0.05, magnetised across 7 mm",
+     "found": true
+    },
+    {
+     "file": "docs/design-basis/research/maser_magnet.md",
+     "quote": "18.162 (12 bars), 29.658 (18 bars); outer radius re-cut for the lot, -11.6 mT per mm, 0.95 mm available",
+     "found": true
+    },
+    {
+     "file": "docs/design-basis/research/_verify_magnet_system.md",
+     "quote": "Rebuilt from the text: 452.105 mT, 0.88 uT (0.82 uT over the mount-C slab), 26.88 / 69.18 / 72.48 mm, 0.8785 kg",
+     "found": true
+    }
+   ]
+  },
+  "REQ-MAG-003": {
+   "group": "sample",
+   "verdict": "confirmed",
+   "note": "MM-08",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/maser_magnet.md",
+     "quote": "| MM-08 | bar acceptance | moment within +-1 %, direction within +-1 degree, each bar measured on three axes |",
+     "found": true
+    }
+   ]
+  },
+  "REQ-MAG-004": {
+   "group": "sample",
+   "verdict": "confirmed",
+   "note": "MM-01, MM-09",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/maser_magnet.md",
+     "quote": "| MM-01 | field at the diamond | 452.10 (L band: 154.86) | mT |",
+     "found": true
+    }
+   ]
+  },
+  "REQ-MAG-005": {
+   "group": "sample",
+   "verdict": "confirmed",
+   "note": "MM-12; verifier 26.88 / 69.18 / 72.48 mm, 0.8785 kg",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/maser_magnet.md",
+     "quote": "clear bore at least 26.8, outside diameter 69.2, length 72.5; 0.88 kg",
+     "found": true
+    }
+   ]
+  },
+  "REQ-MAG-006": {
+   "group": "sample",
+   "verdict": "confirmed*",
+   "note": "251 N, 28.7 N, 0.27 N m, 1.25 J as VMS-05.  The 284 N of the approved alternate XC (same row of VMS-05) is not in the requirement, although DB-19 allows XC to be substituted at procurement",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/_verify_magnet_system.md",
+     "quote": "251 (XA), 284 (XC); 204 / 150 / 80 / 40 N at 1 / 2 / 5 / 10 mm (XA); closing work 1.25 J",
+     "found": true
+    },
+    {
+     "file": "docs/design-basis/research/_verify_magnet_system.md",
+     "quote": "Bar: 28.7 N, 0.268 N m",
+     "found": true
+    }
+   ]
+  },
+  "REQ-MAG-010": {
+   "group": "sample",
+   "verdict": "confirmed",
+   "note": "VMS-11",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/_verify_magnet_system.md",
+     "quote": "-169 (aluminium jig), -192 (PEEK jig)",
+     "found": true
+    }
+   ]
+  },
+  "REQ-SHM-001": {
+   "group": "sample",
+   "verdict": "confirmed",
+   "note": "MM-14 with VMS-09",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/maser_magnet.md",
+     "quote": "60 sites (12 azimuths x 5 rows at z = 0, +-4, +-8 mm) on 12.2 mm radius; up to 4 NdFeB cubes of 1 mm per site, either polarity, HcJ at least 1,353 kA/m",
+     "found": true
+    },
+    {
+     "file": "docs/design-basis/research/_verify_magnet_system.md",
+     "quote": "moment known within 10 % (weighed or measured), or three map passes",
+     "found": true
+    }
+   ]
+  },
+  "REQ-SHM-004": {
+   "group": "sample",
+   "verdict": "confirmed",
+   "note": "MM-17",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/maser_magnet.md",
+     "quote": "ODMR or EPR line width that resolves a 5 % width change (2 uT rms); 48 spectra per shim cycle",
+     "found": true
+    }
+   ]
+  },
+  "REQ-SHM-005": {
+   "group": "sample",
+   "verdict": "confirmed",
+   "note": "3 uT is the allocation of MM-02; medians 2.0 to 2.1 (memo) and 1.5 to 1.9 (verifier, on the slab); 90th percentile 2.9 (specified bars) and 3.0 (catalogue bars): about one build in ten of catalogue bars ends above the limit",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/maser_magnet.md",
+     "quote": "| after the ODMR coil shim | 2.0 uT, 2.9 uT, 100 % / 99 % | 2.1 uT, 3.0 uT, 100 % / 99.5 % |",
+     "found": true
+    },
+    {
+     "file": "docs/design-basis/research/_verify_magnet_system.md",
+     "quote": "| tray + coils set for the slab, scored on the slab | 1.5 (100 % / 98 %) | 1.6 (100 % / 99 %) | 1.9 (100 % / 97 %) | - |",
+     "found": true
+    }
+   ]
+  },
+  "REQ-SHM-007": {
+   "group": "sample",
+   "verdict": "confirmed",
+   "note": "MM D6, VMS 9",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/maser_magnet.md",
+     "quote": "Keep one or two Hall parts only for polarity and gross-strength checks during assembly",
+     "found": true
+    },
+    {
+     "file": "docs/design-basis/research/_verify_magnet_system.md",
+     "quote": "Data sheet revision 012 of 18 Nov 2025: saturation onset 50 mT",
+     "found": true
+    }
+   ]
+  },
+  "REQ-LCK-001": {
+   "group": "sample",
+   "verdict": "confirmed",
+   "note": "MM-18, VMS 8",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/maser_magnet.md",
+     "quote": "at least +-1.0 mT at no more than 1 W; 1.75 mT/A; L/R at most 2 ms; non-uniformity at most 200 ppm of the trim",
+     "found": true
+    },
+    {
+     "file": "docs/design-basis/research/_verify_magnet_system.md",
+     "quote": "1.749 mT/A, 84.8 m, 2.90 ohm, 0.948 W (hand formulas)",
+     "found": true
+    }
+   ]
+  },
+  "REQ-LCK-002": {
+   "group": "sample",
+   "verdict": "confirmed",
+   "note": "MM-19, VMS 8 (rotation -1.563 mT at 10 degrees and -3.513 mT at 15 degrees)",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/maser_magnet.md",
+     "quote": "at least +1.5 / -2 mT by rotation of the outer layer (0 to 15 degrees), settable to 0.1 degree",
+     "found": true
+    }
+   ]
+  },
+  "REQ-LCK-003": {
+   "group": "sample",
+   "verdict": "confirmed*",
+   "note": "loop numbers as MM-20.  The basis says 'VMS 13: 0.3 to 0.9 uT rms holds at 3 m without a can': the verifier states this for the distance criterion (2.94 and 2.70 m), not for the lock residual, and has no lock run at 3 m.  By 1/d^3 the disturbance at 3.2 m (0.92 uT) equals the case '1 m behind a factor 34' that both reproduce (0.92 / 0.30 uT rms), so the statement holds as an estimate (E), not as a cited result",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/maser_magnet.md",
+     "quote": "unity gain 3 to 10 Hz; discriminator noise at most 0.4 uT/rtHz (0.1 if unshielded at 1 m, then 30 Hz); capture range +-11 uT",
+     "found": true
+    },
+    {
+     "file": "docs/design-basis/research/_verify_magnet_system.md",
+     "quote": "\"3 m without a can\" is unaffected (2.94 and 2.70 m)",
+     "found": true
+    },
+    {
+     "file": "docs/design-basis/research/_verify_magnet_system.md",
+     "quote": "| 34 (memo's case) | 0.92 / 0.30 | 1.73 / 0.42 | 3.44 / 0.78 |",
+     "found": true
+    }
+   ]
+  },
+  "REQ-PMP-001": {
+   "group": "sample",
+   "verdict": "confirmed",
+   "note": "GM-18 and SYS 4.5",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/gain_medium.md",
+     "quote": "| GM-18 | pump wavelength | 520 to 532 | nm |",
+     "found": true
+    },
+    {
+     "file": "docs/design-basis/research/system.md",
+     "quote": "with a feature 3.8(4) nm wide at 521 nm",
+     "found": true
+    },
+    {
+     "file": "docs/design-basis/research/system.md",
+     "quote": "so the diode should be selected or temperature-tuned to 525 nm or longer (E)",
+     "found": true
+    }
+   ]
+  },
+  "REQ-PMP-002": {
+   "group": "sample",
+   "verdict": "confirmed",
+   "note": "SYS-31, VMS 16",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/system.md",
+     "quote": "1.41 nominal (1,000 /s at the least-pumped NV); 2.33 available",
+     "found": true
+    },
+    {
+     "file": "docs/design-basis/research/_verify_magnet_system.md",
+     "quote": "1.407 W, 1.265 W, 1.809 W; 1.730 and 9.87; 2.81 W; 1,659 /s and 2.097 W",
+     "found": true
+    }
+   ]
+  },
+  "REQ-PMP-003": {
+   "group": "sample",
+   "verdict": "confirmed",
+   "note": "SYS-32, GM-22",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/system.md",
+     "quote": "linear, within \u00b115\u00b0 of perpendicular to B0 (loss 7 %); ratio \u2265 20:1",
+     "found": true
+    }
+   ]
+  },
+  "REQ-PMP-004": {
+   "group": "sample",
+   "verdict": "confirmed",
+   "note": "SYS-33, RES-17",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/system.md",
+     "quote": "2.5 mm, flat within \u00b120 %, each end within \u00b110 % of half the power",
+     "found": true
+    },
+    {
+     "file": "docs/design-basis/research/resonator.md",
+     "quote": "along the axis from both ends; clear aperture 3.0; beam 2.5, polarised perpendicular to B0",
+     "found": true
+    }
+   ]
+  },
+  "REQ-PMP-005": {
+   "group": "sample",
+   "verdict": "confirmed",
+   "note": "GM-21, RES-18, VM 21",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/resonator.md",
+     "quote": "at most 1.26 for pumping from both ends (ratio 2); mount C: 1.10",
+     "found": true
+    }
+   ]
+  },
+  "REQ-PMP-007": {
+   "group": "sample",
+   "verdict": "confirmed",
+   "note": "SYS-42; 0.15 W of red per tube out of 0.92 W in all directions",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/system.md",
+     "quote": "dichroic or tilted absorber rated for 0.15 W of red and 0.12 W of green",
+     "found": true
+    },
+    {
+     "file": "docs/design-basis/research/system.md",
+     "quote": "up to 0.92 W of red fluorescence in all directions at full power, 0.15 W of it along each beam tube",
+     "found": true
+    }
+   ]
+  },
+  "REQ-THM-005": {
+   "group": "sample",
+   "verdict": "confirmed",
+   "note": "RES-14: +-5 K x 10 kHz/K = 50 kHz",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/resonator.md",
+     "quote": "| RES-14 | can temperature during a measurement | stable to +-5 | K | 50 kHz, 7 % of a 0.70 MHz loaded line (E) |",
+     "found": true
+    }
+   ]
+  },
+  "REQ-THM-006": {
+   "group": "sample",
+   "verdict": "confirmed",
+   "note": "SYS D8 and 4.6",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/system.md",
+     "quote": "Provision for Peltier clamps (set no lower than 18 \u00b0C)",
+     "found": true
+    },
+    {
+     "file": "docs/design-basis/research/system.md",
+     "quote": "They may be used only with the conducting jig, and not below about 18 \u00b0C because of condensation",
+     "found": true
+    }
+   ]
+  },
+  "REQ-LAS-001": {
+   "group": "sample",
+   "verdict": "confirmed*",
+   "note": "as SYS-40.  0.39 mW is the rounded-up form of the computed limit 0.385 mW (10 W/m2 through 7 mm)",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/system.md",
+     "quote": "optical density \u2265 4 at 510 to 535 nm on every path; joints overlapped \u2265 10 mm; leak \u2264 0.39 mW through a 7 mm aperture",
+     "found": true
+    },
+    {
+     "file": "docs/design-basis/research/_verify_magnet_system.md",
+     "quote": "0.385 mW, 0.98 mW for 0.25 s, 3.591, 3.892 for two beams",
+     "found": true
+    }
+   ]
+  },
+  "REQ-MSR-008": {
+   "group": "sample",
+   "verdict": "confirmed",
+   "note": "VI-012",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/_verify_imaging.md",
+     "quote": "input level reduced by \u2265 10 dB below the echo of the imaging protocol, or volume reduced",
+     "found": true
+    }
+   ]
+  },
+  "REQ-ELE-006": {
+   "group": "sample",
+   "verdict": "confirmed",
+   "note": "SYS D4 and 4.10",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/system.md",
+     "quote": "None of these trips may depend on the processor.",
+     "found": true
+    }
+   ]
+  },
+  "REQ-TWN-001": {
+   "group": "sample",
+   "verdict": "confirmed",
+   "note": "the audit file exists and states the finding",
+   "quotes": [
+    {
+     "file": "docs/audit/2026-12-28/raw/read_cross-repo.json",
+     "quote": "still describes the pre-ADR-033 placeholder device",
+     "found": true
+    }
+   ]
+  },
+  "REQ-TWN-002": {
+   "group": "sample",
+   "verdict": "confirmed",
+   "note": "GM D9 and its validation table",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/gain_medium.md",
+     "quote": "g0 with 1/sqrt 2, Q_m without 1/2, line-shape factor",
+     "found": true
+    },
+    {
+     "file": "docs/design-basis/research/gain_medium.md",
+     "quote": "| C from g0 against Q_L/Q_m | 2e-16 relative | s3 |",
+     "found": true
+    }
+   ]
+  },
+  "REQ-TWN-007": {
+   "group": "sample",
+   "verdict": "confirmed",
+   "note": "RX D9",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/receive_architecture.md",
+     "quote": "add a conventional-preamplifier row to every SNR table",
+     "found": true
+    }
+   ]
+  },
+  "REQ-TWN-008": {
+   "group": "sample",
+   "verdict": "confirmed",
+   "note": "the audit file exists; the requirement is a statement of intent with no number to trace",
+   "quotes": [
+    {
+     "file": "docs/audit/2026-12-28/raw/read_twin-quality.json",
+     "quote": "twin",
+     "found": true
+    }
+   ]
+  },
+  "REQ-RCV-001": {
+   "group": "other",
+   "verdict": "confirmed*",
+   "note": "325 K as RX-001.  The limits it is built from add to 300.5 + 25 = 325.5 K, and the memo's own value for a solid 5-turn coil is 325.4 K",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/receive_architecture.md",
+     "quote": "| RX-001 | System noise temperature at the coil terminals, band centre, room-temperature coil, no interference | \u2264 325 | K | M s2: 312.6 K (Litz), 325.4 K (solid 5-turn) |",
+     "found": true
+    }
+   ]
+  },
+  "REQ-RFC-011": {
+   "group": "other",
+   "verdict": "confirmed",
+   "note": "SYS-05.  1.0 W is a rating for sessions under about an hour with the minimum former: the steady state at 2 W/m/K is 41.7 C (memo) to 41.9 C (verifier) and the continuous allowance 0.78 to 0.83 W; the 41 C trip covers the difference",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/system.md",
+     "quote": "| SYS-05 | Average RF power into coil and tank, hardware limit | \u2264 1.0; \u2264 0.75 with a cast former and sessions over 60 min | W |",
+     "found": true
+    },
+    {
+     "file": "docs/design-basis/research/system.md",
+     "quote": "cast filled epoxy of 2 W/m/K allows 0.78 W continuously and 1 W for 73 minutes",
+     "found": true
+    }
+   ]
+  },
+  "REQ-RFC-014": {
+   "group": "other",
+   "verdict": "differs",
+   "note": "'added resistance 20 mohm max; Q 65 min' is SYS-21, written for the 6-along coil at 2.73 MHz (Q 81).  With the c1 coil of the 8-along cassette the allowed 20 mohm gives Q 59 at 20 mm and 63 at 15 mm (computed in run.py): the two halves of the requirement cannot both be met",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/system.md",
+     "quote": "equal branches, added resistance \u2264 20 m\u03a9, Q \u2265 65 at 2.73 MHz; reverse bias \u2265 tank voltage; tank voltage \u2264 364 V per 800 V diode",
+     "found": true
+    }
+   ]
+  },
+  "REQ-GRD-005": {
+   "group": "other",
+   "verdict": "confirmed",
+   "note": "IMG-033; the -0.03 % is in the eddy table of IMG 4.6 for the 35 um sheet at 10 mm, 500 us",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/imaging.md",
+     "quote": "| Copper sheet 35 \u00b5m | \u22121.6 / \u22120.4 / \u22120.03 % | \u22127.0 / \u22121.7 / \u22120.1 % |",
+     "found": true
+    }
+   ]
+  },
+  "REQ-GMD-006": {
+   "group": "other",
+   "verdict": "confirmed*",
+   "note": "GM-14.  The limit 0.40 equals the model value of the catalogue part, whose T2* is UNVERIFIED: no margin",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/gain_medium.md",
+     "quote": "| GM-14 | diamond: NV- density x T2*_eff | M at least 0.40 (DNV-B14 class: 2.3 ppm, 0.5 us) | ppm us | M, s5 |",
+     "found": true
+    }
+   ]
+  },
+  "REQ-GMD-010": {
+   "group": "other",
+   "verdict": "changed, stated",
+   "note": "GM-23 asks 320 K at full pump; the basis asks 320 K at nominal heat and accepts 330 K at full power, citing VM-04",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/gain_medium.md",
+     "quote": "| GM-23 | diamond temperature at full pump | at most 320 (T1 at least 4.3 ms) | K |",
+     "found": true
+    },
+    {
+     "file": "docs/design-basis/research/_verify_maser.md",
+     "quote": "state the real sink temperature of the probe and accept up to 330 K, or use diamond rods",
+     "found": true
+    }
+   ]
+  },
+  "REQ-THM-002": {
+   "group": "other",
+   "verdict": "confirmed*",
+   "note": "13 K/W is RES-11 and the pass value of SYS step M5; SYS-36 asks 10.5.  Section 5 states the choice.  At 13 K/W the 320 K of REQ-GMD-010 holds only up to a room temperature of about 27 C, not 31 C (computed in run.py)",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/resonator.md",
+     "quote": "| RES-11 | thermal resistance diamond to can | at most 13; goal 10 | K/W |",
+     "found": true
+    },
+    {
+     "file": "docs/design-basis/research/system.md",
+     "quote": "| SYS-36 | Thermal resistance diamond to can; can to room | \u2264 10.5; \u2264 1.2 | K/W | M `s3_maser_thermal`: 10.0 and 0.97; RES-11, GM-24 |",
+     "found": true
+    }
+   ]
+  },
+  "REQ-THM-004": {
+   "group": "other",
+   "verdict": "confirmed*",
+   "note": "RES-12.  '314 K thin, 345 K dry' compares two heat loads: 314.0 K is case S22 at 1.26 W, 344.8 K is case S29 at 1.72 W; at 1.26 W a dry bond gives about 333 K (E, scaled)",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/system.md",
+     "quote": "| S29 dry-pressed bond | 344.8 | 301.9 | 0.52 |",
+     "found": true
+    },
+    {
+     "file": "docs/design-basis/research/system.md",
+     "quote": "| **S22 recommended: 1.26 W, bond 3 \u00b5m, aluminium jig** | **314.0** | 301.4 | 0.01 |",
+     "found": true
+    },
+    {
+     "file": "docs/design-basis/research/system.md",
+     "quote": "| S0 panel value 1.72 W, 10 \u00b5m bond, PEEK jig, sinks 1.5 K/W | 322.4 | 301.9 | 0.52 |",
+     "found": true
+    }
+   ]
+  },
+  "REQ-LCK-004": {
+   "group": "other",
+   "verdict": "confirmed*",
+   "note": "SYS-39.  'line +1.65 MHz within seconds' belongs to 1.72 W absorbed (-58 uT); at the nominal 1.26 W of this basis the same coefficient gives +1.20 MHz, at 2.10 W +2.0 MHz",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/system.md",
+     "quote": "apply a feed-forward field of \u221234 \u00b5T per watt absorbed (\u221258 \u00b5T at 1.72 W)",
+     "found": true
+    }
+   ]
+  },
+  "REQ-MSR-002": {
+   "group": "other",
+   "verdict": "changed, stated",
+   "note": "SYS step M8 asks an external Q inside 700 to 9,000; the basis uses the range 850 to 23,000 of RES-15 after VM V-D7",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/system.md",
+     "quote": "gain \u2265 10 dB at an external Q inside 700 to 9,000, within \u00b13 dB of the twin",
+     "found": true
+    },
+    {
+     "file": "docs/design-basis/research/gain_medium.md",
+     "quote": "First-article target: gain 10 to 20 dB, bandwidth at least 100 kHz at 20 dB, noise temperature 100 to 300 K.",
+     "found": true
+    }
+   ]
+  },
+  "REQ-MAG-008": {
+   "group": "other",
+   "verdict": "changed, stated",
+   "note": "0.05 K of SYS-38 replaces the 0.5 K of MM-21; section 5 says so",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/system.md",
+     "quote": "thermally conducting and slotted; temperature difference across the magnet \u2264 0.05",
+     "found": true
+    }
+   ]
+  },
+  "REQ-EMI-003": {
+   "group": "other",
+   "verdict": "confirmed",
+   "note": "RX-014 and conclusion 11",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/receive_architecture.md",
+     "quote": "brings 100 times thermal to 1.00\u20131.07 times when there are at least as many references as strong interferers",
+     "found": true
+    }
+   ]
+  },
+  "REQ-SAF-006": {
+   "group": "other",
+   "verdict": "confirmed",
+   "note": "SYS-17: 2 x (sqrt 2 x 600 + 1,500) = 4.7 kV",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/system.md",
+     "quote": "two means of patient protection at 600 V peak: test 4.7 kV r.m.s., 1 min",
+     "found": true
+    }
+   ]
+  },
+  "REQ-SHM-003": {
+   "group": "other",
+   "verdict": "confirmed",
+   "note": "MM-16 with the map region of VMS-10",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/_verify_magnet_system.md",
+     "quote": "cover the real diamond: +-1.55 mm along B0, +-1.3 mm in the other two directions for mount C",
+     "found": true
+    }
+   ]
+  },
+  "REQ-MAG-007": {
+   "group": "other",
+   "verdict": "confirmed",
+   "note": "VMS-06, VMS-07",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/_verify_magnet_system.md",
+     "quote": "| VMS-06 | registration of the half-stacks as assembled | tilt at most 0.3 mrad; lateral offset at most 0.05 mm |",
+     "found": true
+    }
+   ]
+  },
+  "REQ-MAG-009": {
+   "group": "other",
+   "verdict": "confirmed",
+   "note": "VMS-08",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/_verify_magnet_system.md",
+     "quote": "| VMS-08 | nominal spread of XA with permeable bars (note to MM-02) | 1.9 (mu_r 1.05) to 3.0 (1.05 / 1.15) | uT |",
+     "found": true
+    }
+   ]
+  },
+  "REQ-RES-012": {
+   "group": "other",
+   "verdict": "confirmed",
+   "note": "RES-20 as corrected by VM 19 and VM-01",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/_verify_maser.md",
+     "quote": "none within 1.0 GHz of 9.80 GHz; model for XF as drawn: 6.53 GHz (m = 0) and 10.87 GHz (m = 1)",
+     "found": true
+    }
+   ]
+  },
+  "REQ-RES-004": {
+   "group": "other",
+   "verdict": "confirmed",
+   "note": "RES-04 as restated by the maser verifier",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/_verify_maser.md",
+     "quote": "at least 1,800; design value 1,800 to 2,000; upside 2,309 (tilted plates), 2,512 (strips)",
+     "found": true
+    }
+   ]
+  },
+  "REQ-TWN-004": {
+   "group": "other",
+   "verdict": "confirmed",
+   "note": "RES conclusion 16 (3.2 and 19.7 %), VM 15",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/resonator.md",
+     "quote": "is 3.2 % high for the TiO2 preset and 19.7 % high for the SrTiO3 preset",
+     "found": true
+    }
+   ]
+  },
+  "REQ-SYS-008": {
+   "group": "other",
+   "verdict": "confirmed",
+   "note": "SYS-43; 74 W / (1.2 kg/m3 x 1005 J/kg/K x 5 K) = 44 m3/h",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/system.md",
+     "quote": "| SYS-43 | Air through the maser module | \u2265 45 for a 5 K rise at 74 W | m\u00b3/h |",
+     "found": true
+    }
+   ]
+  },
+  "REQ-MSR-005": {
+   "group": "other",
+   "verdict": "confirmed*",
+   "note": "RX-017; the prediction 0.97 to 1.00 and -95 dBm were computed for the 1.47 GHz chain, not for the X-band module of this basis",
+   "quotes": [
+    {
+     "file": "docs/design-basis/research/receive_architecture.md",
+     "quote": "SNR(B)/SNR(A) \u2265 1.05, input compression \u2265 \u221270 dBm, gain bandwidth \u2265 RX-008",
+     "found": true
+    }
+   ]
+  }
+ },
+ "quotes_checked": 144,
+ "quotes_not_found": [],
+ "cited_identifiers": {
+  "total": 367,
+  "by_kind": {
+   "decision found": 46,
+   "script found": 104,
+   "claim found": 43,
+   "row found": 161,
+   "conclusion found": 7,
+   "section found": 6
+  },
+  "unresolved": []
+ }
+}

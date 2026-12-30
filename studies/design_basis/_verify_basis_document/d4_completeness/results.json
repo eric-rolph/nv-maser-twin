@@ -1,0 +1,1180 @@
+{
+ "script": "studies/design_basis/_verify_basis_document/d4_completeness/run.py",
+ "items": 63,
+ "by_disposition": {
+  "carried": 47,
+  "carried in part": 7,
+  "dropped silently": 4,
+  "declined, stated": 4,
+  "replaced, unnamed": 1
+ },
+ "by_report": {
+  "VI": {
+   "carried": 15,
+   "carried in part": 4,
+   "declined, stated": 2,
+   "replaced, unnamed": 1,
+   "dropped silently": 1
+  },
+  "VM": {
+   "carried": 15,
+   "carried in part": 1,
+   "declined, stated": 0,
+   "replaced, unnamed": 0,
+   "dropped silently": 2
+  },
+  "VMS": {
+   "carried": 17,
+   "carried in part": 2,
+   "declined, stated": 2,
+   "replaced, unnamed": 0,
+   "dropped silently": 1
+  }
+ },
+ "quotes_checked": 78,
+ "quotes_not_found": [],
+ "not_fully_carried": [
+  {
+   "report": "VI",
+   "id": "V2",
+   "asked": "replace the 'agile' figures (conclusion 3, IMG-036, section 4.7, product claims)",
+   "disposition": "carried in part",
+   "where": "10.2; section 2.1 scaled",
+   "quotes": [
+    "\"agile\" retuned figures withdrawn (VI 7)"
+   ],
+   "note": "the en-face times of DB-13 (5 min, 2.5 h) are still the section 4.7 figures (d3, X12)"
+  },
+  {
+   "report": "VI",
+   "id": "V5",
+   "asked": "Q damping as a function (Q/4, 10 us); evaluate feedback damping and a transmitter that stays matched during ring-down before a switched element",
+   "disposition": "carried in part",
+   "where": "REQ-RFC-013, 3.2",
+   "quotes": [
+    "effective Q at most Q/4 from pulse end to start of acquisition; non-exponential transient 10 us (30 us acceptable)",
+    "preamplifier feedback damping tried first, a switched damper second"
+   ],
+   "note": "the matched transmitter left on the tank (1.46 with no switch, VI 8) is not named as an option to evaluate; table 8.1 has a row for damping to Q/2 (gain 1.35 to 1.40) without saying so"
+  },
+  {
+   "report": "VI",
+   "id": "V8",
+   "asked": "motion requirement and a contact design; the 1.4 kg limit is a carrying limit, the same source gives 0.4 kg for precision tools",
+   "disposition": "carried in part",
+   "where": "REQ-SEQ-007, R4, owner item 2",
+   "quotes": [
+    "| REQ-SEQ-007 | Velocity of tissue relative to the magnet along depth during an echo train | 2 | max | mm/s |",
+    "contact frame or strap",
+    "it weighs 1.54 kg and is guided by the hand while it rests on the subject"
+   ],
+   "note": "the contact design exists only as a mitigation in risk R4 (no requirement, no interface, no test with motion); the 0.4 kg figure is not mentioned"
+  },
+  {
+   "report": "VI",
+   "id": "V10",
+   "asked": "keep receive decisions D1, D2, D3, D5, D6, D7, D9, D11 unchanged",
+   "disposition": "carried in part",
+   "where": "DB-02, DB-12, REQ-RCV-005, REQ-RCV-009, REQ-TWN-007",
+   "quotes": [
+    "RX D6, D7; VI 26, V9"
+   ],
+   "note": "D6 begins with a 'closed conductive head housing'; section 3.2 specifies an insulating housing and no conductive enclosure, and section 5 does not list the conflict (d3, X16)"
+  },
+  {
+   "report": "VI",
+   "id": "V11",
+   "asked": "quote the receive memo's coil figures only for free space; about 0.6 in the head",
+   "disposition": "dropped silently",
+   "where": "-",
+   "quotes": [],
+   "note": "section 2.2 still quotes '293 times' for the coil of the receive memo; no decision depends on it"
+  },
+  {
+   "report": "VI",
+   "id": "VI-008",
+   "asked": "SNR of the 8-row plate at 10 / 15 mm, derated 0.7: at least 12.9 / 5.9",
+   "disposition": "replaced, unnamed",
+   "where": "REQ-SEQ-004",
+   "quotes": [
+    "28.0 / 12.0 / 5.40 / 2.10 (28.0 / 11.5 / 4.30 / 1.55 with the 30 W bring-up amplifier)"
+   ],
+   "note": "the acceptance values at 10 and 15 mm are 7 % and 8.5 % below VI-008; the reasons (0.05 mm joints, face at 7.0 mm, pulses rounded by the tank) are in sections 5 and 10.2, VI-008 is not named"
+  },
+  {
+   "report": "VM",
+   "id": "V-D8",
+   "asked": "change GM-04b to 11 mT/m and state that it assumes a uniform gradient",
+   "disposition": "dropped silently",
+   "where": "-",
+   "quotes": [],
+   "note": "the basis carries the field spread only as an rms value; neither GM-04b (12, corrected to 11 mT/m over 3 mm) nor MM-03 (17.3 mT/m over 2 mm, confirmed by VMS 1) appears, and no passage declines them"
+  },
+  {
+   "report": "VM",
+   "id": "GM-04b",
+   "asked": "uniform gradient over 3 mm for 30 % gain loss: at most 11 mT/m",
+   "disposition": "dropped silently",
+   "where": "-",
+   "quotes": [],
+   "note": "see V-D8"
+  },
+  {
+   "report": "VM",
+   "id": "VM-05",
+   "asked": "plates as delivered: thickness 0.5 +-0.1, lateral 3.0 +0.2/-0; measure each plate and set the rod spacing to it",
+   "disposition": "carried in part",
+   "where": "REQ-GMD-007, IF-08",
+   "quotes": [
+    "plate thickness +-0.1 as delivered",
+    "one rod sliding and spring-loaded"
+   ],
+   "note": "the lateral tolerance and the instruction to measure each plate are not carried; VM-05 is not cited"
+  },
+  {
+   "report": "VMS",
+   "id": "V4",
+   "asked": "closing fixture, jack screws and gap stops for 251 N (XA) and 284 N (XC); closing work 1.25 J",
+   "disposition": "carried in part",
+   "where": "REQ-MAG-006",
+   "quotes": [
+    "closing fixture, jack screws and gap stop designed for 251 N with a safety factor (closing work 1.25 J)",
+    "XC (16 bars 14 x 14 x 36 mm) approved alternate"
+   ],
+   "note": "XC is an approved alternate (REQ-MAG-001, DB-19) but its 284 N is nowhere in the basis"
+  },
+  {
+   "report": "VMS",
+   "id": "VMS-04",
+   "asked": "centring of any can on the ring within 2 mm",
+   "disposition": "dropped silently",
+   "where": "-",
+   "quotes": [],
+   "note": "a steel can stays an allowed option (2.0 m); its centring tolerance is not in the basis"
+  },
+  {
+   "report": "VMS",
+   "id": "VMS-05",
+   "asked": "separating force 251 N (XA), 284 N (XC); 204 / 150 / 80 / 40 N at 1 / 2 / 5 / 10 mm; closing work 1.25 J",
+   "disposition": "carried in part",
+   "where": "REQ-MAG-006",
+   "quotes": [
+    "VMS-05 (M v02, two methods within 0.12 %; replaces 219 N of MM-13 and 209 N of SYS), SYS-38"
+   ],
+   "note": "284 N for XC and the force against gap are missing (S21 uses 251 N)"
+  }
+ ],
+ "table": [
+  {
+   "report": "VI",
+   "id": "V1",
+   "asked": "adopt the calculator for one-frequency operation",
+   "disposition": "carried",
+   "where": "2.1, REQ-TWN-005",
+   "quotes": [
+    "the calculator is confirmed as a calculation by VI"
+   ],
+   "note": ""
+  },
+  {
+   "report": "VI",
+   "id": "V2",
+   "asked": "replace the 'agile' figures (conclusion 3, IMG-036, section 4.7, product claims)",
+   "disposition": "carried in part",
+   "where": "10.2; section 2.1 scaled",
+   "quotes": [
+    "\"agile\" retuned figures withdrawn (VI 7)"
+   ],
+   "note": "the en-face times of DB-13 (5 min, 2.5 h) are still the section 4.7 figures (d3, X12)"
+  },
+  {
+   "report": "VI",
+   "id": "V3",
+   "asked": "8-row plate at one frequency first; 6 rows with retuning as second configuration",
+   "disposition": "carried",
+   "where": "REQ-PLT-002, DB-06",
+   "quotes": [
+    "64 N52 cubes of 12.7 mm, 8 along B0 x 8 across x 1 deep",
+    "the frame also takes cassettes with 7 or 6 cubes along B0",
+    "One RF frequency per depth station. No retuning inside a repetition."
+   ],
+   "note": "the retuned second configuration is declined in DB-06"
+  },
+  {
+   "report": "VI",
+   "id": "V4",
+   "asked": "specify the joints or recompute the field table for the real pitch",
+   "disposition": "carried",
+   "where": "REQ-PLT-003, section 5",
+   "quotes": [
+    "0.05 nominal, 0.10 max; insulating, 1 Mohm or more cube to cube",
+    "Table recomputed for 0.05 mm joints and a 7.0 mm face (c1)."
+   ],
+   "note": ""
+  },
+  {
+   "report": "VI",
+   "id": "V5",
+   "asked": "Q damping as a function (Q/4, 10 us); evaluate feedback damping and a transmitter that stays matched during ring-down before a switched element",
+   "disposition": "carried in part",
+   "where": "REQ-RFC-013, 3.2",
+   "quotes": [
+    "effective Q at most Q/4 from pulse end to start of acquisition; non-exponential transient 10 us (30 us acceptable)",
+    "preamplifier feedback damping tried first, a switched damper second"
+   ],
+   "note": "the matched transmitter left on the tank (1.46 with no switch, VI 8) is not named as an option to evaluate; table 8.1 has a row for damping to Q/2 (gain 1.35 to 1.40) without saying so"
+  },
+  {
+   "report": "VI",
+   "id": "V6",
+   "asked": "single layer; solid wire first, about 10 Litz turns after damping and a measured coil",
+   "disposition": "carried",
+   "where": "section 5, REQ-RFC-001, REQ-RFC-017",
+   "quotes": [
+    "Single layer. Solid 5 turns now; single-layer Litz of about 10 turns after damping and a measured coil (REQ-RFC-017)."
+   ],
+   "note": ""
+  },
+  {
+   "report": "VI",
+   "id": "V7",
+   "asked": "continuous 35 um copper shield; slots radial if any",
+   "disposition": "carried",
+   "where": "REQ-RFC-003",
+   "quotes": [
+    "continuous copper foil, 35 um or thicker, 4.5 mm behind the coil; no slots (radial only if any)"
+   ],
+   "note": ""
+  },
+  {
+   "report": "VI",
+   "id": "V8",
+   "asked": "motion requirement and a contact design; the 1.4 kg limit is a carrying limit, the same source gives 0.4 kg for precision tools",
+   "disposition": "carried in part",
+   "where": "REQ-SEQ-007, R4, owner item 2",
+   "quotes": [
+    "| REQ-SEQ-007 | Velocity of tissue relative to the magnet along depth during an echo train | 2 | max | mm/s |",
+    "contact frame or strap",
+    "it weighs 1.54 kg and is guided by the hand while it rests on the subject"
+   ],
+   "note": "the contact design exists only as a mitigation in risk R4 (no requirement, no interface, no test with motion); the 0.4 kg figure is not mentioned"
+  },
+  {
+   "report": "VI",
+   "id": "V9",
+   "asked": "restate RX-019; interference acceptance as a gate at the plate's frequencies, with a subject, evening hours included",
+   "disposition": "carried",
+   "where": "10.2, REQ-EMI-001, REQ-EMI-006, T-V16",
+   "quotes": [
+    "RX-019 (band exclusion) are withdrawn",
+    "evening hours included",
+    "no band can be excluded when depth is selected by frequency"
+   ],
+   "note": ""
+  },
+  {
+   "report": "VI",
+   "id": "V10",
+   "asked": "keep receive decisions D1, D2, D3, D5, D6, D7, D9, D11 unchanged",
+   "disposition": "carried in part",
+   "where": "DB-02, DB-12, REQ-RCV-005, REQ-RCV-009, REQ-TWN-007",
+   "quotes": [
+    "RX D6, D7; VI 26, V9"
+   ],
+   "note": "D6 begins with a 'closed conductive head housing'; section 3.2 specifies an insulating housing and no conductive enclosure, and section 5 does not list the conflict (d3, X16)"
+  },
+  {
+   "report": "VI",
+   "id": "V11",
+   "asked": "quote the receive memo's coil figures only for free space; about 0.6 in the head",
+   "disposition": "dropped silently",
+   "where": "-",
+   "quotes": [],
+   "note": "section 2.2 still quotes '293 times' for the coil of the receive memo; no decision depends on it"
+  },
+  {
+   "report": "VI",
+   "id": "VI-001",
+   "asked": "joint 0.10 mm max",
+   "disposition": "carried",
+   "where": "REQ-PLT-003",
+   "quotes": [
+    "VI-001, SYS-14, IMG-008"
+   ],
+   "note": ""
+  },
+  {
+   "report": "VI",
+   "id": "VI-002",
+   "asked": "SNR with retuned slices, 6-row plate (replaces IMG-036)",
+   "disposition": "declined, stated",
+   "where": "10.2, DB-06",
+   "quotes": [
+    "\"agile\" retuned figures withdrawn (VI 7)",
+    "One RF frequency per depth station. No retuning inside a repetition."
+   ],
+   "note": ""
+  },
+  {
+   "report": "VI",
+   "id": "VI-003",
+   "asked": "slice tiling inside a 2 mm bin",
+   "disposition": "declined, stated",
+   "where": "10.2, DB-06",
+   "quotes": [
+    "Retuned slices saturate each other: the gain over one frequency is 1.07 to 1.6, not 1.2 to 2.0."
+   ],
+   "note": ""
+  },
+  {
+   "report": "VI",
+   "id": "VI-004",
+   "asked": "tissue velocity 2 mm/s max",
+   "disposition": "carried",
+   "where": "REQ-SEQ-007",
+   "quotes": [
+    "VI-004 (M v03: loss 5 % for 0.6 mm slices at 2 mm/s)"
+   ],
+   "note": ""
+  },
+  {
+   "report": "VI",
+   "id": "VI-005",
+   "asked": "continuous copper shield, 35 um, 4.5 mm behind the coil",
+   "disposition": "carried",
+   "where": "REQ-RFC-003",
+   "quotes": [
+    "VI-005 (M v01: 98.4 to 99.7 % of thick copper; NdFeB alone 69 %); replaces IMG-012"
+   ],
+   "note": ""
+  },
+  {
+   "report": "VI",
+   "id": "VI-006",
+   "asked": "damping transient 10 us (gain 1.89; 30 us 1.64; 60 us 1.38)",
+   "disposition": "carried",
+   "where": "REQ-RFC-013",
+   "quotes": [
+    "VI-006 (M v07: 1.89 / 1.64 / 1.38 for 10 / 30 / 60 us)"
+   ],
+   "note": ""
+  },
+  {
+   "report": "VI",
+   "id": "VI-007",
+   "asked": "ring-down residual 0.6 x rms noise with a two-step phase cycle (20 time constants)",
+   "disposition": "carried",
+   "where": "REQ-RFC-012",
+   "quotes": [
+    "residual ring-down at most 0.6 x rms noise of one echo, with a two-step phase cycle"
+   ],
+   "note": ""
+  },
+  {
+   "report": "VI",
+   "id": "VI-008",
+   "asked": "SNR of the 8-row plate at 10 / 15 mm, derated 0.7: at least 12.9 / 5.9",
+   "disposition": "replaced, unnamed",
+   "where": "REQ-SEQ-004",
+   "quotes": [
+    "28.0 / 12.0 / 5.40 / 2.10 (28.0 / 11.5 / 4.30 / 1.55 with the 30 W bring-up amplifier)"
+   ],
+   "note": "the acceptance values at 10 and 15 mm are 7 % and 8.5 % below VI-008; the reasons (0.05 mm joints, face at 7.0 mm, pulses rounded by the tank) are in sections 5 and 10.2, VI-008 is not named"
+  },
+  {
+   "report": "VI",
+   "id": "VI-009",
+   "asked": "interference acceptance at the Larmor frequencies of the chosen plate, with subject",
+   "disposition": "carried",
+   "where": "REQ-EMI-001",
+   "quotes": [
+    "RX-012, VI-009 (L: 85 -> 1.25 and 55 -> 1.2 at 47 mT)"
+   ],
+   "note": ""
+  },
+  {
+   "report": "VI",
+   "id": "VI-010",
+   "asked": "coil figure of merit at least 1.15 measured before Litz replaces the solid coil",
+   "disposition": "carried",
+   "where": "REQ-RFC-017",
+   "quotes": [
+    "VI-010 (M v05: 1.43 ideal, 1.07 to 1.16 with 2 to 2.5 x the ideal strand loss)"
+   ],
+   "note": ""
+  },
+  {
+   "report": "VI",
+   "id": "VI-011",
+   "asked": "receiver noise temperature 25 K on the 5-turn tank",
+   "disposition": "carried",
+   "where": "REQ-RCV-002",
+   "quotes": [
+    "RX-002, VI-011"
+   ],
+   "note": "moved to two devices in parallel for the lower tank resistance of the 8-along cassette; stated in section 5"
+  },
+  {
+   "report": "VI",
+   "id": "VI-012",
+   "asked": "maser path fed 10 dB below the imaging echo",
+   "disposition": "carried",
+   "where": "REQ-MSR-008",
+   "quotes": [
+    "VI-012 (M v05: echo -91.5 dBm against -94.6 dBm compression)"
+   ],
+   "note": ""
+  },
+  {
+   "report": "VM",
+   "id": "V-D1",
+   "asked": "accept the X-band operating point and the listed decisions of both memos",
+   "disposition": "carried",
+   "where": "10.1, DB list",
+   "quotes": [
+    "| Maser operating point | 50 mT, 1.47 GHz | 452.10 mT, 9.800 GHz |"
+   ],
+   "note": ""
+  },
+  {
+   "report": "VM",
+   "id": "V-D2",
+   "asked": "withdraw the L-band fallback",
+   "disposition": "carried",
+   "where": "10.2, 2.2",
+   "quotes": [
+    "L-band fallback withdrawn (VM 10): requirements GM-02L, GM-07L, RES-01L to -04L, MM-01L, MM-02L are not carried; design LA stays on file.",
+    "There is no L-band fallback: its practice-level cooperativity is 0.66 to 1.04, at or below threshold (VM 10)."
+   ],
+   "note": ""
+  },
+  {
+   "report": "VM",
+   "id": "V-D3",
+   "asked": "cooperativity 'scaled from one measured device; factor 5 either way'",
+   "disposition": "carried",
+   "where": "section 5, 10.2, REQ-MSR-001",
+   "quotes": [
+    "Design value scaled from the one measured device (Day 2024); factor 5 either way until T-M0."
+   ],
+   "note": ""
+  },
+  {
+   "report": "VM",
+   "id": "V-D4",
+   "asked": "Q0 x eta 1,800 to 2,000 as design value, 2,309 to 2,512 upside; second source quoted first",
+   "disposition": "carried",
+   "where": "DB-18, REQ-RES-004, REQ-RES-005",
+   "quotes": [
+    "design value Q0 x eta 1,800 to 2,000; the second-source ceramic is quoted first",
+    "second source quoted first"
+   ],
+   "note": "REQ-RES-004 prints 1,800 to 1,970 (the verifier's claim 18), DB-18 1,800 to 2,000 (d3, X20)"
+  },
+  {
+   "report": "VM",
+   "id": "V-D5",
+   "asked": "mode chart 6.53 and 10.87 GHz; rerun the hybrid study whenever the rod geometry changes",
+   "disposition": "carried",
+   "where": "REQ-RES-012, S14",
+   "quotes": [
+    "none within 1.0 GHz of 9.80 GHz (model for XF as drawn, uniaxial rods 9.394 / 11.58: 6.53 and 10.87 GHz)"
+   ],
+   "note": "the rerun 'whenever the rod geometry changes' is not written as a rule; S14 covers the present geometry"
+  },
+  {
+   "report": "VM",
+   "id": "V-D6",
+   "asked": "in-resonator spin measurement as the first test of the diamond",
+   "disposition": "carried",
+   "where": "REQ-GMD-011, T-M0",
+   "quotes": [
+    "unpumped absorption of the aligned line resolved to 2e-8 in 1/Q (expected 1.1e-6; 2.8e-7 if a quarter of the spins take part)"
+   ],
+   "note": ""
+  },
+  {
+   "report": "VM",
+   "id": "V-D7",
+   "asked": "coupling sized for C0 1.5 to 28; both cables from the start",
+   "disposition": "carried",
+   "where": "REQ-RES-009, REQ-RES-011",
+   "quotes": [
+    "adjustable 850 to 23,000, and above 140,000 for Q0 measurements",
+    "both built from the start"
+   ],
+   "note": ""
+  },
+  {
+   "report": "VM",
+   "id": "V-D8",
+   "asked": "change GM-04b to 11 mT/m and state that it assumes a uniform gradient",
+   "disposition": "dropped silently",
+   "where": "-",
+   "quotes": [],
+   "note": "the basis carries the field spread only as an rms value; neither GM-04b (12, corrected to 11 mT/m over 3 mm) nor MM-03 (17.3 mT/m over 2 mm, confirmed by VMS 1) appears, and no passage declines them"
+  },
+  {
+   "report": "VM",
+   "id": "GM-04b",
+   "asked": "uniform gradient over 3 mm for 30 % gain loss: at most 11 mT/m",
+   "disposition": "dropped silently",
+   "where": "-",
+   "quotes": [],
+   "note": "see V-D8"
+  },
+  {
+   "report": "VM",
+   "id": "L-band rows",
+   "asked": "GM-08L, GM-15L, RES-01L to RES-04L withdrawn",
+   "disposition": "carried",
+   "where": "10.2",
+   "quotes": [
+    "requirements GM-02L, GM-07L, RES-01L to -04L, MM-01L, MM-02L are not carried"
+   ],
+   "note": "the verifier's 'GM-08L, GM-15L' are clauses of GM-08 and GM-15, not rows; the basis names the rows that exist"
+  },
+  {
+   "report": "VM",
+   "id": "RES-04",
+   "asked": "Q0 x eta at least 1,800; design 1,800 to 2,000; upside 2,309 / 2,512",
+   "disposition": "carried",
+   "where": "REQ-RES-004",
+   "quotes": [
+    "RES-04 as restated by VM; replaces GM-08, -09, -10"
+   ],
+   "note": ""
+  },
+  {
+   "report": "VM",
+   "id": "RES-20",
+   "asked": "other modes: none within 1.0 GHz; 6.53 and 10.87 GHz",
+   "disposition": "carried",
+   "where": "REQ-RES-012",
+   "quotes": [
+    "RES-20 as corrected by VM 19, VM-01 (M v6)"
+   ],
+   "note": ""
+  },
+  {
+   "report": "VM",
+   "id": "VM-01",
+   "asked": "uniaxial sapphire rods in the mode model, as drawn",
+   "disposition": "carried",
+   "where": "REQ-RES-012, REQ-TWN-004",
+   "quotes": [
+    "uniaxial rods 9.394 / 11.58",
+    "hybrid modes with uniaxial rods"
+   ],
+   "note": ""
+  },
+  {
+   "report": "VM",
+   "id": "VM-02",
+   "asked": "cooperativity range 1.5 to 28 for coupling and receiver",
+   "disposition": "carried",
+   "where": "REQ-MSR-001",
+   "quotes": [
+    "coupling and receiver accept 1.5 to 28"
+   ],
+   "note": ""
+  },
+  {
+   "report": "VM",
+   "id": "VM-03",
+   "asked": "incoming test: unpumped absorption resolved to 2e-8 in 1/Q",
+   "disposition": "carried",
+   "where": "REQ-GMD-011",
+   "quotes": [
+    "VM-03 (M v3)"
+   ],
+   "note": ""
+  },
+  {
+   "report": "VM",
+   "id": "VM-04",
+   "asked": "state the real sink temperature; accept up to 330 K, or use diamond rods",
+   "disposition": "carried",
+   "where": "REQ-GMD-010, R12",
+   "quotes": [
+    "320 at nominal heat for rooms up to 31 C (T1 4.3 ms or more); 330 accepted at full power",
+    "diamond rods as upgrade"
+   ],
+   "note": "the room limit of 31 C belongs to 10.0 K/W, not to the accepted 13 K/W (d3, X01)"
+  },
+  {
+   "report": "VM",
+   "id": "VM-05",
+   "asked": "plates as delivered: thickness 0.5 +-0.1, lateral 3.0 +0.2/-0; measure each plate and set the rod spacing to it",
+   "disposition": "carried in part",
+   "where": "REQ-GMD-007, IF-08",
+   "quotes": [
+    "plate thickness +-0.1 as delivered",
+    "one rod sliding and spring-loaded"
+   ],
+   "note": "the lateral tolerance and the instruction to measure each plate are not carried; VM-05 is not cited"
+  },
+  {
+   "report": "VM",
+   "id": "VM-06",
+   "asked": "measure or bound the assumed loss tangents",
+   "disposition": "carried",
+   "where": "REQ-RES-008",
+   "quotes": [
+    "RES-10 (M s5), VM-06 (assumed loss tangents to be bounded)"
+   ],
+   "note": "only the fused silica value (1e-4) is a requirement; the diamond and sapphire values have no test named for them (T-M3 measures the total Q)"
+  },
+  {
+   "report": "VMS",
+   "id": "V1",
+   "asked": "keep the top-level decisions",
+   "disposition": "carried",
+   "where": "REQ-SYS-001 and the DB list",
+   "quotes": [
+    "three units: head (imaging only), base unit, maser research module; no maser and no frequency conversion in the imaging path"
+   ],
+   "note": ""
+  },
+  {
+   "report": "VMS",
+   "id": "V2",
+   "asked": "replace MM-22, MM-23, SYS-30: (a) 2.0 m with the steel can or 3.0 m without",
+   "disposition": "carried",
+   "where": "REQ-SYS-007, section 5",
+   "quotes": [
+    "3.2 min without a can; 2.0 min inside an annealed 1.5 mm steel can whose measured small-signal factor is at least 4.1",
+    "No can and 3.2 m in the first build; 2.0 m with a tested can."
+   ],
+   "note": "scaled by the chief from the 113.5 A m2 plate to the 151.3 A m2 plate (c1)"
+  },
+  {
+   "report": "VMS",
+   "id": "V3",
+   "asked": "test the can at 10 to 50 uT and 0.1 to 3 Hz, not with a test coil of millitesla",
+   "disposition": "carried",
+   "where": "T-M13",
+   "quotes": [
+    "shielding factor in a 10 to 50 uT field at 0.1 to 3 Hz: 4.1 or more"
+   ],
+   "note": ""
+  },
+  {
+   "report": "VMS",
+   "id": "V4",
+   "asked": "closing fixture, jack screws and gap stops for 251 N (XA) and 284 N (XC); closing work 1.25 J",
+   "disposition": "carried in part",
+   "where": "REQ-MAG-006",
+   "quotes": [
+    "closing fixture, jack screws and gap stop designed for 251 N with a safety factor (closing work 1.25 J)",
+    "XC (16 bars 14 x 14 x 36 mm) approved alternate"
+   ],
+   "note": "XC is an approved alternate (REQ-MAG-001, DB-19) but its 284 N is nowhere in the basis"
+  },
+  {
+   "report": "VMS",
+   "id": "V5",
+   "asked": "registration requirement; guide pins and a metal-to-metal gap stop",
+   "disposition": "carried",
+   "where": "REQ-MAG-007, REQ-MAG-006",
+   "quotes": [
+    "as assembled: tilt 0.3 mrad, lateral offset 0.05 mm; after shimming stable to 0.05 mrad and 15 um",
+    "guide pins and a metal-to-metal gap stop hold the gap"
+   ],
+   "note": ""
+  },
+  {
+   "report": "VMS",
+   "id": "V6",
+   "asked": "quote the nominal spread with real bars, 1.9 to 3.0 uT; twin with a permeable-bar model or a stated understatement",
+   "disposition": "carried",
+   "where": "REQ-MAG-009, REQ-TWN-006",
+   "quotes": [
+    "1.9 to 3.0; removed by the shim",
+    "permeable-bar nominal spread reported"
+   ],
+   "note": ""
+  },
+  {
+   "report": "VMS",
+   "id": "V7",
+   "asked": "three map-and-place passes, or cubes sorted to 10 % of moment",
+   "disposition": "carried",
+   "where": "REQ-SHM-001",
+   "quotes": [
+    "cube moments known within 10 % or three map passes"
+   ],
+   "note": ""
+  },
+  {
+   "report": "VMS",
+   "id": "V8",
+   "asked": "drift -169 uT/K (aluminium jig) or -192 uT/K (PEEK jig)",
+   "disposition": "carried",
+   "where": "REQ-MAG-010",
+   "quotes": [
+    "-169 per kelvin (aluminium jig)"
+   ],
+   "note": ""
+  },
+  {
+   "report": "VMS",
+   "id": "VMS-01",
+   "asked": "distance: 2.0 m inside the steel can, 3.0 m without, 1.0 m only with a measured factor of 25",
+   "disposition": "carried",
+   "where": "REQ-SYS-007",
+   "quotes": [
+    "VMS-01 (M v05: steel factor 4.1 to 6.2, not 30)"
+   ],
+   "note": "the 1.0 m option is not taken"
+  },
+  {
+   "report": "VMS",
+   "id": "VMS-02",
+   "asked": "shielding factor stated and tested at 10 to 50 uT, 0.1 to 3 Hz; 4 to 6 expected annealed, 2.5 if not",
+   "disposition": "carried",
+   "where": "REQ-SYS-007, T-M13",
+   "quotes": [
+    "2.0 min inside an annealed 1.5 mm steel can whose measured small-signal factor is at least 4.1"
+   ],
+   "note": "carried without the identifier"
+  },
+  {
+   "report": "VMS",
+   "id": "VMS-03",
+   "asked": "mu-metal, if used: inner radius at least 100 mm",
+   "disposition": "carried",
+   "where": "DB list (maser module distance)",
+   "quotes": [
+    "mu-metal only at 100 mm radius or more and after a 3D model"
+   ],
+   "note": "carried without the identifier"
+  },
+  {
+   "report": "VMS",
+   "id": "VMS-04",
+   "asked": "centring of any can on the ring within 2 mm",
+   "disposition": "dropped silently",
+   "where": "-",
+   "quotes": [],
+   "note": "a steel can stays an allowed option (2.0 m); its centring tolerance is not in the basis"
+  },
+  {
+   "report": "VMS",
+   "id": "VMS-05",
+   "asked": "separating force 251 N (XA), 284 N (XC); 204 / 150 / 80 / 40 N at 1 / 2 / 5 / 10 mm; closing work 1.25 J",
+   "disposition": "carried in part",
+   "where": "REQ-MAG-006",
+   "quotes": [
+    "VMS-05 (M v02, two methods within 0.12 %; replaces 219 N of MM-13 and 209 N of SYS), SYS-38"
+   ],
+   "note": "284 N for XC and the force against gap are missing (S21 uses 251 N)"
+  },
+  {
+   "report": "VMS",
+   "id": "VMS-06",
+   "asked": "registration as assembled: 0.3 mrad, 0.05 mm",
+   "disposition": "carried",
+   "where": "REQ-MAG-007",
+   "quotes": [
+    "VMS-06, VMS-07 (M v02: 19 uT per mrad, 64 uT per mm)"
+   ],
+   "note": ""
+  },
+  {
+   "report": "VMS",
+   "id": "VMS-07",
+   "asked": "registration after shimming: 0.05 mrad, 15 um",
+   "disposition": "carried",
+   "where": "REQ-MAG-007",
+   "quotes": [
+    "after shimming stable to 0.05 mrad and 15 um"
+   ],
+   "note": ""
+  },
+  {
+   "report": "VMS",
+   "id": "VMS-08",
+   "asked": "nominal spread with permeable bars 1.9 to 3.0 uT",
+   "disposition": "carried",
+   "where": "REQ-MAG-009",
+   "quotes": [
+    "VMS-08 (M v03; the 0.89 uT of MM holds for rigid bars only)"
+   ],
+   "note": ""
+  },
+  {
+   "report": "VMS",
+   "id": "VMS-09",
+   "asked": "shim cube moments within 10 %, or three map passes",
+   "disposition": "carried",
+   "where": "REQ-SHM-001",
+   "quotes": [
+    "MM-14, VMS-09 (M MM s6, VMS v04)"
+   ],
+   "note": ""
+  },
+  {
+   "report": "VMS",
+   "id": "VMS-10",
+   "asked": "map region +-1.55 mm along B0, +-1.3 mm in the other directions",
+   "disposition": "carried",
+   "where": "REQ-SHM-003",
+   "quotes": [
+    "125 points or more covering +-1.55 mm along B0 and +-1.3 mm in the other two directions"
+   ],
+   "note": ""
+  },
+  {
+   "report": "VMS",
+   "id": "VMS-11",
+   "asked": "magnet drift -169 uT/K (aluminium jig)",
+   "disposition": "carried",
+   "where": "REQ-MAG-010",
+   "quotes": [
+    "VMS-11 (M v02)"
+   ],
+   "note": ""
+  },
+  {
+   "report": "VMS",
+   "id": "VMS-12",
+   "asked": "stray field of the bare ring 0.40 uT at 0.5 m (MM-24 not met)",
+   "disposition": "declined, stated",
+   "where": "10.2",
+   "quotes": [
+    "Requirements MM-24 (stray field of the bare ring, 0.40 uT at 0.5 m, not met and not needed)"
+   ],
+   "note": ""
+  },
+  {
+   "report": "VMS",
+   "id": "VMS-13",
+   "asked": "lock at 1.0 m behind a steel can, if option V2(c) is taken",
+   "disposition": "declined, stated",
+   "where": "10.2",
+   "quotes": [
+    "lock numbers of the 3 m case used (VMS 13)"
+   ],
+   "note": "option not taken"
+  },
+  {
+   "report": "VMS",
+   "id": "VMS-14",
+   "asked": "allowed coil power for a 41 C face: keep 0.47 / 0.78 / 0.93 W",
+   "disposition": "carried",
+   "where": "REQ-RFC-011",
+   "quotes": [
+    "confirmed VMS 18: 0.83 W allowed at 2 W/m/K, 1.02 W on alumina"
+   ],
+   "note": "carried without the identifier"
+  }
+ ],
+ "requirement_rows_in_the_nine_documents": 208,
+ "rows_never_cited_by_identifier": 46,
+ "fate_of_uncited_rows": {
+  "declined in section 5": 1,
+  "carried as a value": 1,
+  "dropped silently": 4,
+  "superseded by REQ-RES-002": 1,
+  "superseded by REQ-RES-011": 1,
+  "superseded by REQ-RES-010": 1,
+  "replaced, unnamed": 4,
+  "superseded by REQ-PMP-002": 1,
+  "superseded by REQ-THM-001": 1,
+  "consistent": 1,
+  "not applicable": 1,
+  "superseded by REQ-RFC-017": 1,
+  "carried as a stricter value": 1,
+  "superseded by REQ-RFC-013": 2,
+  "reported values, not a requirement": 1,
+  "superseded, stated": 9,
+  "superseded by REQ-PLT-010": 2,
+  "carried through SYS-05": 1,
+  "superseded by REQ-SEQ-001": 1,
+  "declined": 1,
+  "superseded by REQ-SEQ-004": 1,
+  "withdrawn, stated": 1,
+  "declined, stated": 4,
+  "carried in part, not cited": 1,
+  "carried without the identifier": 3
+ },
+ "uncited": [
+  {
+   "id": "GM-03",
+   "parameter": "field trim range",
+   "value": "at least +-3 (+-1.8 covers +-50 MHz of cavity error)",
+   "fate": "declined in section 5 (trim range: MM followed)"
+  },
+  {
+   "id": "GM-04a",
+   "parameter": "same, relative",
+   "value": "22 (goal 9.5) at X band; 65 (goal 28) at L band",
+   "fate": "carried as a value (22 ppm in REQ-GMD-003)"
+  },
+  {
+   "id": "GM-04b",
+   "parameter": "uniform gradient equivalent over 3 mm",
+   "value": "at most 12",
+   "fate": "dropped silently (VM V-D8)"
+  },
+  {
+   "id": "GM-05a",
+   "parameter": "tilt x spread of field direction over the diamond",
+   "value": "at most 0.021 (L band: 0.011)",
+   "fate": "dropped silently: no requirement on the spread of the field direction over the diamond; S16 computes tilt per voxel"
+  },
+  {
+   "id": "GM-07",
+   "parameter": "resonator frequency",
+   "value": "9.80, mechanically or thermally settable within +-50 MHz",
+   "fate": "superseded by REQ-RES-002 (+-10 MHz, lapped, no tuner)"
+  },
+  {
+   "id": "GM-12",
+   "parameter": "external coupling, adjustable",
+   "value": "Q_e 700 to 9,000 (beta 1.2 to 15) for 10 to 20 dB over C0 = 2 to 14; oscillator: beta at most C0 - 1",
+   "fate": "superseded by REQ-RES-011 (RES-15 range, VM V-D7)"
+  },
+  {
+   "id": "GM-13",
+   "parameter": "resonator temperature coefficient",
+   "value": "magnitude at most 0.1 at X band; SrTiO3 at L band has +2.8 and needs +-10 mK or active tuning",
+   "fate": "superseded by REQ-RES-010 (0.03 MHz/K)"
+  },
+  {
+   "id": "GM-15",
+   "parameter": "diamond volume in the mode",
+   "value": "at least 6.8 (L band: at least 15, design 18)",
+   "fate": "replaced, unnamed: 6.05 mm3 of mount C against 'at least 6.8 mm3'; the volume is inside Q0 x eta (REQ-RES-004)"
+  },
+  {
+   "id": "GM-19a",
+   "parameter": "intensity at the diamond for GM-19",
+   "value": "0.12; goal 0.37",
+   "fate": "superseded by REQ-PMP-002 (power in the diamond)"
+  },
+  {
+   "id": "GM-20",
+   "parameter": "absorbed pump power",
+   "value": "0.26 per mm3 per 1,000 /s: 1.7 for 6.84 mm3 (L band: 4.5 for 18 mm3)",
+   "fate": "superseded by REQ-THM-001 (1.26 W)"
+  },
+  {
+   "id": "GM-24",
+   "parameter": "thermal resistance diamond to ambient",
+   "value": "at most 15 at X band (25 K rise at 1.7 W); at most 5.5 at L band",
+   "fate": "consistent: 13 + 1.2 K/W is below 15 K/W"
+  },
+  {
+   "id": "GM-25",
+   "parameter": "magnet temperature coefficient to be compensated",
+   "value": "15.2 (X band), 5.2 (L band) for NdFeB",
+   "fate": "not applicable (no NdFeB in the maser magnet)"
+  },
+  {
+   "id": "RX-005",
+   "parameter": "Tank resistance at resonance Q\u00b7\u03c9L seen by the preamplifier",
+   "value": "\u2265 3.4",
+   "fate": "replaced, unnamed: tank resistance 0.49 to 0.77 kohm against 'at least 3.4'; section 5 gives the coil and preamplifier decisions"
+  },
+  {
+   "id": "RX-006",
+   "parameter": "Coil figure of merit B1/\u221aR at 15 mm depth relative to the PCB coil as drawn",
+   "value": "\u2265 1.3 (goal 1.9)",
+   "fate": "superseded by REQ-RFC-017 (VI-010)"
+  },
+  {
+   "id": "RX-007",
+   "parameter": "Coil front face to skin",
+   "value": "\u2264 2",
+   "fate": "carried as a stricter value (1.2 mm, REQ-RFC-002)"
+  },
+  {
+   "id": "RX-009",
+   "parameter": "Receive Q during the first 100 \u00b5s after a pulse",
+   "value": "\u2264 33",
+   "fate": "superseded by REQ-RFC-013"
+  },
+  {
+   "id": "RES-05",
+   "parameter": "reported with RES-04",
+   "value": "V_m 65 (maximum) / 68 (diamond centre); vacuum field 7.75; g0 0.154",
+   "fate": "reported values, not a requirement"
+  },
+  {
+   "id": "MM-03",
+   "parameter": "uniform-gradient equivalent",
+   "value": "at most 17.3 over 2 mm (L band: 8.4 along the 4.1 mm axis)",
+   "fate": "dropped silently with GM-04b (gradient form of the spread limit)"
+  },
+  {
+   "id": "MM-22",
+   "parameter": "distance from the imaging magnet (146 A m^2)",
+   "value": "at least 1.0 m inside the steel can; at least 3.0 m without a can",
+   "fate": "superseded, stated (section 5, steel can)"
+  },
+  {
+   "id": "MM-23",
+   "parameter": "can around the module",
+   "value": "low-carbon steel 1.5 mm; inner radius at least 70 mm (the lock coils reach 68 mm from the bore axis, E), half-length at least 60 mm; about 1.0 kg (E); no mu-metal closer than 60 mm to the axis",
+   "fate": "superseded, stated (section 5, steel can)"
+  },
+  {
+   "id": "IMG-002",
+   "parameter": "Magnet build",
+   "value": "48 cubes 12.7 mm, grade N52, 6 \u00d7 8 \u00d7 1, all magnetised along the 76.2 mm side, parallel to the skin",
+   "fate": "superseded, stated (8 along)"
+  },
+  {
+   "id": "IMG-003",
+   "parameter": "B0 on axis at 5 / 10 / 15 / 20 mm",
+   "value": "98 / 86 / 75 / 64 (\u00b13 %)",
+   "fate": "superseded, stated (field table)"
+  },
+  {
+   "id": "IMG-004",
+   "parameter": "Larmor frequency at 5 / 10 / 15 / 20 mm",
+   "value": "4.18 / 3.68 / 3.19 / 2.73",
+   "fate": "superseded, stated (field table)"
+  },
+  {
+   "id": "IMG-005",
+   "parameter": "Static gradient on axis, 5 to 20 mm",
+   "value": "2.05 to 2.35 (\u2248 100 kHz per mm of depth)",
+   "fate": "superseded, stated (field table)"
+  },
+  {
+   "id": "IMG-010",
+   "parameter": "Stray field 0.5 mT contour from the magnet centre",
+   "value": "\u2264 0.36 (along B0), \u2264 0.29 (other axes)",
+   "fate": "superseded by REQ-PLT-010 (c1)"
+  },
+  {
+   "id": "IMG-015",
+   "parameter": "Tuning range and step",
+   "value": "2.73 to 4.18 MHz, step \u2264 20 kHz, settling \u2264 1 ms",
+   "fate": "replaced, unnamed: tuning step 20 kHz or less; the basis has fixed cards with a trim of +-2 % (d3, X08)"
+  },
+  {
+   "id": "IMG-020",
+   "parameter": "RF average power into the coil",
+   "value": "\u2264 1",
+   "fate": "carried through SYS-05 (REQ-RFC-011)"
+  },
+  {
+   "id": "IMG-021",
+   "parameter": "Q switch: Q reduction after and during each pulse",
+   "value": "\u2265 4",
+   "fate": "superseded by REQ-RFC-013 (VI V5)"
+  },
+  {
+   "id": "IMG-023",
+   "parameter": "Echo spacing at 10 mm",
+   "value": "\u2264 140 with Q switch (\u2264 420 passive)",
+   "fate": "superseded by REQ-SEQ-001 (c1)"
+  },
+  {
+   "id": "IMG-025",
+   "parameter": "Preamplifier noise temperature at the coil",
+   "value": "\u2264 75",
+   "fate": "superseded, stated (section 5, preamplifier noise)"
+  },
+  {
+   "id": "IMG-028",
+   "parameter": "Depth bin and slices per bin",
+   "value": "2 mm; 2 to 5 slices at a pitch of 1.3 slice widths",
+   "fate": "declined with the retuned slices (DB-06)"
+  },
+  {
+   "id": "IMG-035",
+   "parameter": "SNR/\u221as of the window, muscle phantom, one frequency, passive ring-down, at 5 / 10 / 15 / 20 mm (acceptance)",
+   "value": "\u2265 30 / 10.5 / 4.6 / 1.5",
+   "fate": "superseded by REQ-SEQ-004 (section 5)"
+  },
+  {
+   "id": "IMG-036",
+   "parameter": "Same with retuned slices",
+   "value": "\u2265 35 / 15 / 6.6 / 2.9",
+   "fate": "withdrawn, stated (10.2)"
+  },
+  {
+   "id": "SYS-01",
+   "parameter": "Mass of the head including 0.4 m of tether",
+   "value": "\u2264 1.40 (budget 1.30)",
+   "fate": "superseded, stated (head limit 1.60 kg)"
+  },
+  {
+   "id": "SYS-11",
+   "parameter": "0.5 mT distance from the magnet centre, to be marked",
+   "value": "0.36 along B0, 0.29 otherwise",
+   "fate": "superseded by REQ-PLT-010 (c1)"
+  },
+  {
+   "id": "SYS-30",
+   "parameter": "Distance of the maser module from the head, at all times",
+   "value": "\u2265 1.0 inside the steel can; \u2265 3.0 without",
+   "fate": "superseded, stated (section 5, steel can)"
+  },
+  {
+   "id": "VI-002",
+   "parameter": "SNR/\u221as of the window with retuned slices, 6-row plate, derated 0.7, at 5 / 10 / 15 / 20 mm (replaces IMG-036)",
+   "value": "\u2265 32 / 13.6 / 6.0 / 2.3",
+   "fate": "declined, stated"
+  },
+  {
+   "id": "VI-003",
+   "parameter": "Slice tiling inside a 2 mm bin",
+   "value": "2 slices of 0.6 mm at 5 to 15 mm, 4 slices of 0.35 mm at 20 mm; second-nearest order; trains spread evenly over the repetition",
+   "fate": "declined, stated"
+  },
+  {
+   "id": "VI-008",
+   "parameter": "SNR/\u221as of the window, 8-row plate, one frequency, passive ring-down, derated 0.7, at 10 / 15 mm",
+   "value": "\u2265 12.9 / 5.9",
+   "fate": "replaced, unnamed"
+  },
+  {
+   "id": "VM-05",
+   "parameter": "diamond plates as delivered",
+   "value": "thickness 0.5 +-0.1, lateral 3.0 +0.2 / -0 (catalogue); measure each plate and set the rod spacing to it",
+   "fate": "carried in part, not cited"
+  },
+  {
+   "id": "VMS-02",
+   "parameter": "shielding factor of the module can, as specified and as tested (replaces the basis of MM-23)",
+   "value": "stated for a 10 to 50 uT field at 0.1 to 3 Hz; 4 to 6 expected for 1.5 mm annealed low-carbon steel at 70 mm radius; 2.5 if not annealed (permeability 150, E)",
+   "fate": "carried without the identifier"
+  },
+  {
+   "id": "VMS-03",
+   "parameter": "mu-metal, if used around the module",
+   "value": "inner radius at least 100 mm; ring leakage there 0.26 mT mean, 1.3 mT at the end caps",
+   "fate": "carried without the identifier"
+  },
+  {
+   "id": "VMS-04",
+   "parameter": "centring of any can on the ring",
+   "value": "within 2",
+   "fate": "dropped silently"
+  },
+  {
+   "id": "VMS-12",
+   "parameter": "stray field of the bare ring at 0.5 m (replaces the basis of MM-24)",
+   "value": "0.40 (XA), 0.36 (XC)",
+   "fate": "declined, stated (through MM-24)"
+  },
+  {
+   "id": "VMS-13",
+   "parameter": "lock at 1.0 m behind a steel can, if option V2(c) is taken",
+   "value": "unity gain at least 10 Hz, discriminator at most 0.1 uT/rtHz, feed-forward from the outside monitor",
+   "fate": "declined, stated (cited as claim 13)"
+  },
+  {
+   "id": "VMS-14",
+   "parameter": "allowed average coil power for a 41 C face (check of SYS-05)",
+   "value": "0.45 (plastic), 0.83 (2 W/m/K), 1.02 (alumina) by direct solve; keep the memo's 0.47 / 0.78 / 0.93",
+   "fate": "carried without the identifier"
+  }
+ ]
+}

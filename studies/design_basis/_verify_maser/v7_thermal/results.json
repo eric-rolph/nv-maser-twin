@@ -1,0 +1,145 @@
+{
+ "script": "studies/design_basis/_verify_maser/v7_thermal/run.py",
+ "power_W": 1.7199000000000002,
+ "diamond_volume_mm3": 6.615,
+ "cases": {
+  "stepped sapphire rods, 10 um adhesive (h_c 3e4)": {
+   "K_per_W": 13.177280898831057,
+   "diamond_rise_K": 22.66360541789954,
+   "ring_rise_K": 6.071984456119062,
+   "rod_mean_rise_K": 3.6545031277464943,
+   "memo_K_per_W": 13.2,
+   "ratio_to_memo": 0.9982788559720498
+  },
+  "thin bond (h_c 1e5)": {
+   "K_per_W": 9.515168696012232,
+   "diamond_rise_K": 16.36513864027144,
+   "ring_rise_K": 5.8512411331170275,
+   "rod_mean_rise_K": 3.6570473975429385,
+   "memo_K_per_W": 9.5,
+   "ratio_to_memo": 1.001596704843393
+  },
+  "ideal contact (h_c 1e6)": {
+   "K_per_W": 8.026649104023345,
+   "diamond_rise_K": 13.805033794009754,
+   "ring_rise_K": 5.773949906501559,
+   "rod_mean_rise_K": 3.6578449304117227,
+   "memo_K_per_W": 8.0,
+   "ratio_to_memo": 1.0033311380029182
+  },
+  "dry pressed (h_c 5e3)": {
+   "K_per_W": 38.04764080121873,
+   "diamond_rise_K": 65.43813741401611,
+   "ring_rise_K": 7.604546540834637,
+   "rod_mean_rise_K": 3.6365633899892433,
+   "memo_K_per_W": 38.0,
+   "ratio_to_memo": 1.0012537052952297
+  },
+  "helium in the can": {
+   "K_per_W": 12.569110265462339,
+   "diamond_rise_K": 21.617612745568678,
+   "ring_rise_K": 7.669427210744538,
+   "rod_mean_rise_K": 3.4758181528198646,
+   "memo_K_per_W": 12.6,
+   "ratio_to_memo": 0.9975484337668523
+  },
+  "straight sapphire rods, 10 um adhesive": {
+   "K_per_W": 19.319744726243176,
+   "diamond_rise_K": 33.22802895466564,
+   "ring_rise_K": 10.758512103441678,
+   "rod_mean_rise_K": 9.112545339131216,
+   "memo_K_per_W": 19.3,
+   "ratio_to_memo": 1.0010230428105271
+  },
+  "polycrystalline diamond rods (k 1500), straight, 10 um": {
+   "K_per_W": 6.98842669679039,
+   "diamond_rise_K": 12.019395075809793,
+   "ring_rise_K": 1.8798178727139703,
+   "rod_mean_rise_K": 2.534704791309875,
+   "memo_K_per_W": 7.0,
+   "ratio_to_memo": 0.9983466709700558
+  },
+  "polycrystalline diamond rods, straight, thin bond": {
+   "K_per_W": 3.3271388046287513,
+   "diamond_rise_K": 5.72234603008099,
+   "ring_rise_K": 1.5727792431565097,
+   "rod_mean_rise_K": 2.537857152460983,
+   "memo_K_per_W": 3.3,
+   "ratio_to_memo": 1.0082238801905308
+  },
+  "no rods, still air": {
+   "K_per_W": 954.2965065058304,
+   "diamond_rise_K": 1641.2945615393778,
+   "ring_rise_K": 228.18147283305353,
+   "rod_mean_rise_K": NaN,
+   "memo_K_per_W": 947.0,
+   "ratio_to_memo": 1.0077048643144988
+  },
+  "no rods, still helium": {
+   "K_per_W": 211.23206638624413,
+   "diamond_rise_K": 363.29803097770133,
+   "ring_rise_K": 113.30362600479529,
+   "rod_mean_rise_K": NaN,
+   "memo_K_per_W": 210.0,
+   "ratio_to_memo": 1.0058669827916387
+  },
+  "stepped rods, 10 um adhesive of 0.2 W/m/K (h_c 2e4)": {
+   "K_per_W": 15.755466534859787,
+   "diamond_rise_K": 27.09782689330535,
+   "ring_rise_K": 6.230098826514909,
+   "rod_mean_rise_K": 3.652658515204696,
+   "memo_K_per_W": null
+  },
+  "stepped rods, h_c 3e4, seat face through 50 um of filled epoxy (h 2e4)": {
+   "K_per_W": 13.646975512208392,
+   "diamond_rise_K": 23.471433183447218,
+   "ring_rise_K": 6.707846863226385,
+   "rod_mean_rise_K": 4.538923846065228,
+   "memo_K_per_W": null
+  },
+  "stepped rods, h_c 3e4, seat face dry (h 2e3)": {
+   "K_per_W": 14.04319241810144,
+   "diamond_rise_K": 24.152886639892667,
+   "ring_rise_K": 7.244304053242238,
+   "rod_mean_rise_K": 5.261291520035832,
+   "memo_K_per_W": null
+  }
+ },
+ "mesh_check_baseline_K_per_W": {
+  "0.04": 13.166025596311318,
+  "0.02": 13.177280898831057,
+  "0.01": 13.182252203345882
+ },
+ "hand_network_baseline": {
+  "bond_K_per_W": 10.582010582010579,
+  "narrow_rod": 6.111481434516928,
+  "wide_rod_to_plate": 5.089933304291245,
+  "fin_in_counterbore_upper_bound": 4.232897409593646,
+  "one_side_upper_bound": 26.016322730412398,
+  "two_sides_upper_bound_K_per_W": 13.008161365206199
+ },
+ "budget_to_ambient": {
+  "stepped sapphire rods, 10 um adhesive (h_c 3e4)": {
+   "total_K_per_W": 18.177280898831057,
+   "diamond_rise_K_at_full_pump": 31.26310541789954,
+   "diamond_K_if_sink_at_295K": 326.2631054178995,
+   "meets_GM-24_15_K_per_W": false,
+   "meets_GM-23_320_K": false
+  },
+  "thin bond (h_c 1e5)": {
+   "total_K_per_W": 14.515168696012232,
+   "diamond_rise_K_at_full_pump": 24.964638640271442,
+   "diamond_K_if_sink_at_295K": 319.96463864027146,
+   "meets_GM-24_15_K_per_W": true,
+   "meets_GM-23_320_K": true
+  },
+  "stepped rods, 10 um adhesive of 0.2 W/m/K (h_c 2e4)": {
+   "total_K_per_W": 20.755466534859785,
+   "diamond_rise_K_at_full_pump": 35.69732689330535,
+   "diamond_K_if_sink_at_295K": 330.69732689330533,
+   "meets_GM-24_15_K_per_W": false,
+   "meets_GM-23_320_K": false
+  }
+ },
+ "runtime_s": 10.085894584655762
+}

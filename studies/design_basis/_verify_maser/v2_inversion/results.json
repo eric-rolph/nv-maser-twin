@@ -1,0 +1,320 @@
+{
+ "script": "studies/design_basis/_verify_maser/v2_inversion/run.py",
+ "T1_ms": {
+  "295": 5.707172065889372,
+  "310": 4.78145446182028,
+  "320": 4.2736067830961515,
+  "330": 3.834970684061494,
+  "350": 3.1202656892831264,
+  "400": 1.9512251289685387,
+  "430": 1.506545090981123
+ },
+ "A_inversion_295K": {
+  "Zollitsch-Breeze": {
+   "1/T1 = 3 Omega": {
+    "inversion_at_1000_per_s_rate_matrix": 0.36575845848756394,
+    "closed_form": 0.36580084445492866,
+    "rel_diff": -0.0001158717045278701,
+    "w_for_0.3_per_s": 653.3854698672834,
+    "w_for_0.5_per_s": 2856.8508150658013
+   },
+   "Omega = 1/(2 T1)": {
+    "inversion_at_1000_per_s_rate_matrix": 0.3031201631924363,
+    "closed_form": 0.3031570188849959,
+    "rel_diff": -0.00012157294822057185,
+    "w_for_0.3_per_s": 980.1534354914968,
+    "w_for_0.5_per_s": 4288.491697606676
+   },
+   "e_plus": 0.18631152125279643,
+   "e_minus": 0.031221770551038835,
+   "saturated_inversion_(e+-e-)/(e++2e-)": 0.6234636965116572,
+   "inversion_gdq_0_vs_2Omega": [
+    0.3657584584875638,
+    0.3657584584875639
+   ]
+  },
+  "Tetienne": {
+   "1/T1 = 3 Omega": {
+    "inversion_at_1000_per_s_rate_matrix": 0.3522612584478503,
+    "closed_form": 0.35230190223533325,
+    "rel_diff": -0.00011536635829978437,
+    "w_for_0.3_per_s": 705.9531957715486,
+    "w_for_0.5_per_s": 3409.907239132165
+   },
+   "Omega = 1/(2 T1)": {
+    "inversion_at_1000_per_s_rate_matrix": 0.2913257717862109,
+    "closed_form": 0.2913609735145868,
+    "rel_diff": -0.00012081826866261469,
+    "w_for_0.3_per_s": 1059.018735478301,
+    "w_for_0.5_per_s": 5119.992036186306
+   },
+   "e_plus": 0.1795920893387611,
+   "e_minus": 0.03202607845750588,
+   "saturated_inversion_(e+-e-)/(e++2e-)": 0.605661792347662,
+   "inversion_gdq_0_vs_2Omega": [
+    0.35226125844785006,
+    0.35226125844784995
+   ]
+  },
+  "Robledo": {
+   "1/T1 = 3 Omega": {
+    "inversion_at_1000_per_s_rate_matrix": 0.49007201342814966,
+    "closed_form": 0.4901015915428363,
+    "rel_diff": -6.035098680967632e-05,
+    "w_for_0.3_per_s": 340.60604569576253,
+    "w_for_0.5_per_s": 1064.5957296288411
+   },
+   "Omega = 1/(2 T1)": {
+    "inversion_at_1000_per_s_rate_matrix": 0.4211494677996122,
+    "closed_form": 0.42117616371404415,
+    "rel_diff": -6.33842005599572e-05,
+    "w_for_0.3_per_s": 510.9192341758344,
+    "w_for_0.5_per_s": 1597.0560117062485
+   },
+   "e_plus": 0.29495759084896117,
+   "e_minus": 0.0325843952604516,
+   "saturated_inversion_(e+-e-)/(e++2e-)": 0.7285586648511643,
+   "inversion_gdq_0_vs_2Omega": [
+    0.49007201342814966,
+    0.49007201342814943
+   ]
+  },
+  "Gupta": {
+   "1/T1 = 3 Omega": {
+    "inversion_at_1000_per_s_rate_matrix": 0.6195653289796944,
+    "closed_form": 0.6195938456980572,
+    "rel_diff": -4.6024857349391546e-05,
+    "w_for_0.3_per_s": 211.10584056248868,
+    "w_for_0.5_per_s": 543.7928590171437
+   },
+   "Omega = 1/(2 T1)": {
+    "inversion_at_1000_per_s_rate_matrix": 0.5422714027675787,
+    "closed_form": 0.5422979774981953,
+    "rel_diff": -4.9003927212187826e-05,
+    "w_for_0.3_per_s": 316.66174353571233,
+    "w_for_0.5_per_s": 815.7158364873566
+   },
+   "e_plus": 0.4003692140627121,
+   "e_minus": 0.019533351326700605,
+   "saturated_inversion_(e+-e-)/(e++2e-)": 0.8666470997227136,
+   "inversion_gdq_0_vs_2Omega": [
+    0.6195653289796941,
+    0.6195653289796944
+   ]
+  }
+ },
+ "B_design_values_320K_1000_per_s": {
+  "central (Robledo, 1/T1 = 3 Omega)": 0.44161592979768005,
+  "conservative (Zollitsch-Breeze, Omega = 1/(2 T1))": 0.25859211135753296,
+  "memo": [
+   0.44,
+   0.26
+  ]
+ },
+ "B_inversion_vs_temperature_central_1000_per_s": {
+  "295": 0.4901015915428363,
+  "320": 0.44161592979768005,
+  "350": 0.3854960390748401,
+  "400": 0.300671220539752
+ },
+ "B_D5_formulas_check": {
+  "conservative: 0.623/(1 + 1/(0.166 w T1)) at 295 K, 1000 /s": 0.30308471856811026,
+  "rate matrix, same case": 0.3031201631924363,
+  "central: 0.729 w/(w + 2.78/T1) at 295 K, 1000 /s": 0.4902137489064056,
+  "rate matrix, same case (Robledo)": 0.49007201342814966
+ },
+ "C_lineshape": {
+  "lorentzian_FWHM_MHz_for_T2star_0.5us": 0.6366197723675814,
+  "hyperfine_fraction_vs_width": {
+   "0.32": {
+    "hyperfine_fraction": 0.3370392889197718,
+    "norm_in_window": 0.9926086502835607
+   },
+   "0.64": {
+    "hyperfine_fraction": 0.34791399686743557,
+    "norm_in_window": 0.9852193886841868
+   },
+   "2.0": {
+    "hyperfine_fraction": 0.45281621143690104,
+    "norm_in_window": 0.9538865950364741
+   },
+   "8.0": {
+    "hyperfine_fraction": 0.8516459665558773,
+    "norm_in_window": 0.8203620284158828
+   }
+  },
+  "memo_hyperfine_fraction": {
+   "0.32": 0.337,
+   "0.64": 0.348,
+   "2.0": 0.45,
+   "8.0": 0.85
+  },
+  "M_DNV_B14_vs_sigmaB_uT": {
+   "0.0": {
+    "T2star_eff_us": 0.17388185499301634,
+    "M_ppm_us_at_2.3ppm": 0.39992826648393753
+   },
+   "10.0": {
+    "T2star_eff_us": 0.12338333699283631,
+    "M_ppm_us_at_2.3ppm": 0.2837816750835235
+   },
+   "25.0": {
+    "T2star_eff_us": 0.08029949996553874,
+    "M_ppm_us_at_2.3ppm": 0.18468884992073908
+   },
+   "119.0": {
+    "T2star_eff_us": 0.04910000607371678,
+    "M_ppm_us_at_2.3ppm": 0.11293001396954858
+   }
+  },
+  "memo_M": {
+   "0": 0.4,
+   "10": 0.28,
+   "25": 0.18,
+   "119": 0.11
+  },
+  "sigmaB_uT_for_loss_gaussian": {
+   "10%": 4.2869626970649275,
+   "30%": 10.34203270549958,
+   "50%": 20.929797888098644
+  },
+  "memo_sigmaB_uT_for_loss": {
+   "10%": 4.3,
+   "30%": 10.3,
+   "50%": 20.9
+  },
+  "loss_at_10uT_rms_boxcar_instead_of_gaussian": 0.3346957224694491,
+  "loss_at_10uT_rms_gaussian": 0.2904185603621966,
+  "gradient_mT_per_m_for_10.34uT_rms_over_3mm": 11.93960356684146,
+  "peak_ratio_gaussian_FID_over_lorentzian_same_T2star": 0.8862269254527579
+ },
+ "D_pump_attenuation": {
+  "Day 2024: 2.0 mm, 4 ppm absorbers, 1.61 W on 1.8 x 1.9 mm, T1 6.7 ms, one side": {
+   "optical_depth": 4.3648,
+   "absorption_length_mm": 0.4582111436950147,
+   "w_mean_per_s": 864.1025298184818,
+   "w_min_per_s": 48.608975915894575,
+   "w_max_per_s": 3818.1336292656615,
+   "inversion_mean": 0.3694314472247327,
+   "inversion_at_mean_rate": 0.49239296464847676,
+   "absorbed_fraction": 0.9872828016394052,
+   "front_to_back_or_face_to_middle": 78.54791337040236
+  },
+  "memo value for Day": {
+   "inversion_depth_averaged": 0.37,
+   "measured": 0.4
+  },
+  "mount C, 1.10 mm path, two-sided, 1.72 W incident on a 2.5 mm beam, 3.8 ppm absorbers, 320 K": {
+   "optical_depth": 2.2868278399999995,
+   "absorption_length_mm": 0.4823275196789629,
+   "w_mean_per_s": 1117.0916911101426,
+   "w_min_per_s": 906.2927692973051,
+   "w_max_per_s": 1565.7949695073469,
+   "inversion_mean": 0.45758245152213023,
+   "inversion_at_mean_rate": 0.46063205917674266,
+   "absorbed_fraction": 0.8984117946854119,
+   "front_to_back_or_face_to_middle": 1.727692223255171
+  },
+  "mount C, 1.10 mm path, two-sided, 3.0 W incident on a 2.5 mm beam, 3.8 ppm absorbers, 320 K": {
+   "optical_depth": 2.2868278399999995,
+   "absorption_length_mm": 0.4823275196789629,
+   "w_mean_per_s": 1948.4157403083882,
+   "w_min_per_s": 1580.7432022627415,
+   "w_max_per_s": 2731.0377375128146,
+   "inversion_mean": 0.5434585681339286,
+   "inversion_at_mean_rate": 0.5463591883963952,
+   "absorbed_fraction": 0.8984117946854119,
+   "front_to_back_or_face_to_middle": 1.7276922232551712
+  },
+  "mount A, 2.10 mm path, two-sided, 1.72 W incident on a 2.5 mm beam, 3.8 ppm absorbers, 320 K": {
+   "optical_depth": 4.3538879999999995,
+   "absorption_length_mm": 0.4823275196789629,
+   "w_mean_per_s": 644.688270355043,
+   "w_min_per_s": 322.4127077658862,
+   "w_max_per_s": 1439.2443063154112,
+   "inversion_mean": 0.34311975351441926,
+   "inversion_at_mean_rate": 0.3628530987022018,
+   "absorbed_fraction": 0.9871432716799391,
+   "front_to_back_or_face_to_middle": 4.463981324707868
+  },
+  "mount A, 2.10 mm path, two-sided, 3.0 W incident on a 2.5 mm beam, 3.8 ppm absorbers, 320 K": {
+   "optical_depth": 4.3538879999999995,
+   "absorption_length_mm": 0.4823275196789629,
+   "w_mean_per_s": 1124.456285502982,
+   "w_min_per_s": 562.3477461032899,
+   "w_max_per_s": 2510.3098365966475,
+   "inversion_mean": 0.43835673755675386,
+   "inversion_at_mean_rate": 0.461744198042007,
+   "absorbed_fraction": 0.9871432716799391,
+   "front_to_back_or_face_to_middle": 4.463981324707868
+  }
+ },
+ "E_pump_and_drift": {
+  "intensity_W_per_mm2_for_1000_per_s_520nm": 0.12322865118789879,
+  "intensity_W_per_mm2_for_1000_per_s_532nm": 0.12044905755208152,
+  "absorbed_W_per_mm3_per_1000_per_s_3.8ppm_520nm": 0.2554874979348468,
+  "absorption_length_mm_3.8ppm": 0.48232751967896287,
+  "absorbed_W_6.84mm3": 1.7475344858743522,
+  "memo": {
+   "intensity": 0.12,
+   "absorbed_per_mm3": 0.26,
+   "absorption_length_mm": 0.48,
+   "absorbed_6.84mm3_W": 1.7
+  },
+  "note": "cross-section 3.1e-17 cm2 is the Wee 2007 value quoted by Breeze 2018; other measurements are up to 3 times larger, which would shorten the absorption length and lower the intensity needed in proportion",
+  "line_drift_MHz_per_K_NdFeB_-0.12pct": {
+   "154.86 mT": 5.2079417999999995,
+   "452.10 mT": 15.204123
+  },
+  "field_for_0.1_FWHM_uT": 2.2716138175471237,
+  "mK_of_magnet_for_0.1_FWHM": {
+   "154.86 mT": 12.224018562718603,
+   "452.10 mT": 4.187152211065258
+  },
+  "if_cross_section_x3": {
+   "absorption_length_mm": 0.16077583989298763,
+   "pump_ratio_mount_C": 15.467084281308797,
+   "path_for_ratio_2_mm": 0.42347002396358,
+   "plate_thickness_for_ratio_2_mm": 0.19193078242550235,
+   "intensity_W_per_mm2_for_1000_per_s": 0.04107621706263293
+  }
+ },
+ "F_excited_state_crossing_classical_mixing": {
+  "40.0 mT": {
+   "0.0": 0.49007201342814966,
+   "0.5": 0.4881406555416203,
+   "1.0": 0.48247119644451847,
+   "2.0": 0.46151135179511416
+  },
+  "49.955 mT": {
+   "0.0": 0.49007201342814966,
+   "0.5": 0.2520590934373726,
+   "1.0": 0.16242418178010454,
+   "2.0": 0.12831670001164275
+  },
+  "60.0 mT": {
+   "0.0": 0.4900720134281493,
+   "0.5": 0.48438777840702096,
+   "1.0": 0.4682566094204883,
+   "2.0": 0.41498147577378397
+  },
+  "154.86 mT": {
+   "0.0": 0.4900720134281489,
+   "0.5": 0.4887597385758661,
+   "1.0": 0.48486592051513333,
+   "2.0": 0.4699077844192099
+  },
+  "452.1 mT": {
+   "0.0": 0.4900720134281489,
+   "0.5": 0.48960031933923764,
+   "1.0": 0.488190317391484,
+   "2.0": 0.48262543058285634
+  },
+  "memo_49.96mT_Lindblad": {
+   "0.0": 0.49,
+   "0.5": 0.32,
+   "1.0": 0.2
+  },
+  "note": "sign: below 102.41 mT the (-1)-like level is above the 0-like level, so a positive value means absorption"
+ }
+}

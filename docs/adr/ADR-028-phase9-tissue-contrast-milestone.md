@@ -1,8 +1,10 @@
 # ADR-028: Phase-9 Tissue-Contrast Milestone Validator
 
-**Status**: Accepted  
+**Status**: Superseded (2026-12-29); the milestone validator is retired  
 **Date**: 2025-07  
 **Session**: SS24
+
+> **Status note, 2026-12-29:** Superseded by [ADR-035](ADR-035-design-basis-rebaseline.md) and the design basis ([DESIGN_BASIS.md](../design-basis/DESIGN_BASIS.md)). The validator is deleted with its tests (audit of 2026-12-28, MRI and signal chain, finding 4; coherence between the two repositories, finding 8). Contrast between free fluid and muscle is now the ratio of the decay times of the echo train at each depth station (REQ-SEQ-008), which `src/nv_maser/imaging/head.py` reports in the table of the head; its bench test is T-V17 and its simulation item S08. The text below is kept as the record of the decision of 2025-07; it does not describe code that exists.
 
 ---
 

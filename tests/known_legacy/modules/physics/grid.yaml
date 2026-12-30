@@ -1,0 +1,7 @@
+kind: module
+target: src/nv_maser/physics/grid.py
+package: twin-control-shell
+wave: 11
+disposition: replace
+note: >-
+  Replaced by control/plant.py on the XA field map with eight coil modes.

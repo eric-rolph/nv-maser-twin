@@ -1,0 +1,84 @@
+{
+ "script": "studies/design_basis/_verify_basis_document/d7_wall_margin/run.py",
+ "magpylib": "6.3.0",
+ "grid_mm": 0.25,
+ "block_half_sizes_mm": [
+  50.975,
+  50.975,
+  6.35
+ ],
+ "validation": {
+  "b0_on_axis_mT_own": [
+   68.969,
+   63.332,
+   57.338,
+   51.342
+  ],
+  "b0_on_axis_mT_c1": [
+   68.969,
+   63.332,
+   57.338,
+   51.342
+  ],
+  "worst_rel_diff": 9.547918011776346e-15
+ },
+ "walls": {
+  "Br_1.42_T": {
+   "largest_field_mT_with_walls_5p0_and_2p6": {
+    "pole_end": 392.3,
+    "side": 348.5,
+    "back": 393.0
+   },
+   "wall_for_400_mT_mm": {
+    "pole_end": 4.828,
+    "side": 2.039,
+    "back": 2.505
+   }
+  },
+  "Br_1.45_T": {
+   "largest_field_mT_with_walls_5p0_and_2p6": {
+    "pole_end": 400.6,
+    "side": 355.9,
+    "back": 401.3
+   },
+   "wall_for_400_mT_mm": {
+    "pole_end": 5.013,
+    "side": 2.12,
+    "back": 2.617
+   }
+  },
+  "Br_1.48_T": {
+   "largest_field_mT_with_walls_5p0_and_2p6": {
+    "pole_end": 408.9,
+    "side": 363.3,
+    "back": 409.6
+   },
+   "wall_for_400_mT_mm": {
+    "pole_end": 5.195,
+    "side": 2.2,
+    "back": 2.73
+   }
+  }
+ },
+ "c1": {
+  "pole_end_mm": 4.988,
+  "back_mm": 2.592,
+  "note": "c1 measures the pole-end wall from the pitch envelope (cube face + 0.025 mm) and searches a rectangle on the pole-end plane and on the back plane"
+ },
+ "location_of_the_maximum_on_the_back_face_mm": [
+  50.98,
+  5.76,
+  -8.95
+ ],
+ "location_of_the_maximum_on_the_side_face_mm": [
+  50.98,
+  53.58,
+  0.0
+ ],
+ "remanence_T_at_which_the_stated_walls_give_400_mT": {
+  "pole_end": 1.4478,
+  "side": 1.6297,
+  "back": 1.4454
+ },
+ "runtime_s": 55.5
+}

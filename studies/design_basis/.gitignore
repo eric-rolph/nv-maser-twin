@@ -1,0 +1,8 @@
+# Figures cited by the design-basis memos are evidence: keep them
+# (the repository ignores *.png everywhere else).
+!*.png
+# Caches that the study scripts rebuild on demand
+out/
+__pycache__/
+# The verifiers' re-run copies keep their numbers, not a second set of figures
+_verify_*/rerun/**/*.png

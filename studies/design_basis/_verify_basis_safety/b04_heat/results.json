@@ -1,0 +1,1181 @@
+{
+ "script": "studies/design_basis/_verify_basis_safety/b04_heat/run.py",
+ "model": "axisymmetric finite volumes; tissue k 0.5 W/m/K, perfusion 2,700 W/m3/K to 37 C; free skin 8 W/m2/K and housing 9 W/m2/K to the room; coil power shared by turn length; 0.6 W in the front-end board and 0.1 W in the gradient board unless stated",
+ "R_replica_of_the_memo_geometry": {
+  "idle on skin": {
+   "face_max_C": 35.609652259040736,
+   "memo_C": 35.6,
+   "difference_K": 0.009652259040734634,
+   "magnet_mean_C": 33.9585361334546
+  },
+  "electronics only": {
+   "face_max_C": 36.7468734890179,
+   "memo_C": 36.7,
+   "difference_K": 0.046873489017897896,
+   "magnet_mean_C": 36.32123826459136
+  },
+  "coil 0.25 W, plastic": {
+   "face_max_C": 38.981372986942425,
+   "memo_C": 39.0,
+   "difference_K": -0.01862701305757497,
+   "magnet_mean_C": 36.9747452151729
+  },
+  "coil 1 W, plastic": {
+   "face_max_C": 45.76008347824839,
+   "memo_C": 45.7,
+   "difference_K": 0.06008347824838722,
+   "magnet_mean_C": 38.935266066917464
+  },
+  "coil 1 W, cast 1": {
+   "face_max_C": 42.454979187442106,
+   "memo_C": 42.4,
+   "difference_K": 0.0549791874421075,
+   "magnet_mean_C": 39.762096015932784
+  },
+  "coil 1 W, cast 2": {
+   "face_max_C": 41.75475055154231,
+   "memo_C": 41.7,
+   "difference_K": 0.05475055154230546,
+   "magnet_mean_C": 39.921267219696624
+  },
+  "coil 1 W, cast 3": {
+   "face_max_C": 41.48491954246825,
+   "memo_C": 41.4,
+   "difference_K": 0.08491954246824918,
+   "magnet_mean_C": 39.97913947176835
+  },
+  "coil 1 W, cast 5": {
+   "face_max_C": 41.24201531678754,
+   "memo_C": 41.2,
+   "difference_K": 0.04201531678753412,
+   "magnet_mean_C": 40.028362142649264
+  },
+  "coil 1 W, alumina": {
+   "face_max_C": 40.85022313086657,
+   "memo_C": 40.8,
+   "difference_K": 0.05022313086656993,
+   "magnet_mean_C": 40.09821379349291
+  },
+  "coil 1 W, plastic, poorly perfused (k 0.3, 1,000 W/m3/K)": {
+   "face_max_C": 49.61765690173139,
+   "memo_C": 49.5,
+   "difference_K": 0.11765690173138665,
+   "magnet_mean_C": 39.99439410101293
+  },
+  "coil 1 W, plastic, room 30 C": {
+   "face_max_C": 46.363666931204556,
+   "memo_C": 46.3,
+   "difference_K": 0.06366693120455835,
+   "magnet_mean_C": 40.20254267798809
+  },
+  "free air, coil 1 W, plastic": {
+   "face_max_C": 49.41023733651509,
+   "memo_C": 49.3,
+   "difference_K": 0.11023733651509104,
+   "magnet_mean_C": 36.04795257172679
+  },
+  "free air, coil 1 W, alumina": {
+   "face_max_C": 37.97786450624276,
+   "memo_C": 37.9,
+   "difference_K": 0.07786450624276142,
+   "magnet_mean_C": 36.95508751719294
+  }
+ },
+ "cells": 22575,
+ "R_grid_check": {
+  "memo, plastic, coil 1 W": {
+   "face_max_C": 45.76008347824839,
+   "face_max_C_spacing_halved": 45.74694725455955,
+   "cells": [
+    22575,
+    88922
+   ]
+  },
+  "basis, cast 2, coil 1 W": {
+   "face_max_C": 41.855376983905586,
+   "face_max_C_spacing_halved": 41.84355208698061,
+   "cells": [
+    24156,
+    95368
+   ]
+  }
+ },
+ "B_basis_head": {
+  "steady_face_C_at_1W": {
+   "memo, plastic": 45.76008347824839,
+   "basis, plastic": 45.88038044533661,
+   "memo, cast 1": 42.454979187442106,
+   "basis, cast 1": 42.564871193069365,
+   "memo, cast 2": 41.75475055154231,
+   "basis, cast 2": 41.855376983905586,
+   "memo, cast 3": 41.48491954246825,
+   "basis, cast 3": 41.579465551501926,
+   "memo, cast 5": 41.24201531678754,
+   "basis, cast 5": 41.328831072577536,
+   "memo, alumina": 40.85022313086657,
+   "basis, alumina": 40.92386334877935
+  },
+  "allowed_coil_power_W": {
+   "memo, plastic": {
+    "39 C": 0.2520609856550819,
+    "40 C": 0.36270597466695254,
+    "41 C": 0.4733509636788232,
+    "43 C": 0.6946298791231493
+   },
+   "basis, plastic": {
+    "39 C": 0.229111403562871,
+    "40 C": 0.3411562547359859,
+    "41 C": 0.45320110590910073,
+    "43 C": 0.6772852764797187
+   },
+   "memo, cast 1": {
+    "39 C": 0.4044746694862074,
+    "40 C": 0.5768419395057671,
+    "41 C": 0.7492092095253269,
+    "43 C": 1.0939437495644464
+   },
+   "basis, cast 1": {
+    "39 C": 0.36472685734819005,
+    "40 C": 0.5429305309863497,
+    "41 C": 0.7211342046245094,
+    "43 C": 1.0775415519008287
+   },
+   "memo, cast 2": {
+    "39 C": 0.4614966426811299,
+    "40 C": 0.656983011216637,
+    "41 C": 0.8524667344491779,
+    "43 C": 1.2434124985810295
+   },
+   "basis, cast 2": {
+    "39 C": 0.4177291635153092,
+    "40 C": 0.6216499907008882,
+    "41 C": 0.8255708178864672,
+    "43 C": 1.2334061815402706
+   },
+   "memo, cast 3": {
+    "39 C": 0.4878454139179038,
+    "40 C": 0.693950512022359,
+    "41 C": 0.9000556101268142,
+    "43 C": 1.3122658063357246
+   },
+   "basis, cast 3": {
+    "39 C": 0.44284023880421913,
+    "40 C": 0.6588383787566475,
+    "41 C": 0.874836518709076,
+    "43 C": 1.3068327986139328
+   },
+   "memo, cast 5": {
+    "39 C": 0.5142006206821289,
+    "40 C": 0.7308914932500292,
+    "41 C": 0.9475623370895544,
+    "43 C": 1.3809040247686046
+   },
+   "basis, cast 5": {
+    "39 C": 0.4684574919511609,
+    "40 C": 0.6967125088523242,
+    "41 C": 0.9249488117251856,
+    "43 C": 1.3814214174709085
+   },
+   "memo, alumina": {
+    "39 C": 0.563647583462219,
+    "40 C": 0.7994877707141432,
+    "41 C": 1.035322602779333,
+    "43 C": 1.5069922669097127
+   },
+   "basis, alumina": {
+    "39 C": 0.5173124774160051,
+    "40 C": 0.7682075204056145,
+    "41 C": 1.0191022873650792,
+    "43 C": 1.5208918212840086
+   }
+  },
+  "face_at_the_protocol_powers_cast_2_C": {
+   "0.05 W": 37.198036106121016,
+   "0.15 W": 37.68718921672874,
+   "0.42 W": 39.01113587325056,
+   "0.7 W": 40.38421778873919,
+   "0.75 W": 40.62941098793358,
+   "1.0 W": 41.855376983905586
+  },
+  "sensitivity_cast_2": {
+   "baseline (uniform muscle-like tissue, room 25 C)": {
+    "face_at_0_W_C": 36.96611079739881,
+    "face_at_1_W_C": 41.855376983905586,
+    "allowed_coil_power_W": {
+     "39 C": 0.4177291635153092,
+     "40 C": 0.6216499907008882,
+     "41 C": 0.8255708178864672,
+     "43 C": 1.2334061815402706
+    }
+   },
+   "poorly perfused tissue, k 0.3, 1,000 W/m3/K": {
+    "face_at_0_W_C": 36.6042871332855,
+    "face_at_1_W_C": 43.58765669400448,
+    "allowed_coil_power_W": {
+     "39 C": 0.3448324857405146,
+     "40 C": 0.4876500465862998,
+     "41 C": 0.630464322504346,
+     "43 C": 0.9160784678056579
+    }
+   },
+   "skin 2 mm, fat 5 mm, muscle": {
+    "face_at_0_W_C": 37.00343434301222,
+    "face_at_1_W_C": 42.255155636840165,
+    "allowed_coil_power_W": {
+     "39 C": 0.3819191481467414,
+     "40 C": 0.5717966596420874,
+     "41 C": 0.7616741711374333,
+     "43 C": 1.1414291941281252
+    }
+   },
+   "skin 2 mm, fat 15 mm, muscle": {
+    "face_at_0_W_C": 36.98499894405625,
+    "face_at_1_W_C": 42.47244691975609,
+    "allowed_coil_power_W": {
+     "39 C": 0.3689444045080726,
+     "40 C": 0.5506766555906187,
+     "41 C": 0.7324089066731649,
+     "43 C": 1.0958734088382573
+    }
+   },
+   "bone 5 mm under 3 mm of skin (shin, forehead)": {
+    "face_at_0_W_C": 37.01093611138625,
+    "face_at_1_W_C": 41.94047191942869,
+    "allowed_coil_power_W": {
+     "39 C": 0.405235913154106,
+     "40 C": 0.6075041555121056,
+     "41 C": 0.809772397870105,
+     "43 C": 1.2143088825861041
+    }
+   },
+   "room 30 C": {
+    "face_at_0_W_C": 37.54216542762367,
+    "face_at_1_W_C": 42.43425781669365,
+    "allowed_coil_power_W": {
+     "39 C": 0.29968330525129094,
+     "40 C": 0.5036041324368696,
+     "41 C": 0.7075249596224484,
+     "43 C": 1.1153666139936058
+    }
+   },
+   "room 20 C": {
+    "face_at_0_W_C": 36.46662853761201,
+    "face_at_1_W_C": 41.27651010637094,
+    "allowed_coil_power_W": {
+     "39 C": 0.5357750217793295,
+     "40 C": 0.7396958489649061,
+     "41 C": 0.9436165525488304,
+     "43 C": 1.3514385174757135
+    }
+   },
+   "wire as an equal-area square (0.886 mm), 57 um of former in front of it": {
+    "face_at_0_W_C": 36.966383948237535,
+    "face_at_1_W_C": 41.87586962998915,
+    "allowed_coil_power_W": {
+     "39 C": 0.4159691013419973,
+     "40 C": 0.6190529512681346,
+     "41 C": 0.8221357757263261,
+     "43 C": 1.2282789234819524
+    }
+   },
+   "front of the head outside the former is air, not solid plastic": {
+    "face_at_0_W_C": 37.09942911795263,
+    "face_at_1_W_C": 43.7366417609346,
+    "allowed_coil_power_W": {
+     "39 C": 0.2877983776270083,
+     "40 C": 0.4381679051461703,
+     "41 C": 0.5885254001374229,
+     "43 C": 0.889240390119928
+    }
+   },
+   "front solid out to 40 mm radius only (13 g instead of 50 g)": {
+    "face_at_0_W_C": 37.08533169500764,
+    "face_at_1_W_C": 42.87016631605961,
+    "allowed_coil_power_W": {
+     "39 C": 0.3325609445476142,
+     "40 C": 0.5050184052729547,
+     "41 C": 0.6774758659982951,
+     "43 C": 1.0223907874489762
+    }
+   },
+   "hollow front, skin 2 mm and fat 15 mm, room 30 C (adverse but plausible together)": {
+    "face_at_0_W_C": 38.19768356962662,
+    "face_at_1_W_C": 45.81437559545987,
+    "allowed_coil_power_W": {
+     "39 C": 0.10625297807946786,
+     "40 C": 0.23742723152734374,
+     "41 C": 0.3685898324209512,
+     "43 C": 0.6308963465714615
+    }
+   },
+   "solid front, radiation in the bay, room 20 C (favourable together)": {
+    "face_at_0_W_C": 35.50896564579921,
+    "face_at_1_W_C": 39.52445092967852,
+    "allowed_coil_power_W": {
+     "39 C": 0.8848919960692821,
+     "40 C": 1.1043748826784767,
+     "41 C": 1.3238577692876714,
+     "43 C": 1.7628235425060608
+    }
+   },
+   "air bay with radiation (effective 0.09 W/m/K)": {
+    "face_at_0_W_C": 36.183382230850434,
+    "face_at_1_W_C": 40.503541963715406,
+    "allowed_coil_power_W": {
+     "39 C": 0.6699982696656855,
+     "40 C": 0.8894811562748802,
+     "41 C": 1.108964042884075,
+     "43 C": 1.5479298161024642
+    }
+   },
+   "front-end board 1.4 W instead of 0.6 W (head total 2.5 W at 1 W of coil power, the maximum of REQ-SYS-003)": {
+    "face_at_0_W_C": 38.39475955788782,
+    "face_at_1_W_C": 43.27373742020227,
+    "allowed_coil_power_W": {
+     "39 C": 0.1279329080574355,
+     "40 C": 0.3323676586118813,
+     "41 C": 0.5363347135957753,
+     "43 C": 0.9441792388407058
+    }
+   }
+  },
+  "sensitivity_alumina_skin_fat_15": {
+   "face_at_0_W_C": 36.95828084961126,
+   "face_at_1_W_C": 41.39651019628646,
+   "allowed_coil_power_W": {
+    "39 C": 0.46042965203189135,
+    "40 C": 0.6855808091587757,
+    "41 C": 0.9107271716252404,
+    "43 C": 1.3610198965581697
+   }
+  },
+  "tissue_values": "layers: conductivity and perfusion of skin 0.37 / 7,400, fat 0.21 / 1,900, muscle 0.49 / 2,550, cortical bone 0.32 / 600 (W/m/K, W/m3/K); E: values of a tissue database as I remember them; its pages were opened but the tables are script-rendered: UNVERIFIED"
+ },
+ "T_one_watt_switched_on": {
+  "memo, plastic": {
+   "ladder": {
+    "t41_s": 220.34414508711825,
+    "t43_s": 745.6701626846044,
+    "face_C": {
+     "60 s": 38.49710370039109,
+     "600 s": 42.67993725428962,
+     "1800 s": 44.16882342172002,
+     "3600 s": 45.010638447698675,
+     "7200 s": 45.58231056757253
+    },
+    "magnet_rise_K": {
+     "600 s": 0.7851189095934572,
+     "1800 s": 2.379238971109288,
+     "7200 s": 4.679961773572373
+    }
+   },
+   "ladder_halved": {
+    "t41_s": 219.2243731643746,
+    "t43_s": 742.3193087808287,
+    "face_C": {
+     "60 s": 38.50499695464643,
+     "600 s": 42.68749723367719,
+     "1800 s": 44.174110899291456,
+     "3600 s": 45.01712221068319,
+     "7200 s": 45.58795529787696
+    },
+    "magnet_rise_K": {
+     "600 s": 0.7853323789716029,
+     "1800 s": 2.384684073449776,
+     "7200 s": 4.689392397639452
+    }
+   }
+  },
+  "memo, cast 2": {
+   "ladder": {
+    "t41_s": 4316.319254468296,
+    "t43_s": null,
+    "face_C": {
+     "60 s": 36.325183086300946,
+     "600 s": 38.05924172305885,
+     "1800 s": 39.56447019631318,
+     "3600 s": 40.735243890350375,
+     "7200 s": 41.52659429680224
+    },
+    "magnet_rise_K": {
+     "600 s": 1.1291450775041412,
+     "1800 s": 2.989861307507219,
+     "7200 s": 5.435156538851778
+    }
+   },
+   "ladder_halved": {
+    "t41_s": 4285.188551204527,
+    "t43_s": null,
+    "face_C": {
+     "60 s": 36.328568100691314,
+     "600 s": 38.06112357219538,
+     "1800 s": 39.56976092278104,
+     "3600 s": 40.74458052516944,
+     "7200 s": 41.53443900061957
+    },
+    "magnet_rise_K": {
+     "600 s": 1.1300305232215777,
+     "1800 s": 2.996606609663708,
+     "7200 s": 5.444877749017728
+    }
+   }
+  },
+  "memo, alumina": {
+   "ladder": {
+    "t41_s": null,
+    "t43_s": null,
+    "face_C": {
+     "60 s": 35.62442798267333,
+     "600 s": 36.93771269757801,
+     "1800 s": 38.51140304259478,
+     "3600 s": 39.75852436073403,
+     "7200 s": 40.60435512710984
+    },
+    "magnet_rise_K": {
+     "600 s": 1.1829749643719722,
+     "1800 s": 3.0720330102158115,
+     "7200 s": 5.548413076523197
+    }
+   },
+   "ladder_halved": {
+    "t41_s": null,
+    "t43_s": null,
+    "face_C": {
+     "60 s": 35.62429774090184,
+     "600 s": 36.938997580730216,
+     "1800 s": 38.51696950966507,
+     "3600 s": 39.7684552124116,
+     "7200 s": 40.612735652034154
+    },
+    "magnet_rise_K": {
+     "600 s": 1.183979386889348,
+     "1800 s": 3.078876517420511,
+     "7200 s": 5.558274967479711
+    }
+   }
+  },
+  "basis, plastic": {
+   "ladder": {
+    "t41_s": 173.03009954679027,
+    "t43_s": 555.4823840715507,
+    "face_C": {
+     "60 s": 38.93720951477802,
+     "600 s": 43.11454602966224,
+     "1800 s": 44.46748850554864,
+     "3600 s": 45.177740189094166,
+     "7200 s": 45.691138461815015
+    },
+    "magnet_rise_K": {
+     "600 s": 0.5623767421032326,
+     "1800 s": 1.7864778365837921,
+     "7200 s": 3.760265332357804
+    }
+   },
+   "ladder_halved": {
+    "t41_s": 172.22055076352834,
+    "t43_s": 552.4576462989053,
+    "face_C": {
+     "60 s": 38.94508378265116,
+     "600 s": 43.122371444913995,
+     "1800 s": 44.47228041511735,
+     "3600 s": 45.182918715104606,
+     "7200 s": 45.69613375594143
+    },
+    "magnet_rise_K": {
+     "600 s": 0.5623658353130665,
+     "1800 s": 1.7902985580548076,
+     "7200 s": 3.768686566953299
+    }
+   }
+  },
+  "basis, cast 2": {
+   "ladder": {
+    "t41_s": 3971.7789390731846,
+    "t43_s": null,
+    "face_C": {
+     "60 s": 36.92685630772757,
+     "600 s": 38.64225336552859,
+     "1800 s": 39.883328915445425,
+     "3600 s": 40.869907144924404,
+     "7200 s": 41.601892831827
+    },
+    "magnet_rise_K": {
+     "600 s": 0.8269941600265582,
+     "1800 s": 2.2848336030317924,
+     "7200 s": 4.436460417467082
+    }
+   },
+   "ladder_halved": {
+    "t41_s": 3947.795438718705,
+    "t43_s": null,
+    "face_C": {
+     "60 s": 36.93026662350254,
+     "600 s": 38.644471447687735,
+     "1800 s": 39.887385374510586,
+     "3600 s": 40.87733004560169,
+     "7200 s": 41.60908316205918
+    },
+    "magnet_rise_K": {
+     "600 s": 0.8274560466016538,
+     "1800 s": 2.2897057631407662,
+     "7200 s": 4.44544306701529
+    }
+   }
+  },
+  "basis, alumina": {
+   "ladder": {
+    "t41_s": null,
+    "t43_s": null,
+    "face_C": {
+     "60 s": 36.17790386090394,
+     "600 s": 37.525456732455744,
+     "1800 s": 38.810026700838236,
+     "3600 s": 39.86568864827562,
+     "7200 s": 40.650967715789925
+    },
+    "magnet_rise_K": {
+     "600 s": 0.8700917460107789,
+     "1800 s": 2.360087102578362,
+     "7200 s": 4.546825927732925
+    }
+   },
+   "ladder_halved": {
+    "t41_s": null,
+    "t43_s": null,
+    "face_C": {
+     "60 s": 36.17963143848844,
+     "600 s": 37.52701367496543,
+     "1800 s": 38.814233575702275,
+     "3600 s": 39.873632517980994,
+     "7200 s": 40.65867803521251
+    },
+    "magnet_rise_K": {
+     "600 s": 0.8706397110719593,
+     "1800 s": 2.3650803322507485,
+     "7200 s": 4.5559541183863175
+    }
+   }
+  }
+ },
+ "T_cold_head_on_skin": {
+  "memo, plastic, tissue as under a seated head": {
+   "magnet_C": {
+    "0 min": 24.999999999999996,
+    "2 min": 25.30928877909495,
+    "10 min": 27.192930739873937,
+    "30 min": 30.036558657934204,
+    "60 min": 32.12185726662166,
+    "120 min": 33.53580744742533
+   },
+   "magnet_equilibrium_C": 33.9585361334546,
+   "largest_rate_K_per_min": 0.26529357960921374,
+   "rate_K_per_min": {
+    "2 min": 0.2590926708112562,
+    "10 min": 0.19863798054230664,
+    "30 min": 0.10187906615820225,
+    "60 min": 0.04554088987897775
+   }
+  },
+  "memo, plastic, tissue as under bare skin": {
+   "magnet_C": {
+    "0 min": 24.999999999999996,
+    "2 min": 25.295541416088994,
+    "10 min": 27.13744106529095,
+    "30 min": 29.981883674488653,
+    "60 min": 32.09215785773468,
+    "120 min": 33.52862756880592
+   },
+   "magnet_equilibrium_C": 33.9585361334546,
+   "largest_rate_K_per_min": 0.256324711967153,
+   "rate_K_per_min": {
+    "2 min": 0.24906973764291962,
+    "10 min": 0.1965761367973684,
+    "30 min": 0.10273734837670884,
+    "60 min": 0.046213981845255325
+   }
+  },
+  "memo, cast 2, tissue as under a seated head": {
+   "magnet_C": {
+    "0 min": 24.999999999999996,
+    "2 min": 25.45498063723547,
+    "10 min": 27.554107668328825,
+    "30 min": 30.46497301709896,
+    "60 min": 32.51009391704695,
+    "120 min": 33.837083502017386
+   },
+   "magnet_equilibrium_C": 34.20371065542603,
+   "largest_rate_K_per_min": 0.32039399093306997,
+   "rate_K_per_min": {
+    "2 min": 0.32037082734351685,
+    "10 min": 0.21018427441126697,
+    "30 min": 0.10164152540636545,
+    "60 min": 0.0437729479574861
+   }
+  },
+  "memo, cast 2, tissue as under bare skin": {
+   "magnet_C": {
+    "0 min": 24.999999999999996,
+    "2 min": 25.439870176232,
+    "10 min": 27.500124221087955,
+    "30 min": 30.415170204837217,
+    "60 min": 32.484271634669255,
+    "120 min": 33.83123220744726
+   },
+   "magnet_equilibrium_C": 34.20371065542603,
+   "largest_rate_K_per_min": 0.3104908084284119,
+   "rate_K_per_min": {
+    "2 min": 0.31038569378283754,
+    "10 min": 0.2084871725578985,
+    "30 min": 0.1025277552645329,
+    "60 min": 0.044390061937936987
+   }
+  },
+  "basis, cast 2, tissue as under a seated head": {
+   "magnet_C": {
+    "0 min": 24.999999999999996,
+    "2 min": 25.42469049568034,
+    "10 min": 27.51778200699568,
+    "30 min": 30.558954613973015,
+    "60 min": 32.82950775198249,
+    "120 min": 34.45436844754154
+   },
+   "magnet_equilibrium_C": 34.99665575163186,
+   "largest_rate_K_per_min": 0.3107488567284733,
+   "rate_K_per_min": {
+    "2 min": 0.3100893257729176,
+    "10 min": 0.21398676094602997,
+    "30 min": 0.10929289177245671,
+    "60 min": 0.05068952481362535
+   }
+  },
+  "basis, cast 2, tissue as under bare skin": {
+   "magnet_C": {
+    "0 min": 24.999999999999996,
+    "2 min": 25.395039426743217,
+    "10 min": 27.410136332294186,
+    "30 min": 30.45321040630115,
+    "60 min": 32.770283438098616,
+    "120 min": 34.43888287446191
+   },
+   "magnet_equilibrium_C": 34.99665575163186,
+   "largest_rate_K_per_min": 0.29208854999474454,
+   "rate_K_per_min": {
+    "2 min": 0.29071721041573184,
+    "10 min": 0.21022601071144287,
+    "30 min": 0.11088016290168479,
+    "60 min": 0.05196028766526528
+   }
+  },
+  "basis, alumina, tissue as under a seated head": {
+   "magnet_C": {
+    "0 min": 24.999999999999996,
+    "2 min": 25.446011595011825,
+    "10 min": 27.560625906855226,
+    "30 min": 30.595864785145345,
+    "60 min": 32.86104940490456,
+    "120 min": 34.48597832091666
+   },
+   "magnet_equilibrium_C": 35.03064180354505,
+   "largest_rate_K_per_min": 0.3180143542259728,
+   "rate_K_per_min": {
+    "2 min": 0.3176554017449007,
+    "10 min": 0.21431102781429345,
+    "30 min": 0.10896002262823917,
+    "60 min": 0.05062244299571528
+   }
+  },
+  "basis, alumina, tissue as under bare skin": {
+   "magnet_C": {
+    "0 min": 24.999999999999996,
+    "2 min": 25.41599436045229,
+    "10 min": 27.453163440890826,
+    "30 min": 30.49099917388357,
+    "60 min": 32.80238343402145,
+    "120 min": 34.47060584729677
+   },
+   "magnet_equilibrium_C": 35.03064180354505,
+   "largest_rate_K_per_min": 0.29916450370038206,
+   "rate_K_per_min": {
+    "2 min": 0.29828856384240154,
+    "10 min": 0.2106374537592881,
+    "30 min": 0.11054718140306896,
+    "60 min": 0.051880577635598085
+   }
+  }
+ },
+ "S_trip_sensor_position": {
+  "cast 2": {
+   "coil_power_for_a_41_C_face_W": 0.8255708178864672,
+   "steady_reading_minus_41_C_K": {
+    "back of the former, on the axis": -0.22920678919150106,
+    "back of the former, under the winding": -0.2777187204577203,
+    "in the former 1 mm behind the winding": 0.340215956874637,
+    "between two turns, wire plane": 0.6595376460651821,
+    "front of the former, on the axis": -0.20077583543130118
+   },
+   "coil_C": 41.514357608017896,
+   "at_1W_face_reaches_41_C_after_s": 3947.795438718705,
+   "reading_minus_41_C_when_the_face_reaches_41_C_at_1W_K": {
+    "back of the former, on the axis": -0.4200558210871179,
+    "back of the former, under the winding": -0.4722736364433402,
+    "in the former 1 mm behind the winding": 0.3106205834481415,
+    "between two turns, wire plane": 0.7118975517618154,
+    "front of the former, on the axis": -0.3335636560056443
+   }
+  },
+  "alumina": {
+   "coil_power_for_a_41_C_face_W": 1.0191022873650792,
+   "steady_reading_minus_41_C_K": {
+    "back of the former, on the axis": 0.509877915767909,
+    "back of the former, under the winding": 0.4866602714629309,
+    "in the former 1 mm behind the winding": 0.5326821609676813,
+    "between two turns, wire plane": 0.5717184806427511,
+    "front of the former, on the axis": 0.5101729866569471
+   },
+   "coil_C": 41.53665449157095
+  },
+  "plastic": {
+   "coil_power_for_a_41_C_face_W": 0.45320110590910073,
+   "steady_reading_minus_41_C_K": {
+    "back of the former, on the axis": -2.4625256030869593,
+    "back of the former, under the winding": -2.462941621831966,
+    "in the former 1 mm behind the winding": -0.15785905796464306,
+    "between two turns, wire plane": 0.8252123752848632,
+    "front of the former, on the axis": -1.6918393451411262
+   },
+   "coil_C": 41.63675960368598,
+   "at_1W_face_reaches_41_C_after_s": 172.22055076352834,
+   "reading_minus_41_C_when_the_face_reaches_41_C_at_1W_K": {
+    "back of the former, on the axis": -5.099971497533524,
+    "back of the former, under the winding": -4.91833763837878,
+    "in the former 1 mm behind the winding": -0.22545279257695938,
+    "between two turns, wire plane": 1.801558788763188,
+    "front of the former, on the axis": -4.0274337352697245
+   }
+  }
+ },
+ "F_faults": {
+  "rf_stuck_at_100_W": {
+   "cast 2, from 0.0 W, trip after 0.1 s": {
+    "energy_J": 10.0,
+    "face_before_C": 36.96611079739881,
+    "wire_at_the_trip_C": 41.4669149604796,
+    "face_peak_C": 37.347733638780994,
+    "time_of_the_peak_after_the_trip_s": 3.750000000000001,
+    "seconds_above_41_C": 0.0,
+    "seconds_above_43_C": 0.0
+   },
+   "cast 2, from 0.0 W, trip after 0.3 s": {
+    "energy_J": 30.0,
+    "face_before_C": 36.96611079739881,
+    "wire_at_the_trip_C": 47.46427746487557,
+    "face_peak_C": 38.1517506910232,
+    "time_of_the_peak_after_the_trip_s": 3.750000000000001,
+    "seconds_above_41_C": 0.0,
+    "seconds_above_43_C": 0.0
+   },
+   "cast 2, from 0.0 W, trip after 1.0 s": {
+    "energy_J": 100.0,
+    "face_before_C": 36.96611079739881,
+    "wire_at_the_trip_C": 61.481195039365474,
+    "face_peak_C": 40.964915917537745,
+    "time_of_the_peak_after_the_trip_s": 3.500000000000001,
+    "seconds_above_41_C": 0.0,
+    "seconds_above_43_C": 0.0
+   },
+   "cast 2, from 0.7 W, trip after 0.1 s": {
+    "energy_J": 10.0,
+    "face_before_C": 40.38421778873919,
+    "wire_at_the_trip_C": 45.31295878009958,
+    "face_peak_C": 40.718666268219415,
+    "time_of_the_peak_after_the_trip_s": 2.250000000000001,
+    "seconds_above_41_C": 0.0,
+    "seconds_above_43_C": 0.0
+   },
+   "cast 2, from 0.7 W, trip after 0.3 s": {
+    "energy_J": 30.0,
+    "face_before_C": 40.38421778873919,
+    "wire_at_the_trip_C": 51.268339746964564,
+    "face_peak_C": 41.48993333856134,
+    "time_of_the_peak_after_the_trip_s": 3.000000000000001,
+    "seconds_above_41_C": 12.35,
+    "seconds_above_43_C": 0.0
+   },
+   "cast 2, from 0.7 W, trip after 1.0 s": {
+    "energy_J": 100.0,
+    "face_before_C": 40.38421778873919,
+    "wire_at_the_trip_C": 65.18713889843261,
+    "face_peak_C": 44.26030138333641,
+    "time_of_the_peak_after_the_trip_s": 3.250000000000001,
+    "seconds_above_41_C": 48.0,
+    "seconds_above_43_C": 13.4
+   },
+   "alumina, from 0.0 W, trip after 0.1 s": {
+    "energy_J": 10.0,
+    "face_before_C": 36.9414929010972,
+    "wire_at_the_trip_C": 38.965366819425775,
+    "face_peak_C": 37.06778959841106,
+    "time_of_the_peak_after_the_trip_s": 10.25,
+    "seconds_above_41_C": 0.0,
+    "seconds_above_43_C": 0.0
+   },
+   "alumina, from 0.0 W, trip after 0.3 s": {
+    "energy_J": 30.0,
+    "face_before_C": 36.9414929010972,
+    "wire_at_the_trip_C": 41.03770703202709,
+    "face_peak_C": 37.33035264735844,
+    "time_of_the_peak_after_the_trip_s": 9.25,
+    "seconds_above_41_C": 0.0,
+    "seconds_above_43_C": 0.0
+   },
+   "alumina, from 0.0 W, trip after 1.0 s": {
+    "energy_J": 100.0,
+    "face_before_C": 36.9414929010972,
+    "wire_at_the_trip_C": 45.133494698256435,
+    "face_peak_C": 38.25022994901177,
+    "time_of_the_peak_after_the_trip_s": 9.0,
+    "seconds_above_41_C": 0.0,
+    "seconds_above_43_C": 0.0
+   },
+   "alumina, from 0.7 W, trip after 0.1 s": {
+    "energy_J": 10.0,
+    "face_before_C": 39.728142913332945,
+    "wire_at_the_trip_C": 42.11591906520829,
+    "face_peak_C": 39.82775589401548,
+    "time_of_the_peak_after_the_trip_s": 1.950000000000001,
+    "seconds_above_41_C": 0.0,
+    "seconds_above_43_C": 0.0
+   },
+   "alumina, from 0.7 W, trip after 0.3 s": {
+    "energy_J": 30.0,
+    "face_before_C": 39.728142913332945,
+    "wire_at_the_trip_C": 44.17375289632141,
+    "face_peak_C": 40.06968793486403,
+    "time_of_the_peak_after_the_trip_s": 2.750000000000001,
+    "seconds_above_41_C": 0.0,
+    "seconds_above_43_C": 0.0
+   },
+   "alumina, from 0.7 W, trip after 1.0 s": {
+    "energy_J": 100.0,
+    "face_before_C": 39.728142913332945,
+    "wire_at_the_trip_C": 48.240870048887125,
+    "face_peak_C": 40.961233130992795,
+    "time_of_the_peak_after_the_trip_s": 6.000000000000001,
+    "seconds_above_41_C": 0.0,
+    "seconds_above_43_C": 0.0
+   },
+   "plastic, from 0.0 W, trip after 0.1 s": {
+    "energy_J": 10.0,
+    "face_before_C": 36.968641489335205,
+    "wire_at_the_trip_C": 42.949533471046436,
+    "face_peak_C": 37.663433127001376,
+    "time_of_the_peak_after_the_trip_s": 6.250000000000001,
+    "seconds_above_41_C": 0.0,
+    "seconds_above_43_C": 0.0
+   },
+   "plastic, from 0.0 W, trip after 0.3 s": {
+    "energy_J": 30.0,
+    "face_before_C": 36.968641489335205,
+    "wire_at_the_trip_C": 53.06294378396806,
+    "face_peak_C": 39.08216054029566,
+    "time_of_the_peak_after_the_trip_s": 6.500000000000001,
+    "seconds_above_41_C": 0.0,
+    "seconds_above_43_C": 0.0
+   },
+   "plastic, from 0.0 W, trip after 1.0 s": {
+    "energy_J": 100.0,
+    "face_before_C": 36.968641489335205,
+    "wire_at_the_trip_C": 80.75726413891205,
+    "face_peak_C": 44.057949713709675,
+    "time_of_the_peak_after_the_trip_s": 6.000000000000001,
+    "seconds_above_41_C": 41.4,
+    "seconds_above_43_C": 15.25
+   },
+   "plastic, from 0.7 W, trip after 0.1 s": {
+    "energy_J": 10.0,
+    "face_before_C": 43.20273957362508,
+    "wire_at_the_trip_C": 50.15334801379381,
+    "face_peak_C": 43.757613175926856,
+    "time_of_the_peak_after_the_trip_s": 3.000000000000001,
+    "seconds_above_41_C": 82.0,
+    "seconds_above_43_C": 18.0
+   },
+   "plastic, from 0.7 W, trip after 0.3 s": {
+    "energy_J": 30.0,
+    "face_before_C": 43.20273957362508,
+    "wire_at_the_trip_C": 60.195964454524905,
+    "face_peak_C": 45.115370623326974,
+    "time_of_the_peak_after_the_trip_s": 4.500000000000001,
+    "seconds_above_41_C": 107.0,
+    "seconds_above_43_C": 38.0
+   },
+   "plastic, from 0.7 W, trip after 1.0 s": {
+    "energy_J": 100.0,
+    "face_before_C": 43.20273957362508,
+    "wire_at_the_trip_C": 87.69642456698404,
+    "face_peak_C": 50.02376708271679,
+    "time_of_the_peak_after_the_trip_s": 5.250000000000001,
+    "seconds_above_41_C": 172.0,
+    "seconds_above_43_C": 87.0
+   },
+   "energy_that_keeps_the_face_at_43_C_cast_2_from_0p70_W_J": 68.3857421875
+  },
+  "gradient_stuck_at_10_A": {
+   "Gx, 10 A in 0.98 ohm": {
+    "power_W": 98.0,
+    "face_before_C": 40.38421778873919,
+    "face_reaches_41_C_after_s": 8.545139667047062,
+    "face_reaches_43_C_after_s": 15.825837691772524,
+    "board_reaches_100_C_after_s": 98.3807529573689,
+    "board_reaches_130_C_after_s": 243.32928538718897,
+    "magnet_face_reaches_80_C_after_s": 117.17184856645378,
+    "sensors": {
+     "back of the former, on the axis": {
+      "reads_41_C_after_s": 0.3968400755258583,
+      "board_then_C": 43.67757909471028,
+      "magnet_face_then_C": 39.831859976889845,
+      "face_then_C": 40.38422423628794,
+      "face_peak_after_the_trip_C": 40.384227910034895,
+      "energy_put_in_J": 38.890327401534115
+     },
+     "back of the former, under the winding": {
+      "reads_41_C_after_s": 0.4149537012599577,
+      "board_then_C": 43.827943548660045,
+      "magnet_face_then_C": 39.840917181013346,
+      "face_then_C": 40.38422488135314,
+      "face_peak_after_the_trip_C": 40.384227910034895,
+      "energy_put_in_J": 40.665462723475855
+     },
+     "in the former 1 mm behind the winding": {
+      "reads_41_C_after_s": 1.9527259197068376,
+      "board_then_C": 52.33286592456902,
+      "magnet_face_then_C": 41.00370685453744,
+      "face_then_C": 40.38690516456222,
+      "face_peak_after_the_trip_C": 40.69151912931102,
+      "energy_put_in_J": 191.36714013127008
+     },
+     "between two turns, wire plane": {
+      "reads_41_C_after_s": 1.9559639360880232,
+      "board_then_C": 52.34715281907325,
+      "magnet_face_then_C": 41.006369244085384,
+      "face_then_C": 40.3869219864165,
+      "face_peak_after_the_trip_C": 40.69151912931102,
+      "energy_put_in_J": 191.68446573662627
+     },
+     "front of the former, on the axis": {
+      "reads_41_C_after_s": 4.80135366803272,
+      "board_then_C": 60.54103209766556,
+      "magnet_face_then_C": 43.112454141812485,
+      "face_then_C": 40.48539093300469,
+      "face_peak_after_the_trip_C": 41.73378490175243,
+      "energy_put_in_J": 470.53265946720654
+     }
+    }
+   },
+   "Gy, 10 A in 1.38 ohm": {
+    "power_W": 138.0,
+    "face_before_C": 40.38421778873919,
+    "face_reaches_41_C_after_s": 7.5647852046631625,
+    "face_reaches_43_C_after_s": 13.395570263697913,
+    "board_reaches_100_C_after_s": 39.89687376091824,
+    "board_reaches_130_C_after_s": 113.5574084248151,
+    "magnet_face_reaches_80_C_after_s": 74.48675481994985,
+    "sensors": {
+     "back of the former, on the axis": {
+      "reads_41_C_after_s": 0.29919905072728104,
+      "board_then_C": 44.02789474630518,
+      "magnet_face_then_C": 39.821068615778906,
+      "face_then_C": 40.384221971465244,
+      "face_peak_after_the_trip_C": 40.384232159898936,
+      "energy_put_in_J": 41.28946900036478
+     },
+     "back of the former, under the winding": {
+      "reads_41_C_after_s": 0.31217500746731563,
+      "board_then_C": 44.18159685533398,
+      "magnet_face_then_C": 39.830205143268756,
+      "face_then_C": 40.384222622179955,
+      "face_peak_after_the_trip_C": 40.384232159898936,
+      "energy_put_in_J": 43.08015103048956
+     },
+     "in the former 1 mm behind the winding": {
+      "reads_41_C_after_s": 1.6958694390487565,
+      "board_then_C": 56.04993241713532,
+      "magnet_face_then_C": 41.24246537696603,
+      "face_then_C": 40.38627410808038,
+      "face_peak_after_the_trip_C": 40.838321566820056,
+      "energy_put_in_J": 234.0299825887284
+     },
+     "between two turns, wire plane": {
+      "reads_41_C_after_s": 1.7698385885627925,
+      "board_then_C": 56.54240630947033,
+      "magnet_face_then_C": 41.32821774912487,
+      "face_then_C": 40.38666412861052,
+      "face_peak_after_the_trip_C": 40.95719019038103,
+      "energy_put_in_J": 244.23772522166536
+     },
+     "front of the former, on the axis": {
+      "reads_41_C_after_s": 4.232981726083057,
+      "board_then_C": 67.56000865267072,
+      "magnet_face_then_C": 43.97161425397864,
+      "face_then_C": 40.4743219228887,
+      "face_peak_after_the_trip_C": 42.073316968038384,
+      "energy_put_in_J": 584.151478199462
+     }
+    }
+   },
+   "Gx at the operating 8 A": {
+    "power_W": 62.7,
+    "face_before_C": 40.38421778873919,
+    "face_reaches_41_C_after_s": 10.130777553522249,
+    "face_reaches_43_C_after_s": 20.173356157982425,
+    "board_reaches_100_C_after_s": 266.3789710882684,
+    "board_reaches_130_C_after_s": null,
+    "magnet_face_reaches_80_C_after_s": 221.29873848088147,
+    "sensors": {
+     "back of the former, on the axis": {
+      "reads_41_C_after_s": 0.5811454107676841,
+      "board_then_C": 43.24886459681347,
+      "magnet_face_then_C": 39.84737818517737,
+      "face_then_C": 40.38423157510208,
+      "face_peak_after_the_trip_C": 40.38424916688355,
+      "energy_put_in_J": 36.437817255133794
+     },
+     "back of the former, under the winding": {
+      "reads_41_C_after_s": 0.6071877807250498,
+      "board_then_C": 43.36677692773585,
+      "magnet_face_then_C": 39.858182393329585,
+      "face_then_C": 40.384233921390496,
+      "face_peak_after_the_trip_C": 40.38424916688355,
+      "energy_put_in_J": 38.07067385146062
+     },
+     "in the former 1 mm behind the winding": {
+      "reads_41_C_after_s": 2.3636838751925815,
+      "board_then_C": 48.66484703367305,
+      "magnet_face_then_C": 40.743901687047256,
+      "face_then_C": 40.38816173007822,
+      "face_peak_after_the_trip_C": 40.57414617441926,
+      "energy_put_in_J": 148.20297897457488
+     },
+     "between two turns, wire plane": {
+      "reads_41_C_after_s": 2.2412679668447213,
+      "board_then_C": 48.37225503589146,
+      "magnet_face_then_C": 40.681007424120615,
+      "face_then_C": 40.38730433430813,
+      "face_peak_after_the_trip_C": 40.52486001976975,
+      "energy_put_in_J": 140.52750152116403
+     },
+     "front of the former, on the axis": {
+      "reads_41_C_after_s": 5.732000954985746,
+      "board_then_C": 53.94064683337759,
+      "magnet_face_then_C": 42.257946433822376,
+      "face_then_C": 40.502714213197905,
+      "face_peak_after_the_trip_C": 41.28269493402846,
+      "energy_put_in_J": 359.3964598776063
+     }
+    }
+   },
+   "note": "power spread evenly over the board inside 37 mm radius; the tracks themselves are hotter: 0.6 x 0.07 mm of copper at 10 A dissipates 41 W per metre (see b06)"
+  }
+ },
+ "L_larmor_drift": {
+  "larmor_drift_Hz_per_K": [
+   -3523.7999999999997,
+   -3235.7999999999997,
+   -2929.56,
+   -2623.2
+  ],
+  "depth_shift_mm_per_K_at_fixed_frequency": [
+   0.07798178173784992,
+   0.06456918052336388,
+   0.05690628607482236,
+   0.05217210358090028
+  ],
+  "largest_warm_up_rate_K_per_min": 0.29208854999474454,
+  "largest_drift_Hz_per_min": [
+   -1029.2616324714807,
+   -945.1401300729943,
+   -855.6909325226038,
+   -766.2066843462138
+  ],
+  "coil_half_bandwidth_Hz": [
+   17541.816009557944,
+   16832.08489388265,
+   16061.184210526315,
+   15265.363128491621
+  ],
+  "kelvin_to_move_the_line_by_half_a_coil_bandwidth": [
+   4.978096375945839,
+   5.201831044527675,
+   5.482456140350877,
+   5.819366852886406
+  ],
+  "magnet_rise_in_the_first_30_min_K": {
+   "body heat": 5.4532104063011495,
+   "1 W of coil power": 2.2897057631407662
+  },
+  "larmor_shift_after_30_min_Hz": [
+   -27284.48799787942,
+   -25054.528141080147,
+   -22683.33749335026,
+   -20311.217695680032
+  ],
+  "detuning_x_after_30_min_if_the_frequency_follows_the_magnet": [
+   1.555397000117492,
+   1.4884982044135135,
+   1.4123079093062054,
+   1.3305427145568984
+  ],
+  "depth_shift_after_30_min_if_the_frequency_stays_on_the_tank_mm": [
+   0.6038063987398884,
+   0.4999537519219682,
+   0.44062060259162933,
+   0.40396422441035124
+  ],
+  "table_interval_of_REQ_PLT_009": {
+   "0.5 K in Hz": [
+    1761.8999999999999,
+    1617.8999999999999,
+    1464.78,
+    1311.6
+   ],
+   "0.5 K in mm": [
+    0.03899089086892496,
+    0.03228459026168194,
+    0.02845314303741118,
+    0.02608605179045014
+   ]
+  },
+  "range_of_T_V12_20_to_35_C_in_Hz": [
+   52856.99999999999,
+   48536.99999999999,
+   43943.4,
+   39348.0
+  ],
+  "basis": {
+   "rate_K_per_min": 0.24,
+   "temperature_coefficient_per_K": -0.0012,
+   "depth_mm_per_K_at_10_mm": 0.065
+  },
+  "after_30_min_untuned": {
+   "transmit_amplitude_at_fixed_drive (loaded Q/2)": [
+    0.7893825438608966,
+    0.8022089938916834,
+    0.8168633238833453,
+    0.8325860818699202
+   ],
+   "receive_SNR_factor_75_K_preamplifier (noise 1 + x^2/2)": [
+    0.8973299087600612,
+    0.9047781834743365,
+    0.9130758756709503,
+    0.921733609696092
+   ],
+   "signal_phase_shift_deg": [
+    57.262117041156905,
+    56.106080610345245,
+    54.69918230499702,
+    53.0724645237479
+   ]
+  }
+ },
+ "runtime_s": 121.49369692802429
+}

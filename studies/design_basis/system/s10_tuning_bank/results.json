@@ -1,0 +1,583 @@
+{
+ "script": "studies/design_basis/system/s10_tuning_bank/run.py",
+ "V_validation": [
+  {
+   "check": "Q of the tank, all eight branches on: closed form against the exact network",
+   "model": 35.51765389104628,
+   "exact": 35.51913553912274,
+   "rel_error": -4.171408042386027e-05,
+   "f_closed_MHz": 2.516460605224352,
+   "f_exact_MHz": 2.5167192565233734
+  },
+  {
+   "check": "Q of the tank, largest branch only: closed form against the exact network",
+   "model": 33.128656123104,
+   "exact": 33.131602020665184,
+   "rel_error": -8.891503523877908e-05,
+   "f_closed_MHz": 3.0460624863163512,
+   "f_exact_MHz": 3.046673351308735
+  },
+  {
+   "check": "Q of the tank, code 198 (20 mm point): closed form against the exact network",
+   "model": 46.6561580692235,
+   "exact": 46.65615974925676,
+   "rel_error": -3.600881992582572e-08,
+   "f_closed_MHz": 2.717522018577438,
+   "f_exact_MHz": 2.717617876414722
+  },
+  {
+   "check": "5 mm: resonance of 0.50 uH with C_parallel + C_series against f0 of the imaging memo",
+   "model": 4.156742735716359,
+   "exact": 4.176,
+   "rel_error": -0.004611413861024927
+  },
+  {
+   "check": "5 mm: tank voltage w L I against the imaging memo",
+   "model": 233.52337840075938,
+   "exact": 232.0,
+   "rel_error": 0.006566286210169858
+  },
+  {
+   "check": "10 mm: resonance of 0.50 uH with C_parallel + C_series against f0 of the imaging memo",
+   "model": 3.660427342734517,
+   "exact": 3.68,
+   "rel_error": -0.005318656865620386
+  },
+  {
+   "check": "10 mm: tank voltage w L I against the imaging memo",
+   "model": 249.71891684854546,
+   "exact": 248.0,
+   "rel_error": 0.006931116324780051
+  },
+  {
+   "check": "15 mm: resonance of 0.50 uH with C_parallel + C_series against f0 of the imaging memo",
+   "model": 3.17138636049317,
+   "exact": 3.187,
+   "rel_error": -0.004899165204527711
+  },
+  {
+   "check": "15 mm: tank voltage w L I against the imaging memo",
+   "model": 394.48287800743236,
+   "exact": 392.0,
+   "rel_error": 0.006333872467939594
+  },
+  {
+   "check": "20 mm: resonance of 0.50 uH with C_parallel + C_series against f0 of the imaging memo",
+   "model": 2.7141610719408815,
+   "exact": 2.728,
+   "rel_error": -0.005072920842785322
+  },
+  {
+   "check": "20 mm: tank voltage w L I against the imaging memo",
+   "model": 296.53116066115626,
+   "exact": 294.0,
+   "rel_error": 0.008609390003932793
+  }
+ ],
+ "B_bank": {
+  "bits": 8,
+  "lsb_pF": 20.0,
+  "branches_pF": [
+   20.0,
+   40.0,
+   80.0,
+   160.0,
+   320.0,
+   640.0,
+   1280.0,
+   2560.0
+  ],
+  "fixed_nF": 2.6,
+  "range_nF": 5.1,
+  "needed_range_nF": 3.77,
+  "points": {
+   "5 mm": {
+    "code": 9,
+    "branches_on": 2,
+    "switched_nF": 0.18,
+    "step_kHz": 14.242837653478855
+   },
+   "10 mm": {
+    "code": 49,
+    "branches_on": 3,
+    "switched_nF": 0.9799999999999999,
+    "step_kHz": 9.732874900819889
+   },
+   "15 mm": {
+    "code": 110,
+    "branches_on": 5,
+    "switched_nF": 2.1999999999999997,
+    "step_kHz": 6.327178876315267
+   },
+   "20 mm": {
+    "code": 198,
+    "branches_on": 4,
+    "switched_nF": 3.9599999999999995,
+    "step_kHz": 3.96684600843391
+   }
+  },
+  "largest_step_kHz": 14.242837653478855
+ },
+ "Q_loss": {
+  "one diode per branch (0.80 Ohm)": {
+   "5 mm": {
+    "R_added_mOhm": 2.951556088173628,
+    "R_added_over_R_total": 0.022704277601335598,
+    "Q_without": 100.91762247223826,
+    "Q_with": 98.67722731045168,
+    "noise_voltage_factor": 1.0112884245364107,
+    "snr_factor_if_nothing_else_changes": 0.9888375815815499,
+    "meets_IMG014_Q50": true
+   },
+   "10 mm": {
+    "R_added_mOhm": 30.650319267257153,
+    "R_added_over_R_total": 0.2512321251414521,
+    "Q_without": 94.76279479680686,
+    "Q_with": 75.73558326445136,
+    "noise_voltage_factor": 1.118584876145504,
+    "snr_factor_if_nothing_else_changes": 0.8939866981268942,
+    "meets_IMG014_Q50": true
+   },
+   "15 mm": {
+    "R_added_mOhm": 68.52304925197639,
+    "R_added_over_R_total": 0.6010793794033016,
+    "Q_without": 87.82680514904096,
+    "Q_with": 54.85474754023296,
+    "noise_voltage_factor": 1.2653376543054828,
+    "snr_factor_if_nothing_else_changes": 0.7903028860299577,
+    "meets_IMG014_Q50": true
+   },
+   "20 mm": {
+    "R_added_mOhm": 141.96609644224586,
+    "R_added_over_R_total": 1.339302796624961,
+    "Q_without": 80.85155433012223,
+    "Q_with": 34.562244121099305,
+    "noise_voltage_factor": 1.5294779490482893,
+    "snr_factor_if_nothing_else_changes": 0.6538178602851028,
+    "meets_IMG014_Q50": false
+   }
+  },
+  "two diodes in parallel (0.40 Ohm)": {
+   "5 mm": {
+    "R_added_mOhm": 1.7417788546922053,
+    "R_added_over_R_total": 0.013398298882247733,
+    "Q_without": 100.91762247223826,
+    "Q_with": 99.58337465490895,
+    "noise_voltage_factor": 1.0066768592166244,
+    "snr_factor_if_nothing_else_changes": 0.9933674255492272,
+    "meets_IMG014_Q50": true
+   },
+   "10 mm": {
+    "R_added_mOhm": 16.31340270739804,
+    "R_added_over_R_total": 0.13371641563441017,
+    "Q_without": 94.76279479680686,
+    "Q_with": 83.58597748959917,
+    "noise_voltage_factor": 1.0647612012251433,
+    "snr_factor_if_nothing_else_changes": 0.9391777225253631,
+    "meets_IMG014_Q50": true
+   },
+   "15 mm": {
+    "R_added_mOhm": 35.704954177958115,
+    "R_added_over_R_total": 0.3132013524382291,
+    "Q_without": 87.82680514904096,
+    "Q_with": 66.87992285872413,
+    "noise_voltage_factor": 1.1459499781570874,
+    "snr_factor_if_nothing_else_changes": 0.872638438903063,
+    "meets_IMG014_Q50": true
+   },
+   "20 mm": {
+    "R_added_mOhm": 72.61141280522115,
+    "R_added_over_R_total": 0.6850133283511429,
+    "Q_without": 80.85155433012223,
+    "Q_with": 47.98273875331236,
+    "noise_voltage_factor": 1.2980806324536018,
+    "snr_factor_if_nothing_else_changes": 0.7703681689710009,
+    "meets_IMG014_Q50": false
+   }
+  },
+  "four in parallel on the three largest branches": {
+   "5 mm": {
+    "R_added_mOhm": 2.951556088173628,
+    "R_added_over_R_total": 0.022704277601335598,
+    "Q_without": 100.91762247223826,
+    "Q_with": 98.67722731045168,
+    "noise_voltage_factor": 1.0112884245364107,
+    "snr_factor_if_nothing_else_changes": 0.9888375815815499,
+    "meets_IMG014_Q50": true
+   },
+   "10 mm": {
+    "R_added_mOhm": 13.459449762227022,
+    "R_added_over_R_total": 0.11032335870677888,
+    "Q_without": 94.76279479680686,
+    "Q_with": 85.3470244084385,
+    "noise_voltage_factor": 1.0537188233617063,
+    "snr_factor_if_nothing_else_changes": 0.9490197743736553,
+    "meets_IMG014_Q50": true
+   },
+   "15 mm": {
+    "R_added_mOhm": 20.09050310123459,
+    "R_added_over_R_total": 0.17623248334416305,
+    "Q_without": 87.82680514904096,
+    "Q_with": 74.66789634931636,
+    "noise_voltage_factor": 1.084542522607649,
+    "snr_factor_if_nothing_else_changes": 0.9220477566851164,
+    "meets_IMG014_Q50": true
+   },
+   "20 mm": {
+    "R_added_mOhm": 38.0355656456898,
+    "R_added_over_R_total": 0.3588260909970736,
+    "Q_without": 80.85155433012223,
+    "Q_with": 59.50103171097878,
+    "noise_voltage_factor": 1.1656869609792646,
+    "snr_factor_if_nothing_else_changes": 0.8578632458579831,
+    "meets_IMG014_Q50": true
+   }
+  },
+  "switch of 0.10 Ohm": {
+   "5 mm": {
+    "R_added_mOhm": 0.8344459295811383,
+    "R_added_over_R_total": 0.006418814842931833,
+    "Q_without": 100.91762247223826,
+    "Q_with": 100.27398234599589,
+    "noise_voltage_factor": 1.003204273736377,
+    "snr_factor_if_nothing_else_changes": 0.9968059608394181,
+    "meets_IMG014_Q50": true
+   },
+   "10 mm": {
+    "R_added_mOhm": 5.560715287503707,
+    "R_added_over_R_total": 0.04557963350412875,
+    "Q_without": 94.76279479680686,
+    "Q_with": 90.63182923640284,
+    "noise_voltage_factor": 1.0225358837244436,
+    "snr_factor_if_nothing_else_changes": 0.9779607893638316,
+    "meets_IMG014_Q50": true
+   },
+   "15 mm": {
+    "R_added_mOhm": 11.091382872444413,
+    "R_added_over_R_total": 0.09729283221442467,
+    "Q_without": 87.82680514904096,
+    "Q_with": 80.03953235691829,
+    "noise_voltage_factor": 1.0475174615319902,
+    "snr_factor_if_nothing_else_changes": 0.9546380243986615,
+    "meets_IMG014_Q50": true
+   },
+   "20 mm": {
+    "R_added_mOhm": 20.595400077452602,
+    "R_added_over_R_total": 0.1942962271457793,
+    "Q_without": 80.85155433012223,
+    "Q_with": 67.69807397227359,
+    "noise_voltage_factor": 1.0928386098348555,
+    "snr_factor_if_nothing_else_changes": 0.9150481974196677,
+    "meets_IMG014_Q50": true
+   }
+  }
+ },
+ "I_currents_bias": {
+  "5 mm": {
+   "duty": 0.00449875,
+   "branches": [
+    {
+     "branch_pF": 20.0,
+     "current_peak_A": 0.12141882673942703,
+     "diode_heat_in_pulse_W": 0.0058970125947116,
+     "diode_heat_average_mW": 0.026529185410458813,
+     "rf_charge_uC": 0.004627491968390375,
+     "forward_bias_for_10x_charge_A": 0.00711921841290827,
+     "forward_bias_for_3x_charge_A": 0.002135765523872481
+    },
+    {
+     "branch_pF": 160.0,
+     "current_peak_A": 0.9713506139154162,
+     "diode_heat_in_pulse_W": 0.3774088060615424,
+     "diode_heat_average_mW": 1.697867866269364,
+     "rf_charge_uC": 0.037019935747123,
+     "forward_bias_for_10x_charge_A": 0.05695374730326616,
+     "forward_bias_for_3x_charge_A": 0.017086124190979848
+    }
+   ],
+   "largest_branch_current_A": 0.9713506139154162,
+   "largest_diode_heat_in_pulse_W": 0.3774088060615424,
+   "largest_forward_bias_A_10x": 0.05695374730326616,
+   "sum_forward_bias_in_pulses_A_10x": 0.06407296571617443,
+   "bank_rf_heat_in_pulse_W": 0.383305818656254,
+   "bank_rf_heat_average_mW": 1.7243970516798228,
+   "hold_bias_heat_W_at_100mA_per_on_diode": 0.023483250000000004,
+   "off_diode_voltage_peak_V": 232.0,
+   "reverse_bias_needed_V": 232.0,
+   "bias_plus_rf_peak_V": 464.0,
+   "breakdown_margin_one_diode": 1.7241379310344827
+  },
+  "10 mm": {
+   "duty": 0.005807651715039578,
+   "branches": [
+    {
+     "branch_pF": 20.0,
+     "current_peak_A": 0.11425548796614653,
+     "diode_heat_in_pulse_W": 0.005221726612152902,
+     "diode_heat_average_mW": 0.030325969514537608,
+     "rf_charge_uC": 0.004941392849236083,
+     "forward_bias_for_10x_charge_A": 0.00760214284497859,
+     "forward_bias_for_3x_charge_A": 0.002280642853493577
+    },
+    {
+     "branch_pF": 320.0,
+     "current_peak_A": 1.8280878074583444,
+     "diode_heat_in_pulse_W": 1.3367620127111428,
+     "diode_heat_average_mW": 7.763448195721628,
+     "rf_charge_uC": 0.07906228558777732,
+     "forward_bias_for_10x_charge_A": 0.12163428551965744,
+     "forward_bias_for_3x_charge_A": 0.03649028565589723
+    },
+    {
+     "branch_pF": 640.0,
+     "current_peak_A": 3.656175614916689,
+     "diode_heat_in_pulse_W": 5.347048050844571,
+     "diode_heat_average_mW": 31.05379278288651,
+     "rf_charge_uC": 0.15812457117555465,
+     "forward_bias_for_10x_charge_A": 0.24326857103931487,
+     "forward_bias_for_3x_charge_A": 0.07298057131179446
+    }
+   ],
+   "largest_branch_current_A": 3.656175614916689,
+   "largest_diode_heat_in_pulse_W": 5.347048050844571,
+   "largest_forward_bias_A_10x": 0.24326857103931487,
+   "sum_forward_bias_in_pulses_A_10x": 0.3725049994039509,
+   "bank_rf_heat_in_pulse_W": 6.689031790167867,
+   "bank_rf_heat_average_mW": 38.847566948122676,
+   "hold_bias_heat_W_at_100mA_per_on_diode": 0.034827862796833774,
+   "off_diode_voltage_peak_V": 248.0,
+   "reverse_bias_needed_V": 248.0,
+   "bias_plus_rf_peak_V": 496.0,
+   "breakdown_margin_one_diode": 1.6129032258064515
+  },
+  "15 mm": {
+   "duty": 0.005743454038997214,
+   "branches": [
+    {
+     "branch_pF": 40.0,
+     "current_peak_A": 0.31288465356362916,
+     "diode_heat_in_pulse_W": 0.0391587225742529,
+     "diode_heat_average_mW": 0.22490632333106422,
+     "rf_charge_uC": 0.015625082909396543,
+     "forward_bias_for_10x_charge_A": 0.0240385890913793,
+     "forward_bias_for_3x_charge_A": 0.00721157672741379
+    },
+    {
+     "branch_pF": 80.0,
+     "current_peak_A": 0.6257693071272583,
+     "diode_heat_in_pulse_W": 0.1566348902970116,
+     "diode_heat_average_mW": 0.8996252933242569,
+     "rf_charge_uC": 0.031250165818793085,
+     "forward_bias_for_10x_charge_A": 0.0480771781827586,
+     "forward_bias_for_3x_charge_A": 0.01442315345482758
+    },
+    {
+     "branch_pF": 160.0,
+     "current_peak_A": 1.2515386142545166,
+     "diode_heat_in_pulse_W": 0.6265395611880464,
+     "diode_heat_average_mW": 3.5985011732970276,
+     "rf_charge_uC": 0.06250033163758617,
+     "forward_bias_for_10x_charge_A": 0.0961543563655172,
+     "forward_bias_for_3x_charge_A": 0.02884630690965516
+    },
+    {
+     "branch_pF": 640.0,
+     "current_peak_A": 5.0061544570180665,
+     "diode_heat_in_pulse_W": 10.024632979008743,
+     "diode_heat_average_mW": 57.57601877275244,
+     "rf_charge_uC": 0.2500013265503447,
+     "forward_bias_for_10x_charge_A": 0.3846174254620688,
+     "forward_bias_for_3x_charge_A": 0.11538522763862064
+    },
+    {
+     "branch_pF": 1280.0,
+     "current_peak_A": 10.012308914036133,
+     "diode_heat_in_pulse_W": 40.09853191603497,
+     "diode_heat_average_mW": 230.30407509100976,
+     "rf_charge_uC": 0.5000026531006894,
+     "forward_bias_for_10x_charge_A": 0.7692348509241376,
+     "forward_bias_for_3x_charge_A": 0.23077045527724127
+    }
+   ],
+   "largest_branch_current_A": 10.012308914036133,
+   "largest_diode_heat_in_pulse_W": 40.09853191603497,
+   "largest_forward_bias_A_10x": 0.7692348509241376,
+   "sum_forward_bias_in_pulses_A_10x": 1.3221224000258613,
+   "bank_rf_heat_in_pulse_W": 50.945498069103024,
+   "bank_rf_heat_average_mW": 292.6031266537145,
+   "hold_bias_heat_W_at_100mA_per_on_diode": 0.06093927576601672,
+   "off_diode_voltage_peak_V": 392.0,
+   "reverse_bias_needed_V": 392.0,
+   "bias_plus_rf_peak_V": 784.0,
+   "breakdown_margin_one_diode": 1.0204081632653061
+  },
+  "20 mm": {
+   "duty": 0.010108160237388723,
+   "branches": [
+    {
+     "branch_pF": 40.0,
+     "current_peak_A": 0.2012505452959139,
+     "diode_heat_in_pulse_W": 0.01620071279276108,
+     "diode_heat_average_mW": 0.16375940086914237,
+     "rf_charge_uC": 0.01174120934156308,
+     "forward_bias_for_10x_charge_A": 0.018063398987020127,
+     "forward_bias_for_3x_charge_A": 0.005419019696106038
+    },
+    {
+     "branch_pF": 80.0,
+     "current_peak_A": 0.4025010905918278,
+     "diode_heat_in_pulse_W": 0.06480285117104433,
+     "diode_heat_average_mW": 0.6550376034765695,
+     "rf_charge_uC": 0.02348241868312616,
+     "forward_bias_for_10x_charge_A": 0.03612679797404025,
+     "forward_bias_for_3x_charge_A": 0.010838039392212076
+    },
+    {
+     "branch_pF": 1280.0,
+     "current_peak_A": 6.440017449469245,
+     "diode_heat_in_pulse_W": 16.589529899787347,
+     "diode_heat_average_mW": 167.68962649000179,
+     "rf_charge_uC": 0.3757186989300186,
+     "forward_bias_for_10x_charge_A": 0.578028767584644,
+     "forward_bias_for_3x_charge_A": 0.17340863027539322
+    },
+    {
+     "branch_pF": 2560.0,
+     "current_peak_A": 12.88003489893849,
+     "diode_heat_in_pulse_W": 66.35811959914939,
+     "diode_heat_average_mW": 670.7585059600071,
+     "rf_charge_uC": 0.7514373978600372,
+     "forward_bias_for_10x_charge_A": 1.156057535169288,
+     "forward_bias_for_3x_charge_A": 0.34681726055078643
+    }
+   ],
+   "largest_branch_current_A": 12.88003489893849,
+   "largest_diode_heat_in_pulse_W": 66.35811959914939,
+   "largest_forward_bias_A_10x": 1.156057535169288,
+   "sum_forward_bias_in_pulses_A_10x": 1.7882764997149925,
+   "bank_rf_heat_in_pulse_W": 83.02865306290055,
+   "bank_rf_heat_average_mW": 839.2669294543547,
+   "hold_bias_heat_W_at_100mA_per_on_diode": 0.04953258160237389,
+   "off_diode_voltage_peak_V": 294.0,
+   "reverse_bias_needed_V": 294.0,
+   "bias_plus_rf_peak_V": 588.0,
+   "breakdown_margin_one_diode": 1.3605442176870748
+  },
+  "at_the_voltage_rating_of_IMG016": {
+   "rating_V": 600.0,
+   "bias_plus_rf_peak_V": 1200.0,
+   "diodes_in_series_needed": 2,
+   "note": "at 3 MHz the carrier transit time across the intrinsic layer (about 1 ns) is far below the RF half period (160 ns), so an OFF diode must be reverse biased to about the RF peak voltage (E, low-frequency regime of PIN switches); the reverse voltage then reaches twice the peak"
+  },
+  "transit_time_estimate_ns": 1.0,
+  "rf_half_period_ns_at_3p19MHz": 156.88735487919672
+ },
+ "T_thermometer_bank": {
+  "coarse_branches": 16,
+  "coarse_pF": 250.00000000000003,
+  "fine_pF": [
+   125.00000000000001,
+   62.50000000000001,
+   31.250000000000004,
+   15.625000000000002
+  ],
+  "range_nF": 4.234375000000001,
+  "diodes": 20,
+  "points": {
+   "5 mm": {
+    "coarse_on": 0,
+    "fine_on": 2,
+    "tuning_error_pF": -7.500000000000233,
+    "R_added_mOhm": 2.3717423239997477,
+    "R_added_over_R_total": 0.018244171723074982,
+    "Q_with": 99.10945259963064,
+    "snr_factor_if_nothing_else_changes": 0.9910008649409925,
+    "branch_current_peak_A": 1.517735334242838,
+    "forward_bias_for_10x_charge_A": 0.08899023016135339,
+    "diode_heat_in_pulse_W": 0.9214082179236875,
+    "bank_rf_heat_average_mW": 1.6903217210824704,
+    "hold_bias_heat_average_W_at_100mA": 0.023483250000000004,
+    "hold_bias_heat_W_if_bias_stays_on": 0.18000000000000002
+   },
+   "10 mm": {
+    "coarse_on": 3,
+    "fine_on": 4,
+    "tuning_error_pF": 5.624999999999554,
+    "R_added_mOhm": 13.639060235798352,
+    "R_added_over_R_total": 0.11179557570326519,
+    "Q_with": 85.23400962165617,
+    "snr_factor_if_nothing_else_changes": 0.9483912299260268,
+    "branch_current_peak_A": 1.4281935995768316,
+    "forward_bias_for_10x_charge_A": 0.09502678556223237,
+    "diode_heat_in_pulse_W": 0.815894783148891,
+    "bank_rf_heat_average_mW": 18.478321451040834,
+    "hold_bias_heat_average_W_at_100mA": 0.08126501319261215,
+    "hold_bias_heat_W_if_bias_stays_on": 0.6300000000000001
+   },
+   "15 mm": {
+    "coarse_on": 8,
+    "fine_on": 2,
+    "tuning_error_pF": 2.4999999999999396,
+    "R_added_mOhm": 19.252110950067646,
+    "R_added_over_R_total": 0.16887816622866356,
+    "Q_with": 75.13768986926198,
+    "snr_factor_if_nothing_else_changes": 0.9249438664071385,
+    "branch_current_peak_A": 1.9555290847726823,
+    "forward_bias_for_10x_charge_A": 0.15024118182112065,
+    "diode_heat_in_pulse_W": 1.5296376005567538,
+    "bank_rf_heat_average_mW": 85.82502802141265,
+    "hold_bias_heat_average_W_at_100mA": 0.12187855153203345,
+    "hold_bias_heat_W_if_bias_stays_on": 0.9000000000000001
+   },
+   "20 mm": {
+    "coarse_on": 15,
+    "fine_on": 3,
+    "tuning_error_pF": -3.125000000000726,
+    "R_added_mOhm": 19.444131678234843,
+    "R_added_over_R_total": 0.18343520451164946,
+    "Q_with": 68.31937568012947,
+    "snr_factor_if_nothing_else_changes": 0.9192375525972324,
+    "branch_current_peak_A": 1.2578159080994622,
+    "forward_bias_for_10x_charge_A": 0.11289624366887581,
+    "diode_heat_in_pulse_W": 0.63284034346723,
+    "bank_rf_heat_average_mW": 117.64754616216406,
+    "hold_bias_heat_average_W_at_100mA": 0.2228966172106825,
+    "hold_bias_heat_W_if_bias_stays_on": 1.62
+   }
+  }
+ },
+ "transmit_peak_power_W": {
+  "5 mm": {
+   "coil_alone": 20.7,
+   "binary_bank_one_diode": 21.169978546347643,
+   "thermometer_bank": 21.07765435466765
+  },
+  "10 mm": {
+   "coil_alone": 28.6,
+   "binary_bank_one_diode": 35.785238779045535,
+   "thermometer_bank": 31.797353465113385
+  },
+  "15 mm": {
+   "coil_alone": 88.6,
+   "binary_bank_one_diode": 141.8556330151325,
+   "thermometer_bank": 103.56260552785959
+  },
+  "20 mm": {
+   "coil_alone": 63.1,
+   "binary_bank_one_diode": 147.61000646703505,
+   "thermometer_bank": 74.67476140468509
+  }
+ },
+ "tank_voltage_limit_one_diode_V": 363.6363636363636,
+ "coil_current_limit_at_15mm_A": 36.31912441838043,
+ "series_capacitor": {
+  "range_pF": [
+   152,
+   327
+  ],
+  "feed_current_peak_A_at_100W": 2.0,
+  "voltage_across_it_V_at_15mm": 404.3627212572721,
+  "note": "a second, smaller bank (5 bits of 6 pF) is needed for the match; its OFF diodes see up to the voltage above"
+ },
+ "runtime_s": 0.15228796005249023
+}

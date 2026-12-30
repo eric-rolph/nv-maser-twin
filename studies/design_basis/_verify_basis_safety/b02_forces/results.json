@@ -1,0 +1,577 @@
+{
+ "script": "studies/design_basis/_verify_basis_safety/b02_forces/run.py",
+ "conventions": "x along the magnetisation (B0), y across, z normal to the plate; Br 1.45 T; cubes 12.7 mm on a 12.75 mm pitch; rigid magnetisation",
+ "A_complete_plate": {
+  "largest_force_on_a_cube_N": 109.17779494367444,
+  "cube_index_along_x_and_across": [
+   0,
+   7
+  ],
+  "its_components_N": [
+   105.17168997292943,
+   29.303694937687318,
+   -2.1102639931128856e-12
+  ],
+  "same_by_surface_charge_quadrature_N": 109.24134602575609,
+  "torque_on_that_cube_about_its_centre_Nm": 0.3729912061394511,
+  "force_on_every_cube_N_x": [
+   [
+    105.172,
+    98.129,
+    96.082,
+    95.501,
+    95.501,
+    96.082,
+    98.129,
+    105.172
+   ],
+   [
+    12.952,
+    16.853,
+    17.021,
+    16.868,
+    16.868,
+    17.021,
+    16.853,
+    12.952
+   ],
+   [
+    3.761,
+    5.231,
+    5.667,
+    5.726,
+    5.726,
+    5.667,
+    5.231,
+    3.761
+   ],
+   [
+    0.936,
+    1.311,
+    1.473,
+    1.514,
+    1.514,
+    1.473,
+    1.311,
+    0.936
+   ],
+   [
+    -0.936,
+    -1.311,
+    -1.473,
+    -1.514,
+    -1.514,
+    -1.473,
+    -1.311,
+    -0.936
+   ],
+   [
+    -3.761,
+    -5.231,
+    -5.667,
+    -5.726,
+    -5.726,
+    -5.667,
+    -5.231,
+    -3.761
+   ],
+   [
+    -12.952,
+    -16.853,
+    -17.021,
+    -16.868,
+    -16.868,
+    -17.021,
+    -16.853,
+    -12.952
+   ],
+   [
+    -105.172,
+    -98.129,
+    -96.082,
+    -95.501,
+    -95.501,
+    -96.082,
+    -98.129,
+    -105.172
+   ]
+  ],
+  "force_on_every_cube_N_y": [
+   [
+    -29.304,
+    -2.657,
+    -0.684,
+    -0.166,
+    0.166,
+    0.684,
+    2.657,
+    29.304
+   ],
+   [
+    -8.055,
+    -3.415,
+    -1.273,
+    -0.337,
+    0.337,
+    1.273,
+    3.415,
+    8.055
+   ],
+   [
+    -3.706,
+    -2.383,
+    -1.224,
+    -0.369,
+    0.369,
+    1.224,
+    2.383,
+    3.706
+   ],
+   [
+    -2.547,
+    -1.839,
+    -1.087,
+    -0.353,
+    0.353,
+    1.087,
+    1.839,
+    2.547
+   ],
+   [
+    -2.547,
+    -1.839,
+    -1.087,
+    -0.353,
+    0.353,
+    1.087,
+    1.839,
+    2.547
+   ],
+   [
+    -3.706,
+    -2.383,
+    -1.224,
+    -0.369,
+    0.369,
+    1.224,
+    2.383,
+    3.706
+   ],
+   [
+    -8.055,
+    -3.415,
+    -1.273,
+    -0.337,
+    0.337,
+    1.273,
+    3.415,
+    8.055
+   ],
+   [
+    -29.304,
+    -2.657,
+    -0.684,
+    -0.166,
+    0.166,
+    0.684,
+    2.657,
+    29.304
+   ]
+  ],
+  "largest_out_of_plane_force_N": 7.654781893786352e-12,
+  "sideways_force_on_each_chain_N": [
+   -87.22438043413308,
+   -20.588647911404205,
+   -8.538306380559789,
+   -2.450072563649043,
+   2.4500725635445018,
+   8.538306380498495,
+   20.588647911391107,
+   87.22438043418155
+  ],
+  "largest_sideways_chain_force_N": 87.22438043418155,
+  "compression_of_the_head_to_tail_joints_N_min_max": [
+   95.50135517279195,
+   122.82068186034998
+  ],
+  "tension_across_the_joints_between_chains_N_outer_to_centre": [
+   87.22438043413308,
+   107.81302834553729,
+   116.35133472609708,
+   118.80140728974612
+  ],
+  "sum_of_all_cube_forces_N": [
+   1.9099388737231493e-11,
+   -1.0081535606332181e-10,
+   1.821232709302007e-10
+  ],
+  "basis": {
+   "plate_cube_force_max_N": 106.4,
+   "plate_chain_side_force_max_N": 85.3
+  }
+ },
+ "B_head_to_tail": {
+  "pull_to_take_the_end_cube_off_a_chain_of_eight_N": 115.9682671827326,
+  "attraction_while_a_chain_is_built_N": {
+   "cube 2 joining a chain of 1": 106.05403471754266,
+   "cube 3 joining a chain of 2": 113.57391113378819,
+   "cube 4 joining a chain of 3": 115.12148488159629,
+   "cube 5 joining a chain of 4": 115.61504957530724,
+   "cube 6 joining a chain of 5": 115.81766848964179,
+   "cube 7 joining a chain of 6": 115.91546203638498,
+   "cube 8 joining a chain of 7": 115.9682671827326
+  },
+  "end_cube_against_its_gap_N": {
+   "0.0005 mm": 119.71237133918306,
+   "0.02 mm": 118.00879194272052,
+   "0.05 mm": 115.9682671827326,
+   "0.1 mm": 113.08919475291057,
+   "0.5 mm": 97.07229067796598,
+   "1.0 mm": 83.41164497371139,
+   "2.0 mm": 64.50990451554043,
+   "5.0 mm": 34.39659647378926
+  },
+  "basis": {
+   "plate_chain_end_cube_pull_N": 110.5
+  }
+ },
+ "C_chain_insertion": {
+  "order": [
+   3,
+   4,
+   2,
+   5,
+   1,
+   6,
+   0,
+   7
+  ],
+  "heights_mm": [
+   40,
+   30,
+   20,
+   15,
+   12,
+   9,
+   6,
+   4,
+   2,
+   1,
+   0.5,
+   0.0
+  ],
+  "largest_push_against_insertion_N": 25.5378756351118,
+  "where": "chain 7 at 9 mm",
+  "largest_sideways_force_N": 87.22438043418151,
+  "per_chain": {
+   "chain 4": {
+    "largest_push_N": 20.525837527379842,
+    "at_height_mm": 9
+   },
+   "chain 2": {
+    "largest_push_N": 23.762121527597913,
+    "at_height_mm": 9
+   },
+   "chain 5": {
+    "largest_push_N": 24.759726334090377,
+    "at_height_mm": 9
+   },
+   "chain 1": {
+    "largest_push_N": 25.170554133644,
+    "at_height_mm": 9
+   },
+   "chain 6": {
+    "largest_push_N": 25.36954384540061,
+    "at_height_mm": 9
+   },
+   "chain 0": {
+    "largest_push_N": 25.476334523361736,
+    "at_height_mm": 9
+   },
+   "chain 7": {
+    "largest_push_N": 25.5378756351118,
+    "at_height_mm": 9
+   }
+  },
+  "out_of_plane_stiffness_N_per_mm_positive_means_unstable": {
+   "corner cube": -27.17118106281378,
+   "centre cube": -57.75068625318849,
+   "outer chain": 5.026576380202107,
+   "inner chain": 9.921198741721003
+  },
+  "outer_chain_pushed_out_of_plane_N_against_displacement": {
+   "0.5 mm": 2.466483229442976,
+   "1 mm": 4.81048242062289,
+   "2 mm": 9.122235616432244,
+   "4 mm": 16.244596433696568,
+   "6 mm": 21.40038880800993,
+   "9 mm": 25.53787563508555,
+   "12 mm": 25.44472669402368
+  },
+  "basis": {
+   "plate_chain_insertion_push_max_N": 25.6,
+   "sideways_N": 85.3
+  }
+ },
+ "D_pull_to_ideal_half_space": {
+  "face_towards_steel_N": {
+   "0.5 mm": 705.3280907113436,
+   "2.0 mm": 501.3512967080992,
+   "2.6 mm": 451.36124811841523,
+   "5.0 mm": 320.52760859250265,
+   "7.0 mm": 254.60821456113655,
+   "10.0 mm": 189.78249210801303,
+   "15.0 mm": 125.81695363185361,
+   "22.0 mm": 77.34891216040741,
+   "30.0 mm": 47.55066934557291,
+   "35.0 mm": 35.95206267124187,
+   "40.0 mm": 27.580547086807144,
+   "50.0 mm": 16.831869474211114
+  },
+  "pole_end_towards_steel_N": {
+   "0.5 mm": 836.9726298001763,
+   "2.0 mm": 547.2596497734172,
+   "2.6 mm": 475.6360765331117,
+   "5.0 mm": 296.6115210550692,
+   "7.0 mm": 215.63167130081735,
+   "10.0 mm": 145.10550468274624,
+   "15.0 mm": 85.90226160297077,
+   "22.0 mm": 48.38223346999786,
+   "30.0 mm": 28.472961172369146,
+   "35.0 mm": 21.342836286013036,
+   "40.0 mm": 16.38942862930476,
+   "50.0 mm": 10.21546653762689
+  },
+  "side_towards_steel_N": {
+   "0.5 mm": 117.58954669364701,
+   "2.0 mm": 87.71774516390997,
+   "2.6 mm": 80.07267596330952,
+   "5.0 mm": 59.37105822572332,
+   "7.0 mm": 48.47891134953952,
+   "10.0 mm": 37.36386636897172,
+   "15.0 mm": 25.88284009543534,
+   "22.0 mm": 16.73946660831036,
+   "30.0 mm": 10.859957461933801,
+   "35.0 mm": 8.492131144566336,
+   "40.0 mm": 6.740224440114516,
+   "50.0 mm": 4.405830942094174
+  },
+  "back_towards_steel_N": {
+   "0.5 mm": 705.328090711236,
+   "2.0 mm": 501.35129670852194,
+   "2.6 mm": 451.36124811754615,
+   "5.0 mm": 320.5276085929811,
+   "7.0 mm": 254.6082145607709,
+   "10.0 mm": 189.7824921081988,
+   "15.0 mm": 125.81695363232186,
+   "22.0 mm": 77.34891216107306,
+   "30.0 mm": 47.55066934476887,
+   "35.0 mm": 35.95206267082957,
+   "40.0 mm": 27.580547086056388,
+   "50.0 mm": 16.83186947304356
+  },
+  "cross_check_surface_charge_N": {
+   "face 7.0 mm": 254.60821456037712,
+   "pole end 5.0 mm": 296.6115210560148
+  },
+  "closed_head_worst_cases_N": {
+   "face down, skin plane on steel (7.0 mm, as the basis)": 254.60821456113655,
+   "pole end at the smallest wall of REQ-SAF-003 (5.0 mm)": 296.6115210550692,
+   "side or back at the smallest wall of REQ-SAF-003 (2.6 mm)": [
+    80.07267596330952,
+    451.36124811754615
+   ],
+   "pole end in the housing as drawn, 126 mm long (12.0 mm)": 115.78099729873986,
+   "side in the housing as drawn, 118 mm wide (8.0 mm)": 44.239743805443,
+   "back in the housing as drawn, 38 mm deep (18.3 mm)": 99.09139754005378,
+   "weight_of_the_head_N": 15.107400000000002
+  },
+  "holster_35_mm_N": {
+   "face": 35.95206267124187,
+   "pole end": 21.342836286013036,
+   "side": 8.492131144566336,
+   "back": 35.95206267082957
+  },
+  "finger_15_mm_between_face_and_steel_N": 77.34891216040741,
+  "basis": {
+   "safe_pull_to_steel_table_N": 255.0,
+   "holster_pull_N": 36.0
+  }
+ },
+ "E_real_sheet": {
+  "validation_gamma_1_against_images_N": {
+   "7.0 mm": [
+    254.6082175227509,
+    254.60821456113655
+   ],
+   "35.0 mm": [
+    35.95207181979312,
+    35.95206267124187
+   ]
+  },
+  "linear_sheet_N": {
+   "gap 7.0 mm, sheet 1.0 mm, mu_r 100": 169.2599003096213,
+   "gap 7.0 mm, sheet 1.0 mm, mu_r 300": 215.84876827969646,
+   "gap 7.0 mm, sheet 1.0 mm, mu_r 1000": 241.11416006457736,
+   "gap 7.0 mm, sheet 1.0 mm, mu_r 3000": 249.87923686069297,
+   "gap 7.0 mm, sheet 3.0 mm, mu_r 100": 215.62092304319026,
+   "gap 7.0 mm, sheet 3.0 mm, mu_r 300": 239.65485113300124,
+   "gap 7.0 mm, sheet 3.0 mm, mu_r 1000": 249.85538877135846,
+   "gap 7.0 mm, sheet 3.0 mm, mu_r 3000": 252.9955799046136,
+   "gap 7.0 mm, sheet 10.0 mm, mu_r 100": 240.28754700514762,
+   "gap 7.0 mm, sheet 10.0 mm, mu_r 300": 249.59981730872283,
+   "gap 7.0 mm, sheet 10.0 mm, mu_r 1000": 253.07845518446587,
+   "gap 7.0 mm, sheet 10.0 mm, mu_r 3000": 254.09560276461272,
+   "gap 7.0 mm, half space, mu_r 300": 252.9164685691113,
+   "gap 35.0 mm, sheet 1.0 mm, mu_r 100": 19.789999125027688,
+   "gap 35.0 mm, sheet 1.0 mm, mu_r 300": 27.957918898527566,
+   "gap 35.0 mm, sheet 1.0 mm, mu_r 1000": 33.014034808286034,
+   "gap 35.0 mm, sheet 1.0 mm, mu_r 3000": 34.89980667771163,
+   "gap 35.0 mm, sheet 3.0 mm, mu_r 100": 27.942040239391215,
+   "gap 35.0 mm, sheet 3.0 mm, mu_r 300": 32.71825511985423,
+   "gap 35.0 mm, sheet 3.0 mm, mu_r 1000": 34.898090539209626,
+   "gap 35.0 mm, sheet 3.0 mm, mu_r 3000": 35.591412882549854,
+   "gap 35.0 mm, sheet 10.0 mm, mu_r 100": 32.952216791400204,
+   "gap 35.0 mm, sheet 10.0 mm, mu_r 300": 34.878737671364455,
+   "gap 35.0 mm, sheet 10.0 mm, mu_r 1000": 35.62118461548985,
+   "gap 35.0 mm, sheet 10.0 mm, mu_r 3000": 35.84088070720342,
+   "gap 35.0 mm, half space, mu_r 300": 35.713187621654946
+  },
+  "saturation_consistent": {
+   "gap 7.0 mm, sheet 1.0 mm": {
+    "largest_sheet_flux_density_if_ideal_T": 6.944642233846556,
+    "self_consistent_secant_mu_r": 34.8179145703476,
+    "largest_sheet_flux_density_T": 2.20445038086682,
+    "pull_lower_estimate_N": 109.36753804515747,
+    "pull_ideal_N": 254.60821456113655
+   },
+   "gap 7.0 mm, sheet 3.0 mm": {
+    "largest_sheet_flux_density_if_ideal_T": 2.316458711546291,
+    "self_consistent_secant_mu_r": 181.86405734892696,
+    "largest_sheet_flux_density_T": 1.9676014185642456,
+    "pull_lower_estimate_N": 231.1200383179748,
+    "pull_ideal_N": 254.60821456113655
+   },
+   "gap 7.0 mm, sheet 10.0 mm": {
+    "largest_sheet_flux_density_if_ideal_T": 0.6951033521114505,
+    "self_consistent_secant_mu_r": 3877.7039549539186,
+    "largest_sheet_flux_density_T": 0.6933401717546634,
+    "pull_lower_estimate_N": 254.21139300990106,
+    "pull_ideal_N": 254.60821456113655
+   },
+   "gap 35.0 mm, sheet 1.0 mm": {
+    "largest_sheet_flux_density_if_ideal_T": 3.680386719967355,
+    "self_consistent_secant_mu_r": 122.37541090596692,
+    "largest_sheet_flux_density_T": 2.0440334463800345,
+    "pull_lower_estimate_N": 21.48023526965321,
+    "pull_ideal_N": 35.95206267124187
+   },
+   "gap 35.0 mm, sheet 3.0 mm": {
+    "largest_sheet_flux_density_if_ideal_T": 1.2277328022137444,
+    "self_consistent_secant_mu_r": 4150.374494354976,
+    "largest_sheet_flux_density_T": 1.2170271256167657,
+    "pull_lower_estimate_N": 35.690398398961804,
+    "pull_ideal_N": 35.95206267124187
+   },
+   "gap 35.0 mm, sheet 10.0 mm": {
+    "largest_sheet_flux_density_if_ideal_T": 0.36841830412782667,
+    "self_consistent_secant_mu_r": 2793.4236265499812,
+    "largest_sheet_flux_density_T": 0.3669511798262035,
+    "pull_lower_estimate_N": 35.83269403697745,
+    "pull_ideal_N": 35.95206267124187
+   }
+  },
+  "note": "linear_sheet: exact for a sheet of uniform permeability. saturation_consistent: the whole sheet is given the secant permeability that its most loaded spot has on the B-H curve, which understates the pull; the true value lies between that and the ideal value"
+ },
+ "F_scanner": {
+  "dipole_moment_Am2": 151.2687698250683,
+  "torque_Nm": {
+   "1.5 T": 226.90315473760245,
+   "3 T": 453.8063094752049
+  },
+  "force_in_fringe_gradient_N": {
+   "3 T/m": 453.8063094752049,
+   "8 T/m": 1210.1501586005463
+  },
+  "weight_of_the_magnet_N": 9.65304,
+  "basis": {
+   "safe_torque_in_1p5T_scanner_N_m": 227.0
+  },
+  "note": "rigid moment; N52 has HcJ of 875 kA/m or more (1.1 T), so a 1.5 T field against the magnetisation would also demagnetise it"
+ },
+ "G_retention_and_drop": {
+  "REQ_PLT_011_loads": {
+   "2 x 107 N on one cube face of 161.3 mm2, MPa": 1.3268026536053072,
+   "2 x 86 N on the side or the floor face of a chain (1,295 mm2), MPa": 0.13284263939788302
+  },
+  "loads_in_the_finished_plate": {
+   "largest tension across a joint between chains (centre joint), N and MPa": [
+    118.80140728974612,
+    0.09175518900321382
+   ],
+   "sideways force on the corner cube over its side face, N and MPa": [
+    29.303694937676127,
+    0.18168327198013595
+   ],
+   "compression of a head-to-tail joint, N and MPa": [
+    122.82068186034998,
+    0.761489750513671
+   ],
+   "chain pushed out of plane, largest, N and MPa over its two side faces": [
+    25.53787563508555,
+    0.009861973267382711
+   ]
+  },
+  "adhesive_strength_MPa": {
+   "short-term overlap shear of structural epoxies on metal": [
+    20.0,
+    36.0
+   ],
+   "source": "search-result summaries of makers' data sheets (24 MPa for a two-part epoxy, 36 MPa for a magnet-bonding film); the sheets returned 403 to me: UNVERIFIED in the primary",
+   "sustained-load allowance assumed, 10 % of short-term (E)": [
+    2.0,
+    3.6
+   ]
+  },
+  "drop_1_m": {
+   "velocity_m_per_s": 4.4294469180700204,
+   "deceleration_g_for_a_stopping_distance_of_1_2_5_mm": [
+    1000.0,
+    500.0,
+    200.0
+   ],
+   "inertial_force_on_one_cube_N": [
+    150.77970000000002,
+    75.38985000000001,
+    30.155940000000005
+   ],
+   "inertial_force_on_the_cassette_N": [
+    9653.04,
+    4826.52,
+    1930.6080000000002
+   ],
+   "cassette_force_over_its_face_MPa": [
+    0.9287303660041646,
+    0.4643651830020823,
+    0.18574607320083292
+   ],
+   "cassette_force_over_one_pole_end_wall_MPa": [
+    7.455437859379889,
+    3.7277189296899444,
+    1.4910875718759777
+   ],
+   "note": "E: constant deceleration over the stopping distance; a polycarbonate corner on hardwood stops in a few millimetres"
+  },
+  "margins": {
+   "REQ-PLT-011 cube load against short-term strength": [
+    15.073831775700935,
+    27.13289719626168
+   ],
+   "REQ-PLT-011 cube load against the sustained allowance": [
+    1.5073831775700934,
+    2.713289719626168
+   ]
+  }
+ },
+ "runtime_s": 189.9890911579132
+}

@@ -1,0 +1,7 @@
+kind: module
+target: src/nv_maser/physics/shielding.py
+package: twin-lock
+wave: 7
+disposition: replace
+note: >-
+  Sphere formula without saturation; replaced by magnet/shield.py with a B-H curve.

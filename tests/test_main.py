@@ -15,14 +15,17 @@ Run with:
 from __future__ import annotations
 
 import sys
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import ANY, MagicMock, patch
 
 import numpy as np
 import pytest
 import torch
+import yaml
+from pydantic import BaseModel
 
-from nv_maser.config import SimConfig
+from nv_maser.config import ModelArchitecture, SimConfig
 from nv_maser.main import (
     _deep_merge_config,
     cmd_dataset,
@@ -36,9 +39,29 @@ from nv_maser.main import (
 # Helpers
 # ─────────────────────────────────────────────────────────────────────────────
 
+REPO = Path(__file__).resolve().parent.parent
+DEFAULT_YAML = REPO / "config" / "default.yaml"
+
+
 def _cfg() -> SimConfig:
     """Return a fresh default SimConfig."""
     return SimConfig()
+
+
+@pytest.fixture(autouse=True)
+def _hermetic(tmp_path, monkeypatch):
+    """Run every test in an empty directory with no NV_MASER settings.
+
+    The CLI resolves checkpoints, caches and plots relative to the working
+    directory and reads NV_MASER_* variables, so a developer's own files and
+    shell must not change the outcome.
+    """
+    import os
+
+    monkeypatch.chdir(tmp_path)
+    for name in list(os.environ):
+        if name.upper().startswith("NV_MASER_"):
+            monkeypatch.delenv(name)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -131,8 +154,14 @@ class TestMainDispatch:
     def test_export_dispatch(self):
         fake_result = MagicMock()
         with patch.object(sys, "argv", ["nv_maser", "export"]), \
-             patch("nv_maser.export.export_model", return_value=fake_result):
-            main()  # should not raise
+             patch("nv_maser.export.export_model", return_value=fake_result) as mock_export:
+            main()
+        mock_export.assert_called_once()
+        config = mock_export.call_args.args[0]
+        assert isinstance(config, SimConfig)
+        assert set(mock_export.call_args.kwargs) == {
+            "output_path", "checkpoint_path", "opset_version",
+        }
 
     def test_serve_dispatch(self):
         with patch.object(sys, "argv", ["nv_maser", "serve"]), \
@@ -171,9 +200,41 @@ class TestMainConfigOverrides:
 
     def test_arch_override(self):
         config = self._dispatch_and_capture("--arch", "mlp")
-        # After CLI assignment, architecture is a plain string (not enum)
-        arch_val = getattr(config.model.architecture, "value", config.model.architecture)
-        assert arch_val == "mlp"
+        # The flag must arrive as the enum the rest of the code expects. This
+        # test used to accept a plain string, which is what crashed every
+        # command given --arch ('str' object has no attribute 'value').
+        assert config.model.architecture is ModelArchitecture.MLP
+
+    @pytest.mark.parametrize("arch", ["cnn", "mlp", "lstm"])
+    def test_arch_override_builds_that_controller(self, arch):
+        from nv_maser.model.controller import build_controller
+
+        config = self._dispatch_and_capture("--arch", arch)
+        model = build_controller(config.grid.size, config.model, config.coils)
+        assert type(model).__name__.lower() == f"{arch}controller"
+
+    def test_flags_are_accepted_after_the_command(self):
+        """`train --epochs 3` was an argparse error (exit code 2)."""
+        captured: dict[str, SimConfig] = {}
+        argv = ["nv_maser", "train", "--epochs", "3", "--arch", "mlp", "--device", "cpu"]
+        with patch.object(sys, "argv", argv), \
+             patch("nv_maser.main.cmd_train", side_effect=lambda c: captured.update(config=c)):
+            main()
+        config = captured["config"]
+        assert config.training.epochs == 3
+        assert config.model.architecture is ModelArchitecture.MLP
+        assert config.device == "cpu"
+
+    @pytest.mark.parametrize("flag", ["--epochs", "--samples"])
+    def test_zero_is_an_error_not_silently_the_default(self, flag, capsys):
+        """`--epochs 0` was falsy, so the flag was dropped without a word."""
+        with patch.object(sys, "argv", ["nv_maser", flag, "0", "train"]), \
+             patch("nv_maser.main.cmd_train") as mock_cmd:
+            with pytest.raises(SystemExit) as exc_info:
+                main()
+        assert exc_info.value.code == 1
+        mock_cmd.assert_not_called()
+        assert flag in capsys.readouterr().err
 
     def test_epochs_override(self):
         config = self._dispatch_and_capture("--epochs", "5")
@@ -206,8 +267,73 @@ class TestMainYAMLConfig:
             main()
         return captured["config"]
 
+    def test_yaml_device_is_respected(self, tmp_path):
+        """`device: cpu` in the file used to be overwritten with 'auto'."""
+        yaml_file = tmp_path / "device.yaml"
+        yaml_file.write_text("device: cpu\n")
+        assert self._dispatch_and_capture(str(yaml_file)).device == "cpu"
+
+    @pytest.mark.parametrize("text", ["", "# only a comment\n"])
+    def test_empty_yaml_changes_nothing(self, tmp_path, text):
+        """An empty or comment-only file raised AttributeError."""
+        yaml_file = tmp_path / "empty.yaml"
+        yaml_file.write_text(text)
+        assert self._dispatch_and_capture(str(yaml_file)) == SimConfig()
+
+    @pytest.mark.parametrize(
+        ("dotted", "value"),
+        [
+            ("grid.size", 0),
+            ("grid.size", -4),
+            ("training.batch_size", 0),
+            ("training.val_split", 1.5),
+            ("field.b0_tesla", -1),
+            ("device", "gpu0"),
+            ("model.activation", "relu6x"),
+            ("training.loss_type", "phys"),
+            ("training.lr_scheduler", "cosin"),
+        ],
+    )
+    def test_invalid_value_stops_the_command_and_names_the_key(
+        self, tmp_path, capsys, dotted, value
+    ):
+        """Each of these was accepted; 'cosin' silently disabled the scheduler."""
+        *section, key = dotted.split(".")
+        data = {section[0]: {key: value}} if section else {key: value}
+        yaml_file = tmp_path / "invalid.yaml"
+        yaml_file.write_text(yaml.safe_dump(data))
+        with patch.object(sys, "argv", ["nv_maser", "--config", str(yaml_file), "train"]), \
+             patch("nv_maser.main.cmd_train") as mock_cmd:
+            with pytest.raises(SystemExit) as exc_info:
+                main()
+        assert exc_info.value.code == 1
+        mock_cmd.assert_not_called()
+        captured = capsys.readouterr()
+        assert dotted in captured.out + captured.err
+
+    def test_default_yaml_gives_exactly_the_code_defaults(self):
+        """config/default.yaml set two seeds to 42 where the code says None."""
+        assert self._dispatch_and_capture(str(DEFAULT_YAML)) == SimConfig()
+
+    def test_default_yaml_lists_every_setting(self):
+        """It omitted seven sections, so it could not be 'the defaults'."""
+        listed = yaml.safe_load(DEFAULT_YAML.read_text(encoding="utf-8"))
+        defaults = SimConfig()
+        missing = []
+        for name in type(defaults).model_fields:
+            value = getattr(defaults, name)
+            if not isinstance(value, BaseModel):
+                if name not in listed:
+                    missing.append(name)
+                continue
+            missing.extend(
+                f"{name}.{key}"
+                for key in type(value).model_fields
+                if key not in (listed.get(name) or {})
+            )
+        assert not missing, f"not listed in config/default.yaml: {missing}"
+
     def test_valid_yaml_flat_override(self, tmp_path):
-        # Use a field not re-applied from CLI flags (device is overwritten by args.device)
         yaml_file = tmp_path / "override.yaml"
         yaml_file.write_text("training:\n  batch_size: 128\n")
         config = self._dispatch_and_capture(str(yaml_file))
@@ -539,3 +665,108 @@ class TestCmdVisualizeCoils:
         mocks = self._run_with_mocks(config)
         mock_env = mocks["env"]
         mock_env.disturbance_gen.generate.assert_called_once()
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 11. --arch end to end: nothing mocked
+# ─────────────────────────────────────────────────────────────────────────────
+
+class TestArchEndToEnd:
+    """`--arch` crashed train, evaluate, demo and export.
+
+    The mocked tests above could not see it: the crash was in the code they
+    replaced. These run the real commands in the temporary working directory.
+    """
+
+    @staticmethod
+    def _run(*argv: str) -> None:
+        with patch.object(sys, "argv", ["nv_maser", *argv]):
+            main()
+
+    @pytest.mark.parametrize("arch", ["cnn", "mlp", "lstm"])
+    def test_train_evaluate_export(self, arch, tmp_path, capsys):
+        import matplotlib
+
+        matplotlib.use("Agg", force=True)  # cmd_train saves a plot; no display needed
+        common = ("--device", "cpu", "--arch", arch)
+
+        self._run(*common, "--epochs", "1", "--samples", "32", "train")
+        checkpoint = tmp_path / "checkpoints" / "best.pt"
+        saved = torch.load(checkpoint, map_location="cpu", weights_only=True)
+        assert saved["meta"]["arch"] == arch
+        assert (tmp_path / "training_curves.png").stat().st_size > 0
+
+        self._run(*common, "evaluate")
+        assert "improvement factor" in capsys.readouterr().out
+
+        pytest.importorskip("onnxscript")  # the export step needs the onnx extra
+        self._run(*common, "export")
+        assert (tmp_path / "checkpoints" / "model.onnx").stat().st_size > 0
+        assert f"arch={arch}" in capsys.readouterr().out
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 12. The split the configuration promises is the split training makes
+# ─────────────────────────────────────────────────────────────────────────────
+
+class TestTrainingSplit:
+    """The configuration rejects a sample count and a validation fraction that
+    leave a set empty. That rule and the Trainer must count the same way."""
+
+    @pytest.mark.parametrize(
+        ("samples", "split"), [(2, 0.5), (10, 0.1), (32, 0.04), (30, 0.1), (100, 0.29)]
+    )
+    def test_trainer_splits_as_the_configuration_says(self, samples, split):
+        from nv_maser.model.training import Trainer
+
+        config = _cfg()
+        config.device = "cpu"
+        config.training.val_split = split
+        config.training.num_samples = samples
+        train_loader, val_loader = Trainer(config).generate_dataset()
+        sizes = (len(train_loader.dataset), len(val_loader.dataset))
+        assert sizes == config.training.split_sizes()
+        assert min(sizes) >= 1
+
+    def test_the_smallest_accepted_run_trains(self, tmp_path):
+        """One sample to learn from, one to validate on: no division by zero."""
+        from nv_maser.model.training import Trainer
+
+        config = _cfg()
+        config.device = "cpu"
+        config.training.val_split = 0.5
+        config.training.num_samples = 2
+        config.training.epochs = 1
+        config.training.checkpoint_dir = str(tmp_path / "checkpoints")
+        history = Trainer(config).train()
+        assert len(history["val_loss"]) == 1 and np.isfinite(history["val_loss"][0])
+        assert (tmp_path / "checkpoints" / "best.pt").exists()
+
+    def test_too_few_samples_stop_train_before_it_starts(self, tmp_path, capsys):
+        """`--samples 5 train` generated the data, then died in the first epoch
+        with `ZeroDivisionError: float division by zero`."""
+        with patch.object(
+            sys, "argv", ["nv_maser", "--device", "cpu", "--epochs", "1", "--samples", "5", "train"]
+        ):
+            with pytest.raises(SystemExit) as exc_info:
+                main()
+        assert exc_info.value.code == 1
+        captured = capsys.readouterr()
+        assert "training.num_samples = 5 (--samples)" in captured.err
+        assert "training.val_split" in captured.err
+        assert "[Trainer]" not in captured.out  # nothing was generated or trained
+        assert not (tmp_path / "checkpoints").exists()
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 13. --version
+# ─────────────────────────────────────────────────────────────────────────────
+
+def test_version_flag_prints_the_package_version(capsys):
+    from importlib.metadata import version
+
+    with patch.object(sys, "argv", ["nv_maser", "--version"]):
+        with pytest.raises(SystemExit) as exc_info:
+            main()
+    assert exc_info.value.code == 0
+    assert version("nv-maser-twin") in capsys.readouterr().out

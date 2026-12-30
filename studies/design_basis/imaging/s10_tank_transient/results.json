@@ -1,0 +1,339 @@
+{
+ "conventions": {
+  "t_coil_K": 300.0,
+  "t_pre_K": 75.0,
+  "note": "times in units of t180; delta in units of w1_nom"
+ },
+ "validation_rectangular_vs_sslib": {
+  "energy_ratio": 0.9999654443692984,
+  "inphase_integral_ratio": 1.0000312630483552,
+  "max_pointwise_abs_difference": 0.02149144434954277,
+  "note": "pointwise differences sit at isolated offsets where the cycle angle passes 2 pi and shrink as 1/N_PHI (0.021, 0.0055, 0.0012 for 48, 192, 768 phases); the integrals that enter the SNR agree to 4e-5"
+ },
+ "designs": {
+  "T_plate_6x8x1_half_inch_N52_x": {
+   "5": {
+    "f0_MHz": 4.175829155698238,
+    "Q": 100.13769754735847,
+    "t180_us": 12.185505725428415,
+    "coil_bandwidth_kHz": 41.70087048110276,
+    "pulse_bandwidth_kHz": 98.23145850254944,
+    "tau_unloaded_us": 7.633171262648737,
+    "cases": {
+     "rect_pulses_white_noise": {
+      "snr_relative": 1.0027434965908342,
+      "slice_fwhm_relative": 1.0,
+      "excitation_delay_t180": -0.2933098861837908,
+      "tau_tx_us": 0.0
+     },
+     "rect_pulses_tank_noise": {
+      "snr_relative": 0.9358405499538492,
+      "slice_fwhm_relative": 1.0,
+      "excitation_delay_t180": -0.2933098861837908,
+      "tau_tx_us": 0.0
+     },
+     "matched_source_tx_QL=Q/2": {
+      "snr_relative": 0.8248680250965646,
+      "slice_fwhm_relative": 0.7547169811320756,
+      "excitation_delay_t180": -0.3183098861837907,
+      "tau_tx_us": 3.8165856313243687
+     },
+     "unloaded_tx_QL=Q": {
+      "snr_relative": 0.6999394535294795,
+      "slice_fwhm_relative": 0.5188679245283021,
+      "excitation_delay_t180": -0.2933098861837908,
+      "tau_tx_us": 7.633171262648737
+     },
+     "q_switched_x4_tx": {
+      "snr_relative": 0.9228081480351528,
+      "slice_fwhm_relative": 0.971698113207547,
+      "excitation_delay_t180": -0.3183098861837907,
+      "tau_tx_us": 0.9541464078310922
+     }
+    }
+   },
+   "10": {
+    "f0_MHz": 3.6797683421081797,
+    "Q": 93.98092038936805,
+    "t180_us": 17.365596748300522,
+    "coil_bandwidth_kHz": 39.1544190763689,
+    "pulse_bandwidth_kHz": 68.92939052711472,
+    "tau_unloaded_us": 8.129603086766318,
+    "cases": {
+     "rect_pulses_white_noise": {
+      "snr_relative": 1.0027434965908342,
+      "slice_fwhm_relative": 1.0,
+      "excitation_delay_t180": -0.2933098861837908,
+      "tau_tx_us": 0.0
+     },
+     "rect_pulses_tank_noise": {
+      "snr_relative": 0.9586588700831711,
+      "slice_fwhm_relative": 1.0,
+      "excitation_delay_t180": -0.2933098861837908,
+      "tau_tx_us": 0.0
+     },
+     "matched_source_tx_QL=Q/2": {
+      "snr_relative": 0.8758247709500735,
+      "slice_fwhm_relative": 0.8301886792452833,
+      "excitation_delay_t180": -0.3183098861837907,
+      "tau_tx_us": 4.064801543383159
+     },
+     "unloaded_tx_QL=Q": {
+      "snr_relative": 0.7672484024942345,
+      "slice_fwhm_relative": 0.6226415094339623,
+      "excitation_delay_t180": -0.3183098861837907,
+      "tau_tx_us": 8.129603086766318
+     },
+     "q_switched_x4_tx": {
+      "snr_relative": 0.9495083631498756,
+      "slice_fwhm_relative": 0.9811320754716986,
+      "excitation_delay_t180": -0.2933098861837908,
+      "tau_tx_us": 1.0162003858457898
+     }
+    }
+   },
+   "15": {
+    "f0_MHz": 3.186590404359551,
+    "Q": 87.32310120328339,
+    "t180_us": 17.365596748300522,
+    "coil_bandwidth_kHz": 36.491951848358475,
+    "pulse_bandwidth_kHz": 68.92939052711472,
+    "tau_unloaded_us": 8.7227421406923,
+    "cases": {
+     "rect_pulses_white_noise": {
+      "snr_relative": 1.0027434965908342,
+      "slice_fwhm_relative": 1.0,
+      "excitation_delay_t180": -0.2933098861837908,
+      "tau_tx_us": 0.0
+     },
+     "rect_pulses_tank_noise": {
+      "snr_relative": 0.9538470860932975,
+      "slice_fwhm_relative": 1.0,
+      "excitation_delay_t180": -0.2933098861837908,
+      "tau_tx_us": 0.0
+     },
+     "matched_source_tx_QL=Q/2": {
+      "snr_relative": 0.8645874804149304,
+      "slice_fwhm_relative": 0.8113207547169805,
+      "excitation_delay_t180": -0.3183098861837907,
+      "tau_tx_us": 4.36137107034615
+     },
+     "unloaded_tx_QL=Q": {
+      "snr_relative": 0.7515219530639335,
+      "slice_fwhm_relative": 0.6037735849056605,
+      "excitation_delay_t180": -0.3183098861837907,
+      "tau_tx_us": 8.7227421406923
+     },
+     "q_switched_x4_tx": {
+      "snr_relative": 0.9438351481440612,
+      "slice_fwhm_relative": 0.9811320754716986,
+      "excitation_delay_t180": -0.2933098861837908,
+      "tau_tx_us": 1.0903427675865376
+     }
+    }
+   },
+   "20": {
+    "f0_MHz": 2.7275593373448577,
+    "Q": 80.54191690297122,
+    "t180_us": 35.26809643364949,
+    "coil_bandwidth_kHz": 33.86509090205472,
+    "pulse_bandwidth_kHz": 33.940022883059136,
+    "tau_unloaded_us": 9.399351299673544,
+    "cases": {
+     "rect_pulses_white_noise": {
+      "snr_relative": 1.0027434965908342,
+      "slice_fwhm_relative": 1.0,
+      "excitation_delay_t180": -0.2933098861837908,
+      "tau_tx_us": 0.0
+     },
+     "rect_pulses_tank_noise": {
+      "snr_relative": 0.984622419717195,
+      "slice_fwhm_relative": 1.0,
+      "excitation_delay_t180": -0.2933098861837908,
+      "tau_tx_us": 0.0
+     },
+     "matched_source_tx_QL=Q/2": {
+      "snr_relative": 0.9417283317278283,
+      "slice_fwhm_relative": 0.9339622641509435,
+      "excitation_delay_t180": -0.3183098861837907,
+      "tau_tx_us": 4.699675649836772
+     },
+     "unloaded_tx_QL=Q": {
+      "snr_relative": 0.8736807682256612,
+      "slice_fwhm_relative": 0.8018867924528298,
+      "excitation_delay_t180": -0.3183098861837907,
+      "tau_tx_us": 9.399351299673544
+     },
+     "q_switched_x4_tx": {
+      "snr_relative": 0.9804257285713261,
+      "slice_fwhm_relative": 0.9905660377358493,
+      "excitation_delay_t180": -0.2933098861837908,
+      "tau_tx_us": 1.174918912459193
+     }
+    }
+   }
+  },
+  "P_slab_2x4_one_inch_N52_x": {
+   "5": {
+    "f0_MHz": 9.040957467607596,
+    "Q": 143.26317796137337,
+    "t180_us": 8.550616021818,
+    "coil_bandwidth_kHz": 63.10733571780195,
+    "pulse_bandwidth_kHz": 139.9899138197412,
+    "tau_unloaded_us": 5.043944298443876,
+    "cases": {
+     "rect_pulses_white_noise": {
+      "snr_relative": 1.0027434965908342,
+      "slice_fwhm_relative": 1.0,
+      "excitation_delay_t180": -0.2933098861837908,
+      "tau_tx_us": 0.0
+     },
+     "rect_pulses_tank_noise": {
+      "snr_relative": 0.9412042783771224,
+      "slice_fwhm_relative": 1.0,
+      "excitation_delay_t180": -0.2933098861837908,
+      "tau_tx_us": 0.0
+     },
+     "matched_source_tx_QL=Q/2": {
+      "snr_relative": 0.836327981107595,
+      "slice_fwhm_relative": 0.7735849056603776,
+      "excitation_delay_t180": -0.3183098861837907,
+      "tau_tx_us": 2.521972149221938
+     },
+     "unloaded_tx_QL=Q": {
+      "snr_relative": 0.7142450736310921,
+      "slice_fwhm_relative": 0.5471698113207547,
+      "excitation_delay_t180": -0.3183098861837907,
+      "tau_tx_us": 5.043944298443876
+     },
+     "q_switched_x4_tx": {
+      "snr_relative": 0.9289963399279458,
+      "slice_fwhm_relative": 0.971698113207547,
+      "excitation_delay_t180": -0.3183098861837907,
+      "tau_tx_us": 0.6304930373054844
+     }
+    }
+   },
+   "10": {
+    "f0_MHz": 7.272260357478033,
+    "Q": 130.30679234145381,
+    "t180_us": 12.185505725428415,
+    "coil_bandwidth_kHz": 55.80875890507625,
+    "pulse_bandwidth_kHz": 98.23145850254944,
+    "tau_unloaded_us": 5.703582957743176,
+    "cases": {
+     "rect_pulses_white_noise": {
+      "snr_relative": 1.0027434965908342,
+      "slice_fwhm_relative": 1.0,
+      "excitation_delay_t180": -0.2933098861837908,
+      "tau_tx_us": 0.0
+     },
+     "rect_pulses_tank_noise": {
+      "snr_relative": 0.9586702244865404,
+      "slice_fwhm_relative": 1.0,
+      "excitation_delay_t180": -0.2933098861837908,
+      "tau_tx_us": 0.0
+     },
+     "matched_source_tx_QL=Q/2": {
+      "snr_relative": 0.8758516352744097,
+      "slice_fwhm_relative": 0.8301886792452833,
+      "excitation_delay_t180": -0.3183098861837907,
+      "tau_tx_us": 2.851791478871588
+     },
+     "unloaded_tx_QL=Q": {
+      "snr_relative": 0.7672867342015672,
+      "slice_fwhm_relative": 0.6226415094339623,
+      "excitation_delay_t180": -0.3183098861837907,
+      "tau_tx_us": 5.703582957743176
+     },
+     "q_switched_x4_tx": {
+      "snr_relative": 0.94952160552709,
+      "slice_fwhm_relative": 0.9811320754716986,
+      "excitation_delay_t180": -0.2933098861837908,
+      "tau_tx_us": 0.712947869717897
+     }
+    }
+   },
+   "15": {
+    "f0_MHz": 5.80867589434367,
+    "Q": 117.50950567825286,
+    "t180_us": 24.7477582974081,
+    "coil_bandwidth_kHz": 49.431540544882616,
+    "pulse_bandwidth_kHz": 48.368017240792476,
+    "tau_unloaded_us": 6.439408577500701,
+    "cases": {
+     "rect_pulses_white_noise": {
+      "snr_relative": 1.0027434965908342,
+      "slice_fwhm_relative": 1.0,
+      "excitation_delay_t180": -0.2933098861837908,
+      "tau_tx_us": 0.0
+     },
+     "rect_pulses_tank_noise": {
+      "snr_relative": 0.985335078655586,
+      "slice_fwhm_relative": 1.0,
+      "excitation_delay_t180": -0.2933098861837908,
+      "tau_tx_us": 0.0
+     },
+     "matched_source_tx_QL=Q/2": {
+      "snr_relative": 0.9436933928049318,
+      "slice_fwhm_relative": 0.9339622641509435,
+      "excitation_delay_t180": -0.3183098861837907,
+      "tau_tx_us": 3.2197042887503504
+     },
+     "unloaded_tx_QL=Q": {
+      "snr_relative": 0.8773162434539009,
+      "slice_fwhm_relative": 0.8113207547169805,
+      "excitation_delay_t180": -0.3183098861837907,
+      "tau_tx_us": 6.439408577500701
+     },
+     "q_switched_x4_tx": {
+      "snr_relative": 0.9812620830762373,
+      "slice_fwhm_relative": 0.9905660377358493,
+      "excitation_delay_t180": -0.2933098861837908,
+      "tau_tx_us": 0.8049260721875876
+     }
+    }
+   },
+   "20": {
+    "f0_MHz": 4.641239248290797,
+    "Q": 105.49873430194647,
+    "t180_us": 35.26809643364949,
+    "coil_bandwidth_kHz": 43.99331687721647,
+    "pulse_bandwidth_kHz": 33.940022883059136,
+    "tau_unloaded_us": 7.235414576086192,
+    "cases": {
+     "rect_pulses_white_noise": {
+      "snr_relative": 1.0027434965908342,
+      "slice_fwhm_relative": 1.0,
+      "excitation_delay_t180": -0.2933098861837908,
+      "tau_tx_us": 0.0
+     },
+     "rect_pulses_tank_noise": {
+      "snr_relative": 0.9911612625120017,
+      "slice_fwhm_relative": 1.0,
+      "excitation_delay_t180": -0.2933098861837908,
+      "tau_tx_us": 0.0
+     },
+     "matched_source_tx_QL=Q/2": {
+      "snr_relative": 0.9604311546976396,
+      "slice_fwhm_relative": 0.9528301886792451,
+      "excitation_delay_t180": -0.2933098861837908,
+      "tau_tx_us": 3.617707288043096
+     },
+     "unloaded_tx_QL=Q": {
+      "snr_relative": 0.9092469510317979,
+      "slice_fwhm_relative": 0.858490566037736,
+      "excitation_delay_t180": -0.3183098861837907,
+      "tau_tx_us": 7.235414576086192
+     },
+     "q_switched_x4_tx": {
+      "snr_relative": 0.9883833141906908,
+      "slice_fwhm_relative": 1.0,
+      "excitation_delay_t180": -0.2933098861837908,
+      "tau_tx_us": 0.904426822010774
+     }
+    }
+   }
+  }
+ }
+}
