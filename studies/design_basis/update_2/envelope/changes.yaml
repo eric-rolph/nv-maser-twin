@@ -287,7 +287,7 @@ changes:
       - "head mass: 1.586 kg (list of the re-issue, which lacks 117 g) -> 1.576 kg with every item; margin 14 g -> 24 g"
       - "housing: 126 x 118 x 38 mm -> 118 x 116 x 38 mm"
       - "the cassette with 7 cubes along B0 brings the head to 1.46 kg and costs 24 % of scan time at 20 mm (88.9 -> 110 s) and 19 % on the depth profile (81.2 -> 96.7 s)"
-      - "the side drop on the 2.6 mm stop and the 2.4 mm shell were not computed by S10: left to its re-run and to the dummy drop"
+      - "drop on a pole end: the pad of S10 (3.6 mm, 50 MPa) gives 19.3 kN, wall at 0.23 of yield, pad strain 0.30; a wall behind a pad is in compression, so the 2.4 mm shell changes nothing there. Drop on a side, 2.6 mm stop: 22.7 kN, 0.27 of yield, strain 0.35 by scaling the S10 result with the inverse root of the pad thickness (E, not a run of S10); a corner drop and the shell between its supports are left to the re-run of S10 and to the dummy drop"
     follow_up:
       - "inputs.py: HEAD_MASS_ITEMS_G and HOUSING_OUTLINE_M from s2_stack table_mass_chosen; S25 and S10 re-run"
       - "a lighter non-magnetic coaxial cable for the receive and reference lines would give about 34 g of margin; no such part was found or opened here (UNVERIFIED)"

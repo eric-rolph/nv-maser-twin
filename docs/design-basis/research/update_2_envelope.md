@@ -187,7 +187,7 @@ value at both ends, one at a time. RF power at which the face reaches 41 C:
   nothing (below).
 - **Head power: 1.8 W** (1.0 W of RF and 0.8 W outside the coil), unchanged.
 - **43 C** is held at these limits in every case of the bracket, the corner included (the RF
-  power for 43 C is 1.69 W there).
+  power for 43 C is 1.69 W there without bias and about 1.5 W with it).
 - **The corner with every adverse end at once** gives 1.01 W with bias and 1.17 W without: the
   limits hold there too, with no margin when the bias of a later build is present. This is why
   the limit is confirmed by T-V11 (run to the steady state on a phantom with a 15 mm fat-like
@@ -222,7 +222,11 @@ The walls of REQ-SAF-003 are distances between the magnet and a surface someone 
 (400 mT), and S26 adds 7.0 mm on every face that can rest on steel (pull). Neither has to be
 solid plastic. The drop study asks for 3.6 mm of elastomer at each pole end in any case, so the
 distance is built as tray rim 2.0 + stop 3.6 + shell 2.4 = 8.0 mm at the pole ends and
-2.0 + 2.6 + 2.4 = 7.0 mm at the sides.
+2.0 + 2.6 + 2.4 = 7.0 mm at the sides. For the pole end S10 computed exactly this pad (3.6 mm,
+50 MPa: 19.3 kN, wall at 0.23 of yield, pad strain 0.30); the wall behind a pad is loaded in
+compression, so its thickness does not enter. For the thinner side stop the same spring model
+scales with the inverse root of the thickness: 22.7 kN, 0.27 of yield, strain 0.35 (E: scaling of
+the S10 result at equal bearing area, not a run of S10).
 
 Honest limits of this list: the margin (24 g) is smaller than the spread of the items; with the
 heaviest build of every item at once the head is 1.667 kg; the housing shell is an estimate
@@ -301,7 +305,8 @@ vp-env rows, hw-foundation-1 to -4 and -8, twin-basis-1 and -2.
 2. Ring-down with a ceramic sheet bonded to the winding (T-V6).
 3. Whether 0.50 mm of film counts as solid insulation (standard to be opened; T-V13).
 4. The mass of housing shell, tray and tether (weighing); the heaviest build is over the limit.
-5. A drop on a side and the 2.4 mm shell (re-run of S10; dummy drop).
+5. A drop on a side or a corner and the 2.4 mm shell between its supports (re-run of S10; dummy
+   drop). The side stop is an estimate by scaling.
 6. The accuracy of stage and probe for the calibration map.
 7. Data sheets of the casting compound, the foam, the film and the elastomer that are bought.
 8. Magnet warming and drift with the new front (re-run of S09).
