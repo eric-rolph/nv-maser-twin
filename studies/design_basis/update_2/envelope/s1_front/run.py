@@ -10,6 +10,7 @@ model; nothing was built or measured.
 """
 from __future__ import annotations
 
+import gc
 import sys
 from pathlib import Path
 
@@ -228,6 +229,7 @@ if not QUICK:
                  c_f.h.face_max(c_f.unit("coil")), 0.02, "grid refinement")
 
 c = c_ref = same = c_h = c_a = c_c = c_f = None          # the models of the checks are not needed again: free their memory
+gc.collect()                                             # a model and its solver refer to each other, so only the collector frees them
 
 # ---------------------------------------------------------------------------------------------- A candidates
 rec.say("A candidates")
@@ -290,6 +292,8 @@ A = {}
 for name, kw in CANDIDATES.items():
     case, s = make(**kw)
     A[name] = row(case, s)
+    case = None
+    gc.collect()
     rec.say(f"  {name[:60]:60s} face {A[name]['face_at_1.0W_rf_and_0.8W_other_C']:.2f} C; 41 C at {A[name]['rf_W_for_41C_other_0.80W']:.2f} / "
             f"{A[name]['rf_W_for_41C_other_0.45W']:.2f} W; 30 C room {A[name]['rf_W_for_41C_other_0.45W_room_30C']:.2f} W; {A[name]['front_mass_g']['total']:.0f} g")
 rec.output("candidates", A)
@@ -383,6 +387,7 @@ if QUICK:
 B = {}
 for name, fn in BRACKET.items():
     B[name] = fn()
+    gc.collect()
     rec.say(f"  {name[:70]:70s} 41 C at {B[name]['rf_W_for_41C']:.3f} W (with bias {B[name]['rf_W_for_41C_with_bias']:.3f}); 43 C at {B[name]['rf_W_for_43C']:.3f} W")
 single = {k: v for k, v in B.items() if not k.startswith("all adverse")}
 worst = min(single, key=lambda k: single[k]["rf_W_for_41C"])
@@ -505,13 +510,18 @@ def transients(name, kw, p_normal, wrap=lambda fn: fn()):
 
 
 Cc = {}
+gc.collect()
 Cc[CHOSEN], chosen_case = transients(CHOSEN, kw0, float(RF_LIMIT))
 u1 = []
 gch = chosen_case.h.g
 gch.transient([(gch.rhs["coil"], None)], [(1.0, 20)], lambda i, u, t: u1.append(u.copy()))
 rec.validate("transient: heat content after 1 s of 1 W in the coil against 1 J (losses in 1 s are below 0.1 %)", 4.0 * float(gch.M @ u1[-1]), 1.0, 2e-3, "conservation of energy")
+chosen_case = gch = u1 = None
+gc.collect()
 K_ADVERSE = "chosen front, all adverse ends together"
 Cc[K_ADVERSE], _ = transients(K_ADVERSE, {**kw0, **ADVERSE_KW}, float(RF_LIMIT), wrap=ADVERSE)
+_ = None
+gc.collect()
 REFERENCE = "A3 front cast in the former compound over the whole face (the wording of the re-issue)"
 if not QUICK:
     Cc[REFERENCE], _ = transients(REFERENCE, CANDIDATES[REFERENCE], b["rf_average_power_limit_long_session_W"])
