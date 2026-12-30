@@ -1,0 +1,1935 @@
+{
+ "id": "U2-ELE-s5",
+ "title": "Trips of the head: stuck transmitter, gradient channel at its limits, what each trip holds",
+ "quick": false,
+ "seed": null,
+ "evidence_class": "model (M): every number below comes from a simulation or a closed form; nothing was built or measured",
+ "sources": {
+  "design basis, re-issue": {
+   "tree": "worktree nv-maser-twin-pkg-basis-reissue",
+   "branch": "advance/pkg-basis-reissue",
+   "commit": "6122825",
+   "uncommitted_changes_in_the_files_read": true,
+   "file": "docs/design-basis/design_basis.yaml",
+   "basis_id": "DB-2026-12-29-R1",
+   "sha256": "ff826e2f71f7a156cd02e2d4869170d17e9177f764f0cf35c937754c600771f7"
+  },
+  "study S09 (finite-volume solver and head model)": {
+   "tree": "worktree nv-maser-twin-pkg-vp-env",
+   "branch": "advance/pkg-vp-env",
+   "commit": "9622b04",
+   "uncommitted_changes_in_the_files_read": false,
+   "folder": "studies/validation/S09_head_thermal",
+   "sha256": {
+    "fv3d.py": "7f64219a83cb4062e1383895514c3e97ec4ce8a7d35c514a8bbddd5149dac33e",
+    "head.py": "cfef4e1aede4d1b6eb0afefae21f048421b72c98f44bd72a372fec662d091e7e"
+   }
+  }
+ },
+ "inputs": [
+  {
+   "name": "outline of housing, former, boards and gradient sections, m",
+   "value": {
+    "housing": [
+     0.126,
+     0.118,
+     0.038
+    ],
+    "former_diameter": 0.044,
+    "board_outline": [
+     0.082,
+     0.106
+    ],
+    "fe_board": [
+     0.06,
+     0.045,
+     0.0016
+    ],
+    "tray_wall": 0.002,
+    "grad_x_section": [
+     0.01,
+     0.036,
+     -0.03,
+     0.03
+    ],
+    "grad_y_section": [
+     0.001,
+     0.036,
+     0.001,
+     0.03
+    ],
+    "grad_band": 0.0064
+   },
+   "source": "inputs of S09 (DESIGN_BASIS.md 3.2, second verification, imaging memo 4.6); not keys of the basis"
+  },
+  {
+   "name": "heat outside the coil: front-end board, gradient board in normal use, W",
+   "value": [
+    0.7000000000000001,
+    0.1
+   ],
+   "source": "head budget of the basis less its RF limit, shared as S09 shares it (system memo 4.2)"
+  },
+  {
+   "name": "room and blood temperature, C",
+   "value": [
+    25.0,
+    37.0
+   ],
+   "source": "S09 (system memo 4.3)"
+  },
+  {
+   "name": "grid factor (S09 runs 0.75; 0.5 here, 0.3 in the quick run)",
+   "value": 0.5,
+   "source": "this study; checked against the grids of S09 below"
+  },
+  {
+   "name": "materials of the head model, W/m/K and J/m3/K",
+   "value": {
+    "plastic": {
+     "k": 0.2,
+     "cap": 1500000.0
+    },
+    "air": {
+     "k": 0.026,
+     "cap": 1200.0
+    },
+    "copper": {
+     "k": 390.0,
+     "cap": 3450000.0
+    },
+    "board": {
+     "k": [
+      10.0,
+      10.0,
+      0.35
+     ],
+     "cap": 2000000.0
+    },
+    "magnet": {
+     "k": [
+      5.9,
+      5.9,
+      6.75
+     ],
+     "cap": 3500000.0
+    },
+    "tray": {
+     "k": 0.4,
+     "cap": 1900000.0
+    },
+    "glue": {
+     "k": 0.3,
+     "cap": 1800000.0
+    }
+   },
+   "source": "S09 head.py (E; magnet from the data sheet read by the second verification)"
+  },
+  {
+   "name": "reference values of the committed run of S09",
+   "value": {
+    "commit": "550fa54",
+    "basis_sha256": "537b3af19fe9f132fa8f5f7cf0e7946ca3c20aeb97ce30dce4d09e4a83a5482e",
+    "grid_study_face_rise_K_per_W": {
+     "refine 0.5": 7.181605985733727,
+     "refine 0.75": 7.094519933505733,
+     "refine 1": 7.083686685963021
+    },
+    "transmitter_stuck_at_100_W_from_a_face_at_41_C": {
+     "face_after_30_J_C": 42.274281529877996,
+     "energy_that_keeps_43C_J": 46.40960693359375
+    },
+    "gx_at_10_A_from_a_face_at_41_C_face_43C_after_s": 14.538672336020053
+   },
+   "source": "record of S09 (studies/validation/S09_head_thermal/results.json at the named commit of its branch): head of the first issue, hollow front, former 2 W/m/K, study grid 0.75"
+  }
+ ],
+ "validation": [
+  {
+   "check": "half space with a flux switched on, temperature rise 0.2 mm deep after 0.42 s (K)",
+   "value": 0.4170325760835901,
+   "expected": 0.42270599174340184,
+   "error": 0.01342165895593856,
+   "tolerance": 0.02,
+   "relative": true,
+   "reference": "closed form 2 q sqrt(a t / pi) / k exp(-z^2 / 4 a t) - q z erfc(z / 2 sqrt(a t)) / k",
+   "passed": true
+  },
+  {
+   "check": "half space with a flux switched on, temperature rise 0.2 mm deep after 7.62 s (K)",
+   "value": 3.806174987274853,
+   "expected": 3.8060261446932593,
+   "error": 3.910708332920299e-05,
+   "tolerance": 0.01,
+   "relative": true,
+   "reference": "closed form 2 q sqrt(a t / pi) / k exp(-z^2 / 4 a t) - q z erfc(z / 2 sqrt(a t)) / k",
+   "passed": true
+  },
+  {
+   "check": "half space with a flux switched on, temperature rise 0.2 mm deep after 122.82 s (K)",
+   "value": 17.79574491759692,
+   "expected": 17.76351472728378,
+   "error": 0.0018144038951726077,
+   "tolerance": 0.01,
+   "relative": true,
+   "reference": "closed form 2 q sqrt(a t / pi) / k exp(-z^2 / 4 a t) - q z erfc(z / 2 sqrt(a t)) / k",
+   "passed": true
+  },
+  {
+   "check": "the first issue of the basis kept by the re-issue is the file S09 ran on (SHA-256 equal: 1)",
+   "value": 1.0,
+   "expected": 1.0,
+   "error": 0.0,
+   "tolerance": 0.0,
+   "relative": true,
+   "reference": "basis_sha256 of the record of S09",
+   "passed": true
+  },
+  {
+   "check": "face rise per watt in the wire, head of the first issue with a hollow front, on the study grid of S09 (K/W)",
+   "value": 7.094519933505115,
+   "expected": 7.094519933505733,
+   "error": 8.713375759109602e-14,
+   "tolerance": 0.002,
+   "relative": true,
+   "reference": "record of S09, grid study",
+   "passed": true
+  },
+  {
+   "check": "face rise per watt in the wire, head of the first issue with a hollow front, on the 0.5 grid (K/W)",
+   "value": 7.181605985733571,
+   "expected": 7.181605985733727,
+   "error": 2.1766635788394797e-14,
+   "tolerance": 0.002,
+   "relative": true,
+   "reference": "record of S09, grid study (the same solver and head model, driven by this study)",
+   "passed": true
+  },
+  {
+   "check": "the same against the finest grid of S09 (K/W)",
+   "value": 7.181605985733571,
+   "expected": 7.083686685963021,
+   "error": 0.013823211572102128,
+   "tolerance": 0.02,
+   "relative": true,
+   "reference": "record of S09, refine 1: 2.1 times the cells of its study grid",
+   "passed": true
+  },
+  {
+   "check": "step response of 'coil' after 7209 s against its steady state, re-issue (face, K/W)",
+   "value": 4.420631305146255,
+   "expected": 4.465676934037885,
+   "error": 0.010087077403268172,
+   "tolerance": 0.06,
+   "relative": true,
+   "reference": "steady solve of the same model; the plate is still warming, which the tolerance allows for",
+   "passed": true
+  },
+  {
+   "check": "step response of 'Gx tracks' after 7209 s against its steady state, re-issue (face, K/W)",
+   "value": 2.1811845469443467,
+   "expected": 2.2284479694419863,
+   "error": 0.02120912094235459,
+   "tolerance": 0.06,
+   "relative": true,
+   "reference": "steady solve of the same model; the plate is still warming, which the tolerance allows for",
+   "passed": true
+  },
+  {
+   "check": "step response of 'Gy tracks' after 7209 s against its steady state, re-issue (face, K/W)",
+   "value": 2.353511525967926,
+   "expected": 2.401050508773668,
+   "error": 0.01979924313629823,
+   "tolerance": 0.06,
+   "relative": true,
+   "reference": "steady solve of the same model; the plate is still warming, which the tolerance allows for",
+   "passed": true
+  },
+  {
+   "check": "stuck transmitter at 100 W from a face at 41 C, head of the first issue on the study grid of S09: face after 30 J (C)",
+   "value": 42.2761093579368,
+   "expected": 42.274281529877996,
+   "error": 0.0018278280588006623,
+   "tolerance": 0.05,
+   "relative": false,
+   "reference": "record of S09 (all RF removed after the pulse, as here)",
+   "passed": true
+  },
+  {
+   "check": "the same: longest stuck pulse that keeps 43 C (J)",
+   "value": 46.30518661552787,
+   "expected": 46.40960693359375,
+   "error": 0.00224997204167855,
+   "tolerance": 0.03,
+   "relative": true,
+   "reference": "record of S09",
+   "passed": true
+  },
+  {
+   "check": "Gx held at 10 A from a face at 41 C, head of the first issue: time to 43 C at the face (s)",
+   "value": 14.533467456183534,
+   "expected": 14.538672336020053,
+   "error": 0.0003580024170173997,
+   "tolerance": 0.12,
+   "relative": true,
+   "reference": "record of S09 (study grid)",
+   "passed": true
+  }
+ ],
+ "outputs": {
+  "share_of_the_steady_response_reached_after_the_run": {
+   "re-issue: front cast solid in the former compound (2 W/m/K)": {
+    "coil": 0.9899129225967318,
+    "Gx tracks": 0.9787908790576454,
+    "Gy tracks": 0.9802007568637018
+   },
+   "front solid in housing plastic": {
+    "coil": 0.9712458925379683,
+    "Gx tracks": 0.9459948142216927,
+    "Gy tracks": 0.9488204769108588
+   },
+   "front hollow": {
+    "coil": 0.9023292957889585,
+    "Gx tracks": 0.8471352172998465,
+    "Gy tracks": 0.8516752092611855
+   }
+  },
+  "stuck_transmitter": {
+   "head of the first issue, hollow front (case of S09)": {
+    "start: face at 41.5 C": {
+     "rf_power_of_the_start_state_W": 0.6158181564631657,
+     "125 W": {
+      "energy_that_keeps_43C_J": 35.17776820882091,
+      "time_for_it_s": 0.2814221456705673,
+      "by_energy": {
+       "10 J": {
+        "face_peak_C": 41.90467843190532,
+        "wire_peak_C": 47.93441169912324,
+        "time_of_the_face_peak_s": 1.94
+       },
+       "15 J": {
+        "face_peak_C": 42.11877660366252,
+        "wire_peak_C": 50.08634409108812,
+        "time_of_the_face_peak_s": 1.98
+       },
+       "20 J": {
+        "face_peak_C": 42.34213147183658,
+        "wire_peak_C": 52.008353387813116,
+        "time_of_the_face_peak_s": 2.655858743465015
+       },
+       "25 J": {
+        "face_peak_C": 42.55768906352511,
+        "wire_peak_C": 53.742646588252455,
+        "time_of_the_face_peak_s": 3.0126550439205064
+       },
+       "30 J": {
+        "face_peak_C": 42.77846963625672,
+        "wire_peak_C": 55.32937637122255,
+        "time_of_the_face_peak_s": 2.7408866851961906
+       },
+       "40 J": {
+        "face_peak_C": 43.209685161527084,
+        "wire_peak_C": 58.186966417000015,
+        "time_of_the_face_peak_s": 3.1091059030488046
+       },
+       "50 J": {
+        "face_peak_C": 43.6582074226574,
+        "wire_peak_C": 60.739686204485864,
+        "time_of_the_face_peak_s": 3.2086446590955906
+       }
+      },
+      "after_the_time_limit_of_the_basis": {
+       "face_peak_C": 43.10218953846675,
+       "wire_peak_C": 57.5042529806164,
+       "time_of_the_face_peak_s": 3.1091059030488046,
+       "energy_J": 37.5
+      }
+     },
+     "100 W": {
+      "energy_that_keeps_43C_J": 35.251752308226514,
+      "time_for_it_s": 0.35251752308226514,
+      "by_energy": {
+       "10 J": {
+        "face_peak_C": 41.903014602549604,
+        "wire_peak_C": 47.681390972697685,
+        "time_of_the_face_peak_s": 1.96
+       },
+       "15 J": {
+        "face_peak_C": 42.119120352359836,
+        "wire_peak_C": 49.67919829152444,
+        "time_of_the_face_peak_s": 2.655858743465015
+       },
+       "20 J": {
+        "face_peak_C": 42.333680066616935,
+        "wire_peak_C": 51.431572786582706,
+        "time_of_the_face_peak_s": 3.0126550439205064
+       },
+       "25 J": {
+        "face_peak_C": 42.554212802012685,
+        "wire_peak_C": 53.00119907074195,
+        "time_of_the_face_peak_s": 2.7408866851961906
+       },
+       "30 J": {
+        "face_peak_C": 42.76875368458962,
+        "wire_peak_C": 54.43713320577466,
+        "time_of_the_face_peak_s": 3.1091059030488046
+       },
+       "40 J": {
+        "face_peak_C": 43.21382925377998,
+        "wire_peak_C": 57.02227610013515,
+        "time_of_the_face_peak_s": 2.9191962887978855
+       },
+       "50 J": {
+        "face_peak_C": 43.65789989699918,
+        "wire_peak_C": 59.328391606032014,
+        "time_of_the_face_peak_s": 3.3113701718062853
+       }
+      },
+      "after_the_time_limit_of_the_basis": {
+       "face_peak_C": 42.76875368458962,
+       "wire_peak_C": 54.43713320577466,
+       "time_of_the_face_peak_s": 3.1091059030488046,
+       "energy_J": 30.0
+      }
+     }
+    },
+    "start: face at 41.0 C": {
+     "rf_power_of_the_start_state_W": 0.5453393094368171,
+     "125 W": {
+      "energy_that_keeps_43C_J": 46.27553597877386,
+      "time_for_it_s": 0.3702042878301909,
+      "by_energy": {
+       "10 J": {
+        "face_peak_C": 41.40865318018096,
+        "wire_peak_C": 47.36257146180171,
+        "time_of_the_face_peak_s": 2.2686862027835035
+       },
+       "15 J": {
+        "face_peak_C": 41.6230679741391,
+        "wire_peak_C": 49.51572318657577,
+        "time_of_the_face_peak_s": 2.655858743465015
+       },
+       "20 J": {
+        "face_peak_C": 41.84807705472225,
+        "wire_peak_C": 51.4388215365646,
+        "time_of_the_face_peak_s": 2.655858743465015
+       },
+       "25 J": {
+        "face_peak_C": 42.064746996904475,
+        "wire_peak_C": 53.17409742614785,
+        "time_of_the_face_peak_s": 3.0126550439205064
+       },
+       "30 J": {
+        "face_peak_C": 42.28467766680577,
+        "wire_peak_C": 54.761726285543816,
+        "time_of_the_face_peak_s": 2.7408866851961906
+       },
+       "40 J": {
+        "face_peak_C": 42.71704083487426,
+        "wire_peak_C": 57.620935505469596,
+        "time_of_the_face_peak_s": 3.1091059030488046
+       },
+       "50 J": {
+        "face_peak_C": 43.16587674586053,
+        "wire_peak_C": 60.17510172082703,
+        "time_of_the_face_peak_s": 3.2086446590955906
+       }
+      },
+      "after_the_time_limit_of_the_basis": {
+       "face_peak_C": 42.60954521181393,
+       "wire_peak_C": 56.93783522845133,
+       "time_of_the_face_peak_s": 3.1091059030488046,
+       "energy_J": 37.5
+      }
+     },
+     "100 W": {
+      "energy_that_keeps_43C_J": 46.30518661552787,
+      "time_for_it_s": 0.4630518661552787,
+      "by_energy": {
+       "10 J": {
+        "face_peak_C": 41.406783291962206,
+        "wire_peak_C": 47.11018234823721,
+        "time_of_the_face_peak_s": 1.96
+       },
+       "15 J": {
+        "face_peak_C": 41.62503763817768,
+        "wire_peak_C": 49.109406423270045,
+        "time_of_the_face_peak_s": 2.655858743465015
+       },
+       "20 J": {
+        "face_peak_C": 41.84073154640838,
+        "wire_peak_C": 50.8630236244781,
+        "time_of_the_face_peak_s": 3.0126550439205064
+       },
+       "25 J": {
+        "face_peak_C": 42.06042083256174,
+        "wire_peak_C": 52.43376301787383,
+        "time_of_the_face_peak_s": 2.7408866851961906
+       },
+       "30 J": {
+        "face_peak_C": 42.2761093579368,
+        "wire_peak_C": 53.870715453609584,
+        "time_of_the_face_peak_s": 3.1091059030488046
+       },
+       "40 J": {
+        "face_peak_C": 42.720689203806266,
+        "wire_peak_C": 56.457691616476325,
+        "time_of_the_face_peak_s": 3.2086446590955906
+       },
+       "50 J": {
+        "face_peak_C": 43.16589300395394,
+        "wire_peak_C": 58.76544251705019,
+        "time_of_the_face_peak_s": 3.3113701718062853
+       }
+      },
+      "after_the_time_limit_of_the_basis": {
+       "face_peak_C": 42.2761093579368,
+       "wire_peak_C": 53.870715453609584,
+       "time_of_the_face_peak_s": 3.1091059030488046,
+       "energy_J": 30.0
+      }
+     }
+    }
+   },
+   "re-issue, study grid of S09 (0.75)": {
+    "start: face at 41.5 C": {
+     "rf_power_of_the_start_state_W": 1.077477842383609,
+     "125 W": {
+      "energy_that_keeps_43C_J": 37.958183513055246,
+      "time_for_it_s": 0.30366546810444195,
+      "by_energy": {
+       "10 J": {
+        "face_peak_C": 41.859019506925485,
+        "wire_peak_C": 47.642886636495156,
+        "time_of_the_face_peak_s": 1.94
+       },
+       "15 J": {
+        "face_peak_C": 42.059461129845864,
+        "wire_peak_C": 49.67040748138163,
+        "time_of_the_face_peak_s": 1.98
+       },
+       "20 J": {
+        "face_peak_C": 42.26580328628504,
+        "wire_peak_C": 51.48531335377042,
+        "time_of_the_face_peak_s": 2.341318724649077
+       },
+       "25 J": {
+        "face_peak_C": 42.46467560043228,
+        "wire_peak_C": 53.12476923056619,
+        "time_of_the_face_peak_s": 3.0126550439205064
+       },
+       "30 J": {
+        "face_peak_C": 42.67562262220584,
+        "wire_peak_C": 54.62557817589898,
+        "time_of_the_face_peak_s": 2.7408866851961906
+       },
+       "40 J": {
+        "face_peak_C": 43.08332997666844,
+        "wire_peak_C": 57.33163195521722,
+        "time_of_the_face_peak_s": 3.1091059030488046
+       },
+       "50 J": {
+        "face_peak_C": 43.51012046566765,
+        "wire_peak_C": 59.75294373945387,
+        "time_of_the_face_peak_s": 3.2086446590955906
+       }
+      },
+      "after_the_time_limit_of_the_basis": {
+       "face_peak_C": 42.98133411119237,
+       "wire_peak_C": 56.68453684620781,
+       "time_of_the_face_peak_s": 3.1091059030488046,
+       "energy_J": 37.5
+      }
+     },
+     "100 W": {
+      "energy_that_keeps_43C_J": 37.95062886816095,
+      "time_for_it_s": 0.37950628868160946,
+      "by_energy": {
+       "10 J": {
+        "face_peak_C": 41.85708169014563,
+        "wire_peak_C": 47.39713994441442,
+        "time_of_the_face_peak_s": 1.96
+       },
+       "15 J": {
+        "face_peak_C": 42.05635816021017,
+        "wire_peak_C": 49.28072373178554,
+        "time_of_the_face_peak_s": 2.341318724649077
+       },
+       "20 J": {
+        "face_peak_C": 42.25395704327995,
+        "wire_peak_C": 50.93545897316669,
+        "time_of_the_face_peak_s": 2.655858743465015
+       },
+       "25 J": {
+        "face_peak_C": 42.46285602769484,
+        "wire_peak_C": 52.41878613669257,
+        "time_of_the_face_peak_s": 2.7408866851961906
+       },
+       "30 J": {
+        "face_peak_C": 42.663810465444094,
+        "wire_peak_C": 53.77708279346295,
+        "time_of_the_face_peak_s": 3.1091059030488046
+       },
+       "40 J": {
+        "face_peak_C": 43.08688808082527,
+        "wire_peak_C": 56.22647248954783,
+        "time_of_the_face_peak_s": 2.9191962887978855
+       },
+       "50 J": {
+        "face_peak_C": 43.50897386619135,
+        "wire_peak_C": 58.41574209328494,
+        "time_of_the_face_peak_s": 3.3113701718062853
+       }
+      },
+      "after_the_time_limit_of_the_basis": {
+       "face_peak_C": 42.663810465444094,
+       "wire_peak_C": 53.77708279346295,
+       "time_of_the_face_peak_s": 3.1091059030488046,
+       "energy_J": 30.0
+      }
+     }
+    },
+    "start: face at 41.0 C": {
+     "rf_power_of_the_start_state_W": 0.9636832064886343,
+     "125 W": {
+      "energy_that_keeps_43C_J": 49.46474668102883,
+      "time_for_it_s": 0.3957179734482306,
+      "by_energy": {
+       "10 J": {
+        "face_peak_C": 41.36447984852832,
+        "wire_peak_C": 47.06799825403458,
+        "time_of_the_face_peak_s": 1.94
+       },
+       "15 J": {
+        "face_peak_C": 41.565105531465406,
+        "wire_peak_C": 49.09738091541975,
+        "time_of_the_face_peak_s": 1.98
+       },
+       "20 J": {
+        "face_peak_C": 41.77310778996688,
+        "wire_peak_C": 50.913953365839205,
+        "time_of_the_face_peak_s": 2.341318724649077
+       },
+       "25 J": {
+        "face_peak_C": 41.975314274117814,
+        "wire_peak_C": 52.55491470977135,
+        "time_of_the_face_peak_s": 3.0126550439205064
+       },
+       "30 J": {
+        "face_peak_C": 42.18495574874459,
+        "wire_peak_C": 54.05710180658548,
+        "time_of_the_face_peak_s": 2.7408866851961906
+       },
+       "40 J": {
+        "face_peak_C": 42.594446444452124,
+        "wire_peak_C": 56.765640480490816,
+        "time_of_the_face_peak_s": 3.1091059030488046
+       },
+       "50 J": {
+        "face_peak_C": 43.02180424305452,
+        "wire_peak_C": 59.18917568859004,
+        "time_of_the_face_peak_s": 3.2086446590955906
+       }
+      },
+      "after_the_time_limit_of_the_basis": {
+       "face_peak_C": 42.49243063239373,
+       "wire_peak_C": 56.117951161881436,
+       "time_of_the_face_peak_s": 3.1091059030488046,
+       "energy_J": 37.5
+      }
+     },
+     "100 W": {
+      "energy_that_keeps_43C_J": 49.48033490183707,
+      "time_for_it_s": 0.4948033490183707,
+      "by_energy": {
+       "10 J": {
+        "face_peak_C": 41.36263429653182,
+        "wire_peak_C": 46.82321515006838,
+        "time_of_the_face_peak_s": 1.96
+       },
+       "15 J": {
+        "face_peak_C": 41.56366266389201,
+        "wire_peak_C": 48.708965701151,
+        "time_of_the_face_peak_s": 2.341318724649077
+       },
+       "20 J": {
+        "face_peak_C": 41.762742475135994,
+        "wire_peak_C": 50.365604452371855,
+        "time_of_the_face_peak_s": 2.655858743465015
+       },
+       "25 J": {
+        "face_peak_C": 41.97204258879077,
+        "wire_peak_C": 51.85063794799284,
+        "time_of_the_face_peak_s": 2.7408866851961906
+       },
+       "30 J": {
+        "face_peak_C": 42.17490698664546,
+        "wire_peak_C": 53.210497109136575,
+        "time_of_the_face_peak_s": 3.1091059030488046
+       },
+       "40 J": {
+        "face_peak_C": 42.597464515267056,
+        "wire_peak_C": 55.662704438684,
+        "time_of_the_face_peak_s": 3.2086446590955906
+       },
+       "50 J": {
+        "face_peak_C": 43.02115726179575,
+        "wire_peak_C": 57.854492449069056,
+        "time_of_the_face_peak_s": 3.3113701718062853
+       }
+      },
+      "after_the_time_limit_of_the_basis": {
+       "face_peak_C": 42.17490698664546,
+       "wire_peak_C": 53.210497109136575,
+       "time_of_the_face_peak_s": 3.1091059030488046,
+       "energy_J": 30.0
+      }
+     }
+    }
+   },
+   "re-issue: front cast solid in the former compound (2 W/m/K)": {
+    "start: face at 41.5 C": {
+     "rf_power_of_the_start_state_W": 1.0577692206627516,
+     "125 W": {
+      "energy_that_keeps_43C_J": 33.494440039050914,
+      "time_for_it_s": 0.2679555203124073,
+      "by_energy": {
+       "10 J": {
+        "face_peak_C": 41.91530941661122,
+        "wire_peak_C": 48.32229804721556,
+        "time_of_the_face_peak_s": 1.94
+       },
+       "15 J": {
+        "face_peak_C": 42.14989466088018,
+        "wire_peak_C": 50.767113267873775,
+        "time_of_the_face_peak_s": 1.98
+       },
+       "20 J": {
+        "face_peak_C": 42.3788669657692,
+        "wire_peak_C": 52.97084963552192,
+        "time_of_the_face_peak_s": 2.0
+       },
+       "25 J": {
+        "face_peak_C": 42.61064835366515,
+        "wire_peak_C": 54.99252467829966,
+        "time_of_the_face_peak_s": 2.064030469949047
+       },
+       "30 J": {
+        "face_peak_C": 42.83894155310917,
+        "wire_peak_C": 56.85767627713442,
+        "time_of_the_face_peak_s": 2.064030469949047
+       },
+       "40 J": {
+        "face_peak_C": 43.30075959902209,
+        "wire_peak_C": 60.248696372310974,
+        "time_of_the_face_peak_s": 2.064030469949047
+       },
+       "50 J": {
+        "face_peak_C": 43.776962840960465,
+        "wire_peak_C": 63.30277995483232,
+        "time_of_the_face_peak_s": 2.5734685433501165
+       }
+      },
+      "after_the_time_limit_of_the_basis": {
+       "face_peak_C": 43.188115470164924,
+       "wire_peak_C": 59.434648984565115,
+       "time_of_the_face_peak_s": 2.0,
+       "energy_J": 37.5
+      }
+     },
+     "100 W": {
+      "energy_that_keeps_43C_J": 33.61152189139875,
+      "time_for_it_s": 0.33611521891398755,
+      "by_energy": {
+       "10 J": {
+        "face_peak_C": 41.91306056774752,
+        "wire_peak_C": 48.115612464842435,
+        "time_of_the_face_peak_s": 1.96
+       },
+       "15 J": {
+        "face_peak_C": 42.144346582585264,
+        "wire_peak_C": 50.40166791695737,
+        "time_of_the_face_peak_s": 2.0
+       },
+       "20 J": {
+        "face_peak_C": 42.37423035403087,
+        "wire_peak_C": 52.43762809473493,
+        "time_of_the_face_peak_s": 2.064030469949047
+       },
+       "25 J": {
+        "face_peak_C": 42.60151865511983,
+        "wire_peak_C": 54.282513493726256,
+        "time_of_the_face_peak_s": 2.064030469949047
+       },
+       "30 J": {
+        "face_peak_C": 42.835076978444555,
+        "wire_peak_C": 55.98374539065093,
+        "time_of_the_face_peak_s": 2.0
+       },
+       "40 J": {
+        "face_peak_C": 43.30159066863154,
+        "wire_peak_C": 59.071647752407394,
+        "time_of_the_face_peak_s": 2.2686862027835035
+       },
+       "50 J": {
+        "face_peak_C": 43.772217145124806,
+        "wire_peak_C": 61.84617861741066,
+        "time_of_the_face_peak_s": 2.341318724649077
+       }
+      },
+      "after_the_time_limit_of_the_basis": {
+       "face_peak_C": 42.835076978444555,
+       "wire_peak_C": 55.98374539065093,
+       "time_of_the_face_peak_s": 2.0,
+       "energy_J": 30.0
+      }
+     }
+    },
+    "start: face at 41.0 C": {
+     "rf_power_of_the_start_state_W": 0.9458041127103727,
+     "125 W": {
+      "energy_that_keeps_43C_J": 44.05045587083214,
+      "time_for_it_s": 0.3524036469666571,
+      "by_energy": {
+       "10 J": {
+        "face_peak_C": 41.42222129121021,
+        "wire_peak_C": 47.74369305041669,
+        "time_of_the_face_peak_s": 1.94
+       },
+       "15 J": {
+        "face_peak_C": 41.65701845164393,
+        "wire_peak_C": 50.19071683226009,
+        "time_of_the_face_peak_s": 1.98
+       },
+       "20 J": {
+        "face_peak_C": 41.88609591186654,
+        "wire_peak_C": 52.39644397882798,
+        "time_of_the_face_peak_s": 2.0
+       },
+       "25 J": {
+        "face_peak_C": 42.11833072655425,
+        "wire_peak_C": 54.41994533264584,
+        "time_of_the_face_peak_s": 2.064030469949047
+       },
+       "30 J": {
+        "face_peak_C": 42.34762952103618,
+        "wire_peak_C": 56.286781844676035,
+        "time_of_the_face_peak_s": 2.416276593768969
+       },
+       "40 J": {
+        "face_peak_C": 42.80911240233717,
+        "wire_peak_C": 59.68086526966873,
+        "time_of_the_face_peak_s": 2.064030469949047
+       },
+       "50 J": {
+        "face_peak_C": 43.28801138289484,
+        "wire_peak_C": 62.73770780525928,
+        "time_of_the_face_peak_s": 2.5734685433501165
+       }
+      },
+      "after_the_time_limit_of_the_basis": {
+       "face_peak_C": 42.696132812999466,
+       "wire_peak_C": 58.866082499776894,
+       "time_of_the_face_peak_s": 2.0,
+       "energy_J": 37.5
+      }
+     },
+     "100 W": {
+      "energy_that_keeps_43C_J": 44.04424867442458,
+      "time_for_it_s": 0.4404424867442458,
+      "by_energy": {
+       "10 J": {
+        "face_peak_C": 41.4200786707354,
+        "wire_peak_C": 47.53814223546019,
+        "time_of_the_face_peak_s": 1.96
+       },
+       "15 J": {
+        "face_peak_C": 41.6515755286826,
+        "wire_peak_C": 49.82678463597386,
+        "time_of_the_face_peak_s": 2.0
+       },
+       "20 J": {
+        "face_peak_C": 41.88179246803758,
+        "wire_peak_C": 51.86504874908112,
+        "time_of_the_face_peak_s": 2.064030469949047
+       },
+       "25 J": {
+        "face_peak_C": 42.10918933113173,
+        "wire_peak_C": 53.712021859166384,
+        "time_of_the_face_peak_s": 2.064030469949047
+       },
+       "30 J": {
+        "face_peak_C": 42.3430943212791,
+        "wire_peak_C": 55.41517890586271,
+        "time_of_the_face_peak_s": 2.0
+       },
+       "40 J": {
+        "face_peak_C": 42.811476080761885,
+        "wire_peak_C": 58.506575602834346,
+        "time_of_the_face_peak_s": 2.5734685433501165
+       },
+       "50 J": {
+        "face_peak_C": 43.28272080918568,
+        "wire_peak_C": 61.28424618528051,
+        "time_of_the_face_peak_s": 2.655858743465015
+       }
+      },
+      "after_the_time_limit_of_the_basis": {
+       "face_peak_C": 42.3430943212791,
+       "wire_peak_C": 55.41517890586271,
+       "time_of_the_face_peak_s": 2.0,
+       "energy_J": 30.0
+      }
+     }
+    }
+   },
+   "front solid in housing plastic": {
+    "start: face at 41.5 C": {
+     "rf_power_of_the_start_state_W": 0.8408148718153519,
+     "125 W": {
+      "energy_that_keeps_43C_J": 33.0964782967535,
+      "time_for_it_s": 0.264771826374028,
+      "by_energy": {
+       "10 J": {
+        "face_peak_C": 41.928702530229856,
+        "wire_peak_C": 48.29268674879393,
+        "time_of_the_face_peak_s": 1.94
+       },
+       "15 J": {
+        "face_peak_C": 42.1637741773183,
+        "wire_peak_C": 50.74178148976508,
+        "time_of_the_face_peak_s": 1.98
+       },
+       "20 J": {
+        "face_peak_C": 42.39455493768516,
+        "wire_peak_C": 52.94937538188787,
+        "time_of_the_face_peak_s": 2.0
+       },
+       "25 J": {
+        "face_peak_C": 42.62855355871614,
+        "wire_peak_C": 54.97458926037744,
+        "time_of_the_face_peak_s": 2.064030469949047
+       },
+       "30 J": {
+        "face_peak_C": 42.859597727421935,
+        "wire_peak_C": 56.84300570887711,
+        "time_of_the_face_peak_s": 2.416276593768969
+       },
+       "40 J": {
+        "face_peak_C": 43.31937401145033,
+        "wire_peak_C": 60.23996160617737,
+        "time_of_the_face_peak_s": 2.493634256681924
+       },
+       "50 J": {
+        "face_peak_C": 43.800762044991835,
+        "wire_peak_C": 63.29939120119829,
+        "time_of_the_face_peak_s": 2.5734685433501165
+       }
+      },
+      "after_the_time_limit_of_the_basis": {
+       "face_peak_C": 43.206041084708225,
+       "wire_peak_C": 59.424489271342615,
+       "time_of_the_face_peak_s": 2.0,
+       "energy_J": 37.5
+      }
+     },
+     "100 W": {
+      "energy_that_keeps_43C_J": 33.21541825231043,
+      "time_for_it_s": 0.3321541825231043,
+      "by_energy": {
+       "10 J": {
+        "face_peak_C": 41.92665951969095,
+        "wire_peak_C": 48.088200000776176,
+        "time_of_the_face_peak_s": 1.96
+       },
+       "15 J": {
+        "face_peak_C": 42.15840415041695,
+        "wire_peak_C": 50.37926817261793,
+        "time_of_the_face_peak_s": 2.0
+       },
+       "20 J": {
+        "face_peak_C": 42.39050873561425,
+        "wire_peak_C": 52.41969267681272,
+        "time_of_the_face_peak_s": 2.064030469949047
+       },
+       "25 J": {
+        "face_peak_C": 42.619412162683126,
+        "wire_peak_C": 54.268623425371004,
+        "time_of_the_face_peak_s": 2.064030469949047
+       },
+       "30 J": {
+        "face_peak_C": 42.853002592231604,
+        "wire_peak_C": 55.97358567742844,
+        "time_of_the_face_peak_s": 2.0
+       },
+       "40 J": {
+        "face_peak_C": 43.324226732643716,
+        "wire_peak_C": 59.068258998773366,
+        "time_of_the_face_peak_s": 2.5734685433501165
+       },
+       "50 J": {
+        "face_peak_C": 43.795886345056836,
+        "wire_peak_C": 61.84887368190395,
+        "time_of_the_face_peak_s": 2.655858743465015
+       }
+      },
+      "after_the_time_limit_of_the_basis": {
+       "face_peak_C": 42.853002592231604,
+       "wire_peak_C": 55.97358567742844,
+       "time_of_the_face_peak_s": 2.0,
+       "energy_J": 30.0
+      }
+     }
+    },
+    "start: face at 41.0 C": {
+     "rf_power_of_the_start_state_W": 0.7479226078795367,
+     "125 W": {
+      "energy_that_keeps_43C_J": 43.60462252298976,
+      "time_for_it_s": 0.34883698018391807,
+      "by_energy": {
+       "10 J": {
+        "face_peak_C": 41.434436992434065,
+        "wire_peak_C": 47.71605752829073,
+        "time_of_the_face_peak_s": 1.94
+       },
+       "15 J": {
+        "face_peak_C": 41.670120138704526,
+        "wire_peak_C": 50.16698461017848,
+        "time_of_the_face_peak_s": 1.98
+       },
+       "20 J": {
+        "face_peak_C": 41.90098874190818,
+        "wire_peak_C": 52.376230159359736,
+        "time_of_the_face_peak_s": 2.0
+       },
+       "25 J": {
+        "face_peak_C": 42.135265678962604,
+        "wire_peak_C": 54.40295924352606,
+        "time_of_the_face_peak_s": 2.064030469949047
+       },
+       "30 J": {
+        "face_peak_C": 42.36785410299497,
+        "wire_peak_C": 56.272773586460175,
+        "time_of_the_face_peak_s": 2.416276593768969
+       },
+       "40 J": {
+        "face_peak_C": 42.8279632019251,
+        "wire_peak_C": 59.672270986617946,
+        "time_of_the_face_peak_s": 2.493634256681924
+       },
+       "50 J": {
+        "face_peak_C": 43.30971069474595,
+        "wire_peak_C": 62.73398955720794,
+        "time_of_the_face_peak_s": 2.5734685433501165
+       }
+      },
+      "after_the_time_limit_of_the_basis": {
+       "face_peak_C": 42.71247488893125,
+       "wire_peak_C": 58.85618853927898,
+       "time_of_the_face_peak_s": 2.0,
+       "energy_J": 37.5
+      }
+     },
+     "100 W": {
+      "energy_that_keeps_43C_J": 43.58288248290455,
+      "time_for_it_s": 0.4358288248290455,
+      "by_energy": {
+       "10 J": {
+        "face_peak_C": 41.43248211466926,
+        "wire_peak_C": 47.51251224423706,
+        "time_of_the_face_peak_s": 1.96
+       },
+       "15 J": {
+        "face_peak_C": 41.66483795463998,
+        "wire_peak_C": 49.80572668733989,
+        "time_of_the_face_peak_s": 2.0
+       },
+       "20 J": {
+        "face_peak_C": 41.8972208558607,
+        "wire_peak_C": 51.84806265996134,
+        "time_of_the_face_peak_s": 2.064030469949047
+       },
+       "25 J": {
+        "face_peak_C": 42.126124282929595,
+        "wire_peak_C": 53.6987254857132,
+        "time_of_the_face_peak_s": 2.064030469949047
+       },
+       "30 J": {
+        "face_peak_C": 42.359436396454626,
+        "wire_peak_C": 55.405284945364805,
+        "time_of_the_face_peak_s": 2.0
+       },
+       "40 J": {
+        "face_peak_C": 42.833175382397826,
+        "wire_peak_C": 58.50285735478302,
+        "time_of_the_face_peak_s": 2.5734685433501165
+       },
+       "50 J": {
+        "face_peak_C": 43.30520205780459,
+        "wire_peak_C": 61.286076916046824,
+        "time_of_the_face_peak_s": 2.655858743465015
+       }
+      },
+      "after_the_time_limit_of_the_basis": {
+       "face_peak_C": 42.359436396454626,
+       "wire_peak_C": 55.405284945364805,
+       "time_of_the_face_peak_s": 2.0,
+       "energy_J": 30.0
+      }
+     }
+    }
+   },
+   "front hollow": {
+    "start: face at 41.5 C": {
+     "rf_power_of_the_start_state_W": 0.6239376723916212,
+     "125 W": {
+      "energy_that_keeps_43C_J": 32.68113958312688,
+      "time_for_it_s": 0.261449116665015,
+      "by_energy": {
+       "10 J": {
+        "face_peak_C": 41.94209088025321,
+        "wire_peak_C": 48.31088740003152,
+        "time_of_the_face_peak_s": 1.94
+       },
+       "15 J": {
+        "face_peak_C": 42.17819318335347,
+        "wire_peak_C": 50.76426013950915,
+        "time_of_the_face_peak_s": 1.98
+       },
+       "20 J": {
+        "face_peak_C": 42.41069356473516,
+        "wire_peak_C": 52.97571018436276,
+        "time_of_the_face_peak_s": 2.341318724649077
+       },
+       "25 J": {
+        "face_peak_C": 42.64382744278072,
+        "wire_peak_C": 55.004461640146744,
+        "time_of_the_face_peak_s": 2.064030469949047
+       },
+       "30 J": {
+        "face_peak_C": 42.87847701710704,
+        "wire_peak_C": 56.87614177732389,
+        "time_of_the_face_peak_s": 2.416276593768969
+       },
+       "40 J": {
+        "face_peak_C": 43.339030332125546,
+        "wire_peak_C": 60.2790313659641,
+        "time_of_the_face_peak_s": 2.493634256681924
+       },
+       "50 J": {
+        "face_peak_C": 43.821257609450136,
+        "wire_peak_C": 63.34380507243131,
+        "time_of_the_face_peak_s": 2.5734685433501165
+       }
+      },
+      "after_the_time_limit_of_the_basis": {
+       "face_peak_C": 43.22066517930355,
+       "wire_peak_C": 59.46213459075465,
+       "time_of_the_face_peak_s": 2.0,
+       "energy_J": 37.5
+      }
+     },
+     "100 W": {
+      "energy_that_keeps_43C_J": 32.88642745950483,
+      "time_for_it_s": 0.3288642745950483,
+      "by_energy": {
+       "10 J": {
+        "face_peak_C": 41.94025363484757,
+        "wire_peak_C": 48.10859870445899,
+        "time_of_the_face_peak_s": 1.96
+       },
+       "15 J": {
+        "face_peak_C": 42.17302824462077,
+        "wire_peak_C": 50.40467781349386,
+        "time_of_the_face_peak_s": 2.0
+       },
+       "20 J": {
+        "face_peak_C": 42.40578261941803,
+        "wire_peak_C": 52.44956505658202,
+        "time_of_the_face_peak_s": 2.064030469949047
+       },
+       "25 J": {
+        "face_peak_C": 42.63669301729157,
+        "wire_peak_C": 54.30253971617241,
+        "time_of_the_face_peak_s": 2.416276593768969
+       },
+       "30 J": {
+        "face_peak_C": 42.86762668659919,
+        "wire_peak_C": 56.011230996840474,
+        "time_of_the_face_peak_s": 2.0
+       },
+       "40 J": {
+        "face_peak_C": 43.344722293685926,
+        "wire_peak_C": 59.11267287000638,
+        "time_of_the_face_peak_s": 2.5734685433501165
+       },
+       "50 J": {
+        "face_peak_C": 43.817238901410136,
+        "wire_peak_C": 61.899369207845666,
+        "time_of_the_face_peak_s": 2.655858743465015
+       }
+      },
+      "after_the_time_limit_of_the_basis": {
+       "face_peak_C": 42.86762668659919,
+       "wire_peak_C": 56.011230996840474,
+       "time_of_the_face_peak_s": 2.0,
+       "energy_J": 30.0
+      }
+     }
+    },
+    "start: face at 41.0 C": {
+     "rf_power_of_the_start_state_W": 0.5536901488699575,
+     "125 W": {
+      "energy_that_keeps_43C_J": 43.227044505838876,
+      "time_for_it_s": 0.345816356046711,
+      "by_energy": {
+       "10 J": {
+        "face_peak_C": 41.446427428331006,
+        "wire_peak_C": 47.735404077338266,
+        "time_of_the_face_peak_s": 1.94
+       },
+       "15 J": {
+        "face_peak_C": 41.683041679124685,
+        "wire_peak_C": 50.190162480230526,
+        "time_of_the_face_peak_s": 1.98
+       },
+       "20 J": {
+        "face_peak_C": 41.916739016359465,
+        "wire_peak_C": 52.40286155070962,
+        "time_of_the_face_peak_s": 2.341318724649077
+       },
+       "25 J": {
+        "face_peak_C": 42.14895283731707,
+        "wire_peak_C": 54.43275884406832,
+        "time_of_the_face_peak_s": 2.064030469949047
+       },
+       "30 J": {
+        "face_peak_C": 42.384770217316095,
+        "wire_peak_C": 56.305496105036006,
+        "time_of_the_face_peak_s": 2.416276593768969
+       },
+       "40 J": {
+        "face_peak_C": 42.8455752155401,
+        "wire_peak_C": 59.71030764362339,
+        "time_of_the_face_peak_s": 2.493634256681924
+       },
+       "50 J": {
+        "face_peak_C": 43.3280743252383,
+        "wire_peak_C": 62.77681233239543,
+        "time_of_the_face_peak_s": 2.5734685433501165
+       }
+      },
+      "after_the_time_limit_of_the_basis": {
+       "face_peak_C": 42.72623899733956,
+       "wire_peak_C": 58.89294948561763,
+       "time_of_the_face_peak_s": 2.416276593768969,
+       "energy_J": 37.5
+      }
+     },
+     "100 W": {
+      "energy_that_keeps_43C_J": 43.18989008735252,
+      "time_for_it_s": 0.4318989008735252,
+      "by_energy": {
+       "10 J": {
+        "face_peak_C": 41.44465683120011,
+        "wire_peak_C": 47.53382734107386,
+        "time_of_the_face_peak_s": 1.96
+       },
+       "15 J": {
+        "face_peak_C": 41.677943169408664,
+        "wire_peak_C": 49.831529515738836,
+        "time_of_the_face_peak_s": 2.0
+       },
+       "20 J": {
+        "face_peak_C": 41.910908013954376,
+        "wire_peak_C": 51.87786226050359,
+        "time_of_the_face_peak_s": 2.064030469949047
+       },
+       "25 J": {
+        "face_peak_C": 42.14298621750064,
+        "wire_peak_C": 53.7321467614978,
+        "time_of_the_face_peak_s": 2.416276593768969
+       },
+       "30 J": {
+        "face_peak_C": 42.372541611387085,
+        "wire_peak_C": 55.44204589170345,
+        "time_of_the_face_peak_s": 2.0
+       },
+       "40 J": {
+        "face_peak_C": 42.85153900947408,
+        "wire_peak_C": 58.5456801299705,
+        "time_of_the_face_peak_s": 2.5734685433501165
+       },
+       "50 J": {
+        "face_peak_C": 43.32433319969692,
+        "wire_peak_C": 61.334346343773426,
+        "time_of_the_face_peak_s": 2.655858743465015
+       }
+      },
+      "after_the_time_limit_of_the_basis": {
+       "face_peak_C": 42.372541611387085,
+       "wire_peak_C": 55.44204589170345,
+       "time_of_the_face_peak_s": 2.0,
+       "energy_J": 30.0
+      }
+     }
+    }
+   }
+  },
+  "stuck_transmitter_if_the_sequence_goes_on_after_the_cut": {
+   "face_peak_higher_by_K": 0.057903678123793156,
+   "note": "cut by the gate limit alone, normal RF power continuing afterwards, against a cut that removes all RF power; first issue, hollow front, 30 J at 100 W"
+  },
+  "stuck_transmitter_grid_effect": {
+   "energy_that_keeps_43C_J": {
+    "0.5 grid": 33.494440039050914,
+    "0.75 grid": 37.958183513055246
+   },
+   "note": "the coarser grid lets the heat of a short pulse reach the face too early and errs to the safe side"
+  },
+  "gradient_channel_at_the_peak_limit": {
+   "Gx at 10 A (98 W)": {
+    "cut after 0.1 s": {
+     "face_peak_C": 41.52107469798859,
+     "board_peak_C": 44.44477714984938,
+     "energy_J": 9.797,
+     "time_of_the_face_peak_s": 31.025689319154186
+    },
+    "cut after 0.5 s": {
+     "face_peak_C": 41.605537799905925,
+     "board_peak_C": 53.72002446271295,
+     "energy_J": 48.985,
+     "time_of_the_face_peak_s": 36.32051367404028
+    },
+    "cut after 1 s": {
+     "face_peak_C": 41.70892925967704,
+     "board_peak_C": 61.12328450423391,
+     "energy_J": 97.97,
+     "time_of_the_face_peak_s": 32.01898405295346
+    },
+    "cut after 2 s": {
+     "face_peak_C": 41.950075075084456,
+     "board_peak_C": 68.89711611993803,
+     "energy_J": 195.94,
+     "time_of_the_face_peak_s": 24.883913297243154
+    },
+    "cut after 5 s": {
+     "face_peak_C": 42.72711295440805,
+     "board_peak_C": 76.72941284019049,
+     "energy_J": 489.85,
+     "time_of_the_face_peak_s": 25.68057762854006
+    },
+    "not cut": {
+     "face_43C_after_s": 12.893599357148812,
+     "board_100C_after_s": 85.4207897667143
+    }
+   },
+   "Gy at 10 A (138 W)": {
+    "cut after 0.1 s": {
+     "face_peak_C": 41.55011624173724,
+     "board_peak_C": 44.454331022694916,
+     "energy_J": 13.834999999999997,
+     "time_of_the_face_peak_s": 25.68057762854006
+    },
+    "cut after 0.5 s": {
+     "face_peak_C": 41.74768210460604,
+     "board_peak_C": 53.85544462946827,
+     "energy_J": 69.17499999999998,
+     "time_of_the_face_peak_s": 23.36396044819457
+    },
+    "cut after 1 s": {
+     "face_peak_C": 41.9971276355636,
+     "board_peak_C": 61.51134662736929,
+     "energy_J": 138.34999999999997,
+     "time_of_the_face_peak_s": 24.111963131879005
+    },
+    "cut after 2 s": {
+     "face_peak_C": 42.48711355069426,
+     "board_peak_C": 69.8653452788416,
+     "energy_J": 276.69999999999993,
+     "time_of_the_face_peak_s": 24.883913297243154
+    },
+    "cut after 5 s": {
+     "face_peak_C": 43.95542685899177,
+     "board_peak_C": 79.92727692510388,
+     "energy_J": 691.7499999999998,
+     "time_of_the_face_peak_s": 28.22689538435825
+    },
+    "not cut": {
+     "face_43C_after_s": 10.139371804906057,
+     "board_100C_after_s": 26.450847819175255
+    }
+   }
+  },
+  "rms_limit_without_the_face_trip": {
+   "re-issue: front cast solid in the former compound (2 W/m/K)": {
+    "on top of a face at the normal-use limit (41 C)": {
+     "rf_power_W": 0.9458041127103727,
+     "face_without_gradients_C": 40.7941591102372,
+     "rms_current_for_43C_both_channels_A": 0.639425589995779,
+     "rms_current_for_43C_Gx_alone_A": 1.0177554885128997,
+     "rms_current_for_43C_Gy_alone_A": 0.821840691860146,
+     "steady_face_with_both_at_0.3_A_C": 41.279712138102056,
+     "steady_face_with_both_at_0.4_A_C": 41.65736449310805,
+     "steady_face_with_both_at_0.5_A_C": 42.1429175209729,
+     "steady_face_with_both_at_1_A_C": 46.19450010892361
+    },
+    "on top of the RF limit of 1.0 W": {
+     "rf_power_W": 1.0,
+     "face_without_gradients_C": 41.036180434026214,
+     "rms_current_for_43C_both_channels_A": 0.6033283218164744,
+     "rms_current_for_43C_Gx_alone_A": 0.9603785353451149,
+     "rms_current_for_43C_Gy_alone_A": 0.7754500686439663,
+     "steady_face_with_both_at_0.3_A_C": 41.52173346189107,
+     "steady_face_with_both_at_0.4_A_C": 41.89938581689706,
+     "steady_face_with_both_at_0.5_A_C": 42.38493884476191,
+     "steady_face_with_both_at_1_A_C": 46.436166935561104
+    },
+    "on top of the long-session RF limit": {
+     "rf_power_W": 0.6,
+     "face_without_gradients_C": 39.249909660411056,
+     "rms_current_for_43C_both_channels_A": 0.8330649831006234,
+     "rms_current_for_43C_Gx_alone_A": 1.3179093539344988,
+     "rms_current_for_43C_Gy_alone_A": 1.071008915731439,
+     "steady_face_with_both_at_0.3_A_C": 39.73546268827591,
+     "steady_face_with_both_at_0.4_A_C": 40.1131150432819,
+     "steady_face_with_both_at_0.5_A_C": 40.59915741615121,
+     "steady_face_with_both_at_1_A_C": 44.67068773137809
+    },
+    "on top of the hottest protocol of the basis at 0.75 W": {
+     "rf_power_W": 0.75,
+     "face_without_gradients_C": 39.91976120051674,
+     "rms_current_for_43C_both_channels_A": 0.7552947132831414,
+     "rms_current_for_43C_Gx_alone_A": 1.1978609992699671,
+     "rms_current_for_43C_Gy_alone_A": 0.970861038268221,
+     "steady_face_with_both_at_0.3_A_C": 40.40531422838159,
+     "steady_face_with_both_at_0.4_A_C": 40.782966583387584,
+     "steady_face_with_both_at_0.5_A_C": 41.26851961125244,
+     "steady_face_with_both_at_1_A_C": 45.329533654043715
+    }
+   },
+   "front solid in housing plastic": {
+    "on top of a face at the normal-use limit (41 C)": {
+     "rf_power_W": 0.7479226078795367,
+     "face_without_gradients_C": 40.701493412578756,
+     "rms_current_for_43C_both_channels_A": 0.5502429381620668,
+     "rms_current_for_43C_Gx_alone_A": 0.8694578004082842,
+     "rms_current_for_43C_Gy_alone_A": 0.710661895355216,
+     "steady_face_with_both_at_0.3_A_C": 41.384742888394186,
+     "steady_face_with_both_at_0.4_A_C": 41.916159147361746,
+     "steady_face_with_both_at_0.5_A_C": 42.599408623177176,
+     "steady_face_with_both_at_1_A_C": 48.31411178902293
+    },
+    "on top of the RF limit of 1.0 W": {
+     "rf_power_W": 1.0,
+     "face_without_gradients_C": 42.05832002784264,
+     "rms_current_for_43C_both_channels_A": 0.3521950664364084,
+     "rms_current_for_43C_Gx_alone_A": 0.5565155434820983,
+     "rms_current_for_43C_Gy_alone_A": 0.4548747400275296,
+     "steady_face_with_both_at_0.3_A_C": 42.74156950365807,
+     "steady_face_with_both_at_0.4_A_C": 43.27298576262563,
+     "steady_face_with_both_at_0.5_A_C": 43.95623523844106,
+     "steady_face_with_both_at_1_A_C": 49.653927834463936
+    },
+    "on top of the long-session RF limit": {
+     "rf_power_W": 0.6,
+     "face_without_gradients_C": 39.90528820876466,
+     "rms_current_for_43C_both_channels_A": 0.6383855403929735,
+     "rms_current_for_43C_Gx_alone_A": 1.0058441480240274,
+     "rms_current_for_43C_Gy_alone_A": 0.824568922311707,
+     "steady_face_with_both_at_0.3_A_C": 40.58853768458009,
+     "steady_face_with_both_at_0.4_A_C": 41.11995394354765,
+     "steady_face_with_both_at_0.5_A_C": 41.80320341936308,
+     "steady_face_with_both_at_1_A_C": 47.52796089617644
+    },
+    "on top of the hottest protocol of the basis at 0.75 W": {
+     "rf_power_W": 0.75,
+     "face_without_gradients_C": 40.712675140918904,
+     "rms_current_for_43C_both_channels_A": 0.5489029010726376,
+     "rms_current_for_43C_Gx_alone_A": 0.8673403616927009,
+     "rms_current_for_43C_Gy_alone_A": 0.7089311810983443,
+     "steady_face_with_both_at_0.3_A_C": 41.395924616734334,
+     "steady_face_with_both_at_0.4_A_C": 41.927340875701894,
+     "steady_face_with_both_at_0.5_A_C": 42.610590351517324,
+     "steady_face_with_both_at_1_A_C": 48.32515231686182
+    }
+   },
+   "front hollow": {
+    "on top of a face at the normal-use limit (41 C)": {
+     "rf_power_W": 0.5536901488699575,
+     "face_without_gradients_C": 40.49212950039564,
+     "rms_current_for_43C_both_channels_A": 0.4490422626486599,
+     "rms_current_for_43C_Gx_alone_A": 0.7036364211072346,
+     "rms_current_for_43C_Gy_alone_A": 0.5832532671502242,
+     "steady_face_with_both_at_0.3_A_C": 41.6114982576953,
+     "steady_face_with_both_at_0.4_A_C": 42.48211840226171,
+     "steady_face_with_both_at_0.5_A_C": 43.60173662512649,
+     "steady_face_with_both_at_1_A_C": 52.957336020242195
+    },
+    "on top of the RF limit of 1.0 W": {
+     "rf_power_W": 1.0,
+     "face_without_gradients_C": 43.66882405669842,
+     "rms_current_for_43C_both_channels_A": 0.0,
+     "rms_current_for_43C_Gx_alone_A": 0.0,
+     "rms_current_for_43C_Gy_alone_A": 0.0,
+     "steady_face_with_both_at_0.3_A_C": 44.78819281399808,
+     "steady_face_with_both_at_0.4_A_C": 45.65881295856449,
+     "steady_face_with_both_at_0.5_A_C": 46.77818171586415,
+     "steady_face_with_both_at_1_A_C": 56.11342319220504
+    },
+    "on top of the long-session RF limit": {
+     "rf_power_W": 0.6,
+     "face_without_gradients_C": 40.82174860159969,
+     "rms_current_for_43C_both_channels_A": 0.41849344983578085,
+     "rms_current_for_43C_Gx_alone_A": 0.6557673025304216,
+     "rms_current_for_43C_Gy_alone_A": 0.5435739399181385,
+     "steady_face_with_both_at_0.3_A_C": 41.94111735889935,
+     "steady_face_with_both_at_0.4_A_C": 42.81173750346576,
+     "steady_face_with_both_at_0.5_A_C": 43.93110626076542,
+     "steady_face_with_both_at_1_A_C": 53.283752372435075
+    },
+    "on top of the hottest protocol of the basis at 0.75 W": {
+     "rf_power_W": 0.75,
+     "face_without_gradients_C": 41.88940189726171,
+     "rms_current_for_43C_both_channels_A": 0.2988223850568118,
+     "rms_current_for_43C_Gx_alone_A": 0.46824615644834455,
+     "rms_current_for_43C_Gy_alone_A": 0.3881352533589367,
+     "steady_face_with_both_at_0.3_A_C": 43.008770654561374,
+     "steady_face_with_both_at_0.4_A_C": 43.87939079912778,
+     "steady_face_with_both_at_0.5_A_C": 44.998759556427444,
+     "steady_face_with_both_at_1_A_C": 54.34103179860814
+    }
+   }
+  },
+  "gradient_normal_use": {
+   "rms_A": 0.2079,
+   "power_W": 0.102186421722,
+   "longest_time_at_the_peak_limit_inside_one_window_s": {
+    "0.4 A": 0.016,
+    "0.5 A": 0.025000000000000005,
+    "1 A": 0.10000000000000002
+   },
+   "pulses_of_the_operating_current_per_second": {
+    "0.2079 A": 2.2511671875000006,
+    "0.4 A": 8.333333333333336,
+    "0.5 A": 13.020833333333334,
+    "1 A": 52.083333333333336
+   }
+  },
+  "with_the_face_trip": {
+   "re-issue: front cast solid in the former compound (2 W/m/K)": {
+    "both channels at 0.4 A r.m.s.": {
+     "wire plane, between two turns": {
+      "trips": true,
+      "trip_after_s": 245.46749989767306,
+      "face_at_the_trip_C": 40.970880300712025,
+      "face_peak_C": 40.97088691423904,
+      "face_peak_after_the_trip_s": 0.0
+     },
+     "back of the former, under the winding": {
+      "trips": false,
+      "face_at_the_end_C": 41.63939577834212,
+      "sensor_at_the_end_C": 41.137858398239054
+     }
+    },
+    "both channels at 0.5 A r.m.s.": {
+     "wire plane, between two turns": {
+      "trips": true,
+      "trip_after_s": 113.31715365473676,
+      "face_at_the_trip_C": 40.947895057671815,
+      "face_peak_C": 40.94789880288308,
+      "face_peak_after_the_trip_s": 0.0
+     },
+     "back of the former, under the winding": {
+      "trips": true,
+      "trip_after_s": 3160.5389318618463,
+      "face_at_the_trip_C": 41.91640221456829,
+      "face_peak_C": 41.916412805681595,
+      "face_peak_after_the_trip_s": 0.0
+     }
+    },
+    "both channels at 1 A r.m.s.": {
+     "wire plane, between two turns": {
+      "trips": true,
+      "trip_after_s": 19.70741729830627,
+      "face_at_the_trip_C": 40.868436761769544,
+      "face_peak_C": 40.86844171194562,
+      "face_peak_after_the_trip_s": 0.0
+     },
+     "back of the former, under the winding": {
+      "trips": true,
+      "trip_after_s": 149.9730030021155,
+      "face_at_the_trip_C": 41.56570745002435,
+      "face_peak_C": 41.56571309970467,
+      "face_peak_after_the_trip_s": 0.0
+     }
+    },
+    "Gy held at 10 A, r.m.s. trip taken as failed": {
+     "wire plane, between two turns": {
+      "trips": true,
+      "trip_after_s": 2.717225813454627,
+      "face_at_the_trip_C": 40.80888952213472,
+      "face_peak_C": 41.57998007921796,
+      "face_peak_after_the_trip_s": 14.0
+     },
+     "back of the former, under the winding": {
+      "trips": true,
+      "trip_after_s": 0.3767253056967227,
+      "face_at_the_trip_C": 40.794159330135194,
+      "face_peak_C": 40.794159330135194,
+      "face_peak_after_the_trip_s": 0.0
+     }
+    },
+    "transmitter at 125 W, stuck-transmitter trip taken as failed": {
+     "wire plane, between two turns": {
+      "trips": true,
+      "trip_after_s": 0.008526645534749742,
+      "face_at_the_trip_C": 40.804750697116596,
+      "face_peak_C": 40.81598258324052,
+      "face_peak_after_the_trip_s": 0.5
+     },
+     "back of the former, under the winding": {
+      "trips": true,
+      "trip_after_s": 2.15448771753571,
+      "face_at_the_trip_C": 49.758173265016346,
+      "face_peak_C": 53.313836352022086,
+      "face_peak_after_the_trip_s": 2.0
+     }
+    }
+   },
+   "front solid in housing plastic": {
+    "both channels at 0.4 A r.m.s.": {
+     "wire plane, between two turns": {
+      "trips": true,
+      "trip_after_s": 370.94452106929043,
+      "face_at_the_trip_C": 40.953575949901435,
+      "face_peak_C": 40.95357916747171,
+      "face_peak_after_the_trip_s": 0.0
+     },
+     "back of the former, under the winding": {
+      "trips": true,
+      "trip_after_s": 3883.984656791941,
+      "face_at_the_trip_C": 41.67810916918659,
+      "face_peak_C": 41.678181627565905,
+      "face_peak_after_the_trip_s": 0.0
+     }
+    },
+    "both channels at 0.5 A r.m.s.": {
+     "wire plane, between two turns": {
+      "trips": true,
+      "trip_after_s": 172.25327303443427,
+      "face_at_the_trip_C": 40.929860299766816,
+      "face_peak_C": 40.92986394196321,
+      "face_peak_after_the_trip_s": 0.0
+     },
+     "back of the former, under the winding": {
+      "trips": true,
+      "trip_after_s": 1468.6674492906006,
+      "face_at_the_trip_C": 41.63991427416249,
+      "face_peak_C": 41.63992243163686,
+      "face_peak_after_the_trip_s": 0.0
+     }
+    },
+    "both channels at 1 A r.m.s.": {
+     "wire plane, between two turns": {
+      "trips": true,
+      "trip_after_s": 25.129583909267666,
+      "face_at_the_trip_C": 40.81776938932869,
+      "face_peak_C": 40.817772766343516,
+      "face_peak_after_the_trip_s": 0.0
+     },
+     "back of the former, under the winding": {
+      "trips": true,
+      "trip_after_s": 96.17200265735258,
+      "face_at_the_trip_C": 41.27004909179058,
+      "face_peak_C": 41.270067140391404,
+      "face_peak_after_the_trip_s": 0.0
+     }
+    },
+    "Gy held at 10 A, r.m.s. trip taken as failed": {
+     "wire plane, between two turns": {
+      "trips": true,
+      "trip_after_s": 2.9938595932698724,
+      "face_at_the_trip_C": 40.72356740544554,
+      "face_peak_C": 41.772680751993256,
+      "face_peak_after_the_trip_s": 15.5
+     },
+     "back of the former, under the winding": {
+      "trips": true,
+      "trip_after_s": 0.32607783233168375,
+      "face_at_the_trip_C": 40.7014936029389,
+      "face_peak_C": 40.7014936029389,
+      "face_peak_after_the_trip_s": 0.0
+     }
+    },
+    "transmitter at 125 W, stuck-transmitter trip taken as failed": {
+     "wire plane, between two turns": {
+      "trips": true,
+      "trip_after_s": 0.011627455542665874,
+      "face_at_the_trip_C": 40.71596178444157,
+      "face_peak_C": 40.7395146191159,
+      "face_peak_after_the_trip_s": 1.0
+     },
+     "back of the former, under the winding": {
+      "trips": true,
+      "trip_after_s": 2.0584139331297147,
+      "face_at_the_trip_C": 49.12241796169102,
+      "face_peak_C": 52.70861419477589,
+      "face_peak_after_the_trip_s": 2.0
+     }
+    }
+   },
+   "front hollow": {
+    "both channels at 0.4 A r.m.s.": {
+     "wire plane, between two turns": {
+      "trips": true,
+      "trip_after_s": 771.2805291705669,
+      "face_at_the_trip_C": 40.94128228359268,
+      "face_peak_C": 40.941287042219926,
+      "face_peak_after_the_trip_s": 0.0
+     },
+     "back of the former, under the winding": {
+      "trips": true,
+      "trip_after_s": 2124.6086883054927,
+      "face_at_the_trip_C": 41.38952888948582,
+      "face_peak_C": 41.38954395862615,
+      "face_peak_after_the_trip_s": 0.0
+     }
+    },
+    "both channels at 0.5 A r.m.s.": {
+     "wire plane, between two turns": {
+      "trips": true,
+      "trip_after_s": 372.0022117112278,
+      "face_at_the_trip_C": 40.91972486776547,
+      "face_peak_C": 40.91972486776547,
+      "face_peak_after_the_trip_s": 0.0
+     },
+     "back of the former, under the winding": {
+      "trips": true,
+      "trip_after_s": 1039.4669882289822,
+      "face_at_the_trip_C": 41.3539274390879,
+      "face_peak_C": 41.353949033792084,
+      "face_peak_after_the_trip_s": 0.0
+     }
+    },
+    "both channels at 1 A r.m.s.": {
+     "wire plane, between two turns": {
+      "trips": true,
+      "trip_after_s": 41.64971326539611,
+      "face_at_the_trip_C": 40.74602579286294,
+      "face_peak_C": 40.747491978253024,
+      "face_peak_after_the_trip_s": 0.5
+     },
+     "back of the former, under the winding": {
+      "trips": true,
+      "trip_after_s": 72.7297913764294,
+      "face_at_the_trip_C": 40.97380287044313,
+      "face_peak_C": 40.974486362865086,
+      "face_peak_after_the_trip_s": 0.5
+     }
+    },
+    "Gy held at 10 A, r.m.s. trip taken as failed": {
+     "wire plane, between two turns": {
+      "trips": true,
+      "trip_after_s": 3.535732187624807,
+      "face_at_the_trip_C": 40.53836084141683,
+      "face_peak_C": 42.06825850104037,
+      "face_peak_after_the_trip_s": 18.0
+     },
+     "back of the former, under the winding": {
+      "trips": true,
+      "trip_after_s": 0.30643170441434603,
+      "face_at_the_trip_C": 40.49212967929563,
+      "face_peak_C": 40.49212967929563,
+      "face_peak_after_the_trip_s": 0.0
+     }
+    },
+    "transmitter at 125 W, stuck-transmitter trip taken as failed": {
+     "wire plane, between two turns": {
+      "trips": true,
+      "trip_after_s": 0.01970461009888428,
+      "face_at_the_trip_C": 40.51671177864327,
+      "face_peak_C": 40.57519229523104,
+      "face_peak_after_the_trip_s": 1.5
+     },
+     "back of the former, under the winding": {
+      "trips": true,
+      "trip_after_s": 2.0203459638708314,
+      "face_at_the_trip_C": 48.70423555024915,
+      "face_peak_C": 52.31166982911839,
+      "face_peak_after_the_trip_s": 2.0
+     }
+    }
+   }
+  },
+  "sensors": {
+   "re-issue: front cast solid in the former compound (2 W/m/K)": {
+    "normal_operation": {
+     "rf_power_W": 0.9458041127103727,
+     "face_C": 40.7941591102372,
+     "sensors_minus_face_K": {
+      "wire plane, between two turns": 0.47121388619783744,
+      "back of the former, under the winding": -0.7021985133071666,
+      "on the gradient board, over the Gx tracks": -1.1007460107238884,
+      "on the gradient board, over the Gy tracks": -1.2808656140094001
+     }
+    },
+    "sensor_rise_over_face_rise": {
+     "coil": {
+      "wire plane, between two turns": 1.1231848307070478,
+      "back of the former, under the winding": 0.8497326317520096,
+      "on the gradient board, over the Gx tracks": 0.7518288866982334,
+      "on the gradient board, over the Gy tracks": 0.7190478098447571
+     },
+     "Gx tracks": {
+      "wire plane, between two turns": 1.1304156039308713,
+      "back of the former, under the winding": 1.2284757653419625,
+      "on the gradient board, over the Gx tracks": 1.3246398602527805,
+      "on the gradient board, over the Gy tracks": 1.1661043033571192
+     },
+     "Gy tracks": {
+      "wire plane, between two turns": 1.1117636903763808,
+      "back of the former, under the winding": 1.1980672414842959,
+      "on the gradient board, over the Gx tracks": 1.2484259471884989,
+      "on the gradient board, over the Gy tracks": 1.2333612018599716
+     }
+    }
+   },
+   "front solid in housing plastic": {
+    "normal_operation": {
+     "rf_power_W": 0.7479226078795367,
+     "face_C": 40.701493412578756,
+     "sensors_minus_face_K": {
+      "wire plane, between two turns": 0.47804448814947875,
+      "back of the former, under the winding": -0.42436038292468226,
+      "on the gradient board, over the Gx tracks": -0.7500456479731099,
+      "on the gradient board, over the Gy tracks": -0.8983339941169106
+     }
+    },
+    "sensor_rise_over_face_rise": {
+     "coil": {
+      "wire plane, between two turns": 1.1278840237914498,
+      "back of the former, under the winding": 0.9079233669740372,
+      "on the gradient board, over the Gx tracks": 0.8240236205177699,
+      "on the gradient board, over the Gy tracks": 0.797612571812263
+     },
+     "Gx tracks": {
+      "wire plane, between two turns": 1.1351775427941941,
+      "back of the former, under the winding": 1.2317440799203025,
+      "on the gradient board, over the Gx tracks": 1.3124356630884082,
+      "on the gradient board, over the Gy tracks": 1.2021258466327556
+     },
+     "Gy tracks": {
+      "wire plane, between two turns": 1.1223431894529745,
+      "back of the former, under the winding": 1.2100723331823138,
+      "on the gradient board, over the Gx tracks": 1.2572993536218098,
+      "on the gradient board, over the Gy tracks": 1.2487757433299764
+     }
+    }
+   },
+   "front hollow": {
+    "normal_operation": {
+     "rf_power_W": 0.5536901488699575,
+     "face_C": 40.49212950039564,
+     "sensors_minus_face_K": {
+      "wire plane, between two turns": 0.46394653198348124,
+      "back of the former, under the winding": -0.14247576858179656,
+      "on the gradient board, over the Gx tracks": -0.3520199310180061,
+      "on the gradient board, over the Gy tracks": -0.4609668260614441
+     }
+    },
+    "sensor_rise_over_face_rise": {
+     "coil": {
+      "wire plane, between two turns": 1.1320291934047704,
+      "back of the former, under the winding": 0.9856672081686362,
+      "on the gradient board, over the Gx tracks": 0.9310241282497107,
+      "on the gradient board, over the Gy tracks": 0.9142865343115202
+     },
+     "Gx tracks": {
+      "wire plane, between two turns": 1.139158559947738,
+      "back of the former, under the winding": 1.2324474667699459,
+      "on the gradient board, over the Gx tracks": 1.298246432796066,
+      "on the gradient board, over the Gy tracks": 1.2366058055564184
+     },
+     "Gy tracks": {
+      "wire plane, between two turns": 1.1317337213715164,
+      "back of the former, under the winding": 1.2196320967553438,
+      "on the gradient board, over the Gx tracks": 1.2651342441511682,
+      "on the gradient board, over the Gy tracks": 1.2649068295523251
+     }
+    }
+   }
+  },
+  "summary": {
+   "head": "re-issue: front cast solid in the former compound (2 W/m/K)",
+   "start_of_the_faults_face_C": 41.5,
+   "stuck_transmitter_energy_that_keeps_43C_J": {
+    "125 W": 37.958183513055246,
+    "100 W": 37.95062886816095
+   },
+   "face_after_20_J_C": {
+    "125 W": 42.26580328628504,
+    "100 W": 42.25395704327995
+   },
+   "face_after_30_J_C": {
+    "125 W": 42.67562262220584,
+    "100 W": 42.663810465444094
+   },
+   "face_after_the_time_limit_of_the_basis_C": {
+    "125 W": 42.98133411119237,
+    "100 W": 42.663810465444094
+   },
+   "face_peak_with_the_face_trip_working_C": {
+    "both channels at 0.4 A r.m.s.": 40.97088691423904,
+    "both channels at 0.5 A r.m.s.": 40.94789880288308,
+    "both channels at 1 A r.m.s.": 40.86844171194562,
+    "Gy held at 10 A, r.m.s. trip taken as failed": 41.57998007921796,
+    "transmitter at 125 W, stuck-transmitter trip taken as failed": 40.81598258324052
+   },
+   "seconds_to_the_face_trip": {
+    "both channels at 0.4 A r.m.s.": 245.46749989767306,
+    "both channels at 0.5 A r.m.s.": 113.31715365473676,
+    "both channels at 1 A r.m.s.": 19.70741729830627,
+    "Gy held at 10 A, r.m.s. trip taken as failed": 2.717225813454627,
+    "transmitter at 125 W, stuck-transmitter trip taken as failed": 0.008526645534749742
+   },
+   "gradient_at_the_peak_limit_cut_after_the_trip_time_face_C": {
+    "Gx at 10 A (98 W)": 41.605537799905925,
+    "Gy at 10 A (138 W)": 41.74768210460604
+   },
+   "rms_current_that_keeps_43C_without_the_face_trip_A": {
+    "both": 0.639425589995779,
+    "gx": 1.0177554885128997,
+    "gy": 0.821840691860146
+   },
+   "steady_face_with_both_channels_at_the_limit_C": {
+    "0.3 A": 41.279712138102056,
+    "0.4 A": 41.65736449310805,
+    "0.5 A": 42.1429175209729,
+    "1 A": 46.19450010892361
+   },
+   "over_the_fronts_rms_current_for_43C_both_A": {
+    "re-issue: front cast solid in the former compound (2 W/m/K)": 0.639425589995779,
+    "front solid in housing plastic": 0.5502429381620668,
+    "front hollow": 0.4490422626486599
+   }
+  }
+ },
+ "decisions": [],
+ "figures": [
+  "fig_trips.png"
+ ],
+ "notes": [],
+ "all_checks_passed": true,
+ "run": {
+  "command": "python studies/design_basis/update_2/electrical/s5_trips/run.py",
+  "runtime_s": 483.8,
+  "versions": {
+   "python": "3.13.17",
+   "numpy": "2.4.3",
+   "scipy": "1.17.1"
+  },
+  "machine": "Windows AMD64",
+  "threads": "1"
+ }
+}
