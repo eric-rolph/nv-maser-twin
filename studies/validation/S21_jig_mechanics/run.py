@@ -70,8 +70,13 @@ JIG = dict(
 SAFETY_MIN = 2.0
 CYCLE_K = 10.0
 BAR_POSITION_TOLERANCE = 0.05e-3
-_m = re.search(r"Br [\d.]+ to ([\d.]+) T", str(b["requirements"]["REQ-MAG-002"]["value"]))
-BR_HIGH = float(_m.group(1)) if _m else 1.12
+if "mag_remanence_range_T" in b:
+    BR_HIGH = b["mag_remanence_range_T"][1]
+else:                                              # the first issue had the band in the text of the requirement only
+    _m = re.search(r"Br [\d.]+ to ([\d.]+) T", str(b["requirements"]["REQ-MAG-002"]["value"]))
+    if not _m:
+        raise SystemExit("design basis: neither the key mag_remanence_range_T nor the remanence band in the text of REQ-MAG-002 was found")
+    BR_HIGH = float(_m.group(1))
 rec.input("materials", MAT, "handbook values for 6061-T6, titanium grade 5, half-hard brass, structural epoxy and PEEK (not opened here: UNVERIFIED); "
           "Sm2Co17 expansion across the easy axis and flexural strength as read by _verify_magnet_system.md and system.md (L via the memos); "
           "Young's modulus of Sm2Co17 150 GPa is an engineering estimate")
@@ -80,7 +85,7 @@ rec.input("reference jig", JIG, "this study: the basis fixes aluminium, guide pi
 rec.input("smallest safety factor accepted", SAFETY_MIN, "engineering choice; the basis asks for 'a safety factor' without a number")
 rec.input("temperature cycle (K)", CYCLE_K, "validation plan S21 of the design basis")
 rec.input("position tolerance of a bar, tier specified (m)", BAR_POSITION_TOLERANCE, "maser_magnet.md 4.2")
-rec.input("upper end of the remanence band (T)", BR_HIGH, "REQ-MAG-002")
+rec.input("upper end of the remanence band (T)", BR_HIGH, "mag_remanence_range_T where the basis holds it, otherwise the text of REQ-MAG-002")
 
 # ------------------------------------------------------------------ 1 force table
 bars = xa.xa_bars(b["mag_bar_m"], b["mag_layer_bars_per_half_stack_count"], b["mag_layer_radii_m"], b["mag_axial_gap_m"],
@@ -148,6 +153,19 @@ def body(x, y, owner):
         fx[sel] = forces[i, 0] / (a_bar**2 * l_bar) - torques[i, 2] / (ip * l_bar) * (y[sel] - cen[i, 1])
         fy[sel] = forces[i, 1] / (a_bar**2 * l_bar) + torques[i, 2] / (ip * l_bar) * (x[sel] - cen[i, 0])
     return fx, fy
+
+
+# the load put on the finite elements against the force table: force and torque of the body load on the bar with the largest torque
+k_t = int(np.argmax(np.abs(torques[:, 2])))
+st = (np.arange(40) + 0.5) / 40
+q0, q1, q3 = corners[k_t][0], corners[k_t][1], corners[k_t][3]
+xy = (q0[None, None, :] + st[:, None, None] * (q1 - q0)[None, None, :] + st[None, :, None] * (q3 - q0)[None, None, :]).reshape(-1, 2)
+bx, by = body(xy[:, 0], xy[:, 1], np.full(len(xy), k_t))
+d_vol = a_bar**2 * l_bar / len(xy)
+rec.validate("body load on the bar with the largest torque, integrated over the bar: torque about its axis against the force table (N m)",
+             float(np.sum((xy[:, 0] - cen[k_t, 0]) * by - (xy[:, 1] - cen[k_t, 1]) * bx) * d_vol), float(torques[k_t, 2]), 0.01, "force table of this study; 1,600 points")
+rec.validate("the same: in-plane force against the force table (N)", float(np.hypot(np.sum(bx), np.sum(by)) * d_vol), float(np.linalg.norm(forces[k_t, :2])), 0.01,
+             "force table of this study")
 
 
 def cross_section(h, slit):
@@ -272,6 +290,8 @@ def joint(screw, washer, n=n_draw, retightened=True):
     settle = JIG["settling_after_retightening_m"] if retightened else JIG["settling_m"]
     out = {}
     worst_tilt, worst_gap, least_pad = np.zeros(n), np.zeros(n), np.full(n, np.inf)
+    plane = np.linalg.inv(np.column_stack([rp * np.cos(phi), rp * np.sin(phi), np.ones(n_pad)]))       # pad heights -> plane z = a x + b y + c
+    plane_difference = 0.0
     pad0 = pre - share
     least_pad = np.minimum(least_pad, pad0.min(axis=1))
     for dt in (CYCLE_K, -CYCLE_K):
@@ -283,6 +303,8 @@ def joint(screw, washer, n=n_draw, retightened=True):
         tx = (zc * np.sin(phi)).sum(axis=1) * 2 / (n_pad * rp)
         ty = -(zc * np.cos(phi)).sum(axis=1) * 2 / (n_pad * rp)
         worst_tilt = np.maximum(worst_tilt, np.hypot(tx, ty))
+        ab = zc @ plane.T                                                                   # independent: slope of the plane through the three pads
+        plane_difference = max(plane_difference, float(np.abs(np.hypot(tx, ty) - np.hypot(ab[:, 0], ab[:, 1])).max()))
         worst_gap = np.maximum(worst_gap, np.abs(dz.mean(axis=1)))
     clamp = least_pad * n_pad                                                               # lower bound of the clamp force on the pads
     out = dict(preload_change_per_screw_N=float(np.median(np.abs(k_eff * (al["alpha"] - s["alpha"]) * CYCLE_K * JIG["screw_grip"]))),
@@ -291,6 +313,7 @@ def joint(screw, washer, n=n_draw, retightened=True):
                joint_open_fraction=float(np.mean(least_pad <= 0)),
                tilt_change_rad=dict(median=float(np.median(worst_tilt)), p99=float(np.percentile(worst_tilt, 99)), max=float(worst_tilt.max())),
                gap_change_m=dict(median=float(np.median(worst_gap)), p99=float(np.percentile(worst_gap, 99))),
+               tilt_against_plane_fit_largest_difference_rad=plane_difference,
                slip_safety_factor=dict(median=float(np.median(JIG["friction"] * clamp / f_lateral)), p1=float(np.percentile(JIG["friction"] * clamp / f_lateral, 1))),
                screw_stress_safety_factor=float(s["yield_Pa"] * JIG["screw_stress_area"] / (pre.max() + np.abs(k_eff * (al["alpha"] - s["alpha"]) * CYCLE_K * JIG["screw_grip"]).max())))
     return out
@@ -301,6 +324,18 @@ joints = {"titanium screws with spring washers, retightened": joint("titanium_gr
           "brass screws without washers, retightened": joint("brass", False), "brass screws with spring washers, not retightened": joint("brass", True, retightened=False)}
 ref = joints["titanium screws with spring washers, retightened"]
 offset_change = al["alpha"] * rp * JIG["temperature_lag_between_halves_K"]          # one pad holds, the others slide: upper bound
+# checks of the joint model on closed forms
+rec.validate("joint model: tilt from the pad heights against the slope of the plane through the three pads, largest difference over all draws (rad)",
+             ref["tilt_against_plane_fit_largest_difference_rad"], 0.0, 1e-12, "plane through three points", relative=False)
+ti = MAT["titanium_gr5"]
+k_s0 = 1.0 / (JIG["screw_grip"] / (ti["E"] * JIG["screw_stress_area"]) + 1.0 / JIG["spring_washer_stiffness_N_per_m"])
+k_p0 = 1.0 / (2 * JIG["lug_thickness"] / (al["E"] * JIG["pad_area"]) + 1.0 / (JIG["contact_stiffness_Pa_per_m"] * JIG["pad_area"]))
+gap_closed = (1.0 / (1.0 / k_s0 + 1.0 / k_p0)) / k_p0 * ((al["alpha"] - ti["alpha"]) * CYCLE_K * JIG["screw_grip"] + JIG["settling_after_retightening_m"])
+rec.validate("joint model: change of the gap through the cycle, median of the draws, against springs in series without scatter (m)", ref["gap_change_m"]["median"], gap_closed, 0.10,
+             "k_eff / k_pad x ((alpha_aluminium - alpha_screw) x 10 K x grip + settling): the aluminium grows more than the screw and the pads are pressed harder")
+held = rp * np.array([1.0, 0.0])                                                    # the pad that holds; the half-stack grows about it
+rec.validate("offset bound: movement of the centre of a half-stack that is warmer by the lag and held at one pad (m)", offset_change,
+             float(np.linalg.norm(held + (1.0 + al["alpha"] * JIG["temperature_lag_between_halves_K"]) * (np.zeros(2) - held))), 1e-6, "uniform expansion about the held pad")
 offset_assembled = JIG["pin_clearance_max"] + JIG["pin_position_tolerance"]
 tilt_assembled = JIG["pad_coplanarity"] / (1.5 * rp)
 # what a polymer in the load path would do (the basis chose aluminium also for creep)

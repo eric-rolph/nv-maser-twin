@@ -13,6 +13,11 @@ Files: `run.py` (the study), `jiglib.py` (mesh, plane-strain elements, plate ele
 `force_table.json` (force and torque on each of the 30 bars of a half-stack, for the jig designer),
 `fig_jig_loads.png`, `fig_joint.png`. The field code is `../S15_magnet_xa/xalib.py`.
 
+The study reads the same keys from the first issue and from the re-issue of the design basis; the one
+number that the first issue held only as text (the upper end of the remanence band) is read from the
+key where there is one and from the text otherwise, and the run stops if neither is found. No limit
+that this study judges differs between the two issues.
+
 ## What was modelled
 
 The basis fixes the loads and the principle: a slotted aluminium jig, guide pins, jack screws and a
@@ -51,6 +56,10 @@ Four models:
 - The bars are bonded without voids; a bar that is loose in its pocket is not modelled.
 - Material values are handbook values that were not opened for this study (UNVERIFIED); the settling of
   screw joints follows guide values of VDI 2230 quoted from memory (UNVERIFIED).
+- A temperature difference between the three pads. The joint model changes the tilt only through
+  unequal stiffness of the pads. Estimate, not simulated: 0.3 K between pads over the 16 mm of clamped
+  aluminium is 0.11 um, about 1.8 urad on the pad triangle, twice the 0.94 urad modelled and still
+  far below the 50 urad limit.
 
 ## Solver checks
 
@@ -61,8 +70,16 @@ Four models:
 | sum of the axial bar forces of one half-stack | 250.984 N | force between the half-stacks, to 1e-14 |
 | work to close the half-stacks | 1.267 J | 1.25 J of the basis, within 1.4 % |
 | plane-strain elements, thick-walled cylinder under internal pressure | 0.04 % at bore and rim | Lame solution |
+| body load put on the elements, integrated over the bar with the largest torque | torque 0.06 %, force 3e-15 | force table of this study |
 | bar movement, mesh halved | 0.2 % | - |
 | plate elements, simply supported plate under uniform pressure | 1e-8 | Kirchhoff closed form |
+| joint: tilt from the pad heights, all draws | 8e-22 rad | slope of the plane through the three pads |
+| joint: change of the gap through the cycle, median of the draws | 0.0583 um against 0.0573 um, 1.7 % | springs in series without scatter: k_eff / k_pad x (differential expansion + settling) |
+| offset bound of 0.97 um | 1e-12 | centre of a half-stack that grows about the one pad that holds |
+
+The last five rows were added after the review of this package: single faults put into the load, the
+joint and the offset bound had passed the checks before (a sign of the torque load, a sign in the
+expansion of the screw, a factor in the tilt, a factor in the bound). Each of them now fails a check.
 
 ## Results
 
