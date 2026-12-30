@@ -1,0 +1,59 @@
+* front-end of the imaging head, 2.6965 MHz
+* Head front-end, build 1 (passive ring-down), 10 mm station.  Model of validation study S04; nothing here was built or measured.
+* PA source: gated sine (edges of 0.1 us) behind Rpa (50 ohm); cab*: 2 m RG400 as four T sections; D1a/D1b: six BAV99 packages in parallel, each wired
+* as an anti-parallel pair, the group placed in series with the transmit line; Cser, Cpar (+ loss resistors Rcser, Rcpar): tank card, Vishay VJ
+* non-magnetic C0G 1000 V; Lcoil, Rcoil: the coil; Cq1, Lq, Cq2: lumped quarter-wave section (air-core inductor, Q 100 assumed);
+* D2a/D2b: five BAV99 packages in parallel as anti-parallel pairs from gate to ground (clamp); J1: two JFE150 in parallel
+* (cascode above them: their gate-drain capacitance is drawn to ground as Cgd); Rsrc/Csrc: source bias; Rload: drain load; Vemf: 0 V probe of the coil current.
+.model dsw_x5 D(IS=2.176e-08 N=1.906 RS=0.12916 CJO=3.524e-12 VJ=0.869 M=0.03 FC=0.5 TT=3.48e-09 BV=110)
+.model dsw_x6 D(IS=2.6112e-08 N=1.906 RS=0.107633 CJO=4.2288e-12 VJ=0.869 M=0.03 FC=0.5 TT=3.48e-09 BV=110)
+.model jfe150_x2 NJF(BETA=0.066 VTO=-1.03 LAMBDA=0 IS=2e-14)
+Rpa src pa 50
+Rcab00 pa cab_r00 0.069778795
+Rcab01 cab_m0 cab_r01 0.069778795
+Rcab10 cab_n0 cab_r10 0.069778795
+Rcab11 cab_m1 cab_r11 0.069778795
+Rcab20 cab_n1 cab_r20 0.069778795
+Rcab21 cab_m2 cab_r21 0.069778795
+Rcab30 cab_n2 cab_r30 0.069778795
+Rcab31 cab_m3 cab_r31 0.069778795
+Rcser a sx 0.0883574644
+Rcpar t px 0.00440074457
+Rcoil lx bx 0.100056997
+Rbody bx ex 0.000851043499
+Rcq1 a q1x 0.1
+Rlq qx g 2
+Rcq2 g q2x 0.125545174
+Rbias g 0 1000000
+Rsrc sj 0 64.0750528
+Rload dr vdd 220
+Ccab0 cab_m0 0 4.76520136e-11
+Ccab1 cab_m1 0 4.76520136e-11
+Ccab2 cab_m2 0 4.76520136e-11
+Ccab3 cab_m3 0 4.76520136e-11
+Cser sx t 3.34e-10
+Cpar px 0 6.706e-09
+Cq1 q1x 0 2.95113931e-10
+Cq2 q2x 0 2.35065931e-10
+Cgs g sj 3.4e-11
+Cgd g 0 1.9e-11
+Csrc sj 0 1e-07
+Lcab00 cab_r00 cab_m0 5.9565017e-08
+Lcab01 cab_r01 cab_n0 5.9565017e-08
+Lcab10 cab_r10 cab_m1 5.9565017e-08
+Lcab11 cab_r11 cab_n1 5.9565017e-08
+Lcab20 cab_r20 cab_m2 5.9565017e-08
+Lcab21 cab_r21 cab_n2 5.9565017e-08
+Lcab30 cab_r30 cab_m3 5.9565017e-08
+Lcab31 cab_r31 ce 5.9565017e-08
+Lcoil t lx 4.96e-07
+Lq a qx 1.18045572e-05
+Bpa src 0 V = 0 + 118.321596*sin(6.283185307179586*2696500*time+(0))*(uramp((time-0)/1e-07)-uramp((time-0)/1e-07-1)-uramp((time-1.45e-05)/1e-07)+uramp((time-1.45e-05)/1e-07-1))
+Vemf ex 0 DC 0
+Vdd vdd 0 DC 5
+D1a ce a dsw_x6
+D1b a ce dsw_x6
+D2a g 0 dsw_x5
+D2b 0 g dsw_x5
+J1 dr g sj jfe150_x2
+.end

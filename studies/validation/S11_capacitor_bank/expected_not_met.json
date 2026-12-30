@@ -1,0 +1,45 @@
+{
+ "about": "Requirement lines of this study that are expected not to be met, each with its reason.  run.py records a failed check when any other line fails, when a line listed here is met, or when a full run does not produce a listed line.  The gate itself waives by requirement id (waivers.json); this list keeps the single lines of a waived requirement from changing sides unnoticed.",
+ "lines": [
+  {
+   "id": "REQ-RFC-014",
+   "quantity": "resistance added to the tank by the bank at 5 mm, limits of the data sheet as they stand: R_S 0.80 ohm (maximum at 100 mA), R_P 50 kohm (minimum at -10 V and 100 MHz)",
+   "reason": "off-state loss of the open diodes taken at the data-sheet floor of 50 kohm, which is given at -10 V and 100 MHz only (waiver, change request)"
+  },
+  {
+   "id": "REQ-RFC-014",
+   "quantity": "tank Q with the bank at 5 mm (poles of the network), limits of the data sheet as they stand: R_S 0.80 ohm (maximum at 100 mA), R_P 50 kohm (minimum at -10 V and 100 MHz)",
+   "reason": "off-state loss of the open diodes taken at the data-sheet floor of 50 kohm, which is given at -10 V and 100 MHz only (waiver, change request)"
+  },
+  {
+   "id": "REQ-RFC-014",
+   "quantity": "resistance added to the tank by the bank at 10 mm, limits of the data sheet as they stand: R_S 0.80 ohm (maximum at 100 mA), R_P 50 kohm (minimum at -10 V and 100 MHz)",
+   "reason": "off-state loss of the open diodes taken at the data-sheet floor of 50 kohm, which is given at -10 V and 100 MHz only (waiver, change request)"
+  },
+  {
+   "id": "REQ-RFC-014",
+   "quantity": "tank Q with the bank at 10 mm (poles of the network), limits of the data sheet as they stand: R_S 0.80 ohm (maximum at 100 mA), R_P 50 kohm (minimum at -10 V and 100 MHz)",
+   "reason": "off-state loss of the open diodes taken at the data-sheet floor of 50 kohm, which is given at -10 V and 100 MHz only (waiver, change request)"
+  },
+  {
+   "id": "REQ-RFC-014",
+   "quantity": "resistance added to the tank by the bank at 15 mm, limits of the data sheet as they stand: R_S 0.80 ohm (maximum at 100 mA), R_P 50 kohm (minimum at -10 V and 100 MHz)",
+   "reason": "off-state loss of the open diodes taken at the data-sheet floor of 50 kohm, which is given at -10 V and 100 MHz only (waiver, change request)"
+  },
+  {
+   "id": "REQ-RFC-014",
+   "quantity": "tank Q with the bank at 15 mm (poles of the network), limits of the data sheet as they stand: R_S 0.80 ohm (maximum at 100 mA), R_P 50 kohm (minimum at -10 V and 100 MHz)",
+   "reason": "off-state loss of the open diodes taken at the data-sheet floor of 50 kohm, which is given at -10 V and 100 MHz only (waiver, change request)"
+  },
+  {
+   "id": "REQ-RFC-014",
+   "quantity": "tank Q with the bank at 20 mm (poles of the network), limits of the data sheet as they stand: R_S 0.80 ohm (maximum at 100 mA), R_P 50 kohm (minimum at -10 V and 100 MHz)",
+   "reason": "off-state loss of the open diodes taken at the data-sheet floor of 50 kohm, which is given at -10 V and 100 MHz only (waiver, change request)"
+  },
+  {
+   "id": "REQ-RFC-014",
+   "quantity": "largest voltage across an open diode (simulated diode node, bias plus RF peak, tank voltage at the upper end of the tolerances) over 0.8 x its absolute maximum",
+   "reason": "bias plus RF peak is above 0.8 of the absolute maximum of one diode; two in series per branch lower the Q (waiver, change request)"
+  }
+ ]
+}

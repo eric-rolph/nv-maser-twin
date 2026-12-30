@@ -1,0 +1,180 @@
+{
+ "about": "Requirement lines of this study that are expected not to be met, each with its reason.  run.py records a failed check when any other line fails, when a line listed here is met, or when a full run does not produce a listed line.  The gate itself waives by requirement id (waivers.json); this list keeps the single lines of a waived requirement from changing sides unnoticed.",
+ "lines": [
+  {
+   "id": "REQ-RFC-006",
+   "quantity": "capacitor trim needed over the inductance tolerance of REQ-RFC-001 (+-10 %), largest of the four stations",
+   "reason": "a trim of 2 % cannot follow a coil that is 10 % off; cards are populated for the measured coil (waiver, change request)"
+  },
+  {
+   "id": "REQ-RCV-003",
+   "quantity": "loss between coil terminals and first transistor, 5 mm",
+   "reason": "section inductor of Q 100 (estimate): 0.21 dB; met from Q 150 (waiver, change request)"
+  },
+  {
+   "id": "REQ-RCV-003",
+   "quantity": "loss between coil terminals and first transistor, 10 mm",
+   "reason": "section inductor of Q 100 (estimate): 0.21 dB; met from Q 150 (waiver, change request)"
+  },
+  {
+   "id": "REQ-RCV-003",
+   "quantity": "loss between coil terminals and first transistor, 15 mm",
+   "reason": "section inductor of Q 100 (estimate): 0.21 dB; met from Q 150 (waiver, change request)"
+  },
+  {
+   "id": "REQ-RCV-003",
+   "quantity": "loss between coil terminals and first transistor, 20 mm",
+   "reason": "section inductor of Q 100 (estimate): 0.21 dB; met from Q 150 (waiver, change request)"
+  },
+  {
+   "id": "REQ-RFC-018",
+   "quantity": "loaded Q over unloaded Q during the pulse, 5 mm, matched 50 ohm source (fit to the simulated rise)",
+   "reason": "a matched source gives Q/2 by construction, the fit to the non-linear rise lies 0.5 to 1 % above it (waiver, change request)"
+  },
+  {
+   "id": "REQ-RFC-018",
+   "quantity": "loaded Q over unloaded Q during the pulse, 10 mm, matched 50 ohm source (fit to the simulated rise)",
+   "reason": "a matched source gives Q/2 by construction, the fit to the non-linear rise lies 0.5 to 1 % above it (waiver, change request)"
+  },
+  {
+   "id": "REQ-RFC-018",
+   "quantity": "loaded Q over unloaded Q during the pulse, 15 mm, matched 50 ohm source (fit to the simulated rise)",
+   "reason": "a matched source gives Q/2 by construction, the fit to the non-linear rise lies 0.5 to 1 % above it (waiver, change request)"
+  },
+  {
+   "id": "REQ-RFC-018",
+   "quantity": "loaded Q over unloaded Q during the pulse, 20 mm, matched 50 ohm source (fit to the simulated rise)",
+   "reason": "a matched source gives Q/2 by construction, the fit to the non-linear rise lies 0.5 to 1 % above it (waiver, change request)"
+  },
+  {
+   "id": "REQ-RFC-013",
+   "quantity": "non-exponential transient with feedback damping, 5 mm, amplifier stays matched",
+   "reason": "the feedback does not act while the gate clamp conducts; met only with the PIN damper (waiver, change request)"
+  },
+  {
+   "id": "REQ-RCV-002",
+   "quantity": "receiver noise temperature of build 2 (feedback damping, second stage a JFE150), 5 mm",
+   "reason": "the loop does not lower the noise of the stage behind the first (waiver, change request)"
+  },
+  {
+   "id": "REQ-RCV-001",
+   "quantity": "system noise temperature at the coil of build 2 (feedback damping), 5 mm",
+   "reason": "follows from the receiver noise of build 2 (waiver, change request)"
+  },
+  {
+   "id": "REQ-RCV-002",
+   "quantity": "receiver noise temperature of build 2 complete (feedback damping and PIN damper), 5 mm",
+   "reason": "feedback damping plus the off-state loss of the damper diodes at the data-sheet floor (waiver, change request)"
+  },
+  {
+   "id": "REQ-RCV-001",
+   "quantity": "system noise temperature at the coil of build 2 complete (feedback damping and PIN damper), 5 mm",
+   "reason": "follows from the receiver noise of build 2 (waiver, change request)"
+  },
+  {
+   "id": "REQ-RFC-013",
+   "quantity": "non-exponential transient with feedback damping, 5 mm, amplifier output open",
+   "reason": "the feedback does not act while the gate clamp conducts; met only with the PIN damper (waiver, change request)"
+  },
+  {
+   "id": "REQ-RFC-013",
+   "quantity": "non-exponential transient with feedback damping, 10 mm, amplifier stays matched",
+   "reason": "the feedback does not act while the gate clamp conducts; met only with the PIN damper (waiver, change request)"
+  },
+  {
+   "id": "REQ-RCV-002",
+   "quantity": "receiver noise temperature of build 2 (feedback damping, second stage a JFE150), 10 mm",
+   "reason": "the loop does not lower the noise of the stage behind the first (waiver, change request)"
+  },
+  {
+   "id": "REQ-RCV-001",
+   "quantity": "system noise temperature at the coil of build 2 (feedback damping), 10 mm",
+   "reason": "follows from the receiver noise of build 2 (waiver, change request)"
+  },
+  {
+   "id": "REQ-RCV-002",
+   "quantity": "receiver noise temperature of build 2 complete (feedback damping and PIN damper), 10 mm",
+   "reason": "feedback damping plus the off-state loss of the damper diodes at the data-sheet floor (waiver, change request)"
+  },
+  {
+   "id": "REQ-RCV-001",
+   "quantity": "system noise temperature at the coil of build 2 complete (feedback damping and PIN damper), 10 mm",
+   "reason": "follows from the receiver noise of build 2 (waiver, change request)"
+  },
+  {
+   "id": "REQ-RFC-013",
+   "quantity": "non-exponential transient with feedback damping, 10 mm, amplifier output open",
+   "reason": "the feedback does not act while the gate clamp conducts; met only with the PIN damper (waiver, change request)"
+  },
+  {
+   "id": "REQ-RFC-013",
+   "quantity": "non-exponential transient with feedback damping, 15 mm, amplifier stays matched",
+   "reason": "the feedback does not act while the gate clamp conducts; met only with the PIN damper (waiver, change request)"
+  },
+  {
+   "id": "REQ-RCV-002",
+   "quantity": "receiver noise temperature of build 2 (feedback damping, second stage a JFE150), 15 mm",
+   "reason": "the loop does not lower the noise of the stage behind the first (waiver, change request)"
+  },
+  {
+   "id": "REQ-RCV-001",
+   "quantity": "system noise temperature at the coil of build 2 (feedback damping), 15 mm",
+   "reason": "follows from the receiver noise of build 2 (waiver, change request)"
+  },
+  {
+   "id": "REQ-RCV-002",
+   "quantity": "receiver noise temperature of build 2 complete (feedback damping and PIN damper), 15 mm",
+   "reason": "feedback damping plus the off-state loss of the damper diodes at the data-sheet floor (waiver, change request)"
+  },
+  {
+   "id": "REQ-RCV-001",
+   "quantity": "system noise temperature at the coil of build 2 complete (feedback damping and PIN damper), 15 mm",
+   "reason": "follows from the receiver noise of build 2 (waiver, change request)"
+  },
+  {
+   "id": "REQ-RFC-013",
+   "quantity": "non-exponential transient with feedback damping, 15 mm, amplifier output open",
+   "reason": "the feedback does not act while the gate clamp conducts; met only with the PIN damper (waiver, change request)"
+  },
+  {
+   "id": "REQ-RFC-013",
+   "quantity": "non-exponential transient with feedback damping, 20 mm, amplifier stays matched",
+   "reason": "the feedback does not act while the gate clamp conducts; met only with the PIN damper (waiver, change request)"
+  },
+  {
+   "id": "REQ-RCV-002",
+   "quantity": "receiver noise temperature of build 2 (feedback damping, second stage a JFE150), 20 mm",
+   "reason": "the loop does not lower the noise of the stage behind the first (waiver, change request)"
+  },
+  {
+   "id": "REQ-RCV-001",
+   "quantity": "system noise temperature at the coil of build 2 (feedback damping), 20 mm",
+   "reason": "follows from the receiver noise of build 2 (waiver, change request)"
+  },
+  {
+   "id": "REQ-RCV-002",
+   "quantity": "receiver noise temperature of build 2 complete (feedback damping and PIN damper), 20 mm",
+   "reason": "feedback damping plus the off-state loss of the damper diodes at the data-sheet floor (waiver, change request)"
+  },
+  {
+   "id": "REQ-RCV-001",
+   "quantity": "system noise temperature at the coil of build 2 complete (feedback damping and PIN damper), 20 mm",
+   "reason": "follows from the receiver noise of build 2 (waiver, change request)"
+  },
+  {
+   "id": "REQ-RFC-013",
+   "quantity": "non-exponential transient with feedback damping, 20 mm, amplifier output open",
+   "reason": "the feedback does not act while the gate clamp conducts; met only with the PIN damper (waiver, change request)"
+  },
+  {
+   "id": "REQ-SEQ-010",
+   "quantity": "SNR per root second with feedback damping over passive ring-down, 20 mm, amplifier stays matched",
+   "reason": "feedback damping alone at the deepest station: the passive reference is better than the rule of the basis (waiver, change request)"
+  },
+  {
+   "id": "REQ-ELE-003",
+   "quantity": "loaded Q over Q with an amplifier output resistance anywhere inside 10 dB return loss (26 to 96 ohm), worst case",
+   "reason": "a return loss of 10 dB allows 26 ohm, which gives 0.62 Q (waiver, change request)"
+  }
+ ]
+}

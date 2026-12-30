@@ -1,6 +1,6 @@
 # ADR-035: Design-Basis Re-baseline — Conventional Single-Sided NMR Head, X-Band NV Maser as a Separate Research Module
 
-**Status:** Accepted by the design-basis panel under the owner's delegation; seven owner items open, each with a default on which work proceeds  
+**Status:** Accepted by the design-basis panel under the owner's delegation; amended by [ADR-037](ADR-037-design-basis-reissue.md), the re-issue DB-2026-12-29-R1 of the design basis after its second verification, which corrects numbers of this record and changes none of its decisions; the owner items of the design basis stay open, each with a default on which work proceeds  
 **Date:** 2026-12-29  
 **Deciders:** design-basis panel (six topic memos, three adversarial verifications, chief engineer)  
 **Supersedes (where they conflict with this record):** ADR-014, ADR-015, ADR-016, ADR-019, ADR-020, ADR-021, ADR-023, ADR-024, ADR-026 to ADR-029, ADR-033, ADR-034  
@@ -23,9 +23,9 @@ The owner asked for the design that really works, proven by literature and simul
 
 1. **The imaging instrument is a conventional single-sided NMR probe.** Head: a plate of 64 stock N52 cubes (8 along the field, 8 across, 1 deep, 0.98 kg, field parallel to the skin, 69 to 51 mT and 1.1 to 1.2 T/m between 5 and 20 mm), a wound 5-turn surface coil over a continuous copper shield, a JFET preamplifier at the coil, a gradient board for one- and two-axis lateral encoding. Base unit: direct-sampling console (Red Pitaya SDRlab 122-16 under MaRCoS), an RF amplifier of 100 W peak at the coil with a matched output (the one verified 30 W amplifier serves for bring-up), open-design gradient amplifier. Depth is selected by frequency, one frequency per depth station; the sequence is CPMG.
 2. **The NV maser is removed from the imaging signal path and from the head**, together with the varactor up-converter. The targets "noise temperature below 10 K", "gain of 20 dB or more as the main signal advantage" and "narrow band rejects interference" are withdrawn.
-3. **The maser is re-designed as a separate research module at X band**: NV- at 452.10 mT and 9.800 GHz; two tilted {100} diamond plates in a TE01-delta ceramic-ring resonator (XF); a two-layer Halbach ring of 60 Sm2Co17 bars (XA) shimmed by a passive tray and eight coil modes and locked to the spin line; two free-space 520 nm pump heads; copper heat stems; a Class 1 laser enclosure. It stands at least 3.2 m from the head. Its planned cooperativity is 5 (3 to 7), its planned noise temperature 72 to 147 K at 20 dB. It gates no imaging milestone and enters the imaging chain only if a paired comparison on a phantom shows an SNR ratio of 1.05 or more.
+3. **The maser is re-designed as a separate research module at X band**: NV- at 452.10 mT and 9.800 GHz; two tilted {100} diamond plates in a TE01-delta ceramic-ring resonator (XF); a two-layer Halbach ring of 60 Sm2Co17 bars (XA) shimmed by a passive tray and eight coil modes and locked to the spin line; two free-space 520 nm pump heads; copper heat stems; a Class 1 laser enclosure. It stands at least 3.2 m from the head. Its planned cooperativity is 5.1 (3.0 to 7.0), its planned noise temperature 75 to 154 K at 20 dB for the design field spread. It gates no imaging milestone and enters the imaging chain only if a paired comparison on a phantom shows an SNR ratio of 1.05 or more.
 4. **The 50 mT, 1.47 GHz maser is retired** in both repositories. There is no L-band fallback.
-5. **One file carries the numbers.** `docs/design-basis/design_basis.yaml` (302 parameters, 167 requirements with stable identifiers, 58 validation items) becomes the single source for the twin configuration and, vendored with its hash, for the hardware generators.
+5. **One file carries the numbers.** `docs/design-basis/design_basis.yaml` (302 parameters, 167 requirements with stable identifiers and 58 validation items in the first issue; 563, 185 and 68 in the re-issue) becomes the single source for the twin configuration and, vendored with its hash, for the hardware generators.
 6. **Product claims are restated**: a depth-resolved relaxometer with a coarse cross-section image to 15 mm (bulk signal to 20 mm) over a 25 to 30 mm footprint. Isotropic millimetre imaging in seconds, a 3 to 8 cm field of view and depths beyond 20 mm are dropped.
 7. **Nothing touches a person** before the gate of section 10.3 of the design basis is met.
 
@@ -33,7 +33,7 @@ The owner asked for the design that really works, proven by literature and simul
 
 | Alternative | Why it was not chosen |
 |---|---|
-| Keep the maser as the probe's preamplifier at a corrected operating point | The NMR signal and the thermal noise of coil and body are series sources in one branch; no stage after the coil can beat e_s^2/(4 k T R). The direct chain is already within 2 to 8 % of that limit. The best room-temperature maser measured (231 K) is noisier than a transistor. |
+| Keep the maser as the probe's preamplifier at a corrected operating point | The NMR signal and the thermal noise of coil and body are series sources in one branch; no stage after the coil can beat e_s^2/(4 k T R). The direct chain is already within 2 to 12 % of that limit (3 to 5 % at the receiver noise that is required, 11 to 12 % at the 75 K of the SNR figures). The best room-temperature maser measured (231 K) is noisier than a transistor. |
 | Keep 1.47 GHz by raising the field to 154.86 mT (L band) | Practice-level cooperativity 0.66 to 1.04 in the best resonator found, below threshold; SrTiO3 drifts 2.5 MHz/K under watts of pump; 15 to 18 mm3 of diamond cannot be pumped evenly through a 3 mm bore; no NV maser has been reported at L band. |
 | Maser in the head or in the base unit | 4.9 kg head, 146 to 480 uT rms of stray-field spread on the diamond against a limit of 10, a Class 4 laser against a person; in the base unit the holstered head swings the field by 56 uT against a lock capture range of 11. |
 | Organic (pentacene) or inversionless NV gain medium | Pulsed only (5 ns pulses at 1 Hz, microsecond output); the inversionless scheme is a simulation that neglects hyperfine structure and inhomogeneous broadening. |
@@ -55,9 +55,9 @@ The owner asked for the design that really works, proven by literature and simul
 **Negative, and accepted**
 
 - The project's founding idea, a probe that owes its sensitivity to a maser, is abandoned. The name survives; the claim does not.
-- The head weighs 1.54 kg with the first-build cassette, above the 1.4 kg one-hand guideline (owner item 2).
+- The head weighs 1.59 kg with the first-build cassette, above the 1.4 kg one-hand guideline; in the same frame only the cassette with 6 cubes along the field meets it (owner item 2).
 - Absolute SNR is not yet tied to a measurement; the maser cooperativity is uncertain by about a factor 5 either way until the diamond is measured in its resonator.
-- No RF amplifier of 100 W has been verified as a purchasable part. With the verified 30 W amplifier the SNR is lower by 0 / 4 / 19 / 27 % at 5 / 10 / 15 / 20 mm.
+- No RF amplifier of 100 W has been verified as a purchasable part. With the verified 30 W amplifier the SNR is lower by 0 / 6 / 22 / 29 % at 5 / 10 / 15 / 20 mm.
 - Most of the twin's maser, cavity, magnet, shielding and SNR modules, the three board generators, the firmware, the 50 mT jig, the L-band pucks and the head maser bay are rewritten or retired. ADR-014 (magnetic Q and noise temperature), ADR-019 (mu-metal model), ADR-021 (interference rejection by a narrow band), ADR-023 and ADR-024 (depth and field budgets of the sweet-spot design), the milestone validators of ADR-026 to ADR-029, the 50 mT ring and puck numbers of ADR-033 and the receive-chain claims of ADR-034 no longer describe the design; each is to be marked superseded or amended when its module is changed.
 
 **Follow-up work, in order**
@@ -69,5 +69,6 @@ The owner asked for the design that really works, proven by literature and simul
 ## Evidence
 
 - Panel memos and verification reports: `docs/design-basis/research/` (`gain_medium`, `receive_architecture`, `resonator`, `maser_magnet`, `imaging`, `system`, `_verify_maser`, `_verify_imaging`, `_verify_magnet_system`), with their studies under `studies/design_basis/`.
-- Chief engineer's checks: `studies/design_basis/_chief/c1_baseline_head` (field, operating points and safety numbers of the head as built, with the pulses rounded by the tuned coil; validated to 6e-5 in field and 1.3 % in SNR against independent verifier code and to 5e-5 against the imaging panel's tank-shape study), `c2_maser_planning` (planning table; within 0.8 % of the verifier), `c3_consistency` (document, YAML and this record agree).
+- Second verification, of the first issue of the design basis itself: `_verify_basis_signal`, `_verify_basis_safety`, `_verify_basis_maser`, `_verify_basis_document` in the same folder; what it changed is in `docs/design-basis/research/_reissue_register.md` and in ADR-037.
+- Chief engineer's checks: `studies/design_basis/_chief/c1_baseline_head` (field, operating points and safety numbers of the head as built, with the pulses rounded by the tuned coil), `c2_maser_planning` (planning table, heat path, envelope), both validated against the independent codes of the verifiers (table 8.4 of the design basis), and `c3_consistency` (the generated files, this record among them, equal the generator byte for byte, and every value equals its source).
 - Audit of 2026-12-28: `docs/audit/2026-12-28/raw/`.

@@ -12,7 +12,7 @@
  "compute": "local-light",
  "inputs": {
   "pin registry": {
-   "value": "46 pins in 5 test modules",
+   "value": "47 pins in 5 test modules",
    "source": "tests/**/test_*.py that use @pin"
   }
  },
@@ -30,11 +30,11 @@
   "src/nv_maser/imaging/head.py": "bfa9a332828c3e9d569c116b3886031946052b2ccc0dd84bc7955c2d483581e6",
   "src/nv_maser/imaging/magnets.py": "989db2572e5a5a38ec3c5ec61d14aac18dd276924ced3a1c33df75e55c61b996",
   "src/nv_maser/imaging/plate.py": "683f5b0add92126aba1202a92d4ec7e00f5e417c83433bf042f3843d89fb0ff9",
-  "src/nv_maser/imaging/protocol.py": "5b281f53bf5d195a5b5b0b3fcf14edc5cb29b901732e463ecbfe97a29bae0a98",
+  "src/nv_maser/imaging/protocol.py": "1fd346f6d5d939aa05b9542c4e97181bc18624f293724c18e79c1dfe4882b86a",
   "src/nv_maser/imaging/published.py": "5644667882235b67b8b7e2ffc306c61e5aeeff281c2d38f02a85bb7a21acf57f",
   "src/nv_maser/imaging/tank_shape.py": "c322951fa2707df084e69026d7157756bec10d1b29cccec77e66723c9a4d74e8",
   "src/nv_maser/imaging/tissue.py": "be7c3f368302f63f135aec9e66b0952681742a60956d779b5aa07d9b3b29171c",
-  "studies/design_basis/_chief/c1_baseline_head/results.json": "0c18a66820d0af57211c2333dedcf1adb692ce4af883497786515d0f77ec9503",
+  "studies/design_basis/_chief/c1_baseline_head/results.json": "0a6449a80e5839951a1241d9c559377269d813ddb9b525f70468d87454df6a44",
   "studies/design_basis/_verify_imaging/v01_fields/results.json": "3681e4e70f098786a784761afaa119480a05007e7e4cfb57e50218495678904e",
   "studies/design_basis/imaging/s01_validate/results.json": "b9f0436809829cc6d32ea178a765ed0ce8c7db164c525c17202cb6f00af63530",
   "studies/validation/S23_regression/requirements.yaml": "3c33d295d8cef4ec715edc34abff084013471bac99adb9b1a2c0316ac6483304",
@@ -114,7 +114,7 @@
    "passed": true
   },
   {
-   "name": "pins that do not hold, of 46",
+   "name": "pins that do not hold, of 47",
    "reference": "every pinned quantity computed once",
    "value": 0,
    "expected": 0,
@@ -124,7 +124,7 @@
    "passed": true
   },
   {
-   "name": "+5 % mutants that survive, over 46 pins",
+   "name": "+5 % mutants that survive, over 47 pins",
    "reference": "the pin-power meta-test (REQ-TWN-008)",
    "value": 0,
    "expected": 0,
@@ -155,16 +155,6 @@
   }
  ],
  "requirements": [
-  {
-   "id": "REQ-SYS-001",
-   "quantity": "pins that name this requirement",
-   "value": 0,
-   "unit": "count",
-   "limit": null,
-   "comparison": "info",
-   "passed": null,
-   "note": "not judged: open; owner twin-release; the claims test (no maser and no frequency conversion in the imaging path of the configuration and of the documents) is written by the release package"
-  },
   {
    "id": "REQ-SYS-009",
    "quantity": "pins that name this requirement",
@@ -218,7 +208,7 @@
   {
    "id": "REQ-TWN-005",
    "quantity": "pins that name this requirement (declared complete by its owner)",
-   "value": 38,
+   "value": 39,
    "unit": "count",
    "limit": 1,
    "comparison": ">=",
@@ -278,12 +268,12 @@
   {
    "id": "REQ-TWN-008",
    "quantity": "basis keys named by a requirement that a pin holds",
-   "value": 15,
+   "value": 17,
    "unit": "count",
    "limit": null,
    "comparison": "info",
    "passed": null,
-   "note": "not judged: of 232 such keys"
+   "note": "not judged: of 536 such keys"
   }
  ],
  "bench_predictions": [],
@@ -399,6 +389,20 @@
      "REQ-TWN-005"
     ],
     "basis_key": "plate_b0_on_axis_T",
+    "index": null,
+    "source": "",
+    "module": "tests.imaging.test_c1_table",
+    "reads": [],
+    "rel": 0.01,
+    "abs": null
+   },
+   {
+    "name": "imaging.basis.b1_perp_T_per_A",
+    "requirement": [
+     "REQ-RFC-004",
+     "REQ-TWN-005"
+    ],
+    "basis_key": "coil_b1_perp_per_ampere_model_T_per_A",
     "index": null,
     "source": "",
     "module": "tests.imaging.test_c1_table",
@@ -810,7 +814,7 @@
     "requirement": [
      "REQ-GRD-001"
     ],
-    "basis_key": "grad_x_efficiency_min_T_per_m_per_A",
+    "basis_key": "grad_x_efficiency_model_T_per_m_per_A",
     "index": null,
     "source": "",
     "module": "tests.imaging.test_gradients",
@@ -823,7 +827,7 @@
     "requirement": [
      "REQ-GRD-002"
     ],
-    "basis_key": "grad_y_efficiency_min_T_per_m_per_A",
+    "basis_key": "grad_y_efficiency_model_T_per_m_per_A",
     "index": null,
     "source": "",
     "module": "tests.imaging.test_gradients",
@@ -968,12 +972,13 @@
    "failed": 0,
    "summary": "308 passed"
   },
-  "basis_keys_named_by_requirements": 232,
+  "basis_keys_named_by_requirements": 536,
   "basis_keys_with_a_pin": [
+   "coil_b1_perp_per_ampere_model_T_per_A",
    "coil_q_model",
    "const_nv_ground_state_crossing_T",
-   "grad_x_efficiency_min_T_per_m_per_A",
-   "grad_y_efficiency_min_T_per_m_per_A",
+   "grad_x_efficiency_model_T_per_m_per_A",
+   "grad_y_efficiency_model_T_per_m_per_A",
    "maser_b0_T",
    "perf_snr_per_root_second_bring_up_amplifier_model",
    "perf_snr_per_root_second_model",
@@ -989,12 +994,6 @@
    "seq_repetition_time_s"
   ],
   "requirements": {
-   "REQ-SYS-001": {
-    "owner": "twin-release",
-    "state": "open",
-    "pins": [],
-    "open": "the claims test (no maser and no frequency conversion in the imaging path of the configuration and of the documents) is written by the release package"
-   },
    "REQ-SYS-009": {
     "owner": "twin-release",
     "state": "open",
@@ -1034,6 +1033,7 @@
     "pins": [
      "c1.snr_per_root_second_model",
      "imaging.basis.b0_T",
+     "imaging.basis.b1_perp_T_per_A",
      "imaging.basis.coil_q",
      "imaging.basis.echo_count",
      "imaging.basis.echo_spacing_s",
@@ -1100,7 +1100,7 @@
   "The counts of the test run (outputs.tests) are those of the moment of the run; the test files of tests/basis and tests/results other than the pin modules are not inputs of this record."
  ],
  "status": "pass",
- "basis_sha256": "537b3af19fe9f132fa8f5f7cf0e7946ca3c20aeb97ce30dce4d09e4a83a5482e",
+ "basis_sha256": "288b817fcc579c3d9979b1543ba9138dc4de7fd2c3c3aa8344803678d3fc24e5",
  "versions": {
   "python": "3.13.17",
   "numpy": "2.4.3",
@@ -1109,6 +1109,6 @@
   "nv_maser": "2.0.0.dev0"
  },
  "machine": "local",
- "runtime_s": 230.2,
+ "runtime_s": 215.3,
  "command": "python studies/validation/S23_regression/run.py"
 }
