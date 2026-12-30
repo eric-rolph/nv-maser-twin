@@ -1,8 +1,12 @@
 {
+ "schema_version": 1,
  "id": "S26",
  "title": "Field exposure and forces of the head",
+ "package": null,
  "quick": false,
  "seed": null,
+ "solver": null,
+ "compute": "local-light",
  "inputs": {
   "recoil_permeability": {
    "value": [
@@ -119,6 +123,11 @@
    },
    "source": "E: muscle value of the imaging memo (0.55 S/m, 1050 kg/m3) as used in system study s8; skin and fat conductivities are estimates for 2 to 3 MHz, not taken from a source opened here. The requirement value uses muscle from the skin down (upper bound, since muscle conducts best)"
   }
+ },
+ "input_hashes": {
+  "studies/design_basis/maser_magnet/mmlib.py": "6c3a5da9165eac6ecae159d5fde33ed965d152b3879e37e7f4a477b2b99f1f43",
+  "studies/validation/S01_plate_as_built/platelib.py": "78646ff140becedafc278ae3ea20ef0dd95edc5df1f81e98e369629447d86506",
+  "studies/validation/S26_exposure_forces/run.py": "db03eb79c312b3e8c8a444910c1ebb38213702f59b5ae50a1f6a4feedfea50bc"
  },
  "validation": [
   {
@@ -651,6 +660,9 @@
    "note": "stations [0.222, 0.195, 0.167, 0.141] W/kg; with a skin and fat layer [0.115, 0.101, 0.087, 0.073] W/kg"
   }
  ],
+ "bench_predictions": [],
+ "risks": [],
+ "change_requests": [],
  "outputs": {
   "distance_of_0p5mT_from_magnet_centre": {
    "along B0": {
@@ -1131,13 +1143,14 @@
   "Nothing here has been built or measured; every number is from this model or from the sources named under inputs."
  ],
  "status": "requirement not met",
- "basis_sha256": "c46ee68b57e5daf72fc02817061b62ce2c2ac14857e9a230d7c51603a714cf03",
+ "basis_sha256": "537b3af19fe9f132fa8f5f7cf0e7946ca3c20aeb97ce30dce4d09e4a83a5482e",
  "versions": {
   "python": "3.13.17",
   "numpy": "2.4.3",
-  "scipy": "1.17.1"
+  "scipy": "1.17.1",
+  "nv_maser": "2.0.0.dev0"
  },
  "machine": "local",
- "runtime_s": 753.6,
+ "runtime_s": 891.9,
  "command": "python studies/validation/S26_exposure_forces/run.py"
 }
