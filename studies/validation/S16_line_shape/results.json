@@ -1,8 +1,12 @@
 {
+ "schema_version": 1,
  "id": "S16",
  "title": "Spin line on the real field of magnet XA",
+ "package": null,
  "quick": false,
  "seed": 16,
+ "solver": null,
+ "compute": "local-light",
  "inputs": {
   "14N hyperfine splitting (Hz)": {
    "value": 2140000.0,
@@ -43,6 +47,14 @@
    },
    "source": "studies/validation/S15_magnet_xa/results.json"
   }
+ },
+ "input_hashes": {
+  "studies/validation/S15_magnet_xa/commission.py": "7dff71695e5f1b9a428548086e3faf2b5fbd1535d05124a85f3295d1372edcd8",
+  "studies/validation/S15_magnet_xa/maps_nominal.npz": "374f06c2e1c8247e6167c32fa56ed401e269b7cdae8ed6779946cbaf17f3b12c",
+  "studies/validation/S15_magnet_xa/mc/A_specified_000.npz": "3e17f2b62fad27e8962ef70b14167da2fcdab1ec0f67544b203a651bef4af7cc",
+  "studies/validation/S15_magnet_xa/results.json": "96202d9442b98d25a8e50b687e5b71f8fd9640c6ae4d365a7d1d9c7e108a1149",
+  "studies/validation/S15_magnet_xa/xalib.py": "e0ae5926a4c49bb4f44f5730b90bebeb574cab1eddde433eecf7c80308243f99",
+  "studies/validation/S16_line_shape/run.py": "c3cd10bfb31fddd7d42819bd7354c64e4bce9202704ebe9497b68f5df74ce2bc"
  },
  "validation": [
   {
@@ -274,6 +286,9 @@
    "note": ""
   }
  ],
+ "bench_predictions": [],
+ "risks": [],
+ "change_requests": [],
  "outputs": {
   "line_without_spread": {
    "width_Hz": 668988.6994348058,
@@ -738,9 +753,10 @@
  "versions": {
   "python": "3.13.17",
   "numpy": "2.4.3",
-  "scipy": "1.17.1"
+  "scipy": "1.17.1",
+  "nv_maser": "2.0.0.dev0"
  },
  "machine": "local",
- "runtime_s": 54.8,
+ "runtime_s": 48.8,
  "command": "python studies/validation/S16_line_shape/run.py"
 }

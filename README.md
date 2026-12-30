@@ -34,7 +34,7 @@ The design now has three units:
 | How fine is the detail? | The measured layer is about 1 mm thick at its centre, but it is bowl-shaped: at 10 mm depth it mixes tissue from about 3.5 mm of depth. The probe sees a patch 25 to 30 mm wide |
 | What can it not do? | Make a picture within seconds, look deeper than 20 mm, or diagnose torn tendons, fractures or a collapsed lung |
 | What does the head weigh? | 1.59 kg by the parts list, against a limit of 1.60 kg. Our own checks add what the list leaves out and get 1.65 to 1.70 kg |
-| Can the maser's magnet be made even enough? | In the model, yes. After fine adjustment the field over the diamond is even to 3 µT (rms), about 7 parts in a million, in 98 to 99.5% of the simulated magnets. That holds with the diamond exactly on the spot where the field was mapped: 0.2 mm off it is about 99%, 0.5 mm off about 84% ([study S15](studies/validation/S15_magnet_xa/README.md)) |
+| Can the maser's magnet be made even enough? | In the model, yes. After fine adjustment the field over the diamond is even to 3 µT (rms), about 7 parts in a million, in 98 to 99.5% of the simulated magnets. That holds with the diamond exactly on the spot where the field was mapped: 0.2 mm off along the field it is about 99%, 0.5 mm off about 84% ([study S15](studies/validation/S15_magnet_xa/README.md)) |
 
 The measurement times depend on the absolute signal strength, the least certain number of the head. Published probes measured between about as much as the model says and several times more, depending on how their papers are read.
 

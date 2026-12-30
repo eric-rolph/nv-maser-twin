@@ -130,6 +130,8 @@ if not chunk.exists() and args.quick:
 if not chunk.exists():
     raise SystemExit("the field maps of S15 are missing: run studies/validation/S15_magnet_xa/run.py first")
 mcz = np.load(chunk)
+for maps in (S15 / "maps_nominal.npz", chunk):
+    rec.input_file(maps)                                                       # new maps make this record stale
 plate = nom["plate"]
 fields = mcz["mean"][:, None, None, :] + mcz["deviation"].astype(float)          # (builds, stages, voxels, 3)
 stages = [str(s) for s in mcz["stages"]]
@@ -141,6 +143,7 @@ rec.input("field maps", dict(nominal="studies/validation/S15_magnet_xa/maps_nomi
 s15 = None
 if (S15 / "results.json").exists():
     s15 = json.loads((S15 / "results.json").read_text(encoding="utf-8"))
+    rec.input_file(S15 / "results.json")
     if s15["quick"] and not args.quick:
         raise SystemExit("the record of S15 is that of a quick run, so its maps are coarse: run studies/validation/S15_magnet_xa/run.py in full first")
     rec.input("results of S15", dict(quick=s15["quick"], basis_sha256=s15["basis_sha256"]), "studies/validation/S15_magnet_xa/results.json")

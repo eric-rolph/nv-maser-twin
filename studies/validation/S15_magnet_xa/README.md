@@ -46,8 +46,10 @@ the Monte Carlo, about 25 minutes into a full run, so on a changed basis give on
 from the start (`--stage mc --jobs 0:1` shows the message within seconds once `out/` holds the map of
 the nominal magnet).
 
-The record in this folder is computed for the issue of the basis that is in the tree, and
-`results.json` carries its hash. Between the first issue and the re-issue one value that a build reads
+The record in this folder is that of the first issue of the basis; `results.json` carries its hash. The
+tree holds the re-issue, so `python -m nv_maser.results verify` lists this study as stale until it is run
+again. Every number on this page is of the first issue unless it says otherwise. Between the first issue
+and the re-issue one value that a build reads
 changes: the long axis of the diamond, 3.060 to 3.062 mm. The limits of REQ-LCK-002 change as well
 (see the requirements table), and the design numbers that the first issue held only as text are keys
 in the re-issue; the script reads the key where there is one and the text otherwise, and stops when
@@ -55,7 +57,8 @@ neither is found.
 **`--keep-chunks` is safe for this re-issue only.** It accepts a new value of any of the 27 keys, and its
 check compares the as-built spread, which does not depend on the map, the tray or the coils. In the
 re-issue only the long axis of the diamond changes, by 2 um, and the set point by its rounding. After any
-other change of those keys use `--recompute-chunks`.
+other change of those keys use `--recompute-chunks`, and delete the folder `out/` first: the name of the
+correction field that it keeps does not contain the width of the bars or the version of the solver.
 A run with `--keep-chunks` in a scratch copy of the tree with the re-issued basis passed every solver
 check and gave: as-built spread of the 48 rebuilt builds within 0.07 % of the chunk, median after tray
 and coils 1.67 uT then and 1.64 uT now (single builds move by more, because the tray is a choice of

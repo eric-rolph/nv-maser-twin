@@ -17,8 +17,9 @@ after the tray, after tray and coils) and `../S15_magnet_xa/results.json`. Files
 the line width is in `../S15_magnet_xa/xalib.py` and `commission.py`. A full run stops when the record
 of S15 is that of a quick run (a quick run of S15 writes to its `out/quick/` and leaves the maps alone).
 
-**Which issue of the design basis.** The record is computed for the issue that is in the tree, and
-`results.json` carries its hash. The script reads both the first issue and the re-issue: the design
+**Which issue of the design basis.** The record is that of the first issue; `results.json` carries its
+hash. The tree holds the re-issue, so `python -m nv_maser.results verify` lists this study as stale until
+it is run again. The script reads both the first issue and the re-issue: the design
 value of the figure of merit has its own key in the re-issue (the first issue held it under the key of
 the minimum), and the miscut of a plate, the pairing limit and the step of the adjusters are keys there
 and were text or findings of the second verification before. Three verdicts depend on the issue, and
@@ -133,7 +134,7 @@ Alignment (400 draws per case):
 | REQ-GMD-012 (re-issue only) | plates paired within 1.0 degree keep 0.49 degree at the 95th percentile; 96 % of the draws are within 0.5 degree | met at the limit for the magnet as listed: a pair at the pairing limit keeps 0.5 degree before any alignment error; at the 10 degree set point 0.51 degree and 93 % (scratch run on the re-issue, not judged in the record) |
 | REQ-SHM-004 | a 5 % width change is 2.1 uT; with the width good to 5 % the shim still reaches 2.4 uT | met |
 | REQ-SHM-005 | 2.11 uT at the 90th percentile of 48 builds (limit 3) | met |
-| REQ-SHM-006 | cradle 2.9 and insert tilt 2.9 degrees needed, magnet as listed; 6.1 degrees of cradle at the 10 degree set point | met as listed; at the set point **not met** with the 5 degrees of the first issue (waived, change request) and met with the 6.5 degrees of the re-issue |
+| REQ-SHM-006 | cradle 2.9 and insert tilt 2.9 degrees needed, magnet as listed; 6.1 degrees of cradle at the 10 degree set point | met as listed; at the set point **not met** with the 5 degrees of the first issue (waived, change request) and met at the 99th percentile with the 6.5 degrees of the re-issue for one axis (the largest of 400 draws needs 6.6); paired plates, which the re-issue asks for, need 6.3 degrees at the 99th percentile and 6.9 in the largest draw, and no line of the record judges that case |
 | REQ-MSR-001 | C0 7.05 on the shimmed maps with the design chain, inside 1.5 to 28 | met (the chain itself is outside this study) |
 
 ## What this means for the design
@@ -150,8 +151,8 @@ Alignment (400 draws per case):
    0.88 degree rounded down, not a separate simulation).
 3. **Give the cradle 6.5 degrees** (as the re-issued basis does), or set its zero 3.5 degrees off, if
    the outer layer is run at a 10 degree set point (finding C20). The need is 6.1 degrees at the 99th
-   percentile; the largest of 400 draws needs 6.6. The insert tilt of 4 degrees is enough; whether the
-   bore has room for it is finding C4
+   percentile; the largest of 400 draws needs 6.6 (one axis; with paired plates 6.3 and 6.9). The insert
+   tilt of 4 degrees is enough; whether the bore has room for it is finding C4
    and belongs to S14 and S17.
 4. Alignment needs the line centre to a few kilohertz and steps of 0.1 degree; both are in
    REQ-SHM-006 already.
