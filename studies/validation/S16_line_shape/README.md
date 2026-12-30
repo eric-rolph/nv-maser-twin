@@ -14,7 +14,18 @@ Inputs: `../S15_magnet_xa/maps_nominal.npz` (the perfect magnet: rigid bars, per
 `../S15_magnet_xa/mc/A_specified_000.npz` (the first 48 builds of the Monte Carlo of S15: as built,
 after the tray, after tray and coils) and `../S15_magnet_xa/results.json`. Files here: `run.py`,
 `results.json`, `waivers.json`, `fig_line.png`, `fig_alignment.png`. The code of the spin line and of
-the line width is in `../S15_magnet_xa/xalib.py` and `commission.py`.
+the line width is in `../S15_magnet_xa/xalib.py` and `commission.py`. A full run stops when the record
+of S15 is that of a quick run (a quick run of S15 writes to its `out/quick/` and leaves the maps alone).
+
+**Which issue of the design basis.** The record is computed for the issue that is in the tree, and
+`results.json` carries its hash. The script reads both the first issue and the re-issue: the design
+value of the figure of merit has its own key in the re-issue (the first issue held it under the key of
+the minimum), and the miscut of a plate, the pairing limit and the step of the adjusters are keys there
+and were text or findings of the second verification before. Three verdicts depend on the issue, and
+the tables below give both: the re-issue asks for paired plates (REQ-GMD-012), gives the cradle
+6.5 degrees instead of 5 (REQ-SHM-006), and its planning values of the cooperativity are 5.075 and
+6.958 instead of 5.1 and 7.0. The numbers in this file are those of the first issue; a run on the
+re-issue moves the cooperativities by half a per cent and the other numbers in the last digit.
 
 ## What was modelled
 
@@ -51,6 +62,14 @@ the line width is in `../S15_magnet_xa/xalib.py` and `commission.py`.
 | figure of merit of the nominal diamond without spread against the basis (0.40 ppm us) | 0.39993, 1.8e-4 | 2e-3 |
 | cooperativity at 2 uT rms against the planning value of the basis (7.0) | 6.99 | 2 % |
 | width of one line with 10 uT of Gaussian spread against the Voigt width formula | 4e-6 | 1e-3 |
+| drawn miscut of a plate, rms angle of 4,000 draws against the closed form of the cut-off normal distribution | 1.76 degree against 1.76, 0.3 % | 5 % |
+| two plates that are not parallel: tilt left on the worse plate over half their mutual angle, median | 1.02 | 10 % |
+
+The last two rows were added after the review of this package: a miscut drawn ten times too small and
+a reported tilt of half its value had passed the five checks above, and the first of them had turned
+the verdict of REQ-GMD-004. Both now fail a check. The percentiles of the alignment table come from
+400 draws per case: a 95th percentile is known to about 0.02 degree for paired plates and 0.1 degree
+for unpaired ones, a 99th percentile of the cradle angle to about 0.2 degree.
 
 ## Results
 
@@ -98,23 +117,28 @@ Alignment (400 draws per case):
 | requirement | result | status |
 |---|---|---|
 | REQ-GMD-003 | line spread after commissioning 1.67 uT median, 2.69 uT largest of 48 builds (limit 10) | met |
-| REQ-GMD-004 | 0.06 degree for one axis; 0.49 degree for plates paired within 1.0 degree; 2.0 degree for unpaired plates | met for one axis and for paired plates; **not met for unpaired plates**, waived, change request |
+| REQ-GMD-004 | 0.06 degree for one axis; 0.49 degree for plates paired within 1.0 degree; 2.0 degree for unpaired plates | met for one axis and, at the limit, for paired plates; **not met for unpaired plates**: judged and waived under the first issue, which allows them; shown for information under the re-issue, which asks for pairing |
+| REQ-GMD-012 (re-issue only) | plates paired within 1.0 degree keep 0.49 degree at the 95th percentile; 96 % of the draws are within 0.5 degree | met at the limit: a pair at the pairing limit keeps 0.5 degree before any alignment error |
 | REQ-SHM-004 | a 5 % width change is 2.1 uT; with the width good to 5 % the shim still reaches 2.4 uT | met |
 | REQ-SHM-005 | 2.11 uT at the 90th percentile of 48 builds (limit 3) | met |
-| REQ-SHM-006 | cradle 2.9 and insert tilt 2.9 degrees needed, magnet as listed; 6.1 degrees of cradle at the 10 degree set point | met as listed; **not met at the set point**, waived, change request |
+| REQ-SHM-006 | cradle 2.9 and insert tilt 2.9 degrees needed, magnet as listed; 6.1 degrees of cradle at the 10 degree set point | met as listed; at the set point **not met** with the 5 degrees of the first issue (waived, change request) and met with the 6.5 degrees of the re-issue |
 | REQ-MSR-001 | C0 7.05 on the shimmed maps with the design chain, inside 1.5 to 28 | met (the chain itself is outside this study) |
 
 ## What this means for the design
 
 1. The field left by the shim costs 2 % of the gain. Shimming below 2 uT is not worth more effort;
    the diamond (T2*, NV content) and the chain constant decide C0, not the magnet.
-2. **Pair the two plates** (proposal, as finding C1 of the second verification): measure the <111>
-   axis of both plates before bonding and pair them within 1.0 degree. Unpaired catalogue plates leave
-   each plate 2 degrees off in the worst twentieth of the cases, which REQ-GMD-004 does not allow and
-   no adjuster removes.
-3. **Give the cradle 6.5 degrees**, or set its zero 3.5 degrees off, if the outer layer is run at a
-   10 degree set point (finding C20). The insert tilt of 4 degrees is enough; whether the bore has room
-   for it is finding C4 and belongs to S14 and S17.
+2. **Pair the two plates** (finding C1 of the second verification; REQ-GMD-012 of the re-issued
+   basis): measure the <111> axis of both plates before bonding and pair them. Unpaired catalogue
+   plates leave each plate 2 degrees off in the worst twentieth of the cases, which REQ-GMD-004 does
+   not allow and no adjuster removes. Pairing within 1.0 degree leaves no margin: a pair at that limit
+   keeps 0.5 degree, the whole of REQ-GMD-004, before the 0.06 degree that the alignment leaves, and
+   4 % of the draws end above 0.5 degree. Pairing within about 0.85 degree would keep every pair
+   inside (an estimate from these two numbers, not a separate simulation).
+3. **Give the cradle 6.5 degrees** (as the re-issued basis does), or set its zero 3.5 degrees off, if
+   the outer layer is run at a 10 degree set point (finding C20). The need is 6.1 degrees at the 99th
+   percentile. The insert tilt of 4 degrees is enough; whether the bore has room for it is finding C4
+   and belongs to S14 and S17.
 4. Alignment needs the line centre to a few kilohertz and steps of 0.1 degree; both are in
    REQ-SHM-006 already.
 5. What a builder must measure first, because the simulation could not settle it: the intrinsic line

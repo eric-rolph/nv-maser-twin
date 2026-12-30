@@ -10,11 +10,11 @@
   },
   "miscut of a catalogue plate, largest (rad)": {
    "value": 0.05235987755982989,
-   "source": "Element Six product page as read by _verify_basis_maser.md (L via the report); drawn with 1 sigma of half this per axis"
+   "source": "diamond_plate_miscut_max_rad where the basis holds it, otherwise the Element Six product page as read by _verify_basis_maser.md (L via the report); drawn with 1 sigma of half this per axis"
   },
   "mutual angle of paired plates, largest (rad)": {
    "value": 0.017453292519943295,
-   "source": "_verify_basis_maser.md C1"
+   "source": "diamond_plate_mutual_angle_max_rad where the basis holds it, otherwise _verify_basis_maser.md C1"
   },
   "error of the wedge mount, 1 sigma per axis (rad)": {
    "value": 0.005235987755982988,
@@ -25,7 +25,7 @@
    "source": "engineering estimate: 1 % of the line width"
   },
   "turn of the field direction at the 10 degree set point of the rotation trim (rad)": {
-   "value": 0.06127925843846691,
+   "value": 0.06127925843846629,
    "source": "outputs.case_b_set_point of S15 when its results.json exists, otherwise 3.48 degree from _verify_basis_maser.md C5 and C20"
   },
   "field maps": {
@@ -92,6 +92,26 @@
    "expected": 1063733.9558550473,
    "error": 3.7610598523905664e-06,
    "tolerance": 0.001,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "drawn miscut of a plate: rms angle against the closed form for a two-axis normal distribution cut off at the largest angle (rad)",
+   "reference": "truncated Rayleigh distribution, 4,000 draws",
+   "value": 0.030781278951538715,
+   "expected": 0.03068674607498618,
+   "error": 0.0030805767519805653,
+   "tolerance": 0.05,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "two plates that are not parallel: tilt left on the worse plate over half their mutual angle, median of the draws with more than 1 degree between the plates",
+   "reference": "closed form: the mean line frequency grows with tilt1^2 + tilt2^2, which is smallest on the bisector",
+   "value": 1.0185210788394958,
+   "expected": 1.0,
+   "error": 0.01852107883949583,
+   "tolerance": 0.1,
    "relative": true,
    "passed": true
   }
@@ -263,44 +283,44 @@
   },
   "nominal_magnet": {
    "rigid": {
-    "spread_T": 8.099811755051496e-07,
-    "line_rms_Hz": 22699.728727453883,
-    "line_rms_over_gamma_spread": 1.0000002768281455,
+    "spread_T": 8.099811755212932e-07,
+    "line_rms_Hz": 22699.728727760066,
+    "line_rms_over_gamma_spread": 1.0000002768217031,
     "width_Hz": 674097.7670440674,
-    "t2star_eff_s": 1.7305591173148472e-07,
-    "figure_of_merit_s": 3.9802859698241485e-13,
-    "c0": 7.153199542250349,
-    "c0_over_c0_without_spread": 0.9952499744061002
+    "t2star_eff_s": 1.7305591173146206e-07,
+    "figure_of_merit_s": 3.9802859698236275e-13,
+    "c0": 7.153199542249413,
+    "c0_over_c0_without_spread": 0.9952499744059699
    },
    "permeable_isotropic": {
-    "spread_T": 3.3721261188841156e-06,
-    "line_rms_Hz": 94503.8030556066,
-    "line_rms_over_gamma_spread": 0.999999667461951,
+    "spread_T": 3.3721261188955162e-06,
+    "line_rms_Hz": 94503.80305574353,
+    "line_rms_over_gamma_spread": 0.999999667460019,
     "width_Hz": 749599.8605422974,
-    "t2star_eff_s": 1.6194815794542978e-07,
-    "figure_of_merit_s": 3.7248076327448847e-13,
-    "c0": 6.694064812307564,
-    "c0_over_c0_without_spread": 0.9313689341072083
+    "t2star_eff_s": 1.6194815794539703e-07,
+    "figure_of_merit_s": 3.724807632744132e-13,
+    "c0": 6.694064812306211,
+    "c0_over_c0_without_spread": 0.93136893410702
    },
    "permeable_anisotropic": {
-    "spread_T": 5.355821632073381e-06,
-    "line_rms_Hz": 150096.85731512273,
-    "line_rms_over_gamma_spread": 0.9999997073641532,
+    "spread_T": 5.355821632071515e-06,
+    "line_rms_Hz": 150096.857315256,
+    "line_rms_over_gamma_spread": 0.9999997073653896,
     "width_Hz": 851153.0923271179,
-    "t2star_eff_s": 1.4969510055859682e-07,
-    "figure_of_merit_s": 3.442987312847727e-13,
-    "c0": 6.187589398588921,
-    "c0_over_c0_without_spread": 0.8609012168901067
+    "t2star_eff_s": 1.4969510055863515e-07,
+    "figure_of_merit_s": 3.4429873128486087e-13,
+    "c0": 6.187589398590505,
+    "c0_over_c0_without_spread": 0.8609012168903272
    },
    "retuned": {
-    "spread_T": 6.098342542090444e-07,
-    "line_rms_Hz": 17090.608322837474,
-    "line_rms_over_gamma_spread": 1.0000001959339069,
+    "spread_T": 6.098342542059221e-07,
+    "line_rms_Hz": 17090.608322655797,
+    "line_rms_over_gamma_spread": 1.0000001959283966,
     "width_Hz": 671902.1682853699,
-    "t2star_eff_s": 1.7340922273802783e-07,
-    "figure_of_merit_s": 3.98841212297464e-13,
-    "c0": 7.167803516798168,
-    "c0_over_c0_without_spread": 0.9972818770825312
+    "t2star_eff_s": 1.7340922273803664e-07,
+    "figure_of_merit_s": 3.9884121229748427e-13,
+    "c0": 7.167803516798533,
+    "c0_over_c0_without_spread": 0.997281877082582
    }
   },
   "builds": {
@@ -601,7 +621,7 @@
    "10 degree set point of the rotation trim; one axis (plates aligned to each other)": {
     "draws": 400,
     "tilt_of_the_worse_plate_rad": {
-     "median": 0.0007602664658098244,
+     "median": 0.0007602664658827394,
      "p95": 0.010356556925868454,
      "max": 0.027533422366660492
     },
@@ -620,24 +640,24 @@
     },
     "adjuster_range_too_small": 0.1025,
     "line_split_between_the_plates_Hz": {
-     "median": 4495.3958196640015,
+     "median": 4495.39582157135,
      "p95": 13637.251835918421
     },
     "c0_factor": {
-     "median": 0.9999978592577756,
-     "p10": 0.9998245098147274,
-     "min": 0.9910816591659228
+     "median": 0.999997859257836,
+     "p10": 0.9998245098146957,
+     "min": 0.9910816591661022
     },
     "line_shift_Hz": {
      "median": 2822.1450748443604,
-     "p95": 523638.00820369355
+     "p95": 523638.00820188154
     }
    },
    "10 degree set point of the rotation trim; two plates paired within 1.0 degree": {
     "draws": 400,
     "tilt_of_the_worse_plate_rad": {
      "median": 0.005242520521058008,
-     "p95": 0.013748400836659215,
+     "p95": 0.013748400836651138,
      "max": 0.04076993210013246
     },
     "within_the_tilt_limit": 0.85,
@@ -655,17 +675,17 @@
     },
     "adjuster_range_too_small": 0.1275,
     "line_split_between_the_plates_Hz": {
-     "median": 31604.56826210022,
-     "p95": 501026.48346061655
+     "median": 31604.568263053894,
+     "p95": 501026.4834588046
     },
     "c0_factor": {
-     "median": 0.9972442096354026,
-     "p10": 0.963181126590886,
-     "min": 0.5855510376329889
+     "median": 0.9972442096353064,
+     "p10": 0.9631811265911117,
+     "min": 0.5855510376329796
     },
     "line_shift_Hz": {
-     "median": 112520.90449047089,
-     "p95": 678609.1100542992
+     "median": 112520.90448951721,
+     "p95": 678609.1100542039
     }
    },
    "10 degree set point of the rotation trim; two catalogue plates, not paired": {
@@ -691,16 +711,16 @@
     "adjuster_range_too_small": 0.0525,
     "line_split_between_the_plates_Hz": {
      "median": 136888.43588638306,
-     "p95": 603135.6396344184
+     "p95": 603135.6396362304
     },
     "c0_factor": {
-     "median": 0.9591083746076579,
-     "p10": 0.7313326627372123,
-     "min": 0.5676622403594533
+     "median": 0.9591083746075781,
+     "p10": 0.7313326627371197,
+     "min": 0.5676622403595422
     },
     "line_shift_Hz": {
      "median": 1765985.0569620132,
-     "p95": 6752662.755968283
+     "p95": 6752662.7559665665
     }
    }
   }
@@ -721,6 +741,6 @@
   "scipy": "1.17.1"
  },
  "machine": "local",
- "runtime_s": 91.6,
+ "runtime_s": 54.8,
  "command": "python studies/validation/S16_line_shape/run.py"
 }

@@ -44,9 +44,12 @@ A_HF = cm.A14_HZ
 NV = b["diamond_nv_minus_fraction"]
 uT, MHz, deg = 1e-6, 1e6, math.pi / 180
 
+# Two numbers that the re-issued basis holds (REQ-GMD-012) and the first issue did not; there they are those of
+# the second verification of the basis (C1): miscut of a catalogue plate, largest mutual angle of paired plates.
+PAIRING_IN_BASIS = "REQ-GMD-012" in b["requirements"]
+MISCUT_MAX = b.get("diamond_plate_miscut_max_rad", 3.0 * deg)
+PAIRED_MAX = b.get("diamond_plate_mutual_angle_max_rad", 1.0 * deg)
 # inputs the basis does not hold
-MISCUT_MAX = 3.0 * deg            # miscut of a catalogue plate (product page as read by _verify_basis_maser.md)
-PAIRED_MAX = 1.0 * deg            # mutual angle of the two plates proposed by the second verification (C1)
 MOUNT_SIGMA = 0.3 * deg           # error of the wedge mount, per axis
 CENTRE_NOISE = 5e3                # Hz, standard deviation of a measured line centre (about 1 % of the width)
 TRIM_TURN = 3.48 * deg            # direction of B0 at the 10 degree set point of the rotation trim (second verification, C5 and C20)
@@ -54,8 +57,9 @@ if (S15 / "results.json").exists():
     TRIM_TURN = abs(json.loads((S15 / "results.json").read_text(encoding="utf-8"))["outputs"]["case_b_set_point"]["field_angle_rad"])
 N_ALIGN = 40 if args.quick else 400
 rec.input("14N hyperfine splitting (Hz)", A_HF, "Felton 2009 as used by the gain-medium memo (L via the memo)")
-rec.input("miscut of a catalogue plate, largest (rad)", MISCUT_MAX, "Element Six product page as read by _verify_basis_maser.md (L via the report); drawn with 1 sigma of half this per axis")
-rec.input("mutual angle of paired plates, largest (rad)", PAIRED_MAX, "_verify_basis_maser.md C1")
+rec.input("miscut of a catalogue plate, largest (rad)", MISCUT_MAX, "diamond_plate_miscut_max_rad where the basis holds it, otherwise the Element Six product page as read by "
+          "_verify_basis_maser.md (L via the report); drawn with 1 sigma of half this per axis")
+rec.input("mutual angle of paired plates, largest (rad)", PAIRED_MAX, "diamond_plate_mutual_angle_max_rad where the basis holds it, otherwise _verify_basis_maser.md C1")
 rec.input("error of the wedge mount, 1 sigma per axis (rad)", MOUNT_SIGMA, "engineering estimate")
 rec.input("standard deviation of a measured line centre (Hz)", CENTRE_NOISE, "engineering estimate: 1 % of the line width")
 rec.input("turn of the field direction at the 10 degree set point of the rotation trim (rad)", TRIM_TURN,
@@ -108,8 +112,10 @@ th = 0.1 * deg
 tilted = xa.nv_line_hz(np.array([[b["maser_b0_T"] * math.cos(th), b["maser_b0_T"] * math.sin(th), 0.0]]), (1, 0, 0), D, GAMMA)[0]
 rec.validate("tilt coefficient of the line at 0.1 degree against the basis (Hz/rad2)", float((tilted - (GAMMA * b["maser_b0_T"] - D)) / th**2),
              b["maser_tilt_coefficient_Hz_per_rad2"], 1e-3, "maser_tilt_coefficient_Hz_per_rad2 (+1.487 MHz/deg2)")
+# the design value of the figure of merit: its own key in the re-issued basis; in the first issue the key of the minimum held it
+FOM_KEY = "diamond_figure_of_merit_design_s" if "diamond_figure_of_merit_design_s" in b else "diamond_figure_of_merit_min_s"
 rec.validate("figure of merit [NV-] x T2*_eff of the nominal diamond without field spread against the basis (s)", NV * T2_ZERO,
-             b["diamond_figure_of_merit_min_s"], 2e-3, "diamond_figure_of_merit_min_s (0.40 ppm us; _verify_basis_maser.md: 0.39993)")
+             b[FOM_KEY], 2e-3, FOM_KEY + " (0.40 ppm us; _verify_basis_maser.md: 0.39993)")
 rec.validate("cooperativity at 2 uT rms from the line model, scaled from the design value at 10 uT, against the basis", c0_of(line(gauss_freqs(2e-6))[1]),
              b["perf_maser_c0_at_shimmed_field"], 0.02, "perf_maser_c0_at_shimmed_field (7.0)")
 wg = 2.0 * math.sqrt(2.0 * math.log(2.0)) * 10e-6 * GAMMA
@@ -135,6 +141,8 @@ rec.input("field maps", dict(nominal="studies/validation/S15_magnet_xa/maps_nomi
 s15 = None
 if (S15 / "results.json").exists():
     s15 = json.loads((S15 / "results.json").read_text(encoding="utf-8"))
+    if s15["quick"] and not args.quick:
+        raise SystemExit("the record of S15 is that of a quick run, so its maps are coarse: run studies/validation/S15_magnet_xa/run.py in full first")
     rec.input("results of S15", dict(quick=s15["quick"], basis_sha256=s15["basis_sha256"]), "studies/validation/S15_magnet_xa/results.json")
 else:
     rec.input("results of S15", None, "not present: the limits of the design basis are used alone")
@@ -185,8 +193,13 @@ resolve = dict(width_without_spread_Hz=float(w_triplet[0]), width_single_line_wi
 # ------------------------------------------------------------------ alignment procedure (REQ-SHM-006)
 rng = np.random.default_rng(SEED)
 RANGE = b["shim_alignment_range_rad"]                  # cradle about the bore axis, insert tilt about the transverse axis
-_m = re.search(r"([\d.]+) degree resolution", str(b["requirements"]["REQ-SHM-006"]["value"]))
-STEP = (float(_m.group(1)) if _m else 0.1) * deg
+if "shim_alignment_resolution_rad" in b:
+    STEP = b["shim_alignment_resolution_rad"]
+else:                                              # the first issue had the number in the text of the requirement only
+    _m = re.search(r"([\d.]+) degree resolution", str(b["requirements"]["REQ-SHM-006"]["value"]))
+    if not _m:
+        raise SystemExit("design basis: neither the key shim_alignment_resolution_rad nor the resolution in the text of REQ-SHM-006 was found")
+    STEP = float(_m.group(1)) * deg
 
 
 def rot_field(field, alpha, beta):
@@ -231,7 +244,7 @@ def align(field, axes, offset):
 
 
 CASES = {"one axis (plates aligned to each other)": "same", "two plates paired within 1.0 degree": "paired", "two catalogue plates, not paired": "free"}
-align_out = {}
+align_out, align_rows = {}, {}
 for label, offset in (("as listed (no rotation of the outer layer)", 0.0), ("10 degree set point of the rotation trim", TRIM_TURN)):
     for case, mode in CASES.items():
         rows = []
@@ -259,6 +272,7 @@ for label, offset in (("as listed (no rotation of the outer layer)", 0.0), ("10 
             cen = [float(np.mean(f_al[plate == p])) for p in (0, 1)]
             rows.append(dict(tilt_worse_plate=max(tilts), mutual=math.acos(min(1.0, float(axes[0] @ axes[1]))), cradle=needed[0], insert=needed[1], clipped=clipped,
                              split_Hz=abs(cen[0] - cen[1]), c0_factor=t2 / t2_ideal, line_shift_Hz=float(np.mean(f_al) - np.mean(voxel_freqs(fld)))))
+        align_rows[f"{label}; {case}"] = rows
         col = lambda k: np.array([r[k] for r in rows])  # noqa: E731
         align_out[f"{label}; {case}"] = dict(
             draws=len(rows), tilt_of_the_worse_plate_rad=dict(median=float(np.median(col("tilt_worse_plate"))), p95=float(np.percentile(col("tilt_worse_plate"), 95)),
@@ -273,6 +287,18 @@ for label, offset in (("as listed (no rotation of the outer layer)", 0.0), ("10 
             line_shift_Hz=dict(median=float(np.median(col("line_shift_Hz"))), p95=float(np.percentile(col("line_shift_Hz"), 95))))
         log(label, "|", case, "| tilt p95", round(align_out[f"{label}; {case}"]["tilt_of_the_worse_plate_rad"]["p95"] / deg, 3), "deg; C0 factor median",
             round(align_out[f"{label}; {case}"]["c0_factor"]["median"], 3), "; range too small in", align_out[f"{label}; {case}"]["adjuster_range_too_small"])
+
+# ------------------------------------------------------------------ checks of the alignment statistics
+# (after the draws above, so that these use the random stream behind them)
+r_drawn = np.array([np.hypot(*draw_axis(MISCUT_MAX)) for _ in range(4000)])
+x2 = 2.0                                           # (largest angle)^2 / (2 sigma^2) with sigma = half the largest angle
+rec.validate("drawn miscut of a plate: rms angle against the closed form for a two-axis normal distribution cut off at the largest angle (rad)",
+             float(np.sqrt(np.mean(r_drawn**2))), MISCUT_MAX / 2 * math.sqrt(2.0 * (1.0 - (1.0 + x2) * math.exp(-x2)) / (1.0 - math.exp(-x2))), 0.05,
+             "truncated Rayleigh distribution, 4,000 draws")
+free = align_rows["as listed (no rotation of the outer layer); two catalogue plates, not paired"]
+ratio = [r["tilt_worse_plate"] / (0.5 * r["mutual"]) for r in free if r["mutual"] > 1.0 * deg]
+rec.validate("two plates that are not parallel: tilt left on the worse plate over half their mutual angle, median of the draws with more than 1 degree between the plates",
+             float(np.median(ratio)), 1.0, 0.10, "closed form: the mean line frequency grows with tilt1^2 + tilt2^2, which is smallest on the bisector")
 
 # ------------------------------------------------------------------ requirements
 fin = stage_stats["final"]
@@ -289,9 +315,17 @@ rec.require("REQ-GMD-004", "tilt of B0 from <111> after the alignment procedure,
             limit=b["maser_tilt_max_rad"], comparison="<=")
 rec.require("REQ-GMD-004", "the same for the worse of two plates paired within 1.0 degree", a_pair["tilt_of_the_worse_plate_rad"]["p95"], "rad",
             limit=b["maser_tilt_max_rad"], comparison="<=")
+# plates that are not paired: judged where the basis allows them (first issue), shown for information where it asks for pairing (REQ-GMD-012)
 rec.require("REQ-GMD-004", "the same for the worse of two catalogue plates that are not paired", a_free["tilt_of_the_worse_plate_rad"]["p95"], "rad",
-            limit=b["maser_tilt_max_rad"], comparison="<=", note=f"the procedure finds the bisector; each plate keeps half the mutual angle; "
-            f"cooperativity factor median {a_free['c0_factor']['median']:.2f}, lowest tenth {a_free['c0_factor']['p10']:.2f}")
+            limit=b["maser_tilt_max_rad"], comparison="info" if PAIRING_IN_BASIS else "<=", note=f"the procedure finds the bisector; each plate keeps half the mutual angle; "
+            f"cooperativity factor median {a_free['c0_factor']['median']:.2f}, lowest tenth {a_free['c0_factor']['p10']:.2f}"
+            + ("; not judged, because REQ-GMD-012 asks for paired plates" if PAIRING_IN_BASIS else ""))
+if PAIRING_IN_BASIS:
+    rec.require("REQ-GMD-012", "tilt left on the worse plate when the plates are paired within the limit of this requirement (mutual angle uniform up to it), 95th percentile",
+                a_pair["tilt_of_the_worse_plate_rad"]["p95"], "rad", limit=b["maser_tilt_max_rad"], comparison="<=",
+                note=f"{a_pair['within_the_tilt_limit'] * 100:.0f} % of the draws are within the tilt limit; a pair at the limit keeps half of it, "
+                     f"{PAIRED_MAX / 2 / deg:.2f} degree, before any alignment error, so the pairing limit leaves no margin; without pairing: "
+                     f"{a_free['tilt_of_the_worse_plate_rad']['p95'] / deg:.2f} degree and {a_free['within_the_tilt_limit'] * 100:.0f} % within the limit")
 rec.require("REQ-SHM-004", "increase of the line width from no spread to 2 uT rms", resolve["width_increase_at_2uT"], "-", comparison="info",
             note=f"a 5 % wider line is {resolve['spread_for_a_5_per_cent_wider_line_T'] / uT:.2f} uT rms; between 2 and 3 uT the width changes by "
                  f"{resolve['width_change_between_2_and_3_uT'] * 100:.1f} %")
