@@ -43,7 +43,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE.parent / "S01_plate_as_built"))
 import platelib as pl  # noqa: E402
-from vp import ROOT, Record, basis  # noqa: E402
+from vp import ROOT, Record, basis, chief_results  # noqa: E402
 
 mm = 1e-3
 MU0 = pl.MU0
@@ -267,7 +267,7 @@ def main() -> None:
     rec.validate("force between two cubes stacked 2 mm apart: Maxwell stress on the plane between them, normal and tangential field, against the closed form",
                  value=pl.maxwell_force_plane(lambda p: pl.bfield(p, two), 2, EDGE / 2 + 1 * mm, inner=0.03, n_inner=n_in), expected=-float(pl.ay_pair(np.zeros(3), hc, BR, upper, hc, BR)[1][2]),
                  tolerance=1e-2, reference="Akoun and Yonnet 1984; the stress integral gives the force on the lower cube")
-    c1 = json.loads((ROOT / "studies/design_basis/_chief/c1_baseline_head/results.json").read_text(encoding="utf-8"))["cassettes"][f"{NX}x{NY}x1"]["C_static_field"]
+    c1 = chief_results("c1_baseline_head")["cassettes"][f"{NX}x{NY}x1"]["C_static_field"]
     for key, axis, plane0, what in (("pull_to_steel_face_down_N", 2, -FACE, "in front of the skin face"), ("pull_to_steel_pole_end_N", 0, HX, "beyond a pole end")):
         dev = max(abs(float(np.abs(image_pull_rigid(c, h, axis, plane0 + float(k.split()[0]) * mm)[axis])) / v - 1) for k, v in c1[key].items())
         rec.validate(f"pull of the rigid plate towards an ideal half space {what} at {', '.join(k.split()[0] for k in c1[key])} mm: largest deviation from the chief engineer's values",

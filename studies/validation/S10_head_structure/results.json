@@ -1,8 +1,12 @@
 {
+ "schema_version": 1,
  "id": "S10",
  "title": "Structure of the head: assembly forces, bond lines, walls",
+ "package": null,
  "quick": false,
  "seed": null,
+ "solver": null,
+ "compute": "local-light",
  "inputs": {
   "magnet_material": {
    "value": {
@@ -83,6 +87,10 @@
    },
    "source": "L, public summaries of IEC 60601-1 clause 15.3.4.1 (601help.com, starfishmedical.com): hand-held equipment falls freely from 1 m onto a hardwood board; the standard itself was not opened. The board is taken as rigid here"
   }
+ },
+ "input_hashes": {
+  "studies/validation/S01_plate_as_built/platelib.py": "78646ff140becedafc278ae3ea20ef0dd95edc5df1f81e98e369629447d86506",
+  "studies/validation/S10_head_structure/run.py": "e037e348ef6d8a7dd94fa44a42b0a05ccfdabe7fff0cb349933146ec4357621d"
  },
  "validation": [
   {
@@ -500,6 +508,9 @@
    "note": "1839 g, 0.77 ms, pad strain 0.30, pad modulus 50 MPa"
   }
  ],
+ "bench_predictions": [],
+ "risks": [],
+ "change_requests": [],
  "outputs": {
   "plate_mass_kg": {
    "design_basis": 0.9837,
@@ -1708,13 +1719,14 @@
   "Nothing here has been built or measured; every number is from this model or from the sources named under inputs."
  ],
  "status": "requirement not met",
- "basis_sha256": "c46ee68b57e5daf72fc02817061b62ce2c2ac14857e9a230d7c51603a714cf03",
+ "basis_sha256": "537b3af19fe9f132fa8f5f7cf0e7946ca3c20aeb97ce30dce4d09e4a83a5482e",
  "versions": {
   "python": "3.13.17",
   "numpy": "2.4.3",
-  "scipy": "1.17.1"
+  "scipy": "1.17.1",
+  "nv_maser": "2.0.0.dev0"
  },
  "machine": "local",
- "runtime_s": 22.7,
+ "runtime_s": 45.3,
  "command": "python studies/validation/S10_head_structure/run.py"
 }

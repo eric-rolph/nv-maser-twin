@@ -23,11 +23,11 @@ against (``Record`` with input, validate, require, output, figure, note, write; 
 """
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-BASIS_PATH = ROOT / "docs" / "design-basis" / "design_basis.yaml"
 
 # The package of this source tree, also where it is not installed (a study started with a bare
 # interpreter, or a worktree whose environment holds another checkout).
@@ -35,6 +35,10 @@ if "nv_maser" not in sys.modules and str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
 from nv_maser import results as _results  # noqa: E402
+from nv_maser.results.record import basis_path as _basis_path  # noqa: E402
+
+# The issue in force, or the one that NV_MASER_STUDY_BASIS names.
+BASIS_PATH = _basis_path(ROOT)
 
 COMPARISONS = _results.COMPARISONS
 
@@ -42,6 +46,16 @@ COMPARISONS = _results.COMPARISONS
 def basis() -> dict:
     """The design basis as a dictionary: parameters by flat key, plus 'requirements' and 'validation'."""
     return _results.basis(ROOT)
+
+
+def chief_results(check: str) -> dict:
+    """The stored results of a chief check, such as 'c1_baseline_head', for the issue that the study reads.
+
+    A frozen issue keeps the results of its own checks beside it (``c1_results.json``).
+    """
+    frozen = BASIS_PATH.with_name(f"{check.partition('_')[0]}_results.json")
+    path = frozen if frozen.is_file() else ROOT / "studies" / "design_basis" / "_chief" / check / "results.json"
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def basis_sha256() -> str:

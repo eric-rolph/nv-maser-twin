@@ -20,7 +20,6 @@ Writes results.json and two figures next to this file.
 """
 from __future__ import annotations
 
-import json
 import math
 import os
 import re
@@ -40,7 +39,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE.parent / "S01_plate_as_built"))
 import platelib as pl  # noqa: E402
-from vp import ROOT, Record, basis  # noqa: E402
+from vp import ROOT, Record, basis, chief_results  # noqa: E402
 
 mm = 1e-3
 MU0 = pl.MU0
@@ -322,7 +321,7 @@ def main() -> None:
                  force_on_each_cube_N=fmag.reshape(NY, NX).round(2).tolist(), sideways_force_on_each_chain_N=chain_force[:, 1].tolist(),
                  largest_torque_on_a_cube_N_m=float(torque.max()), sum_of_all_forces_N=float(np.linalg.norm(f_cube.sum(axis=0))))
     rec.validate("finished plate: the forces on the 64 cubes add up to zero", value=final["sum_of_all_forces_N"], expected=0.0, tolerance=1e-6, relative=False, reference="Newton's third law")
-    c1 = json.loads((ROOT / "studies/design_basis/_chief/c1_baseline_head/results.json").read_text(encoding="utf-8"))["cassettes"][f"{NX}x{NY}x1"]["E_assembly"]
+    c1 = chief_results("c1_baseline_head")["cassettes"][f"{NX}x{NY}x1"]["E_assembly"]
     rec.validate("finished plate: largest torque on a cube against the chief engineer's value", value=final["largest_torque_on_a_cube_N_m"], expected=c1["largest_torque_on_a_cube_Nm"],
                  tolerance=0.05, reference="studies/design_basis/_chief/c1_baseline_head/results.json (4 x 4 x 4 point dipoles per cube, hence a few per cent)")
     # chain building: cube k joins a chain of k - 1 cubes head to tail

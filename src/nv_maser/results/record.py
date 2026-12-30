@@ -46,6 +46,8 @@ COMPARISONS = ("<=", ">=", "within", "info")
 #: The folder of the validation studies, relative to the root of the source tree.
 STUDIES = "studies/validation"
 BASIS_RELATIVE_PATH = _basis_loader.SOURCE_RELATIVE_PATH
+#: Environment variable that makes the studies read another issue of the design basis.
+STUDY_BASIS_VARIABLE = "NV_MASER_STUDY_BASIS"
 #: Folders of the source tree whose modules, once a study has imported them, are inputs of its result.
 HASHED_FOLDERS = ("studies", "tests", "src")
 #: What the record keeping itself loads in every study: infrastructure, not an input of any one of them.
@@ -75,7 +77,21 @@ def repo_root(start: str | os.PathLike[str] | None = None) -> Path:
 
 
 def basis_path(root: Path | None = None) -> Path:
-    return (root if root is not None else repo_root()) / BASIS_RELATIVE_PATH
+    """The design basis that a study reads: the one in force, unless ``NV_MASER_STUDY_BASIS`` names another.
+
+    A record belongs to the issue of the design basis it was computed for. After a new issue the
+    variable names the frozen earlier one, so that a study can be run again as it was recorded
+    and its record can be checked against that issue. A relative path starts at the root of the
+    source tree.
+    """
+    root = root if root is not None else repo_root()
+    other = os.environ.get(STUDY_BASIS_VARIABLE, "").strip()
+    if not other:
+        return root / BASIS_RELATIVE_PATH
+    path = root / other  # an absolute path replaces the root
+    if not path.is_file():
+        raise ResultsError(f"{STUDY_BASIS_VARIABLE} names no file: {other}")
+    return path
 
 
 def basis(root: Path | None = None) -> dict[str, Any]:
