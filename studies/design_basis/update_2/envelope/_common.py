@@ -40,6 +40,7 @@ SIBLING = {"reissue": "nv-maser-twin-pkg-basis-reissue", "vp-env": "nv-maser-twi
 STUDY_OWNER = {"S09_head_thermal": "vp-env", "S25_budgets": "vp-env"}
 BASIS_REL = Path("docs") / "design-basis" / "design_basis.yaml"
 VOLATILE = ("tree", "branch", "commit", "uncommitted_changes_in_the_files_read")
+MOVING = ("S09 stored results", "S09 results.json")     # how the name of a source and the reference of a check begin when they may move between two runs
 
 sys.dont_write_bytecode = True         # nothing is written into a tree that is only read
 
@@ -267,11 +268,18 @@ class Record:
         if self.check:
             stored = json.loads((folder / "results.json").read_text(encoding="utf-8"))
             new = json.loads(json.dumps(d))
+            # A reference that lives in another tree and is still moving (the stored record of a study under review) is
+            # compared by its outcome: the check must pass in both runs.  The files that are executed are compared by hash.
             for block in (stored, new):
                 block.pop("run", None)
+                for name in [n for n in block.get("sources", {}) if n.startswith(MOVING)]:
+                    block["sources"].pop(name)
                 for s in block.get("sources", {}).values():
                     for key in VOLATILE:
                         s.pop(key, None)
+                for i, v in enumerate(block.get("validation", [])):
+                    if str(v.get("reference", "")).startswith(MOVING):
+                        block["validation"][i] = dict(check="check against a moving reference, number %d" % i, passed=v.get("passed"))
             diff = _differences(stored, new)
             print(f"comparison with the stored results.json: {len(diff)} difference(s)" + ("" if not diff else ":\n  " + "\n  ".join(diff)), flush=True)
             return 1 if diff or not d["all_checks_passed"] else 0

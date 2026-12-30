@@ -116,7 +116,7 @@ def cassette_gap(s, bonded=False, gap=None):
     return [dict(z0=z_skin - (gap or GAP[0]), z1=z_skin, name="cassette gap", k=0.026, cap=1.2e3, rho=0.0, half=(1.0, 1.0), only=("board",))]
 
 
-def make(front="hollow", add=(), gap_bonded=False, gap=None, bond=0.0, sheet=SHEET, **kw):
+def make(front="hollow", add=(), gap_bonded=False, gap=None, bond=0.0, sheet=SHEET, foil_square=None, **kw):
     """One head: spec keywords of S09 plus the added layers named in `add`.
 
     bond: distance between the back of the winding and a sheet behind it; sheet: its thickness.
@@ -125,6 +125,8 @@ def make(front="hollow", add=(), gap_bonded=False, gap=None, bond=0.0, sheet=SHE
     g = geometry(s)
     zs1 = g["zw0"] - bond                    # front face of a sheet behind the winding
     layers = cassette_gap(s, gap_bonded, gap)
+    if foil_square:                          # the foil ends at a square of this half edge; outside it the 0.1 mm cell is adhesive only
+        layers.append(dict(z0=g["zf"] - 0.1 * MM, z1=g["zf"], name="no foil", k=0.3, cap=1.8e6, rho=0.0, outside=(foil_square, foil_square), only=("foil",)))
     for a in add:
         ceramic = "alumina 96 %" if a.startswith("alumina") else "aluminium nitride"
         if a == "compound skin":            # cover to the back of the wire plane (and the bond behind it) over the whole face
@@ -293,6 +295,7 @@ rec.output("chosen", CHOSEN)
 
 # ---------------------------------------------------------------------------------------------- B bracket of the chosen front
 rec.say("B bracket of the chosen front")
+R_G = dict(zip(("Gx", "Gy"), b["grad_resistance_model_ohm"]))
 T_ROOM_MAX = 30.0
 rec.input("highest room temperature of use C", T_ROOM_MAX, "this study: proposed upper end of the operating range of the head (register request vp-plate-14)")
 kw0 = CANDIDATES[CHOSEN]
@@ -328,7 +331,16 @@ def ADVERSE(fn):
 
 
 def limits(case, split=None):
-    return dict(rf_W_for_41C=case.allowed(T41, P_FE0, P_BOARD, T_ROOM_MAX, split), rf_W_for_41C_with_bias=case.allowed(T41, P_FE, P_BOARD, T_ROOM_MAX, split),
+    u0 = case.field(b["rf_average_power_limit_W"], P_FE, P_BOARD, T_ROOM_MAX)     # hottest normal state: RF limit, 1.8 W in the head, warmest room
+    amps = {}
+    for ch in ("Gx", "Gy"):
+        ug = case.unit(f"{ch} tracks")
+        lo, hi = 0.0, 50.0
+        for _ in range(40):
+            mid = 0.5 * (lo + hi)
+            lo, hi = (mid, hi) if case.h.face_max(u0 + mid * ug) < T43 else (lo, mid)
+        amps[ch] = float(np.sqrt(lo / R_G[ch]))
+    return dict(gradient_rms_A_steady_for_43C=amps, rf_W_for_41C=case.allowed(T41, P_FE0, P_BOARD, T_ROOM_MAX, split), rf_W_for_41C_with_bias=case.allowed(T41, P_FE, P_BOARD, T_ROOM_MAX, split),
                 rf_W_for_41C_room_25C=case.allowed(T41, P_FE0, P_BOARD, T_ROOM, split), rf_W_for_43C=case.allowed(T43, P_FE0, P_BOARD, T_ROOM_MAX, split),
                 rise_K_per_W_in_the_wire=case.h.face_max(case.unit("coil")))
 
@@ -359,6 +371,7 @@ BRACKET.update({
     "wall emissivity 0.7": lambda: limits(build(emissivity=dict(EMIS, housing=0.7, tray=0.7))),
     "cassette clearance bonded instead of air": lambda: limits(build(gap_bonded=True)),
     "RF loss shared between wire, foil and capacitor card": lambda: limits(build(), SPLIT),
+    "RF foil of 76.5 mm square instead of the board outline (register request vp-coil-13)": lambda: limits(build(foil_square=38.25 * MM)),
     "plain elastomer replaced by conducting pads": lambda: limits(make(**{**kw0, "add": tuple(("conducting " + a) if a in ("end stops", "side stops") else a for a in kw0.get("add", ()))})[0]),
     "no end or side stops": lambda: limits(make(**{**kw0, "add": tuple(a for a in kw0.get("add", ()) if "stops" not in a)})[0]),
     "all adverse together (fat 15 mm, perfusion x 0.5, compound 1.0, sheet x 0.7, film 6, bay still)": lambda: ADVERSE(lambda: limits(build(**ADVERSE_KW))),
@@ -376,6 +389,11 @@ RF_LIMIT = min(float(RF_THERMAL), b["rf_average_power_limit_W"])        # the ha
 P_OTHER_LIMIT = P_FE + P_BOARD
 worst = min(single, key=lambda k: single[k]["rf_W_for_41C_with_bias"])
 rec.output("bracket_of_the_chosen_front_room_30C_no_bias", B)
+rec.output("gradient_rms_current_steady_that_keeps_43C_A", dict(
+    nominal=B["nominal (skin 2 mm, fat 5 mm, muscle)"]["gradient_rms_A_steady_for_43C"],
+    lowest_single_end={ch: min(v["gradient_rms_A_steady_for_43C"][ch] for v in single.values()) for ch in ("Gx", "Gy")},
+    all_adverse_ends_together={ch: [v for k, v in B.items() if k.startswith("all adverse")][0]["gradient_rms_A_steady_for_43C"][ch] for ch in ("Gx", "Gy")},
+    start="steady state at the RF limit with 1.8 W in the head in a 30 C room"))
 rec.output("bracket_lowest_single_end", dict(case=worst, rf_W_for_41C_with_bias=single[worst]["rf_W_for_41C_with_bias"], rf_W_for_41C_no_bias=single[worst]["rf_W_for_41C"]))
 rec.output("rf_power_the_front_holds_with_10_percent_margin_W", float(RF_THERMAL))
 rec.output("rf_average_power_limit_proposed_W", float(RF_LIMIT))
@@ -400,7 +418,6 @@ rec.output("corner_with_all_adverse_ends_together", {
 # ---------------------------------------------------------------------------------------------- C transients: time to the limit and the faults
 rec.say("C transients")
 P_PEAK = b["rf_peak_power_min_W"]
-R_G = dict(zip(("Gx", "Gy"), b["grad_resistance_model_ohm"]))
 I_HARD = b["grad_current_hardware_limit_A"]
 
 

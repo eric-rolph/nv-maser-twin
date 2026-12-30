@@ -1,0 +1,577 @@
+# Design-basis update 2, part "head envelope": the decisions, in the form a second engineer applies to
+# studies/design_basis/_chief/ (inputs.py, basis_data.py, reissue_data.py) of the re-issue.
+# Checked by check_changes.py against design_basis.yaml of the re-issue.  Units: SI, as the YAML holds them.
+# Evidence classes: M model with its script, L literature with its source, E engineering estimate.
+# Nothing has been built or measured.
+update: 2
+part: envelope
+based_on: {issue: DB-2026-12-29-R1, branch_commit: "6122825"}
+changes:
+  - id: U2-ENV-01
+    title: "Front of the head: cast skin with a ceramic spreader sheet behind the winding, foam backing, lacquered lining"
+    requests: [vp-env-2]
+    decision: adopted with another value
+    reason: >-
+      The request asks for a front cast in the former compound over the whole face. The model shows that this front
+      holds 41 C only up to 0.92 W with the 1.8 W head budget and weighs 117 g, which the mass limit does not carry.
+      What limits the face is the spreading of the winding's heat, not the fill: a 0.635 mm aluminium nitride
+      substrate directly behind the winding, in a 1.2 mm cast skin, holds 41 C up to 2.1 W at 56 g.
+    evidence:
+      - studies/design_basis/update_2/envelope/s1_front/results.json
+      - studies/design_basis/update_2/envelope/s1_front/README.md
+    keys: []
+    new_keys:
+      - {key: head_front_skin_thickness_m, value: 0.0012, meaning: "cast compound between the back of the cover and the front of the spreader sheet, over the whole face; the screen flex and the winding lie in it", source: "M: s1_front, s2_stack table_2_chosen_stack"}
+      - {key: head_spreader_thickness_m, value: 0.000635, meaning: "ceramic spreader sheet directly behind the winding", source: "L: standard substrate thickness (MARUWA aluminium nitride page, 0.25 to 1.5 mm); M: s1_front"}
+      - {key: head_spreader_edge_m, value: 0.1016, meaning: "edge of the square spreader sheet, bought as a stock substrate and not machined", source: "L: 4 x 4 inch, inside the standard sizes of the data sheet; M: s1_front"}
+      - {key: head_spreader_conductivity_min_W_per_m_K, value: 150.0, meaning: "thermal conductivity of the spreader sheet at 25 C; the limits were computed down to 126 W/m/K", source: "L: MARUWA AN-170, 180 W/m/K; M: s1_front bracket, sheet conductivity x 0.7"}
+      - {key: head_spreader_material, value: "aluminium nitride substrate, as fired, not metallised", meaning: "material of the spreader sheet; an alumina sheet of the same size holds 41 C only up to 1.37 W", source: "M: s1_front candidates G1 and G2"}
+      - {key: head_front_backing_conductivity_max_W_per_m_K, value: 0.06, meaning: "rigid closed-cell foam between spreader sheet and RF foil, around the former disc", source: "E: foam of the 110 kg/m3 class, UNVERIFIED (no data sheet opened); M: s1_front bracket at 0.06"}
+      - {key: head_front_mass_model_kg, value: 0.0559, meaning: "cast skin 30.2 g, spreader sheet 21.6 g and foam backing 4.1 g; the former disc (10.1 g) is listed on its own", source: "M: s2_stack table_mass_chosen"}
+      - {key: emi_lining_emissivity_min_fraction, value: 0.8, meaning: "emissivity of the inside of the housing: the copper lining of REQ-EMI-007 is lacquered or covered with solder mask", source: "E: lacquer and solder mask about 0.9, bare copper 0.05 (handbook class); M: s1_front candidates G1 and G3, bracket at 0.7"}
+    requirements:
+      - id: REQ-RFC-020
+        value: "cover film bonded to the housing front; cast skin of the former compound from the cover to 1.70 mm behind the skin over the whole face, no void; aluminium nitride sheet 101.6 x 101.6 x 0.635 mm behind the winding; rigid foam from the sheet to the RF foil around the 44 mm former disc"
+        tolerance: "-"
+        verification: [S09, T-V11, T-V21]
+        keys: [head_front_skin_thickness_m, head_spreader_thickness_m, head_spreader_edge_m, head_spreader_conductivity_min_W_per_m_K, head_spreader_material, head_front_backing_conductivity_max_W_per_m_K, head_front_mass_model_kg]
+        text: "Front of the head between cover and RF foil: the screen flex and the winding are cast into a skin of the former compound that reaches from the cover film to the front of a spreader sheet 1.70 mm behind the skin, over the whole face and without voids. The spreader sheet is an aluminium nitride substrate of 101.6 x 101.6 x 0.635 mm with a thermal conductivity of 150 W/m/K or more, centred on the coil and bonded to the back of the winding by the casting. Between the sheet and the RF foil lies rigid closed-cell foam, with the cast former disc of 44 mm in its centre."
+      - id: REQ-RFC-015
+        value: "2 (the limits were computed down to 1)"
+        tolerance: "min"
+        verification: [S09, T-V11]
+        keys: [coil_former_conductivity_min_W_per_m_K, coil_former_conductivity_goal_W_per_m_K]
+        text: "Thermal conductivity of the cast compound of the skin and of the former disc: 2 W/m/K or more. With the spreader sheet the face limit is held down to 1 W/m/K as cast; the goal of 20 W/m/K gains less than 0.3 K and is no longer pursued."
+      - id: REQ-EMI-007
+        value: "closed conductive lining inside the insulating housing, copper of 35 um or thicker, lacquered or covered so that its emissivity is 0.8 or more, joined to the RF shield and the electrostatic screen at one point; the patient side is closed by the electrostatic screen; no closed loop around the gradient field"
+        tolerance: "-"
+        verification: [S05, S07, T-V16, T-V21]
+        keys: [emi_lining_copper_thickness_min_m, emi_lining_emissivity_min_fraction]
+        text: "Conductive enclosure of the head: as in the re-issue, and the lining is lacquered or covered with solder mask (emissivity 0.8 or more), because a bare copper lining stops the radiation that carries heat from the tray to the housing wall (worth 0.2 W of allowed RF power)."
+    new_requirements: []
+    validation_items:
+      - {id: S09, change: "model the front of REQ-RFC-020 (cast skin, spreader sheet, foam backing, former disc), the clearance at the cassette as air, the compact housing with its stops and a lining of emissivity 0.8", pass: "41 C at the limits of REQ-RFC-011 and REQ-SYS-003 in a 30 C room for both ends of every tissue and material value"}
+      - {id: T-V21, change: "add: spreader sheet present, centred and without a crack (inspection before casting and by tapping after it); lining lacquered", pass: "as inspected"}
+    decisions_of_the_basis: []
+    consequences:
+      - "face in steady state at 1.0 W of RF and 1.8 W in the head, 25 C room: 41.35 C (front as the re-issue words it) -> 38.2 C"
+      - "RF power that holds 41 C with the 1.8 W head budget, 25 C room: 0.92 W -> 2.12 W; in a 30 C room without diode bias 0.90 W -> 1.90 W"
+      - "mass of the front: 117 g (as worded; the re-issue lists 49.7 g) -> 56 g"
+      - "no change of B1, coil Q or gradient switching: the sheet is a non-conducting, non-magnetic ceramic (permittivity 8.5, loss factor 0.0003 at 1 MHz)"
+    follow_up:
+      - "S05 or T-V6: ring-down with the ceramic sheet bonded to the winding (acoustic modes of the sheet at 2.2 to 2.9 MHz were not modelled)"
+      - "open the data sheet of the casting compound and of the foam that are bought; both are UNVERIFIED here"
+
+  - id: U2-ENV-02
+    title: "Stack between skin and magnet face: film cover, winding nearer the skin, wider clearance at the cassette"
+    requests: [hw-foundation-5, hw-foundation-6, hw-foundation-7, vp-coil-3, vp-coil-10]
+    decision: adopted with another value
+    reason: >-
+      A 0.7 mm cover in one piece with the housing is below the smallest wall of every housing process, and the
+      0.135 mm clearance at the cassette is smaller than the tolerance of the layers in front of it. A cover cut from
+      0.50 mm stock film and bonded closes the stack with every layer at or above its process rule, gives the screen
+      0.17 mm and moves the tolerance into a 0.295 mm air gap. The magnet face stays 7.0 mm behind the skin.
+    evidence:
+      - studies/design_basis/update_2/envelope/s2_stack/results.json
+      - studies/design_basis/update_2/envelope/s2_stack/README.md
+    keys:
+      - {key: head_cover_thickness_m, old: 0.0007, new: 0.0005}
+      - {key: head_screen_stack_m, old: 0.00013, new: 0.00017}
+      - {key: coil_wire_centre_to_skin_m, old: 0.00133, new: 0.00117}
+      - {key: coil_wire_centre_to_skin_max_m, old: 0.00141, new: 0.00123}
+      - {key: rf_shield_front_behind_skin_m, old: 0.00583, new: 0.00567}
+      - {key: grad_x_layer_behind_skin_m, old: 0.005975, new: 0.005815}
+      - {key: grad_y_layer_behind_skin_m, old: 0.006505, new: 0.006345}
+      - {key: grad_board_behind_skin_m, old: 0.00624, new: 0.00608}
+      - key: head_stack_layer_m
+        old: [0.0007, 3.5e-05, 5.0e-05, 4.5e-05, 0.0005, 0.0045, 3.5e-05, 5.0e-05, 2.5e-05, 7.0e-05, 0.00046, 7.0e-05, 2.5e-05, 0.000135, 0.0003]
+        new: [0.0005, 0.0001, 2.5e-05, 4.5e-05, 0.0005, 0.0005, 3.0e-05, 0.000635, 0.003335, 3.5e-05, 5.0e-05, 2.5e-05, 7.0e-05, 0.00046, 7.0e-05, 2.5e-05, 0.000295, 0.0003]
+      - key: head_stack_layer_names
+        old: ["cover", "electrostatic screen, copper comb", "screen base film and bond", "wire enamel", "wire, radius", "former, wire centre to foil", "RF foil", "bond", "solder mask", "gradient board, copper layer of Gx", "gradient board, core", "gradient board, copper layer of Gy", "solder mask, back", "clearance and bond", "cassette skin"]
+        new: ["cover film", "electrostatic screen on flex", "bond", "wire enamel", "wire, radius", "wire, back half", "bond between winding and sheet", "spreader sheet", "foam backing and former disc, sheet to foil", "RF foil", "bond", "solder mask", "gradient board, copper layer of Gx", "gradient board, core", "gradient board, copper layer of Gy", "solder mask, back", "clearance (air)", "cassette skin"]
+      - {key: coil_b1_perp_per_ampere_model_T_per_A, old: [0.0001063, 6.047e-05, 3.303e-05, 1.857e-05], new: [0.0001079, 6.165e-05, 3.366e-05, 1.891e-05]}
+      - {key: coil_b1_perp_per_ampere_min_T_per_A, old: [9.57e-05, 5.44e-05, 2.97e-05, 1.67e-05], new: [9.71e-05, 5.55e-05, 3.03e-05, 1.7e-05]}
+      - {key: grad_x_efficiency_model_T_per_m_per_A, old: [0.009598, 0.005484, 0.002773, 0.001291], new: [0.009737, 0.005596, 0.002837, 0.001324]}
+      - {key: grad_y_efficiency_model_T_per_m_per_A, old: [0.01597, 0.007838, 0.004136, 0.00229], new: [0.01637, 0.008008, 0.004218, 0.002332]}
+      - {key: grad_x_efficiency_min_T_per_m_per_A, old: [0.00864, 0.00494, 0.0025, 0.00116], new: [0.00876, 0.00504, 0.00255, 0.00119]}
+      - {key: grad_y_efficiency_min_T_per_m_per_A, old: [0.0144, 0.00705, 0.00372, 0.00206], new: [0.0147, 0.00721, 0.0038, 0.0021]}
+      - {key: perf_snr_per_root_second_model, old: [36.9, 16.05, 6.759, 2.664], new: [37.61, 16.39, 6.889, 2.706]}
+      - {key: perf_time_to_snr20_s, old: [0.4781, 2.525, 14.24, 91.67], new: [0.46, 2.423, 13.71, 88.89]}
+    new_keys:
+      - {key: head_cassette_clearance_m, value: 0.000295, meaning: "air between the back of the gradient board and the skin of the cassette; it takes up the tolerance of every other layer, and the board is not bonded to the cassette", source: "M: s2_stack table_2_chosen_stack (root-sum-square tolerance of the other layers 0.147 mm)"}
+      - {key: head_cover_material, value: "polycarbonate film of 0.50 mm, cut from stock and bonded to the housing front", meaning: "how the cover is made", source: "E: stock gauge, UNVERIFIED (no data sheet opened); the smallest printed wall is 0.8 mm (hardware gate)"}
+      - {key: head_cover_lap_min_m, value: 0.016, meaning: "bonded lap of the cover film on the housing front; equal to the creepage of REQ-SAF-014, so that the joint lies outside it", source: "REQ-SAF-014 (safe_cover_joint_creepage_min_m)"}
+    requirements:
+      - id: REQ-PLT-004
+        value: "7.0: cover film 0.50, screen and enamel 0.17, wire centre at 1.17, spreader sheet from 1.70 to 2.335, front of the RF foil at 5.67, gradient layers at 5.815 and 6.345 on a board of 0.6, clearance 0.295, cassette skin 0.3, magnet"
+        tolerance: "+-0.2"
+        verification: [S25, T-V21]
+        keys: [plate_face_to_skin_m, head_cover_thickness_m, head_screen_stack_m, coil_wire_centre_to_skin_m, rf_shield_front_behind_skin_m, grad_x_layer_behind_skin_m, grad_y_layer_behind_skin_m, grad_board_thickness_m, head_cassette_skin_m, head_cassette_clearance_m, plate_face_to_skin_tolerance_m, head_stack_layer_names]
+        text: "Skin to magnet face 7.0 mm +-0.2 mm, built from the layers of head_stack_layer_m. The cover is a bonded film of 0.50 mm; the clearance of 0.295 mm between gradient board and cassette skin is air and takes up the tolerance of the other layers (0.15 mm root sum square)."
+      - id: REQ-RFC-002
+        value: "1.17 (cover film 0.50, screen flex, bond and enamel 0.17, wire radius); at most 1.23"
+        tolerance: "max"
+        verification: [S25, T-V21]
+        keys: [coil_wire_centre_to_skin_m, head_cover_thickness_m, head_screen_stack_m, coil_wire_centre_to_skin_max_m]
+        text: "Skin to coil wire centre 1.17 mm, at most 1.23 mm. The screen has 0.10 mm for a flex with up to two copper layers, 0.025 mm of bond and the 0.045 mm of wire enamel."
+    new_requirements: []
+    validation_items:
+      - {id: S03, change: "solve the coil with real conductors for the wire centre at 1.17 mm and the foil at 5.67 mm, with the screen in its 0.10 mm", pass: "B1 within 1 % of the c1 values of this entry"}
+      - {id: T-V21, change: "dimensions of the new stack; bonded lap of the cover film", pass: "REQ-PLT-004, REQ-RFC-002"}
+    decisions_of_the_basis: []
+    consequences:
+      - "B1 at 5 / 10 / 15 / 20 mm: 106.3 / 60.5 / 33.0 / 18.6 -> 107.9 / 61.7 / 33.7 / 18.9 uT/A; coil resistance and Q unchanged within 0.1 %"
+      - "derated SNR per root second: 28.9 / 12.6 / 5.30 / 2.09 -> 29.5 / 12.8 / 5.40 / 2.12"
+      - "time to SNR 20: 0.48 / 2.5 / 14.2 / 91.7 s -> 0.46 / 2.4 / 13.7 / 88.9 s; eight-station depth profile 84.2 s -> 81.2 s"
+      - "alternatives that were computed and not chosen: printed cover of 0.80 mm with the magnet face at 7.10 mm (94.1 s at 20 mm), cast or milled cover of 1.00 mm with the face at 7.30 mm (109 s), spreader sheet in front of the winding (115 s), 0.8 mm gradient board with the face at 7.20 mm (90.0 s)"
+      - "B0, Larmor frequencies and gradient of the plate are unchanged: the magnet face does not move"
+      - "the gradient board is not bonded to the magnet (register request vp-coil-10): no absorbing compound behind the cubes, no mass for it"
+    follow_up:
+      - "inputs.py: replace STACK by the layer list of this entry; FOIL_FRONT_M is the far face of the layer 'foam backing and former disc, sheet to foil'; then re-run c1: every c1 key of this entry is what c1 returned when called with this stack from s2_stack/run.py, and the remaining c1 keys (pulse, power and capacitor tables) follow from the same run"
+      - "the thickness rule for thin insulation of IEC 60601-1 was not opened (UNVERIFIED): if a 0.50 mm film does not count as the solid insulation of REQ-SAF-006, the 0.75 mm gauge costs 0.25 mm of the clearance and 1 % of SNR"
+      - "part electrical decides fingers and slots of the screen inside the 0.10 mm (register request vp-coil-3)"
+
+  - id: U2-ENV-03
+    title: "RF and head power limits: the 1.0 W limit is held in steady state, no separate long-session value"
+    requests: [vp-env-1, vp-env-3, vp-env-5]
+    decision: adopted with another value
+    reason: >-
+      The requests lower the RF limit to 0.55 or 0.75 W because the fronts of the basis do not hold 41 C. With the
+      front of U2-ENV-01 the model holds 41 C at 1.0 W of RF and 1.8 W in the head in a 30 C room for both ends of
+      every tissue and material value taken singly, the lowest at 1.33 W. A lower limit would cost scan time at the
+      deepest station only (88.9 s at 1.0 W, 90.3 s at 0.75 W, 92.4 s at 0.6 W), so the limit is kept and the trip
+      stays as the second line.
+    evidence:
+      - studies/design_basis/update_2/envelope/s1_front/results.json
+      - studies/design_basis/update_2/envelope/s2_stack/results.json
+    keys:
+      - {key: rf_average_power_limit_long_session_W, old: 0.6, new: 1.0}
+    new_keys:
+      - {key: rf_average_power_for_41C_model_W, value: 2.12, meaning: "RF power at which the face reaches 41 C in steady state: nominal tissue, 25 C room, 0.8 W outside the coil", source: "M: s1_front candidate G1"}
+      - {key: rf_average_power_for_41C_worst_single_model_W, value: 1.33, meaning: "the same in a 30 C room with the least favourable single end of the bracket (poorly perfused tissue)", source: "M: s1_front bracket_lowest_single_end"}
+      - {key: rf_average_power_for_41C_all_adverse_model_W, value: [1.01, 1.17], meaning: "the same with every adverse end at once (fat 15 mm, perfusion halved, compound 1 W/m/K, sheet x 0.7, housing film 6 W/m2/K, bay not radiating): with and without the 0.35 W of diode bias", source: "M: s1_front corner_with_all_adverse_ends_together"}
+      - {key: safe_stuck_transmitter_energy_for_43C_model_J, value: [91.0, 35.0], meaning: "energy of a transmitter stuck at 100 W that keeps the face at 43 C, starting from the hottest normal state in a 30 C room: nominal, and every adverse end at once", source: "M: s1_front transients"}
+      - {key: grad_rms_current_for_43C_model_A, value: [1.19, 0.88, 0.67], meaning: "steady r.m.s. current of the weaker channel (Gy) that keeps the face at 43 C on top of the hottest normal state: nominal, the lowest single end of the bracket, and every adverse end at once", source: "M: s1_front gradient_rms_current_steady_that_keeps_43C_A"}
+    requirements:
+      - id: REQ-RFC-011
+        value: "1.0, held in steady state without relying on the trip of REQ-SAF-002"
+        tolerance: "max"
+        verification: [S09, T-V11, T-V14]
+        keys: [rf_average_power_limit_W, rf_average_power_limit_long_session_W, rf_long_session_time_s, rf_average_power_model_W, rf_average_power_for_41C_model_W, rf_average_power_for_41C_worst_single_model_W, rf_average_power_for_41C_all_adverse_model_W]
+        text: "Average RF power into coil and tank, hardware limit: 1.0 W. With the front of REQ-RFC-020 the model holds the face at 41 C in steady state up to 2.1 W (nominal) and up to 1.33 W for the least favourable single tissue or material value in a 30 C room with 1.8 W in the head; no separate limit applies to long sessions. With every adverse value at once and the 0.35 W of diode bias the model gives 1.01 W, which is the limit itself, so the limit is confirmed by T-V11 before the gate of REQ-SYS-010, and the trip of REQ-SAF-002 remains."
+      - id: REQ-SAF-016
+        value: "at the hardware limit of REQ-RFC-011 and the head power of REQ-SYS-003 the face stays at or below the normal-use limit of REQ-SAF-001 in steady state (change below 0.1 K in 10 min) on the least favourable phantom in a room of 30 C"
+        tolerance: "-"
+        verification: [S09, T-V11]
+        keys: [safe_steady_state_change_max_K, safe_steady_state_window_s]
+        text: "Face temperature in steady state at the power limits: at 1.0 W of RF and 1.8 W in the head the face stays at or below 41 C in steady state (change below 0.1 K in 10 min) on the least favourable phantom (a fat-like layer of 15 mm, no perfusion) in a room of 30 C."
+    new_requirements: []
+    validation_items:
+      - {id: T-V11, change: "one run to the steady state of REQ-SAF-016 at the hardware limit (the run at a long-session limit is dropped); room at 30 C or the result corrected to it; a second run without the spreader sheet is not needed", pass: "face at or below 41 C; within 1.5 K of the twin"}
+    decisions_of_the_basis:
+      - {id: DB-15, wording: "The RF hardware limit of 1.0 W holds the face limit in steady state by construction of the front (spreader sheet); the trip is the second line, not the first."}
+    consequences:
+      - "sys_head_power_avg_max_W stays 1.8 W: at 1.0 W of RF the model allows 0.8 W outside the coil for every single adverse end"
+      - "time to SNR 20 at 20 mm stays at the 1.0 W value (88.9 s); the long-session variant of the 20 mm protocol (96 s in the re-issue) is no longer needed"
+      - "stuck transmitter: 43 C is kept up to 91 J (nominal) and 35 J (every adverse end at once); the 0.3 s and 30 J of REQ-SAF-015 hold in both"
+      - "gradient: the 1.0 A r.m.s. over 10 s of REQ-GRD-007 keeps 43 C in steady state for the nominal head (1.19 A allowed) but not at the lowest single end (0.88 A) or with every adverse end at once (0.67 A); part electrical sets the limit (0.6 A keeps 43 C everywhere, normal use is 0.21 A)"
+    follow_up:
+      - "part electrical (trips): REQ-GRD-007 at 0.6 A r.m.s. or lower; REQ-SAF-015 unchanged"
+      - "re-run S09 after the update is applied"
+
+  - id: U2-ENV-04
+    title: "T-V11 runs to the steady state on a phantom with a fat-like layer"
+    requests: [vp-env-6]
+    decision: adopted
+    reason: >-
+      The re-issue already runs T-V11 to the steady state of REQ-SAF-016. Update 2 keeps that and names the phantom
+      and the room, because the model shows the face 1.3 to 2.7 K below its steady value after 30 min.
+    evidence:
+      - studies/design_basis/update_2/envelope/s1_front/results.json
+    keys: []
+    new_keys:
+      - {key: safe_phantom_fat_layer_thickness_m, value: 0.015, meaning: "fat-like layer of the phantom of T-V11, the least favourable layered tissue of the model", source: "M: s1_front bracket, tissue: skin 2 mm, fat 15 mm, muscle"}
+    requirements: []
+    new_requirements: []
+    validation_items:
+      - {id: T-V11, change: "phantom with a fat-like layer of 15 mm and no flow; see U2-ENV-03", pass: "REQ-SAF-016"}
+    decisions_of_the_basis: []
+    consequences: ["the test takes about two hours instead of 30 min"]
+    follow_up: []
+
+  - id: U2-ENV-05
+    title: "Operating and storage temperature of the head; magnet never above 40 C"
+    requests: [vp-plate-7, vp-plate-14]
+    decision: adopted
+    reason: >-
+      The basis has no temperature range for the head, and three results depend on one: the face limit (computed
+      up to a 30 C room), the walls of REQ-SAF-003 (computed down to 5 C) and the bond lines and the knee of the
+      cubes (computed for 5 to 40 C). The ranges are those for which the studies hold.
+    evidence:
+      - studies/validation/S01_plate_as_built/README.md
+      - studies/validation/S26_exposure_forces/README.md
+      - studies/validation/S10_head_structure/README.md
+      - studies/design_basis/update_2/envelope/s1_front/results.json
+    keys: []
+    new_keys:
+      - {key: head_room_temperature_use_range_K, value: [283.15, 303.15], meaning: "room temperature in which the head is used (10 to 30 C)", source: "M: s1_front (face limit at 30 C); E for the lower end"}
+      - {key: head_storage_temperature_range_K, value: [278.15, 313.15], meaning: "temperature of the head in storage and transport (5 to 40 C)", source: "M: S01 (knee of the cubes reached at 43 to 47 C), S26 (walls at 5 C), S10 (bond lines 5 to 40 C)"}
+      - {key: plate_temperature_max_K, value: 313.15, meaning: "the magnet is never above 40 C; 35 C in use is confirmed", source: "M: S01 with the Arnold N52 sheet (L there)"}
+      - {key: head_housing_outline_m, value: [0.118, 0.116, 0.038], meaning: "outside of the housing along B0, across, deep (see U2-ENV-06)", source: "M: s2_stack mass list; s1_front candidate G1"}
+    requirements: []
+    new_requirements:
+      - {id: proposed REQ-SYS-011, group: SYS, text: "Temperature of the head: used in rooms of 10 to 30 C; stored and transported at 5 to 40 C; the magnet never above 40 C. The transport case carries the limits.", value: "10 to 30 in use; 5 to 40 in storage and transport", keys: [head_room_temperature_use_range_K, head_storage_temperature_range_K, plate_temperature_max_K], verification: [S01, S09, S10, S26, T-V12]}
+    validation_items: []
+    decisions_of_the_basis: []
+    consequences: ["a head left in a closed car in the sun is outside its limits and is mapped again (T-V2 on the axis) before use"]
+    follow_up: []
+
+  - id: U2-ENV-06
+    title: "Mass list with every item; compact housing with a shell, elastomer end stops and side stops"
+    requests: [vp-env-13, vp-plate-8, vp-plate-9, vp-plate-11, vp-plate-12]
+    decision: adopted with another value
+    reason: >-
+      With the front as the re-issue words it and the items the studies found missing, the list of the re-issue is
+      1.70 kg. The walls of REQ-SAF-003 are distances, not solid plastic: a 2.4 mm shell around elastomer stops that
+      the 1 m drop needs anyway gives 8.0 mm at the pole ends and 7.0 mm at the sides in a housing of 118 x 116 mm,
+      and the list closes at 1.576 kg with every item on it.
+    evidence:
+      - studies/design_basis/update_2/envelope/s2_stack/results.json
+      - studies/design_basis/update_2/envelope/s1_front/results.json
+      - studies/validation/S10_head_structure/README.md
+      - studies/validation/S26_exposure_forces/README.md
+    keys:
+      - {key: sys_head_mass_budget_kg, old: 1.586, new: 1.576}
+      - {key: sys_head_mass_7_along_same_frame_range_kg, old: [1.471, 1.488], new: [1.46, 1.477]}
+      - {key: sys_head_mass_6_along_same_frame_range_kg, old: [1.355, 1.39], new: [1.345, 1.379]}
+    new_keys:
+      - {key: head_housing_shell_thickness_m, value: 0.0024, meaning: "polycarbonate shell of the housing: back and four sides", source: "E: above the 0.8 mm of printed and the 1.0 mm of milled walls (hardware gate)"}
+      - {key: head_end_stop_thickness_m, value: 0.0036, meaning: "elastomer between the tray rim and the shell at each pole end, over the whole end face of the cassette", source: "M: S10 (pad of 3.6 mm and 50 MPa: wall at 0.23 of yield in a 1 m drop)"}
+      - {key: head_side_stop_thickness_m, value: 0.0026, meaning: "elastomer between the tray rim and the shell at each side", source: "E: fills the 7.0 mm of safe_magnet_to_outer_surface_min_m"}
+      - {key: safe_magnet_to_outer_surface_min_m, value: 0.007, meaning: "no outer surface that can rest on steel is nearer to the magnet than this", source: "M: S26 (pull 255 N at 7.0 mm, 451 N at 2.6 mm)"}
+      - {key: safe_pull_to_steel_table_at_highest_remanence_N, value: 265.3, meaning: "closed head face down on a steel table with cubes at 1.48 T", source: "M: S26 pull_to_thick_steel_closed_head_N"}
+      - {key: sys_head_mass_model_range_kg, value: [1.531, 1.667], meaning: "lightest and heaviest build of every item at once (not a statistical range)", source: "M: s2_stack table_mass_chosen"}
+      - {key: sys_head_mass_margin_model_kg, value: 0.024, meaning: "limit less the nominal list", source: "M: s2_stack table_mass_chosen"}
+    requirements:
+      - id: REQ-SYS-002
+        value: "1.60 max; list 1.576 with the first-build cassette and every item (1.53 to 1.67 between the lightest and the heaviest build); in the same frame 1.46 to 1.48 and 1.35 to 1.38 with the cassettes of 7 / 6 cubes along B0"
+        tolerance: "max"
+        verification: [S25, T-V18]
+        keys: [sys_head_mass_max_kg, sys_head_mass_budget_kg, sys_head_mass_model_range_kg, sys_head_mass_margin_model_kg, sys_head_mass_7_along_same_frame_range_kg, sys_head_mass_6_along_same_frame_range_kg, sys_tether_carried_length_m, sys_head_mass_one_hand_guideline_kg]
+        text: "Mass of the head including 0.4 m of tether: 1.60 kg at most. The list of update 2 holds every item (front, spreader sheet, stops, lining, electrode, contact frame, second sensor) and sums to 1.576 kg; the margin of 24 g is smaller than the spread of the items, so every part is weighed before the cassette is closed, and the cassette with 7 cubes along B0 (1.46 kg) is the fallback."
+      - id: REQ-SAF-003
+        value: "5.3 at the pole ends; 2.9 elsewhere; 7.0 on every face that can rest on steel"
+        tolerance: "min"
+        verification: [S10, S26, T-V3, T-V21]
+        keys: [safe_wall_pole_end_min_m, safe_wall_other_faces_min_m, safe_static_field_public_limit_T, safe_wall_for_limit_model_m, safe_wall_tolerance_m, safe_magnet_to_outer_surface_min_m, head_housing_shell_thickness_m, head_end_stop_thickness_m, head_side_stop_thickness_m]
+        text: "Distance between the magnet and any accessible surface: 5.3 mm at the pole ends and 2.9 mm elsewhere (400 mT), and 7.0 mm on every face that can rest on steel (pull). The distance is made of tray rim, elastomer stop and shell; it does not have to be solid wall. First build: 8.0 mm at the pole ends (rim 2.0, stop 3.6, shell 2.4), 7.0 mm at the sides, 7.0 mm at the skin face, 18.3 mm at the back."
+      - id: REQ-SAF-004
+        value: "35; pull of the capped head on steel 38 N at most (model 36.0 N at typical remanence); uncapped and face down on a steel table 255 N (265 N at the highest remanence)"
+        tolerance: "min"
+        verification: [S26, T-V15, T-V21]
+        keys: [safe_holster_steel_distance_min_m, safe_pull_capped_max_N, safe_pull_at_holster_distance_model_N, safe_pull_to_steel_table_N, safe_pull_to_steel_table_at_highest_remanence_N, safe_magnet_to_outer_surface_min_m]
+        text: "Holster or cap: 35 mm between every magnet face and steel; pull of the capped head 38 N at most. Uncapped, the skin face is the nearest face (7.0 mm, 255 N; 265 N with cubes at 1.48 T); no other outer surface is nearer to the magnet than 7.0 mm."
+      - id: REQ-PLT-011
+        value: "2 x 109 N on any cube; 2 x 87 N sideways on a chain; by bonding against the magnetic forces; shock loads through end stops"
+        tolerance: "min"
+        verification: [S10, T-V20]
+        keys: [plate_retention_safety_factor, plate_cube_force_max_N, plate_chain_side_force_max_N, head_end_stop_thickness_m, head_side_stop_thickness_m]
+        text: "Retention of the cubes: bonding holds every cube against twice the magnetic force (2 x 109 N on a cube, 2 x 87 N sideways on a chain). Shock loads do not go through the bond lines: they go through elastomer stops that bear on the whole pole-end faces and on the sides of the cassette."
+    new_requirements:
+      - {id: proposed REQ-SAF-018, group: SAF, text: "Drop design of the housing: no wall carries the cassette in bending; the cassette is backed over its whole end faces by an elastomer stop of 3.6 mm (about 50 MPa) at each pole end and of 2.6 mm at each side. A dummy head with a steel weight in place of the magnet passes the falls of REQ-SAF-011 before a magnet is put into a housing.", value: "end stops 3.6 mm, side stops 2.6 mm; dummy drop first", keys: [head_end_stop_thickness_m, head_side_stop_thickness_m, safe_drop_height_m, safe_drop_count], verification: [S10, T-V19]}
+    validation_items:
+      - {id: S25, change: "mass list of update 2 (items of s2_stack table_mass_chosen); housing as a 2.4 mm shell of 118 x 116 x 38 mm", pass: "nominal below REQ-SYS-002"}
+      - {id: S10, change: "shell of 2.4 mm backed by the stops instead of a 5.3 mm wall; side drop on the 2.6 mm stop", pass: "wall stress below yield in the falls of REQ-SAF-011"}
+      - {id: T-V19, change: "first with a dummy weight in place of the magnet", pass: "REQ-SAF-011, REQ-SAF-018"}
+    decisions_of_the_basis: []
+    consequences:
+      - "head mass: 1.586 kg (list of the re-issue, which lacks 117 g) -> 1.576 kg with every item; margin 14 g -> 24 g"
+      - "housing: 126 x 118 x 38 mm -> 118 x 116 x 38 mm"
+      - "the cassette with 7 cubes along B0 brings the head to 1.46 kg and costs 24 % of scan time at 20 mm (88.9 -> 110 s) and 19 % on the depth profile (81.2 -> 96.7 s)"
+      - "the side drop on the 2.6 mm stop and the 2.4 mm shell were not computed by S10: left to its re-run and to the dummy drop"
+    follow_up:
+      - "inputs.py: HEAD_MASS_ITEMS_G and HOUSING_OUTLINE_M from s2_stack table_mass_chosen; S25 and S10 re-run"
+      - "a lighter non-magnetic coaxial cable for the receive and reference lines would give about 34 g of margin; no such part was found or opened here (UNVERIFIED)"
+
+  - id: U2-ENV-07
+    title: "Magnet temperature sensor at the centre of the back of the plate"
+    requests: [vp-env-7]
+    decision: adopted
+    reason: >-
+      The model of S09 holds the slice within 0.1 mm only with the sensor at the centre of the back of the plate
+      (0.047 mm there, 0.13 to 0.21 mm elsewhere). Resolution and table interval stay.
+    evidence:
+      - studies/design_basis/update_2/envelope/README.md
+    keys: []
+    new_keys:
+      - {key: plate_sensor_position, value: "centre of the back of the plate, on the tray floor", meaning: "where the magnet temperature sensor of REQ-PLT-009 sits", source: "M: S09 of the validation package vp-env (under review when this was written)"}
+    requirements:
+      - id: REQ-PLT-009
+        value: "sensor at the centre of the back of the plate; resolution 0.5 K or better; table updated every 2 min or 0.5 K; with fixed capacitor cards the frequency stays on the card and the depth label follows the magnet temperature; a card is used within +-5 K of the temperature it was cut for"
+        tolerance: "max"
+        verification: [S09, T-V12]
+        keys: [plate_sensor_resolution_max_K, plate_frequency_table_update_max_s, plate_frequency_table_update_max_K, plate_tuning_temperature_window_K, plate_warming_on_body_K_per_s, plate_temperature_coefficient_per_K, plate_depth_shift_m_per_K, plate_larmor_shift_Hz_per_K, plate_sensor_position]
+        text: "Magnet temperature sensor, frequency table and depth label: as in the re-issue, with the sensor at the centre of the back of the plate."
+    new_requirements: []
+    validation_items: []
+    decisions_of_the_basis: []
+    consequences: ["plate_warming_on_body_K_per_s (0.30 K/min) was computed for a solid front; with the foam backing the magnet is better insulated from the skin and the value falls; S09 recomputes it"]
+    follow_up: ["S09 re-run: magnet warming and drift with the front of U2-ENV-01"]
+
+  - id: U2-ENV-08
+    title: "Tether mass per length"
+    requests: [vp-env-12]
+    decision: adopted
+    reason: >-
+      The re-issue already carries 0.38 kg/m at most and 0.375 kg/m as the model, which is what the request asks.
+      Nothing changes; the 150 g of carried tether are in the mass list of U2-ENV-06.
+    evidence:
+      - studies/design_basis/update_2/envelope/s2_stack/results.json
+    keys: []
+    new_keys: []
+    requirements: []
+    new_requirements: []
+    validation_items: []
+    decisions_of_the_basis: []
+    consequences: ["none"]
+    follow_up: ["a lighter non-magnetic coaxial type for the two low-power lines remains worth finding (see U2-ENV-06)"]
+
+  - id: U2-ENV-09
+    title: "Mass of the maser module and gating of the RF amplifier supply"
+    requests: [vp-env-14]
+    decision: adopted
+    reason: >-
+      The 12.3 kg printed for the maser module still contains the 1.01 kg steel can that the basis removed from the
+      first build, and the 50 W average of the base unit holds only for an amplifier whose supply is gated between
+      pulses. Both are statements of fact from the budget study; neither touches the head.
+    evidence:
+      - studies/design_basis/update_2/envelope/README.md
+    keys: []
+    new_keys:
+      - {key: sys_maser_module_mass_model_kg, value: 11.3, meaning: "maser module without a steel can", source: "M: S25 of the validation package vp-env (under review when this was written)"}
+      - {key: sys_base_rf_amplifier_supply_gated, value: true, meaning: "the supply of the RF amplifier is switched off between pulses; the 50 W average of REQ-SYS-006 rests on it", source: "M: S25 of vp-env"}
+    requirements:
+      - id: REQ-SYS-006
+        value: "50 average, 600 peak; RF amplifier blanked during reception and its supply gated between pulses"
+        tolerance: "max"
+        verification: [S25, T-V22]
+        keys: [sys_base_power_avg_max_W, sys_base_power_peak_max_W, sys_base_rf_amplifier_supply_gated]
+        text: "Power of the base unit: 50 W average and 600 W peak. The RF amplifier is blanked during reception and its supply is gated off between pulses; an amplifier that draws its full supply continuously does not meet the average."
+    new_requirements: []
+    validation_items: []
+    decisions_of_the_basis: []
+    consequences: ["section 3.4 prints 11.3 kg"]
+    follow_up: ["the peak power of the base unit on the 20 V gradient rail (634 W in the fix round of S25) belongs to part electrical and to the base-unit package"]
+
+  - id: U2-ENV-10
+    title: "Field table of the plate: the rigid table stays the reference, the effect of real material is stated"
+    requests: [vp-plate-1]
+    decision: adopted with another value
+    reason: >-
+      Real magnet material lowers B0 by 0.19 to 0.28 % and moves the gradient by +0.23 to -0.03 %. The table of the
+      basis is the one c1 and the twin compute with rigid magnets, and the acceptance compares a plate with a twin
+      run; replacing the table would break that chain for a change eight times smaller than the as-built tolerance.
+      The factors are added, with the statement that the 0.9745 of the maser magnet does not apply to the plate.
+    evidence:
+      - studies/validation/S01_plate_as_built/results.json
+      - studies/design_basis/update_2/envelope/s3_plate/results.json
+    keys: []
+    new_keys:
+      - {key: plate_real_material_b0_factor, value: [0.9981, 0.9978, 0.9975, 0.9972], meaning: "B0 with the permeability of real N52 over the rigid table, at the four stations", source: "M: S01 nominal_table_real_material"}
+      - {key: plate_real_material_gradient_factor, value: [1.0023, 1.0013, 1.0004, 0.9997], meaning: "the same for the gradient", source: "M: S01 nominal_table_real_material"}
+      - {key: plate_dipole_moment_real_material_A_m2, value: 150.4, meaning: "dipole moment with real material (rigid: 151.3)", source: "M: S01"}
+    requirements: []
+    new_requirements: []
+    validation_items:
+      - {id: T-V2, change: "the twin run that the map is compared with uses the factors of real material", pass: "REQ-PLT-005"}
+    decisions_of_the_basis: []
+    consequences: ["expected B0 with real material 68.84 / 63.19 / 57.19 / 51.20 mT; off-axis shift at 10 mm +114.2 / -38.1 kHz"]
+    follow_up: []
+
+  - id: U2-ENV-11
+    title: "As-built B0 tolerance and joint share"
+    requests: [vp-plate-2, vp-plate-3]
+    decision: adopted with another value
+    reason: >-
+      Built plates lie about 1.0 % below the table (joints, packing, material). Sorted cubes, which the first build
+      needs anyway for the shallow stations, meet +-3 % (96.5 %); cubes as bought would need +-3.5 %. The tolerance
+      stays at 3 % for the sorted cubes of the first build, and the expected shift and the joint share are stated.
+    evidence:
+      - studies/validation/S01_plate_as_built/results.json
+      - studies/design_basis/update_2/envelope/s3_plate/results.json
+    keys: []
+    new_keys:
+      - {key: plate_b0_as_built_shift_model_fraction, value: -0.01, meaning: "mean of built plates against the table (joints -0.5 %, packing -0.3 %, material -0.2 %)", source: "M: S01 monte_carlo"}
+      - {key: plate_b0_tolerance_as_bought_fraction, value: 0.035, meaning: "as-built tolerance if cubes are used as bought (not the first build)", source: "M: S01 (95th percentile 3.42 %)"}
+      - {key: plate_joint_b0_share_max_fraction, value: 0.011, meaning: "loss of B0 at 5 mm when every joint is at its 0.10 mm limit", source: "M: S01"}
+    requirements:
+      - id: REQ-PLT-005
+        value: "68.97 / 63.33 / 57.34 / 51.34; built plates are expected 1.0 % lower"
+        tolerance: "+-3 % of the twin run with the lot mean of T-V1, for sorted cubes (+-3.5 % for cubes as bought); +-2 % of the twin run with the measured cube moments and pitch"
+        verification: [S01, T-V1, T-V2]
+        keys: [plate_b0_on_axis_T, plate_b0_tolerance_as_built_fraction, plate_b0_tolerance_after_scale_fit_fraction, plate_b0_as_built_shift_model_fraction, plate_b0_tolerance_as_bought_fraction]
+        text: "B0 on the axis at 5 / 10 / 15 / 20 mm: 68.97 / 63.33 / 57.34 / 51.34 mT for rigid magnets at their nominal positions. A built plate is expected 1.0 % lower. Tolerance +-3 % as built with sorted cubes and +-2 % after one scale factor."
+    new_requirements: []
+    validation_items: []
+    decisions_of_the_basis: []
+    consequences: ["REQ-PLT-003 states its joint share as 1.1 % of B0 at 5 mm; no value of a joint changes"]
+    follow_up: []
+
+  - id: U2-ENV-12
+    title: "Gradient at the shallow station becomes a calibration rule; placement rule for the cubes"
+    requests: [vp-plate-4, vp-plate-5]
+    decision: adopted with another value
+    reason: >-
+      No plate of these cubes holds +-5 % of the gradient at 5 mm (9.8 % with sorted cubes, 7.0 % with the placement
+      rule). What the scan needs is the depth of the slice and its thickness: with the station frequency and the
+      gradient taken from a measured map that is tied to the NMR frequency of a reference layer, the model holds
+      the depth within 0.05 mm and the stated thickness within 0.8 %, whatever the plate. The +-5 % stays for 10 to
+      20 mm; at 5 mm it becomes +-10 % as a check against gross faults.
+    evidence:
+      - studies/design_basis/update_2/envelope/s3_plate/results.json
+      - studies/design_basis/update_2/envelope/s3_plate/README.md
+      - studies/validation/S01_plate_as_built/README.md
+    keys: []
+    new_keys:
+      - {key: plate_gradient_tolerance_shallow_fraction, value: 0.1, meaning: "gradient at the 5 mm station against the table, sorted cubes: a check against gross faults, not what the sequence uses", source: "M: S01 (9.4 %), s3_plate (9.8 % from 300 plates)"}
+      - {key: plate_map_depth_error_max_m, value: 0.0001, meaning: "depth of a station on the calibration map against the true depth", source: "T-V12 (the depth tolerance of the basis); M: s3_plate 0.048 mm with the reference layer, 0.15 mm with a Hall map alone"}
+      - {key: plate_map_gradient_error_max_fraction, value: 0.03, meaning: "gradient of a station on the calibration map against the true gradient (kHz per mm and slice thickness)", source: "M: s3_plate 0.8 % at the stated map accuracy, 2.1 % with the worse ends of the bracket"}
+      - {key: plate_reference_layer_position_tolerance_m, value: 5.0e-05, meaning: "depth of the thin NMR reference layer that ties the map to the Larmor frequency", source: "E; M: s3_plate"}
+      - {key: plate_cube_direction_measurement_accuracy_rad, value: 0.0034907, meaning: "accuracy of the direction measurement of every cube (0.2 degree)", source: "M: S01 (6.8 % at 5 mm with 0.2 degree; 5.7 % after the scale factor)"}
+      - {key: plate_cubes_best_at_centre_count, value: 16, meaning: "the cubes with the smallest measured deviations are seated nearest to the axis", source: "M: S01 placement rule"}
+    requirements:
+      - id: REQ-PLT-007
+        value: "1.06 to 1.21 (45.2 to 51.5 kHz per mm of depth)"
+        tolerance: "+-5 % at 10 to 20 mm; +-10 % at 5 mm; the sequence takes the gradient of every station from the map of REQ-PLT-015"
+        verification: [S01, T-V2]
+        keys: [plate_gradient_range_5_to_20mm_T_per_m, plate_gradient_tolerance_fraction, plate_gradient_tolerance_shallow_fraction, plate_gradient_T_per_m]
+        text: "Static gradient on the axis: 1.061 / 1.177 / 1.209 / 1.181 T/m at the stations. As built with sorted cubes it is within +-5 % at 10 to 20 mm and within +-10 % at 5 mm. The sequence does not use the table: frequency, kHz per mm and slice thickness of every station come from the calibration map of REQ-PLT-015."
+      - id: REQ-PLT-008
+        value: "every cube measured and weighed; acceptance limits for every cube: moment +-2 %, direction +-1 degree, size +-0.1 mm as bought; sorted to +-0.5 %, +-0.5 degree, +-0.05 mm for work at 10 mm and shallower; direction measured to +-0.2 degree; the 16 cubes with the smallest deviations nearest to the axis"
+        tolerance: "-"
+        verification: [S01, T-V1]
+        keys: [plate_cube_moment_tolerance_fraction, plate_cube_direction_tolerance_rad, plate_cube_size_tolerance_m, plate_cube_sorted_moment_tolerance_fraction, plate_cube_sorted_direction_tolerance_rad, plate_cube_sorted_size_tolerance_m, plate_depth_m, plate_cube_direction_measurement_accuracy_rad, plate_cubes_best_at_centre_count]
+        text: "Cube acceptance: every cube is measured (moment, direction to +-0.2 degree, size) and weighed. The numbers are acceptance limits for every cube, not standard deviations. The 16 cubes with the smallest measured deviations are seated nearest to the axis."
+    new_requirements:
+      - {id: proposed REQ-PLT-015, group: PLT, text: "Calibration map: for every station the Larmor frequency at the labelled depth and the gradient there are taken from a measured map of the finished head, tied to the NMR frequency of a thin reference layer at a known depth (within 0.05 mm). The map gives the depth within 0.1 mm and the gradient within 3 %. A Hall-probe map alone does not: a gain error of 0.2 % moves the depth label by 0.13 mm at 5 mm.", value: "depth within 0.1 mm; gradient within 3 %", keys: [plate_map_depth_error_max_m, plate_map_gradient_error_max_fraction, plate_reference_layer_position_tolerance_m], verification: [S01, T-V2, T-V12]}
+    validation_items:
+      - {id: T-V2, change: "add the NMR reference layer: at each station the frequency of a thin layer at a known depth ties the Hall map; gradient within REQ-PLT-007 as a check, the map of REQ-PLT-015 as the result", pass: "REQ-PLT-015"}
+      - {id: T-V1, change: "direction of every cube to +-0.2 degree", pass: "REQ-PLT-008"}
+    decisions_of_the_basis: []
+    consequences:
+      - "depth of the 5 mm slice against its label (95th percentile, sorted cubes): 1.9 mm with the table alone, 0.30 mm with one scale factor, 0.15 mm with a Hall map alone, 0.05 mm with the map tied to the reference layer"
+      - "slice thickness at 5 mm varies by up to 10 % from plate to plate (and the signal per slice with it); it is known to 0.8 %"
+    follow_up: ["the map accuracy assumed (stage 0.05 mm, probe 0.2 %, noise 10 uT) is an estimate: UNVERIFIED until a stage and a probe are chosen"]
+
+  - id: U2-ENV-13
+    title: "Depth warp off the axis: 2.0 mm"
+    requests: [vp-plate-6]
+    decision: adopted
+    reason: >-
+      Following the curved surface of constant frequency gives 2.03 mm within 10 mm of the axis; the 2.3 mm of the
+      basis is the frequency shift divided by the gradient on the axis.
+    evidence:
+      - studies/validation/S01_plate_as_built/results.json
+    keys: []
+    new_keys:
+      - {key: plate_offaxis_depth_warp_within_10mm_m, value: 0.00203, meaning: "largest depth warp of the surface of constant frequency within 10 mm of the axis at the second station", source: "M: S01 nominal_depth_warp_within_10mm_off_axis_mm"}
+    requirements:
+      - id: REQ-PLT-012
+        value: "depth warp of 2.0 mm within 10 mm of the axis at the second station removed (114.9 / -38.5 kHz one station depth off the axis along B0 / across)"
+        tolerance: "-"
+        verification: [S02, T-V2, T-V10]
+        keys: [plate_offaxis_warp_at_10mm_m, plate_offaxis_shift_at_10mm_Hz, plate_offaxis_depth_warp_within_10mm_m]
+        text: "Reconstruction uses the measured 3D field map: the depth warp of 2.0 mm within 10 mm of the axis at the second station is removed."
+    new_requirements: []
+    validation_items: []
+    decisions_of_the_basis: []
+    consequences: ["text only"]
+    follow_up: []
+
+  - id: U2-ENV-14
+    title: "Forces on cubes and chains: values of the re-issue confirmed, jigs sized for the highest remanence"
+    requests: [vp-plate-10]
+    decision: adopted
+    reason: >-
+      The re-issue already carries 109.2 N, 87.2 N and 116.0 N. The values for cubes at 1.48 T are added, because
+      jigs and clamps must hold the strongest cubes of the band.
+    evidence:
+      - studies/validation/S10_head_structure/results.json
+    keys: []
+    new_keys:
+      - {key: plate_cube_force_max_at_highest_remanence_N, value: 113.7, meaning: "largest force on a cube of the finished plate with cubes at 1.48 T", source: "M: S10 forces_at_the_upper_remanence_N"}
+      - {key: plate_chain_side_force_max_at_highest_remanence_N, value: 90.9, meaning: "sideways force on an outer chain at 1.48 T", source: "M: S10"}
+      - {key: plate_chain_end_cube_pull_at_highest_remanence_N, value: 120.8, meaning: "pull on the eighth cube of a chain at 1.48 T", source: "M: S10"}
+    requirements: []
+    new_requirements: []
+    validation_items: []
+    decisions_of_the_basis: []
+    consequences: ["jigs and clamps are sized for 121 N on the end cube and 91 N sideways on a chain"]
+    follow_up: []
+
+  - id: U2-ENV-15
+    title: "Tray of glass-epoxy laminate; floor bond 0.1 mm or thicker"
+    requests: [vp-plate-13]
+    decision: adopted
+    reason: >-
+      Temperature, not magnetism, loads the bond lines: the factor against the adhesive is 3.1 with a glass-epoxy
+      laminate tray and 2.3 with glass-filled plastic. The tray values are estimates, so the choice is confirmed by
+      the lap-shear and tension tests the study names.
+    evidence:
+      - studies/validation/S10_head_structure/README.md
+    keys: []
+    new_keys:
+      - {key: head_tray_material, value: "glass-epoxy laminate", meaning: "material of tray floor, rim and cassette skin", source: "M: S10 safety_factors (tray values E)"}
+      - {key: plate_floor_bond_min_m, value: 0.0001, meaning: "thickness of the bond between cubes and tray floor", source: "M: S10"}
+    requirements: []
+    new_requirements: []
+    validation_items:
+      - {id: T-V20, change: "lap-shear and tension tests of the chosen adhesive on the nickel plating at 5, 23 and 40 C; expansion of the tray laminate in both directions", pass: "factor 2 or more against the loads of S10"}
+    decisions_of_the_basis: []
+    consequences: ["section 3.2 names the laminate; glass-filled plastic is dropped"]
+    follow_up: []
+
+  - id: U2-ENV-16
+    title: "Plate mass: the cubes are weighed and selected"
+    requests: [vp-plate-15]
+    decision: adopted
+    reason: >-
+      The re-issue already states the range 0.9837 to 0.9963 kg over the density range and keeps the 1.0 kg limit by
+      selecting cubes by mass. The mass list of U2-ENV-06 carries the range into the head mass.
+    evidence:
+      - studies/design_basis/update_2/envelope/s2_stack/results.json
+    keys: []
+    new_keys: []
+    requirements: []
+    new_requirements: []
+    validation_items: []
+    decisions_of_the_basis: []
+    consequences: ["with cubes at the data-sheet density the head is 12.6 g heavier (1.588 kg nominal)"]
+    follow_up: []
+
+  - id: U2-ENV-17
+    title: "RF foil of 76.5 mm square"
+    requests: [vp-coil-13]
+    decision: adopted
+    reason: >-
+      The smallest foil that covers the gradient windings costs the RF coil nothing and settles faster after a
+      gradient pulse. The thermal model shows no loss either: with the spreader sheet the foil is no longer the
+      heat spreader of the front.
+    evidence:
+      - studies/design_basis/update_2/envelope/s1_front/results.json
+      - studies/validation/S05_eddy_ringing/README.md
+    keys: []
+    new_keys:
+      - {key: rf_shield_edge_m, value: 0.0765, meaning: "edge of the square RF foil: the smallest that covers the gradient windings of the present board", source: "M: S03, S05; thermal effect M: s1_front bracket"}
+    requirements:
+      - id: REQ-RFC-003
+        value: "continuous copper foil, 35 um or thicker, 76.5 mm square, 4.5 mm behind the wire centre; no slots (radial only if any)"
+        tolerance: "-"
+        verification: [S03, S05, T-V4, T-V21]
+        keys: [rf_shield_copper_thickness_min_m, rf_shield_behind_coil_m, rf_shield_edge_m]
+        text: "RF shield: continuous copper foil of 35 um or thicker and 76.5 mm square (the smallest that covers the gradient windings), its front 4.5 mm behind the wire centre; no slots."
+    new_requirements: []
+    validation_items: []
+    decisions_of_the_basis: []
+    consequences: ["Gx residual at 100 us after a pulse 0.23 to 0.82 % -> 0.08 to 0.21 % (S05); RF power that holds 41 C unchanged within 1 %"]
+    follow_up: ["the 70 um foil of register request vp-coil-6 is not needed as a heat spreader (it gains 0.08 W on a compound front) and stays a question of part electrical"]
