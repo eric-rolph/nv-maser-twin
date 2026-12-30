@@ -1,0 +1,3332 @@
+{
+ "schema_version": 1,
+ "id": "S02",
+ "title": "End-to-end virtual scans of the imaging head (explicit Bloch simulation)",
+ "package": "vp-scan",
+ "quick": true,
+ "seed": 20261229,
+ "solver": {
+  "name": "blochsim (this folder): isochromats, quaternion pulse tables, exact relaxation, random-walk diffusion",
+  "version": "1"
+ },
+ "compute": "colab",
+ "inputs": {
+  "coil resistance, inductance and B1 per ampere": {
+   "value": "S03",
+   "source": "studies/validation/S03_rf_coil_fields/results.json (solved conductors)"
+  },
+  "dead time after a pulse, pulse length, receiver noise": {
+   "value": "S04",
+   "source": "studies/validation/S04_txrx_chain/results.json: variants 'passive, amplifier stays matched' (build 1) and 'feedback damping and PIN damper, amplifier output open' (build 2)"
+  },
+  "plates as built": {
+   "value": "sampler and magnet-material solver of S01, classes as bought, sorted, placed by measurement, 2 plates each",
+   "source": "studies/validation/S01_plate_as_built/run.py and platelib.py"
+  },
+  "average RF power limits compared (W)": {
+   "value": [
+    1.0,
+    0.75,
+    0.55
+   ],
+   "source": "rf_average_power_limit_W, rf_average_power_limit_long_session_W of the basis, and 0.55 W (what the hollow front holds at 41 C according to S09 of package vp-env, not merged here)"
+  },
+  "tissues": {
+   "value": {
+    "muscle": {
+     "pd": 0.8,
+     "t2": 0.039,
+     "d": 1.5e-09,
+     "sigma": 0.55
+    },
+    "fat": {
+     "pd": 0.9,
+     "t2": 0.09,
+     "d": 1e-11,
+     "sigma": 0.03
+    },
+    "skin": {
+     "pd": 0.65,
+     "t2": 0.025,
+     "d": 1e-09,
+     "sigma": 0.2
+    },
+    "fluid": {
+     "pd": 1.0,
+     "t1": 1.5,
+     "t2": 0.5,
+     "d": 2.7e-09
+    }
+   },
+   "source": "tissue table of the imaging calculator (studies/design_basis/imaging/sslib.py); free fluid as in S04 (T2 0.5 s, D 2.7e-9 m2/s)"
+  },
+  "tail of the transmit pulse in the damped build": {
+   "value": 0.25,
+   "source": "engineering estimate: the damper cuts the ring-down time constant by rf_q_damping_factor_min; S04 used the passive pulse shape for both builds"
+  },
+  "published sensor": {
+   "value": "7.93 MHz, 2.2 T/m, coil 2 x 3 turns of 9 to 13.1 mm, 2 ohm, 534 nH, 63.1 W, pulses 13 and 18 us, echo spacing 200 us, 200 echoes, T2 60 ms, 41 x 41 points, gradient pulses up to 500 us at 10 A, image SNR per scan about 10",
+   "source": "Greer, Chen, Mandal, J. Magn. Reson. 308, 106591 (2019), text and tables 1 to 5 of the author manuscript (opened); coil position over the shield as in studies/design_basis/imaging/s01_validate"
+  },
+  "published sensor: what its text does not give": {
+   "value": "receiver noise 75 K, acquisition window 36 us, encoding period 550 us, water diffusion 2.1e-9 m2/s, uniform B0 across the slice",
+   "source": "assumptions (the first, second and last as in imaging/s01_validate)"
+  },
+  "encoding period ahead of the train (s)": {
+   "value": 0.00047999999999999996,
+   "source": "grad_pulse_length_s + 2 grad_rise_time_max_s + 100 us after the last edge (S05) + 20 us"
+  }
+ },
+ "input_hashes": {
+  "studies/design_basis/imaging/sslib.py": "bfd8be080c5cff4ced3510dd5d75deecfc05b12a413d2597a1a537c2ad22fb7b",
+  "studies/validation/S01_plate_as_built/platelib.py": "78646ff140becedafc278ae3ea20ef0dd95edc5df1f81e98e369629447d86506",
+  "studies/validation/S01_plate_as_built/run.py": "85e72d5c20bc645b43b780bd4a6b7cba12d1b08d30849930691aeaea2dd9cdf3",
+  "studies/validation/S02_virtual_scan/blochsim.py": "1d40c9cee42ca5cfcdd7e457afa64c97620b3c2e08a94b46fdf8ae68ed393250",
+  "studies/validation/S02_virtual_scan/headmodel.py": "aa93558baf0effc9a4f4271d3d573f743c9b35437a712847e888e1af42d1848a",
+  "studies/validation/S02_virtual_scan/run.py": "ab08aa9e37a856de20328c58c2bdeae660f39847ee5997241aff678c9296c2d4",
+  "studies/validation/S04_txrx_chain/bloch.py": "a64ab45d8be9f9f2ec92c559f92503dfcba25f514428905c4f6d0ad27bac5565",
+  "studies/validation/S05_eddy_ringing/gradboard.py": "de5e1e470078d5d49c752842452ca958560456c58ef5886f6ac601eab71087eb"
+ },
+ "validation": [
+  {
+   "name": "one isochromat, rectangular pulses, T1 and T2: six echoes against the closed-form rotations (largest absolute error)",
+   "reference": "Rodrigues rotation matrices, 15 pairs of offset and B1",
+   "value": 7.367273021078874e-14,
+   "expected": 0.0,
+   "error": 7.367273021078874e-14,
+   "tolerance": 1e-06,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "one isochromat on resonance: echo amplitudes against exp(-k tE / T2)",
+   "reference": "closed form",
+   "value": 4.996003610813204e-16,
+   "expected": 0.0,
+   "error": 4.996003610813204e-16,
+   "tolerance": 1e-06,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "one isochromat on resonance: longitudinal magnetisation at the start of a repetition",
+   "reference": "closed-form recursion of the train and exponential regrowth",
+   "value": 0.999991805165048,
+   "expected": 0.999991805165048,
+   "error": 0.0,
+   "tolerance": 1e-06,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "grossly inhomogeneous field, echo 1 of the CPMG train (sum over all offsets)",
+   "reference": "rotation matrices on the same offsets, independent of the pulse tables",
+   "value": 0.10756624845621329,
+   "expected": 0.10756571358171028,
+   "error": 4.972537114271512e-06,
+   "tolerance": 0.01,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "grossly inhomogeneous field, echo 2 of the CPMG train (sum over all offsets)",
+   "reference": "rotation matrices on the same offsets, independent of the pulse tables",
+   "value": 0.13932777923953538,
+   "expected": 0.1393271398144477,
+   "error": 4.589379273381826e-06,
+   "tolerance": 0.01,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "grossly inhomogeneous field, echo 3 of the CPMG train (sum over all offsets)",
+   "reference": "rotation matrices on the same offsets, independent of the pulse tables",
+   "value": 0.14442421958754312,
+   "expected": 0.14442360048253458,
+   "error": 4.286730191384278e-06,
+   "tolerance": 0.01,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "grossly inhomogeneous field, asymptotic echo: spectrum of echoes 25 to 40 against the closed form",
+   "reference": "projection of the excited magnetisation on the axis of the refocusing cycle (Hurlimann and Griffin, J. Magn. Reson. 143, 120 (2000))",
+   "value": 1.0000218498399125,
+   "expected": 1.0,
+   "error": 2.184983991249112e-05,
+   "tolerance": 0.01,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "asymptotic echo: the closed form here against the table of the imaging calculator",
+   "reference": "studies/design_basis/imaging/sslib.py cpmg_asymptote",
+   "value": 1.0052922295492692,
+   "expected": 1.0,
+   "error": 0.005292229549269223,
+   "tolerance": 0.01,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "diffusion in a constant gradient, echo 1, all offsets",
+   "reference": "exp(-2/3 gamma^2 g^2 D tau^3) on the refocused pathway (Carr and Purcell 1954; Hurlimann, J. Magn. Reson. 148, 367 (2001))",
+   "value": 0.090877600465398,
+   "expected": 0.09105049138731118,
+   "error": 0.001898846664953571,
+   "tolerance": 0.01,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "diffusion in a constant gradient, echo 2, all offsets: direct and stimulated pathway",
+   "reference": "pathway amplitudes from rotation matrices, exponents 4/3 and 8/3 gamma^2 g^2 D tau^3 (Hurlimann 2001)",
+   "value": 0.0857592092123926,
+   "expected": 0.0869281610397155,
+   "error": 0.013447331835178529,
+   "tolerance": 0.01,
+   "relative": true,
+   "passed": false
+  },
+  {
+   "name": "diffusion on resonance: decay rate of 40 echoes",
+   "reference": "gamma^2 g^2 D tE^2 / 12",
+   "value": 55.8793390560843,
+   "expected": 55.55555555555555,
+   "error": 0.0058281030095174635,
+   "tolerance": 0.01,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "field map: interpolated frequency against the direct sum over the cubes, largest error of 20000 points (Hz)",
+   "reference": "closed-form field of the cuboids; 1 kHz is 2 % of the slice bandwidth",
+   "value": 759.5718037327752,
+   "expected": 0.0,
+   "error": 759.5718037327752,
+   "tolerance": 1000.0,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "nominal plate: largest deviation of the frequency on the axis from the basis table",
+   "reference": "plate_larmor_Hz",
+   "value": 1.2965867990377689e-05,
+   "expected": 0.0,
+   "error": 1.2965867990377689e-05,
+   "tolerance": 0.003,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "nominal plate: largest deviation of the gradient on the axis from the basis table",
+   "reference": "plate_gradient_T_per_m",
+   "value": 0.00029849165745177153,
+   "expected": 0.0,
+   "error": 0.00029849165745177153,
+   "tolerance": 0.005,
+   "relative": false,
+   "passed": true
+  },
+  {
+   "name": "SNR per root second of the window at 5 mm, protocol and coil of the basis, tank-shaped pulses",
+   "reference": "perf_snr_per_root_second_model (imaging calculator times tank-shape factor)",
+   "value": 36.07966199442998,
+   "expected": 36.3,
+   "error": 0.006069917508815805,
+   "tolerance": 0.05,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "the same with rectangular pulses and white noise at 5 mm",
+   "reference": "perf_snr_per_root_second_rectangular_pulses_model (imaging calculator alone)",
+   "value": 42.51645532557865,
+   "expected": 44.0,
+   "error": 0.03371692441866711,
+   "tolerance": 0.05,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "SNR per root second of the window at 10 mm, protocol and coil of the basis, tank-shaped pulses",
+   "reference": "perf_snr_per_root_second_model (imaging calculator times tank-shape factor)",
+   "value": 15.709709797282096,
+   "expected": 15.9,
+   "error": 0.011967937277855589,
+   "tolerance": 0.05,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "the same with rectangular pulses and white noise at 10 mm",
+   "reference": "perf_snr_per_root_second_rectangular_pulses_model (imaging calculator alone)",
+   "value": 19.043523989028014,
+   "expected": 19.5,
+   "error": 0.023409026203691605,
+   "tolerance": 0.05,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "SNR per root second of the window at 15 mm, protocol and coil of the basis, tank-shaped pulses",
+   "reference": "perf_snr_per_root_second_model (imaging calculator times tank-shape factor)",
+   "value": 6.917477307480183,
+   "expected": 6.99,
+   "error": 0.010375206369072503,
+   "tolerance": 0.05,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "the same with rectangular pulses and white noise at 15 mm",
+   "reference": "perf_snr_per_root_second_rectangular_pulses_model (imaging calculator alone)",
+   "value": 8.323845255589687,
+   "expected": 8.47,
+   "error": 0.017255577852457373,
+   "tolerance": 0.05,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "SNR per root second of the window at 20 mm, protocol and coil of the basis, tank-shaped pulses",
+   "reference": "perf_snr_per_root_second_model (imaging calculator times tank-shape factor)",
+   "value": 2.7534206999902593,
+   "expected": 2.8,
+   "error": 0.016635464289193047,
+   "tolerance": 0.05,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "the same with rectangular pulses and white noise at 20 mm",
+   "reference": "perf_snr_per_root_second_rectangular_pulses_model (imaging calculator alone)",
+   "value": 3.0259221034402177,
+   "expected": 3.1,
+   "error": 0.023896095664445925,
+   "tolerance": 0.05,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "matched-filter output per spatial bin against the echo energies of the same trains (lowest of four stations)",
+   "reference": "sum over the echoes of the energy in the acquisition window",
+   "value": 0.9997970874427236,
+   "expected": 1.0,
+   "error": 0.00020291255727644675,
+   "tolerance": 0.01,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "published sensor: B1 per ampere of the coil model against the published pulse calibration",
+   "reference": "Greer 2019: 18 us at 63.1 W into 2 ohm",
+   "value": 0.00016377268871439708,
+   "expected": 0.00016426040048938932,
+   "error": 0.0029691378660905324,
+   "tolerance": 0.02,
+   "relative": true,
+   "passed": true
+  },
+  {
+   "name": "encoding gradient of the Gx winding: field map of the simulator against the change of |B0 + b| (largest deviation of four depths)",
+   "reference": "direct sum with the segment formula of S05 (gradboard.b_segments)",
+   "value": 3.664197805841596e-06,
+   "expected": 0.0,
+   "error": 3.664197805841596e-06,
+   "tolerance": 0.01,
+   "relative": false,
+   "passed": true
+  }
+ ],
+ "requirements": [
+  {
+   "id": "REQ-SEQ-004",
+   "quantity": "SNR per root second of the window at 5 mm: explicit simulation, nominal plate, coil of S03, passive dead time of S04, average RF power limit 1 W, derated 0.784",
+   "value": 31.934573999140827,
+   "unit": "1/rt(s)",
+   "limit": 28.0,
+   "comparison": ">=",
+   "passed": true,
+   "note": "pulse 14.5 us, echo spacing 332 us, 193 echoes, repetition 492 ms, average power 0.075 W; calculator of the basis for the same protocol 31.94",
+   "limit_key": "perf_snr_per_root_second_acceptance_min"
+  },
+  {
+   "id": "REQ-SEQ-004",
+   "quantity": "SNR per root second of the window at 10 mm: explicit simulation, nominal plate, coil of S03, passive dead time of S04, average RF power limit 1 W, derated 0.784",
+   "value": 13.63380122451423,
+   "unit": "1/rt(s)",
+   "limit": 12.0,
+   "comparison": ">=",
+   "passed": true,
+   "note": "pulse 14.5 us, echo spacing 349 us, 179 echoes, repetition 476 ms, average power 0.214 W; calculator of the basis for the same protocol 13.73",
+   "limit_key": "perf_snr_per_root_second_acceptance_min"
+  },
+  {
+   "id": "REQ-SEQ-004",
+   "quantity": "SNR per root second of the window at 15 mm: explicit simulation, nominal plate, coil of S03, passive dead time of S04, average RF power limit 1 W, derated 0.784",
+   "value": 5.849698811415245,
+   "unit": "1/rt(s)",
+   "limit": 5.4,
+   "comparison": ">=",
+   "passed": true,
+   "note": "pulse 16.3 us, echo spacing 376 us, 164 echoes, repetition 458 ms, average power 0.584 W; calculator of the basis for the same protocol 5.88",
+   "limit_key": "perf_snr_per_root_second_acceptance_min"
+  },
+  {
+   "id": "REQ-SEQ-004",
+   "quantity": "SNR per root second of the window at 20 mm: explicit simulation, nominal plate, coil of S03, passive dead time of S04, average RF power limit 1 W, derated 0.784",
+   "value": 2.2386870537173387,
+   "unit": "1/rt(s)",
+   "limit": 2.1,
+   "comparison": ">=",
+   "passed": true,
+   "note": "pulse 28.5 us, echo spacing 431 us, 144 echoes, repetition 410 ms, average power 1.000 W; calculator of the basis for the same protocol 2.27",
+   "limit_key": "perf_snr_per_root_second_acceptance_min"
+  },
+  {
+   "id": "REQ-SEQ-004",
+   "quantity": "the same at 5 mm with plates as built (sorted cubes placed by measurement, S01): lowest of 2 plates, 1 W",
+   "value": 30.900081791542956,
+   "unit": "1/rt(s)",
+   "limit": 28.0,
+   "comparison": ">=",
+   "passed": true,
+   "note": "median 31.31; cubes as bought: lowest 30.27, median 30.75",
+   "limit_key": "perf_snr_per_root_second_acceptance_min"
+  },
+  {
+   "id": "REQ-SEQ-004",
+   "quantity": "the same at 10 mm with plates as built (sorted cubes placed by measurement, S01): lowest of 2 plates, 1 W",
+   "value": 13.320193667514351,
+   "unit": "1/rt(s)",
+   "limit": 12.0,
+   "comparison": ">=",
+   "passed": true,
+   "note": "median 13.45; cubes as bought: lowest 13.10, median 13.31",
+   "limit_key": "perf_snr_per_root_second_acceptance_min"
+  },
+  {
+   "id": "REQ-SEQ-004",
+   "quantity": "the same at 15 mm with plates as built (sorted cubes placed by measurement, S01): lowest of 2 plates, 1 W",
+   "value": 5.714729290119352,
+   "unit": "1/rt(s)",
+   "limit": 5.4,
+   "comparison": ">=",
+   "passed": true,
+   "note": "median 5.77; cubes as bought: lowest 5.66, median 5.73",
+   "limit_key": "perf_snr_per_root_second_acceptance_min"
+  },
+  {
+   "id": "REQ-SEQ-004",
+   "quantity": "the same at 20 mm with plates as built (sorted cubes placed by measurement, S01): lowest of 2 plates, 1 W",
+   "value": 2.1891349901682933,
+   "unit": "1/rt(s)",
+   "limit": 2.1,
+   "comparison": ">=",
+   "passed": true,
+   "note": "median 2.21; cubes as bought: lowest 2.18, median 2.20",
+   "limit_key": "perf_snr_per_root_second_acceptance_min"
+  },
+  {
+   "id": "REQ-SEQ-004",
+   "quantity": "SNR per root second at 5 mm if the average RF power were limited to 0.75 W: nominal plate, passive build",
+   "value": 31.934573999140827,
+   "unit": "1/rt(s)",
+   "limit": 28.0,
+   "comparison": "info",
+   "passed": null,
+   "note": "meets the acceptance value; lowest of the plates as built 30.27 (meets); average power used 0.075 W, 193 echoes, repetition 492 ms"
+  },
+  {
+   "id": "REQ-SEQ-004",
+   "quantity": "SNR per root second at 10 mm if the average RF power were limited to 0.75 W: nominal plate, passive build",
+   "value": 13.63380122451423,
+   "unit": "1/rt(s)",
+   "limit": 12.0,
+   "comparison": "info",
+   "passed": null,
+   "note": "meets the acceptance value; lowest of the plates as built 13.10 (meets); average power used 0.214 W, 179 echoes, repetition 476 ms"
+  },
+  {
+   "id": "REQ-SEQ-004",
+   "quantity": "SNR per root second at 15 mm if the average RF power were limited to 0.75 W: nominal plate, passive build",
+   "value": 5.892038088711467,
+   "unit": "1/rt(s)",
+   "limit": 5.4,
+   "comparison": "info",
+   "passed": null,
+   "note": "meets the acceptance value; lowest of the plates as built 5.70 (meets); average power used 0.750 W, 164 echoes, repetition 357 ms"
+  },
+  {
+   "id": "REQ-SEQ-004",
+   "quantity": "SNR per root second at 20 mm if the average RF power were limited to 0.75 W: nominal plate, passive build",
+   "value": 2.211076046302716,
+   "unit": "1/rt(s)",
+   "limit": 2.1,
+   "comparison": "info",
+   "passed": null,
+   "note": "meets the acceptance value; lowest of the plates as built 2.15 (meets); average power used 0.750 W, 96 echoes, repetition 364 ms"
+  },
+  {
+   "id": "REQ-SEQ-004",
+   "quantity": "SNR per root second at 5 mm if the average RF power were limited to 0.55 W: nominal plate, passive build",
+   "value": 31.934573999140827,
+   "unit": "1/rt(s)",
+   "limit": 28.0,
+   "comparison": "info",
+   "passed": null,
+   "note": "meets the acceptance value; lowest of the plates as built 30.27 (meets); average power used 0.075 W, 193 echoes, repetition 492 ms"
+  },
+  {
+   "id": "REQ-SEQ-004",
+   "quantity": "SNR per root second at 10 mm if the average RF power were limited to 0.55 W: nominal plate, passive build",
+   "value": 13.63380122451423,
+   "unit": "1/rt(s)",
+   "limit": 12.0,
+   "comparison": "info",
+   "passed": null,
+   "note": "meets the acceptance value; lowest of the plates as built 13.10 (meets); average power used 0.214 W, 179 echoes, repetition 476 ms"
+  },
+  {
+   "id": "REQ-SEQ-004",
+   "quantity": "SNR per root second at 15 mm if the average RF power were limited to 0.55 W: nominal plate, passive build",
+   "value": 5.806759668347923,
+   "unit": "1/rt(s)",
+   "limit": 5.4,
+   "comparison": "info",
+   "passed": null,
+   "note": "meets the acceptance value; lowest of the plates as built 5.61 (meets); average power used 0.550 W, 164 echoes, repetition 486 ms"
+  },
+  {
+   "id": "REQ-SEQ-004",
+   "quantity": "SNR per root second at 20 mm if the average RF power were limited to 0.55 W: nominal plate, passive build",
+   "value": 2.1271758281598125,
+   "unit": "1/rt(s)",
+   "limit": 2.1,
+   "comparison": "info",
+   "passed": null,
+   "note": "meets the acceptance value; lowest of the plates as built 2.06 (BELOW); average power used 0.550 W, 96 echoes, repetition 497 ms"
+  },
+  {
+   "id": "REQ-SEQ-004",
+   "quantity": "SNR per root second at 5 mm with the coil values of the basis instead of S03 (nominal plate, 1 W)",
+   "value": 32.53290312501125,
+   "unit": "1/rt(s)",
+   "limit": 28.0,
+   "comparison": "info",
+   "passed": null,
+   "note": ""
+  },
+  {
+   "id": "REQ-SEQ-004",
+   "quantity": "SNR per root second at 10 mm with the coil values of the basis instead of S03 (nominal plate, 1 W)",
+   "value": 14.069778564027734,
+   "unit": "1/rt(s)",
+   "limit": 12.0,
+   "comparison": "info",
+   "passed": null,
+   "note": ""
+  },
+  {
+   "id": "REQ-SEQ-004",
+   "quantity": "SNR per root second at 15 mm with the coil values of the basis instead of S03 (nominal plate, 1 W)",
+   "value": 6.12306596605118,
+   "unit": "1/rt(s)",
+   "limit": 5.4,
+   "comparison": "info",
+   "passed": null,
+   "note": ""
+  },
+  {
+   "id": "REQ-SEQ-004",
+   "quantity": "SNR per root second at 20 mm with the coil values of the basis instead of S03 (nominal plate, 1 W)",
+   "value": 2.4290307565758384,
+   "unit": "1/rt(s)",
+   "limit": 2.1,
+   "comparison": "info",
+   "passed": null,
+   "note": ""
+  },
+  {
+   "id": "REQ-SEQ-004",
+   "quantity": "SNR per root second at 5 mm with the simulated receiver of S04 (24.7 K) instead of the 75 K budget, derated by the interference allowance 0.80 only",
+   "value": 35.79360457790013,
+   "unit": "1/rt(s)",
+   "limit": 28.0,
+   "comparison": "info",
+   "passed": null,
+   "note": ""
+  },
+  {
+   "id": "REQ-SEQ-004",
+   "quantity": "SNR per root second at 10 mm with the simulated receiver of S04 (24.6 K) instead of the 75 K budget, derated by the interference allowance 0.80 only",
+   "value": 15.298547499219755,
+   "unit": "1/rt(s)",
+   "limit": 12.0,
+   "comparison": "info",
+   "passed": null,
+   "note": ""
+  },
+  {
+   "id": "REQ-SEQ-004",
+   "quantity": "SNR per root second at 15 mm with the simulated receiver of S04 (24.4 K) instead of the 75 K budget, derated by the interference allowance 0.80 only",
+   "value": 6.552354204028875,
+   "unit": "1/rt(s)",
+   "limit": 5.4,
+   "comparison": "info",
+   "passed": null,
+   "note": ""
+  },
+  {
+   "id": "REQ-SEQ-004",
+   "quantity": "SNR per root second at 20 mm with the simulated receiver of S04 (24.5 K) instead of the 75 K budget, derated by the interference allowance 0.80 only",
+   "value": 2.479282417299252,
+   "unit": "1/rt(s)",
+   "limit": 2.1,
+   "comparison": "info",
+   "passed": null,
+   "note": ""
+  },
+  {
+   "id": "REQ-SEQ-001",
+   "quantity": "sequence table of the basis as written at 5 mm (echo spacing 419 us, 147 echoes): derated SNR per root second with the coil of S03",
+   "value": 27.79644213065109,
+   "unit": "1/rt(s)",
+   "limit": 28.0,
+   "comparison": "info",
+   "passed": null,
+   "note": "BELOW the acceptance value; with the coil values of the basis 28.29; the table of this study (dead time of S04): echo spacing 332 us, 193 echoes, repetition 492 ms, 31.93"
+  },
+  {
+   "id": "REQ-SEQ-001",
+   "quantity": "sequence table of the basis as written at 10 mm (echo spacing 434 us, 138 echoes): derated SNR per root second with the coil of S03",
+   "value": 11.938698301475693,
+   "unit": "1/rt(s)",
+   "limit": 12.0,
+   "comparison": "info",
+   "passed": null,
+   "note": "BELOW the acceptance value; with the coil values of the basis 12.32; the table of this study (dead time of S04): echo spacing 349 us, 179 echoes, repetition 476 ms, 13.63"
+  },
+  {
+   "id": "REQ-SEQ-001",
+   "quantity": "sequence table of the basis as written at 15 mm (echo spacing 456 us, 129 echoes): derated SNR per root second with the coil of S03",
+   "value": 5.216170212439559,
+   "unit": "1/rt(s)",
+   "limit": 5.4,
+   "comparison": "info",
+   "passed": null,
+   "note": "BELOW the acceptance value; with the coil values of the basis 5.42; the table of this study (dead time of S04): echo spacing 376 us, 164 echoes, repetition 458 ms, 5.85"
+  },
+  {
+   "id": "REQ-SEQ-001",
+   "quantity": "sequence table of the basis as written at 20 mm (echo spacing 504 us, 117 echoes): derated SNR per root second with the coil of S03",
+   "value": 2.0481614328643016,
+   "unit": "1/rt(s)",
+   "limit": 2.1,
+   "comparison": "info",
+   "passed": null,
+   "note": "BELOW the acceptance value; with the coil values of the basis 2.16; the table of this study (dead time of S04): echo spacing 431 us, 144 echoes, repetition 410 ms, 2.24"
+  },
+  {
+   "id": "REQ-SEQ-001",
+   "quantity": "phase encoding ahead of the train: signal in the phase that the train does not keep, over the kept one (largest of the stations)",
+   "value": 0.017877422156471694,
+   "unit": "-",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "the image needs two acquisitions with the refocusing phase turned by 90 degrees; each keeps one component"
+  },
+  {
+   "id": "REQ-RFC-010",
+   "quantity": "180 degree pulse length over the shortest allowed one (3 Q / w0, 100 W, 50 A) at 5 mm",
+   "value": 1.1457745830070343,
+   "unit": "-",
+   "limit": 1.0,
+   "comparison": ">=",
+   "passed": true,
+   "note": "pulse 14.50 us (basis 14.5 us); peak current 15.1 A, peak power 13.2 W"
+  },
+  {
+   "id": "REQ-RFC-010",
+   "quantity": "180 degree pulse length over the shortest allowed one (3 Q / w0, 100 W, 50 A) at 10 mm",
+   "value": 1.1071748703878836,
+   "unit": "-",
+   "limit": 1.0,
+   "comparison": ">=",
+   "passed": true,
+   "note": "pulse 14.50 us (basis 14.5 us); peak current 26.4 A, peak power 39.2 W"
+  },
+  {
+   "id": "REQ-RFC-010",
+   "quantity": "180 degree pulse length over the shortest allowed one (3 Q / w0, 100 W, 50 A) at 15 mm",
+   "value": 1.0,
+   "unit": "-",
+   "limit": 1.0,
+   "comparison": ">=",
+   "passed": true,
+   "note": "pulse 16.31 us (basis 15.9 us); peak current 43.0 A, peak power 100.0 W"
+  },
+  {
+   "id": "REQ-RFC-010",
+   "quantity": "180 degree pulse length over the shortest allowed one (3 Q / w0, 100 W, 50 A) at 20 mm",
+   "value": 1.0,
+   "unit": "-",
+   "limit": 1.0,
+   "comparison": ">=",
+   "passed": true,
+   "note": "pulse 28.45 us (basis 27.0 us); peak current 43.9 A, peak power 100.0 W"
+  },
+  {
+   "id": "REQ-RFC-010",
+   "quantity": "SNR per root second with pulses 1.19 times as long over that with the pulse length used, 5 mm (protocol re-optimised)",
+   "value": 0.9508554360929079,
+   "unit": "-",
+   "limit": 1.0,
+   "comparison": "<=",
+   "passed": true,
+   "note": "the optimum sits at the shortest pulse the tank and the amplifier allow"
+  },
+  {
+   "id": "REQ-RFC-010",
+   "quantity": "SNR per root second with pulses 1.19 times as long over that with the pulse length used, 10 mm (protocol re-optimised)",
+   "value": 0.9549877900107859,
+   "unit": "-",
+   "limit": 1.0,
+   "comparison": "<=",
+   "passed": true,
+   "note": "the optimum sits at the shortest pulse the tank and the amplifier allow"
+  },
+  {
+   "id": "REQ-RFC-010",
+   "quantity": "SNR per root second with pulses 1.19 times as long over that with the pulse length used, 15 mm (protocol re-optimised)",
+   "value": 0.9449289708967644,
+   "unit": "-",
+   "limit": 1.0,
+   "comparison": "<=",
+   "passed": true,
+   "note": "the optimum sits at the shortest pulse the tank and the amplifier allow"
+  },
+  {
+   "id": "REQ-RFC-010",
+   "quantity": "SNR per root second with pulses 1.19 times as long over that with the pulse length used, 20 mm (protocol re-optimised)",
+   "value": 0.9091095578154866,
+   "unit": "-",
+   "limit": 1.0,
+   "comparison": "<=",
+   "passed": true,
+   "note": "the optimum sits at the shortest pulse the tank and the amplifier allow"
+  },
+  {
+   "id": "REQ-SEQ-003",
+   "quantity": "gradient times echo spacing at 5 mm, passive build, nominal plate",
+   "value": 0.00035186789807557507,
+   "unit": "T s/m",
+   "limit": 0.00076,
+   "comparison": "<=",
+   "passed": true,
+   "note": "basis model 0.000445",
+   "limit_key": "seq_gradient_times_echo_spacing_max_T_s_per_m"
+  },
+  {
+   "id": "REQ-SEQ-003",
+   "quantity": "gradient times echo spacing at 10 mm, passive build, nominal plate",
+   "value": 0.0004110176783525307,
+   "unit": "T s/m",
+   "limit": 0.00076,
+   "comparison": "<=",
+   "passed": true,
+   "note": "basis model 0.000511",
+   "limit_key": "seq_gradient_times_echo_spacing_max_T_s_per_m"
+  },
+  {
+   "id": "REQ-SEQ-003",
+   "quantity": "gradient times echo spacing at 15 mm, passive build, nominal plate",
+   "value": 0.0004543043187174717,
+   "unit": "T s/m",
+   "limit": 0.00076,
+   "comparison": "<=",
+   "passed": true,
+   "note": "basis model 0.000551",
+   "limit_key": "seq_gradient_times_echo_spacing_max_T_s_per_m"
+  },
+  {
+   "id": "REQ-SEQ-003",
+   "quantity": "gradient times echo spacing at 20 mm, passive build, nominal plate",
+   "value": 0.0005087225329707834,
+   "unit": "T s/m",
+   "limit": 0.00076,
+   "comparison": "<=",
+   "passed": true,
+   "note": "basis model 0.000595",
+   "limit_key": "seq_gradient_times_echo_spacing_max_T_s_per_m"
+  },
+  {
+   "id": "REQ-SEQ-003",
+   "quantity": "gradient times echo spacing, largest of all plates as built, stations and power limits",
+   "value": 0.0005043821634013802,
+   "unit": "T s/m",
+   "limit": 0.00076,
+   "comparison": "<=",
+   "passed": true,
+   "note": "",
+   "limit_key": "seq_gradient_times_echo_spacing_max_T_s_per_m"
+  },
+  {
+   "id": "REQ-SEQ-008",
+   "quantity": "decay time of the train of free fluid over that of muscle at 5 mm (explicit simulation, window)",
+   "value": 4.607891246589226,
+   "unit": "-",
+   "limit": 2.0,
+   "comparison": "info",
+   "passed": null,
+   "note": "muscle 40.7 ms, fluid 188 ms; basis model 4.12; judged in S08"
+  },
+  {
+   "id": "REQ-SEQ-008",
+   "quantity": "decay time of the train of free fluid over that of muscle at 10 mm (explicit simulation, window)",
+   "value": 3.881401428007162,
+   "unit": "-",
+   "limit": 2.0,
+   "comparison": "info",
+   "passed": null,
+   "note": "muscle 39.9 ms, fluid 155 ms; basis model 3.46; judged in S08"
+  },
+  {
+   "id": "REQ-SEQ-008",
+   "quantity": "decay time of the train of free fluid over that of muscle at 15 mm (explicit simulation, window)",
+   "value": 3.5967897923892953,
+   "unit": "-",
+   "limit": 2.0,
+   "comparison": "info",
+   "passed": null,
+   "note": "muscle 39.1 ms, fluid 140 ms; basis model 3.13; judged in S08"
+  },
+  {
+   "id": "REQ-SEQ-008",
+   "quantity": "decay time of the train of free fluid over that of muscle at 20 mm (explicit simulation, window)",
+   "value": 3.1409736189284048,
+   "unit": "-",
+   "limit": 2.0,
+   "comparison": "info",
+   "passed": null,
+   "note": "muscle 37.8 ms, fluid 119 ms; basis model 2.78; judged in S08"
+  },
+  {
+   "id": "REQ-SEQ-010",
+   "quantity": "SNR per root second of the damped build over the passive build at 5 mm, both at 1 W average",
+   "value": 2.0560898964109993,
+   "unit": "x",
+   "limit": 1.5,
+   "comparison": ">=",
+   "passed": true,
+   "note": "damped: echo spacing 99 us, 685 echoes, average power 0.26 W; S04 with the calculator: 1.83",
+   "limit_key": "perf_q_damping_snr_gain_min"
+  },
+  {
+   "id": "REQ-SEQ-010",
+   "quantity": "SNR per root second of the damped build over the passive build at 10 mm, both at 1 W average",
+   "value": 2.1300476250425464,
+   "unit": "x",
+   "limit": 1.5,
+   "comparison": ">=",
+   "passed": true,
+   "note": "damped: echo spacing 104 us, 649 echoes, average power 0.77 W; S04 with the calculator: 1.85",
+   "limit_key": "perf_q_damping_snr_gain_min"
+  },
+  {
+   "id": "REQ-SEQ-010",
+   "quantity": "SNR per root second of the damped build over the passive build at 15 mm, both at 1 W average",
+   "value": 1.9704958202223632,
+   "unit": "x",
+   "limit": 1.5,
+   "comparison": ">=",
+   "passed": true,
+   "note": "damped: echo spacing 119 us, 379 echoes, average power 1.00 W; S04 with the calculator: 1.74",
+   "limit_key": "perf_q_damping_snr_gain_min"
+  },
+  {
+   "id": "REQ-SEQ-010",
+   "quantity": "SNR per root second of the damped build over the passive build at 20 mm, both at 1 W average",
+   "value": 1.6725775226820763,
+   "unit": "x",
+   "limit": 1.5,
+   "comparison": ">=",
+   "passed": true,
+   "note": "damped: echo spacing 159 us, 175 echoes, average power 1.00 W; S04 with the calculator: 1.53",
+   "limit_key": "perf_q_damping_snr_gain_min"
+  },
+  {
+   "id": "REQ-SEQ-010",
+   "quantity": "gain of the damped build at 5 mm if the average RF power were limited to 0.75 W",
+   "value": 2.0560898964109993,
+   "unit": "x",
+   "limit": 1.5,
+   "comparison": "info",
+   "passed": null,
+   "note": "meets the 1.5 of the requirement; damped build uses 0.26 W"
+  },
+  {
+   "id": "REQ-SEQ-010",
+   "quantity": "gain of the damped build at 10 mm if the average RF power were limited to 0.75 W",
+   "value": 2.153263543844872,
+   "unit": "x",
+   "limit": 1.5,
+   "comparison": "info",
+   "passed": null,
+   "note": "meets the 1.5 of the requirement; damped build uses 0.75 W"
+  },
+  {
+   "id": "REQ-SEQ-010",
+   "quantity": "gain of the damped build at 15 mm if the average RF power were limited to 0.75 W",
+   "value": 1.88020685065596,
+   "unit": "x",
+   "limit": 1.5,
+   "comparison": "info",
+   "passed": null,
+   "note": "meets the 1.5 of the requirement; damped build uses 0.75 W"
+  },
+  {
+   "id": "REQ-SEQ-010",
+   "quantity": "gain of the damped build at 20 mm if the average RF power were limited to 0.75 W",
+   "value": 1.55887465070406,
+   "unit": "x",
+   "limit": 1.5,
+   "comparison": "info",
+   "passed": null,
+   "note": "meets the 1.5 of the requirement; damped build uses 0.75 W"
+  },
+  {
+   "id": "REQ-SEQ-010",
+   "quantity": "gain of the damped build at 5 mm if the average RF power were limited to 0.55 W",
+   "value": 2.0560898964109993,
+   "unit": "x",
+   "limit": 1.5,
+   "comparison": "info",
+   "passed": null,
+   "note": "meets the 1.5 of the requirement; damped build uses 0.26 W"
+  },
+  {
+   "id": "REQ-SEQ-010",
+   "quantity": "gain of the damped build at 10 mm if the average RF power were limited to 0.55 W",
+   "value": 2.0896196762232413,
+   "unit": "x",
+   "limit": 1.5,
+   "comparison": "info",
+   "passed": null,
+   "note": "meets the 1.5 of the requirement; damped build uses 0.55 W"
+  },
+  {
+   "id": "REQ-SEQ-010",
+   "quantity": "gain of the damped build at 15 mm if the average RF power were limited to 0.55 W",
+   "value": 1.7542625281701136,
+   "unit": "x",
+   "limit": 1.5,
+   "comparison": "info",
+   "passed": null,
+   "note": "meets the 1.5 of the requirement; damped build uses 0.55 W"
+  },
+  {
+   "id": "REQ-SEQ-010",
+   "quantity": "gain of the damped build at 20 mm if the average RF power were limited to 0.55 W",
+   "value": 1.4341732887171017,
+   "unit": "x",
+   "limit": 1.5,
+   "comparison": "info",
+   "passed": null,
+   "note": "BELOW the 1.5 of the requirement; damped build uses 0.55 W"
+  },
+  {
+   "id": "REQ-SEQ-005",
+   "quantity": "depth extent (10 to 90 %) of one slice at 5 mm (the requirement names 10 mm only)",
+   "value": 0.004599449000378195,
+   "unit": "m",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "tissue starts at the skin: 10 % at 1.80 mm, 90 % at 6.40 mm"
+  },
+  {
+   "id": "REQ-SEQ-006",
+   "quantity": "slice thickness on the axis at 5 mm: FWHM of the echo amplitude against depth (pencil of 0.4 mm radius)",
+   "value": 0.0014000000000000002,
+   "unit": "m",
+   "limit": 0.00121,
+   "comparison": "info",
+   "passed": null,
+   "note": "basis 1.21 mm (tank-shaped), 1.60 mm (rectangular); weighted with the matched filter 1.00 mm"
+  },
+  {
+   "id": "REQ-GRD-006",
+   "quantity": "radius that holds 80 % of the signal of a wide slab at 5 mm",
+   "value": 0.016577294057320672,
+   "unit": "m",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "basis: 15.6 mm; share of the signal inside a field of view of 25 / 30 mm: 0.59 / 0.72, the rest folds back into the image"
+  },
+  {
+   "id": "REQ-SEQ-005",
+   "quantity": "depth extent (10 to 90 % of the signal) of one slice at 10 mm in a wide muscle slab, no lateral encoding",
+   "value": 0.0035627915133356163,
+   "unit": "m",
+   "limit": 0.0037,
+   "comparison": "<=",
+   "passed": true,
+   "note": "matched-filter signal of all echoes; 10 % at 7.74 mm, 90 % at 11.30 mm",
+   "limit_key": "perf_slice_depth_extent_at_10mm_max_m"
+  },
+  {
+   "id": "REQ-SEQ-006",
+   "quantity": "slice thickness on the axis at 10 mm: FWHM of the echo amplitude against depth (pencil of 0.4 mm radius)",
+   "value": 0.0012200000000000002,
+   "unit": "m",
+   "limit": 0.00107,
+   "comparison": "info",
+   "passed": null,
+   "note": "basis 1.07 mm (tank-shaped), 1.44 mm (rectangular); weighted with the matched filter 0.90 mm"
+  },
+  {
+   "id": "REQ-GRD-006",
+   "quantity": "radius that holds 80 % of the signal of a wide slab at 10 mm",
+   "value": 0.015492844961467214,
+   "unit": "m",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "basis: 15.6 mm; share of the signal inside a field of view of 25 / 30 mm: 0.65 / 0.78, the rest folds back into the image"
+  },
+  {
+   "id": "REQ-SEQ-005",
+   "quantity": "depth extent (10 to 90 %) of one slice at 15 mm (the requirement names 10 mm only)",
+   "value": 0.003237486051947472,
+   "unit": "m",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "tissue starts at the skin: 10 % at 13.06 mm, 90 % at 16.30 mm"
+  },
+  {
+   "id": "REQ-SEQ-006",
+   "quantity": "slice thickness on the axis at 15 mm: FWHM of the echo amplitude against depth (pencil of 0.4 mm radius)",
+   "value": 0.0010600000000000002,
+   "unit": "m",
+   "limit": 0.000971,
+   "comparison": "info",
+   "passed": null,
+   "note": "basis 0.97 mm (tank-shaped), 1.29 mm (rectangular); weighted with the matched filter 0.78 mm"
+  },
+  {
+   "id": "REQ-GRD-006",
+   "quantity": "radius that holds 80 % of the signal of a wide slab at 15 mm",
+   "value": 0.016071775867552762,
+   "unit": "m",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "basis: 15.6 mm; share of the signal inside a field of view of 25 / 30 mm: 0.62 / 0.75, the rest folds back into the image"
+  },
+  {
+   "id": "REQ-SEQ-005",
+   "quantity": "depth extent (10 to 90 %) of one slice at 20 mm (the requirement names 10 mm only)",
+   "value": 0.003215965867412844,
+   "unit": "m",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "tissue starts at the skin: 10 % at 18.10 mm, 90 % at 21.31 mm"
+  },
+  {
+   "id": "REQ-SEQ-006",
+   "quantity": "slice thickness on the axis at 20 mm: FWHM of the echo amplitude against depth (pencil of 0.4 mm radius)",
+   "value": 0.0007000000000000001,
+   "unit": "m",
+   "limit": 0.000684,
+   "comparison": "info",
+   "passed": null,
+   "note": "basis 0.68 mm (tank-shaped), 0.78 mm (rectangular); weighted with the matched filter 0.52 mm"
+  },
+  {
+   "id": "REQ-GRD-006",
+   "quantity": "radius that holds 80 % of the signal of a wide slab at 20 mm",
+   "value": 0.017466392810360637,
+   "unit": "m",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "basis: 15.6 mm; share of the signal inside a field of view of 25 / 30 mm: 0.55 / 0.69, the rest folds back into the image"
+  },
+  {
+   "id": "REQ-PLT-012",
+   "quantity": "frequency shift at depth 10 mm, x = 10 mm, nominal plate",
+   "value": 114904.4555427609,
+   "unit": "Hz",
+   "limit": [
+    111453.0,
+    118347.0
+   ],
+   "comparison": "within",
+   "passed": true,
+   "note": "plate_offaxis_shift_at_10mm_Hz +-3 %"
+  },
+  {
+   "id": "REQ-PLT-012",
+   "quantity": "frequency shift at depth 10 mm, y = 10 mm, nominal plate",
+   "value": -38546.2326892484,
+   "unit": "Hz",
+   "limit": [
+    -39655.0,
+    -37345.0
+   ],
+   "comparison": "within",
+   "passed": true,
+   "note": "plate_offaxis_shift_at_10mm_Hz +-3 %"
+  },
+  {
+   "id": "REQ-PLT-012",
+   "quantity": "depth warp of the slice at 10 mm depth, 10 mm off the axis along B0 (and across)",
+   "value": [
+    0.0022929665584195064,
+    -0.000769206225224325
+   ],
+   "unit": "m",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "basis: up to 2.3 mm; at 15 mm off the axis 5.2 mm"
+  },
+  {
+   "id": "REQ-PLT-012",
+   "quantity": "x-z image of a fluid cylinder of 5 mm at x = 6 mm, depth 10 mm: error of its centre (x, depth) when the station depth and the encoded coordinate are taken as position",
+   "value": [
+    -0.0007991038069254438,
+    -0.0004368946038335042
+   ],
+   "unit": "m",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": ""
+  },
+  {
+   "id": "REQ-PLT-012",
+   "quantity": "the same reconstructed with the field map of the plate",
+   "value": [
+    0.0022682605750229227,
+    0.0011091974489864688
+   ],
+   "unit": "m",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "width of the cylinder in the image (FWHM) 7.5 mm along x, 2.8 mm in depth"
+  },
+  {
+   "id": "REQ-PLT-012",
+   "quantity": "the same when the plate is one as built (as bought, the one of the sample with the largest gradient deviation) and the map is the nominal one with one fitted scale factor",
+   "value": [
+    0.0028680850322108566,
+    0.0014600450054145578
+   ],
+   "unit": "m",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "with the plate's own map: 1.03 / 0.52 mm; depth error of the scaled nominal map over the field of view at 10 mm: largest 0.80 mm, rms 0.35 mm"
+  },
+  {
+   "id": "REQ-GRD-006",
+   "quantity": "encoding gradient of the Gx winding per ampere at 5 mm as the spins see it (field along the local B0)",
+   "value": 0.008779853180956865,
+   "unit": "T/m/A",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "dBx/dx alone (the definition of REQ-GRD-001, S05): -0.00922; the winding has -2.9e-05 T/A across B0 on the axis and B0 turns by -15.4 rad/m along x"
+  },
+  {
+   "id": "REQ-GRD-006",
+   "quantity": "encoding gradient of the Gx winding per ampere at 10 mm as the spins see it (field along the local B0)",
+   "value": 0.0052256651427301515,
+   "unit": "T/m/A",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "dBx/dx alone (the definition of REQ-GRD-001, S05): -0.00519; the winding has 1.77e-06 T/A across B0 on the axis and B0 turns by -18.6 rad/m along x"
+  },
+  {
+   "id": "REQ-GRD-006",
+   "quantity": "encoding gradient of the Gx winding per ampere at 15 mm as the spins see it (field along the local B0)",
+   "value": 0.0029378996246817723,
+   "unit": "T/m/A",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "dBx/dx alone (the definition of REQ-GRD-001, S05): -0.00261; the winding has 1.57e-05 T/A across B0 on the axis and B0 turns by -21.1 rad/m along x"
+  },
+  {
+   "id": "REQ-GRD-006",
+   "quantity": "encoding gradient of the Gx winding per ampere at 20 mm as the spins see it (field along the local B0)",
+   "value": 0.0016726922462823035,
+   "unit": "T/m/A",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "dBx/dx alone (the definition of REQ-GRD-001, S05): -0.0012; the winding has 2.04e-05 T/A across B0 on the axis and B0 turns by -23.0 rad/m along x"
+  },
+  {
+   "id": "REQ-GRD-006",
+   "quantity": "lateral pixel at 10 mm for a 30 mm field of view with 300 us pulses of up to 8 A",
+   "value": 0.00125,
+   "unit": "m",
+   "limit": null,
+   "comparison": "info",
+   "passed": null,
+   "note": "24 phase steps, largest current 6.0 A, 46 s per pass of this station"
+  },
+  {
+   "id": "REQ-SEQ-004",
+   "quantity": "published sensor (Greer 2019): simulated image SNR per scan under the reading '25 mm field of view', centre of the coil, coil model B1",
+   "value": 4.755965281504813,
+   "unit": "-",
+   "limit": 10.0,
+   "comparison": "info",
+   "passed": null,
+   "note": "published: about 10 (6.6 if its noise was the standard deviation of a magnitude background); range over the mean of the 9 mm tube and the reading '13 us is a 90 degree pulse': 2.8 to 4.8"
+  },
+  {
+   "id": "REQ-SEQ-004",
+   "quantity": "published sensor: the same under the reading '0.33 mm pixels'",
+   "value": 1.3868394760868035,
+   "unit": "-",
+   "limit": 10.0,
+   "comparison": "info",
+   "passed": null,
+   "note": "range 0.8 to 1.4; the published gradient winding at 10 A and 500 us gives a pixel of 0.51 mm, a field of view of 20.8 mm for 41 points"
+  }
+ ],
+ "bench_predictions": [
+  {
+   "test": "T-V9",
+   "quantity": "SNR per root second of the window at 5 mm, passive build, 1 W, derated",
+   "value": 31.934573999140827,
+   "unit": "1/rt(s)",
+   "tolerance": null,
+   "note": "echo spacing 332 us, 193 echoes, repetition 492 ms; without derating 40.73"
+  },
+  {
+   "test": "T-V10",
+   "quantity": "radius holding 80 % of the signal of a wide phantom at 5 mm",
+   "value": 0.016577294057320672,
+   "unit": "m",
+   "tolerance": null,
+   "note": ""
+  },
+  {
+   "test": "T-V17",
+   "quantity": "train decay time of free fluid over muscle at 5 mm, short echo spacing",
+   "value": 4.607891246589226,
+   "unit": "-",
+   "tolerance": null,
+   "note": ""
+  },
+  {
+   "test": "T-V9",
+   "quantity": "SNR per root second of the window at 10 mm, passive build, 1 W, derated",
+   "value": 13.63380122451423,
+   "unit": "1/rt(s)",
+   "tolerance": null,
+   "note": "echo spacing 349 us, 179 echoes, repetition 476 ms; without derating 17.39"
+  },
+  {
+   "test": "T-V10",
+   "quantity": "radius holding 80 % of the signal of a wide phantom at 10 mm",
+   "value": 0.015492844961467214,
+   "unit": "m",
+   "tolerance": null,
+   "note": ""
+  },
+  {
+   "test": "T-V17",
+   "quantity": "train decay time of free fluid over muscle at 10 mm, short echo spacing",
+   "value": 3.881401428007162,
+   "unit": "-",
+   "tolerance": null,
+   "note": ""
+  },
+  {
+   "test": "T-V9",
+   "quantity": "SNR per root second of the window at 15 mm, passive build, 1 W, derated",
+   "value": 5.849698811415245,
+   "unit": "1/rt(s)",
+   "tolerance": null,
+   "note": "echo spacing 376 us, 164 echoes, repetition 458 ms; without derating 7.46"
+  },
+  {
+   "test": "T-V10",
+   "quantity": "radius holding 80 % of the signal of a wide phantom at 15 mm",
+   "value": 0.016071775867552762,
+   "unit": "m",
+   "tolerance": null,
+   "note": ""
+  },
+  {
+   "test": "T-V17",
+   "quantity": "train decay time of free fluid over muscle at 15 mm, short echo spacing",
+   "value": 3.5967897923892953,
+   "unit": "-",
+   "tolerance": null,
+   "note": ""
+  },
+  {
+   "test": "T-V9",
+   "quantity": "SNR per root second of the window at 20 mm, passive build, 1 W, derated",
+   "value": 2.2386870537173387,
+   "unit": "1/rt(s)",
+   "tolerance": null,
+   "note": "echo spacing 431 us, 144 echoes, repetition 410 ms; without derating 2.86"
+  },
+  {
+   "test": "T-V10",
+   "quantity": "radius holding 80 % of the signal of a wide phantom at 20 mm",
+   "value": 0.017466392810360637,
+   "unit": "m",
+   "tolerance": null,
+   "note": ""
+  },
+  {
+   "test": "T-V17",
+   "quantity": "train decay time of free fluid over muscle at 20 mm, short echo spacing",
+   "value": 3.1409736189284048,
+   "unit": "-",
+   "tolerance": null,
+   "note": ""
+  },
+  {
+   "test": "T-V10",
+   "quantity": "depth extent (10 to 90 %) of the slice at 10 mm in a wide phantom",
+   "value": 0.0035627915133356163,
+   "unit": "m",
+   "tolerance": null,
+   "note": ""
+  },
+  {
+   "test": "T-V10",
+   "quantity": "slice thickness on the axis at 10 mm (FWHM of the echo amplitude of a thin layer moved in depth)",
+   "value": 0.0012200000000000002,
+   "unit": "m",
+   "tolerance": null,
+   "note": ""
+  }
+ ],
+ "risks": [
+  {
+   "id": "R1",
+   "status": "reduced",
+   "note": "The explicit simulation of the published sensor gives an image SNR per scan of 4.8 (range 2.8 to 4.8) if its field of view was 25 mm and 1.4 (0.8 to 1.4) if its pixels were 0.33 mm, against about 10 published (6.6 if the noise was taken from a magnitude background). The published gradient winding and pulse (10 A, 500 us) give a field of view of 21 mm for 41 points, so the 25 mm reading is the one the simulation supports. On that reading the model is low by a factor 2.1 to 3.6 against the published 10 (1.4 to 2.3 against 6.6): it is not optimistic, and the times of section 2 of the design basis are upper estimates by up to the square of that factor. The other reading would need the model to be low by 7 to 12, which a thermal-noise model whose B1 matches the published pulse calibration within 0.3 % does not explain. Not retired: receiver noise, acquisition window and the lateral field of that sensor are not published; T-V9 remains the proof."
+  },
+  {
+   "id": "R7",
+   "status": "open",
+   "note": "Depth extent of one slice at 10 mm is 3.56 mm without lateral encoding. The cross-section reconstructed with the field map places a 5 mm fluid cylinder within 1.11 mm in depth, but only along B0: the image integrates over y, where the slice is warped the other way."
+  }
+ ],
+ "change_requests": [
+  {
+   "id": "CR-vp-scan-01",
+   "summary": "REQ-SEQ-001 / REQ-SEQ-004: the sequence table as written (echo spacing 419 / 434 / 456 / 504 us) with the solved coil of S03 gives 27.80 / 11.94 / 5.22 / 2.05 derated, below the acceptance values; with the dead times of S04 the table is echo spacing 332 / 349 / 376 / 431 us, 193 / 179 / 164 / 144 echoes, repetition 492 / 476 / 458 / 410 ms and gives 31.93 / 13.63 / 5.85 / 2.24. Replace the table and the model values."
+  },
+  {
+   "id": "CR-vp-scan-02",
+   "summary": "REQ-RFC-010: with the resistance and B1 of the solved coil the pulse lengths are 14.5 / 14.5 / 16.3 / 28.5 us (basis 14.5 / 14.5 / 15.9 / 27.0): the 100 W limit sets them at 15 and 20 mm."
+  },
+  {
+   "id": "CR-vp-scan-03",
+   "summary": "REQ-GRD-006: a field of view of 30 mm holds 72 % / 78 % / 75 % / 69 % of the signal of a wide slab at 5 / 10 / 15 / 20 mm; the rest folds back. State the field of view as 40 mm (or more phase steps over 40 mm), or require the reconstruction to model the fold-over with the field map."
+  },
+  {
+   "id": "CR-vp-scan-04",
+   "summary": "REQ-GRD-001 and -002: define the gradient efficiency as the change of the field along the local direction of B0 (what the spins see). For Gx it is 8.78 / 5.23 / 2.94 / 1.67 mT/m/A against -9.22 / -5.19 / -2.61 / -1.20 for dBx/dx, because B0 turns by 15 to 23 rad/m across the field of view and the winding has a field across B0 on the axis."
+  },
+  {
+   "id": "CR-vp-scan-05",
+   "summary": "Average RF power limit (input to the decision of the re-issue): the passive build keeps the acceptance values of REQ-SEQ-004 at 1 / 0.75 / 0.55 W on the nominal plate (20 mm: 2.24 / 2.21 / 2.13); the gain of the damped build at 20 mm is 1.67 / 1.56 / 1.43, so REQ-SEQ-010 (1.5) holds at 20 mm only where the value is 1.5 or more. State REQ-SEQ-010 per power limit, or for 5 to 15 mm."
+  },
+  {
+   "id": "CR-vp-scan-06",
+   "summary": "Section 2 and risk R1: say that the explicit simulation of the published sensor supports the 25 mm reading and that the model is then low, not high (see the risk entry of this record)."
+  }
+ ],
+ "outputs": {
+  "power_limit_table": {
+   "power_limits_W": [
+    1.0,
+    0.75,
+    0.55
+   ],
+   "acceptance": [
+    28.0,
+    12.0,
+    5.4,
+    2.1
+   ],
+   "passive_nominal": {
+    "1": [
+     31.934573999140827,
+     13.63380122451423,
+     5.849698811415245,
+     2.2386870537173387
+    ],
+    "0.75": [
+     31.934573999140827,
+     13.63380122451423,
+     5.892038088711467,
+     2.211076046302716
+    ],
+    "0.55": [
+     31.934573999140827,
+     13.63380122451423,
+     5.806759668347923,
+     2.1271758281598125
+    ]
+   },
+   "passive_as_built_lowest": {
+    "as bought": {
+     "1": [
+      30.26808378745214,
+      13.098925114850122,
+      5.656526000857389,
+      2.1750175571433688
+     ],
+     "0.75": [
+      30.26808378745214,
+      13.098925114850122,
+      5.698506701192729,
+      2.148338361004572
+     ],
+     "0.55": [
+      30.26808378745214,
+      13.098925114850122,
+      5.60930617253004,
+      2.06408085808672
+     ]
+    },
+    "sorted, placed by measurement": {
+     "1": [
+      30.900081791542956,
+      13.320193667514351,
+      5.714729290119352,
+      2.1891349901682933
+     ],
+     "0.75": [
+      30.900081791542956,
+      13.320193667514351,
+      5.758479330383891,
+      2.159528496389173
+     ],
+     "0.55": [
+      30.900081791542956,
+      13.320193667514351,
+      5.660967631271321,
+      2.074281272940347
+     ]
+    }
+   },
+   "passive_as_built_median": {
+    "as bought": {
+     "1": [
+      30.75286082503097,
+      13.31247718493761,
+      5.73253784976419,
+      2.197565520896042
+     ],
+     "0.75": [
+      30.75286082503097,
+      13.31247718493761,
+      5.775270289433103,
+      2.1703374024894515
+     ],
+     "0.55": [
+      30.75286082503097,
+      13.31247718493761,
+      5.683595642575351,
+      2.0856747206865887
+     ]
+    },
+    "sorted, placed by measurement": {
+     "1": [
+      31.313146986778918,
+      13.4491450572119,
+      5.770015569953689,
+      2.2075107330546384
+     ],
+     "0.75": [
+      31.313146986778918,
+      13.4491450572119,
+      5.813530526046856,
+      2.178892971111704
+     ],
+     "0.55": [
+      31.313146986778918,
+      13.4491450572119,
+      5.718178916803456,
+      2.093858432703253
+     ]
+    }
+   },
+   "damped_nominal": {
+    "1": [
+     65.66035494582286,
+     29.040645918578697,
+     11.526807057453468,
+     3.7443776463669822
+    ],
+    "0.75": [
+     65.66035494582286,
+     29.35716714077407,
+     11.07825037872115,
+     3.446790399360261
+    ],
+    "0.55": [
+     65.66035494582286,
+     28.489459300461455,
+     10.186580896272279,
+     3.0507387531514825
+    ]
+   },
+   "damped_gain": {
+    "1": [
+     2.0560898964109993,
+     2.1300476250425464,
+     1.9704958202223632,
+     1.6725775226820763
+    ],
+    "0.75": [
+     2.0560898964109993,
+     2.153263543844872,
+     1.88020685065596,
+     1.55887465070406
+    ],
+    "0.55": [
+     2.0560898964109993,
+     2.0896196762232413,
+     1.7542625281701136,
+     1.4341732887171017
+    ]
+   },
+   "average_power_used_passive": {
+    "1": [
+     0.07510417959832656,
+     0.21380957273862283,
+     0.584143105229,
+     1.0
+    ],
+    "0.75": [
+     0.07510417959832656,
+     0.21380957273862283,
+     0.75,
+     0.75
+    ],
+    "0.55": [
+     0.07510417959832656,
+     0.21380957273862283,
+     0.55,
+     0.55
+    ]
+   },
+   "time_to_snr_20_s": {
+    "1": [
+     0.3922272265765932,
+     2.151919770485065,
+     11.68942045039443,
+     79.81292290669218
+    ],
+    "0.75": [
+     0.3922272265765932,
+     2.151919770485065,
+     11.52202730348998,
+     81.818710770935
+    ],
+    "0.55": [
+     0.3922272265765932,
+     2.151919770485065,
+     11.862938744928995,
+     88.4001929012847
+    ]
+   },
+   "time_to_snr_20_basis_s": [
+    0.494,
+    2.57,
+    13.3,
+    82.9
+   ]
+  },
+  "protocols": {
+   "passive, amplifier stays matched|1": [
+    {
+     "depth": 0.005,
+     "f0": 2936538.0742713534,
+     "t180": 1.45e-05,
+     "t180_floor": 1.2655194324476457e-05,
+     "te": 0.00033153901958962143,
+     "n_echo": 193,
+     "tr": 0.4922546307308384,
+     "t_acq": 2.136842105263158e-05,
+     "dead": 0.0001478352992684949,
+     "p_avg": 0.07510417959832656,
+     "p_peak": 13.210784418265789,
+     "i_peak": 15.081829380730493,
+     "gradient": 1.0613166996485563,
+     "g_te": 0.00035186789807557507,
+     "q": 77.82509164724863,
+     "snr_calculator": 40.7458505178794,
+     "snr": 40.732874998904116,
+     "snr_derated": 31.934573999140827,
+     "mz": 0.8679018067701841,
+     "decay_muscle_s": 0.040729365764759065,
+     "decay_fluid_s": 0.1876764879865642,
+     "fluid_over_muscle": 4.607891246589226
+    },
+    {
+     "depth": 0.01,
+     "f0": 2696517.5359741566,
+     "t180": 1.45e-05,
+     "t180_floor": 1.3096395508796295e-05,
+     "te": 0.00034922175561550336,
+     "n_echo": 179,
+     "tr": 0.47570136507447836,
+     "t_acq": 2.136842105263158e-05,
+     "dead": 0.0001566766672814359,
+     "p_avg": 0.21380957273862283,
+     "p_peak": 39.18686404074508,
+     "i_peak": 26.419219006686,
+     "gradient": 1.1769532445884192,
+     "g_te": 0.0004110176783525307,
+     "q": 73.95545571008006,
+     "snr_calculator": 17.51021256134232,
+     "snr": 17.390052582288558,
+     "snr_derated": 13.63380122451423,
+     "mz": 0.8678976655037091,
+     "decay_muscle_s": 0.03985842214146926,
+     "decay_fluid_s": 0.15470653661801106,
+     "fluid_over_muscle": 3.881401428007162
+    },
+    {
+     "depth": 0.015,
+     "f0": 2441290.3274222347,
+     "t180": 1.631302813778439e-05,
+     "t180_floor": 1.631302813778439e-05,
+     "te": 0.0003757525577612322,
+     "n_echo": 164,
+     "tr": 0.4579017716000471,
+     "t_acq": 2.4040251992524415e-05,
+     "dead": 0.0001676996388154617,
+     "p_avg": 0.584143105229,
+     "p_peak": 99.98000299960003,
+     "i_peak": 43.0212432364502,
+     "gradient": 1.2090518330048317,
+     "g_te": 0.0004543043187174717,
+     "q": 69.62084915742257,
+     "snr_calculator": 7.498884467706987,
+     "snr": 7.4613505247643435,
+     "snr_derated": 5.849698811415245,
+     "mz": 0.8704932868870322,
+     "decay_muscle_s": 0.03906169502371316,
+     "decay_fluid_s": 0.14049670593471522,
+     "fluid_over_muscle": 3.5967897923892953
+    },
+    {
+     "depth": 0.02,
+     "f0": 2186008.1117021223,
+     "t180": 2.8454347610834396e-05,
+     "t180_floor": 2.8454347610834396e-05,
+     "te": 0.0004308037037312211,
+     "n_echo": 144,
+     "tr": 0.4096606693655358,
+     "t_acq": 4.193272279491393e-05,
+     "dead": 0.00018020831666273638,
+     "p_avg": 1.0,
+     "p_peak": 99.98000299960012,
+     "i_peak": 43.927981282645014,
+     "gradient": 1.1808685221707749,
+     "g_te": 0.0005087225329707834,
+     "q": 65.03135425273076,
+     "snr_calculator": 2.8922012962493047,
+     "snr": 2.8554681807619113,
+     "snr_derated": 2.2386870537173387,
+     "mz": 0.8642145498387861,
+     "decay_muscle_s": 0.03778043372110678,
+     "decay_fluid_s": 0.1186673456296695,
+     "fluid_over_muscle": 3.1409736189284048
+    }
+   ],
+   "passive, amplifier stays matched|0.75": [
+    {
+     "depth": 0.005,
+     "f0": 2936538.0742713534,
+     "t180": 1.45e-05,
+     "t180_floor": 1.2655194324476457e-05,
+     "te": 0.00033153901958962143,
+     "n_echo": 193,
+     "tr": 0.4922546307308384,
+     "t_acq": 2.136842105263158e-05,
+     "dead": 0.0001478352992684949,
+     "p_avg": 0.07510417959832656,
+     "p_peak": 13.210784418265789,
+     "i_peak": 15.081829380730493,
+     "gradient": 1.0613166996485563,
+     "g_te": 0.00035186789807557507,
+     "q": 77.82509164724863,
+     "snr_calculator": 40.7458505178794,
+     "snr": 40.732874998904116,
+     "snr_derated": 31.934573999140827,
+     "mz": 0.8679018067701841,
+     "decay_muscle_s": 0.040729365764759065,
+     "decay_fluid_s": 0.1876764879865642,
+     "fluid_over_muscle": 4.607891246589226
+    },
+    {
+     "depth": 0.01,
+     "f0": 2696517.5359741566,
+     "t180": 1.45e-05,
+     "t180_floor": 1.3096395508796295e-05,
+     "te": 0.00034922175561550336,
+     "n_echo": 179,
+     "tr": 0.47570136507447836,
+     "t_acq": 2.136842105263158e-05,
+     "dead": 0.0001566766672814359,
+     "p_avg": 0.21380957273862283,
+     "p_peak": 39.18686404074508,
+     "i_peak": 26.419219006686,
+     "gradient": 1.1769532445884192,
+     "g_te": 0.0004110176783525307,
+     "q": 73.95545571008006,
+     "snr_calculator": 17.51021256134232,
+     "snr": 17.390052582288558,
+     "snr_derated": 13.63380122451423,
+     "mz": 0.8678976655037091,
+     "decay_muscle_s": 0.03985842214146926,
+     "decay_fluid_s": 0.15470653661801106,
+     "fluid_over_muscle": 3.881401428007162
+    },
+    {
+     "depth": 0.015,
+     "f0": 2441290.3274222347,
+     "t180": 1.631302813778439e-05,
+     "t180_floor": 1.631302813778439e-05,
+     "te": 0.0003757525577612322,
+     "n_echo": 164,
+     "tr": 0.35664021700308246,
+     "t_acq": 2.4040251992524415e-05,
+     "dead": 0.0001676996388154617,
+     "p_avg": 0.75,
+     "p_peak": 99.98000299960003,
+     "i_peak": 43.0212432364502,
+     "gradient": 1.2090518330048317,
+     "g_te": 0.0004543043187174717,
+     "q": 69.62084915742257,
+     "snr_calculator": 7.514334969306029,
+     "snr": 7.515354704989115,
+     "snr_derated": 5.892038088711467,
+     "mz": 0.7930708302800633,
+     "decay_muscle_s": 0.039103980133133126,
+     "decay_fluid_s": 0.14055586790318456,
+     "fluid_over_muscle": 3.59441334167645
+    },
+    {
+     "depth": 0.02,
+     "f0": 2186008.1117021223,
+     "t180": 2.8454347610834396e-05,
+     "t180_floor": 2.8454347610834396e-05,
+     "te": 0.0004308037037312211,
+     "n_echo": 96,
+     "tr": 0.36414281721380953,
+     "t_acq": 4.193272279491393e-05,
+     "dead": 0.00018020831666273638,
+     "p_avg": 0.75,
+     "p_peak": 99.98000299960012,
+     "i_peak": 43.927981282645014,
+     "gradient": 1.1808685221707749,
+     "g_te": 0.0005087225329707834,
+     "q": 65.03135425273076,
+     "snr_calculator": 2.8398358139664297,
+     "snr": 2.8202500590595867,
+     "snr_derated": 2.211076046302716,
+     "mz": 0.8522580524004216,
+     "decay_muscle_s": 0.03735223334953531,
+     "decay_fluid_s": 0.1146588350871535,
+     "fluid_over_muscle": 3.0696647778513606
+    }
+   ],
+   "passive, amplifier stays matched|0.55": [
+    {
+     "depth": 0.005,
+     "f0": 2936538.0742713534,
+     "t180": 1.45e-05,
+     "t180_floor": 1.2655194324476457e-05,
+     "te": 0.00033153901958962143,
+     "n_echo": 193,
+     "tr": 0.4922546307308384,
+     "t_acq": 2.136842105263158e-05,
+     "dead": 0.0001478352992684949,
+     "p_avg": 0.07510417959832656,
+     "p_peak": 13.210784418265789,
+     "i_peak": 15.081829380730493,
+     "gradient": 1.0613166996485563,
+     "g_te": 0.00035186789807557507,
+     "q": 77.82509164724863,
+     "snr_calculator": 40.7458505178794,
+     "snr": 40.732874998904116,
+     "snr_derated": 31.934573999140827,
+     "mz": 0.8679018067701841,
+     "decay_muscle_s": 0.040729365764759065,
+     "decay_fluid_s": 0.1876764879865642,
+     "fluid_over_muscle": 4.607891246589226
+    },
+    {
+     "depth": 0.01,
+     "f0": 2696517.5359741566,
+     "t180": 1.45e-05,
+     "t180_floor": 1.3096395508796295e-05,
+     "te": 0.00034922175561550336,
+     "n_echo": 179,
+     "tr": 0.47570136507447836,
+     "t_acq": 2.136842105263158e-05,
+     "dead": 0.0001566766672814359,
+     "p_avg": 0.21380957273862283,
+     "p_peak": 39.18686404074508,
+     "i_peak": 26.419219006686,
+     "gradient": 1.1769532445884192,
+     "g_te": 0.0004110176783525307,
+     "q": 73.95545571008006,
+     "snr_calculator": 17.51021256134232,
+     "snr": 17.390052582288558,
+     "snr_derated": 13.63380122451423,
+     "mz": 0.8678976655037091,
+     "decay_muscle_s": 0.03985842214146926,
+     "decay_fluid_s": 0.15470653661801106,
+     "fluid_over_muscle": 3.881401428007162
+    },
+    {
+     "depth": 0.015,
+     "f0": 2441290.3274222347,
+     "t180": 1.631302813778439e-05,
+     "t180_floor": 1.631302813778439e-05,
+     "te": 0.0003757525577612322,
+     "n_echo": 164,
+     "tr": 0.486327568640567,
+     "t_acq": 2.4040251992524415e-05,
+     "dead": 0.0001676996388154617,
+     "p_avg": 0.55,
+     "p_peak": 99.98000299960003,
+     "i_peak": 43.0212432364502,
+     "gradient": 1.2090518330048317,
+     "g_te": 0.0004543043187174717,
+     "q": 69.62084915742257,
+     "snr_calculator": 7.450974947257057,
+     "snr": 7.406581209627453,
+     "snr_derated": 5.806759668347923,
+     "mz": 0.8863799844306903,
+     "decay_muscle_s": 0.03905370065637524,
+     "decay_fluid_s": 0.14048500321831436,
+     "fluid_over_muscle": 3.5972264051084535
+    },
+    {
+     "depth": 0.02,
+     "f0": 2186008.1117021223,
+     "t180": 2.8454347610834396e-05,
+     "t180_floor": 2.8454347610834396e-05,
+     "te": 0.0004308037037312211,
+     "n_echo": 96,
+     "tr": 0.49655838710974026,
+     "t_acq": 4.193272279491393e-05,
+     "dead": 0.00018020831666273638,
+     "p_avg": 0.55,
+     "p_peak": 99.98000299960012,
+     "i_peak": 43.927981282645014,
+     "gradient": 1.1808685221707749,
+     "g_te": 0.0005087225329707834,
+     "q": 65.03135425273076,
+     "snr_calculator": 2.7437331142699093,
+     "snr": 2.713234474693638,
+     "snr_derated": 2.1271758281598125,
+     "mz": 0.9225610571719843,
+     "decay_muscle_s": 0.03732493774392399,
+     "decay_fluid_s": 0.11493952755556124,
+     "fluid_over_muscle": 3.0794298531488344
+    }
+   ],
+   "feedback damping and PIN damper, amplifier output open|1": [
+    {
+     "depth": 0.005,
+     "f0": 2936538.0742713534,
+     "t180": 1.45e-05,
+     "t180_floor": 1.2655194324476457e-05,
+     "te": 9.868839964757395e-05,
+     "n_echo": 685,
+     "tr": 0.49586915370862966,
+     "t_acq": 1.5263157894736842e-05,
+     "dead": 3.446262087641855e-05,
+     "p_avg": 0.26461842857748497,
+     "p_peak": 13.210784418265789,
+     "i_peak": 15.081829380730493,
+     "gradient": 1.0613166996485563,
+     "g_te": 0.00010473964660756093,
+     "q": 77.82509164724863,
+     "snr_calculator": 74.59035489121446,
+     "snr": 83.75045273701895,
+     "snr_derated": 65.66035494582286,
+     "mz": 0.8564337123913109,
+     "decay_muscle_s": 0.04356846689275279,
+     "decay_fluid_s": 0.46037412610201617,
+     "fluid_over_muscle": 10.566681798449858
+    },
+    {
+     "depth": 0.01,
+     "f0": 2696517.5359741566,
+     "t180": 1.45e-05,
+     "t180_floor": 1.3096395508796295e-05,
+     "te": 0.00010415200109922779,
+     "n_echo": 649,
+     "tr": 0.48078531953270204,
+     "t_acq": 1.5263157894736842e-05,
+     "dead": 3.7194421602245475e-05,
+     "p_avg": 0.7670117390727625,
+     "p_peak": 39.18686404074508,
+     "i_peak": 26.419219006686,
+     "gradient": 1.1769532445884192,
+     "g_te": 0.00012258203562411275,
+     "q": 73.95545571008006,
+     "snr_calculator": 32.456644545897056,
+     "snr": 37.041640202268745,
+     "snr_derated": 29.040645918578697,
+     "mz": 0.857013855190649,
+     "decay_muscle_s": 0.04362714215696245,
+     "decay_fluid_s": 0.43677365153208364,
+     "fluid_over_muscle": 10.011511869392045
+    },
+    {
+     "depth": 0.015,
+     "f0": 2441290.3274222347,
+     "t180": 1.631302813778439e-05,
+     "t180_floor": 1.631302813778439e-05,
+     "te": 0.00011927712189847996,
+     "n_echo": 379,
+     "tr": 0.6181401322141841,
+     "t_acq": 2.4040251992524415e-05,
+     "dead": 3.9461920884085574e-05,
+     "p_avg": 1.0,
+     "p_peak": 99.98000299960003,
+     "i_peak": 43.0212432364502,
+     "gradient": 1.2090518330048317,
+     "g_te": 0.00014421222286689793,
+     "q": 69.62084915742257,
+     "snr_calculator": 12.742929842076844,
+     "snr": 14.702560022262075,
+     "snr_derated": 11.526807057453468,
+     "mz": 0.9376190667881735,
+     "decay_muscle_s": 0.042928877975475996,
+     "decay_fluid_s": 0.4116881863016216,
+     "fluid_over_muscle": 9.590005742447005
+    },
+    {
+     "depth": 0.02,
+     "f0": 2186008.1117021223,
+     "t180": 2.8454347610834396e-05,
+     "t180_floor": 2.8454347610834396e-05,
+     "te": 0.00015892754205736477,
+     "n_echo": 175,
+     "tr": 0.4978515079095053,
+     "t_acq": 4.193272279491393e-05,
+     "dead": 4.427023582580821e-05,
+     "p_avg": 1.0,
+     "p_peak": 99.98000299960012,
+     "i_peak": 43.927981282645014,
+     "gradient": 1.1808685221707749,
+     "g_te": 0.000187672531721514,
+     "q": 65.03135425273076,
+     "snr_calculator": 4.347120819119382,
+     "snr": 4.775991895876253,
+     "snr_derated": 3.7443776463669822,
+     "mz": 0.9250524032296334,
+     "decay_muscle_s": 0.04256786570300704,
+     "decay_fluid_s": 0.3300554699687844,
+     "fluid_over_muscle": 7.753629751408207
+    }
+   ],
+   "feedback damping and PIN damper, amplifier output open|0.75": [
+    {
+     "depth": 0.005,
+     "f0": 2936538.0742713534,
+     "t180": 1.45e-05,
+     "t180_floor": 1.2655194324476457e-05,
+     "te": 9.868839964757395e-05,
+     "n_echo": 685,
+     "tr": 0.49586915370862966,
+     "t_acq": 1.5263157894736842e-05,
+     "dead": 3.446262087641855e-05,
+     "p_avg": 0.26461842857748497,
+     "p_peak": 13.210784418265789,
+     "i_peak": 15.081829380730493,
+     "gradient": 1.0613166996485563,
+     "g_te": 0.00010473964660756093,
+     "q": 77.82509164724863,
+     "snr_calculator": 74.59035489121446,
+     "snr": 83.75045273701895,
+     "snr_derated": 65.66035494582286,
+     "mz": 0.8564337123913109,
+     "decay_muscle_s": 0.04356846689275279,
+     "decay_fluid_s": 0.46037412610201617,
+     "fluid_over_muscle": 10.566681798449858
+    },
+    {
+     "depth": 0.01,
+     "f0": 2696517.5359741566,
+     "t180": 1.45e-05,
+     "t180_floor": 1.3096395508796295e-05,
+     "te": 0.00011025726425712253,
+     "n_echo": 613,
+     "tr": 0.46441658803488356,
+     "t_acq": 2.136842105263158e-05,
+     "dead": 3.7194421602245475e-05,
+     "p_avg": 0.75,
+     "p_peak": 39.18686404074508,
+     "i_peak": 26.419219006686,
+     "gradient": 1.1769532445884192,
+     "g_te": 0.0001297676449068631,
+     "q": 73.95545571008006,
+     "snr_calculator": 32.391567054703465,
+     "snr": 37.445366250987334,
+     "snr_derated": 29.35716714077407,
+     "mz": 0.8464289285916763,
+     "decay_muscle_s": 0.04306836741426085,
+     "decay_fluid_s": 0.4345383209185754,
+     "fluid_over_muscle": 10.089500647630551
+    },
+    {
+     "depth": 0.015,
+     "f0": 2441290.3274222347,
+     "t180": 1.631302813778439e-05,
+     "t180_floor": 1.631302813778439e-05,
+     "te": 0.00011927712189847996,
+     "n_echo": 227,
+     "tr": 0.49364225158353486,
+     "t_acq": 2.4040251992524415e-05,
+     "dead": 3.9461920884085574e-05,
+     "p_avg": 0.75,
+     "p_peak": 99.98000299960003,
+     "i_peak": 43.0212432364502,
+     "gradient": 1.2090518330048317,
+     "g_te": 0.00014421222286689793,
+     "q": 69.62084915742257,
+     "snr_calculator": 12.175975347213928,
+     "snr": 14.130421401430036,
+     "snr_derated": 11.07825037872115,
+     "mz": 0.8983078679135902,
+     "decay_muscle_s": 0.04284174847927343,
+     "decay_fluid_s": 0.4176565062844512,
+     "fluid_over_muscle": 9.748820277176847
+    },
+    {
+     "depth": 0.02,
+     "f0": 2186008.1117021223,
+     "t180": 2.8454347610834396e-05,
+     "t180_floor": 2.8454347610834396e-05,
+     "te": 0.00015892754205736477,
+     "n_echo": 175,
+     "tr": 0.6638020105460071,
+     "t_acq": 4.193272279491393e-05,
+     "dead": 4.427023582580821e-05,
+     "p_avg": 0.75,
+     "p_peak": 99.98000299960012,
+     "i_peak": 43.927981282645014,
+     "gradient": 1.1808685221707749,
+     "g_te": 0.000187672531721514,
+     "q": 65.03135425273076,
+     "snr_calculator": 4.010571868006591,
+     "snr": 4.396416325714618,
+     "snr_derated": 3.446790399360261,
+     "mz": 0.9662682875002147,
+     "decay_muscle_s": 0.042536944091619774,
+     "decay_fluid_s": 0.3302765201470596,
+     "fluid_over_muscle": 7.76446280286805
+    }
+   ],
+   "feedback damping and PIN damper, amplifier output open|0.55": [
+    {
+     "depth": 0.005,
+     "f0": 2936538.0742713534,
+     "t180": 1.45e-05,
+     "t180_floor": 1.2655194324476457e-05,
+     "te": 9.868839964757395e-05,
+     "n_echo": 685,
+     "tr": 0.49586915370862966,
+     "t_acq": 1.5263157894736842e-05,
+     "dead": 3.446262087641855e-05,
+     "p_avg": 0.26461842857748497,
+     "p_peak": 13.210784418265789,
+     "i_peak": 15.081829380730493,
+     "gradient": 1.0613166996485563,
+     "g_te": 0.00010473964660756093,
+     "q": 77.82509164724863,
+     "snr_calculator": 74.59035489121446,
+     "snr": 83.75045273701895,
+     "snr_derated": 65.66035494582286,
+     "mz": 0.8564337123913109,
+     "decay_muscle_s": 0.04356846689275279,
+     "decay_fluid_s": 0.46037412610201617,
+     "fluid_over_muscle": 10.566681798449858
+    },
+    {
+     "depth": 0.01,
+     "f0": 2696517.5359741566,
+     "t180": 1.45e-05,
+     "t180_floor": 1.3096395508796295e-05,
+     "te": 0.00010415200109922779,
+     "n_echo": 433,
+     "tr": 0.4473358652360327,
+     "t_acq": 1.5263157894736842e-05,
+     "dead": 3.7194421602245475e-05,
+     "p_avg": 0.55,
+     "p_peak": 39.18686404074508,
+     "i_peak": 26.419219006686,
+     "gradient": 1.1769532445884192,
+     "g_te": 0.00012258203562411275,
+     "q": 73.95545571008006,
+     "snr_calculator": 31.790292326026925,
+     "snr": 36.33859604650696,
+     "snr_derated": 28.489459300461455,
+     "mz": 0.8493450957130493,
+     "decay_muscle_s": 0.04344591436520922,
+     "decay_fluid_s": 0.4450409468250873,
+     "fluid_over_muscle": 10.243562676205725
+    },
+    {
+     "depth": 0.015,
+     "f0": 2441290.3274222347,
+     "t180": 1.631302813778439e-05,
+     "t180_floor": 1.631302813778439e-05,
+     "te": 0.00011927712189847996,
+     "n_echo": 227,
+     "tr": 0.6731485248866385,
+     "t_acq": 2.4040251992524415e-05,
+     "dead": 3.9461920884085574e-05,
+     "p_avg": 0.55,
+     "p_peak": 99.98000299960003,
+     "i_peak": 43.0212432364502,
+     "gradient": 1.2090518330048317,
+     "g_te": 0.00014421222286689793,
+     "q": 69.62084915742257,
+     "snr_calculator": 11.22049237019591,
+     "snr": 12.993087877898315,
+     "snr_derated": 10.186580896272279,
+     "mz": 0.955254885051025,
+     "decay_muscle_s": 0.04281349915731726,
+     "decay_fluid_s": 0.4168618004362154,
+     "fluid_over_muscle": 9.736690731688757
+    },
+    {
+     "depth": 0.02,
+     "f0": 2186008.1117021223,
+     "t180": 2.8454347610834396e-05,
+     "t180_floor": 2.8454347610834396e-05,
+     "te": 0.00015892754205736477,
+     "n_echo": 175,
+     "tr": 0.9051845598354641,
+     "t_acq": 4.193272279491393e-05,
+     "dead": 4.427023582580821e-05,
+     "p_avg": 0.55,
+     "p_peak": 99.98000299960012,
+     "i_peak": 43.927981282645014,
+     "gradient": 1.1808685221707749,
+     "g_te": 0.000187672531721514,
+     "q": 65.03135425273076,
+     "snr_calculator": 3.5540086069455703,
+     "snr": 3.891248409631993,
+     "snr_derated": 3.0507387531514825,
+     "mz": 0.9893550203624965,
+     "decay_muscle_s": 0.04252033533133154,
+     "decay_fluid_s": 0.33046011812343395,
+     "fluid_over_muscle": 7.7718135463511056
+    }
+   ]
+  },
+  "protocols_basis_coil": {
+   "passive, amplifier stays matched|1": [
+    {
+     "depth": 0.005,
+     "f0": 2936538.0742713534,
+     "t180": 1.45e-05,
+     "t180_floor": 1.3602822669104205e-05,
+     "te": 0.00033153901958962143,
+     "n_echo": 193,
+     "tr": 0.4922546307308384,
+     "t_acq": 2.136842105263158e-05,
+     "dead": 0.0001478352992684949,
+     "p_avg": 0.06991416573841003,
+     "p_peak": 12.297863797897325,
+     "i_peak": 14.994126697735318,
+     "gradient": 1.0613166996485563,
+     "g_te": 0.00035186789807557507,
+     "q": 83.65267997795851,
+     "snr_calculator": 41.54106200062562,
+     "snr": 41.49604990435109,
+     "snr_derated": 32.53290312501125,
+     "mz": 0.8689743189773605,
+     "decay_muscle_s": 0.04081978975033657,
+     "decay_fluid_s": 0.18662881388688846,
+     "fluid_over_muscle": 4.572018009606471
+    },
+    {
+     "depth": 0.01,
+     "f0": 2696517.5359741566,
+     "t180": 1.45e-05,
+     "t180_floor": 1.4159360608943864e-05,
+     "te": 0.00034922175561550336,
+     "n_echo": 179,
+     "tr": 0.47570136507447836,
+     "t_acq": 2.136842105263158e-05,
+     "dead": 0.0001566766672814359,
+     "p_avg": 0.19236256849529854,
+     "p_peak": 35.25607259581829,
+     "i_peak": 25.901839365350785,
+     "gradient": 1.1769532445884192,
+     "g_te": 0.0004110176783525307,
+     "q": 79.95802858080039,
+     "snr_calculator": 18.123720893747198,
+     "snr": 17.946146127586395,
+     "snr_derated": 14.069778564027734,
+     "mz": 0.8691682889453649,
+     "decay_muscle_s": 0.03990467302709193,
+     "decay_fluid_s": 0.15676325867932528,
+     "fluid_over_muscle": 3.9284436329774253
+    },
+    {
+     "depth": 0.015,
+     "f0": 2441290.3274222347,
+     "t180": 1.59e-05,
+     "t180_floor": 1.5334559800237587e-05,
+     "te": 0.0003747308565782918,
+     "n_echo": 165,
+     "tr": 0.4581089434626231,
+     "t_acq": 2.343157894736837e-05,
+     "dead": 0.0001676996388154617,
+     "p_avg": 0.5325664721916713,
+     "p_peak": 92.99541219719572,
+     "i_peak": 43.08359145010355,
+     "gradient": 1.2090518330048317,
+     "g_te": 0.00045306902902945436,
+     "q": 75.92997444956325,
+     "snr_calculator": 7.878102922382821,
+     "snr": 7.810033119963239,
+     "snr_derated": 6.12306596605118,
+     "mz": 0.8709246157217786,
+     "decay_muscle_s": 0.039133728581745915,
+     "decay_fluid_s": 0.1401626465949207,
+     "fluid_over_muscle": 3.5816328184046364
+    },
+    {
+     "depth": 0.02,
+     "f0": 2186008.1117021223,
+     "t180": 2.7e-05,
+     "t180_floor": 2.6607319945595748e-05,
+     "te": 0.0004272061070096832,
+     "n_echo": 145,
+     "tr": 0.3801190606446736,
+     "t_acq": 3.9789473684210435e-05,
+     "dead": 0.00018020831666273638,
+     "p_avg": 1.0,
+     "p_peak": 97.09299122469314,
+     "i_peak": 45.16142695145296,
+     "gradient": 1.1808685221707749,
+     "g_te": 0.0005044742442468545,
+     "q": 71.55347808230012,
+     "snr_calculator": 3.1276586227994208,
+     "snr": 3.0982535160406104,
+     "snr_derated": 2.4290307565758384,
+     "mz": 0.8439650805191341,
+     "decay_muscle_s": 0.037879043560717425,
+     "decay_fluid_s": 0.12304907252753372,
+     "fluid_over_muscle": 3.248473587520624
+    }
+   ]
+  },
+  "pulse_length": {
+   "1": [
+    {
+     "t180": 1.45e-05,
+     "snr_derated": 31.934573999140827,
+     "i_peak": 15.081829380730493
+    },
+    {
+     "t180": 1.45e-05,
+     "snr_derated": 13.63380122451423,
+     "i_peak": 26.419219006686
+    },
+    {
+     "t180": 1.631302813778439e-05,
+     "snr_derated": 5.849698811415245,
+     "i_peak": 43.0212432364502
+    },
+    {
+     "t180": 2.8454347610834396e-05,
+     "snr_derated": 2.2386870537173387,
+     "i_peak": 43.927981282645014
+    }
+   ],
+   "1.19": [
+    {
+     "t180": 1.7255e-05,
+     "snr_derated": 30.365163286394292,
+     "i_peak": 12.673806202294534
+    },
+    {
+     "t180": 1.7255e-05,
+     "snr_derated": 13.020113700845192,
+     "i_peak": 22.201024375366387
+    },
+    {
+     "t180": 1.9412503483963424e-05,
+     "snr_derated": 5.527549877926633,
+     "i_peak": 36.15230524071446
+    },
+    {
+     "t180": 3.386067365689293e-05,
+     "snr_derated": 2.035211797492224,
+     "i_peak": 36.91426998541598
+    }
+   ]
+  },
+  "as_built": {
+   "as bought": [
+    {
+     "index": 0,
+     "deviation": [
+      {
+       "b0": -0.012333768905525844,
+       "gradient": 0.014337098136480764
+      },
+      {
+       "b0": -0.013130633968722938,
+       "gradient": -0.012225734002721755
+      },
+      {
+       "b0": -0.01301675028738325,
+       "gradient": -0.015003743014266213
+      },
+      {
+       "b0": -0.012797228736419197,
+       "gradient": -0.014688841406228392
+      }
+     ],
+     "snr_derated": {
+      "1": [
+       31.237637862609798,
+       13.5260292550251,
+       5.808549698670991,
+       2.220113484648715
+      ],
+      "0.75": [
+       31.237637862609798,
+       13.5260292550251,
+       5.8520338776734775,
+       2.192336443974331
+      ],
+      "0.55": [
+       31.237637862609798,
+       13.5260292550251,
+       5.757885112620661,
+       2.1072685832864577
+      ]
+     }
+    },
+    {
+     "index": 1,
+     "deviation": [
+      {
+       "b0": -0.010135600186141125,
+       "gradient": 0.10170602526031125
+      },
+      {
+       "b0": -0.01640106720518386,
+       "gradient": 0.03209811123251427
+      },
+      {
+       "b0": -0.01984330975415871,
+       "gradient": 0.004689745666569545
+      },
+      {
+       "b0": -0.021854726543323766,
+       "gradient": -0.008538937131850388
+      }
+     ],
+     "snr_derated": {
+      "1": [
+       30.26808378745214,
+       13.098925114850122,
+       5.656526000857389,
+       2.1750175571433688
+      ],
+      "0.75": [
+       30.26808378745214,
+       13.098925114850122,
+       5.698506701192729,
+       2.148338361004572
+      ],
+      "0.55": [
+       30.26808378745214,
+       13.098925114850122,
+       5.60930617253004,
+       2.06408085808672
+      ]
+     }
+    }
+   ],
+   "sorted, placed by measurement": [
+    {
+     "index": 0,
+     "deviation": [
+      {
+       "b0": -0.012523962977903591,
+       "gradient": -0.04029194828436855
+      },
+      {
+       "b0": -0.010976467553746594,
+       "gradient": -0.022669404293457207
+      },
+      {
+       "b0": -0.010180795476572357,
+       "gradient": -0.015532041230980287
+      },
+      {
+       "b0": -0.00976086743061455,
+       "gradient": -0.012429852174530076
+      }
+     ],
+     "snr_derated": {
+      "1": [
+       31.72621218201488,
+       13.578096446909452,
+       5.825301849788026,
+       2.225886475940983
+      ],
+      "0.75": [
+       31.72621218201488,
+       13.578096446909452,
+       5.868581721709821,
+       2.1982574458342357
+      ],
+      "0.55": [
+       31.72621218201488,
+       13.578096446909452,
+       5.775390202335592,
+       2.113435592466159
+      ]
+     }
+    },
+    {
+     "index": 1,
+     "deviation": [
+      {
+       "b0": -0.02493207666276187,
+       "gradient": -0.02194447554761747
+      },
+      {
+       "b0": -0.025339837329827364,
+       "gradient": -0.01998200757938251
+      },
+      {
+       "b0": -0.025830014839485438,
+       "gradient": -0.021504102249325308
+      },
+      {
+       "b0": -0.026223027800537202,
+       "gradient": -0.02340766950231654
+      }
+     ],
+     "snr_derated": {
+      "1": [
+       30.900081791542956,
+       13.320193667514351,
+       5.714729290119352,
+       2.1891349901682933
+      ],
+      "0.75": [
+       30.900081791542956,
+       13.320193667514351,
+       5.758479330383891,
+       2.159528496389173
+      ],
+      "0.55": [
+       30.900081791542956,
+       13.320193667514351,
+       5.660967631271321,
+       2.074281272940347
+      ]
+     }
+    }
+   ]
+  },
+  "sequence_table_of_the_basis": [
+   {
+    "depth": 0.005,
+    "basis": {
+     "snr": 36.082735315201134,
+     "p_avg": 0.05349570752085333,
+     "i_peak": 14.994126697735313
+    },
+    "S03": {
+     "snr": 35.454645574810066,
+     "p_avg": 0.05746691221945612,
+     "i_peak": 15.081829380730486
+    }
+   },
+   {
+    "depth": 0.01,
+    "basis": {
+     "snr": 15.711668875322745,
+     "p_avg": 0.1491488398820978,
+     "i_peak": 25.90183936535076
+    },
+    "S03": {
+     "snr": 15.227931506984302,
+     "p_avg": 0.16577783286581563,
+     "i_peak": 26.41921900668598
+    }
+   },
+   {
+    "depth": 0.015,
+    "basis": {
+     "snr": 6.9154567941012015,
+     "p_avg": 0.4192151427641058,
+     "i_peak": 43.08359145010355
+    },
+    "S03": {
+     "snr": 6.653278332193315,
+     "p_avg": 0.4744205638503951,
+     "i_peak": 44.138789398659036
+    }
+   },
+   {
+    "depth": 0.02,
+    "basis": {
+     "snr": 2.7546103825517227,
+     "p_avg": 0.7018690143679761,
+     "i_peak": 45.16142695145295
+    },
+    "S03": {
+     "snr": 2.6124508072248744,
+     "p_avg": 0.802695949614282,
+     "i_peak": 46.294149972541035
+    }
+   }
+  ],
+  "simulated_receiver": [
+   {
+    "depth": 0.005,
+    "t_rx": 24.724863157040517,
+    "snr": 44.74200572237516
+   },
+   {
+    "depth": 0.01,
+    "t_rx": 24.604936342743766,
+    "snr": 19.123184374024692
+   },
+   {
+    "depth": 0.015,
+    "t_rx": 24.42176048555991,
+    "snr": 8.190442755036093
+   },
+   {
+    "depth": 0.02,
+    "t_rx": 24.536803109011124,
+    "snr": 3.0991030216240647
+   }
+  ],
+  "solver_checks": {
+   "single_isochromat_max_abs_error": 7.367273021078874e-14,
+   "t2_decay_max_abs_error": 4.996003610813204e-16,
+   "steady_state_mz": [
+    0.999991805165048,
+    0.999991805165048
+   ],
+   "first_echoes_sim": [
+    0.10756624845621329,
+    0.13932777923953538,
+    0.14442421958754312
+   ],
+   "first_echoes_ref": [
+    0.10756571358171028,
+    0.1393271398144477,
+    0.14442360048253458
+   ],
+   "asymptote_sim_over_closed_form": 1.0000218498399125,
+   "asymptote_total_sim": 0.15129714012685896,
+   "asymptote_total_ref": 0.15127704781277457,
+   "asymptote_over_first_echo": 1.4063686538727767,
+   "asymptote_closed_form_over_calculator_table": 1.0052922295492692,
+   "diffusion": {
+    "x": 0.25,
+    "echo1_sim": 0.090877600465398,
+    "echo1_ref": 0.09105049138731118,
+    "echo2_sim": 0.0857592092123926,
+    "echo2_ref": 0.0869281610397155,
+    "echo1_no_diffusion": 0.10756571358171028,
+    "echo2_no_diffusion": 0.1393271398144477,
+    "pathways_echo2": {
+     "+1,+1": {
+      "b_over_x": 21.333333333333332,
+      "amplitude": 2.084345211235402e-06
+     },
+     "+1,+0": {
+      "b_over_x": 4.666666666666667,
+      "amplitude": 3.4268714114823723e-10
+     },
+     "+1,-1": {
+      "b_over_x": 1.3333333333333333,
+      "amplitude": 0.0757906777403051
+     },
+     "-1,+1": {
+      "b_over_x": 3.3333333333333335,
+      "amplitude": 1.6348291450394935e-10
+     },
+     "-1,+0": {
+      "b_over_x": 2.6666666666666665,
+      "amplitude": 0.0635385460845273
+     },
+     "-1,-1": {
+      "b_over_x": 15.333333333333334,
+      "amplitude": 1.713435810106463e-10
+     }
+    },
+    "rate_on_resonance_sim": 55.8793390560843,
+    "rate_on_resonance_closed_form": 55.55555555555555
+   },
+   "map_interpolation_max_error_Hz": 759.5718037327752,
+   "axis": {
+    "f_Hz": [
+     2936538.0742713534,
+     2696517.5359741566,
+     2441290.3274222347,
+     2186008.1117021223
+    ],
+    "gradient_T_per_m": [
+     1.0613166996485563,
+     1.1769532445884192,
+     1.2090518330048317,
+     1.1808685221707749
+    ],
+    "b1_T_per_A": [
+     0.00010802664382208354,
+     6.253475520994187e-05,
+     3.428554353648282e-05,
+     1.9261435121465647e-05
+    ],
+    "gx_T_per_m_per_A": [
+     0.008779885352075627,
+     0.005225672205586324,
+     0.002937900450244606,
+     0.001672692226517648
+    ]
+   },
+   "calculator": [
+    {
+     "depth": 0.005,
+     "tank": 36.07966199442998,
+     "rect": 42.51645532557865,
+     "spins": 60000,
+     "mz": 0.8661620921439184,
+     "p_avg": 0.05349570752085333,
+     "eta_diffusion": 1.7071834704988844,
+     "bin_over_energy": 0.9998666569563689
+    },
+    {
+     "depth": 0.01,
+     "tank": 15.709709797282096,
+     "rect": 19.043523989028014,
+     "spins": 60000,
+     "mz": 0.8661384458054604,
+     "p_avg": 0.1491488398820978,
+     "eta_diffusion": 1.6177223832987435,
+     "bin_over_energy": 0.9998978974352303
+    },
+    {
+     "depth": 0.015,
+     "tank": 6.917477307480183,
+     "rect": 8.323845255589687,
+     "spins": 60000,
+     "mz": 0.8682388715205602,
+     "p_avg": 0.4192151427641058,
+     "eta_diffusion": 1.6372163818848298,
+     "bin_over_energy": 0.9998847002609635
+    },
+    {
+     "depth": 0.02,
+     "tank": 2.7534206999902593,
+     "rect": 3.0259221034402177,
+     "spins": 60000,
+     "mz": 0.8801695891986494,
+     "p_avg": 0.7018690143679761,
+     "eta_diffusion": 1.6852878073344693,
+     "bin_over_energy": 0.9997970874427236
+    }
+   ]
+  },
+  "published_sensor": {
+   "b1_per_ampere_model": 0.00016377268871439708,
+   "b1_per_ampere_from_pulse": 0.00016426040048938932,
+   "coil_q": 13.30345108274441,
+   "current_A": 7.9435508432942,
+   "central_1mm2": {
+    "snr_matched": 0.31987539186770275,
+    "snr_plain_sum": 0.31199132246671574,
+    "snr_first_echo": 0.02935376186920764,
+    "slice_fwhm_m": 0.0004262876333100657
+   },
+   "tube_9mm": {
+    "snr_matched": 17.410291571296806,
+    "snr_plain_sum": 16.975999559707052,
+    "snr_first_echo": 1.5451580921165022,
+    "slice_fwhm_m": 0.0004262876333100657
+   },
+   "variants_central_plain_sum": {
+    "rectangular_pulses": 0.31211750466357435,
+    "no_encoding_period": 0.44875275632855727,
+    "window_100us": 0.3141771423927645
+   },
+   "pulse_length_sweep": {
+    "18 us is 180 degrees (coil model)": {
+     "b1_scale": 1.0,
+     "snr_per_mm2_and_shot": {
+      "13/18": 0.31199132246671574
+     },
+     "best": "13/18",
+     "published_over_best": 1.0
+    },
+    "13 us is 90 degrees": {
+     "b1_scale": 0.6923076923076924,
+     "snr_per_mm2_and_shot": {
+      "13/18": 0.18428559928490953
+     },
+     "best": "13/18",
+     "published_over_best": 1.0
+    }
+   },
+   "snr_per_mm2_and_shot": {
+    "centre": 0.31199132246671574,
+    "tube_mean": 0.2668458512447621,
+    "centre_if_13us_is_90_degrees": 0.18428559928490953
+   },
+   "image_snr_per_scan": {
+    "25 mm field of view (pixel 0.61 mm)": {
+     "centre": 4.755965281504813,
+     "tube_mean": 4.067772122633569,
+     "centre_if_13us_is_90_degrees": 2.8092316964163038
+    },
+    "0.33 mm pixel (field of view 13.5 mm)": {
+     "centre": 1.3868394760868035,
+     "tube_mean": 1.1861623509599488,
+     "centre_if_13us_is_90_degrees": 0.8191719626749941
+    }
+   },
+   "reported_snr_per_scan": 10.0,
+   "reported_if_noise_was_a_magnitude_background": 6.550000000000001,
+   "gradient": {
+    "efficiency_T_per_m_per_A": 0.004630548809120076,
+    "turns_per_solenoid": 34,
+    "pixel_m": 0.0005072097528619945,
+    "field_of_view_m": 0.020795599867341776
+   }
+  },
+  "slice": [
+   {
+    "depth": 0.005,
+    "t180": 1.45e-05,
+    "extent_10_90_m": 0.004599449000378195,
+    "z10": 0.0017959654122261315,
+    "z50": 0.004580243382693762,
+    "z90": 0.006395414412604327,
+    "r50": 0.01105215136288493,
+    "r80": 0.016577294057320672,
+    "r90": 0.018934699861724698,
+    "share_inside_fov": [
+     0.5895078311536863,
+     0.7241930098240619
+    ],
+    "snr_slab_over_window": 4.202648551928822,
+    "fwhm_axis_matched_m": 0.001,
+    "fwhm_axis_echo_peak_m": 0.0014000000000000002,
+    "fwhm_bandwidth_Hz": 45188.18891909439
+   },
+   {
+    "depth": 0.01,
+    "t180": 1.45e-05,
+    "extent_10_90_m": 0.0035627915133356163,
+    "z10": 0.0077412896983347305,
+    "z50": 0.0098221087136432,
+    "z90": 0.011304081211670347,
+    "r50": 0.010219167307843259,
+    "r80": 0.015492844961467214,
+    "r90": 0.01854735462734874,
+    "share_inside_fov": [
+     0.649482144641244,
+     0.7774545203333366
+    ],
+    "snr_slab_over_window": 3.3952329023904078,
+    "fwhm_axis_matched_m": 0.0009000000000000001,
+    "fwhm_axis_echo_peak_m": 0.0012200000000000002,
+    "fwhm_bandwidth_Hz": 45100.53127847007
+   },
+   {
+    "depth": 0.015,
+    "t180": 1.631302813778439e-05,
+    "extent_10_90_m": 0.003237486051947472,
+    "z10": 0.013061791272523358,
+    "z50": 0.014881018493267164,
+    "z90": 0.01629927732447083,
+    "r50": 0.010642937435905445,
+    "r80": 0.016071775867552762,
+    "r90": 0.0192394307223761,
+    "share_inside_fov": [
+     0.6189756142699272,
+     0.7534519530520059
+    ],
+    "snr_slab_over_window": 3.5298910440651925,
+    "fwhm_axis_matched_m": 0.0007800000000000001,
+    "fwhm_axis_echo_peak_m": 0.0010600000000000002,
+    "fwhm_bandwidth_Hz": 40153.135134399876
+   },
+   {
+    "depth": 0.02,
+    "t180": 2.8454347610834396e-05,
+    "extent_10_90_m": 0.003215965867412844,
+    "z10": 0.018095426538694576,
+    "z50": 0.019912736825795196,
+    "z90": 0.02131139240610742,
+    "r50": 0.011618610956652854,
+    "r80": 0.017466392810360637,
+    "r90": 0.020843681234734325,
+    "share_inside_fov": [
+     0.5519320665129142,
+     0.6914782277665348
+    ],
+    "snr_slab_over_window": 4.082391863401159,
+    "fwhm_axis_matched_m": 0.0005200000000000001,
+    "fwhm_axis_echo_peak_m": 0.0007000000000000001,
+    "fwhm_bandwidth_Hz": 26144.770115075076
+   }
+  ],
+  "depth_profile": {
+   "protocol": [
+    {
+     "depth": 0.004,
+     "f0": 2980960.7749012844,
+     "t180": 1.45e-05,
+     "te": 0.00033153901958962143,
+     "n_echo": 194,
+     "tr": 0.4952973011636099,
+     "p_avg": 0.06344322291865677,
+     "i_peak": 13.868530750206423,
+     "window_snr": 47.35937054405271
+    },
+    {
+     "depth": 0.01,
+     "f0": 2696517.5359741566,
+     "t180": 1.45e-05,
+     "te": 0.00034922175561550336,
+     "n_echo": 179,
+     "tr": 0.47570136507447836,
+     "p_avg": 0.21380957273862283,
+     "i_peak": 26.419219006686,
+     "window_snr": 17.39573659058066
+    },
+    {
+     "depth": 0.016,
+     "f0": 2389834.822600114,
+     "t180": 1.8288886127695386e-05,
+     "te": 0.00038564367761202695,
+     "n_echo": 160,
+     "tr": 0.4544491270074513,
+     "p_avg": 0.6437764867358093,
+     "i_peak": 43.19809916558872,
+     "window_snr": 6.160101011729167
+    }
+   ],
+   "phantoms": {
+    "thin fat (2 mm)": {
+     "layers": {
+      "skin": 0.0015,
+      "fat": 0.002
+     },
+     "rows": [
+      {
+       "depth": 0.004,
+       "snr_rt_s": 239.61282309211487,
+       "amplitude": 19.573050862581667,
+       "decay_s": 0.05718716341956105,
+       "share": {
+        "muscle": 0.4379793317786976,
+        "fat": 0.4886653609445208,
+        "skin": 0.07335530727678151,
+        "fluid": 0.0
+       },
+       "share_first_echoes": {
+        "muscle": 0.4961309490385828,
+        "fat": 0.4054498559863661,
+        "skin": 0.09841919497505114,
+        "fluid": 0.0
+       }
+      },
+      {
+       "depth": 0.01,
+       "snr_rt_s": 58.51072635840392,
+       "amplitude": 5.388276708744303,
+       "decay_s": 0.042970652840704296,
+       "share": {
+        "muscle": 0.9970557188396093,
+        "fat": 0.002944281160390791,
+        "skin": 0.0,
+        "fluid": 0.0
+       },
+       "share_first_echoes": {
+        "muscle": 0.9980170816163861,
+        "fat": 0.001982918383613791,
+        "skin": 0.0,
+        "fluid": 0.0
+       }
+      },
+      {
+       "depth": 0.016,
+       "snr_rt_s": 22.07489850498035,
+       "amplitude": 2.120087181089015,
+       "decay_s": 0.04146765666482521,
+       "share": {
+        "muscle": 1.0,
+        "fat": 0.0,
+        "skin": 0.0,
+        "fluid": 0.0
+       },
+       "share_first_echoes": {
+        "muscle": 1.0,
+        "fat": 0.0,
+        "skin": 0.0,
+        "fluid": 0.0
+       }
+      }
+     ]
+    },
+    "fat 5 mm, fluid layer 2 mm at 12 mm": {
+     "layers": {
+      "skin": 0.0015,
+      "fat": 0.005,
+      "fluid": [
+       0.012,
+       0.002
+      ]
+     },
+     "rows": [
+      {
+       "depth": 0.004,
+       "snr_rt_s": 312.7520731641575,
+       "amplitude": 22.11169398773362,
+       "decay_s": 0.08578621679861392,
+       "share": {
+        "muscle": 0.022608743574621958,
+        "fat": 0.9226708834973093,
+        "skin": 0.05472037292806879,
+        "fluid": 0.0
+       },
+       "share_first_echoes": {
+        "muscle": 0.028827362922347215,
+        "fat": 0.8863834118884609,
+        "skin": 0.08478922518919187,
+        "fluid": 0.0
+       }
+      },
+      {
+       "depth": 0.01,
+       "snr_rt_s": 58.643037908947456,
+       "amplitude": 5.305233965046768,
+       "decay_s": 0.04489464328771439,
+       "share": {
+        "muscle": 0.9101149967185992,
+        "fat": 0.06879072517476065,
+        "skin": 0.0,
+        "fluid": 0.021094278106640066
+       },
+       "share_first_echoes": {
+        "muscle": 0.9325858762896675,
+        "fat": 0.049665526200955976,
+        "skin": 0.0,
+        "fluid": 0.01774859750937649
+       }
+      },
+      {
+       "depth": 0.016,
+       "snr_rt_s": 21.29218151374302,
+       "amplitude": 2.0267508519983455,
+       "decay_s": 0.042448389732764734,
+       "share": {
+        "muscle": 0.9583869567996234,
+        "fat": 0.0,
+        "skin": 0.0,
+        "fluid": 0.04161304320037672
+       },
+       "share_first_echoes": {
+        "muscle": 0.96995714788327,
+        "fat": 0.0,
+        "skin": 0.0,
+        "fluid": 0.030042852116729996
+       }
+      }
+     ]
+    },
+    "thick fat (9 mm)": {
+     "layers": {
+      "skin": 0.0015,
+      "fat": 0.009000000000000001
+     },
+     "rows": [
+      {
+       "depth": 0.004,
+       "snr_rt_s": 318.7433650696939,
+       "amplitude": 22.328522791044957,
+       "decay_s": 0.08803026668646155,
+       "share": {
+        "muscle": 5.418903152729025e-05,
+        "fat": 0.9463158019311055,
+        "skin": 0.05363000903736709,
+        "fluid": 0.0
+       },
+       "share_first_echoes": {
+        "muscle": 8.727355069534631e-05,
+        "fat": 0.9160583867809108,
+        "skin": 0.0838543396683939,
+        "fluid": 0.0
+       }
+      },
+      {
+       "depth": 0.01,
+       "snr_rt_s": 89.29439322629163,
+       "amplitude": 6.448090077583534,
+       "decay_s": 0.08338397666202213,
+       "share": {
+        "muscle": 0.1542937692782651,
+        "fat": 0.8457062307217351,
+        "skin": 0.0,
+        "fluid": 0.0
+       },
+       "share_first_echoes": {
+        "muscle": 0.1981947076057582,
+        "fat": 0.8018052923942418,
+        "skin": 0.0,
+        "fluid": 0.0
+       }
+      },
+      {
+       "depth": 0.016,
+       "snr_rt_s": 22.151586089646244,
+       "amplitude": 2.1226770728694637,
+       "decay_s": 0.04169442011613247,
+       "share": {
+        "muscle": 0.9916541231352192,
+        "fat": 0.008345876864780796,
+        "skin": 0.0,
+        "fluid": 0.0
+       },
+       "share_first_echoes": {
+        "muscle": 0.9943228429627476,
+        "fat": 0.005677157037252398,
+        "skin": 0.0,
+        "fluid": 0.0
+       }
+      }
+     ]
+    },
+    "muscle only": {
+     "layers": {
+      "skin": 0.0,
+      "fat": 0.0
+     },
+     "rows": [
+      {
+       "depth": 0.004,
+       "snr_rt_s": 203.35777245096335,
+       "amplitude": 18.536836133056333,
+       "decay_s": 0.04276415585138066,
+       "share": {
+        "muscle": 1.0,
+        "fat": 0.0,
+        "skin": 0.0,
+        "fluid": 0.0
+       },
+       "share_first_echoes": {
+        "muscle": 1.0,
+        "fat": 0.0,
+        "skin": 0.0,
+        "fluid": 0.0
+       }
+      },
+      {
+       "depth": 0.01,
+       "snr_rt_s": 58.44272406999301,
+       "amplitude": 5.386693556690358,
+       "decay_s": 0.04289845089485802,
+       "share": {
+        "muscle": 1.0,
+        "fat": 0.0,
+        "skin": 0.0,
+        "fluid": 0.0
+       },
+       "share_first_echoes": {
+        "muscle": 1.0,
+        "fat": 0.0,
+        "skin": 0.0,
+        "fluid": 0.0
+       }
+      },
+      {
+       "depth": 0.016,
+       "snr_rt_s": 22.07489850498035,
+       "amplitude": 2.120087181089015,
+       "decay_s": 0.04146765666482521,
+       "share": {
+        "muscle": 1.0,
+        "fat": 0.0,
+        "skin": 0.0,
+        "fluid": 0.0
+       },
+       "share_first_echoes": {
+        "muscle": 1.0,
+        "fat": 0.0,
+        "skin": 0.0,
+        "fluid": 0.0
+       }
+      }
+     ]
+    }
+   }
+  },
+  "image": {
+   "stations_m": [
+    0.008,
+    0.01,
+    0.012
+   ],
+   "field_of_view_m": 0.03,
+   "tau_pre_s": 0.00047999999999999996,
+   "inclusion": [
+    0.006,
+    0.01,
+    0.0025
+   ],
+   "phantom": {
+    "skin": 0.0015,
+    "fat": 0.003,
+    "inclusion": [
+     0.006,
+     0.01,
+     0.0025
+    ]
+   },
+   "stations": [
+    {
+     "depth": 0.008,
+     "phase_steps": 24,
+     "pixel_m": 0.00125,
+     "current_A": 4.804211871122894,
+     "noise_per_pixel": 0.20412414523193154,
+     "shots": 96,
+     "time_s": 46.31482893463735,
+     "other_phase_over_cpmg_phase": 0.014879315018467098
+    },
+    {
+     "depth": 0.01,
+     "phase_steps": 24,
+     "pixel_m": 0.00125,
+     "current_A": 5.992618556207804,
+     "noise_per_pixel": 0.20412414523193154,
+     "shots": 96,
+     "time_s": 45.66733104714992,
+     "other_phase_over_cpmg_phase": 0.0174929880759372
+    },
+    {
+     "depth": 0.012,
+     "phase_steps": 24,
+     "pixel_m": 0.00125,
+     "current_A": 7.534054272881565,
+     "noise_per_pixel": 0.20412414523193154,
+     "shots": 96,
+     "time_s": 45.002871504399614,
+     "other_phase_over_cpmg_phase": 0.017877422156471694
+    }
+   ],
+   "centroid_naive": [
+    0.005200896193074556,
+    0.009563105396166496
+   ],
+   "centroid_corrected": [
+    0.008268260575022923,
+    0.011109197448986469
+   ],
+   "inclusion_fwhm_m": [
+    0.0075,
+    0.00275
+   ],
+   "pixel_snr_per_pass": [
+    {
+     "depth": 0.008,
+     "snr": 9.126182230377045,
+     "time_s": 46.31482893463735
+    },
+    {
+     "depth": 0.01,
+     "snr": 6.816797677367105,
+     "time_s": 45.66733104714992
+    },
+    {
+     "depth": 0.012,
+     "snr": 4.852259722879878,
+     "time_s": 45.002871504399614
+    }
+   ],
+   "wrong_map": {
+    "as bought": {
+     "plate": 1,
+     "scale": 0.9837416152140239,
+     "centroid_nominal_scaled_map": [
+      0.008868085032210857,
+      0.011460045005414558
+     ],
+     "centroid_own_map": [
+      0.007032576209305498,
+      0.010517630786763972
+     ],
+     "depth_error_in_fov_at_10mm_max_m": 0.000803006923792068,
+     "depth_error_in_fov_at_10mm_rms_m": 0.0003511976751370936,
+     "gradient_deviation": [
+      0.10170602526031125,
+      0.03209811123251427,
+      0.004689745666569545,
+      -0.008538937131850388
+     ]
+    }
+   },
+   "warp": {
+    "5": {
+     "shift_Hz_x10": 144944.69888734678,
+     "shift_Hz_y10": -42250.775730873924,
+     "depth_warp_x10_m": 0.0032075792890672813,
+     "depth_warp_y10_m": -0.0009349959965538858,
+     "depth_warp_x15_m": 0.007338656231202845
+    },
+    "10": {
+     "shift_Hz_x10": 114904.4555427609,
+     "shift_Hz_y10": -38546.2326892484,
+     "depth_warp_x10_m": 0.0022929665584195064,
+     "depth_warp_y10_m": -0.000769206225224325,
+     "depth_warp_x15_m": 0.005206274557202615
+    },
+    "15": {
+     "shift_Hz_x10": 88178.07435715757,
+     "shift_Hz_y10": -34553.983115796465,
+     "depth_warp_x10_m": 0.001712914764148986,
+     "depth_warp_y10_m": -0.0006712329371070932,
+     "depth_warp_x15_m": 0.003849536528804131
+    },
+    "20": {
+     "shift_Hz_x10": 65866.9362398102,
+     "shift_Hz_y10": -30506.430012777913,
+     "depth_warp_x10_m": 0.0013100442916096741,
+     "depth_warp_y10_m": -0.000606750165972877,
+     "depth_warp_x15_m": 0.0029155798169232822
+    }
+   },
+   "encoding_gradient": [
+    {
+     "depth": 0.005,
+     "from_total_field": 0.008779853180956865,
+     "projection_map": 0.008779885352075627,
+     "bx_only": -0.009224300761279513,
+     "bz_on_axis_T_per_A": -2.9004591265244524e-05,
+     "b0_tilt_per_m": -15.390239699383441
+    },
+    {
+     "depth": 0.01,
+     "from_total_field": 0.0052256651427301515,
+     "projection_map": 0.005225672205586324,
+     "bx_only": -0.005193446785771243,
+     "bz_on_axis_T_per_A": 1.765041288612702e-06,
+     "b0_tilt_per_m": -18.585097332112394
+    },
+    {
+     "depth": 0.015,
+     "from_total_field": 0.0029378996246817723,
+     "projection_map": 0.002937900450244606,
+     "bx_only": -0.0026065270122988186,
+     "bz_on_axis_T_per_A": 1.574112817768235e-05,
+     "b0_tilt_per_m": -21.08785395995591
+    },
+    {
+     "depth": 0.02,
+     "from_total_field": 0.0016726922462823035,
+     "projection_map": 0.001672692226517648,
+     "bx_only": -0.001204117324002114,
+     "bz_on_axis_T_per_A": 2.038639334685698e-05,
+     "b0_tilt_per_m": -23.001504728368406
+    }
+   ]
+  },
+  "parts": {
+   "checks": {
+    "runtime_s": 41.3,
+    "machine": "local",
+    "threads": 2
+   },
+   "sensor": {
+    "runtime_s": 7.6,
+    "machine": "local",
+    "threads": 2
+   },
+   "snr": {
+    "runtime_s": 238.6,
+    "machine": "local",
+    "threads": 2
+   },
+   "slice": {
+    "runtime_s": 38.0,
+    "machine": "local",
+    "threads": 2
+   },
+   "profile": {
+    "runtime_s": 23.0,
+    "machine": "local",
+    "threads": 2
+   },
+   "image": {
+    "runtime_s": 50.1,
+    "machine": "local",
+    "threads": 2
+   }
+  }
+ },
+ "figures": [],
+ "notes": [
+  "Nothing was built or measured. Evidence class of every number: model (this script), except the inputs listed with their sources.",
+  "Parts and where they ran: checks 41 s on local with 2 threads; sensor 8 s on local with 2 threads; snr 239 s on local with 2 threads; slice 38 s on local with 2 threads; profile 23 s on local with 2 threads; image 50 s on local with 2 threads",
+  "Left out: B1 and B0 are static maps (no eddy currents during the train: S05 finds them gone 100 us after a gradient edge); diffusion changes the phase between pulses but not the offset during a pulse; the y direction of the cross-section is not encoded; receiver noise is the 75 K budget of the basis unless a row says otherwise; interference and front-end loss enter as the derating factor of the basis only."
+ ],
+ "status": "solver not validated",
+ "basis_sha256": "537b3af19fe9f132fa8f5f7cf0e7946ca3c20aeb97ce30dce4d09e4a83a5482e",
+ "versions": {
+  "python": "3.13.17",
+  "numpy": "2.4.3",
+  "scipy": "1.17.1",
+  "nv_maser": "2.0.0.dev0"
+ },
+ "machine": "local",
+ "runtime_s": 399.5,
+ "command": "python studies/validation/S02_virtual_scan/run.py --quick"
+}
