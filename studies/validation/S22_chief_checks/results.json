@@ -16,7 +16,7 @@
    "source": "studies/design_basis/_chief/c1_baseline_head/"
   },
   "caches of the chief scripts": {
-   "value": "present before the run and used: ['studies/design_basis/imaging/out/cpmg_table_r0.50.npz']",
+   "value": "none before the run; written by the run and removed after it: ['imaging/out/cpmg_table_r0.50.npz']",
    "source": "folders named out/ under studies/design_basis/ (not committed)"
   },
   "cassette": {
@@ -35,21 +35,22 @@
  },
  "input_hashes": {
   "docs/adr/ADR-035-design-basis-rebaseline.md": "fcd5ab83959bfb1dd29d55739c0dbb669397a780217f11d5e908127182c8ad77",
-  "docs/design-basis/DESIGN_BASIS.md": "a99950d9664272ea273efd227128687681ac13b29069165d832f4dc34da19c9e",
+  "docs/design-basis/DESIGN_BASIS.md": "edcbba8a6247899908212db57001280899a403355d8dce8fc47148eac7c4265e",
   "src/nv_maser/basis/design_basis.yaml": "288b817fcc579c3d9979b1543ba9138dc4de7fd2c3c3aa8344803678d3fc24e5",
   "studies/design_basis/_chief/basis_data.py": "b881122e6d5b61dca921e09ea7f453afe6fcc65089a5ac766e0e6e73547f44ad",
   "studies/design_basis/_chief/basis_src.py": "ec49431549228f231697eaa3b92e4b9e176c044518b321981f8dca0e053cf337",
   "studies/design_basis/_chief/basis_units.py": "e499c1fcf7644c6d57b8099e141a151ce86acb7091b5dff3323ed08c2edc9594",
-  "studies/design_basis/_chief/build_basis.py": "f83f5d15602aa22243873f00f60c1020100814eb1a6ec5ae90239dc1ea2d7bb6",
+  "studies/design_basis/_chief/build_basis.py": "23ecb93c40c44ebbbdb5d62561e66c48c60185ac2956afc1777e3f17abae3eee",
   "studies/design_basis/_chief/c1_baseline_head/c1lib.py": "81f22f749debfea5ef2487d1c77396d4c95a782281fc191d969a8cea020bd222",
   "studies/design_basis/_chief/c1_baseline_head/results.json": "0a6449a80e5839951a1241d9c559377269d813ddb9b525f70468d87454df6a44",
   "studies/design_basis/_chief/c1_baseline_head/run.py": "31e366cdab531d9393687d0fdafe7a969a9783a6d2194b6def4c75ad9a4a3c24",
   "studies/design_basis/_chief/c2_maser_planning/results.json": "a8315a35cdd15a982d3602073dfdbe4f0587806d8e45b03507eb11b67903d137",
   "studies/design_basis/_chief/c2_maser_planning/run.py": "9a7414a7eb6f0c594ba6e66c3f3b9f10675f7a7593edc5201055a853612d0374",
-  "studies/design_basis/_chief/c3_consistency/results.json": "bd780d217acf76a541ff3ed5ea862a2556693deccc0ed715226dd1e9dc61f780",
-  "studies/design_basis/_chief/c3_consistency/run.py": "8429487c02dd0aa99951f473c00322be6c2017fc140fe56d5588332d9b515fb4",
+  "studies/design_basis/_chief/c3_consistency/results.json": "9510dae4e0fa07545e016dabbedc1af0dcb05796641af3e1ce99694e9ad54d4e",
+  "studies/design_basis/_chief/c3_consistency/run.py": "b28e62181b7049b1602b0eb4469c29d4f0ca22f6331877494b9b6ba1f05a2110",
   "studies/design_basis/_chief/inputs.py": "5919d00f7b0cd59b0559ecef0b1cb92c4c40db6e556283c1319e9fd65c6795bc",
-  "studies/design_basis/_chief/reissue_data.py": "7ab9fc0ef23b00c0536531c9f439384adf27414063b3eabdc35b4018e483c40e",
+  "studies/design_basis/_chief/pins.py": "ebbe4b8543f130807d9ce3d80870444fc0edbcd4b93699a7779d7e0bc66a6b1e",
+  "studies/design_basis/_chief/reissue_data.py": "5556efa1b40bfeda901f0c9d12fcf7b22f68d8018c09979ca1aaefcd44577d79",
   "studies/design_basis/gain_medium/nvgm/__init__.py": "ce17b3eca320a0918de95db153020875a90c95b461c827c99a584c6a7ebe19c3",
   "studies/design_basis/gain_medium/nvgm/constants.py": "a1e0fa260dc711b9addee5ac5a36c05e284e680767e3235e87f64a54f673ecc5",
   "studies/design_basis/gain_medium/nvgm/levels.py": "02f100c6de2729d0c1a24db45defc7d1487c9dc37238d9475ceb23398db7b4a7",
@@ -855,7 +856,7 @@
    "passed": true
   },
   {
-   "name": "c3: consistency checks that fail, of 174",
+   "name": "c3: consistency checks that fail, of 190",
    "reference": "document, YAML and decision record agree",
    "value": 0,
    "expected": 0,
@@ -1272,7 +1273,7 @@
   },
   {
    "id": "REQ-SYS-009",
-   "quantity": "consistency checks of c3 that fail, of 174",
+   "quantity": "consistency checks of c3 that fail, of 190",
    "value": 0,
    "unit": "count",
    "limit": 0,
@@ -1343,9 +1344,9 @@
  "change_requests": [],
  "outputs": {
   "run_time_s": {
-   "c1": 231.0,
-   "c2": 2.2,
-   "c3": 1.5
+   "c1": 205.5,
+   "c2": 1.5,
+   "c3": 1.1
   },
   "exit_codes": {
    "c1": 0,
@@ -1353,7 +1354,7 @@
    "c3": 0
   },
   "c3_failed_checks": [],
-  "c3_checks_run": 174,
+  "c3_checks_run": 190,
   "c3_values_by_source": {
    "c1": 80,
    "c2": 20,
@@ -1394,6 +1395,6 @@
   "yaml": "6.0.3"
  },
  "machine": "local",
- "runtime_s": 234.9,
+ "runtime_s": 208.3,
  "command": "python studies/validation/S22_chief_checks/run.py"
 }
