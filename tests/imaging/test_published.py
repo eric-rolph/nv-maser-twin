@@ -114,7 +114,8 @@ def test_greer_slice_thickness_is_near_the_reported_one() -> None:
 @pin("imaging.greer2019.snr_per_scan_fov_25mm", requirement=TWIN, rel=0.03, reads=[S01],
      expected=[MEMO["predicted_image_snr_per_scan"]["fov_25.0mm"], 7.113, 5.128],
      source=f"{S01} (V8) for the reading of the memo, 8.5; for the listed pulses and for 13 us as 90 degrees "
-            "the recomputation of the review of this package; the paper reports 'about 10'")
+            "the values of this calculator when the readings were added, 7.1 and 5.1 (they hold the model "
+            "still, they are not references); the paper reports 'about 10'")
 def test_greer_image_snr_per_scan_for_the_larger_field_of_view():
     return [row["image_snr_per_scan_fov_25mm"] for row in greer()["readings"].values()]
 

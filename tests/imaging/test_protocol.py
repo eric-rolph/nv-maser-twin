@@ -6,7 +6,8 @@ import math
 import numpy as np
 import pytest
 
-from nv_maser.imaging import coil_network, head
+from nv_maser import basis
+from nv_maser.imaging import _inputs, coil_network, head, tissue
 from nv_maser.imaging.calculator import Limits, make_grid
 from nv_maser.imaging.protocol import sequence_optimum
 
@@ -74,6 +75,87 @@ def test_the_dead_time_follows_q_and_damping_shortens_it() -> None:
     assert damped["t_dead"] == pytest.approx(Limits().t_fix + Limits().n_tau * 2 * passive["Q"] / 4 / w0)
     assert damped["te"] < passive["te"] and damped["snr_rt_s"] > passive["snr_rt_s"]
     assert passive["te"] >= passive["t180"] + 2 * passive["t_dead"]
+
+
+def test_interleaved_slices_are_spaced_by_the_pitch_of_the_panel() -> None:
+    """With power and slices to spare, a window holds as many slices as fit at 1.3 slice widths."""
+    limits = Limits(n_slices_max=50, p_avg=1e6)
+    assert limits.slice_pitch == _inputs.SLICE_PITCH_OVER_FWHM == 1.3
+    thickness = 6e-3  # a slab thicker than the window of the basis, so that several slices fit
+    found = sequence_optimum(
+        probe(), DEPTH, lim=limits, t180_list=PULSES, full_output=True, window=(thickness / 2, 7.5e-3)
+    )
+
+    for pulse in PULSES:
+        rows = [row for row in found["rows"] if row["t180"] == pulse]
+        width = rows[0]["slice_fwhm"]
+        fit = int(thickness / (1.3 * width))
+        assert fit >= 2, "premise: more than one slice fits the window"
+        assert max(row["n_slices"] for row in rows) == fit
+    assert sequence_optimum(probe(), DEPTH, lim=Limits(p_avg=1e6), t180_list=PULSES)["n_slices"] == 1
+
+
+def test_the_reported_train_decay_follows_the_method_of_the_chief_check() -> None:
+    """First issue: the protocol's own weight and the factor of the SNR sum; re-issue: 1.56 for muscle,
+    1.48 for free fluid and a weight of 0.15 on 1/T1, each tissue with its own factor."""
+    built = probe()
+    window = (basis.value("perf_window_thickness_m") / 2, basis.value("perf_window_diameter_m") / 2)
+    first, later = (
+        head.operating_point(built, DEPTH, Limits(), window=window, method=method, fine=False, tank=False)
+        for method in (head.FIRST_ISSUE, head.REISSUE)
+    )
+    grad, te, b0 = first["gradient_T_per_m"], first["echo_spacing_s"], first["b0_T"]
+    assert (later["echo_spacing_s"], later["b0_T"]) == (te, b0), "the method changes the report, not the protocol"
+    assert head.REISSUE.train_decay == (
+        _inputs.TRAIN_DIFFUSION_FACTOR_MUSCLE, _inputs.TRAIN_DIFFUSION_FACTOR_FLUID, _inputs.TRAIN_MIXING_WEIGHT,
+    ) == (1.56, 1.48, 0.15)
+
+    assert later["train_decay_muscle_s"] == pytest.approx(
+        tissue.train_decay_s("muscle", grad, te, b0, 0.15, 1.56), rel=1e-12, abs=0
+    )
+    assert later["train_decay_fluid_s"] == pytest.approx(
+        tissue.train_decay_s("free_fluid", grad, te, b0, 0.15, 1.48), rel=1e-12, abs=0
+    )
+    assert later["fluid_over_muscle"] == pytest.approx(
+        later["train_decay_fluid_s"] / later["train_decay_muscle_s"], rel=1e-12, abs=0
+    )
+    # swapping the two factors would move the fluid by more than 1 %
+    swapped = tissue.train_decay_s("free_fluid", grad, te, b0, 0.15, 1.56)
+    assert abs(swapped / later["train_decay_fluid_s"] - 1) > 0.01
+    assert first["train_decay_muscle_s"] != later["train_decay_muscle_s"]
+    assert later["train_decay_fluid_s"] < tissue.FREE_FLUID["t2"], "diffusion shortens the train of a free fluid"
+
+
+@pytest.mark.slow
+def test_the_snr_moves_by_less_than_three_per_cent_on_a_finer_grid() -> None:
+    """The integration grid of the window is not converged, and by how much is known.
+
+    Protocol fixed at the operating point of each station; the cells of the
+    window go from 1.0 mm x 0.125 mm (the calculator's) to a quarter of that.
+    Found for the first issue of the basis: -0.1, +0.8, +1.6 and +2.3 % at 5,
+    10, 15 and 20 mm. The chief check c1 shares the grid, so the 1 % of
+    REQ-TWN-005 does not see this; it is stated in the docstring of
+    nv_maser.imaging.protocol and reported to the steward of the basis.
+    """
+    built = ref.cassettes()[ref.first_build()]
+    half_thickness, radius = built.window
+    changes = []
+    for point in ref.operating_points(ref.first_build()):
+        depth, t180, acquisition = point["depth_m"], point["pulse_180_s"], point["acquisition_s"]
+        energy = []
+        for cell in (1.0, 0.25):
+            dz = cell * 0.125e-3
+            grid = make_grid(depth, half_xy=radius + 0.5e-3, dxy=cell * 1.0e-3, zspan=half_thickness + dz, dz=dz)
+            echo = built.probe().echo(built.probe().fields(depth, grid), grid, depth, t180, built.limits, built.window)
+            t, power = echo["t"], np.abs(echo["s"]) ** 2
+            dt = t[1] - t[0]
+            mid, half = len(t) // 2, int(round(0.5 * acquisition / dt))
+            energy.append(float(power[mid - half : mid + half + 1].sum() * dt))
+        changes.append(math.sqrt(energy[1] / energy[0]) - 1)
+
+    assert all(-0.01 < change < 0.03 for change in changes), changes
+    assert max(abs(change) for change in changes) > 0.005, "premise: the grid is not converged to 0.5 %"
+    assert changes[3] > changes[0], "the error grows with depth, where the slice is thinnest in cells"
 
 
 def test_a_pulse_shorter_than_the_coil_can_follow_is_not_tried() -> None:

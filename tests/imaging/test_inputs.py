@@ -142,6 +142,49 @@ def test_the_coil_circuit_and_the_tissue_take_their_inputs_from_the_one_module()
     assert without["Q"] / with_them["Q"] == pytest.approx(1 / (1 - share), rel=1e-9, abs=0)
 
 
+def test_the_rows_of_section_8_1_are_named_after_the_numbers_they_use() -> None:
+    """22 K and 60 W are typed once; the names of the rows and of the c1 results carry the same numbers."""
+    variants = head.Head.from_basis().variants()
+
+    assert variants[f"receiver_{_inputs.TABLE_RECEIVER_K:.0f}K"] == dict(t_pre=_inputs.TABLE_RECEIVER_K)
+    assert variants[f"peak_power_{_inputs.TABLE_PEAK_POWER_W:.0f}W"] == dict(p_peak=_inputs.TABLE_PEAK_POWER_W)
+    assert (_inputs.TABLE_RECEIVER_K, _inputs.TABLE_PEAK_POWER_W) == (22.0, 60.0)
+    stored = ref.c1_cassette(ref.first_build())
+    assert f"B_one_frequency_passive_jfet_{_inputs.TABLE_RECEIVER_K:.0f}K_snr_rt_s" in stored
+    text = (ref.REPO / "docs/design-basis/DESIGN_BASIS.md").read_text(encoding="utf-8")
+    assert "22 K" in text and "60 W" in text
+    bring_up = basis.value("rf_peak_power_bring_up_W") * 10 ** (-_inputs.BRING_UP_LOSS_TO_COIL_DB / 10)
+    assert variants["bring_up_amplifier"] == dict(p_peak=pytest.approx(bring_up, rel=1e-12, abs=0))
+    assert 0.97 * basis.value("rf_peak_power_bring_up_W") < bring_up < basis.value("rf_peak_power_bring_up_W")
+
+
+def test_the_tissue_table_is_the_one_the_panel_computed_with() -> None:
+    """No key of the basis holds the tissues; the table is tied to the calculator of the imaging panel.
+
+    Proton density, T1 law, T2, diffusion coefficient and conductivity of every
+    tissue are compared with the table in the panel's library, read as text.
+    """
+    source = (ref.REPO / ref.PANEL / "sslib.py").read_text(encoding="utf-8")
+    tree = ast.parse(source)
+    table = next(
+        node.value for node in tree.body
+        if isinstance(node, ast.Assign) and any(getattr(t, "id", "") == "TISSUES" for t in node.targets)
+    )
+    assert isinstance(table, ast.Dict)
+    panel = {
+        ast.literal_eval(name): {kw.arg: ast.literal_eval(kw.value) for kw in call.keywords}
+        for name, call in zip(table.keys, table.values)
+        if name is not None and isinstance(call, ast.Call)
+    }
+
+    assert len(panel) == 6 and panel == tissue.TISSUES
+    assert tissue.TISSUES["skin"]["pd"] == 0.65 and tissue.TISSUES["muscle"]["pd"] == 0.80
+    assert tissue.FREE_FLUID == dict(pd=1.0, t2=0.5, d=2.7e-9, t1=1.5)
+    assert "FREE_FLUID = dict(pd=1.0, t2=0.5, d=2.7e-9, t1=1.5)" in " ".join(
+        (ref.REPO / "studies/design_basis/_chief/c1_baseline_head/run.py").read_text(encoding="utf-8").split()
+    ) or "free_fluid" in (ref.REPO / ref.PANEL / "s05_capability/run.py").read_text(encoding="utf-8")
+
+
 def test_no_other_module_of_the_package_types_a_design_number_of_the_head() -> None:
     """The dimensions of plate, coil and stack appear in the code only through their keys."""
     design_numbers = {

@@ -61,7 +61,12 @@ def tissue_t1(name: str, b0: float) -> float:
 
 
 def train_decay_s(
-    tissue: str, grad: float, te: float, b0: float, nz2: float, eta: float = 1.3
+    tissue: str,
+    grad: float,
+    te: float,
+    b0: float,
+    nz2: float,
+    eta: float = _inputs.DIFFUSION_FACTOR_SNR,
 ) -> float:
     """Decay time of the echo train, s.
 

@@ -289,6 +289,39 @@ def test_the_sar_factor_is_bounded_by_the_point_maximum() -> None:
     assert coil.sar_10g_factor(step=1e-3) == (averaged, peak), "the cached value is returned"
 
 
+def test_the_sar_factor_averages_over_a_cube_of_ten_grams() -> None:
+    """10 g of tissue at 1050 kg/m3 is a cube of 21.2 mm; a cube of 1 g (9.8 mm) averages far less away.
+
+    The largest mean of |A|^2 over such a cube is found here by moving a cube
+    of 21 cells of 1 mm through the same points; with 10 cells (1 g) the
+    result is more than twice as large.
+    """
+    coil = spiral_coil(0.009, 0.018, 5, -0.0012, ("solid", 1e-3), shield_z=-0.0057)
+    step = 1e-3
+    averaged, peak = coil.sar_10g_factor(step=step)
+    side = (0.010 / 1050.0) ** (1 / 3)
+    assert side == pytest.approx(21.2e-3, abs=0.05e-3)
+    across = np.arange(-(0.018 + 0.012) + step / 2, 0.018 + 0.012, step)
+    deep = (np.arange(30) + 0.5) * step
+    gx, gy, gz = np.meshgrid(across, across, deep, indexing="ij")
+    a2 = np.sum(coil.a_vec(np.stack([gx.ravel(), gy.ravel(), gz.ravel()], 1)) ** 2, axis=1).reshape(gx.shape)
+    assert a2.max() == pytest.approx(peak, rel=1e-12, abs=0)
+
+    def largest_mean(cells: int) -> float:
+        padded = np.pad(a2, cells)  # nothing outside the points: the tissue ends there, as in the model
+        total = np.cumsum(np.cumsum(np.cumsum(padded, 0), 1), 2)
+        total = np.pad(total, ((1, 0), (1, 0), (1, 0)))
+        n = cells
+        box = (
+            total[n:, n:, n:] - total[:-n, n:, n:] - total[n:, :-n, n:] - total[n:, n:, :-n]
+            + total[:-n, :-n, n:] + total[:-n, n:, :-n] + total[n:, :-n, :-n] - total[:-n, :-n, :-n]
+        )
+        return float(box.max()) / n**3
+
+    assert averaged == pytest.approx(largest_mean(round(side / step)), rel=1e-9, abs=0)
+    assert largest_mean(10) > 2 * averaged
+
+
 # ── CPMG response ─────────────────────────────────────────────────────────────
 
 

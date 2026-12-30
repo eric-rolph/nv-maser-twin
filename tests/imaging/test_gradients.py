@@ -36,21 +36,27 @@ def test_the_efficiency_of_the_gy_layer_is_the_one_of_the_basis():
     return board().efficiency("gy", DEPTHS)
 
 
-def test_the_efficiency_meets_the_minimum_of_the_basis() -> None:
-    """The requirement is a minimum; the model value must not lie below what the basis prints for it.
+def test_the_efficiency_against_the_minimum_the_basis_prints() -> None:
+    """A basis with a model key of its own has a true minimum, and the model meets it without allowance.
 
-    The first issue rounded the model value to two digits and called it the
-    minimum, so that the model may lie up to half a unit of the second digit
-    below it; a later issue sets the minimum below the model by its tolerance.
+    The first issue has no model key: it printed the model value, rounded to
+    two digits, as the minimum. The model then lies below its own "minimum"
+    wherever the rounding went up (Gx at 10 mm by 0.13 %, Gy at 15 mm by
+    0.26 %): REQ-GRD-001 and REQ-GRD-002 are not met by that margin, and all
+    that can be asked is that the model is the printed number within half a
+    unit of its second digit (under 1 %).
     """
     built = board()
-    for layer, requirement, key in (
-        ("gx", "REQ-GRD-001", "grad_x_efficiency_min_T_per_m_per_A"),
-        ("gy", "REQ-GRD-002", "grad_y_efficiency_min_T_per_m_per_A"),
-    ):
-        minimum = basis.requirement(requirement).limit(key)
+    for layer, requirement in (("gx", "REQ-GRD-001"), ("gy", "REQ-GRD-002")):
+        minimum = basis.requirement(requirement).limit(f"grad_{layer[1]}_efficiency_min_T_per_m_per_A")
         model = built.efficiency(layer, DEPTHS)
-        assert all(m >= 0.99 * least for m, least in zip(model, minimum)), (layer, model, minimum)
+        if _inputs.has(f"grad_{layer[1]}_efficiency_model_T_per_m_per_A"):
+            assert all(m >= least for m, least in zip(model, minimum)), (layer, model, minimum)
+        else:
+            assert efficiency_key(layer).endswith("_min_T_per_m_per_A"), "the pin reads the same printed value"
+            assert model == pytest.approx(minimum, rel=TOLERANCE, abs=0), (layer, model, minimum)
+            short = [1 - m / least for m, least in zip(model, minimum) if m < least]
+            assert short and max(short) < 0.005, "below the printed minimum at a station, by rounding only"
 
 
 def test_the_planes_and_turns_of_the_board_come_from_the_basis() -> None:
