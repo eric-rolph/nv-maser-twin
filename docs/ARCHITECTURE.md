@@ -172,7 +172,7 @@ benchmarks/
 docs/adr/                   Architecture Decision Records (ADR-001 – ADR-034)
 config/default.yaml         Lists the default parameters (YAML)
 experiments/                SQLite runs.db — training history
-tests/                      Test suite (some tests need CUDA or MRzeroCore)
+tests/                      Test suite (one test needs CUDA)
 checkpoints/                Saved model weights + optional model.onnx (git-ignored)
 ```
 
@@ -238,6 +238,11 @@ sequenceDiagram
 ```
 
 ## Physics Module Map
+
+> The imaging modules named in this map and in the tree above (`planar_gradient`, `depth_profile`,
+> `artifact_characterizer`, `snr_calculator`, `surface_coil`, the five adapters and the validators
+> of phases 4, 6 and 9, with the single-sided magnet and depth profiling) were removed in wave 2 of
+> the rebuild. Their successor is the package `nv_maser.imaging`; see `changelog.d/twin-imaging-core.md`.
 
 | Domain | Modules | Key Outputs |
 |--------|---------|-------------|
