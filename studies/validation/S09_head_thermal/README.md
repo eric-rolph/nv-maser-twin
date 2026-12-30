@@ -9,7 +9,7 @@ Everything here is a model. Nothing has been built or measured.
 
 ```text
 python studies/validation/S09_head_thermal/run.py            43 min on one thread, 1.4 GB
-python studies/validation/S09_head_thermal/run.py --quick    coarse grid, fewer cases, 30 s
+python studies/validation/S09_head_thermal/run.py --quick    coarse grid, fewer cases, 30 to 50 s
 python studies/validation/S09_head_thermal/run.py --grid 0.5 every case on a coarser grid (0.75 is the study grid)
 ```
 

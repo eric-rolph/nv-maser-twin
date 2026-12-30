@@ -7,8 +7,8 @@ hardware and the reference channels remove. Requirements REQ-EMI-001 to -006, ri
 Everything here is a model. Nothing has been built or measured.
 
 ```text
-python studies/validation/S07_interference/run.py            about 25 s, 2 threads, 0.3 GB
-python studies/validation/S07_interference/run.py --quick    coarser meshes, fewer shots, about 10 s
+python studies/validation/S07_interference/run.py            25 to 40 s, 2 threads, 0.3 GB
+python studies/validation/S07_interference/run.py --quick    coarser meshes, fewer shots, 10 to 20 s
 ```
 
 Files: `emlib.py` (panel method, finite volumes in r and z, loop inductances), `run.py`,
