@@ -7,7 +7,7 @@ This document is the design that the panel's evidence supports. It replaces the 
 | File | Content |
 |---|---|
 | `docs/design-basis/DESIGN_BASIS.md` | this document |
-| `docs/design-basis/design_basis.yaml` | the same 556 parameters and 185 requirements, machine readable; the single source of numbers for the twin configuration and the hardware generators |
+| `docs/design-basis/design_basis.yaml` | the same 563 parameters and 185 requirements, machine readable; the single source of numbers for the twin configuration and the hardware generators |
 | `docs/adr/ADR-035-design-basis-rebaseline.md` | decision record: what was re-baselined, alternatives, consequences |
 | `docs/adr/ADR-037-design-basis-reissue.md` | decision record of this re-issue |
 | `docs/design-basis/research/*.md` | six panel memos, three reports that verified them, and four reports that verified the first issue of this basis (the evidence) |
@@ -39,7 +39,7 @@ Rule used to merge the panel's work: a claim refuted by a verifier is replaced b
 
 ### 2.1 Head and base unit (the imaging instrument)
 
-All figures: first build, cassette of 8 cubes along the field, one RF frequency per depth station, passive ring-down, 100 W peak and 1.0 W average RF power at the coil from a matched transmitter, pulses rounded by the tuned coil, preamplifier taken at 75 K, derated by 0.784 for residual interference (0.80) and front-end loss (0.98) (M, c1 with the imaging panel's calculator and its tank-shape model, coil losses and B1 as corrected by VBS S1, acquisition window of REQ-SEQ-011; the chain is confirmed like for like by VI and VBS, its absolute calibration is risk R1).
+All figures: first build, cassette of 8 cubes along the field, one RF frequency per depth station, passive ring-down, 100 W peak RF power at the coil from a matched transmitter and 99 % of the 1.0 W limit of its average, pulses rounded by the tuned coil, preamplifier taken at 75 K, derated by 0.784 for residual interference (0.80) and front-end loss (0.98) (M, c1 with the imaging panel's calculator and its tank-shape model, coil losses and B1 as corrected by VBS S1, acquisition window of REQ-SEQ-011; the chain is confirmed like for like by VI and VBS, its absolute calibration is risk R1).
 
 | | 5 mm | 10 mm | 15 mm | 20 mm |
 |---|---|---|---|---|
@@ -52,9 +52,9 @@ All figures: first build, cassette of 8 cubes along the field, one RF frequency 
 - A depth profile with SNR 20 at eight stations from 4 to 18 mm takes about 84 s of acquisition, from 4 to 12 mm about 9.9 s (E, interpolation in c1). The first build has four capacitor cards and changes stations by exchanging a card, so a profile is a sequence of separate measurements: the four card stations take 110 s of acquisition (VBD 25).
 - Depth is known from the frequency. One slice is 1.32 / 1.17 / 0.95 / 0.65 mm thick on the axis at the four stations and, because the surfaces of constant field are curved, spans 3.5 mm of depth (10 to 90 % of the signal) at 10 mm without lateral encoding. The cross-section mode removes the curvature with the measured field map.
 - Fat is always separable (decay about 99 ms, no diffusion loss). Fluid against muscle is separable at every station because gradient times echo spacing is 0.41 to 0.56 mT s/m, below the limit of 0.76.
-- With coil damping (build 2) the SNR per root second before derating rises from 36.9 / 16.1 / 6.76 / 2.66 to 64.5 / 28.5 / 11.5 / 4.02 and the fluid-to-muscle ratio to 8.2 to 9.9 (M, c1).
+- With coil damping (build 2) the SNR per root second before derating rises from 36.9 / 16.1 / 6.76 / 2.67 to 64.5 / 28.5 / 11.5 / 4.02 and the fluid-to-muscle ratio to 8.2 to 9.9 (M, c1).
 - With the one verified RF amplifier (30 W) instead of 100 W the SNR is lower by 0 / 6 / 22 / 29 % at the four stations (M, c1).
-- The deepest station runs at the 1.0 W hardware limit of the average RF power. In a session that may last longer than 60 min it runs at the long-session limit of 0.6 W and takes 96 s to SNR 20 (14 s at 15 mm) (M, c1; VBB K7).
+- The deepest station is set by the 1.0 W hardware limit of the average RF power: it plans 99 % of it, so that the excitation pulse is inside the limit; the tolerance of the power trip is not in that share (REQ-RFC-011). In a session that may last longer than 60 min it runs at the long-session limit of 0.6 W and takes 96 s to SNR 20 (14 s at 15 mm) (M, c1; VBB K7).
 - The head must rest on the subject, in its contact frame: tissue may move at most 2 mm/s along depth during an echo train (M, VI v03).
 
 Claims that stand: depth profile to 15 mm in seconds per station and to 20 mm in minutes; layer thickness and type for fat, muscle and free fluid; a cross-section of 3 mm by one station by 15 mm in about 1 min to 11 mm and about 4 min to 15 mm (E); relaxation and diffusion-weighted contrast per depth station; burn depth within 5 mm is plausible (IMG 4.9).
@@ -136,7 +136,7 @@ Stack of the head from the skin to the magnet face (REQ-PLT-004; VBB K4):
 | RF shield | continuous copper foil behind the coil | 35 um or thicker, 4.5 mm behind the wire centre | VI-005 |
 | Electrostatic screen | slotted copper comb on flex between coil and cover, one ground point | slots 0.2 mm or narrower at a pitch of 2 mm or less; Q loss 5 % or less | SYS D2; VBB K15 |
 | Former | filled epoxy cast around the coil (alumina disc as the better option); the front is solid from cover to foil over the whole face | 44 mm x 5 mm, 2 W/m/K or more | SYS D3; VBB K3 |
-| Tuning and match | balanced match; first build: fixed non-magnetic capacitors on a plug-in card per depth station, cut to the measured coil and plate | 5.71 to 10.32 nF across the coil and two series capacitors of 599 to 1043 pF each for the model coil; 600 V rating; resonance within +-5 kHz of the station frequency in the transmit and in the receive state | SYS D5; VBB K8; VBS S5; M c1 |
+| Tuning and match | balanced match; first build: fixed non-magnetic capacitors on a plug-in card per depth station, cut to the measured coil and plate | 5.71 to 10.32 nF across the coil and two series capacitors of 599 to 1043 pF each for the model coil; 600 V rating; resonance within +-5 kHz of the station frequency in the transmit state and within +-11 kHz in the receive state, series capacitors grounded | SYS D5; VBB K8; VBS S5; M c1 |
 | Transmit/receive switch | passive (crossed diodes), 0.15 dB or less ahead of the first transistor; it grounds the series capacitors during reception | - | RX 4.9; VBS S5 |
 | Ring-down | passive in build 1; damping to Q/4 in build 2 (preamplifier feedback damping tried first, a switched damper second) | dead time 179 to 200 us passive; 52 to 57 us damped (M c1) | VI V5; M c1 |
 | Transmit drive | rectangular drive pulses from a source of 45 to 100 ohm, so that the loaded Q is Q/2 or less; pulse never shorter than 3 Q / w0 of the measured Q | 180 degree pulse 13.3 to 29.5 us; peak 16 to 95 W, 17 to 43 A, 150 to 308 V on the tank; rounding by the coil costs 8 to 18 % of SNR and is in every figure | M c1; IMG 4.5.3 |
@@ -234,7 +234,7 @@ Track M starts after H1 has passed T-V9 (owner item 1). No stage involves a pers
 
 | Topic | Positions | Decision and reason |
 |---|---|---|
-| Rows of the plate | IMG: 6 along B0 with retuned slices. VI: refuted; 8 along at one frequency. SYS: 64 cubes put the head at 1.50 to 1.55 kg against a 1.40 kg limit. | **8 along, head limit raised to 1.60 kg.** The c1 check for the real stack gives SNR 28.9 / 12.6 / 5.30 / 2.09 (8 along), 28.9 / 11.9 / 4.88 / 1.88 (7 along), 27.1 / 11.0 / 4.29 / 1.54 (6 along) and fluid-to-muscle ratios of 2.9 to 4.2, 2.2 to 2.9 and 1.6 to 1.9. Contrast is the purpose of the probe, the 8-along plate keeps it with the longest dead time, and the head rests on the subject in use. In the same frame the 7-along cassette weighs 1.47 to 1.49 kg and the 6-along one 1.35 to 1.39 kg, so only the 6-along cassette meets the one-hand guideline (VBB K2; owner item 2). |
+| Rows of the plate | IMG: 6 along B0 with retuned slices. VI: refuted; 8 along at one frequency. SYS: 64 cubes put the head at 1.50 to 1.55 kg against a 1.40 kg limit. | **8 along, head limit raised to 1.60 kg.** The c1 check for the real stack gives SNR 28.9 / 12.6 / 5.30 / 2.09 (8 along), 28.9 / 11.9 / 4.88 / 1.88 (7 along), 27.1 / 11.0 / 4.29 / 1.54 (6 along) and fluid-to-muscle ratios of 2.9 to 4.2, 2.2 to 2.9 and 1.6 to 1.9. Contrast is the purpose of the probe, the 8-along plate keeps it with the longest dead time, and the head rests on the subject in use. In the same frame the 7-along cassette weighs 1.47 to 1.49 kg and the 6-along one 1.36 to 1.39 kg, so only the 6-along cassette meets the one-hand guideline (VBB K2; owner item 2). |
 | Field table | IMG: cubes that touch, face at 6.0 mm, +-3 % "from the Br range". VI: Br alone is +-2.1 %; joints matter. | Table recomputed for 0.05 mm joints and a 7.0 mm face (c1). Tolerance +-3 % of the twin run with the lot mean of the cubes, +-2 % of the twin run with the measured cube moments and pitch (VBD 14). |
 | Coil | IMG: 5 turns, solid, no Litz. RX: Litz, 10 to 20 turns in two layers. VI: neither is right in the real stack. | Single layer. Solid 5 turns now; single-layer Litz of about 10 turns after damping and a measured coil (REQ-RFC-017). More turns also improve the noise match of the JFET at these frequencies. |
 | RF shield | IMG: slotted at 5 mm pitch. VI: continuous foil. | Continuous 35 um foil. |
@@ -279,7 +279,7 @@ Every number in a value or tolerance column is printed from a key of `design_bas
 | id | parameter | value | tolerance | unit | basis | verified by |
 |---|---|---|---|---|---|---|
 | REQ-SYS-001 | Units and signal path | three units: head (imaging only), base unit, maser research module; no maser and no frequency conversion in the imaging path | - | - | RX D1-D3 (M s1 theorem, s2: maser 0.44 K of 330 K for the 1.47 GHz chain of that memo), SYS D1; confirmed VI 16-18, VMS 10 | S24; T-V21 |
-| REQ-SYS-002 | Mass of the head including 0.4 m of tether | 1.60 max; budget 1.59 with the first-build cassette; in the same frame 1.47 to 1.49 and 1.35 to 1.39 with the cassettes of 7 / 6 cubes along B0 | max | kg | M c1 with the volumes and densities of VBB b01 (items E): solid front, 0.6 mm board, tether with its braid, conductive lining; VBB K2, K3: the cassette masses of the first issue (1.39 and 1.24 kg) belonged to a shortened housing. The margin of the budget (14 g) is smaller than the uncertainty of the items (50 g root sum square, VBB 2): the parts are weighed before the cassette is closed and the tether is fixed, not detachable. The 1.4 kg one-hand guideline (L via IMG, VI) is met only by the cassette with six cubes along B0: owner item 2 | S25; T-V18 |
+| REQ-SYS-002 | Mass of the head including 0.4 m of tether | 1.60 max; budget 1.59 with the first-build cassette; in the same frame 1.471 to 1.488 and 1.355 to 1.390 with the cassettes of 7 / 6 cubes along B0 | max | kg | M c1 with the volumes and densities of VBB b01 (items E): solid front, 0.6 mm board, tether with its braid, conductive lining; VBB K2, K3: the cassette masses of the first issue (1.39 and 1.24 kg) belonged to a shortened housing. The margin of the budget (14 g) is smaller than the uncertainty of the items (50 g root sum square, VBB 2): the parts are weighed before the cassette is closed and the tether is fixed, not detachable. The 1.4 kg one-hand guideline (L via IMG, VI) is met only by the cassette with six cubes along B0: owner item 2 | S25; T-V18 |
 | REQ-SYS-003 | Average power dissipated in the head | 1.8 max; budget 1.8 | max | W | SYS-02 (M s4, s5); VBB K5 (M b04: the 2.5 W of the first issue would put the face at 43.3 C; the budget is the most the face limit carries) | S25; S09; T-V22 |
 | REQ-SYS-004 | Not in the head | laser, switching converter, fan, steel or ferrite body above 10 mm3, RG316 cable | - | - | SYS-08, SYS-09, RX-016 (L: RG316 has a steel centre conductor) | S24; T-V21 |
 | REQ-SYS-005 | Tether | 2.0 m, fixed to the head; 3 x RG400; 2 x AWG 18 twisted pair; 10 x AWG 26; +-5 V; overall braid; 0.38 kg/m at most (model 0.375); no ferrite within 0.3 m of the head | - | - | SYS-20 (M s4); VBB K19 (M b01: the conductors as listed weigh 0.37 kg/m with the braid, so 0.30 kg/m could not be met) | S25; T-V18; T-V22 |
@@ -299,14 +299,14 @@ Every number in a value or tolerance column is printed from a key of `design_bas
 | REQ-PLT-004 | Skin to magnet face | 7.0: cover 0.70, screen and enamel 0.13, wire centre at 1.33, front of the RF foil at 5.83, gradient layers at 5.975 and 6.505 on a board of 0.6, cassette skin 0.3, magnet | +-0.2 | mm | IMG-006; VBB K4, VBD 23 (the stack of the first issue did not fit: no room for the screen, one plane for two coils, no skin for an exchangeable cassette); the magnet face stays where it was, so the field table is unchanged; M c1: 1 mm more stand-off changes B0 at 10 mm by -1.9 %; all layers in head_stack_layer_m | S25; T-V21 |
 | REQ-PLT-005 | B0 on the axis at 5 / 10 / 15 / 20 mm | 68.97 / 63.33 / 57.34 / 51.34 | +-3 % of the twin run with the lot mean of T-V1; +-2 % of the twin run with the measured cube moments and pitch | mT | M c1 (validated against VI v01 to 6e-5; confirmed VBS 1 to five digits); VBD 14 (X28): against the printed values one conforming plate in five would fail (SYS s9) | S01; T-V1; T-V2 |
 | REQ-PLT-006 | Larmor frequency at 5 / 10 / 15 / 20 mm | 2.9365 / 2.6965 / 2.4413 / 2.1860 | as REQ-PLT-005 | MHz | M c1 | S01; T-V2 |
-| REQ-PLT-007 | Static gradient on the axis between the first and the last station | 1.06 to 1.21 (45.2 to 51.5 kHz per mm of depth) | +-5 % | T/m | M c1 (confirmed VBS 1; at the stations 1.061 / 1.177 / 1.209 / 1.181) | S01; T-V2 |
+| REQ-PLT-007 | Static gradient on the axis between the first and the last station | 1.061 to 1.209 (45.2 to 51.5 kHz per mm of depth) | +-5 % | T/m | M c1 (confirmed VBS 1; at the stations 1.061 / 1.177 / 1.209 / 1.181) | S01; T-V2 |
 | REQ-PLT-008 | Cube acceptance | every cube measured and weighed: moment +-2 %, direction +-1 degree, size +-0.1 mm as bought; sorted to +-0.5 %, +-0.5 degree, +-0.05 mm for work at 10 mm and shallower | - | - | SYS c17 (M s9, for the 6-along plate: catalogue cubes distort the slice by 0.31 mm at the 95th percentile at 10 mm, sorted cubes half) | S01; T-V1 |
 | REQ-PLT-009 | Magnet temperature sensor, frequency table and depth label | resolution 0.5 K or better; table updated every 2 min or 0.5 K; with fixed capacitor cards the frequency stays on the card and the depth label follows the magnet temperature; a card is used within +-5 K of the temperature it was cut for | max | K | IMG-009, SYS-07; VBB K18, VBD 3 (X08): nothing said how the tank follows the frequency table; M VBB b04: the magnet warms by 0.30 K/min on the body with the required former (0.24 K/min was the plastic former); L: -0.12 %/K; M c1: depth 78 / 65 / 57 / 52 um/K and Larmor frequency -3.5 / -3.2 / -2.9 / -2.6 kHz/K at the four stations | S09; T-V12 |
 | REQ-PLT-010 | Distance of the 0.5 mT contour from the magnet centre, to be marked | 0.40 / 0.32 / 0.32 along B0 / across / normal | max | m | M c1 (0.395 / 0.313 / 0.306; confirmed VBB 15); the line is the usual one for implants and flying objects, not a limit of ICNIRP 2009 (L, VBB 16) | S26; T-V3 |
-| REQ-PLT-011 | Retention of the cubes | 2 x 109 N on any cube; 2 x 87 N sideways on a chain; by bonding, not by the tray wall | min | N | M c1 with the closed form for cuboids (109.2 N, 87.2 N; VBB K13: the mesh of the first issue was 2 to 5 % low); SYS-13; proved on every chain by REQ-PLT-014 | S10; T-V20 |
+| REQ-PLT-011 | Retention of the cubes | 218.4 N on any cube (2 x 109.2 N); 174.44 N sideways on a chain (2 x 87.22 N); by bonding, not by the tray wall | min | N | M c1 with the closed form for cuboids (VBB K13: the mesh of the first issue was 2 to 5 % low); SYS-13; proved on every chain by REQ-PLT-014; the loads are written with every digit of their keys, so that the factor times the load never exceeds the retention | S10; T-V20 |
 | REQ-PLT-012 | Reconstruction uses the measured 3D field map | depth warp of 2.3 / -0.8 mm at the second station removed (114.9 / -38.5 kHz, both taken one station depth off the axis along B0 / across) | - | - | IMG-038; M c1 (confirmed VBS 30) | S02; T-V2; T-V10 |
-| REQ-PLT-013 | Assembly order | chains bonded head to tail (116 N attraction), chains pressed in from the centre outwards (push 26 N, sideways 87 N), each chain clamped before the next; pitch of every chain, cube-to-cube resistance and proof loads entered in the assembly record | - | - | SYS D12 (M s6); M c1 for the first-build plate (the push peaks 10.5 mm before home; the end cube is held with 116 / 113 / 83 N at joints of 0.05 / 0.1 / 1 mm) | S10; T-V20 |
-| REQ-PLT-014 | Proof of the bond, every chain in the jig before the cassette is closed | 174 sideways and 52 out of plane, held without movement | min | N | VBB proposed REQ-PLT-014 (M b02); M c1: 2 x the largest sideways force on a chain and x the largest insertion push; a whole chain is the only part pushed out of the plane (VBB 7) | S10; T-V20 |
+| REQ-PLT-013 | Assembly order | chains bonded head to tail (116 N attraction), chains pressed in from the centre outwards (push 26.02 N, sideways 87.22 N), each chain clamped before the next; pitch of every chain, cube-to-cube resistance and proof loads entered in the assembly record | - | - | SYS D12 (M s6); M c1 for the first-build plate (the push peaks 10.5 mm before home; the end cube is held with 116 / 113 / 83 N at joints of 0.05 / 0.1 / 1 mm) | S10; T-V20 |
+| REQ-PLT-014 | Proof of the bond, every chain in the jig before the cassette is closed | 174.44 sideways and 52.04 out of plane, held without movement | min | N | VBB proposed REQ-PLT-014 (M b02); M c1: 2 x the largest sideways force on a chain and x the largest insertion push; a whole chain is the only part pushed out of the plane (VBB 7) | S10; T-V20 |
 
 ### 6.3 RF coil, shield, tank and transmit (REQ-RFC)
 
@@ -317,12 +317,12 @@ Every number in a value or tolerance column is printed from a key of `design_bas
 | REQ-RFC-003 | RF shield | continuous copper foil, 35 um or thicker, 4.5 mm behind the wire centre; no slots (radial only if any) | - | - | VI-005; VBS S1 (M s1): on this plate the foil of the stated thickness keeps 97.2 to 98.5 % of the SNR of thick copper (the 98.4 to 99.7 % of the first issue belong to the 6-along frequencies); a 70 um foil would gain 2.0 to 3.4 %, to be weighed against its gradient eddy currents in S05; NdFeB alone 69 % (M VI v01, not recomputed) | S03; S05; T-V4; T-V21 |
 | REQ-RFC-004 | B1 perpendicular to B0 per ampere at 5 / 10 / 15 / 20 mm | model 106.3 / 60.5 / 33.0 / 18.6; at least 95.7 / 54.4 / 29.7 / 16.7 | +-10 % of the twin value for the as-built stack | uT/A | IMG-013; M c1 with the real current distribution of VBS s1 (0.4 to 2.2 % below filaments over a perfect image) and the re-issued stack; VBS S11, VBD 15 (X09): one criterion instead of a minimum equal to the model | S03; T-V5 |
 | REQ-RFC-005 | Coil Q, unloaded, at the four stations | 50 (model 65 to 78) | min | - | IMG-014; M c1 calibrated on VBS s1 (proximity with curvature, and a foil thinner than a skin depth): 116.3 / 112.4 / 108.1 / 103.6 mohm, coil bandwidth 37.7 / 36.4 / 35.0 / 33.6 kHz; VBS S18 (M s4): on this plate a coil at the limit would give +23 / +19 / +2 / -6 % of SNR with passive ring-down, so the model Q is not worth protecting at the shallow stations and S04 treats a damping resistor on those cards as a protocol option | S03; T-V4 |
-| REQ-RFC-006 | Tuning, first build | fixed non-magnetic C0G capacitors on plug-in cards, one per depth station, balanced feed; for the model coil 5.71 / 6.77 / 8.27 / 10.32 nF across the coil and two series capacitors of 599 / 702 / 846 / 1043 pF each (single-ended equivalent 300 / 351 / 423 / 522 pF); every card is cut to the measured coil and plate | resonance within +-5 kHz of the station frequency | - | SYS D5 (no switched bank in build 1); M c1; VBB K8: a balanced feed needs two series capacitors of twice the single-ended value; VBS 8, S5, S15 and VBD 3: with the measured coil the values leave any table by more than a trim of 2 %, and 1 % of the parallel capacitor moves the resonance by 10 to 14 kHz; IMG-015 (step of 20 kHz or less) is met by the tolerance | S04; T-V2; T-V4; T-V12 |
+| REQ-RFC-006 | Tuning, first build | fixed non-magnetic C0G capacitors on plug-in cards, one per depth station, balanced feed; for the model coil 5.71 / 6.77 / 8.27 / 10.32 nF across the coil and two series capacitors of 599 / 702 / 846 / 1043 pF each (single-ended equivalent 300 / 351 / 423 / 522 pF); every card is cut to the measured coil and plate | resonance in the transmit state within +-5 kHz of the station frequency | - | SYS D5 (no switched bank in build 1); M c1; VBB K8: a balanced feed needs two series capacitors of twice the single-ended value; VBS 8, S5, S15 and VBD 3: with the measured coil the values leave any table by more than a trim of 2 %, and 1 % of the parallel capacitor moves the resonance by 10 to 14 kHz; IMG-015 (step of 20 kHz or less) is met by the tolerance | S04; T-V2; T-V4; T-V12 |
 | REQ-RFC-007 | Tank voltage rating | 600 (model peak 150 / 243 / 308 / 289) | min | V | IMG-016; M c1 (confirmed VBB 27); the rating is reached at 255 W or more at the coil, above the bound of REQ-ELE-003 | S04; T-V6 |
 | REQ-RFC-008 | RF peak power at the coil | 100 (model need 16 / 48 / 91 / 95); the verified amplifier of 30 W is for bring-up only | min | W | M c1 with the coil of VBS S1: the pulse is 1.05 / 1.02 / 1.27 / 2.08 times the shortest allowed one at the four stations, so the two deep stations are set by the power limit; VBS S2: the longer pulses are accepted, an amplifier of 120 W is not asked for; the bring-up amplifier costs 0 / 6 / 22 / 29 % of SNR at 5 / 10 / 15 / 20 mm, 60 W costs 0 / 0 / 9 / 13 %; replaces IMG-017 (30 W, goal 100) | S04; T-V6; T-V9 |
 | REQ-RFC-009 | Coil peak current | 50 (model 16.6 / 29.2 / 41.0 / 42.8) | max | A | IMG-019 raised; M c1 | S04; T-V6 |
 | REQ-RFC-010 | 180 degree pulse length; 90 degree at the same amplitude and half the length | 13.3 / 13.3 / 17.4 / 29.5 (with the bring-up amplifier 13.3 / 17.4 / 32.3 / 54.9); never shorter than 3 Q / w0 of the measured Q (model 12.7 / 13.1 / 13.6 / 14.2) | - | us | IMG-018; M c1: at the two shallow stations the pulse sits near the shortest allowed length, at the two deep stations it is set by the power limit (VBD 11, X14); VBS S8 (M s3): the rule is a limit of the model, not an optimum (by the same figure of merit 8.6 us at 5 mm and 9.3 us at 10 mm would gain 11 and 10 %); S04 searches below it | S02; S04; T-V6; T-V9 |
-| REQ-RFC-011 | Average RF power into coil and tank, hardware limit | 1.0, which relies on the trip of REQ-SAF-002; 0.6 if a session may exceed 60 min | max | W | SYS-05 (M s5); VBB K7 (M b04: 41.9 C in steady state at 1 W with the required former; 0.59 to 0.83 W allowed over front fill, tissue and room, so the 0.75 W of the first issue was not a safe number); M c1: the protocols use 0.07 / 0.20 / 0.49 / 1.00 W at the four stations, so the deepest one runs at the hardware limit and needs the long-session protocol (0.48 / 2.5 / 14 / 96 s to SNR 20) in long sessions | S09; T-V11; T-V14 |
+| REQ-RFC-011 | Average RF power into coil and tank, hardware limit | 1.0, which relies on the trip of REQ-SAF-002; 0.6 if a session may exceed 60 min; a protocol plans 99 % of the limit in force or less, so that its excitation pulse is inside the limit | max | W | SYS-05 (M s5); VBB K7 (M b04: 41.9 C in steady state at 1 W with the required former; 0.59 to 0.83 W allowed over front fill, tissue and room, so the 0.75 W of the first issue was not a safe number); M c1: the protocols use 0.07 / 0.20 / 0.49 / 0.99 W at the four stations (0.069 / 0.203 / 0.488 / 0.994 W with the excitation pulse, which the calculator leaves out and the planning share holds for every train of 50 echoes or more), so the deepest one is set by the hardware limit and needs the long-session protocol (0.48 / 2.5 / 14 / 96 s to SNR 20) in long sessions. The tolerance of the power trip of REQ-ELE-006 is not in the share: with 95 % the passive protocols keep their SNR per root second within 0.1 % and the damping gain of REQ-SEQ-010 at 20 mm becomes 1.495, below its limit (M c1; REV 15, left to the next issue) | S09; T-V11; T-V14 |
 | REQ-RFC-012 | Dead time from pulse end to start of acquisition, passive ring-down | 10 us plus 20 time constants of the tank at the measured Q (model 179 / 185 / 192 / 200); residual ring-down at most 0.6 x the rms noise of one echo after the two-step phase cycle | max | us | IMG-022, VI-007 (M v07); M c1 (time constant 2 Q / w0); VBS S10 (M s2): the dead time follows the measured Q, and before the phase cycle the ring-down is 0.3 to 1.25 x the noise | S04; T-V6 |
 | REQ-RFC-013 | Q damping (build 2) | effective Q at most Q/4 from pulse end to start of acquisition; non-exponential transient 10 us at most | max | - | VI-006 (M v07); M c1 for this plate: gain 1.51 to 1.77 at 10 us and 1.41 to 1.56 at 30 us; VBS S13, VBD 24 (X07): '30 us acceptable' is struck because it misses REQ-SEQ-010 at the deepest station; a transmitter that stays matched during ring-down is evaluated with feedback damping before a switched element (VI V5) | S04; T-V6 |
 | REQ-RFC-014 | Switched capacitor bank (build 3, optional) | equal branches, never binary; added resistance 10 mohm at most; Q 59 or more with the bank (model 59 to 72); reverse bias at least the tank voltage; switched between stations, not inside a repetition | - | - | SYS-21 (M s10; confirmed VMS 22); VBD 8 (X02): the 20 mohm and Q 65 of the first issue belonged to the 6-along coil and could not both be met; M c1 for this coil; retuning inside a repetition worth 1.07 to 1.6 only (VI 7) | S11; T-V4 |
@@ -330,7 +330,7 @@ Every number in a value or tolerance column is printed from a key of `design_bas
 | REQ-RFC-016 | Electrostatic screen between coil and skin | slotted comb on flex, one ground point, no closed loop; slots 0.2 mm or narrower at a pitch of 2 mm or less; coil Q loss 5 % at most | max | - | SYS D2, 4.9; VBB K15, VBD 22 (M b05): without screen or balance 30 / 45 / 52 / 44 mA flow in a pulse at the four stations (the 65 to 89 mA of the first issue belong to the 6-along points); a leak of 3 % needs these slots (0.5 mm slots leak 13.5 %) | S03; T-V4; T-V13; T-V21 |
 | REQ-RFC-017 | Coil upgrade rule (build 2 or later) | a single-layer Litz coil of about 10 turns replaces the solid coil only after a wound coil measures B1/sqrt(R) at 10 mm at least 1.15 x the solid coil in the real stack (goal 1.4) | min | - | VI-010 (M v05: 1.43 ideal, 1.07 to 1.16 with 2 to 2.5 x the ideal strand loss) | S03; T-V4; T-V5 |
 | REQ-RFC-018 | Loaded Q of the tank during transmit pulses | at most 0.5 x the unloaded Q: the transmit path presents a source of 45 to 100 ohm during the pulse (REQ-ELE-007), or the tank is damped during the pulse | max | - | IMG 4.5.3 (M s10); M c1 for this plate: tank-shape factor 0.82 / 0.82 / 0.86 / 0.92 (confirmed like for like by VBS 14); VBS S7 (M s2): a return loss of 10 dB, as the first issue asked, admits 26 ohm, which gives 0.65 Q and costs 3 to 5 % of SNR; an unloaded tank costs a further 11 to 16 % (VBS 15; VBD 11, X13) | S04; T-V6; T-V9 |
-| REQ-RFC-019 | Resonance of the tank in the receive state, every card | within +-5 kHz of the station frequency; the T/R switch grounds the series capacitors during reception (model offset -5.0 / -5.2 / -5.4 / -5.7 kHz), or a receive trim is fitted; the transmit branch is never left open | max | kHz | VBS S5 and proposed REQ-RFC-019 (M s2, s4): with the branch open the tank sits 71 / 64 / 56 / 49 kHz above the slice and the SNR falls to 0.69 to 0.74; 10 kHz off costs 0.2 to 1.5 %; M c1. With the balanced feed of REQ-SAF-005 the path to the first transistor is balanced too, and its noise is a risk that S04 closes (R9) | S04; T-V4 |
+| REQ-RFC-019 | Resonance of the tank in the receive state, every card | within +-11 kHz of the station frequency with the series capacitors grounded by the T/R switch during reception: that state sits -4.96 / -5.15 / -5.41 / -5.73 kHz from a card that is on its station frequency in the transmit state, and the card has the +-5 kHz of REQ-RFC-006; a receive trim may bring it nearer and is not required; the transmit branch is never left open | max | kHz | VBS S5 and proposed REQ-RFC-019 (M s2, s4): with the branch open the tank sits 71 / 64 / 56 / 49 kHz above the slice and the SNR falls to 0.69 to 0.74; 10 kHz off costs 0.2 to 1.5 % and 17 kHz 2 to 4.5 %. M c1: the +-5 kHz that VBS proposed for the grounded state fitted the coil of the first issue (-4.4 to -4.9 kHz); with the lossier coil of VBS S1 the same state is outside it at three stations, so the receive state has a limit of its own, which holds the card tolerance and the offset; by the noise law of the panel the offset alone costs 0.3 / 0.4 / 0.5 / 0.6 % of SNR and the limit 1.7 / 1.8 / 1.9 / 2.1 %. With the balanced feed of REQ-SAF-005 the path to the first transistor is balanced too, and its noise is a risk that S04 closes (R9) | S04; T-V4 |
 | REQ-RFC-020 | Front of the head between cover and RF foil | solid over the whole face (the cast former or a filler of the same thermal conductivity, no air gap); the cover is one piece with the housing front | - | - | VBB K3 (M b01, b04): the thermal numbers hold for a solid front (50 g, in the budget); a hollow front gives 43.7 C at 1 W and allows 0.59 W | S09; T-V11; T-V21 |
 
 ### 6.4 Receive chain and console (REQ-RCV)
@@ -376,17 +376,17 @@ Every number in a value or tolerance column is printed from a key of `design_bas
 
 | id | parameter | value | tolerance | unit | basis | verified by |
 |---|---|---|---|---|---|---|
-| REQ-SEQ-001 | Sequence family | CPMG with rectangular drive pulses, one frequency per depth station, 159 / 151 / 141 / 128 echoes, echo spacing 390 / 402 / 426 / 472 us (passive), repetition 490 / 474 / 456 / 359 ms, two-step phase cycle; phase encoding ahead of the train; no gradient-echo or steady-state sequence | - | - | IMG D8, IMG-027; M c1 | S02; T-V9 |
+| REQ-SEQ-001 | Sequence family | CPMG with rectangular drive pulses, one frequency per depth station, 159 / 151 / 141 / 128 echoes, echo spacing 391 / 402 / 426 / 472 us (passive), repetition 490 / 474 / 456 / 363 ms, two-step phase cycle; phase encoding ahead of the train; no gradient-echo or steady-state sequence | - | - | IMG D8, IMG-027; M c1 | S02; T-V9 |
 | REQ-SEQ-002 | Second echo spacing for diffusion weighting | 3 x the short one or more | min | - | IMG-029 (E) | S08; T-V17 |
 | REQ-SEQ-003 | Gradient times echo spacing | 0.76 (model 0.41 / 0.47 / 0.52 / 0.56) | max | mT s/m | IMG-024 (M s05, s06a; VI 10 finds the two-fold point at 0.84; confirmed VBS 25: the ratio falls to 2 at 0.77 to 0.78); M c1 | S08; S02; T-V17 |
-| REQ-SEQ-004 | Acceptance: SNR per root second of the window of REQ-SEQ-012, one frequency, passive ring-down, acquisition window of REQ-SEQ-011, at 5 / 10 / 15 / 20 mm | at least 0.90 x the twin's value for the as-built inputs (measured R, Q and B1, the plate map, the phantom as recorded) x the derating 0.784; planning thresholds for the model inputs 26.0 / 11.3 / 4.77 / 1.88 (26.0 / 10.6 / 3.74 / 1.34 with the bring-up amplifier) | min | 1/rt(s) | M c1: 36.9 / 16.1 / 6.76 / 2.66 with pulses rounded by the tuned coil (calculator alone 44.9 / 19.7 / 7.88 / 2.88, tank-shape factor 0.82 / 0.82 / 0.86 / 0.92), derated 28.9 / 12.6 / 5.30 / 2.09; VBS S3, verdict 19: fixed thresholds 1.5 to 4.6 % under one model run had no margin, so the criterion is the twin with the measured coil times a stated allowance (E). Like for like the chain is confirmed by VBS within 2.5 % (validation of c1), although the calculator alone is 2 to 4 % high and the tank-shape factor low by as much (VBS 14, 16, 17). Replaces VI-008 (12.9 / 5.9 at 10 / 15 mm, for touching cubes, a 6.0 mm face and rectangular pulses) | S02; S04; S27; T-V9 |
-| REQ-SEQ-005 | Depth extent (10 to 90 % of the signal) of one slice at 10 mm, no lateral encoding | 3.7 (model 3.52 with rectangular pulses) | max | mm | M c1; VBS S12 (M s6): pulses rounded by the coil add 0.07 to 0.11 mm, so the rectangular value is not an upper bound; replaces IMG-037 (2.5 mm for the 6-along plate) | S02; T-V10 |
+| REQ-SEQ-004 | Acceptance: SNR per root second of the window of REQ-SEQ-012, one frequency, passive ring-down, acquisition window of REQ-SEQ-011, at 5 / 10 / 15 / 20 mm | at least 0.90 x the twin's value for the as-built inputs (measured R, Q and B1, the plate map, the phantom as recorded) x the derating 0.784; planning thresholds for the model inputs 26.0 / 11.3 / 4.77 / 1.88 (26.0 / 10.6 / 3.74 / 1.34 with the bring-up amplifier) | min | 1/rt(s) | M c1: 36.9 / 16.1 / 6.76 / 2.67 with pulses rounded by the tuned coil (calculator alone 44.9 / 19.7 / 7.88 / 2.88, tank-shape factor 0.82 / 0.82 / 0.86 / 0.92), derated 28.9 / 12.6 / 5.30 / 2.09; VBS S3, verdict 19: fixed thresholds 1.5 to 4.6 % under one model run had no margin, so the criterion is the twin with the measured coil times a stated allowance (E). Like for like the chain is confirmed by VBS within 2.5 % (validation of c1), although the calculator alone is 2 to 4 % high and the tank-shape factor low by as much (VBS 14, 16, 17). Replaces VI-008 (12.9 / 5.9 at 10 / 15 mm, for touching cubes, a 6.0 mm face and rectangular pulses) | S02; S04; S27; T-V9 |
+| REQ-SEQ-005 | Depth extent (10 to 90 % of the signal) of one slice at 10 mm, no lateral encoding | 3.7 (model 3.53 with rectangular pulses) | max | mm | M c1; VBS S12 (M s6): pulses rounded by the coil add 0.07 to 0.11 mm, so the rectangular value is not an upper bound; replaces IMG-037 (2.5 mm for the 6-along plate) | S02; T-V10 |
 | REQ-SEQ-006 | Slice thickness on the axis (FWHM) at 5 / 10 / 15 / 20 mm | 1.32 / 1.17 / 0.95 / 0.65 (1.75 / 1.57 / 1.18 / 0.71 with ideal rectangular pulses) | information | mm | M c1 (tank-shaped pulses after IMG s10; confirmed VBS 27 within 2 %) | S02; T-V10 |
 | REQ-SEQ-007 | Velocity of tissue relative to the magnet along depth during an echo train | 2 | max | mm/s | VI-004 (M v03: loss 5 % for 0.6 mm slices at 2 mm/s) | S06; T-V9 |
-| REQ-SEQ-008 | Train decay time of free fluid over that of muscle, at every station | 2 (model 4.2 / 3.6 / 3.2 / 2.9) | min | - | IMG conclusion 11; M c1 with the factors of the explicit trains of VBS s5 (diffusion factor 1.5 over the train, mixing weight 0.15; VBS S9): muscle 40.3 / 39.1 / 38.2 / 37.2 ms, fluid 170 / 140 / 123 / 108 ms | S08; T-V17 |
+| REQ-SEQ-008 | Train decay time of free fluid over that of muscle, at every station | 2 (model 4.2 / 3.6 / 3.2 / 2.9) | min | - | IMG conclusion 11; M c1 with the factors of the explicit trains of VBS s5 (diffusion factor 1.5 over the train, mixing weight 0.15; VBS S9): muscle 40.3 / 39.1 / 38.2 / 37.2 ms, fluid 170 / 140 / 123 / 109 ms | S08; T-V17 |
 | REQ-SEQ-009 | Local 10 g SAR, any protocol | 1 (model 0.20 / 0.18 / 0.15 / 0.13 W/kg/W of average RF power; limit 10) | max | W/kg | IMG-026, SYS c5 (M s8; confirmed VI 12 and VBB 24; VBD 21: the magnet-and-system report has no SAR check); the 0.38 of the first issue was the 6-along plate; M c1 scaled from VBB b05 | S03; S26; T-V11 |
-| REQ-SEQ-010 | With Q damping (build 2): SNR per root second relative to REQ-SEQ-004 | 1.5 (model 1.75 / 1.77 / 1.71 / 1.51 at the transient of REQ-RFC-013) | min | x | M c1; VI 8; VBS 21; with damping the average power reaches the hardware limit at the two deep stations and the duty rises to 1.32 % | S02; S04; T-V9 |
-| REQ-SEQ-011 | Acquisition window of each echo | from the end of the dead time until at least 18.2 / 18.6 / 21.9 / 31.3 us after the midpoint between the bursts (model Q: half the calculator's window plus one time constant of the tank) | min | us | VBS S4 and proposed REQ-SEQ-011 (M s3, s4): the echo of pulses rounded by the coil peaks 3.5 to 4.5 us late; a symmetric window costs 6 to 12 % and fails REQ-SEQ-004; M c1 | S02; S04; T-V9 |
+| REQ-SEQ-010 | With Q damping (build 2): SNR per root second relative to REQ-SEQ-004 | 1.5 (model 1.75 / 1.77 / 1.71 / 1.51 at the transient of REQ-RFC-013) | min | x | M c1; VI 8; VBS 21; with damping the average power reaches the share of the hardware limit that a protocol may plan (REQ-RFC-011) at the two deep stations and the duty rises to 1.32 % | S02; S04; T-V9 |
+| REQ-SEQ-011 | Acquisition window of each echo | from the end of the dead time until at least 18.25 / 18.55 / 21.88 / 31.25 us after the midpoint between the bursts (model Q: half the calculator's window plus one time constant of the tank) | min | us | VBS S4 and proposed REQ-SEQ-011 (M s3, s4): the echo of pulses rounded by the coil peaks 3.5 to 4.5 us late; a symmetric window costs 6 to 12 % and fails REQ-SEQ-004; M c1 | S02; S04; T-V9 |
 | REQ-SEQ-012 | Acceptance phantom of T-V9 | disc of 15 mm x 2 mm on the axis at the station depth, or a larger phantom with the window share taken from the twin; T1, T2 and temperature of the phantom recorded and entered in the twin | - | - | VBS S3 and proposed REQ-SEQ-012 (M s6, s4): the window holds 26 to 30 % of the slice signal at 10 mm, so a large phantom passes a head three times too weak; 20 C instead of 37 C gives +6.3 % | S02; T-V9 |
 | REQ-SEQ-013 | Contact of the head with the subject | a contact frame or strap holds the head so that REQ-SEQ-007 is met without effort of the operator | - | - | VI V8 (in the first issue only a risk mitigation; VBD 28); the same source gives 0.4 kg as the limit for precision tools held free, which is why the head rests on the subject | S06; T-V9 |
 
@@ -403,7 +403,7 @@ Every number in a value or tolerance column is printed from a key of `design_bas
 | REQ-SAF-007 | Patient leakage current, type BF applied part | 100 normal, 500 single fault (a.c.); 10 / 50 (d.c.) | max | uA | SYS-18 (L: IEC 60601-1 Table 3; re-read by VBB 28) | T-V13 |
 | REQ-SAF-008 | Supply and data link | two means of patient protection from the mains; link to any computer isolated to the same level | - | - | SYS-19 | S24; T-V13 |
 | REQ-SAF-009 | Static-field rules | the contour of REQ-PLT-010 (0.40 m along B0) marked; every person inside it screened for implants; never in an MRI room (227 N m in a scanner of 1.5 T); the head carries the label 'strong magnet, not in an MR room' | - | - | SYS D11; M c1 (confirmed VBB 11); L ICNIRP 2009; VBB K21 for the label | S26; T-V3; T-V21 |
-| REQ-SAF-010 | Switched-gradient dB/dt in tissue | 80 % of the perception threshold or less: 71 / 86 T/s (Gx / Gy) at 8 A and 30 us against 208 T/s | max | - | SYS c15 (M s8; L ICNIRP 2004); confirmed VBB 31 (M b06: the induced field is 0.5 to 0.7 V/m against 20.8 V/m) | S26; T-V8; T-V14 |
+| REQ-SAF-010 | Switched-gradient dB/dt in tissue | 80 % of the perception threshold or less: 75.4 / 84.8 T/s (Gx / Gy) at 8 A and 30 us against 208 T/s | max | - | SYS c15 (M s8; L ICNIRP 2004); confirmed VBB 31 (M b06: the induced field is 0.5 to 0.7 V/m against 20.8 V/m); M c1: largest field on the skin plane with Gx and Gy on their own copper layers (VBB b06 gave 71.2 / 85.9 T/s for both coils in one plane 6.4 mm behind the skin, which c1 reproduces) | S26; T-V8; T-V14 |
 | REQ-SAF-011 | Free fall of the finished head | 3 falls from 1.0 m on hardwood: no magnet loose or exposed, walls of REQ-SAF-003 intact, axis field within 1 % of its value before | - | - | VBB K10 and proposed REQ-SAF-011 (M b02: 4.8 kN on the cassette at 500 g, E); a drop test exists in IEC 60601-1 15.3.4 (L, rationale only); its height and count are UNVERIFIED and the values here are E | S10; T-V19 |
 | REQ-SAF-012 | Cover, sealing and cleaning | housing sealed against fluids over the coil and at every joint of the patient side; cover material, its skin compatibility and the cleaning agent named in the hardware documents; no fluid inside and the dielectric test still passed after cleaning | - | - | VBB K10 and proposed REQ-SAF-012; cleaning and ingress were left to a written analysis in the first issue | T-V13; T-V23 |
 | REQ-SAF-013 | Place of use | no steel surface within 35 mm of the head in use; no loose ferromagnetic object within 0.22 m | min | - | VBB K21 and proposed REQ-SAF-013 (M b02, b03: a needle is pulled with its weight inside 0.175 m); M c1: 3 mT at 0.220 / 0.173 / 0.161 m (along B0 / across / normal) | S26; T-V3; T-V24 |
@@ -445,7 +445,7 @@ Every number in a value or tolerance column is printed from a key of `design_bas
 | REQ-RES-010 | Temperature coefficient of the assembly | 0.03 (model -0.010) | max, magnitude | MHz/K | RES-13 (M s5; VM -0.0106) | S14; T-M3 |
 | REQ-RES-011 | External Q | adjustable 650 to 36,000, and above 140,000 for Q0 measurements; pull 6 MHz or less | - | - | RES-15, VM-02; VBM C7 (M b2): the range of the first issue (850 to 23,000) reached 20 dB only for C0 1.8 to 22; M c2: the range serves 20 dB over C0 1.50 to 28.43 at the planning Q0; 4,375 for 20 dB and oscillation above 5,347 at the design value; the gap cable reaches 183 (RES) | S14; T-M3 |
 | REQ-RES-012 | Other modes | none within 1.0 GHz of 9.80 GHz (model for XF as drawn, uniaxial rods 9.394 / 11.58: 6.53 / 10.87 GHz) | - | - | RES-20 as corrected by VM 19, VM-01 (M v6) | S14; T-M3 |
-| REQ-RES-013 | Envelope | module 20.0 x 20.0 mm (diameter x length) plus stems; free cylinder between the shim cubes 23.4 or more; can and stems tilted by the insert range of REQ-SHM-006 sweep 21.4 and keep 0.99 of air | - | mm | RES-16 (E from M); VBM C4 (M b8), VBD 20 (X22): 21.4 mm was the swept diameter of the can alone, and the stems of the first issue swept 25.0 mm; M c2 with the stems of REQ-THM-003 | S14; S17; T-M2 |
+| REQ-RES-013 | Envelope | module 20.0 x 20.0 mm (diameter x length) plus stems; free cylinder between the shim cubes 23.4 or more, which leaves 1.7 of air around the centred module; can and stems tilted by the insert range of REQ-SHM-006 sweep 21.4 and keep 0.99 of air | - | mm | RES-16 (E from M); VBM C4 (M b8), VBD 20 (X22): 21.4 mm was the swept diameter of the can alone, and the stems of the first issue swept 25.0 mm; M c2 with the stems of REQ-THM-003 | S14; S17; T-M2 |
 | REQ-RES-014 | Eddy time constant of the can for the lock field | 0.4 (model 0.35) | max | ms | RES-21 (M s5; confirmed VM 24) | S18; T-M10 |
 
 ### 6.11 Maser bias magnet XA (REQ-MAG)
@@ -535,7 +535,7 @@ Every number in a value or tolerance column is printed from a key of `design_bas
 |---|---|---|---|---|---|---|
 | REQ-ELE-001 | Shim and lock controller | NUCLEO-H753ZI plus one driver board of 2 layers: 8 linear channels of +-0.25 A and one of +-0.6 A with sense-resistor read-back; firmware builds in CI for this board; no Hall array | - | - | SYS D13 (L: NUCLEO-H743ZI obsolete); audit hw-electronics | S24; S28; T-M10 |
 | REQ-ELE-002 | Head front-end board | one board of 4 layers, non-magnetic parts: tank capacitor card, passive T/R switch that grounds the series capacitors during reception, damping circuit, JFET preamplifier with a balanced input, sensors; laid out only after bench bring-up with connectorised modules | - | - | SYS D13, RX-003; VBS S5, VBB K8 | S04; S24; T-V7 |
-| REQ-ELE-003 | RF power amplifier | 100 W peak or more and 125 W at most at the coil, at 2 to 3 MHz, for pulses up to 60 us at a duty up to 1.5 % and an average of 1.0 W at the coil; source as REQ-ELE-007; blanking of 70 dB or more during reception; the amplifier of 30 W is the bring-up part | min | W | REQ-RFC-008, REQ-RFC-018 (M c1); VBS S6: the duty of the first issue (below 1 %) was exceeded by its own protocols; M c1: duty 0.43 / 0.43 / 0.54 / 1.06 % passive, up to 1.32 % with damping, up to 1.45 % with the bring-up amplifier (it is not used with damping: 3.6 %); VBB K22 with an own computation in c1: the coil current limit is reached at 145 / 140 / 135 / 130 W and the tank rating at 255 W or more, so the bound sits below the current limit (the 230 W proposed would exceed it); L via SYS 4.11.3 for the bring-up part; no part of the required power verified (UNVERIFIED) | S04; T-V6; T-V7; T-V9 |
+| REQ-ELE-003 | RF power amplifier | 100 W peak or more and 125 W at most at the coil, at 2 to 3 MHz, for pulses up to 60 us at a duty up to 1.5 % and an average of 1.0 W at the coil; source as REQ-ELE-007; blanking of 70 dB or more during reception; the amplifier of 30 W is the bring-up part | min | W | REQ-RFC-008, REQ-RFC-018 (M c1); VBS S6: the duty of the first issue (below 1 %) was exceeded by its own protocols; M c1: duty 0.43 / 0.43 / 0.54 / 1.05 % passive, up to 1.32 % with damping, up to 1.45 % with the bring-up amplifier (it is not used with damping: 3.6 %); VBB K22 with an own computation in c1: the coil current limit is reached at 145 / 140 / 135 / 130 W and the tank rating at 255 W or more, so the bound sits below the current limit (the 230 W proposed would exceed it); L via SYS 4.11.3 for the bring-up part; no part of the required power verified (UNVERIFIED) | S04; T-V6; T-V7; T-V9 |
 | REQ-ELE-004 | Retired electronics | pcb/signal-chain, the PCB coil of pcb/rf-coil, the 4 x 4 Hall array, the varactor up-converter in the imaging path, the 1 kHz Hall control loop | - | - | SYS D13; audit F7 | S24 |
 | REQ-ELE-005 | Maser microwave chain | connectorised modules: synthesiser to 15 GHz, X-band low-noise amplifier, mixer, circulator 8.0 to 12.4 GHz; second digitiser for A/B work | - | - | SYS D13, 4.11.3 (L vendor pages), RX D7 | S24; T-M8 |
 | REQ-ELE-006 | Independent hardware trips | average and peak RF power, the stuck transmitter, face temperature, gradient peak and r.m.s. current and the laser interlock chain act without the processor and are only reported to it | - | - | SYS D4, 4.10; VBB K1, K6, K22 | S24; T-V14; T-M9 |
@@ -566,7 +566,7 @@ Every number in a value or tolerance column is printed from a key of `design_bas
 | IF-04 | head and base unit (tether, 2.0 m) | transmit coax (100 W peak and 125 W at most from a source of 45 to 100 ohm, 2.19 to 2.94 MHz), receive coax (after the preamplifier, 50 ohm), reference coax, two gradient pairs (+-8 A, 20 V, 1.0 A r.m.s.), ten cores (damping control, T/R bias, two temperature sensors, identification, trip loop), +-5 V | one ground point in the head; braid over all; chokes no closer than 0.3 m to the head |
 | IF-05 | base unit and computer | MaRCoS over Ethernet | isolated to two means of patient protection |
 | IF-06 | base unit and maser module (research only) | port P1 at the Larmor frequency, console clock, trigger and blanking | no supply shared; the module stands where the head on its 2.0 m tether cannot come within 3.2 m: 5.2 m from the base unit, or behind a marked keep-out line |
-| IF-07 | resonator and magnet bore | free cylinder, axial access at both ends | 23.4 mm free diameter between the shim cubes; the insert with its stems, tilted by 4 degrees, sweeps 21.4 mm; a 2.5 mm beam, one 1.2 mm cable and a heat stem of 16.4 mm at each end |
+| IF-07 | resonator and magnet bore | free cylinder, axial access at both ends | 23.4 mm free diameter between the shim cubes, 1.7 mm of air around the centred module; the insert with its stems, tilted by 4 degrees, sweeps 21.4 mm and keeps 0.99 mm of air; a 2.5 mm beam, one 1.2 mm cable and a heat stem of 16.4 mm at each end |
 | IF-08 | diamond and sapphire rods | heat, light, clamping force | bond of 3 um or less over 6.0 mm2 per side; rod end faces at 35.26 degrees (mount C) or flat (mount A); one rod sliding and spring-loaded |
 | IF-09 | pump optics and resonator | two beams of 2.5 mm through 3.0 mm holes | polarisation perpendicular to B0 within 15 degrees; dichroic in each tube |
 | IF-10 | controller and coils | eight shim channels of +-0.25 A, one lock channel of +-0.6 A | interlock chain hard-wired and only reported |
@@ -579,7 +579,7 @@ Every number in a value or tolerance column is printed from a key of `design_bas
 
 ### 8.1 Operating points of the first head (M, c1)
 
-Plate 8 x 8 x 1, joints 0.05 mm, face 7.0 mm behind the skin, Br 1.45 T; 5-turn coil with its wire centre 1.33 mm behind the skin over a 35 um copper shield, losses, inductance and B1 calibrated on the eddy-current network of VBS s1; one frequency, passive ring-down, 100 W peak and 1.0 W average at the coil, 75 K preamplifier, diffusion factor 1.3 inside the SNR sum and 1.5 for the reported decay times, acquisition window of REQ-SEQ-011. The pulse length maximises the product of the calculator's SNR (rectangular pulses, white noise) and the tank-shape factor (pulses rounded by a power-matched tuned coil, preamplifier noise rising off resonance; model of IMG 4.5.3).
+Plate 8 x 8 x 1, joints 0.05 mm, face 7.0 mm behind the skin, Br 1.45 T; 5-turn coil with its wire centre 1.33 mm behind the skin over a 35 um copper shield, losses, inductance and B1 calibrated on the eddy-current network of VBS s1; one frequency, passive ring-down, 100 W peak at the coil and 99 % of the 1.0 W limit of the average, 75 K preamplifier, diffusion factor 1.3 inside the SNR sum and 1.5 for the reported decay times, acquisition window of REQ-SEQ-011. The pulse length maximises the product of the calculator's SNR (rectangular pulses, white noise) and the tank-shape factor (pulses rounded by a power-matched tuned coil, preamplifier noise rising off resonance; model of IMG 4.5.3).
 
 | depth | 5 mm | 10 mm | 15 mm | 20 mm |
 |---|---|---|---|---|
@@ -593,27 +593,27 @@ Plate 8 x 8 x 1, joints 0.05 mm, face 7.0 mm behind the skin, Br 1.45 T; 5-turn 
 | 180 degree pulse (us); shortest allowed pulse 3 Q / w0 (us) | 13.3; 12.7 | 13.3; 13.1 | 17.4; 13.6 | 29.5; 14.2 |
 | peak power (W); peak current (A); tank voltage (V) | 16.0; 16.6; 150 | 47.8; 29.2; 243 | 90.6; 41.0; 308 | 94.9; 42.8; 289 |
 | dead time (us) | 179 | 185 | 192 | 200 |
-| echo spacing (us); echoes; repetition (ms) | 391; 159; 490 | 402; 151; 474 | 426; 141; 456 | 472; 128; 359 |
+| echo spacing (us); echoes; repetition (ms) | 391; 159; 490 | 402; 151; 474 | 426; 141; 456 | 472; 128; 363 |
 | acquisition window open after the midpoint between the bursts, at least (us) | 18.2 | 18.5 | 21.9 | 31.3 |
-| average RF power (W); duty (%) | 0.07; 0.43 | 0.20; 0.43 | 0.49; 0.54 | 1.00; 1.06 |
+| average RF power (W); duty (%) | 0.07; 0.43 | 0.20; 0.43 | 0.49; 0.54 | 0.99; 1.05 |
 | slice thickness on the axis, FWHM (mm): pulses rounded by the coil; ideal rectangular pulses | 1.32; 1.75 | 1.17; 1.57 | 0.95; 1.18 | 0.65; 0.71 |
 | slice bandwidth (kHz) | 59.6 | 58.6 | 48.7 | 32.5 |
 | gradient x echo spacing (mT s/m) | 0.41 | 0.47 | 0.52 | 0.56 |
 | train decay time, muscle; free fluid (ms); ratio | 40.3; 170; 4.21 | 39.1; 140; 3.58 | 38.2; 123; 3.22 | 37.2; 109; 2.91 |
 | SNR per root second, calculator alone (rectangular pulses, white noise) | 44.9 | 19.7 | 7.88 | 2.88 |
 | tank-shape factor (power-matched transmitter, full Q on receive) | 0.823 | 0.816 | 0.858 | 0.924 |
-| **SNR per root second of the window, pulses rounded by the coil** | **36.9** | **16.1** | **6.76** | **2.66** |
+| **SNR per root second of the window, pulses rounded by the coil** | **36.9** | **16.1** | **6.76** | **2.67** |
 | **the same, derated 0.784** | **28.9** | **12.6** | **5.30** | **2.09** |
 | planning threshold of the acceptance REQ-SEQ-004 (0.90 x the line above) | 26.0 | 11.3 | 4.77 | 1.88 |
 | time to SNR 20, derated (s) | 0.48 | 2.5 | 14 | 92 |
 | before derating, with a 22 K receiver | 40.8 | 17.8 | 7.43 | 2.90 |
 | before derating, 60 W at the coil | 36.9 | 16.1 | 6.18 | 2.32 |
 | before derating, 30 W amplifier (bring-up); its 180 degree pulse (us) | 36.9; 13.3 | 15.1; 17.4 | 5.31; 32.3 | 1.89; 54.9 |
-| before derating, average power held to the long-session limit; its time to SNR 20, derated (s) | 36.9; 0.48 | 16.1; 2.5 | 6.79; 14 | 2.60; 96 |
+| before derating, average power held to the long-session limit; its time to SNR 20, derated (s) | 36.9; 0.48 | 16.1; 2.5 | 6.80; 14 | 2.60; 96 |
 | before derating, damping to Q/4, transient 10 us | 64.5 | 28.5 | 11.5 | 4.02 |
-| before derating, damping to Q/4, transient 30 us | 56.5 | 25.0 | 10.4 | 3.76 |
+| before derating, damping to Q/4, transient 30 us | 56.5 | 25.0 | 10.4 | 3.75 |
 | before derating, damping to Q/2, transient 10 us | 50.3 | 22.1 | 9.33 | 3.49 |
-| with damping to Q/4, transient 10 us: echo spacing (us); fluid over muscle; average RF power (W); duty (%) | 137; 9.9; 0.21; 1.31 | 140; 9.3; 0.63; 1.32 | 154; 8.7; 1.00; 1.11 | 175; 8.2; 1.00; 1.06 |
+| with damping to Q/4, transient 10 us: echo spacing (us); fluid over muscle; average RF power (W); duty (%) | 137; 9.9; 0.21; 1.31 | 140; 9.3; 0.63; 1.32 | 154; 8.7; 0.99; 1.09 | 175; 8.2; 0.99; 1.05 |
 | for comparison, the panel's method: pulse grid of ratio 1.43, rectangular pulses, derated 0.7 | 28.1 | 12.2 | 5.52 | 1.81 |
 
 At 10 mm one slice has 54.9 % of its signal within +-1 mm of the nominal depth and spans 8.01 to 11.54 mm (10 to 90 %, computed for rectangular pulses; pulses rounded by the coil add 0.07 to 0.11 mm, VBS S12); 80 % of it comes from inside a radius of 15.6 mm. Off the axis at 10 mm depth the frequency differs by 114.9 / -38.5 kHz at x = 10 mm / y = 10 mm. The validation of c1 is table 8.4.
@@ -649,86 +649,99 @@ The band "divided by 5 to times 5" is the first-principles uncertainty the verif
 
 ### 8.4 Validation of the two checks
 
-Every check compares a number of the script with a closed form, a published value or the independent code of a verifier; the script exits with an error if one fails.
+Each of the 49 rows of c1 and the 24 rows of c2 compares a number of the script with a closed form, a published value or the independent number of a verifier; the script exits with an error if one fails. The small formulas of c1 (receive resonance, SAR per watt, body current, receiver noise, acquisition window, gradient r.m.s. current, switched field) are functions that the tables of section 8.1 and these rows both call. What the rows do not show: the SNR chain rests on the calculator of the imaging panel, which the signal verifier reproduced like for like within 3 %; the coil losses are those of the verifier's eddy-current network, carried in by calibration and not rebuilt here.
 
 c1 (head):
 
 | check | largest relative error | tolerance | reference |
 |---|---|---|---|
-| 6x8x1 touching cubes, face 6.0 mm: on-axis B0 (mT) against the verified table | 5.5e-05 | 1e-04 | VI v01, IMG s09 |
-| 6x8x1 touching cubes, face 6.0 mm: gradient (T/m) against the verified table | 1.9e-04 | 1e-03 | VI v01, IMG s09 |
-| 8x8x1 touching cubes, face 6.0 mm: on-axis B0 (mT) against the verified table | 6.6e-06 | 1e-04 | VI v01, IMG s09 |
-| 8x8x1 touching cubes, face 6.0 mm: gradient (T/m) against the verified table | 4.3e-04 | 1e-03 | VI v01, IMG s09 |
-| 6x8x1 dipole moment (A m2) against the first verifier | 1.4e-05 | 1e-04 | VI |
-| 8x8x1 as designed: on-axis B0 (mT) against the second verification | 5.7e-12 | 1e-08 | VBB b07, VBS s8 |
-| 8x8x1 as designed: gradient (T/m) against the second verification | 5.0e-11 | 1e-06 | VBB b07 |
-| 6x8x1 one-frequency SNR per root second, memo settings and panel coil, against the memo table (s09) | 2.3e-03 | 3e-03 | IMG s09 |
-| 6x8x1 the same at 10 and 15 mm against the first verifier's independent search (v09) | 6.5e-03 | 1e-02 | VI v09 |
-| 8x8x1 one-frequency SNR per root second, memo settings and panel coil, against the memo table (s09) | 1.3e-03 | 3e-03 | IMG s09 |
-| 8x8x1 the same at 10 and 15 mm against the first verifier's independent search (v09) | 1.3e-02 | 1e-02 | VI v09 |
-| tank-shape model, rectangular limit: echo energy against sslib.cpmg_asymptote | 3.5e-05 | 1e-03 | closed limit |
-| tank-shape factor (matched transmitter, full Q on receive, 75 K) at the four operating points of imaging/s10 (6x8x1 plate) | 4.0e-05 | 1e-03 | IMG s10 |
-| relative slice width of the same four cases against imaging/s10 | 4.0e-05 | 1e-03 | IMG s10 |
-| tank-shape factor at the four operating points of the first issue against the independent simulation of the second verification | 1.1e-03 | 2e-03 | VBS s3 A |
-| corrected coil at the first-issue stack: total resistance at the twelve station frequencies against the eddy-current network | 3.7e-06 | 1e-03 | VBS s1 |
-| the same: Q | 3.7e-06 | 1e-03 | VBS s1 |
-| the same: B1 on the axis at 5 / 10 / 15 / 20 mm (uT/A) | 8.2e-06 | 1e-04 | VBS s1 |
-| skin term: exact Bessel solution of the calculator against the network at the twelve frequencies | 2.2e-16 | 1e-03 | VBS s1 |
-| 35 um foil over thick copper: the network's ratio against the plane-wave closed form (sinh 2x + sin 2x) / (cosh 2x - cos 2x) | 5.8e-03 | 1e-02 | closed form |
-| re-issued stack (wire centre 1.33 mm, foil 5.83 mm): change of the filament B1 on the axis against the safety verifier (relative change) | 2.3e-11 | 1e-03 | VBB b07 |
-| SNR per root second, corrected coil at the first-issue stack, like for like at the protocol of the second verification, against its independent chain (Monte Carlo Bloch trains in the 3D window) | 2.4e-02 | 3e-02 | VBS s4 III |
-| the same: echo spacing that follows from pulse, dead time and window (us) | 2.0e-06 | 1e-04 | VBS s4 III |
-| 8x8x1 train decay time of muscle (ms), protocols of the first issue, against explicit trains | 5.3e-03 | 1e-02 | VBS s5 |
-| 8x8x1 train decay time of free fluid (ms), the same | 3.3e-02 | 4e-02 | VBS s5 |
-| 8x8x1 ratio fluid over muscle, the same | 2.9e-02 | 5e-02 | VBS s5 |
-| 7x8x1 ratio fluid over muscle, the same | 4.6e-02 | 5e-02 | VBS s5 |
-| 6x8x1 ratio fluid over muscle, the same | 4.5e-02 | 5e-02 | VBS s5 |
-| cuboid force, dipole limit head to tail at 0.3 m | 3.3e-06 | 1e-05 | closed form |
-| cuboid force, dipole limit side by side at 0.3 m | 3.3e-06 | 1e-05 | closed form |
-| cuboid force against magpylib getFT with 12 cells per edge, offset (13.7, 0.0, 0.0) mm | 3.3e-04 | 1e-03 | independent method |
-| cuboid force against magpylib getFT with 12 cells per edge, offset (3.0, 14.7, 1.0) mm | 9.4e-06 | 1e-03 | independent method |
-| field of a long straight wire at 10 mm | 2.2e-08 | 1e-06 | closed form |
-| Gx efficiency with the coil in the plane 6.4 mm behind the skin (mT/m/A) against the safety verifier | 3.4e-03 | 5e-03 | VBB b06 |
-| Gy efficiency, the same | 1.2e-03 | 5e-03 | VBB b06 |
-| resistance of the Gx and Gy coils at 20 C (ohm) against the safety verifier | 2.4e-04 | 1e-03 | VBB b06 |
-| 8x8x1 largest force on a cube; sideways force on the outer chain; end cube against its 0.05 mm joint; insertion push of a chain 9 mm before home (N), against the closed forms of the safety verifier | 1.5e-03 | 5e-03 | VBB b02 |
-| 6x8x1 largest cube force, outer-chain sideways force, chain push against the system memo (108 / 83.8 / 25.6 N for touching cubes, coarse mesh); here 0.05 mm joints, closed form | 2.3e-02 | 5e-02 | SYS s6 |
-| pull to steel (N): face at 7 mm and at 35 mm; pole end at 5.0 mm and at 35 mm; back at 2.6 mm; side at 35 mm, against the safety verifier | 2.0e-03 | 6e-03 | VBB b02 |
-| walls for 400 mT (mm): pole end and back at 1.45 T and at 1.48 T, against the document and the safety verifier | 8.7e-04 | 5e-03 | VBD d7, VBB b03 |
-| 0.5 mT distance along B0, across, normal (m); 3 mT along B0; field on the skin plane (T); dipole moment (A m2), against the safety verifier | 1.8e-03 | 3e-03 | VBB b03 |
-| local 10 g SAR per watt of average power on the first-issue coil (W/kg per W) against the safety verifier | 1.6e-02 | 6e-02 | VBB b05 |
-| receive resonance of the first-issue cards, transmit branch open (kHz above the station frequency), against the signal verifier | 8.1e-04 | 2e-02 | VBS s2 |
-| the same with the series capacitor grounded (kHz below) | 1.0e-02 | 4e-02 | VBS s2 |
-| capacitive current in a pulse without screen, single-ended, first-issue tank voltages (mA) against the safety verifier | 4.5e-03 | 2e-02 | VBB b05 |
-| receiver estimates on the corrected coil at the first-issue stack: two devices with losses (K) against the signal verifier | 3.7e-03 | 1e-02 | VBS s8 L12 |
+| 6x8x1 touching cubes, face 6.0 mm: on-axis B0 (mT) against the verified table | 5.5e-05 | 1.0e-04 | VI v01, IMG s09 |
+| 6x8x1 touching cubes, face 6.0 mm: gradient (T/m) against the verified table | 1.9e-04 | 1.0e-03 | VI v01, IMG s09 |
+| 8x8x1 touching cubes, face 6.0 mm: on-axis B0 (mT) against the verified table | 6.6e-06 | 1.0e-04 | VI v01, IMG s09 |
+| 8x8x1 touching cubes, face 6.0 mm: gradient (T/m) against the verified table | 4.3e-04 | 1.0e-03 | VI v01, IMG s09 |
+| 6x8x1 dipole moment (A m2) against the first verifier | 1.4e-05 | 1.0e-04 | VI |
+| 8x8x1 as designed: on-axis B0 (mT) against the second verification | 5.7e-12 | 1.0e-08 | VBB b07, VBS s8 |
+| 8x8x1 as designed: gradient (T/m) against the second verification | 5.0e-11 | 1.0e-06 | VBB b07 |
+| 6x8x1 one-frequency SNR per root second, memo settings and panel coil, against the memo table (s09) | 2.3e-03 | 3.0e-03 | IMG s09 |
+| 6x8x1 the same at 10 and 15 mm against the first verifier's independent search (v09) | 6.5e-03 | 1.5e-02 | VI v09 |
+| 8x8x1 one-frequency SNR per root second, memo settings and panel coil, against the memo table (s09) | 1.3e-03 | 3.0e-03 | IMG s09 |
+| 8x8x1 the same at 10 and 15 mm against the first verifier's independent search (v09) | 1.3e-02 | 1.5e-02 | VI v09 |
+| tank-shape model, rectangular limit: echo energy against sslib.cpmg_asymptote | 3.5e-05 | 1.0e-03 | closed limit |
+| tank-shape factor (matched transmitter, full Q on receive, 75 K) at the four operating points of imaging/s10 (6x8x1 plate) | 4.0e-05 | 1.0e-03 | IMG s10 |
+| relative slice width of the same four cases against imaging/s10 | 4.0e-05 | 1.0e-03 | IMG s10 |
+| tank-shape factor at the four operating points of the first issue against the independent simulation of the second verification | 1.1e-03 | 2.0e-03 | VBS s3 A |
+| 35 um foil over thick copper: the network's ratio against the plane-wave closed form (sinh 2x + sin 2x) / (cosh 2x - cos 2x) | 5.8e-03 | 1.0e-02 | closed form |
+| re-issued stack (wire centre 1.33 mm, foil 5.83 mm): change of the filament B1 on the axis against the safety verifier (relative change) | 2.3e-11 | 1.0e-03 | VBB b07 |
+| SNR per root second, corrected coil at the first-issue stack, like for like at the protocol of the second verification, against its independent chain (Monte Carlo Bloch trains in the 3D window) | 2.4e-02 | 3.0e-02 | VBS s4 III |
+| the same: echo spacing that follows from pulse, dead time and window (us) | 2.0e-06 | 1.0e-04 | VBS s4 III |
+| 8x8x1 train decay time of muscle (ms), protocols of the first issue, against explicit trains | 5.3e-03 | 1.5e-02 | VBS s5 |
+| 8x8x1 train decay time of free fluid (ms), the same | 3.3e-02 | 4.0e-02 | VBS s5 |
+| 8x8x1 ratio fluid over muscle, the same | 2.9e-02 | 5.0e-02 | VBS s5 |
+| 7x8x1 ratio fluid over muscle, the same | 4.6e-02 | 5.0e-02 | VBS s5 |
+| 6x8x1 ratio fluid over muscle, the same | 4.5e-02 | 5.0e-02 | VBS s5 |
+| cuboid force, dipole limit head to tail at 0.3 m | 3.3e-06 | 1.0e-05 | closed form |
+| cuboid force, dipole limit side by side at 0.3 m | 3.3e-06 | 1.0e-05 | closed form |
+| cuboid force against magpylib getFT with 12 cells per edge, offset (13.7, 0.0, 0.0) mm | 3.3e-04 | 1.0e-03 | independent method |
+| cuboid force against magpylib getFT with 12 cells per edge, offset (3.0, 14.7, 1.0) mm | 9.4e-06 | 1.0e-03 | independent method |
+| field of a long straight wire at 10 mm | 2.2e-08 | 1.0e-06 | closed form |
+| Gx efficiency with the coil in the plane 6.4 mm behind the skin (mT/m/A) against the safety verifier | 3.4e-03 | 5.0e-03 | VBB b06 |
+| Gy efficiency, the same | 1.2e-03 | 5.0e-03 | VBB b06 |
+| resistance of the Gx and Gy coils at 20 C (ohm) against the safety verifier | 2.4e-04 | 1.0e-03 | VBB b06 |
+| largest switched field on the skin plane with both coils in the plane 6.4 mm behind the skin (mT/A, Gx / Gy) against the safety verifier | 1.2e-04 | 2.0e-03 | VBB b06 |
+| r.m.s. current of one gradient pulse per repetition, 8 A, 300 us flat, 30 us ramps, repetition 474 ms (A) against the hand value 8 x sqrt(320e-6 / 0.474) | 1.1e-05 | 1.0e-04 | closed form |
+| opening of the acquisition window after the midpoint, window 19.62 us, Q 77.86 at 2.9365 MHz (us) against the hand value 9.810 + 8.440 | 8.4e-06 | 2.0e-04 | closed form |
+| 8x8x1 largest force on a cube; sideways force on the outer chain; end cube against its 0.05 mm joint; insertion push of a chain 9 mm before home (N), against the closed forms of the safety verifier | 1.5e-03 | 5.0e-03 | VBB b02 |
+| 6x8x1 largest cube force, outer-chain sideways force, chain push against the system memo (108 / 83.8 / 25.6 N for touching cubes, coarse mesh); here 0.05 mm joints, closed form | 2.3e-02 | 5.0e-02 | SYS s6 |
+| pull to steel (N): face at 7 mm and at 35 mm; pole end at 5.0 mm and at 35 mm; back at 2.6 mm; side at 35 mm, against the safety verifier | 2.0e-03 | 6.0e-03 | VBB b02 |
+| walls for 400 mT (mm): pole end and back at 1.45 T and at 1.48 T, against the document and the safety verifier | 8.7e-04 | 5.0e-03 | VBD d7, VBB b03 |
+| 0.5 mT distance along B0, across, normal (m); 3 mT along B0; field on the skin plane (T); dipole moment (A m2), against the safety verifier | 1.8e-03 | 3.0e-03 | VBB b03 |
+| local 10 g SAR per watt of average power on the first-issue coil (W/kg per W) against the safety verifier | 1.6e-02 | 6.0e-02 | VBB b05 |
+| receive resonance of the first-issue cards, transmit branch open (kHz above the station frequency), against the signal verifier | 8.1e-04 | 2.0e-02 | VBS s2 |
+| the same with the series capacitor grounded (kHz below) | 1.0e-02 | 4.0e-02 | VBS s2 |
+| capacitive current in a pulse without screen, single-ended, first-issue tank voltages (mA) against the safety verifier | 4.5e-03 | 2.0e-02 | VBB b05 |
+| receiver estimates on the corrected coil at the first-issue stack: two devices with losses (K) against the signal verifier | 3.7e-03 | 1.0e-02 | VBS s8 L12 |
+| SNR factor of the receive state on the cards of the first issue with the series capacitor grounded (noise law of the panel) against the chain of the signal verifier | 3.9e-03 | 5.0e-03 | VBS s4 IV (printed as 0.6 % and x 0.993) |
+| re-issued cards: impedance at the feed of the tank with its two capacitors at the station frequency, 50 ohm plus the reactance left over (ohm, as 50 + /X/) against 50 ohm | 6.2e-15 | 1.0e-06 | closed form |
+| average RF power with the excitation pulse over the calculator's (refocusing pulses only) at the four stations against 1 + 1 / (2 x echo count) | 2.2e-16 | 1.0e-09 | closed form, echo counts of table 8.1 |
+| largest average RF power of the protocols with the excitation pulse against the hardware limit, as limit over (limit + excess above it) | 0.0e+00 | 1.0e-12 | limit of REQ-RFC-011 |
+
+c1, calibration reproduced (4 rows that are no validation: the coil model returns the network it was calibrated on, and the last row has one formula on both sides):
+
+| check | largest relative error | tolerance | reference |
+|---|---|---|---|
+| calibration reproduced: corrected coil at the first-issue stack, total resistance at the twelve station frequencies, against the eddy-current network it is calibrated on | 3.7e-06 | 1.0e-03 | VBS s1 |
+| calibration reproduced: the same, Q | 3.7e-06 | 1.0e-03 | VBS s1 |
+| calibration reproduced: the same, B1 on the axis at 5 / 10 / 15 / 20 mm (uT/A) | 8.2e-06 | 1.0e-04 | VBS s1 |
+| one formula on both sides: skin term, Bessel solution of the calculator against the network at the twelve frequencies | 2.2e-16 | 1.0e-03 | VBS s1 |
 
 c2 (maser planning):
 
 | check | largest relative error | tolerance | reference |
 |---|---|---|---|
-| inputs of the first issue, Q0 x eta 2309, 10 uT rms, bath 295 K: C0 and noise at 20 dB against the first verifier's table | 6.1e-03 | 1e-02 | VM v3 |
-| inputs of the first issue, Q0 x eta 1966, 10 uT rms, bath 295 K: C0 and noise at 20 dB against the first verifier's table | 7.7e-03 | 1e-02 | VM v3 |
-| inputs of the first issue, Q0 x eta 1804, 10 uT rms, bath 295 K: C0 and noise at 20 dB against the first verifier's table | 4.9e-03 | 1e-02 | VM v3 |
-| C0 = 6.5, Q0 27,900: external Q for 20 dB, for 10 dB, and the oscillation limit against the first verifier | 1.4e-03 | 2e-03 | VM v3 |
-| chain constant against the gain-medium memo (per ppm us) | 2.0e-05 | 1e-03 | GM 4.5 |
-| figure of merit at 0 / 10 / 25 / 119 uT against the gain-medium memo (ppm us, printed to two digits) | 2.7e-02 | 5e-02 | GM 4.5 |
-| inputs of the first issue: bandwidth at 20 dB with the Voigt triplet (kHz) against the independent code of the second verification | 1.0e-03 | 2e-03 | VBM b2 |
-| the same at 10 dB | 5.2e-04 | 2e-03 | VBM b2 |
-| the same rows with the line model of the first issue (one Lorentzian of the Voigt width) against the committed first-issue results | 0.0e+00 | 1e-09 | first_issue/c2_results.json |
-| exact-line width in the limit of one Lorentzian line without field spread against the library's amplifier | 1.0e-08 | 1e-06 | closed limit (nvgm) |
-| inputs of the first issue, conservative rate set: bandwidth at 20 dB against field spread, exact line (kHz), against the second verification | 4.1e-04 | 2e-03 | VBM b2 |
-| the same at 10 dB | 1.6e-04 | 2e-03 | VBM b2 |
-| width at -1 dB of the 20 dB amplifier for the design row and the conservative row of the first issue (kHz) against the second verification | 6.7e-03 | 2e-02 | VBM b2 (printed to the kHz) |
-| external Q for 20 dB at C0 = 1.5 and 28, Q0 21,790, against the second verification | 4.6e-04 | 2e-03 | VBM b2 |
-| C0 served at 20 dB by an external Q of 850 to 23,000 at Q0 21,790 (the range of the first issue) against the second verification | 2.7e-03 | 3e-03 | VBM b2 |
-| heat path, 1.26 W and 11.0 K/W: diamond temperature in a 25 C room (K), line shift (MHz), feed-forward (uT/W) against the second verification | 4.0e-04 | 1e-03 | VBM b3, b5 |
-| heat path, 1.72 W and 12.9 K/W: line shift (MHz) and feed-forward (uT/W) against the second verification | 2.1e-04 | 1e-03 | VBM b3 |
-| room limit for 320 K at nominal heat with 13 + 1.2 K/W (C) and diamond temperature there at 31 C (K) against the second verification | 1.6e-03 | 2e-03 | VBM b5 |
-| hand network of the can-to-air path with the 20 / 14 mm stems (K/W) against the second verification | 2.0e-03 | 5e-03 | VBM b5 |
-| T1 at 320 K (ms) against the second verification | 9.2e-05 | 2e-03 | VBM b1 |
-| swept radius at 4 degrees: can alone, 20 mm stems at the magnet end and at the stem end (mm) against the second verification | 3.8e-04 | 1e-03 | VBM b8 |
-| mechanical trim about the 10 degree set point (mT) and radius change (mm) against the second verification | 2.1e-03 | 3e-03 | VBM b4 |
-| laser power through a 7 mm aperture at 10 W/m2 (mW), diamond volume (mm3), field for 9.800 GHz (mT) against the second verification | 1.2e-04 | 1e-03 | VBM b5, b1, b3 |
+| inputs of the first issue, Q0 x eta 2309, 10 uT rms, bath 295 K: C0 and noise at 20 dB against the first verifier's table | 6.1e-03 | 1.0e-02 | VM v3 |
+| inputs of the first issue, Q0 x eta 1966, 10 uT rms, bath 295 K: C0 and noise at 20 dB against the first verifier's table | 7.7e-03 | 1.0e-02 | VM v3 |
+| inputs of the first issue, Q0 x eta 1804, 10 uT rms, bath 295 K: C0 and noise at 20 dB against the first verifier's table | 4.9e-03 | 1.0e-02 | VM v3 |
+| C0 = 6.5, Q0 27,900: external Q for 20 dB, for 10 dB, and the oscillation limit against the first verifier | 1.4e-03 | 2.0e-03 | VM v3 |
+| chain constant against the gain-medium memo (per ppm us) | 2.0e-05 | 1.0e-03 | GM 4.5 |
+| figure of merit at 0 / 10 / 25 / 119 uT against the gain-medium memo (ppm us, printed to two digits) | 2.7e-02 | 5.0e-02 | GM 4.5 |
+| inputs of the first issue: bandwidth at 20 dB with the Voigt triplet (kHz) against the independent code of the second verification | 1.0e-03 | 2.0e-03 | VBM b2 |
+| the same at 10 dB | 5.2e-04 | 2.0e-03 | VBM b2 |
+| the same rows with the line model of the first issue (one Lorentzian of the Voigt width) against the committed first-issue results | 0.0e+00 | 1.0e-09 | first_issue/c2_results.json |
+| exact-line width in the limit of one Lorentzian line without field spread against the library's amplifier | 1.0e-08 | 1.0e-06 | closed limit (nvgm) |
+| Q0 x eta of the first issue at the bath of the heat model (the default of the planning table): noise at 20 dB, central and conservative pump map (K), against the second verification | 5.3e-03 | 1.0e-02 | VBM C13 (b2; printed to the kelvin) |
+| inputs of the first issue, conservative rate set: bandwidth at 20 dB against field spread, exact line (kHz), against the second verification | 4.1e-04 | 2.0e-03 | VBM b2 |
+| the same at 10 dB | 1.6e-04 | 2.0e-03 | VBM b2 |
+| width at -1 dB of the 20 dB amplifier for the design row and the conservative row of the first issue (kHz) against the second verification | 6.7e-03 | 2.0e-02 | VBM b2 (printed to the kHz) |
+| external Q for 20 dB at C0 = 1.5 and 28, Q0 21,790, against the second verification | 4.6e-04 | 2.0e-03 | VBM b2 |
+| C0 served at 20 dB by an external Q of 850 to 23,000 at Q0 21,790 (the range of the first issue) against the second verification | 2.7e-03 | 3.0e-03 | VBM b2 |
+| heat path, 1.26 W and 11.0 K/W: diamond temperature in a 25 C room (K), line shift (MHz), feed-forward (uT/W) against the second verification | 4.0e-04 | 1.0e-03 | VBM b3, b5 |
+| heat path, 1.72 W and 12.9 K/W: line shift (MHz) and feed-forward (uT/W) against the second verification | 2.1e-04 | 1.0e-03 | VBM b3 |
+| room limit for 320 K at nominal heat with 13 + 1.2 K/W (C) and diamond temperature there at 31 C (K) against the second verification | 1.6e-03 | 2.0e-03 | VBM b5 |
+| hand network of the can-to-air path with the 20 / 14 mm stems (K/W) against the second verification | 2.0e-03 | 5.0e-03 | VBM b5 |
+| T1 at 320 K (ms) against the second verification | 9.2e-05 | 2.0e-03 | VBM b1 |
+| swept radius at 4 degrees: can alone, 20 mm stems at the magnet end and at the stem end (mm) against the second verification | 3.8e-04 | 1.0e-03 | VBM b8 |
+| mechanical trim about the 10 degree set point (mT) and radius change (mm) against the second verification | 2.1e-03 | 3.0e-03 | VBM b4 |
+| laser power through a 7 mm aperture at 10 W/m2 (mW), diamond volume (mm3), field for 9.800 GHz (mT) against the second verification | 1.2e-04 | 1.0e-03 | VBM b5, b1, b3 |
 
 ---
 
@@ -803,13 +816,13 @@ Severity is the consequence if the risk materialises. "Retired by" names the sim
 
 ### 10.2a Against the first issue of this basis (second verification)
 
-125 rows of the register: 94 adopted as proposed, 28 adopted with another value, 3 declined. No decision DB-01 to DB-29 changes. In short:
+145 rows of the register: 106 adopted as proposed, 35 adopted with another value, 4 declined. No decision DB-01 to DB-29 changes. In short:
 
 - Safety: the gradient current gets an r.m.s. limit and the trip removes gradient power (the one blocker); a stuck transmitter is removed within 0.3 s; head power 1.8 W; 0.6 W for long sessions; walls 5.3 and 2.9 mm; requirements for drop, sealing and cleaning, the cover joint, the place of use, tether pull and proof of the bond, each with a test; the gate of section 10.3 names them.
 - Head: a stack that fits (wire centre 1.33 mm, 0.6 mm board with one coil per layer, cassette skin), magnet face unchanged; solid front; balanced tank with a defined receive state; conductive lining; masses of the three cassettes in the same frame.
-- Signal: the coil is lossier (Q 65 to 78), so the deep stations are power limited and take 7 / 11 % longer to SNR 20 at 15 and 20 mm; acquisition window, phantom and an acceptance tied to the twin with the measured coil.
+- Signal: the coil is lossier (Q 65 to 78), so the deep stations are power limited and take 7 / 10 % longer to SNR 20 at 15 and 20 mm; acquisition window, phantom and an acceptance tied to the twin with the measured coil.
 - Maser: the two plates are tied to each other; room limit against thermal resistance; a consistent pair of Q0 and Q0 x eta; stems that clear the bore; trim about a set point; bandwidths with the exact line; external Q range; feed-forward derived from the heat path.
-- Document: 254 new keys, so that every numeric limit has one; verified-by lists that name items which can fail; a consistency check that regenerates the files and catches 40 of 42 planted errors.
+- Document: 261 new keys, so that every numeric limit has one; verified-by lists that name items which can fail; a consistency check that regenerates the files and catches 40 of 42 planted errors.
 
 ### 10.3 Gate before any human contact
 
@@ -920,7 +933,7 @@ Work proceeds on the default of each item.
 | # | Matter | Default on which work proceeds | Alternative |
 |---|---|---|---|
 | 1 | **Purpose.** The maser cannot make the probe better. Is a maser still wanted? | Yes, as a separately gated research module (track M) that starts after the imaging head has passed its phantom acceptance (T-V9). Project texts stop saying that the probe is built around the maser. | Drop the maser: the imaging instrument is unaffected and the priced maser parts (item 3) are saved. |
-| 2 | **Hand-held definition.** The best cassette makes the head 1.59 kg; the one-hand guideline is 1.4 kg. | 8 cubes along the field, head limit 1.60 kg, head rests on the subject in its contact frame and is guided by the hand. | 6 along, the only cassette that meets the guideline in the same frame (1.35 to 1.39 kg): SNR lower by 6 / 13 / 19 / 26 % at the four stations, fluid-to-muscle ratio 1.6 to 1.9 instead of 2.9 to 4.2 (below the limit of 2 with passive ring-down), slice extent 2.4 instead of 3.5 mm. 7 along weighs 1.47 to 1.49 kg, above the guideline: SNR lower by 0 / 5 / 8 / 10 %, ratio 2.2 to 2.9, extent 3.0 mm. A second cassette for a direct comparison in T-V9 costs 48 or 56 more cubes. |
+| 2 | **Hand-held definition.** The best cassette makes the head 1.59 kg; the one-hand guideline is 1.4 kg. | 8 cubes along the field, head limit 1.60 kg, head rests on the subject in its contact frame and is guided by the hand. | 6 along, the only cassette that meets the guideline in the same frame (1.36 to 1.39 kg): SNR lower by 6 / 13 / 19 / 26 % at the four stations, fluid-to-muscle ratio 1.6 to 1.9 instead of 2.9 to 4.2 (below the limit of 2 with passive ring-down), slice extent 2.4 instead of 3.5 mm. 7 along weighs 1.47 to 1.49 kg, above the guideline: SNR lower by 0 / 5 / 8 / 10 %, ratio 2.2 to 2.9, extent 3.0 mm. A second cassette for a direct comparison in T-V9 costs 48 or 56 more cubes. |
 | 3 | **Money and order of purchase.** Verified list prices on 2026-12-28/29 (L, SYS 4.11.3): imaging track about USD 3,540 of priced parts (64 cubes 350, console 885 and out of stock, 30 W RF amplifier 2,308), boards and mechanics unpriced, and no price for the 100 W amplifier of REQ-ELE-003; maser track about USD 11,100 and EUR 1,600 of priced parts (two diamonds 6,210, two laser heads EUR 1,598, synthesiser 2,199, X-band amplifier 359, mixer 78, optics 1,130 per beam line), magnet bars, ring and machining by quotation. | Order cubes and console now; ask now for quotations for a pulse amplifier of 100 to 125 W at the coil with a duty of 1.5 % and a stated source resistance during and after the pulse (REQ-ELE-003, -007), for the ring (both makers, with a guaranteed Q) and for the bars (XA and XC); buy the verified 30 W amplifier only if no 100 W part can be verified in that round (the head then meets the bring-up acceptance, 0 / 6 / 22 / 29 % lower); order maser parts only after T-V9 and after the quotations. | Order the two diamonds now (single source, limited stock). |
 | 4 | **Risk: people.** | Phantoms only. No contact with a person before the gate of section 10.3, ethics approval included. | none recommended |
 | 5 | **Risk: Class 4 lasers** in the maser module. | Accepted only inside the Class 1 enclosure with hard-wired interlocks; open-beam alignment by trained persons with eyewear, never with anybody else in the room. | Do not build the maser module (item 1). |
@@ -961,77 +974,84 @@ Not verified and carried as such: T2* of the catalogue diamond; polarisation of 
 
 First issue: DB-2026-12-29 (ADR-035). This issue: DB-2026-12-29-R1 (ADR-037). The lists below are generated by comparing the two issues; the reasons are the rows of the register `research/_reissue_register.md`.
 
-### 14.1 Requirements that are new or whose numbers or tests changed
+### 14.1 Requirements that are new or that changed
 
-18 new requirements and 99 changed ones. A requirement whose wording alone changed (its text is now printed from the keys) is not listed. 'Why' names the rows of the register `research/_reissue_register.md`.
+18 new requirements and 120 changed ones: 100 in a number, a unit or their tests, and 20 in their wording alone. 'value' and 'tolerance' mean that the numbers of that column changed; 'wording' means that the words of the parameter, value or tolerance column changed where its numbers did not (a number written in another form, 2e-8 for 2e-08, is no change). A requirement of the first issue that is not listed reads as it did, apart from its basis column. 'Why' names the rows of the register `research/_reissue_register.md`.
 
 | id | what changed | why |
 |---|---|---|
 | REQ-SYS-001 | verified by | VBD 26; VBD 29 |
-| REQ-SYS-002 | value | VBB K2; VBB K3; VBB U2 |
+| REQ-SYS-002 | value | VBB K2; VBB K3; VBB U2; REV O3; REV 8 |
 | REQ-SYS-003 | value, verified by | VBB K5; VBD 29 |
 | REQ-SYS-004 | verified by | VBD 29 |
 | REQ-SYS-005 | value, verified by | VBB K19; VBD 29 |
 | REQ-SYS-006 | verified by | VBD 29 |
 | REQ-SYS-007 | value | VBS S1; VBD 28; OWN 2 |
+| REQ-SYS-008 | wording | OWN 1 |
+| REQ-SYS-009 | wording | VBD 5; PLAN 7; OWN 4 |
 | REQ-SYS-010 | value, verified by | VBB K1; VBD 29 |
 | REQ-PLT-001 | value, verified by | VBB K24; VBD 29 |
-| REQ-PLT-002 | verified by | VBS S14; VBD 29 |
-| REQ-PLT-003 | value, verified by | VBB K17; VBS S17; VBD 27; VBD 29 |
+| REQ-PLT-002 | verified by, wording | VBS S14; VBD 29 |
+| REQ-PLT-003 | value, verified by, wording | VBB K17; VBS S17; VBD 27; VBD 29 |
 | REQ-PLT-004 | value, verified by | VBB K4; VBD 23; VBD 29 |
-| REQ-PLT-005 | verified by | VBD 14; VBD 29; VBD U17 |
+| REQ-PLT-005 | verified by, wording | VBD 14; VBD 29; VBD U17 |
 | REQ-PLT-006 | value, verified by | VBD 29; OWN 2 |
-| REQ-PLT-007 | value, verified by | VBS S1; VBS S17; VBD 29 |
-| REQ-PLT-009 | value | VBB K18; VBD 3 |
-| REQ-PLT-011 | value, verified by | VBB K10; VBB K13; VBD 29 |
+| REQ-PLT-007 | value, verified by, wording | VBS S1; VBS S17; VBD 29; REV O3 |
+| REQ-PLT-008 | wording | VBB K24 |
+| REQ-PLT-009 | value, wording | VBB K18; VBD 3 |
+| REQ-PLT-010 | wording | VBS S1; VBD 16; OWN 2 |
+| REQ-PLT-011 | value, verified by | VBB K10; VBB K13; VBD 29; REV O1 |
 | REQ-PLT-012 | value | VBS S1; OWN 2 |
-| REQ-PLT-013 | value, verified by | VBB K13; VBD 29 |
-| REQ-PLT-014 | new | VBB K10; VBB K13; VBB P REQ-PLT-014 |
-| REQ-RFC-001 | value | VBS S1; VBS S15 |
+| REQ-PLT-013 | value, verified by | VBB K13; VBD 29; REV O1; REV O3 |
+| REQ-PLT-014 | new | VBB K10; VBB K13; VBB P REQ-PLT-014; REV O1; REV O3 |
+| REQ-RFC-001 | value, wording | VBS S1; VBS S15 |
 | REQ-RFC-002 | value, verified by | VBB K4; VBD 23; VBD 29 |
-| REQ-RFC-003 | verified by | VBB K4; VBS S1; VBD 29 |
-| REQ-RFC-004 | value | VBS S11; VBD 15 |
+| REQ-RFC-003 | verified by, wording | VBB K4; VBS S1; VBD 29 |
+| REQ-RFC-004 | value, wording | VBS S11; VBD 15 |
 | REQ-RFC-005 | value | VBS S1; VBS S18 |
-| REQ-RFC-006 | value, tolerance, verified by | VBB K8; VBB K18; VBS S1; VBS S5; VBS S15; VBD 3; VBD 29; VBD U15 |
+| REQ-RFC-006 | value, tolerance, verified by | VBB K8; VBB K18; VBS S1; VBS S5; VBS S15; VBD 3; VBD 29; VBD U15; REV 1 |
 | REQ-RFC-007 | value, verified by | VBB K22; VBS S1; VBD 29 |
 | REQ-RFC-008 | value, verified by | VBS S1; VBS S2; VBD 29 |
 | REQ-RFC-009 | value, verified by | VBS S1; VBD 29 |
 | REQ-RFC-010 | value, verified by | VBS S1; VBS S8; VBD 11; VBD 29 |
-| REQ-RFC-011 | value | VBB K7; VBB U19; VBS S1 |
+| REQ-RFC-011 | value | VBB K7; VBB U19; VBS S1; REV 15 |
 | REQ-RFC-012 | value | VBS S1; VBS S10 |
 | REQ-RFC-013 | value | VBS S13; VBD 24 |
 | REQ-RFC-014 | value | VBD 8 |
 | REQ-RFC-016 | value, verified by | VBB K15; VBD 22; VBD 29 |
 | REQ-RFC-017 | verified by | VBD 29 |
 | REQ-RFC-018 | value | VBS S1; VBS S7; VBD 11 |
-| REQ-RFC-019 | new | VBS S5; VBS P REQ-RFC-019; VBS U38 |
+| REQ-RFC-019 | new | VBS S5; VBS P REQ-RFC-019; VBS U38; REV 1 |
 | REQ-RFC-020 | new | VBB K3; VBB K9 |
 | REQ-RCV-001 | value | VBD 27 |
 | REQ-RCV-002 | value | VBS S1; VBD 28 |
 | REQ-RCV-005 | verified by | VBD 29 |
 | REQ-RCV-006 | value | VBS S1; VBS S16; OWN 3 |
 | REQ-RCV-010 | new | PLAN 6 |
-| REQ-EMI-001 | value | VBD X23; PLAN 5 |
+| REQ-EMI-001 | value, wording | VBD X23; PLAN 5 |
+| REQ-EMI-002 | wording | VBD 4 |
 | REQ-EMI-003 | value | OWN 1 |
 | REQ-EMI-007 | new | VBD 4 |
-| REQ-GRD-001 | value | VBB K4; VBB K16; VBD 15 |
-| REQ-GRD-002 | value | VBB K4; VBB K16; VBD 15 |
+| REQ-GRD-001 | value, wording | VBB K4; VBB K16; VBD 15 |
+| REQ-GRD-002 | value, wording | VBB K4; VBB K16; VBD 15 |
+| REQ-GRD-004 | wording | VBB K1 |
 | REQ-GRD-007 | new | VBB K1; VBB P REQ-GRD-007 |
-| REQ-SEQ-001 | value | VBS S1; VBS S4 |
+| REQ-SEQ-001 | value | VBS S1; VBS S4; REV 8 |
 | REQ-SEQ-003 | value | VBS S1 |
-| REQ-SEQ-004 | value, verified by | VBS S3; VBS U19; VBS V16; VBD 28; VBD 29; PLAN 1 |
-| REQ-SEQ-005 | value | VBS S1; VBS S12 |
+| REQ-SEQ-004 | value, verified by, wording | VBS S3; VBS U19; VBS V16; VBD 28; VBD 29; PLAN 1 |
+| REQ-SEQ-005 | value | VBS S1; VBS S12; REV 8 |
 | REQ-SEQ-006 | value | VBS S1 |
-| REQ-SEQ-008 | value | VBS S9 |
+| REQ-SEQ-008 | value | VBS S9; REV 8 |
 | REQ-SEQ-009 | value, verified by | VBS S1; VBD 21; VBD 29 |
 | REQ-SEQ-010 | value | VBS S6; VBS S13; VBD 24 |
-| REQ-SEQ-011 | new | VBS S4; VBS P REQ-SEQ-011 |
+| REQ-SEQ-011 | new | VBS S4; VBS P REQ-SEQ-011; REV O3; REV 8 |
 | REQ-SEQ-012 | new | VBS S3; VBS P REQ-SEQ-012 |
 | REQ-SEQ-013 | new | VBB U2; VBD 28 |
+| REQ-SAF-002 | wording | VBB K1; VBB K11; VBB U21 |
 | REQ-SAF-003 | value, verified by | VBB K12; VBD 1; VBD 29 |
 | REQ-SAF-004 | value, verified by | VBB K14; VBS S1; VBD 16; VBD 29; OWN 2 |
 | REQ-SAF-009 | value, verified by | VBB K21; VBS S1; VBD 29; OWN 2 |
-| REQ-SAF-010 | verified by | VBD 29 |
+| REQ-SAF-010 | value, verified by | VBD 29; REV 10 |
 | REQ-SAF-011 | new | VBB K10; VBB P REQ-SAF-011 |
 | REQ-SAF-012 | new | VBB K10; VBB P REQ-SAF-012 |
 | REQ-SAF-013 | new | VBB K21; VBB P REQ-SAF-013 |
@@ -1039,9 +1059,10 @@ First issue: DB-2026-12-29 (ADR-035). This issue: DB-2026-12-29-R1 (ADR-037). Th
 | REQ-SAF-015 | new | VBB K6 |
 | REQ-SAF-016 | new | VBB K7 |
 | REQ-SAF-017 | new | VBB 4.8 |
-| REQ-GMD-002 | value | VBM C11 |
+| REQ-GMD-002 | value, wording | VBM C11 |
 | REQ-GMD-003 | value, verified by | VBD 28; VBD 29; PLAN 4 |
 | REQ-GMD-004 | value | VBM C1; VBD 28 |
+| REQ-GMD-006 | value | VBM C9; REV 2 |
 | REQ-GMD-007 | value, tolerance, verified by | VBM C1; VBM C12; VBD 28; VBD 29 |
 | REQ-GMD-008 | verified by | VBD 29 |
 | REQ-GMD-010 | value | VBM C2; VBM C16; VBD 2 |
@@ -1051,18 +1072,23 @@ First issue: DB-2026-12-29 (ADR-035). This issue: DB-2026-12-29-R1 (ADR-037). Th
 | REQ-RES-004 | value | VBM C3; VBD 28 |
 | REQ-RES-005 | value, verified by | VBD 29; VBD 4.x; PLAN 4 |
 | REQ-RES-006 | value, tolerance | OWN 1 |
+| REQ-RES-008 | wording | OWN 1 |
+| REQ-RES-009 | wording | OWN 1 |
 | REQ-RES-011 | value | VBM C7 |
-| REQ-RES-013 | value | VBM C4; VBD 20 |
+| REQ-RES-012 | wording | OWN 1 |
+| REQ-RES-013 | value | VBM C4; VBD 20; REV O2 |
 | REQ-MAG-001 | value | VBM C5; VBM C11 |
 | REQ-MAG-004 | value | VBM C5; VBM C11 |
 | REQ-MAG-005 | value | VBD X25 |
 | REQ-MAG-006 | value | VBD 28 |
 | REQ-MAG-010 | value | VBM C14 |
 | REQ-SHM-001 | value | OWN 1 |
-| REQ-SHM-002 | verified by | VBD 29 |
-| REQ-SHM-003 | value | OWN 1 |
+| REQ-SHM-002 | verified by, wording | VBD 29 |
+| REQ-SHM-003 | value, wording | OWN 1 |
+| REQ-SHM-004 | wording | OWN 1 |
 | REQ-SHM-005 | verified by | VBD 16; VBD 29; PLAN 4 |
 | REQ-SHM-006 | value | VBM C4; VBM C20 |
+| REQ-SHM-007 | wording | OWN 1 |
 | REQ-LCK-001 | value, verified by | VBM C10; VBD 29 |
 | REQ-LCK-002 | value | VBM C5 |
 | REQ-LCK-003 | verified by | VBD 21; VBD 29; PLAN 2 |
@@ -1072,18 +1098,26 @@ First issue: DB-2026-12-29 (ADR-035). This issue: DB-2026-12-29-R1 (ADR-037). Th
 | REQ-THM-002 | value | VBM C2; VBM C4; VBD 2; VBD 16 |
 | REQ-THM-003 | value | VBM C4 |
 | REQ-THM-004 | value | VBD 13 |
+| REQ-THM-006 | wording | VBM C2 |
 | REQ-LAS-001 | value | VBM C15; VBD 27 |
 | REQ-LAS-002 | value | OWN 1 |
+| REQ-LAS-003 | wording | OWN 1 |
+| REQ-LAS-004 | wording | OWN 5 |
+| REQ-MSR-001 | wording | VBM C3; VBM C7; VBM C13 |
 | REQ-MSR-002 | value | VBM C7 |
 | REQ-MSR-003 | value | VBM C13 |
+| REQ-MSR-004 | wording | VBM C6; VBM U10; VBD 6 |
 | REQ-MSR-005 | value | VBM C19; VBD 26 |
 | REQ-MSR-007 | verified by | VBD 29 |
 | REQ-ELE-001 | value, verified by | VBD 29; PLAN 2 |
 | REQ-ELE-002 | value | VBB K8; VBS S5 |
 | REQ-ELE-003 | value, verified by | VBB K22; VBS S2; VBS S6; VBS S7; VBD 29 |
+| REQ-ELE-006 | wording | VBB K1; VBB K6; VBB K22 |
 | REQ-ELE-007 | new | VBS S7; VBS P REQ-ELE-007 |
 | REQ-TWN-003 | value, verified by | VBM C6; VBD 29 |
-| REQ-TWN-005 | verified by | VBD 29; PLAN 1 |
+| REQ-TWN-004 | wording | OWN 1 |
+| REQ-TWN-005 | verified by, wording | VBD 29; PLAN 1 |
+| REQ-TWN-008 | wording | OWN 5 |
 
 ### 14.2 Parameters whose value changed
 
@@ -1096,52 +1130,52 @@ First issue: DB-2026-12-29 (ADR-035). This issue: DB-2026-12-29-R1 (ADR-037). Th
 | `sys_head_mass_budget_kg` | 1.535 | 1.586 | VBB K3 |
 | `sys_head_power_avg_max_W` | 2.5 | 1.8 | VBB K5 |
 | `sys_tether_mass_per_length_max_kg_per_m` | 0.3 | 0.38 | VBB K19 |
-| `plate_offaxis_shift_at_10mm_Hz` | [1.149e+05, -38500] | [1.149e+05, -38550] | OWN 2 |
+| `plate_offaxis_shift_at_10mm_Hz` | [114900.0, -38500.0] | [114900.0, -38550.0] | OWN 2 |
 | `plate_stray_0p5mT_distance_m` | [0.395, 0.313, 0.306] | [0.3947, 0.3128, 0.3061] | OWN 2 |
 | `plate_field_on_skin_plane_max_T` | 0.229 | 0.2291 | OWN 2 |
 | `plate_cube_force_max_N` | 106.4 | 109.2 | VBB K13 |
 | `plate_chain_side_force_max_N` | 85.3 | 87.22 | VBB K13 |
 | `plate_chain_insertion_push_max_N` | 25.6 | 26.02 | VBB K13 |
-| `plate_chain_end_cube_pull_N` | 110.5 | 116 | VBB K13 |
+| `plate_chain_end_cube_pull_N` | 110.5 | 116.0 | VBB K13 |
 | `coil_inductance_H` | 4.96e-07 | 4.91e-07 | VBS S1 |
 | `coil_wire_centre_to_skin_m` | 0.0012 | 0.00133 | VBB K4; VBS S1 |
 | `coil_b1_perp_per_ampere_min_T_per_A` | [0.000108, 6.2e-05, 3.4e-05, 1.9e-05] | [9.57e-05, 5.44e-05, 2.97e-05, 1.67e-05] | VBS S1 |
 | `coil_resistance_total_ohm` | [0.1094, 0.1051, 0.1002, 0.09521] | [0.1163, 0.1124, 0.1081, 0.1036] | VBS S1 |
-| `coil_q_model` | [83.7, 80.1, 76, 71.6] | [77.86, 74.01, 69.7, 65.12] | VBS S1 |
+| `coil_q_model` | [83.7, 80.1, 76.0, 71.6] | [77.86, 74.01, 69.7, 65.12] | VBS S1 |
 | `rf_tank_c_parallel_F` | [5.648e-09, 6.706e-09, 8.193e-09, 1.023e-08] | [5.708e-09, 6.774e-09, 8.271e-09, 1.032e-08] | VBS S1 |
 | `rf_tank_c_series_F` | [2.86e-10, 3.34e-10, 4.01e-10, 4.92e-10] | [2.995e-10, 3.51e-10, 4.23e-10, 5.217e-10] | VBS S1 |
-| `rf_tank_voltage_model_V` | [137, 217, 328, 308] | [150.2, 242.6, 308.4, 288.8] | VBS S1 |
-| `rf_peak_power_model_W` | [12.2, 35, 93.1, 96.8] | [16.01, 47.8, 90.62, 94.92] | VBS S1 |
+| `rf_tank_voltage_model_V` | [137.0, 217.0, 328.0, 308.0] | [150.2, 242.6, 308.4, 288.8] | VBS S1 |
+| `rf_peak_power_model_W` | [12.2, 35.0, 93.1, 96.8] | [16.01, 47.8, 90.62, 94.92] | VBS S1 |
 | `rf_coil_peak_current_model_A` | [14.9, 25.8, 43.1, 45.1] | [16.6, 29.17, 40.95, 42.8] | VBS S1 |
 | `rf_pulse_180_s` | [1.45e-05, 1.45e-05, 1.59e-05, 2.7e-05] | [1.331e-05, 1.331e-05, 1.737e-05, 2.954e-05] | VBS S1 |
-| `rf_average_power_model_W` | [0.053, 0.15, 0.42, 0.7] | [0.06913, 0.2028, 0.4861, 1] | VBS S1 |
+| `rf_average_power_model_W` | [0.053, 0.15, 0.42, 0.7] | [0.06913, 0.2028, 0.4861, 0.99] | VBS S1 |
 | `rf_average_power_limit_long_session_W` | 0.75 | 0.6 | VBB K7 |
 | `rf_dead_time_passive_s` | [0.0001915, 0.000199, 0.0002081, 0.0002186] | [0.0001788, 0.0001847, 0.0001917, 0.0001996] | VBS S1 |
-| `rx_system_noise_temperature_max_K` | 325 | 325.5 | VBD 27 |
-| `rx_snr_bandwidth_min_Hz` | 55000 | 60000 | OWN 3 |
-| `seq_slice_bandwidth_Hz` | [54700, 53800, 50000, 34400] | [59570, 58580, 48680, 32490] | VBS S1 |
+| `rx_system_noise_temperature_max_K` | 325.0 | 325.5 | VBD 27 |
+| `rx_snr_bandwidth_min_Hz` | 55000.0 | 60000.0 | OWN 3 |
+| `seq_slice_bandwidth_Hz` | [54700.0, 53800.0, 50000.0, 34400.0] | [59570.0, 58580.0, 48680.0, 32490.0] | VBS S1 |
 | `grad_x_efficiency_min_T_per_m_per_A` | [0.0092, 0.0052, 0.0026, 0.0012] | [0.00864, 0.00494, 0.0025, 0.00116] | VBB K16 |
 | `grad_y_efficiency_min_T_per_m_per_A` | [0.0162, 0.0079, 0.0042, 0.0023] | [0.0144, 0.00705, 0.00372, 0.00206] | VBB K16 |
 | `grad_board_behind_skin_m` | 0.0064 | 0.00624 | VBB K4 |
 | `seq_echo_spacing_s` | [0.000419, 0.000434, 0.000456, 0.000504] | [0.0003905, 0.0004024, 0.0004264, 0.0004724] | VBS S1 |
 | `seq_echo_count` | [147, 138, 129, 117] | [159, 151, 141, 128] | VBS S1 |
-| `seq_repetition_time_s` | [0.49, 0.473, 0.455, 0.437] | [0.4904, 0.474, 0.4564, 0.3589] | VBS S1 |
+| `seq_repetition_time_s` | [0.49, 0.473, 0.455, 0.437] | [0.4904, 0.474, 0.4564, 0.3626] | VBS S1 |
 | `seq_slice_fwhm_m` | [0.00121, 0.00107, 0.000971, 0.000684] | [0.001318, 0.001169, 0.0009456, 0.0006463] | VBS S1 |
 | `seq_slice_fwhm_rectangular_pulses_m` | [0.0016, 0.00144, 0.00129, 0.00078] | [0.001747, 0.001568, 0.001179, 0.0007136] | VBS S1 |
 | `seq_gradient_times_echo_spacing_model_T_s_per_m` | [0.000445, 0.000511, 0.000551, 0.000595] | [0.0004145, 0.0004736, 0.0005156, 0.0005578] | VBS S1 |
-| `perf_snr_per_root_second_model` | [36.3, 15.9, 6.99, 2.8] | [36.9, 16.05, 6.759, 2.664] | VBS S1 |
-| `perf_snr_per_root_second_rectangular_pulses_model` | [44, 19.5, 8.47, 3.1] | [44.85, 19.68, 7.881, 2.882] | VBS S1 |
+| `perf_snr_per_root_second_model` | [36.3, 15.9, 6.99, 2.8] | [36.9, 16.05, 6.759, 2.665] | VBS S1 |
+| `perf_snr_per_root_second_rectangular_pulses_model` | [44.0, 19.5, 8.47, 3.1] | [44.85, 19.68, 7.881, 2.884] | VBS S1 |
 | `perf_tank_shape_factor_model` | [0.826, 0.818, 0.826, 0.903] | [0.8226, 0.8157, 0.8577, 0.9244] | VBS S1 |
 | `perf_snr_per_root_second_bring_up_amplifier_model` | [36.3, 15.3, 5.65, 2.05] | [36.9, 15.09, 5.305, 1.894] | VBS S1 |
-| `perf_snr_per_root_second_acceptance_min` | [28, 12, 5.4, 2.1] | [26, 11.3, 4.77, 1.88] | VBS S3 |
-| `perf_snr_per_root_second_acceptance_bring_up_amplifier_min` | [28, 11.5, 4.3, 1.55] | [26, 10.6, 3.74, 1.34] | VBS S3 |
-| `perf_time_to_snr20_s` | [0.494, 2.57, 13.3, 82.9] | [0.4781, 2.525, 14.24, 91.67] | VBS S1 |
+| `perf_snr_per_root_second_acceptance_min` | [28.0, 12.0, 5.4, 2.1] | [26.0, 11.3, 4.77, 1.88] | VBS S3 |
+| `perf_snr_per_root_second_acceptance_bring_up_amplifier_min` | [28.0, 11.5, 4.3, 1.55] | [26.0, 10.6, 3.74, 1.34] | VBS S3 |
+| `perf_time_to_snr20_s` | [0.494, 2.57, 13.3, 82.9] | [0.4781, 2.525, 14.24, 91.6] | VBS S1 |
 | `perf_fluid_over_muscle_decay_ratio_model` | [4.12, 3.46, 3.13, 2.78] | [4.212, 3.58, 3.219, 2.914] | VBS S9 |
 | `safe_wall_pole_end_min_m` | 0.005 | 0.0053 | VBB K12 |
 | `safe_wall_other_faces_min_m` | 0.0026 | 0.0029 | VBB K12 |
-| `safe_pull_to_steel_table_N` | 255 | 254.6 | OWN 2 |
-| `safe_torque_in_1p5T_scanner_N_m` | 227 | 226.9 | OWN 2 |
-| `diamond_figure_of_merit_min_s` | 4e-13 | 3.6e-13 | VBM C9 |
+| `safe_pull_to_steel_table_N` | 255.0 | 254.6 | OWN 2 |
+| `safe_torque_in_1p5T_scanner_N_m` | 227.0 | 226.9 | OWN 2 |
+| `diamond_figure_of_merit_min_s` | 4.0e-13 | 3.6e-13 | VBM C9 |
 | `diamond_ellipse_axes_m` | [0.0025, 0.00306] | [0.0025, 0.003062] | VBM C12 |
 | `diamond_volume_m3` | 6.05e-09 | 6.012e-09 | VBM C12 |
 | `res_q0_planning` | [21800, 23800] | [21790, 23770] | VBM C3 |
@@ -1151,24 +1185,24 @@ First issue: DB-2026-12-29 (ADR-035). This issue: DB-2026-12-29-R1 (ADR-037). Th
 | `res_filling_factor_mount_c` | 0.0828 | 0.0824 | VBM C3 |
 | `res_external_q_range` | [850, 23000] | [650, 36000] | VBM C7 |
 | `res_free_cylinder_in_magnet_min_m` | 0.0214 | 0.0234 | VBM C4 |
-| `mag_b0_T` | 0.45211 | 0.4521 | VBM C11 |
+| `mag_b0_T` | 0.45211 | 0.452105 | VBM C11 |
 | `mag_outer_radius_sensitivity_T_per_m` | -11.6 | -11.64 | VBM C5 |
 | `mag_clear_bore_m` | 0.0269 | 0.02688 | VBD X25 |
-| `shim_alignment_range_rad` | [0.087266, 0.069813] | [0.11345, 0.069813] | VBM C20 |
+| `shim_alignment_range_rad` | [0.0872664626, 0.0698131701] | [0.113446401, 0.0698131701] | VBM C20 |
 | `lock_mechanical_trim_T` | [-0.002, 0.0015] | [-0.00195, 0.001563] | VBM C5 |
 | `lock_feed_forward_T_per_W` | -3.4e-05 | -2.92e-05 | VBM C8 |
 | `therm_stem_m` | [0.02, 0.014, 0.034] | [0.0164, 0.01, 0.034] | VBM C4 |
 | `therm_room_temperature_max_K` | 304.15 | 300.05 | VBM C2 |
 | `laser_leak_max_W` | 0.00039 | 0.00038 | VBM C15 |
 | `perf_maser_c0_design` | 5.1 | 5.075 | VBM C13 |
-| `perf_maser_c0_conservative` | 3 | 2.972 | VBM C13 |
-| `perf_maser_c0_at_shimmed_field` | 7 | 6.958 | VBM C13 |
-| `perf_maser_noise_at_20dB_design_K` | 72 | 74.62 | VBM C13 |
-| `perf_maser_noise_at_20dB_conservative_K` | 147 | 153.7 | VBM C13 |
+| `perf_maser_c0_conservative` | 3.0 | 2.972 | VBM C13 |
+| `perf_maser_c0_at_shimmed_field` | 7.0 | 6.958 | VBM C13 |
+| `perf_maser_noise_at_20dB_design_K` | 72.0 | 74.62 | VBM C13 |
+| `perf_maser_noise_at_20dB_conservative_K` | 147.0 | 153.7 | VBM C13 |
 
 ### 14.3 New parameters
 
-254 keys. Most give a key to a number that a requirement of the first issue already printed (OWN 1); the others carry a new value and name the row that brought it.
+261 keys. Most give a key to a number that a requirement of the first issue already printed (OWN 1); the others carry a new value and name the row that brought it.
 
 | key | value | why |
 |---|---|---|
@@ -1176,69 +1210,74 @@ First issue: DB-2026-12-29 (ADR-035). This issue: DB-2026-12-29-R1 (ADR-037). Th
 | `sys_head_mass_7_along_same_frame_range_kg` | [1.471, 1.488] | VBB K2 |
 | `sys_head_mass_6_along_same_frame_range_kg` | [1.355, 1.39] | VBB K2 |
 | `sys_tether_carried_length_m` | 0.4 | OWN 1 |
-| `sys_head_ferromagnetic_body_max_m3` | 1e-08 | OWN 1 |
+| `sys_head_ferromagnetic_body_max_m3` | 1.0e-08 | OWN 1 |
 | `sys_tether_mass_per_length_model_kg_per_m` | 0.375 | VBB K19 |
 | `sys_tether_coax_count` | 3 | OWN 1 |
 | `sys_tether_power_pair_count` | 2 | OWN 1 |
 | `sys_tether_signal_core_count` | 10 | OWN 1 |
-| `sys_tether_analogue_supply_V` | 5 | OWN 1 |
+| `sys_tether_analogue_supply_V` | 5.0 | OWN 1 |
 | `sys_maser_module_can_wall_m` | 0.0015 | OWN 1 |
 | `sys_maser_module_can_centring_max_m` | 0.002 | VBD 28 |
-| `sys_maser_module_air_rise_max_K` | 5 | OWN 1 |
+| `sys_maser_module_air_rise_max_K` | 5.0 | OWN 1 |
 | `plate_joint_between_chains_mean_max_m` | 0.00015 | VBB K17 |
 | `plate_joint_between_chains_max_m` | 0.00025 | VBB K17 |
-| `plate_joint_resistance_min_ohm` | 1e+06 | OWN 1 |
+| `plate_joint_resistance_min_ohm` | 1000000.0 | OWN 1 |
 | `plate_mass_model_range_kg` | [0.9837, 0.9963] | VBB K24 |
 | `plate_face_to_skin_tolerance_m` | 0.0002 | OWN 1 |
 | `plate_gradient_range_5_to_20mm_T_per_m` | [1.061, 1.209] | VBS S1 |
 | `plate_depth_shift_m_per_K` | [7.798e-05, 6.457e-05, 5.691e-05, 5.217e-05] | VBB K18 |
-| `plate_larmor_shift_Hz_per_K` | [-3524, -3236, -2930, -2623] | VBB K18 |
+| `plate_larmor_shift_Hz_per_K` | [-3524.0, -3236.0, -2930.0, -2623.0] | VBB K18 |
 | `plate_warming_on_body_K_per_s` | 0.005 | VBB K18 |
 | `plate_sensor_resolution_max_K` | 0.5 | OWN 1 |
-| `plate_frequency_table_update_max_s` | 120 | OWN 1 |
+| `plate_frequency_table_update_max_s` | 120.0 | OWN 1 |
 | `plate_frequency_table_update_max_K` | 0.5 | OWN 1 |
-| `plate_tuning_temperature_window_K` | 5 | VBB K18 |
+| `plate_tuning_temperature_window_K` | 5.0 | VBB K18 |
 | `plate_cube_moment_tolerance_fraction` | 0.02 | OWN 1 |
-| `plate_cube_direction_tolerance_rad` | 0.017453 | OWN 1 |
+| `plate_cube_direction_tolerance_rad` | 0.0174532925 | OWN 1 |
 | `plate_cube_size_tolerance_m` | 0.0001 | OWN 1 |
 | `plate_cube_sorted_moment_tolerance_fraction` | 0.005 | OWN 1 |
-| `plate_cube_sorted_direction_tolerance_rad` | 0.0087266 | OWN 1 |
-| `plate_cube_sorted_size_tolerance_m` | 5e-05 | OWN 1 |
+| `plate_cube_sorted_direction_tolerance_rad` | 0.00872664626 | OWN 1 |
+| `plate_cube_sorted_size_tolerance_m` | 5.0e-05 | OWN 1 |
 | `plate_offaxis_warp_at_10mm_m` | [0.002293, -0.0007692] | OWN 1 |
 | `plate_stray_0p5mT_distance_max_m` | [0.4, 0.32, 0.32] | OWN 1 |
 | `plate_stray_3mT_distance_m` | [0.2196, 0.1727, 0.1613] | VBB K21 |
-| `plate_retention_safety_factor` | 2 | VBB P REQ-PLT-014; OWN 1 |
-| `plate_proof_load_sideways_N` | 174.4 | VBB P REQ-PLT-014 |
-| `plate_proof_load_out_of_plane_N` | 52.04 | VBB P REQ-PLT-014 |
+| `plate_retention_safety_factor` | 2.0 | VBB P REQ-PLT-014; OWN 1 |
+| `plate_cube_retention_min_N` | 218.4 | REV O1 |
+| `plate_chain_retention_min_N` | 174.44 | REV O1 |
+| `plate_proof_load_sideways_N` | 174.44 | VBB P REQ-PLT-014; REV O1 |
+| `plate_proof_load_out_of_plane_N` | 52.04 | VBB P REQ-PLT-014; REV O1 |
 | `coil_inductance_tolerance_fraction` | 0.1 | VBS S1 |
 | `coil_wire_centre_to_skin_max_m` | 0.00141 | VBB K4; VBS S1 |
 | `head_screen_stack_m` | 0.00013 | VBB K4 |
 | `head_cassette_skin_m` | 0.0003 | VBB K4 |
-| `head_stack_layer_m` | [0.0007, 3.5e-05, 5e-05, 4.5e-05, 0.0005, 0.0045, 3.5e-05, 5e-05, 2.5e-05, 7e-05, 0.00046, 7e-05, 2.5e-05, 0.000135, 0.0003] | VBB K4 |
+| `head_stack_layer_m` | [0.0007, 3.5e-05, 5.0e-05, 4.5e-05, 0.0005, 0.0045, 3.5e-05, 5.0e-05, 2.5e-05, 7.0e-05, 0.00046, 7.0e-05, 2.5e-05, 0.000135, 0.0003] | VBB K4 |
 | `head_stack_layer_names` | [cover, electrostatic screen, copper comb, screen base film and bond, wire enamel, wire, radius, former, wire centre to foil, RF foil, bond, solder mask, gradient board, copper layer of Gx, gradient board, core, gradient board, copper layer of Gy, solder mask, back, clearance and bond, cassette skin] | VBB K4 |
 | `rf_shield_front_behind_skin_m` | 0.00583 | VBB K4 |
 | `coil_b1_perp_per_ampere_model_T_per_A` | [0.0001063, 6.047e-05, 3.303e-05, 1.857e-05] | VBS S1 |
 | `coil_b1_tolerance_fraction` | 0.1 | VBS S1 |
-| `coil_bandwidth_model_Hz` | [37720, 36430, 35030, 33570] | VBS S1 |
+| `coil_bandwidth_model_Hz` | [37720.0, 36430.0, 35030.0, 33570.0] | VBS S1 |
 | `rf_tank_c_series_each_balanced_F` | [5.99e-10, 7.02e-10, 8.46e-10, 1.043e-09] | VBB K8; VBS S1 |
-| `rf_tank_resonance_tolerance_Hz` | 5000 | VBS S5 |
-| `rf_tank_receive_offset_grounded_model_Hz` | [-4955, -5155, -5412, -5732] | VBS S1; VBS S5 |
-| `rf_tank_receive_offset_open_model_Hz` | [70980, 63690, 56100, 48670] | VBS S1; VBS S5 |
-| `rf_peak_power_max_W` | 125 | VBB K22 |
+| `rf_tank_resonance_tolerance_Hz` | 5000.0 | VBS S5 |
+| `rf_tank_receive_resonance_tolerance_Hz` | 11000.0 | REV 1 |
+| `rf_tank_receive_offset_grounded_model_Hz` | [-4955.0, -5155.0, -5412.0, -5732.0] | VBS S1; VBS S5 |
+| `rf_tank_receive_offset_open_model_Hz` | [70980.0, 63690.0, 56100.0, 48670.0] | VBS S1; VBS S5 |
+| `rf_peak_power_max_W` | 125.0 | VBB K22 |
 | `rf_peak_power_at_current_limit_model_W` | [145.3, 140.4, 135.1, 129.5] | VBB K22; VBS S1 |
 | `rf_peak_power_at_voltage_rating_model_W` | [255.4, 292.5, 342.9, 409.6] | VBB K22; VBS S1 |
-| `rf_source_resistance_range_ohm` | [45, 100] | VBS S7 |
-| `rf_source_stated_time_after_pulse_s` | 3e-05 | VBS S7 |
+| `rf_source_resistance_range_ohm` | [45.0, 100.0] | VBS S7 |
+| `rf_source_stated_time_after_pulse_s` | 3.0e-05 | VBS S7 |
 | `rf_duty_max_fraction` | 0.015 | VBS S6 |
-| `rf_duty_model_fraction` | [0.004331, 0.004256, 0.005384, 0.01058] | VBS S1; VBS S6 |
+| `rf_duty_model_fraction` | [0.004331, 0.004256, 0.005384, 0.01047] | VBS S1; VBS S6 |
 | `rf_pulse_180_shortest_allowed_model_s` | [1.266e-05, 1.31e-05, 1.363e-05, 1.422e-05] | VBS S1; VBS S8 |
 | `rf_pulse_q_periods_min_count` | 3 | VBS S8; OWN 1 |
-| `rf_long_session_time_s` | 3600 | OWN 1 |
+| `rf_average_power_with_excitation_model_W` | [0.06935, 0.2034, 0.4879, 0.9939] | VBS S1; REV 15 |
+| `rf_average_power_protocol_max_fraction` | 0.99 | REV 15 |
+| `rf_long_session_time_s` | 3600.0 | OWN 1 |
 | `rf_ringdown_residual_max_ratio` | 0.6 | OWN 1 |
 | `rf_bank_added_resistance_max_ohm` | 0.01 | VBD 8 |
 | `rf_bank_q_min` | 59 | VBD 8 |
 | `rf_bank_q_model` | [71.69, 67.96, 63.79, 59.39] | VBD 8 |
-| `coil_former_conductivity_goal_W_per_m_K` | 20 | VBS S1 |
+| `coil_former_conductivity_goal_W_per_m_K` | 20.0 | VBS S1 |
 | `rf_screen_q_loss_max_fraction` | 0.05 | OWN 1 |
 | `rf_screen_slot_max_m` | 0.0002 | VBB K15 |
 | `rf_screen_pitch_max_m` | 0.002 | VBB K15 |
@@ -1247,13 +1286,13 @@ First issue: DB-2026-12-29 (ADR-035). This issue: DB-2026-12-29-R1 (ADR-037). Th
 | `rx_source_temperature_K` | 300.5 | OWN 1 |
 | `rx_receiver_noise_temperature_model_K` | [19.46, 20.66, 22.28, 24.43] | VBS S1 |
 | `rx_receiver_noise_temperature_one_device_model_K` | [27.69, 30.07, 33.32, 37.62] | VBS S1 |
-| `rx_snr_bandwidth_model_Hz` | [1.16e+05, 1.047e+05, 92950, 81500] | VBS S1 |
-| `rx_snr_bandwidth_one_device_model_Hz` | [82000, 74020, 65730, 57630] | VBS S1 |
-| `rx_stability_phase_margin_min_rad` | 0.7854 | PLAN 6 |
-| `emi_ground_contact_impedance_max_ohm` | 50 | OWN 1 |
+| `rx_snr_bandwidth_model_Hz` | [116000.0, 104700.0, 92950.0, 81500.0] | VBS S1 |
+| `rx_snr_bandwidth_one_device_model_Hz` | [82000.0, 74020.0, 65730.0, 57630.0] | VBS S1 |
+| `rx_stability_phase_margin_min_rad` | 0.785398163 | PLAN 6 |
+| `emi_ground_contact_impedance_max_ohm` | 50.0 | OWN 1 |
 | `emi_shield_leakage_max_fraction` | 0.03 | OWN 1 |
 | `emi_coil_balance_max_fraction` | 0.02 | OWN 1 |
-| `emi_converter_harmonic_keepout_Hz` | 1e+05 | OWN 1 |
+| `emi_converter_harmonic_keepout_Hz` | 100000.0 | OWN 1 |
 | `emi_standard_frequency_depth_m` | 0.01386 | VBS S1 |
 | `emi_lining_copper_thickness_min_m` | 3.5e-05 | VBD 4 |
 | `grad_turns_per_section_count` | 8 | VBB K4; OWN 1 |
@@ -1264,65 +1303,66 @@ First issue: DB-2026-12-29 (ADR-035). This issue: DB-2026-12-29-R1 (ADR-037). Th
 | `grad_x_layer_behind_skin_m` | 0.005975 | VBB K4 |
 | `grad_y_layer_behind_skin_m` | 0.006505 | VBB K4 |
 | `grad_resistance_model_ohm` | [0.9802, 1.384] | VBB K1 |
-| `grad_rms_current_limit_A` | 1 | VBB K1 |
-| `grad_rms_window_s` | 10 | VBB K1 |
+| `grad_rms_current_limit_A` | 1.0 | VBB K1 |
+| `grad_rms_window_s` | 10.0 | VBB K1 |
 | `grad_trip_time_max_s` | 0.5 | VBB K1 |
 | `grad_rms_current_normal_use_model_A` | 0.2079 | VBB K1 |
 | `grad_power_at_current_limit_model_W` | [98.02, 138.4] | VBB K1 |
 | `grad_power_at_rms_limit_model_W` | [0.9802, 1.384] | VBB K1 |
+| `seq_acquisition_window_model_s` | [1.962e-05, 1.962e-05, 2.559e-05, 4.354e-05] | VBS S1 |
 | `seq_acquisition_after_midpoint_min_s` | [1.825e-05, 1.855e-05, 2.188e-05, 3.125e-05] | VBS S1; VBS S4 |
 | `seq_second_echo_spacing_min_ratio` | 3 | VBS S1 |
 | `seq_train_decay_muscle_model_s` | [0.04029, 0.0391, 0.03819, 0.03724] | VBS S1 |
 | `seq_train_decay_fluid_model_s` | [0.1697, 0.1399, 0.1229, 0.1085] | VBS S1 |
 | `perf_acceptance_twin_fraction` | 0.9 | VBS S3 |
 | `perf_slice_depth_extent_at_10mm_model_m` | 0.003525 | VBS S1 |
-| `perf_sar_10g_limit_W_per_kg` | 10 | VBS S1; OWN 1 |
+| `perf_sar_10g_limit_W_per_kg` | 10.0 | VBS S1; OWN 1 |
 | `perf_sar_10g_model_W_per_kg_per_W` | [0.2014, 0.1758, 0.1498, 0.1253] | VBS S1 |
-| `perf_q_damping_snr_gain_model` | [1.748, 1.772, 1.708, 1.511] | VBS S13 |
+| `perf_q_damping_snr_gain_model` | [1.748, 1.772, 1.706, 1.507] | VBS S13 |
 | `safe_face_tissue_guideline_K` | [311.15, 312.15, 313.15] | VBB K23 |
 | `safe_face_trip_tolerance_K` | 0.5 | OWN 1 |
 | `safe_steady_state_change_max_K` | 0.1 | VBB K7 |
-| `safe_steady_state_window_s` | 600 | VBB K7 |
+| `safe_steady_state_window_s` | 600.0 | VBB K7 |
 | `safe_stuck_transmitter_time_max_s` | 0.3 | VBB K6 |
-| `safe_stuck_transmitter_energy_max_J` | 30 | VBB K6 |
+| `safe_stuck_transmitter_energy_max_J` | 30.0 | VBB K6 |
 | `safe_wall_tolerance_m` | 0.0001 | VBB K12 |
 | `safe_wall_for_limit_model_m` | [0.005195, 0.002732] | VBB K12 |
 | `safe_pull_at_holster_distance_model_N` | 35.95 | VBS S1 |
-| `safe_pull_capped_max_N` | 38 | VBD 16 |
+| `safe_pull_capped_max_N` | 38.0 | VBD 16 |
 | `safe_use_steel_distance_min_m` | 0.035 | VBB K21 |
 | `safe_loose_object_keepout_m` | 0.22 | VBB K21 |
 | `safe_body_rf_current_unscreened_model_A` | [0.03045, 0.04515, 0.05198, 0.04358] | VBB K15 |
 | `safe_body_rf_current_unscreened_balanced_model_A` | [0.001631, 0.002419, 0.002784, 0.002335] | VBB K8 |
-| `safe_insulation_working_voltage_V` | 600 | OWN 1 |
-| `safe_insulation_test_time_s` | 60 | OWN 1 |
+| `safe_insulation_working_voltage_V` | 600.0 | OWN 1 |
+| `safe_insulation_test_time_s` | 60.0 | OWN 1 |
 | `safe_cover_joint_creepage_min_m` | 0.016 | VBB K9 |
 | `safe_cover_joint_clearance_min_m` | 0.009 | VBB K9 |
-| `safe_patient_leakage_dc_normal_max_A` | 1e-05 | OWN 1 |
-| `safe_patient_leakage_dc_single_fault_max_A` | 5e-05 | OWN 1 |
+| `safe_patient_leakage_dc_normal_max_A` | 1.0e-05 | OWN 1 |
+| `safe_patient_leakage_dc_single_fault_max_A` | 5.0e-05 | OWN 1 |
 | `safe_dbdt_max_fraction` | 0.8 | OWN 1 |
-| `safe_dbdt_model_T_per_s` | [71.2, 85.9] | OWN 1 |
-| `safe_dbdt_threshold_T_per_s` | 208 | OWN 1 |
-| `safe_drop_height_m` | 1 | VBB K10 |
+| `safe_dbdt_model_T_per_s` | [75.44, 84.79] | REV 10 |
+| `safe_dbdt_threshold_T_per_s` | 208.0 | OWN 1 |
+| `safe_drop_height_m` | 1.0 | VBB K10 |
 | `safe_drop_count` | 3 | VBB K10 |
 | `safe_drop_field_change_max_fraction` | 0.01 | VBB K10 |
-| `safe_tether_pull_N` | 60 | VBB 4.8 |
-| `safe_tether_pull_time_s` | 60 | VBB 4.8 |
+| `safe_tether_pull_N` | 60.0 | VBB 4.8 |
+| `safe_tether_pull_time_s` | 60.0 | VBB 4.8 |
 | `safe_tether_displacement_max_m` | 0.002 | VBB 4.8 |
 | `maser_field_gradient_max_T_per_m` | 0.011 | VBD 28 |
 | `maser_field_gradient_length_m` | 0.003 | VBD 28 |
-| `maser_tilt_times_direction_spread_max_rad2` | 6.397e-06 | VBD 28 |
-| `maser_b1_to_b0_angle_rad` | 1.5708 | OWN 1 |
-| `maser_b1_to_b0_angle_tolerance_rad` | 0.17453 | OWN 1 |
-| `diamond_plate_mutual_angle_max_rad` | 0.017453 | VBM C1 |
-| `diamond_plate_miscut_max_rad` | 0.05236 | VBM C1 |
-| `diamond_figure_of_merit_design_s` | 4e-13 | OWN 1 |
+| `maser_tilt_times_direction_spread_max_rad2` | 6.39696582e-06 | VBD 28 |
+| `maser_b1_to_b0_angle_rad` | 1.57079633 | OWN 1 |
+| `maser_b1_to_b0_angle_tolerance_rad` | 0.174532925 | OWN 1 |
+| `diamond_plate_mutual_angle_max_rad` | 0.0174532925 | VBM C1 |
+| `diamond_plate_miscut_max_rad` | 0.0523598776 | VBM C1 |
+| `diamond_figure_of_merit_design_s` | 4.0e-13 | OWN 1 |
 | `diamond_plate_thickness_tolerance_m` | 0.0001 | OWN 1 |
 | `diamond_plate_lateral_oversize_max_m` | 0.0002 | VBD 28 |
-| `diamond_temperature_full_power_max_K` | 330 | OWN 1 |
+| `diamond_temperature_full_power_max_K` | 330.0 | OWN 1 |
 | `diamond_t1_at_max_temperature_model_s` | 0.004274 | VBM C16 |
-| `diamond_incoming_absorption_resolution_max` | 2e-08 | OWN 1 |
+| `diamond_incoming_absorption_resolution_max` | 2.0e-08 | OWN 1 |
 | `pump_wavelength_selected_min_m` | 5.25e-07 | OWN 1 |
-| `pump_rate_full_power_model_per_s` | 1660 | OWN 1 |
+| `pump_rate_full_power_model_per_s` | 1660.0 | OWN 1 |
 | `pump_beam_flatness_tolerance_fraction` | 0.2 | OWN 1 |
 | `pump_end_balance_tolerance_fraction` | 0.1 | OWN 1 |
 | `pump_face_to_middle_ratio_model` | 1.74 | OWN 1 |
@@ -1331,98 +1371,99 @@ First issue: DB-2026-12-29 (ADR-035). This issue: DB-2026-12-29-R1 (ADR-037). Th
 | `pump_back_light_green_min_W` | 0.12 | OWN 1 |
 | `res_ring_permittivity_tolerance` | 0.5 | OWN 1 |
 | `res_ring_guaranteed_q_min` | 22000 | VBD 4.x |
-| `res_ring_tau_f_range_per_K` | [0, 2e-06] | OWN 1 |
-| `res_ring_conductivity_min_W_per_m_K` | 4 | OWN 1 |
+| `res_ring_tau_f_range_per_K` | [0.0, 2.0e-06] | OWN 1 |
+| `res_ring_conductivity_min_W_per_m_K` | 4.0 | OWN 1 |
 | `res_ring_susceptibility_max` | 0.0004 | OWN 1 |
-| `res_ring_outer_diameter_tolerance_m` | 2e-05 | OWN 1 |
-| `res_ring_bore_oversize_max_m` | 5e-05 | OWN 1 |
-| `res_can_tolerance_m` | 2e-05 | OWN 1 |
+| `res_ring_outer_diameter_tolerance_m` | 2.0e-05 | OWN 1 |
+| `res_ring_bore_oversize_max_m` | 5.0e-05 | OWN 1 |
+| `res_can_tolerance_m` | 2.0e-05 | OWN 1 |
 | `res_can_surface_resistance_factor_max` | 1.2 | OWN 1 |
 | `res_support_loss_tangent_max` | 0.0001 | OWN 1 |
 | `res_loop_size_m` | [0.002, 0.002] | OWN 1 |
 | `res_loop_radius_m` | 0.0036 | OWN 1 |
 | `res_coupling_gap_capacitance_F` | 7.4e-14 | OWN 1 |
-| `res_temperature_coefficient_model_Hz_per_K` | -10000 | OWN 1 |
+| `res_temperature_coefficient_model_Hz_per_K` | -10000.0 | OWN 1 |
 | `res_external_q_for_q0_measurement_min` | 140000 | OWN 1 |
-| `res_external_q_pull_max_Hz` | 6e+06 | OWN 1 |
-| `res_mode_free_window_Hz` | 1e+09 | OWN 1 |
+| `res_external_q_pull_max_Hz` | 6000000.0 | OWN 1 |
+| `res_mode_free_window_Hz` | 1.0e+09 | OWN 1 |
 | `res_insert_swept_diameter_model_m` | 0.021416 | VBM C4 |
 | `res_insert_air_at_tilt_model_m` | 0.000992 | VBM C4 |
+| `res_air_to_shim_cubes_nominal_m` | 0.0017 | REV O2 |
 | `res_can_eddy_time_constant_model_s` | 0.00035 | OWN 1 |
 | `mag_outer_radius_at_trim_set_point_m` | 0.029523 | VBM C5 |
-| `mag_trim_set_point_rad` | 0.17453 | VBM C5 |
-| `mag_axial_gap_tolerance_m` | 2e-05 | OWN 1 |
-| `mag_face_tolerance_m` | 5e-05 | OWN 1 |
+| `mag_trim_set_point_rad` | 0.174532925 | VBM C5 |
+| `mag_axial_gap_tolerance_m` | 2.0e-05 | OWN 1 |
+| `mag_face_tolerance_m` | 5.0e-05 | OWN 1 |
 | `mag_remanence_range_T` | [1.09, 1.12] | OWN 1 |
 | `mag_reversible_coefficient_max_per_K` | 0.00035 | OWN 1 |
-| `mag_internal_field_range_A_per_m` | [-7.2e+05, -5.5e+05] | VBM C18 |
+| `mag_internal_field_range_A_per_m` | [-720000.0, -550000.0] | VBM C18 |
 | `mag_bar_moment_tolerance_fraction` | 0.01 | OWN 1 |
-| `mag_bar_direction_tolerance_rad` | 0.017453 | OWN 1 |
+| `mag_bar_direction_tolerance_rad` | 0.0174532925 | OWN 1 |
 | `mag_outer_radius_available_m` | 0.00095 | OWN 1 |
 | `mag_clear_bore_min_m` | 0.0268 | OWN 1 |
 | `mag_bar_torque_N_m` | 0.27 | OWN 1 |
-| `mag_half_stack_repulsion_xc_N` | 284 | VBD 28 |
-| `mag_repulsion_against_gap_N` | [204, 150, 80, 40] | VBD 28 |
+| `mag_half_stack_repulsion_xc_N` | 284.0 | VBD 28 |
+| `mag_repulsion_against_gap_N` | [204.0, 150.0, 80.0, 40.0] | VBD 28 |
 | `mag_repulsion_gap_m` | [0.001, 0.002, 0.005, 0.01] | VBD 28 |
 | `mag_temperature_difference_model_K` | 0.01 | OWN 1 |
 | `mag_drift_range_T_per_K` | [-0.000181, -0.000169] | VBM C14 |
 | `shim_tray_azimuth_count` | 12 | OWN 1 |
 | `shim_tray_row_count` | 5 | OWN 1 |
-| `shim_cube_coercivity_min_A_per_m` | 1.353e+06 | OWN 1 |
+| `shim_cube_coercivity_min_A_per_m` | 1353000.0 | OWN 1 |
 | `shim_coil_power_typical_W` | 0.08 | OWN 1 |
-| `shim_map_probe_frequency_Hz` | 1.9249e+07 | OWN 1 |
+| `shim_map_probe_frequency_Hz` | 19249000.0 | OWN 1 |
 | `shim_line_width_resolution_fraction` | 0.05 | OWN 1 |
 | `shim_spectra_per_cycle_count` | 48 | OWN 1 |
 | `shim_spread_after_shimming_model_range_T` | [1.5e-06, 2.1e-06] | OWN 1 |
-| `shim_alignment_resolution_rad` | 0.0017453 | OWN 1 |
+| `shim_alignment_resolution_rad` | 0.00174532925 | OWN 1 |
 | `shim_hall_readback_tolerance_fraction` | 0.01 | OWN 1 |
 | `lock_coil_turns_count` | 150 | OWN 1 |
 | `lock_coil_radius_m` | 0.045 | OWN 1 |
-| `lock_coil_power_max_W` | 1 | OWN 1 |
+| `lock_coil_power_max_W` | 1.0 | OWN 1 |
 | `lock_coil_power_model_W` | 0.95 | OWN 1 |
 | `lock_coil_nonuniformity_max_fraction` | 0.00025 | VBM C10 |
-| `lock_mechanical_trim_range_rad` | [0, 0.2618] | VBM C5 |
-| `lock_update_rate_min_Hz` | 200 | OWN 1 |
+| `lock_mechanical_trim_range_rad` | [0.0, 0.261799388] | VBM C5 |
+| `lock_update_rate_min_Hz` | 200.0 | OWN 1 |
 | `lock_feed_forward_at_limits_T_per_W` | -3.76e-05 | VBM C8 |
-| `lock_pump_on_shift_model_Hz` | 1.031e+06 | VBM C8 |
-| `lock_pump_on_shift_full_power_model_Hz` | 1.718e+06 | VBM C8 |
+| `lock_pump_on_shift_model_Hz` | 1031000.0 | VBM C8 |
+| `lock_pump_on_shift_full_power_model_Hz` | 1718000.0 | VBM C8 |
 | `therm_can_to_air_design_K_per_W` | 1.024 | VBM C4 |
-| `therm_air_above_room_K` | 2 | VBM C2 |
-| `therm_bond_conductance_min_W_per_m2_K` | 1e+05 | OWN 1 |
-| `therm_can_stability_K` | 5 | OWN 1 |
+| `therm_air_above_room_K` | 2.0 | VBM C2 |
+| `therm_bond_conductance_min_W_per_m2_K` | 100000.0 | OWN 1 |
+| `therm_can_stability_K` | 5.0 | OWN 1 |
 | `therm_room_temperature_design_max_K` | 304.05 | VBM C2 |
 | `therm_room_temperature_full_power_max_K` | 298.15 | VBM C2 |
 | `laser_wavelength_range_m` | [5.1e-07, 5.35e-07] | OWN 1 |
 | `laser_aperture_m` | 0.007 | OWN 1 |
-| `laser_service_filter_optical_density` | 3 | OWN 1 |
+| `laser_service_filter_optical_density` | 3.0 | OWN 1 |
 | `laser_service_power_range_W` | [0.001, 0.005] | OWN 1 |
-| `laser_eyewear_optical_density_min` | 4 | OWN 1 |
-| `perf_maser_gain_tolerance_dB` | 3 | VBM C13 |
-| `perf_maser_external_q_design` | 4375 | VBM C13 |
-| `perf_maser_noise_no_target_below_K` | 10 | VBM C13 |
+| `laser_eyewear_optical_density_min` | 4.0 | OWN 1 |
+| `perf_maser_gain_tolerance_dB` | 3.0 | VBM C13 |
+| `perf_maser_external_q_design` | 4375.0 | VBM C13 |
+| `perf_maser_noise_no_target_below_K` | 10.0 | VBM C13 |
 | `perf_maser_bath_temperature_model_K` | 304.8 | VBM C13 |
-| `perf_maser_bandwidth_at_20dB_model_range_Hz` | [77950, 1.399e+05] | VBM C6; VBM C13 |
-| `perf_maser_bandwidth_at_10dB_model_range_Hz` | [2.599e+05, 4.798e+05] | VBM C6; VBM C13 |
-| `perf_maser_gain_flatness_max_dB` | 1 | VBM C13; VBM C19 |
+| `perf_maser_bandwidth_at_20dB_model_range_Hz` | [77950.0, 139900.0] | VBM C6; VBM C13 |
+| `perf_maser_bandwidth_at_10dB_model_range_Hz` | [259900.0, 479800.0] | VBM C6; VBM C13 |
+| `perf_maser_gain_flatness_max_dB` | 1.0 | VBM C13; VBM C19 |
 | `msr_relay_insertion_loss_max_dB` | 0.1 | OWN 1 |
-| `msr_relay_isolation_min_dB` | 60 | OWN 1 |
-| `msr_pump_phase_noise_max_dBc_per_Hz` | -133 | OWN 1 |
-| `msr_input_backoff_min_dB` | 10 | OWN 1 |
+| `msr_relay_isolation_min_dB` | 60.0 | OWN 1 |
+| `msr_pump_phase_noise_max_dBc_per_Hz` | -133.0 | OWN 1 |
+| `msr_input_backoff_min_dB` | 10.0 | OWN 1 |
 | `ele_lock_channel_current_max_A` | 0.6 | OWN 1 |
 | `ele_driver_board_layer_count` | 2 | OWN 1 |
 | `ele_front_end_board_layer_count` | 4 | OWN 1 |
-| `ele_rf_frequency_range_Hz` | [2e+06, 3e+06] | OWN 1 |
-| `ele_rf_pulse_length_max_s` | 6e-05 | OWN 1 |
-| `ele_rf_blanking_min_dB` | 70 | OWN 1 |
+| `ele_rf_frequency_range_Hz` | [2000000.0, 3000000.0] | OWN 1 |
+| `ele_rf_pulse_length_max_s` | 6.0e-05 | OWN 1 |
+| `ele_rf_blanking_min_dB` | 70.0 | OWN 1 |
 | `ele_synthesiser_frequency_max_Hz` | 1.5e+10 | OWN 1 |
-| `ele_circulator_band_Hz` | [8e+09, 1.24e+10] | OWN 1 |
-| `twn_cooperativity_identity_tolerance_fraction` | 1e-12 | OWN 1 |
+| `ele_circulator_band_Hz` | [8.0e+09, 1.24e+10] | OWN 1 |
+| `twn_cooperativity_identity_tolerance_fraction` | 1.0e-12 | OWN 1 |
 | `twn_benchmark_tolerance_fraction` | 0.01 | OWN 1 |
 | `twn_benchmark_wang_qm` | 12907 | OWN 1 |
 | `twn_benchmark_wang_gain_dB` | 14.81 | OWN 1 |
 | `twn_benchmark_day_g0_Hz` | 0.187 | OWN 1 |
-| `twn_benchmark_day_noise_range_K` | [277, 302] | OWN 1 |
+| `twn_benchmark_day_noise_range_K` | [277.0, 302.0] | OWN 1 |
 | `twn_benchmark_chain_constant` | 0.0904 | OWN 1 |
-| `twn_resonator_frequency_tolerance_Hz` | 1e+06 | OWN 1 |
-| `twn_closed_form_tolerance_fraction` | 1e-06 | OWN 1 |
-| `twn_magnet_field_tolerance_T` | 1e-05 | OWN 1 |
+| `twn_resonator_frequency_tolerance_Hz` | 1000000.0 | OWN 1 |
+| `twn_closed_form_tolerance_fraction` | 1.0e-06 | OWN 1 |
+| `twn_magnet_field_tolerance_T` | 1.0e-05 | OWN 1 |

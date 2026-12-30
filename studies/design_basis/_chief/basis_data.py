@@ -56,6 +56,7 @@ _GY = c1(GB + "Gy/efficiency_mT_per_m_per_A", "mT/m/A")
 _SNR = c1(B + "snr_rt_s", "1/rt(s)")
 _SNR30 = c1(B30 + "snr_rt_s", "1/rt(s)")
 _SIDE = c1(ASM + "largest_chain_force_N", "N")
+_CUBE = c1(ASM + "largest_force_on_a_cube_N", "N")
 _PUSH = c1(ASM + "chain_insertion_centre_outwards/push", "N")
 TOL_B1 = 0.10
 TOL_GRAD = 0.10
@@ -72,7 +73,7 @@ def _times(f, v, n=3):
 PARAMS = [
     ("__", "meta", None),
     ("schema_version", 1, "layout of this file"),
-    ("basis_id", "DB-2026-12-29-R1", "re-issue after the second verification (ADR-037); the first issue is DB-2026-12-29 (ADR-035)"),
+    ("basis_id", inp("BASIS_ID"), "re-issue after the second verification (ADR-037); the first issue is DB-2026-12-29 (ADR-035)"),
     ("basis_date", "2026-12-29", ""),
     ("basis_supersedes", "DB-2026-12-29", "the revision history of DESIGN_BASIS.md lists every change by requirement and key"),
     ("basis_status", "design basis from literature and simulation, re-issued after its second verification; nothing built or measured", ""),
@@ -165,13 +166,15 @@ PARAMS = [
     ("plate_stray_0p5mT_distance_max_m", [0.40, 0.32, 0.32], "REQ-PLT-010: distances to be marked"),
     ("plate_stray_3mT_distance_m", c1((ST + "d_3mT_m/along_b0", ST + "d_3mT_m/across", ST + "d_3mT_m/normal"), "m"), "(M, c1; VBB b03)"),
     ("plate_field_on_skin_plane_max_T", c1(ST + "largest_B_on_skin_plane_mT", "mT"), "(M, c1)"),
-    ("plate_cube_force_max_N", c1(ASM + "largest_force_on_a_cube_N", "N"), "REQ-PLT-011 (M, c1 closed form; VBB K13)"),
+    ("plate_cube_force_max_N", _CUBE, "REQ-PLT-011 (M, c1 closed form; VBB K13)"),
     ("plate_chain_side_force_max_N", _SIDE, "outer chain of 8 cubes against the other seven (M, c1)"),
     ("plate_chain_insertion_push_max_N", _PUSH, "largest out-of-plane push while a chain is pressed in from the centre outwards (M, c1)"),
     ("plate_chain_end_cube_pull_N", c1(ASM + "pull_to_take_end_cube_off_a_chain_N", "N"), "head-to-tail attraction at the nominal joint (M, c1)"),
     ("plate_retention_safety_factor", RETENTION_FACTOR, "REQ-PLT-011, REQ-PLT-014"),
-    ("plate_proof_load_sideways_N", rule("proof_sideways", sig(RETENTION_FACTOR * _SIDE.value, 4)), "REQ-PLT-014: each chain, in the jig"),
-    ("plate_proof_load_out_of_plane_N", rule("proof_out_of_plane", sig(RETENTION_FACTOR * _PUSH.value, 4)), "REQ-PLT-014"),
+    ("plate_cube_retention_min_N", rule("retention_cube", sig(RETENTION_FACTOR * _CUBE.value, 6)), "REQ-PLT-011: the safety factor times the largest force on a cube, not rounded"),
+    ("plate_chain_retention_min_N", rule("retention_chain", sig(RETENTION_FACTOR * _SIDE.value, 6)), "REQ-PLT-011: the safety factor times the largest sideways force on a chain, not rounded"),
+    ("plate_proof_load_sideways_N", rule("proof_sideways", sig(RETENTION_FACTOR * _SIDE.value, 6)), "REQ-PLT-014: each chain, in the jig; a lower limit"),
+    ("plate_proof_load_out_of_plane_N", rule("proof_out_of_plane", sig(RETENTION_FACTOR * _PUSH.value, 6)), "REQ-PLT-014; a lower limit"),
 
     ("__", "RF coil, shield, tank and transmit (REQ-RFC)", None),
     ("coil_turns_count", inp("COIL_TURNS"), "single layer, flat spiral; REQ-RFC-001"),
@@ -200,7 +203,8 @@ PARAMS = [
     ("rf_tank_c_parallel_F", c1(B + "C_parallel_nF", "nF"), "REQ-RFC-006, for the model coil (M, c1)"),
     ("rf_tank_c_series_F", c1(B + "C_series_pF", "pF"), "single-ended equivalent of the match to 50 ohm (M, c1)"),
     ("rf_tank_c_series_each_balanced_F", c1(B + "C_series_each_balanced_pF", "pF"), "each of the two series capacitors of the balanced feed (VBB K8)"),
-    ("rf_tank_resonance_tolerance_Hz", 5.0e3, "REQ-RFC-006, REQ-RFC-019: each card against its station frequency, transmit and receive state (VBS S5)"),
+    ("rf_tank_resonance_tolerance_Hz", inp("RF_TANK_RESONANCE_TOLERANCE_HZ"), "REQ-RFC-006: each card against its station frequency, in the transmit state (VBS S5)"),
+    ("rf_tank_receive_resonance_tolerance_Hz", inp("RF_TANK_RECEIVE_RESONANCE_TOLERANCE_HZ"), "REQ-RFC-019: the same during reception; it holds the tolerance of the card and the model offset with the series capacitors grounded"),
     ("rf_tank_receive_offset_grounded_model_Hz", c1(B + "receive_resonance_offset_kHz/series_capacitor_grounded", "kHz"), "receive resonance with the series capacitors grounded by the T/R switch (M, c1; VBS s2)"),
     ("rf_tank_receive_offset_open_model_Hz", c1(B + "receive_resonance_offset_kHz/transmit_branch_open", "kHz"), "the same with the transmit branch left open: not allowed (M, c1)"),
     ("rf_tank_voltage_model_V", c1(B + "tank_voltage_V", "V"), "(M, c1)"),
@@ -221,7 +225,9 @@ PARAMS = [
     ("rf_pulse_180_s", c1(B + "t180_us", "us"), "90 degree pulse: same amplitude, half the length; REQ-RFC-010 (M, c1)"),
     ("rf_pulse_180_shortest_allowed_model_s", c1(B + "shortest_allowed_pulse_us", "us"), "3 Q / w0 for the model Q (M, c1)"),
     ("rf_pulse_q_periods_min_count", 3, "REQ-RFC-010: pulse length in units of Q / w0; a limit of the model, not an optimum (VBS S8)"),
-    ("rf_average_power_model_W", c1(B + "p_avg_W", "W"), "(M, c1)"),
+    ("rf_average_power_model_W", c1(B + "p_avg_W", "W"), "refocusing pulses, as the calculator counts (M, c1)"),
+    ("rf_average_power_with_excitation_model_W", c1(B + "p_avg_with_excitation_W", "W"), "the same with the excitation pulse (M, c1)"),
+    ("rf_average_power_protocol_max_fraction", inp("RF_AVERAGE_POWER_PLANNING_FRACTION"), "REQ-RFC-011: share of the limit in force that a protocol may plan; it holds the excitation pulse of a train of 50 echoes or more"),
     ("rf_average_power_limit_W", inp("RF_AVERAGE_POWER_W"), "hardware limit; relies on the face-temperature trip; REQ-RFC-011"),
     ("rf_average_power_limit_long_session_W", inp("RF_AVERAGE_POWER_LONG_SESSION_W"), "holds the face limit in steady state without the trip (M, VBB b04; K7)"),
     ("rf_long_session_time_s", 3600.0, "a session that may last longer uses the long-session limit"),
@@ -309,6 +315,7 @@ PARAMS = [
     ("seq_echo_spacing_s", c1(B + "te_us", "us"), "(M, c1)"),
     ("seq_echo_count", c1(B + "n_echo", "", 0), "(M, c1)"),
     ("seq_repetition_time_s", c1(B + "tr_ms", "ms"), "(M, c1)"),
+    ("seq_acquisition_window_model_s", c1(B + "t_acq_us", "us"), "acquisition window of the calculator (M, c1)"),
     ("seq_acquisition_after_midpoint_min_s", c1(B + "acquisition_after_midpoint_us", "us"), "REQ-SEQ-011: the window stays open at least this long after the midpoint between the bursts (M, c1 after VBS S4)"),
     ("seq_second_echo_spacing_min_ratio", 3, "REQ-SEQ-002"),
     ("seq_slice_fwhm_m", c1(B + "slice_fwhm_mm", "mm"), "on the axis, pulses rounded by the tuned coil (M, c1)"),
@@ -375,7 +382,8 @@ PARAMS = [
     ("safe_implant_keepout_m", 0.40, "0.5 mT distance along B0; REQ-SAF-009"),
     ("safe_torque_in_1p5T_scanner_N_m", c1(ST + "torque_in_1p5T_scanner_Nm", "N m"), "never in an MRI room (M, c1)"),
     ("safe_dbdt_max_fraction", 0.8, "REQ-SAF-010: of the perception threshold (L, ICNIRP 2004)"),
-    ("safe_dbdt_model_T_per_s", [71.2, 85.9], "Gx, Gy at the operating current and the shortest rise (M, VBB b06; SYS s8)"),
+    ("safe_dbdt_model_T_per_s", c1((GB + "Gx/dbdt_at_the_operating_current_and_the_shortest_rise_T_per_s", GB + "Gy/dbdt_at_the_operating_current_and_the_shortest_rise_T_per_s"), "T/s"),
+     "Gx, Gy on their own copper layers, largest value on the skin plane at the operating current and the shortest rise (M, c1; one plane at 6.4 mm gave 71.2 / 85.9, VBB b06)"),
     ("safe_dbdt_threshold_T_per_s", 208.0, "perception threshold for that edge (L, ICNIRP 2004 via SYS)"),
     ("safe_drop_height_m", 1.0, "REQ-SAF-011 (E; the height of IEC 60601-1 15.3.4 is UNVERIFIED)"),
     ("safe_drop_count", 3, "REQ-SAF-011 (E)"),
@@ -492,6 +500,7 @@ PARAMS = [
     ("res_free_cylinder_in_magnet_min_m", 0.0234, "REQ-RES-013: between the shim cubes (M, c2; VBM C4)"),
     ("res_insert_swept_diameter_model_m", c2("envelope/stems/re-issue, 16.4 mm/swept_diameter_at_the_magnet_end_mm", "mm", 5), "can and stems tilted by the insert range (M, c2)"),
     ("res_insert_air_at_tilt_model_m", c2("envelope/stems/re-issue, 16.4 mm/air_inside_the_free_cylinder_at_the_magnet_end_mm", "mm", 3), "(M, c2)"),
+    ("res_air_to_shim_cubes_nominal_m", c2("envelope/can_alone/air_untilted_mm", "mm", 4), "REQ-RES-013: between the centred, untilted module and the shim cubes (M, c2: tray radius less half a cube less half the module)"),
     ("res_can_eddy_time_constant_max_s", 4.0e-4, "REQ-RES-014"),
     ("res_can_eddy_time_constant_model_s", 3.5e-4, "(M, RES s5; confirmed VM 24)"),
 
@@ -681,6 +690,11 @@ _T20 = c1(B + "t_snr20_s_derated", "s", 6)
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "first_issue", "c1_results.json"), encoding="utf-8") as _f:
     _T20_FIRST = [r["t_snr20_s_derated"] for r in json.load(_f)["cassettes"]["8x8x1"]["B_one_frequency_passive"]]
 EVIDENCE = {
+    "alt_share": c1("8/B_planning_share_with_trip_tolerance/share", "", 6),
+    "alt_snr_change": calc(max(abs(x - 1.0) for x in c1("8/B_planning_share_with_trip_tolerance/passive_snr_over_this_issue", "", 6))),
+    "alt_gain": c1("8/B_planning_share_with_trip_tolerance/damping_Q_over_4_transient_10us_gain_over_passive", "", 6),
+    "rx_loss_grounded": calc([1.0 - x for x in c1(B + "receive_snr_factor/series_capacitor_grounded", "", 6)]),
+    "rx_loss_tolerance": calc([1.0 - x for x in c1(B + "receive_snr_factor/at_the_receive_tolerance", "", 6)]),
     "snr_der": c1(B + "snr_rt_s_derated", "", 6),
     "snr30_der": c1(B30 + "snr_rt_s_derated", "", 6),
     "snr7_der": c1(_C7 + "snr_rt_s_derated", "", 6),
@@ -778,7 +792,7 @@ EVIDENCE = {
     "bw20_cons": c2(ROW_CONS + "bandwidth_20dB_kHz", "kHz", 6),
     "outer_radius_change": c2("mechanical_trim/outer_radius_change_for_the_set_point_mm", "mm", 6),
     "tank_loss": calc([1.0 - max(c1(B + "tank_factor", "", 6)), 1.0 - min(c1(B + "tank_factor", "", 6))]),
-    "vs_panel": calc([a / (0.7 * b) - 1.0 for a, b in zip(c1(B + "snr_rt_s_derated", "", 6), c1("8/B_one_frequency_passive_panel_grid_snr_rt_s", "", 6))]),
+    "vs_panel": calc([a / (I.DERATING_RECTANGULAR_PULSES * b) - 1.0 for a, b in zip(c1(B + "snr_rt_s_derated", "", 6), c1("8/B_one_frequency_passive_panel_grid_snr_rt_s", "", 6))]),
     "snr6_loss": calc([1.0 - a / b for a, b in zip(c1(_C6 + "snr_rt_s", "", 6), _S)]),
     # imaging memo 4.7 (en-face image with 2 mm voxels: 314 s at 5 mm, 9,070 s at 15 mm for times to SNR 20 of 0.32 and 9.3 s), scaled to the times of c1
     "enface": calc([314.0 * _T20.value[0] / 0.32, 9070.0 * _T20.value[2] / 9.3], "s"),
@@ -799,8 +813,8 @@ def R(rid, parameter, value, tol, unit, basis, verify, extra_keys=()):
 R("REQ-SYS-001", "Units and signal path", "three units: head (imaging only), base unit, maser research module; no maser and no frequency conversion in the imaging path", "-", "-",
   "RX D1-D3 (M s1 theorem, s2: maser 0.44 K of 330 K for the 1.47 GHz chain of that memo), SYS D1; confirmed VI 16-18, VMS 10", "S24; T-V21", ["sys_units", "sys_maser_in_imaging_path"])
 R("REQ-SYS-002", "Mass of the head including {sys_tether_carried_length_m|m|.1f} m of tether",
-  "{sys_head_mass_max_kg|kg|.2f} max; budget {sys_head_mass_budget_kg|kg|.2f} with the first-build cassette; in the same frame {sys_head_mass_7_along_same_frame_range_kg|kg|.2f|range} and "
-  "{sys_head_mass_6_along_same_frame_range_kg|kg|.2f|range} with the cassettes of {plate_alternative_cubes_along_b0_count} cubes along B0", "max", "kg",
+  "{sys_head_mass_max_kg|kg|.2f} max; budget {sys_head_mass_budget_kg|kg|.2f} with the first-build cassette; in the same frame {sys_head_mass_7_along_same_frame_range_kg|kg|.3f|range} and "
+  "{sys_head_mass_6_along_same_frame_range_kg|kg|.3f|range} with the cassettes of {plate_alternative_cubes_along_b0_count} cubes along B0", "max", "kg",
   "M c1 with the volumes and densities of VBB b01 (items E): solid front, 0.6 mm board, tether with its braid, conductive lining; VBB K2, K3: the cassette masses of the first issue (1.39 and 1.24 kg) belonged to a shortened housing. "
   "The margin of the budget ({ev:mass_margin|g|.0f} g) is smaller than the uncertainty of the items (50 g root sum square, VBB 2): the parts are weighed before the cassette is closed and the tether is fixed, not detachable. "
   "The {sys_head_mass_one_hand_guideline_kg|kg|.1f} kg one-hand guideline (L via IMG, VI) is met only by the cassette with six cubes along B0: owner item 2", "S25; T-V18")
@@ -849,7 +863,7 @@ R("REQ-PLT-005", "B0 on the axis at 5 / 10 / 15 / 20 mm", "{plate_b0_on_axis_T|m
   "+-{plate_b0_tolerance_as_built_fraction|%|.0f} % of the twin run with the lot mean of T-V1; +-{plate_b0_tolerance_after_scale_fit_fraction|%|.0f} % of the twin run with the measured cube moments and pitch", "mT",
   "M c1 (validated against VI v01 to 6e-5; confirmed VBS 1 to five digits); VBD 14 (X28): against the printed values one conforming plate in five would fail (SYS s9)", "S01; T-V1; T-V2")
 R("REQ-PLT-006", "Larmor frequency at 5 / 10 / 15 / 20 mm", "{plate_larmor_Hz|MHz|.4f}", "as REQ-PLT-005", "MHz", "M c1", "S01; T-V2")
-R("REQ-PLT-007", "Static gradient on the axis between the first and the last station", "{plate_gradient_range_5_to_20mm_T_per_m|T/m|.2f|range} ({ev:khz_per_mm|kHz/mm|.1f|range} kHz per mm of depth)",
+R("REQ-PLT-007", "Static gradient on the axis between the first and the last station", "{plate_gradient_range_5_to_20mm_T_per_m|T/m|.3f|range} ({ev:khz_per_mm|kHz/mm|.1f|range} kHz per mm of depth)",
   "+-{plate_gradient_tolerance_fraction|%|.0f} %", "T/m", "M c1 (confirmed VBS 1; at the stations {plate_gradient_T_per_m|T/m|.3f})", "S01; T-V2")
 R("REQ-PLT-008", "Cube acceptance",
   "every cube measured and weighed: moment +-{plate_cube_moment_tolerance_fraction|%|.0f} %, direction +-{plate_cube_direction_tolerance_rad|degree|.0f} degree, size +-{plate_cube_size_tolerance_m|mm|.1f} mm as bought; "
@@ -864,17 +878,19 @@ R("REQ-PLT-009", "Magnet temperature sensor, frequency table and depth label",
 R("REQ-PLT-010", "Distance of the 0.5 mT contour from the magnet centre, to be marked", "{plate_stray_0p5mT_distance_max_m|m|.2f} along B0 / across / normal", "max", "m",
   "M c1 ({plate_stray_0p5mT_distance_m|m|.3f}; confirmed VBB 15); the line is the usual one for implants and flying objects, not a limit of ICNIRP 2009 (L, VBB 16)", "S26; T-V3")
 R("REQ-PLT-011", "Retention of the cubes",
-  "{plate_retention_safety_factor||.0f} x {plate_cube_force_max_N|N|.0f} N on any cube; {plate_retention_safety_factor||.0f} x {plate_chain_side_force_max_N|N|.0f} N sideways on a chain; by bonding, not by the tray wall", "min", "N",
-  "M c1 with the closed form for cuboids ({plate_cube_force_max_N|N|.1f} N, {plate_chain_side_force_max_N|N|.1f} N; VBB K13: the mesh of the first issue was 2 to 5 % low); SYS-13; proved on every chain by REQ-PLT-014", "S10; T-V20")
+  "{plate_cube_retention_min_N|N|.1f} N on any cube ({plate_retention_safety_factor||.0f} x {plate_cube_force_max_N|N|.1f} N); {plate_chain_retention_min_N|N|.2f} N sideways on a chain "
+  "({plate_retention_safety_factor||.0f} x {plate_chain_side_force_max_N|N|.2f} N); by bonding, not by the tray wall", "min", "N",
+  "M c1 with the closed form for cuboids (VBB K13: the mesh of the first issue was 2 to 5 % low); SYS-13; proved on every chain by REQ-PLT-014; the loads are written with every digit of their keys, "
+  "so that the factor times the load never exceeds the retention", "S10; T-V20")
 R("REQ-PLT-012", "Reconstruction uses the measured 3D field map",
   "depth warp of {plate_offaxis_warp_at_10mm_m|mm|.1f} mm at the second station removed ({plate_offaxis_shift_at_10mm_Hz|kHz|.1f} kHz, both taken one station depth off the axis along B0 / across)", "-", "-",
   "IMG-038; M c1 (confirmed VBS 30)", "S02; T-V2; T-V10")
 R("REQ-PLT-013", "Assembly order",
-  "chains bonded head to tail ({plate_chain_end_cube_pull_N|N|.0f} N attraction), chains pressed in from the centre outwards (push {plate_chain_insertion_push_max_N|N|.0f} N, sideways {plate_chain_side_force_max_N|N|.0f} N), "
+  "chains bonded head to tail ({plate_chain_end_cube_pull_N|N|.0f} N attraction), chains pressed in from the centre outwards (push {plate_chain_insertion_push_max_N|N|.2f} N, sideways {plate_chain_side_force_max_N|N|.2f} N), "
   "each chain clamped before the next; pitch of every chain, cube-to-cube resistance and proof loads entered in the assembly record", "-", "-",
   "SYS D12 (M s6); M c1 for the first-build plate (the push peaks {ev:push_at|mm|.1f} mm before home; the end cube is held with {ev:end_cube_gap|N|.0f} N at joints of 0.05 / 0.1 / 1 mm)", "S10; T-V20")
 R("REQ-PLT-014", "Proof of the bond, every chain in the jig before the cassette is closed",
-  "{plate_proof_load_sideways_N|N|.0f} sideways and {plate_proof_load_out_of_plane_N|N|.0f} out of plane, held without movement", "min", "N",
+  "{plate_proof_load_sideways_N|N|.2f} sideways and {plate_proof_load_out_of_plane_N|N|.2f} out of plane, held without movement", "min", "N",
   "VBB proposed REQ-PLT-014 (M b02); M c1: {plate_retention_safety_factor||.0f} x the largest sideways force on a chain and x the largest insertion push; a whole chain is the only part pushed out of the plane (VBB 7)", "S10; T-V20")
 
 # ---- RF coil
@@ -896,7 +912,7 @@ R("REQ-RFC-005", "Coil Q, unloaded, at the four stations", "{coil_q_min} (model 
   "S03; T-V4")
 R("REQ-RFC-006", "Tuning, first build",
   "fixed non-magnetic C0G capacitors on plug-in cards, one per depth station, balanced feed; for the model coil {rf_tank_c_parallel_F|nF|.2f} nF across the coil and two series capacitors of "
-  "{rf_tank_c_series_each_balanced_F|pF|.0f} pF each (single-ended equivalent {rf_tank_c_series_F|pF|.0f} pF); every card is cut to the measured coil and plate", "resonance within +-{rf_tank_resonance_tolerance_Hz|kHz|.0f} kHz of the station frequency", "-",
+  "{rf_tank_c_series_each_balanced_F|pF|.0f} pF each (single-ended equivalent {rf_tank_c_series_F|pF|.0f} pF); every card is cut to the measured coil and plate", "resonance in the transmit state within +-{rf_tank_resonance_tolerance_Hz|kHz|.0f} kHz of the station frequency", "-",
   "SYS D5 (no switched bank in build 1); M c1; VBB K8: a balanced feed needs two series capacitors of twice the single-ended value; VBS 8, S5, S15 and VBD 3: with the measured coil the values leave any table by more than a trim of 2 %, "
   "and 1 % of the parallel capacitor moves the resonance by 10 to 14 kHz; IMG-015 (step of 20 kHz or less) is met by the tolerance", "S04; T-V2; T-V4; T-V12")
 R("REQ-RFC-007", "Tank voltage rating", "{rf_tank_voltage_rating_min_V|V|.0f} (model peak {rf_tank_voltage_model_V|V|.0f})", "min", "V",
@@ -910,9 +926,12 @@ R("REQ-RFC-010", "180 degree pulse length; 90 degree at the same amplitude and h
   "IMG-018; M c1: at the two shallow stations the pulse sits near the shortest allowed length, at the two deep stations it is set by the power limit (VBD 11, X14); VBS S8 (M s3): the rule is a limit of the model, not an optimum "
   "(by the same figure of merit 8.6 us at 5 mm and 9.3 us at 10 mm would gain 11 and 10 %); S04 searches below it", "S02; S04; T-V6; T-V9")
 R("REQ-RFC-011", "Average RF power into coil and tank, hardware limit",
-  "{rf_average_power_limit_W|W|.1f}, which relies on the trip of REQ-SAF-002; {rf_average_power_limit_long_session_W|W|.1f} if a session may exceed {rf_long_session_time_s|min|.0f} min", "max", "W",
+  "{rf_average_power_limit_W|W|.1f}, which relies on the trip of REQ-SAF-002; {rf_average_power_limit_long_session_W|W|.1f} if a session may exceed {rf_long_session_time_s|min|.0f} min; "
+  "a protocol plans {rf_average_power_protocol_max_fraction|%|.0f} % of the limit in force or less, so that its excitation pulse is inside the limit", "max", "W",
   "SYS-05 (M s5); VBB K7 (M b04: 41.9 C in steady state at 1 W with the required former; 0.59 to 0.83 W allowed over front fill, tissue and room, so the 0.75 W of the first issue was not a safe number); "
-  "M c1: the protocols use {rf_average_power_model_W|W|.2f} W at the four stations, so the deepest one runs at the hardware limit and needs the long-session protocol ({ev:t20_long|s|g2} s to SNR 20) in long sessions", "S09; T-V11; T-V14")
+  "M c1: the protocols use {rf_average_power_model_W|W|.2f} W at the four stations ({rf_average_power_with_excitation_model_W|W|.3f} W with the excitation pulse, which the calculator leaves out and the planning share holds for every "
+  "train of 50 echoes or more), so the deepest one is set by the hardware limit and needs the long-session protocol ({ev:t20_long|s|g2} s to SNR 20) in long sessions. The tolerance of the power trip of REQ-ELE-006 is not in the share: "
+  "with {ev:alt_share|%|.0f} % the passive protocols keep their SNR per root second within {ev:alt_snr_change|%|.1f} % and the damping gain of REQ-SEQ-010 at 20 mm becomes {ev:alt_gain[3]||.3f}, below its limit (M c1; REV 15, left to the next issue)", "S09; T-V11; T-V14")
 R("REQ-RFC-012", "Dead time from pulse end to start of acquisition, passive ring-down",
   "{rf_dead_time_fixed_s|us|.0f} us plus {rf_ringdown_time_constants_count} time constants of the tank at the measured Q (model {rf_dead_time_passive_s|us|.0f}); residual ring-down at most "
   "{rf_ringdown_residual_max_ratio||.1f} x the rms noise of one echo after the two-step phase cycle", "max", "us",
@@ -938,9 +957,12 @@ R("REQ-RFC-018", "Loaded Q of the tank during transmit pulses",
   "IMG 4.5.3 (M s10); M c1 for this plate: tank-shape factor {perf_tank_shape_factor_model||.2f} (confirmed like for like by VBS 14); VBS S7 (M s2): a return loss of 10 dB, as the first issue asked, admits 26 ohm, which gives 0.65 Q "
   "and costs 3 to 5 % of SNR; an unloaded tank costs a further 11 to 16 % (VBS 15; VBD 11, X13)", "S04; T-V6; T-V9")
 R("REQ-RFC-019", "Resonance of the tank in the receive state, every card",
-  "within +-{rf_tank_resonance_tolerance_Hz|kHz|.0f} kHz of the station frequency; the T/R switch grounds the series capacitors during reception (model offset {rf_tank_receive_offset_grounded_model_Hz|kHz|.1f} kHz), "
-  "or a receive trim is fitted; the transmit branch is never left open", "max", "kHz",
-  "VBS S5 and proposed REQ-RFC-019 (M s2, s4): with the branch open the tank sits {rf_tank_receive_offset_open_model_Hz|kHz|.0f} kHz above the slice and the SNR falls to 0.69 to 0.74; 10 kHz off costs 0.2 to 1.5 %; M c1. "
+  "within +-{rf_tank_receive_resonance_tolerance_Hz|kHz|.0f} kHz of the station frequency with the series capacitors grounded by the T/R switch during reception: that state sits "
+  "{rf_tank_receive_offset_grounded_model_Hz|kHz|.2f} kHz from a card that is on its station frequency in the transmit state, and the card has the +-{rf_tank_resonance_tolerance_Hz|kHz|.0f} kHz of REQ-RFC-006; "
+  "a receive trim may bring it nearer and is not required; the transmit branch is never left open", "max", "kHz",
+  "VBS S5 and proposed REQ-RFC-019 (M s2, s4): with the branch open the tank sits {rf_tank_receive_offset_open_model_Hz|kHz|.0f} kHz above the slice and the SNR falls to 0.69 to 0.74; 10 kHz off costs 0.2 to 1.5 % and 17 kHz 2 to 4.5 %. "
+  "M c1: the +-5 kHz that VBS proposed for the grounded state fitted the coil of the first issue (-4.4 to -4.9 kHz); with the lossier coil of VBS S1 the same state is outside it at three stations, so the receive state has a limit "
+  "of its own, which holds the card tolerance and the offset; by the noise law of the panel the offset alone costs {ev:rx_loss_grounded|%|.1f} % of SNR and the limit {ev:rx_loss_tolerance|%|.1f} %. "
   "With the balanced feed of REQ-SAF-005 the path to the first transistor is balanced too, and its noise is a risk that S04 closes (R9)", "S04; T-V4")
 R("REQ-RFC-020", "Front of the head between cover and RF foil", "solid over the whole face (the cast former or a filler of the same thermal conductivity, no air gap); the cover is one piece with the housing front", "-", "-",
   "VBB K3 (M b01, b04): the thermal numbers hold for a solid front ({ev:front_mass|g|.0f} g, in the budget); a hollow front gives 43.7 C at 1 W and allows 0.59 W", "S09; T-V11; T-V21")
@@ -1038,9 +1060,9 @@ R("REQ-SEQ-009", "Local 10 g SAR, any protocol",
   "{perf_sar_10g_max_W_per_kg|W/kg|.0f} (model {perf_sar_10g_model_W_per_kg_per_W|W/kg/W|.2f} W/kg/W of average RF power; limit {perf_sar_10g_limit_W_per_kg|W/kg|.0f})", "max", "W/kg",
   "IMG-026, SYS c5 (M s8; confirmed VI 12 and VBB 24; VBD 21: the magnet-and-system report has no SAR check); the 0.38 of the first issue was the 6-along plate; M c1 scaled from VBB b05", "S03; S26; T-V11")
 R("REQ-SEQ-010", "With Q damping (build 2): SNR per root second relative to REQ-SEQ-004", "{perf_q_damping_snr_gain_min||.1f} (model {perf_q_damping_snr_gain_model||.2f} at the transient of REQ-RFC-013)", "min", "x",
-  "M c1; VI 8; VBS 21; with damping the average power reaches the hardware limit at the two deep stations and the duty rises to {ev:duty_damped_max|%|.2f} %", "S02; S04; T-V9")
+  "M c1; VI 8; VBS 21; with damping the average power reaches the share of the hardware limit that a protocol may plan (REQ-RFC-011) at the two deep stations and the duty rises to {ev:duty_damped_max|%|.2f} %", "S02; S04; T-V9")
 R("REQ-SEQ-011", "Acquisition window of each echo",
-  "from the end of the dead time until at least {seq_acquisition_after_midpoint_min_s|us|.1f} us after the midpoint between the bursts (model Q: half the calculator's window plus one time constant of the tank)", "min", "us",
+  "from the end of the dead time until at least {seq_acquisition_after_midpoint_min_s|us|.2f} us after the midpoint between the bursts (model Q: half the calculator's window plus one time constant of the tank)", "min", "us",
   "VBS S4 and proposed REQ-SEQ-011 (M s3, s4): the echo of pulses rounded by the coil peaks 3.5 to 4.5 us late; a symmetric window costs 6 to 12 % and fails REQ-SEQ-004; M c1", "S02; S04; T-V9")
 R("REQ-SEQ-012", "Acceptance phantom of T-V9",
   "disc of {perf_window_diameter_m|mm|.0f} mm x {perf_window_thickness_m|mm|.0f} mm on the axis at the station depth, or a larger phantom with the window share taken from the twin; T1, T2 and temperature of the phantom "
@@ -1081,8 +1103,9 @@ R("REQ-SAF-009", "Static-field rules",
   "the contour of REQ-PLT-010 ({safe_implant_keepout_m|m|.2f} m along B0) marked; every person inside it screened for implants; never in an MRI room ({safe_torque_in_1p5T_scanner_N_m|N m|.0f} N m in a scanner of [[1.5 T]]); "
   "the head carries the label 'strong magnet, not in an MR room'", "-", "-", "SYS D11; M c1 (confirmed VBB 11); L ICNIRP 2009; VBB K21 for the label", "S26; T-V3; T-V21")
 R("REQ-SAF-010", "Switched-gradient dB/dt in tissue",
-  "{safe_dbdt_max_fraction|%|.0f} % of the perception threshold or less: {safe_dbdt_model_T_per_s|T/s|.0f|r} T/s (Gx / Gy) at {grad_current_operating_max_A|A|.0f} A and {grad_rise_time_max_s|us|.0f} us against {safe_dbdt_threshold_T_per_s|T/s|.0f} T/s", "max", "-",
-  "SYS c15 (M s8; L ICNIRP 2004); confirmed VBB 31 (M b06: the induced field is 0.5 to 0.7 V/m against 20.8 V/m)", "S26; T-V8; T-V14")
+  "{safe_dbdt_max_fraction|%|.0f} % of the perception threshold or less: {safe_dbdt_model_T_per_s|T/s|.1f} T/s (Gx / Gy) at {grad_current_operating_max_A|A|.0f} A and {grad_rise_time_max_s|us|.0f} us against {safe_dbdt_threshold_T_per_s|T/s|.0f} T/s", "max", "-",
+  "SYS c15 (M s8; L ICNIRP 2004); confirmed VBB 31 (M b06: the induced field is 0.5 to 0.7 V/m against 20.8 V/m); M c1: largest field on the skin plane with Gx and Gy on their own copper layers "
+  "(VBB b06 gave 71.2 / 85.9 T/s for both coils in one plane 6.4 mm behind the skin, which c1 reproduces)", "S26; T-V8; T-V14")
 R("REQ-SAF-011", "Free fall of the finished head",
   "{safe_drop_count} falls from {safe_drop_height_m|m|.1f} m on hardwood: no magnet loose or exposed, walls of REQ-SAF-003 intact, axis field within {safe_drop_field_change_max_fraction|%|.0f} % of its value before", "-", "-",
   "VBB K10 and proposed REQ-SAF-011 (M b02: 4.8 kN on the cassette at 500 g, E); a drop test exists in IEC 60601-1 15.3.4 (L, rationale only); its height and count are UNVERIFIED and the values here are E", "S10; T-V19")
@@ -1183,7 +1206,7 @@ R("REQ-RES-012", "Other modes",
   "none within {res_mode_free_window_Hz|GHz|.1f} GHz of {res_frequency_Hz|GHz|.2f} GHz (model for XF as drawn, uniaxial rods [[9.394 / 11.58]]: {res_neighbour_modes_Hz|GHz|.2f} GHz)", "-", "-",
   "RES-20 as corrected by VM 19, VM-01 (M v6)", "S14; T-M3")
 R("REQ-RES-013", "Envelope",
-  "module {res_module_envelope_m|mm|.1f|x} mm (diameter x length) plus stems; free cylinder between the shim cubes {res_free_cylinder_in_magnet_min_m|mm|.1f} or more; can and stems tilted by the insert range of REQ-SHM-006 "
+  "module {res_module_envelope_m|mm|.1f|x} mm (diameter x length) plus stems; free cylinder between the shim cubes {res_free_cylinder_in_magnet_min_m|mm|.1f} or more, which leaves {res_air_to_shim_cubes_nominal_m|mm|.1f} of air around the centred module; can and stems tilted by the insert range of REQ-SHM-006 "
   "sweep {res_insert_swept_diameter_model_m|mm|.1f} and keep {res_insert_air_at_tilt_model_m|mm|.2f} of air", "-", "mm",
   "RES-16 (E from M); VBM C4 (M b8), VBD 20 (X22): 21.4 mm was the swept diameter of the can alone, and the stems of the first issue swept {ev:stems20_swept|mm|.1f} mm; M c2 with the stems of REQ-THM-003", "S14; S17; T-M2")
 R("REQ-RES-014", "Eddy time constant of the can for the lock field", "{res_can_eddy_time_constant_max_s|ms|.1f} (model {res_can_eddy_time_constant_model_s|ms|.2f})", "max", "ms", "RES-21 (M s5; confirmed VM 24)", "S18; T-M10")

@@ -6,6 +6,12 @@ replacement of text (the run stops if the text is not found as often as stated);
 the generator is run in the copy, without --accept-prose, as somebody who edits a number would run it; then c3 is
 run in the copy with --planting.  "Caught" means that c3 ends with a failing check.  The tree itself is not touched.
 
+An intended change of a typed number needs `build_basis.py --accept-prose`, which renews the record of typed numbers
+(prose_numbers.json), and a wrong edit can be accepted the same way.  Every error that is planted in a source is
+therefore judged a second time after that step ("caught_after_accept"): what is caught then is caught by a check
+that no flag renews.  An error planted in a generated file or in a result file alone is not regenerated, so its
+second verdict is its first.
+
 M01 to M32 are the 32 errors of the document report of the second verification (its d6_generator study), planted
 again in the form the re-issued sources allow: a value that was typed by hand in the first issue and is now taken
 from a check is planted at the place where a hand could reach it now.  N01 to N10 are new; N08 to N10 were
@@ -188,8 +194,10 @@ def copy_tree(dest):
         dirs[:] = [d for d in dirs if d != "__pycache__"]
         wanted += [os.path.relpath(os.path.join(folder, f), ROOT) for f in files if not f.endswith((".png", ".tmp", ".pyc"))]
     wanted += [g.replace("/", os.sep) for g in GENERATED]
-    with open(os.path.join(ROOT, *C1.split("/")), encoding="utf-8") as f:
-        wanted += [rel.replace("/", os.sep) for rel in (json.load(f).get("input_files") or {})]
+    for results in (C1, C2):
+        with open(os.path.join(ROOT, *results.split("/")), encoding="utf-8") as f:
+            wanted += [rel.replace("/", os.sep) for rel in (json.load(f).get("input_files") or {})]
+    wanted = list(dict.fromkeys(wanted))
     for rel in wanted:
         target = os.path.join(dest, rel)
         os.makedirs(os.path.dirname(target), exist_ok=True)
@@ -201,9 +209,9 @@ def run(tree, *script_and_args):
     return subprocess.run([sys.executable, os.path.join(tree, *script_and_args[0].split("/"))] + list(script_and_args[1:]), capture_output=True, text=True, encoding="utf-8", errors="replace", env=env, cwd=tree)
 
 
-def judge(tree, regenerate):
-    """(caught, by, nets) of the copy in tree."""
-    gen = run(tree, CH + "/build_basis.py") if regenerate else None
+def judge(tree, regenerate, accept=False):
+    """(caught, by, nets) of the copy in tree; accept: the generator also renews the record of typed numbers."""
+    gen = run(tree, CH + "/build_basis.py", *(["--accept-prose"] if accept else [])) if regenerate else None
     results = os.path.join(tree, *CH.split("/"), "c3_consistency", "results.json")
     if os.path.exists(results):
         os.remove(results)
@@ -255,16 +263,19 @@ def main(argv):
                 with open(path, "w", encoding="utf-8", newline="\n") as f:
                     f.write(new)
             caught, by, nets = judge(tree, regenerate)
+            caught2, by2, nets2 = judge(tree, True, accept=True) if regenerate else (caught, by, nets)
             records.append(dict(id=mid, kind=kind, what=what, where=sorted({rel for rel, _ in edits}), regenerated=regenerate, caught=caught, by=by if caught else "",
-                                nets=nets if caught else [], why_not="" if caught else why_not))
-            print(f"{mid}  {'caught' if caught else 'NOT CAUGHT'}  {what[:70]}  <- {by[:150] if caught else why_not[:150] or 'NO REASON GIVEN'}")
+                                nets=nets if caught else [], caught_after_accept=caught2, by_after_accept=by2 if caught2 else "", nets_after_accept=nets2 if caught2 else [],
+                                why_not="" if caught and caught2 else why_not))
+            print(f"{mid}  {'caught' if caught else 'NOT CAUGHT'} / {'caught' if caught2 else 'NOT CAUGHT'} after accept  {what[:60]}  <- {(by2 if caught2 else by)[:150] if caught else why_not[:150] or 'NO REASON GIVEN'}")
             if "--keep" not in argv:
                 shutil.rmtree(tree, ignore_errors=True)
         n = sum(1 for r in records if r["caught"])
-        print(f"\n{n} of {len(records)} planted errors caught")
+        n2 = sum(1 for r in records if r["caught_after_accept"])
+        print(f"\n{n} of {len(records)} planted errors caught; {n2} when the record of typed numbers is renewed with the error")
         if only is None and "--quick" not in argv:
             out = dict(script=CH + "/c3_consistency/plant.py", note="each error planted in its own scratch copy; caught = c3 ends with a failing check", code_sha256=code_hash(),
-                       control_passed=control_passed, planted=len(records), caught=n, mutations=records)
+                       control_passed=control_passed, planted=len(records), caught=n, caught_after_accept=n2, mutations=records)
             with open(os.path.join(OUT, "planted.json"), "w", encoding="utf-8", newline="\n") as f:
                 json.dump(out, f, indent=1)
                 f.write("\n")

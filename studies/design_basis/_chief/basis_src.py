@@ -129,6 +129,17 @@ def inp(name, cast=None):
     return Val(v, "inp", name)
 
 
+def unrounded(val):
+    """The SI value of a c1 or c2 Val before it is rounded to its stated digits; None for every other kind."""
+    if val.kind not in ("c1", "c2") or val.n == 0:
+        return None
+    raw = [resolve(val.kind, p) for p in val.ref] if isinstance(val.ref, tuple) else resolve(val.kind, val.ref)
+
+    def one(x):
+        return [one(v) for v in x] if isinstance(x, list) else U.to_si(float(x), val.unit)[0]
+    return one(raw)
+
+
 def calc(value, si_unit="1"):
     """An evidence value computed in basis_data.py, already SI; never a parameter."""
     return Val(value, "calc", si_unit)
@@ -171,8 +182,12 @@ def _parse(text):
     return float(text.replace(",", ""))
 
 
-def render_value(value, si_unit, unit, spec, opts, exact, where):
-    """Text of one placeholder.  value is SI; si_unit is the unit its key name states (None: no unit)."""
+def render_value(value, si_unit, unit, spec, opts, exact, where, fine=None):
+    """Text of one placeholder.  value is SI; si_unit is the unit its key name states (None: no unit).
+
+    fine: the same value before it was rounded for the key (values of c1 and c2).  Where the format prints fewer
+    digits than the key holds, the text is the rounding of `fine`, so that no number is rounded twice.
+    """
     if isinstance(value, bool) or isinstance(value, str):
         return str(value)
     if unit not in U.DISPLAY:
@@ -183,10 +198,12 @@ def render_value(value, si_unit, unit, spec, opts, exact, where):
         raise ValueError(f"{where}: unit {unit!r} ({have}) does not fit a value in {want}")
     values = value if isinstance(value, list) else [value]
     shown = [U.from_si(v, unit) for v in values]
+    finer = [U.from_si(v, unit) for v in (fine if isinstance(fine, list) else [fine])] if fine is not None else list(shown)
     if "abs" in opts:
-        shown = [abs(v) for v in shown]
+        shown, finer = [abs(v) for v in shown], [abs(v) for v in finer]
     if "range" in opts:
-        shown = [min(shown), max(shown)]
+        lo, hi = shown.index(min(shown)), shown.index(max(shown))
+        shown, finer = [shown[lo], shown[hi]], [finer[lo], finer[hi]]
     if not spec:
         if all(isinstance(v, int) for v in values) and unit in ("", "-"):
             spec = "d"
@@ -194,7 +211,9 @@ def render_value(value, si_unit, unit, spec, opts, exact, where):
             raise ValueError(f"{where}: a format is needed")
     if spec.endswith("d"):
         shown = [int(round(v)) for v in shown]
+        finer = list(shown)
     texts = [_fmt(v, spec) for v in shown]
+    texts = [t if abs(_parse(t) - v) <= 1e-9 * abs(v) else _fmt(f, spec) for t, v, f in zip(texts, shown, finer)]
     if exact and "r" not in opts:
         for v, t in zip(shown, texts):
             if abs(_parse(t) - v) > 1e-6 * max(abs(v), 1e-30) + 1e-12:
@@ -216,13 +235,13 @@ def placeholders(text, pattern=SINGLE):
 
 
 def render(text, lookup, pattern=SINGLE, where=""):
-    """text with every placeholder printed.  lookup(name) -> (value, SI unit or None, hand-typed?)."""
+    """text with every placeholder printed.  lookup(name) -> (value, SI unit or None, hand-typed?, unrounded value or None)."""
     def one(m):
         name, index, unit, spec, opts = placeholders(m.group(0), pattern)[0]
-        value, si_unit, typed = lookup(name)
+        value, si_unit, typed, fine = lookup(name)
         if index is not None:
-            value = value[index]
-        return render_value(value, si_unit, unit, spec, opts, typed, f"{where} {m.group(0)}")
+            value, fine = value[index], (fine[index] if fine is not None else None)
+        return render_value(value, si_unit, unit, spec, opts, typed, f"{where} {m.group(0)}", fine)
     return pattern.sub(one, text)
 
 

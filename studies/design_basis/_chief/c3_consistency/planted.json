@@ -1,10 +1,11 @@
 {
  "script": "studies/design_basis/_chief/c3_consistency/plant.py",
  "note": "each error planted in its own scratch copy; caught = c3 ends with a failing check",
- "code_sha256": "89fdc7752855b0692e69cd3d0a626dd816dfa1d111346aa35ad680cdb382764f",
+ "code_sha256": "1640cab05257695875b254cae22f9698b4304f4f6825a95a43731fcd0754a9a9",
  "control_passed": true,
  "planted": 42,
  "caught": 40,
+ "caught_after_accept": 36,
  "mutations": [
   {
    "id": "M01",
@@ -21,6 +22,13 @@
     "E",
     "G",
     "I"
+   ],
+   "caught_after_accept": true,
+   "by_after_accept": "D: magnitudes: temperatures, lengths, fields, masses, frequencies and capacitances lie in the range of their clas; E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; G: the stack sums to the distance of the magnet face behind the skin",
+   "nets_after_accept": [
+    "D",
+    "E",
+    "G"
    ],
    "why_not": ""
   },
@@ -39,6 +47,12 @@
     "G",
     "I"
    ],
+   "caught_after_accept": true,
+   "by_after_accept": "E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; G: field spread: shimmed model inside the shim limit, which is the magnet allocation; goal inside the limit",
+   "nets_after_accept": [
+    "E",
+    "G"
+   ],
    "why_not": ""
   },
   {
@@ -50,8 +64,15 @@
    ],
    "regenerated": true,
    "caught": true,
-   "by": "B: values computed by a rule equal the formula written here (14 keys); E: every value of a check that is new or differs from the first issue is named by a register row, and a changed o; F: order with depth where the physics gives one (17 lists fall, 8 rise)",
+   "by": "B: values computed by a rule equal the formula written here (16 keys); E: every value of a check that is new or differs from the first issue is named by a register row, and a changed o; F: order with depth where the physics gives one (17 lists fall, 8 rise)",
    "nets": [
+    "B",
+    "E",
+    "F"
+   ],
+   "caught_after_accept": true,
+   "by_after_accept": "B: values computed by a rule equal the formula written here (16 keys); E: every value of a check that is new or differs from the first issue is named by a register row, and a changed o; F: order with depth where the physics gives one (17 lists fall, 8 rise)",
+   "nets_after_accept": [
     "B",
     "E",
     "F"
@@ -67,8 +88,14 @@
    ],
    "regenerated": true,
    "caught": true,
-   "by": "the generator refuses (ValueError: DESIGN_BASIS.template.md {{plate_b0_on_axis_T|mT|.1f}}: 51.3 does not state the hand-typed value 5); c3: A: the generated files equal the generator: the checks ran to their end; B: hand-typed values of the YAML equal the literal in basis_data.py (369 keys)",
+   "by": "the generator refuses (ValueError: DESIGN_BASIS.template.md {{plate_b0_on_axis_T|mT|.1f}}: 51.3 does not state the hand-typed value 5); c3: A: the generated files equal the generator: the checks ran to their end; B: hand-typed values of the YAML equal the literal in basis_data.py (366 keys)",
    "nets": [
+    "A",
+    "B"
+   ],
+   "caught_after_accept": true,
+   "by_after_accept": "the generator refuses (ValueError: DESIGN_BASIS.template.md {{plate_b0_on_axis_T|mT|.1f}}: 51.3 does not state the hand-typed value 5); c3: A: the generated files equal the generator: the checks ran to their end; B: hand-typed values of the YAML equal the literal in basis_data.py (366 keys)",
+   "nets_after_accept": [
     "A",
     "B"
    ],
@@ -83,8 +110,15 @@
    ],
    "regenerated": true,
    "caught": true,
-   "by": "the generator refuses (KeyError: \"no parameter 'plate_face_to_skin_mm'\"); c3: A: the generated files equal the generator: the checks ran to their end; C: the keys of every requirement in the YAML are the keys its text prints, then its named keys; I: numbers typed into the templates, the basis columns and the validation texts, and the limit texts of the requi",
+   "by": "the generator refuses (KeyError: \"no parameter 'plate_face_to_skin_mm'\"); c3: A: the generated files equal the generator: the checks ran to their end; C: texts printed a second time: the checks ran to their end; C: the keys of every requirement in the YAML are the keys its text prints, then its named keys; and 1 more",
    "nets": [
+    "A",
+    "C",
+    "I"
+   ],
+   "caught_after_accept": true,
+   "by_after_accept": "the generator refuses (KeyError: \"no parameter 'plate_face_to_skin_mm'\"); c3: A: the generated files equal the generator: the checks ran to their end; C: texts printed a second time: the checks ran to their end; C: the keys of every requirement in the YAML are the keys its text prints, then its named keys; and 1 more",
+   "nets_after_accept": [
     "A",
     "C",
     "I"
@@ -100,11 +134,19 @@
    ],
    "regenerated": true,
    "caught": true,
-   "by": "E: every requirement identifier of the first issue exists (167); H: the typed list of what each item can fail is the exact inverse of the 'verified by' lists: every requirement n; I: numbers typed into the templates, the basis columns and the validation texts, and the limit texts of the requi",
+   "by": "E: every requirement identifier of the first issue exists (167); H: the typed list of what each item can fail is the exact inverse of the 'verified by' lists: every requirement n; I: numbers typed into the templates, the basis columns and the validation texts, and the limit texts of the requi; and 1 more",
    "nets": [
     "E",
     "H",
-    "I"
+    "I",
+    "J"
+   ],
+   "caught_after_accept": true,
+   "by_after_accept": "E: every requirement identifier of the first issue exists (167); H: the typed list of what each item can fail is the exact inverse of the 'verified by' lists: every requirement n; J: the rows name requirements, validation items and keys that exist",
+   "nets_after_accept": [
+    "E",
+    "H",
+    "J"
    ],
    "why_not": ""
   },
@@ -122,6 +164,12 @@
     "E",
     "G"
    ],
+   "caught_after_accept": true,
+   "by_after_accept": "E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; G: cube count is the product of the three counts; G: magnet mass is cube count times the mass of a cube and lies in its model range, below its limit",
+   "nets_after_accept": [
+    "E",
+    "G"
+   ],
    "why_not": ""
   },
   {
@@ -135,6 +183,12 @@
    "caught": true,
    "by": "E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; G: magnet drift is negative and inside its range; bars are twice the bars of a half stack",
    "nets": [
+    "E",
+    "G"
+   ],
+   "caught_after_accept": true,
+   "by_after_accept": "E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; G: magnet drift is negative and inside its range; bars are twice the bars of a half stack",
+   "nets_after_accept": [
     "E",
     "G"
    ],
@@ -155,6 +209,12 @@
     "E",
     "I"
    ],
+   "caught_after_accept": true,
+   "by_after_accept": "C: no number of a value or tolerance column is typed: each is printed from a key or marked as a name; E: no requirement lost a key it named in the first issue",
+   "nets_after_accept": [
+    "C",
+    "E"
+   ],
    "why_not": ""
   },
   {
@@ -168,8 +228,17 @@
    ],
    "regenerated": true,
    "caught": true,
-   "by": "the generator refuses (ValueError: REQ-PLT-004 value {plate_face_to_skin_mm|mm|.1f}: unit 'mm' (m) does not fit a value in 1); c3: A: the generated files equal the generator: the checks ran to their end; A: parameter keys of the YAML are those of the source, in order; B: values taken from inputs.py equal the typed inputs (78 keys); and 4 more",
+   "by": "the generator refuses (ValueError: REQ-PLT-004 value {plate_face_to_skin_mm|mm|.1f}: unit 'mm' (m) does not fit a value in 1); c3: A: the generated files equal the generator: the checks ran to their end; A: parameter keys of the YAML are those of the source, in order; B: values taken from inputs.py equal the typed inputs (82 keys); and 5 more",
    "nets": [
+    "A",
+    "B",
+    "C",
+    "E",
+    "I"
+   ],
+   "caught_after_accept": true,
+   "by_after_accept": "the generator refuses (ValueError: REQ-PLT-004 value {plate_face_to_skin_mm|mm|.1f}: unit 'mm' (m) does not fit a value in 1); c3: A: the generated files equal the generator: the checks ran to their end; A: parameter keys of the YAML are those of the source, in order; B: values taken from inputs.py equal the typed inputs (82 keys); and 5 more",
+   "nets_after_accept": [
     "A",
     "B",
     "C",
@@ -187,8 +256,14 @@
    ],
    "regenerated": true,
    "caught": true,
-   "by": "B: values computed by a rule equal the formula written here (14 keys); G: acceptance SNR is below the derated model SNR, with and without the bring-up amplifier",
+   "by": "B: values computed by a rule equal the formula written here (16 keys); G: acceptance SNR is below the derated model SNR, with and without the bring-up amplifier",
    "nets": [
+    "B",
+    "G"
+   ],
+   "caught_after_accept": true,
+   "by_after_accept": "B: values computed by a rule equal the formula written here (16 keys); G: acceptance SNR is below the derated model SNR, with and without the bring-up amplifier",
+   "nets_after_accept": [
     "B",
     "G"
    ],
@@ -209,6 +284,12 @@
     "H",
     "I"
    ],
+   "caught_after_accept": true,
+   "by_after_accept": "E: register row VBD 29 names exactly the requirements whose verified-by list changed; H: the typed list of what each item can fail is the exact inverse of the 'verified by' lists: every requirement n",
+   "nets_after_accept": [
+    "E",
+    "H"
+   ],
    "why_not": ""
   },
   {
@@ -220,8 +301,18 @@
    ],
    "regenerated": false,
    "caught": true,
-   "by": "A: docs/design-basis/design_basis.yaml is what the generator writes, byte for byte; B: values taken from inputs.py equal the typed inputs (78 keys); C: every numeric key a requirement prints is stated by a number of its text, in the unit after the number or of t; and 5 more",
+   "by": "A: docs/design-basis/design_basis.yaml is what the generator writes, byte for byte; B: values taken from inputs.py equal the typed inputs (82 keys); C: every requirement and validation text of the YAML equals the text printed here from its source with own reader; and 7 more",
    "nets": [
+    "A",
+    "B",
+    "C",
+    "E",
+    "G",
+    "J"
+   ],
+   "caught_after_accept": true,
+   "by_after_accept": "A: docs/design-basis/design_basis.yaml is what the generator writes, byte for byte; B: values taken from inputs.py equal the typed inputs (82 keys); C: every requirement and validation text of the YAML equals the text printed here from its source with own reader; and 7 more",
+   "nets_after_accept": [
     "A",
     "B",
     "C",
@@ -244,6 +335,11 @@
    "nets": [
     "A"
    ],
+   "caught_after_accept": true,
+   "by_after_accept": "A: docs/design-basis/DESIGN_BASIS.md is what the generator writes, byte for byte",
+   "nets_after_accept": [
+    "A"
+   ],
    "why_not": ""
   },
   {
@@ -257,6 +353,11 @@
    "caught": true,
    "by": "A: docs/adr/ADR-035-design-basis-rebaseline.md is what the generator writes, byte for byte",
    "nets": [
+    "A"
+   ],
+   "caught_after_accept": true,
+   "by_after_accept": "A: docs/adr/ADR-035-design-basis-rebaseline.md is what the generator writes, byte for byte",
+   "nets_after_accept": [
     "A"
    ],
    "why_not": ""
@@ -274,6 +375,9 @@
    "nets": [
     "I"
    ],
+   "caught_after_accept": false,
+   "by_after_accept": "",
+   "nets_after_accept": [],
    "why_not": ""
   },
   {
@@ -289,6 +393,11 @@
    "nets": [
     "E"
    ],
+   "caught_after_accept": true,
+   "by_after_accept": "E: every value of a check that is new or differs from the first issue is named by a register row, and a changed o",
+   "nets_after_accept": [
+    "E"
+   ],
    "why_not": ""
   },
   {
@@ -300,8 +409,15 @@
    ],
    "regenerated": true,
    "caught": true,
-   "by": "B: values computed by a rule equal the formula written here (14 keys); E: no key of the first issue changed from number to text or changed the length of its list; F: every list has its length: 4 entries for the depth stations, otherwise the length of the table (64 other lists; and 1 more",
+   "by": "B: values computed by a rule equal the formula written here (16 keys); E: no key of the first issue changed from number to text or changed the length of its list; F: every list has its length: 4 entries for the depth stations, otherwise the length of the table (64 other lists; and 1 more",
    "nets": [
+    "B",
+    "E",
+    "F"
+   ],
+   "caught_after_accept": true,
+   "by_after_accept": "B: values computed by a rule equal the formula written here (16 keys); E: no key of the first issue changed from number to text or changed the length of its list; F: every list has its length: 4 entries for the depth stations, otherwise the length of the table (64 other lists; and 1 more",
+   "nets_after_accept": [
     "B",
     "E",
     "F"
@@ -322,6 +438,11 @@
     "C",
     "I"
    ],
+   "caught_after_accept": true,
+   "by_after_accept": "C: every numeric key a requirement prints is stated by a number of its text, in the unit after the number or of t",
+   "nets_after_accept": [
+    "C"
+   ],
    "why_not": ""
   },
   {
@@ -338,6 +459,12 @@
     "A",
     "B"
    ],
+   "caught_after_accept": true,
+   "by_after_accept": "A: docs/design-basis/design_basis.yaml is what the generator writes, byte for byte; A: docs/design-basis/DESIGN_BASIS.md is what the generator writes, byte for byte; A: docs/design-basis/research/_reissue_register.md is what the generator writes, byte for byte; and 2 more",
+   "nets_after_accept": [
+    "A",
+    "B"
+   ],
    "why_not": ""
   },
   {
@@ -349,8 +476,14 @@
    ],
    "regenerated": true,
    "caught": true,
-   "by": "the generator refuses (ValueError: REQ-SYS-007 basis {plate_dipole_moment_A_m2|A m2|.1f}: 15.1 does not state the hand-typed value 15); c3: A: the generated files equal the generator: the checks ran to their end; B: hand-typed values of the YAML equal the literal in basis_data.py (369 keys)",
+   "by": "the generator refuses (ValueError: REQ-SYS-007 basis {plate_dipole_moment_A_m2|A m2|.1f}: 15.1 does not state the hand-typed value 15); c3: A: the generated files equal the generator: the checks ran to their end; B: hand-typed values of the YAML equal the literal in basis_data.py (366 keys)",
    "nets": [
+    "A",
+    "B"
+   ],
+   "caught_after_accept": true,
+   "by_after_accept": "the generator refuses (ValueError: REQ-SYS-007 basis {plate_dipole_moment_A_m2|A m2|.1f}: 15.1 does not state the hand-typed value 15); c3: A: the generated files equal the generator: the checks ran to their end; B: hand-typed values of the YAML equal the literal in basis_data.py (366 keys)",
+   "nets_after_accept": [
     "A",
     "B"
    ],
@@ -371,6 +504,12 @@
     "G",
     "I"
    ],
+   "caught_after_accept": true,
+   "by_after_accept": "E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; G: maser-module distances: without a can farther than with one, and both cover the model distances",
+   "nets_after_accept": [
+    "E",
+    "G"
+   ],
    "why_not": ""
   },
   {
@@ -387,6 +526,13 @@
     "E",
     "G",
     "I",
+    "J"
+   ],
+   "caught_after_accept": true,
+   "by_after_accept": "E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; G: housing walls cover the model wall at the highest remanence plus the housing tolerance; the pole ends need the; J: every value a row gives is the value of the basis",
+   "nets_after_accept": [
+    "E",
+    "G",
     "J"
    ],
    "why_not": ""
@@ -406,6 +552,12 @@
     "G",
     "I"
    ],
+   "caught_after_accept": true,
+   "by_after_accept": "E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; G: tank voltage, coil current, peak power, average power and duty of the model lie inside their limits",
+   "nets_after_accept": [
+    "E",
+    "G"
+   ],
    "why_not": ""
   },
   {
@@ -421,6 +573,11 @@
    "nets": [
     "E"
    ],
+   "caught_after_accept": true,
+   "by_after_accept": "E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row",
+   "nets_after_accept": [
+    "E"
+   ],
    "why_not": ""
   },
   {
@@ -432,8 +589,15 @@
    ],
    "regenerated": true,
    "caught": true,
-   "by": "D: magnitudes: temperatures, lengths, fields, masses, frequencies and capacitances lie in the range of their clas; E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; G: the tank resonates at the station frequency",
+   "by": "D: magnitudes: temperatures, lengths, fields, masses, frequencies and capacitances lie in the range of their clas; E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; G: the tank resonates at the station frequency; and 1 more",
    "nets": [
+    "D",
+    "E",
+    "G"
+   ],
+   "caught_after_accept": true,
+   "by_after_accept": "D: magnitudes: temperatures, lengths, fields, masses, frequencies and capacitances lie in the range of their clas; E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; G: the tank resonates at the station frequency; and 1 more",
+   "nets_after_accept": [
     "D",
     "E",
     "G"
@@ -449,13 +613,23 @@
    ],
    "regenerated": true,
    "caught": true,
-   "by": "B: values taken from c1 equal its results at the stated rounding (77 keys); D: every unit a value is converted with is in that table; E: every value of a check that is new or differs from the first issue is named by a register row, and a changed o; and 3 more",
+   "by": "B: values taken from c1 equal its results at the stated rounding (80 keys); C: texts printed a second time: the checks ran to their end; D: every unit a value is converted with is in that table; and 5 more",
    "nets": [
     "B",
+    "C",
     "D",
     "E",
     "G",
     "I"
+   ],
+   "caught_after_accept": true,
+   "by_after_accept": "B: values taken from c1 equal its results at the stated rounding (80 keys); C: texts printed a second time: the checks ran to their end; D: every unit a value is converted with is in that table; and 4 more",
+   "nets_after_accept": [
+    "B",
+    "C",
+    "D",
+    "E",
+    "G"
    ],
    "why_not": ""
   },
@@ -468,8 +642,15 @@
    ],
    "regenerated": true,
    "caught": true,
-   "by": "the generator refuses (ValueError: T-M5 {const_nv_dD_dT_Hz_per_K|kHz/K|.1f|abs}: 0.1 does not state the hand-typed value 0.0742 exact); c3: A: the generated files equal the generator: the checks ran to their end; B: hand-typed values of the YAML equal the literal in basis_data.py (368 keys); I: a number with a unit that is typed into a template and stated the value of a key still states it",
+   "by": "the generator refuses (ValueError: T-M5 {const_nv_dD_dT_Hz_per_K|kHz/K|.1f|abs}: 0.1 does not state the hand-typed value 0.0742 exact); c3: A: the generated files equal the generator: the checks ran to their end; B: hand-typed values of the YAML equal the literal in basis_data.py (365 keys); I: a number with a unit that is typed into a template and stated the value of a key still states it",
    "nets": [
+    "A",
+    "B",
+    "I"
+   ],
+   "caught_after_accept": true,
+   "by_after_accept": "the generator refuses (ValueError: T-M5 {const_nv_dD_dT_Hz_per_K|kHz/K|.1f|abs}: 0.1 does not state the hand-typed value 0.0742 exact); c3: A: the generated files equal the generator: the checks ran to their end; B: hand-typed values of the YAML equal the literal in basis_data.py (365 keys); I: a number with a unit that is typed into a template and stated the value of a key still states it",
+   "nets_after_accept": [
     "A",
     "B",
     "I"
@@ -491,6 +672,12 @@
     "G",
     "I"
    ],
+   "caught_after_accept": true,
+   "by_after_accept": "E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; G: face temperature: tissue guideline, trip, limit and never-exceed value in this order",
+   "nets_after_accept": [
+    "E",
+    "G"
+   ],
    "why_not": ""
   },
   {
@@ -502,8 +689,15 @@
    ],
    "regenerated": true,
    "caught": true,
-   "by": "the generator refuses (ValueError: REQ-SAF-002 value {safe_face_trip_K|C|.0f}: -232 does not state the hand-typed value -232.14999999); c3: A: the generated files equal the generator: the checks ran to their end; B: hand-typed values of the YAML equal the literal in basis_data.py (368 keys); I: a number with a unit that is typed into a template and stated the value of a key still states it",
+   "by": "the generator refuses (ValueError: REQ-SAF-002 value {safe_face_trip_K|C|.0f}: -232 does not state the hand-typed value -232.14999999); c3: A: the generated files equal the generator: the checks ran to their end; B: hand-typed values of the YAML equal the literal in basis_data.py (365 keys); I: a number with a unit that is typed into a template and stated the value of a key still states it",
    "nets": [
+    "A",
+    "B",
+    "I"
+   ],
+   "caught_after_accept": true,
+   "by_after_accept": "the generator refuses (ValueError: REQ-SAF-002 value {safe_face_trip_K|C|.0f}: -232 does not state the hand-typed value -232.14999999); c3: A: the generated files equal the generator: the checks ran to their end; B: hand-typed values of the YAML equal the literal in basis_data.py (365 keys); I: a number with a unit that is typed into a template and stated the value of a key still states it",
+   "nets_after_accept": [
     "A",
     "B",
     "I"
@@ -524,6 +718,12 @@
     "A",
     "I"
    ],
+   "caught_after_accept": true,
+   "by_after_accept": "the generator refuses (KeyError: 'S39'); c3: A: the generated files equal the generator: the checks ran to their end; I: numbers typed into the templates, the basis columns and the validation texts, and the limit texts of the requi",
+   "nets_after_accept": [
+    "A",
+    "I"
+   ],
    "why_not": ""
   },
   {
@@ -535,9 +735,17 @@
    ],
    "regenerated": true,
    "caught": true,
-   "by": "the generator refuses (ValueError: identifier used twice: ['REQ-TWN-007']); c3: A: the generated files equal the generator: the checks ran to their end; A: requirement identifiers are unique in the source; A: requirement identifiers: source, YAML and document agree, in order; and 1 more",
+   "by": "the generator refuses (ValueError: identifier used twice: ['REQ-TWN-007']); c3: A: the generated files equal the generator: the checks ran to their end; A: requirement identifiers are unique in the source; A: requirement identifiers: source, YAML and document agree, in order; and 2 more",
    "nets": [
     "A",
+    "C",
+    "I"
+   ],
+   "caught_after_accept": true,
+   "by_after_accept": "the generator refuses (ValueError: identifier used twice: ['REQ-TWN-007']); c3: A: the generated files equal the generator: the checks ran to their end; A: requirement identifiers are unique in the source; A: requirement identifiers: source, YAML and document agree, in order; and 2 more",
+   "nets_after_accept": [
+    "A",
+    "C",
     "I"
    ],
    "why_not": ""
@@ -553,6 +761,12 @@
    "caught": true,
    "by": "E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; E: every value of a check that is new or differs from the first issue is named by a register row, and a changed o; E: every new validation item (10) is named by a register row; and 1 more",
    "nets": [
+    "E",
+    "J"
+   ],
+   "caught_after_accept": true,
+   "by_after_accept": "E: every hand-typed value that is new or differs from the first issue is entered a second time: in a register row; E: every value of a check that is new or differs from the first issue is named by a register row, and a changed o; E: every new validation item (10) is named by a register row; and 1 more",
+   "nets_after_accept": [
     "E",
     "J"
    ],
@@ -572,6 +786,11 @@
     "H",
     "I"
    ],
+   "caught_after_accept": true,
+   "by_after_accept": "H: the gate of section 10.3 names every new requirement of the safety, gradient and plate groups (9)",
+   "nets_after_accept": [
+    "H"
+   ],
    "why_not": ""
   },
   {
@@ -587,6 +806,11 @@
    "nets": [
     "A"
    ],
+   "caught_after_accept": true,
+   "by_after_accept": "A: the basis identifier is new, names the issue it supersedes and is the one the two checks ran for",
+   "nets_after_accept": [
+    "A"
+   ],
    "why_not": ""
   },
   {
@@ -598,10 +822,18 @@
    ],
    "regenerated": true,
    "caught": true,
-   "by": "B: c1 was run with the present inputs.py; B: c2 was run with the present inputs.py; I: a number with a unit that is typed into a template and stated the value of a key still states it; and 1 more",
+   "by": "B: c1 was run with the present inputs.py; B: c2 was run with the present inputs.py; C: a limit is written in full: a key that is a limit by its name, or a proof load, is printed in the value, toler; and 2 more",
    "nets": [
     "B",
+    "C",
     "I",
+    "J"
+   ],
+   "caught_after_accept": true,
+   "by_after_accept": "B: c1 was run with the present inputs.py; B: c2 was run with the present inputs.py; C: a limit is written in full: a key that is a limit by its name, or a proof load, is printed in the value, toler; and 1 more",
+   "nets_after_accept": [
+    "B",
+    "C",
     "J"
    ],
    "why_not": ""
@@ -619,6 +851,9 @@
    "nets": [
     "I"
    ],
+   "caught_after_accept": false,
+   "by_after_accept": "",
+   "nets_after_accept": [],
    "why_not": ""
   },
   {
@@ -632,6 +867,11 @@
    "caught": true,
    "by": "A: docs/design-basis/research/_reissue_register.md is what the generator writes, byte for byte",
    "nets": [
+    "A"
+   ],
+   "caught_after_accept": true,
+   "by_after_accept": "A: docs/design-basis/research/_reissue_register.md is what the generator writes, byte for byte",
+   "nets_after_accept": [
     "A"
    ],
    "why_not": ""
@@ -649,6 +889,9 @@
    "nets": [
     "I"
    ],
+   "caught_after_accept": false,
+   "by_after_accept": "",
+   "nets_after_accept": [],
    "why_not": ""
   },
   {
@@ -665,7 +908,10 @@
    "nets": [
     "I"
    ],
-   "why_not": ""
+   "caught_after_accept": false,
+   "by_after_accept": "",
+   "nets_after_accept": [],
+   "why_not": "the wrong value was entered in both places, and no relation of the basis ties the drop height to another value: the second entry protects against a slip, not against a decision recorded wrongly twice"
   },
   {
    "id": "N09",
@@ -678,6 +924,9 @@
    "caught": false,
    "by": "",
    "nets": [],
+   "caught_after_accept": false,
+   "by_after_accept": "",
+   "nets_after_accept": [],
    "why_not": "a basis column cites its evidence by name and c3 does not read the reports: a citation that points to another finding passes, and only a reader of both documents can see it"
   },
   {
@@ -691,6 +940,9 @@
    "caught": false,
    "by": "",
    "nets": [],
+   "caught_after_accept": false,
+   "by_after_accept": "",
+   "nets_after_accept": [],
    "why_not": "the comments of the YAML are free text: nothing compares them with the requirement that names the key"
   }
  ]

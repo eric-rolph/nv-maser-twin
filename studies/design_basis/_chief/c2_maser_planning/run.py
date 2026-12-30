@@ -26,6 +26,7 @@ arithmetic against VBM b3, b5 and b8.
 Run:  .venv/Scripts/python.exe studies/design_basis/_chief/c2_maser_planning/run.py   (seconds, 1 thread)
 Writes results.json next to this file.  Deterministic: no random numbers are used.
 """
+import hashlib
 import importlib.util
 import json
 import math
@@ -60,7 +61,7 @@ UTIL = IN.UTILISATION
 K_M = c.MU0 * c.HBAR * ms.GAMMA_E_RAD**2 * 0.5 * c.N_CARBON_PER_M3 * 1e-12 / 4.0
 t1 = c.t1_seconds(T_DIAMOND)
 PUMP = {"central": ("Robledo2011", "physical"), "conservative": ("ZB2025", "zb2025")}
-res = {"script": "studies/design_basis/_chief/c2_maser_planning/run.py", "basis_id": "DB-2026-12-29-R1", "seed": None,
+res = {"script": "studies/design_basis/_chief/c2_maser_planning/run.py", "basis_id": IN.BASIS_ID, "seed": None,
        "versions": dict(python=platform.python_version(), numpy=np.__version__, scipy=scipy.__version__),
        "inputs": IN.as_record(), "K_M_per_ppm_us": K_M, "T1_at_320K_ms": t1 * 1e3}
 V = []
@@ -170,8 +171,6 @@ fi_rows = [stage(*FI[r[0]], r[1], r[2], r[3], t_bath=IN.FIRST_ISSUE_BATH_K) for 
 val("inputs of the first issue: bandwidth at 20 dB with the Voigt triplet (kHz) against the independent code of the second verification",
     [r["bandwidth_20dB_kHz"] for r in fi_rows], (140.3, 95.8, 100.1, 104.8, 142.9, 147.2), 2e-3, "VBM b2")
 val("the same at 10 dB", [r["bandwidth_10dB_kHz"] for r in fi_rows], (480.7, 362.9, 315.6, 325.5, 488.2, 500.8), 2e-3, "VBM b2")
-plan_first = {(r["resonator"][:6], r["sigma_uT"], r["pump_per_s"], r["pump_model"]): r for r in first["planning_table"]}
-key6 = {"second": "second", "guaranteed": "class ", "catalogue": "class "}
 ref_single = []
 for r in ROWS83:
     label = {"second": "second-source ceramic (typical Q 25,000)", "guaranteed": "class F ceramic at its guaranteed fixture Q", "catalogue": "class F ceramic at its catalogue Q (upside)"}[r[0]]
@@ -181,6 +180,11 @@ q0_, qm_ = 21790.0, 21790.0 / 5.0
 qe_ = ms.qe_for_gain(20.0, q0_, qm_)
 val("exact-line width in the limit of one Lorentzian line without field spread against the library's amplifier",
     width_exact(q0_, qe_, qm_, 0.0, offsets=np.array([0.0])), ms.amplifier(F0, q0_, qe_, qm_, FW * 1e6)["bandwidth_hz"], 1e-6, "closed limit (nvgm)")
+# the bath of the re-issue: the default of stage() is the loss-weighted 304.8 K (VBM C13), so this row fails when the
+# production path falls back to another bath
+bath_rows = [stage(*FI["second"], 10.0, 1000.0, pump_) for pump_ in ("central", "conservative")]
+val("Q0 x eta of the first issue at the bath of the heat model (the default of the planning table): noise at 20 dB, central and conservative pump map (K), against the second verification",
+    [r["T_noise_20dB_K"] for r in bath_rows], (74.0, 153.0), 1e-2, "VBM C13 (b2; printed to the kelvin)")
 # narrowest case of the first issue with the exact line (conservative rate set, second source): VBM section 2.3
 narrow_first = [stage(*FI["second"], s_, 1000.0, "conservative", t_bath=IN.FIRST_ISSUE_BATH_K) for s_ in (0.0, 1.5, 2.0, 3.0, 4.3, 10.0)]
 val("inputs of the first issue, conservative rate set: bandwidth at 20 dB against field spread, exact line (kHz), against the second verification",
@@ -275,7 +279,7 @@ def heat_case(label, p_w, r_dc, r_ca, room_k=IN.ROOM_REFERENCE_K):
     return dict(case=label, heat_W=p_w, diamond_to_can_K_per_W=r_dc, can_to_air_K_per_W=r_ca, total_K_per_W=r_tot, room_K=room_k,
                 diamond_K=room_k + IN.AIR_ABOVE_ROOM_K + rise, can_K=room_k + IN.AIR_ABOVE_ROOM_K + p_w * r_ca, rise_K=rise,
                 line_shift_MHz=rise * DD_DT / 1e6, feed_forward_uT_per_W=-r_tot * DD_DT / GAMMA_HZ_PER_T * 1e6,
-                multiples_of_the_capture_range=rise * DD_DT / (GAMMA_HZ_PER_T * 1.1e-5))
+                multiples_of_the_capture_range=rise * DD_DT / (GAMMA_HZ_PER_T * IN.LOCK_CAPTURE_RANGE_T))
 
 
 def room_limit_c(t_diamond, p_w, r_tot):
@@ -360,6 +364,11 @@ res["line"] = dict(slope_kHz_per_uT=c.GAMMA_E_MHZ_PER_MT, intrinsic_fwhm_MHz=FW,
                    hyperfine_line_fwhm_MHz_vs_sigma_uT={str(s_): spin_fwhm_hz(s_) / 1e6 for s_ in (0.0, 2.0, 3.0, 4.3, 10.0)})
 res["V_validation"] = V
 res["V_all_passed"] = bool(all(v["passed"] for v in V))
+# what this run read besides inputs.py: the library of the gain-medium panel and the frozen first issue (LF hashes)
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(CHIEF)))
+_read = sorted({os.path.abspath(m.__file__) for m in list(sys.modules.values()) if getattr(m, "__file__", None) and os.path.join("gain_medium", "nvgm") in m.__file__})
+_read.append(os.path.join(CHIEF, "first_issue", "c2_results.json"))
+res["input_files"] = {os.path.relpath(f, ROOT).replace(os.sep, "/"): hashlib.sha256(open(f, "rb").read().replace(b"\r\n", b"\n")).hexdigest() for f in _read}
 res["runtime_s"] = time.time() - t0
 with open(os.path.join(OUT, "results.json"), "w", encoding="utf-8", newline="\n") as fh:
     json.dump(res, fh, indent=1)

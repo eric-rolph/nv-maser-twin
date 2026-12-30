@@ -8,7 +8,9 @@ Nets (every check can fail; plant.py plants 42 errors and records which check ca
                    and c2 belong to the present inputs and their validation sections pass
   C  texts         no number of a value or tolerance column is typed; the keys of a requirement are those its text
                    prints; every numeric key named by a requirement is stated by a number of its text, in the unit
-                   that follows the number or in the unit column
+                   that follows the number or in the unit column; a key that is a limit by its name is written with
+                   every digit it holds; every requirement and validation text equals the text that this check
+                   prints from the source with its own reader, unit factors and formatter (no number rounded twice)
   D  units         every numeric key states its unit in its name or is in the table of dimensionless keys; the unit of
                    a check value fits the key; magnitudes by class (kelvin, metres, tesla, kilograms, hertz, farads)
   E  first issue   no key, requirement or validation item of the first issue is missing or has changed its shape; every
@@ -280,8 +282,10 @@ def own_value(val):
 
 
 RULES = {  # the formulas of the values that basis_data.py computes, written a second time
-    "proof_sideways": lambda p: sig(p["plate_retention_safety_factor"] * p["plate_chain_side_force_max_N"], 4),
-    "proof_out_of_plane": lambda p: sig(p["plate_retention_safety_factor"] * p["plate_chain_insertion_push_max_N"], 4),
+    "proof_sideways": lambda p: sig(p["plate_retention_safety_factor"] * p["plate_chain_side_force_max_N"], 6),
+    "proof_out_of_plane": lambda p: sig(p["plate_retention_safety_factor"] * p["plate_chain_insertion_push_max_N"], 6),
+    "retention_cube": lambda p: sig(p["plate_retention_safety_factor"] * p["plate_cube_force_max_N"], 6),
+    "retention_chain": lambda p: sig(p["plate_retention_safety_factor"] * p["plate_chain_side_force_max_N"], 6),
     "stack_layers": lambda p: [t for _, t in I.STACK],
     "stack_names": lambda p: [n for n, _ in I.STACK],
     "b1_min": lambda p: [sig((1.0 - p["coil_b1_tolerance_fraction"]) * x, 3) for x in p["coil_b1_perp_per_ampere_model_T_per_A"]],
@@ -335,9 +339,19 @@ def sources():
         rows = C[which]["V_validation"]
         check("B", f"the validation section of {which} passes ({len(rows)} comparisons)", C[which]["V_all_passed"] is True and rows and all(r["passed"] is True and r["max_rel_error"] <= r["tolerance"] for r in rows),
               [r["check"][:60] for r in rows if not r["passed"]])
+        info[f"validation_rows_{which}"] = len(rows)
+    cal = C["c1"].get("V_calibration_reproduced") or []
+    check("B", f"the rows of c1 that reproduce its calibration data are kept apart from its validation and pass ({len(cal)})",
+          cal and all(r["passed"] is True and r["max_rel_error"] <= r["tolerance"] for r in cal) and not any("calibration reproduced" in r["check"] for r in C["c1"]["V_validation"]),
+          [r["check"][:60] for r in cal if not r["passed"]])
+    for which in ("c1", "c2"):
+        printed = [r["check"][:50] for r in C[which]["V_validation"] + (cal if which == "c1" else []) if float(f"{r['max_rel_error']:.1e}") > float(f"{r['tolerance']:.1e}")]
+        check("B", f"every error of {which} is at or below its tolerance also as table 8.4 prints the two", not printed, printed)
     check("B", "the committed c1 results are a full run", C["c1"].get("quick") is False, C["c1"].get("quick"))
     stale = [rel for rel, digest in (C["c1"].get("input_files") or {}).items() if hashlib.sha256(committed(rel)).hexdigest() != digest]
     check("B", "the files c1 read are the ones in the tree (hash)", bool(C["c1"].get("input_files")) and not stale, stale)
+    stale2 = [rel for rel, digest in (C["c2"].get("input_files") or {}).items() if hashlib.sha256(committed(rel).replace(b"\r\n", b"\n")).hexdigest() != digest]
+    check("B", "the files c2 read are the ones in the tree (hash)", bool(C["c2"].get("input_files")) and not stale2, stale2)
     evid = []
     for name, v in bd.EVIDENCE.items():
         if v.kind in ("c1", "c2") and not close(v.value, own_value(v), 1e-9):
@@ -365,6 +379,125 @@ def placeholders_of(req):
             if not name.startswith("ev:"):
                 out.append((col, name, index, unit, opts))
     return out
+
+
+KIND_WORDS = (("model", "model value"), ("budget", "model value"), ("planning", "model value"), ("max", "upper limit"), ("limit", "upper limit"), ("exceed", "upper limit"),
+              ("min", "lower limit"), ("keepout", "lower limit"), ("range", "range"), ("tolerance", "tolerance"), ("goal", "goal"), ("design", "design value"))
+# first-issue names in which 'max' means the largest value of the model, not a limit
+LARGEST_OF_THE_MODEL = ("plate_field_on_skin_plane_max_T", "plate_cube_force_max_N", "plate_chain_side_force_max_N", "plate_chain_insertion_push_max_N")
+# keys named _range that are not a pair (low, high): two axes, and two symmetric spans
+RANGE_NOT_A_PAIR = ("shim_alignment_range_rad", "lock_coil_range_T", "lock_capture_range_T")
+
+
+def limit_kind(key):
+    if key in LARGEST_OF_THE_MODEL:
+        return "model value"
+    words = key.split("_")
+    for word, kind in KIND_WORDS:
+        if word in words:
+            return kind
+    return "design value"
+
+
+def own_format(x, spec):
+    """A number as a text, written here a second time: Python format specifications, or snr, g2, g3."""
+    if spec == "snr":
+        return f"{x:.1f}" if abs(x) >= 9.95 else f"{x:.2f}"
+    if spec in ("g2", "g3"):
+        digits = int(spec[1])
+        v = float(f"{x:.{digits}g}")
+        return f"{v:.0f}" if abs(v) >= 10 ** (digits - 1) else f"{v:.{digits}g}"
+    return format(x, spec)
+
+
+def own_fine(val):
+    """The SI value of a c1 or c2 value before it is rounded for the key, read here from the result file."""
+    raw = [own_get(C[val.kind], p) for p in val.ref] if isinstance(val.ref, tuple) else own_get(C[val.kind], val.ref)
+    factor, offset = OWN_UNIT[val.unit]
+    one = lambda x: [one(v) for v in x] if isinstance(x, list) else float(x) * factor + offset
+    return one(raw)
+
+
+def own_shown(name, index, unit, opts):
+    """(values as printed, the same before the key was rounded) of a placeholder, in its display unit; None for a text."""
+    if name.startswith("ev:"):
+        v = bd.EVIDENCE[name[3:]]
+        value, fine = (own_value(v), own_fine(v)) if v.kind in ("c1", "c2") else (v.value, None)
+    else:
+        value = PAR[name]
+        fine = own_fine(SRC[name]) if KIND[name] in ("c1", "c2") and SRC[name].n != 0 else None
+    if isinstance(value, (bool, str)):
+        return None
+    if index is not None:
+        value, fine = value[index], (fine[index] if fine is not None else None)
+    factor, offset = OWN_UNIT[unit]
+    shown = [(x - offset) / factor for x in flat(value)]
+    finer = [(x - offset) / factor for x in flat(fine)] if fine is not None else list(shown)
+    if "abs" in opts:
+        shown, finer = [abs(x) for x in shown], [abs(x) for x in finer]
+    if "range" in opts:
+        lo, hi = shown.index(min(shown)), shown.index(max(shown))
+        shown, finer = [shown[lo], shown[hi]], [finer[lo], finer[hi]]
+    return shown, finer
+
+
+def own_text(source):
+    """A requirement or validation text printed from its source by this check (second implementation)."""
+    def one(m):
+        name, index, unit, spec, opts = S.placeholders(m.group(0))[0]
+        both = own_shown(name, index, unit, opts)
+        if both is None:
+            return str(PAR[name])
+        spec = spec or "d"
+        out = []
+        for x, y in zip(*both):
+            if spec.endswith("d"):
+                x = y = int(round(x))
+            t = own_format(x, spec)
+            out.append(t if abs(float(t.replace(",", "")) - x) <= 1e-9 * abs(x) else own_format(y, spec))      # rounded once, from the check
+        text = " to ".join(out) if "range" in opts else (" x " if "x" in opts else " / ").join(out)
+        return text + (" " + unit if "u" in opts else "")
+    return re.sub(r"\[\[(.*?)\]\]", lambda m: m.group(1), S.SINGLE.sub(one, source))
+
+
+# keys that are limits although their names carry none of the words of the rule (YAML header)
+LIMITS_WITHOUT_THE_WORD = ("plate_proof_load_sideways_N", "plate_proof_load_out_of_plane_N")
+
+
+def written_in_full(key):
+    """Whether a requirement must print this key with every digit it holds: a limit by its name, one of the four
+    first-issue names in which 'max' is the largest value of the model, or a proof load."""
+    return limit_kind(key) in ("upper limit", "lower limit", "range", "tolerance", "goal") or key in LARGEST_OF_THE_MODEL or key in LIMITS_WITHOUT_THE_WORD
+
+
+@net("C")
+def own_rendering():
+    """texts printed a second time"""
+    differ = []
+    for r in bd.REQS:
+        for col in ("parameter", "value", "tolerance", "basis"):
+            if own_text(r[col]) != REQ[r["id"]][col]:
+                differ.append((r["id"], col, own_text(r[col])[:80]))
+    for v in bd.VALS:
+        for field, source in (("what", v[1]), ("method", v[2])):
+            if own_text(source) != VALID[v[0]][field]:
+                differ.append((v[0], field))
+    check("C", "every requirement and validation text of the YAML equals the text printed here from its source with own reader, unit factors and formatter; a value of a check is rounded once", not differ, differ)
+    rounded = []
+    for r in bd.REQS:
+        row = REQ[r["id"]]
+        for col in ("value", "tolerance", "parameter"):
+            nums = U.numbers_in(row[col], row["unit"])
+            for name, index, unit, spec, opts in S.placeholders(r[col]):
+                if name.startswith("ev:") or name not in PAR or not numeric(PAR[name]) or not written_in_full(name):
+                    continue
+                for x in own_shown(name, index, unit, opts)[0]:
+                    t = own_format(int(round(x)) if (spec or "d").endswith("d") else x, spec or "d")
+                    exact = lambda y: abs(abs(y) - abs(x)) <= YAML_REL * max(abs(x), 1e-300)        # the nine digits the YAML prints
+                    if not exact(float(t.replace(",", ""))) or not any(exact(n["value"]) for n in nums):
+                        rounded.append((r["id"], col, name, t, x))
+    check("C", "a limit is written in full: a key that is a limit by its name, or a proof load, is printed in the value, tolerance and parameter columns with every digit the key holds", not rounded, rounded)
+    info["evidence_values_computed_in_the_source_and_not_recomputed_here"] = sorted(k for k, v in bd.EVIDENCE.items() if v.kind == "calc")
 
 
 @net("C")
@@ -429,24 +562,6 @@ MAGNITUDE = (  # (pattern of the key name, SI unit, lowest and highest magnitude
     (r"^(maser_frequency_Hz|res_frequency_Hz|res_neighbour_modes_Hz|ele_circulator_band_Hz|ele_synthesiser_frequency_max_Hz|const_nv_zero_field_splitting_Hz)$", "Hz", 1e9, 2e10),
     (r"^rf_tank_c_", "F", 1e-11, 1e-7),
 )
-KIND_WORDS = (("model", "model value"), ("budget", "model value"), ("planning", "model value"), ("max", "upper limit"), ("limit", "upper limit"), ("exceed", "upper limit"),
-              ("min", "lower limit"), ("keepout", "lower limit"), ("range", "range"), ("tolerance", "tolerance"), ("goal", "goal"), ("design", "design value"))
-# first-issue names in which 'max' means the largest value of the model, not a limit
-LARGEST_OF_THE_MODEL = ("plate_field_on_skin_plane_max_T", "plate_cube_force_max_N", "plate_chain_side_force_max_N", "plate_chain_insertion_push_max_N")
-# keys named _range that are not a pair (low, high): two axes, and two symmetric spans
-RANGE_NOT_A_PAIR = ("shim_alignment_range_rad", "lock_coil_range_T", "lock_capture_range_T")
-
-
-def limit_kind(key):
-    if key in LARGEST_OF_THE_MODEL:
-        return "model value"
-    words = key.split("_")
-    for word, kind in KIND_WORDS:
-        if word in words:
-            return kind
-    return "design value"
-
-
 @net("D")
 def units():
     """units by key name"""
@@ -486,16 +601,45 @@ def rows_for_key(key):
     return [row for row in rd.ROWS if key in row["set"] or any(pat != "*" and fnmatch.fnmatchcase(key, pat) for pat in row["keys"])]
 
 
-def numbers_of(text, unit):
-    return sorted({round(n["si"], 12) if abs(n["si"]) < 1 else float(f"{n['si']:.9g}") for n in U.numbers_in(text, unit)})
+def distinct_numbers(text, unit):
+    """The SI values of the numbers of a text, sorted, values equal within 1e-9 counted once (at any magnitude)."""
+    out = []
+    for x in sorted(n["si"] for n in U.numbers_in(text, unit)):
+        if not out or not math.isclose(x, out[-1], rel_tol=1e-9, abs_tol=0.0):
+            out.append(x)
+    return out
+
+
+def same_numbers(old, new, col):
+    a, b = distinct_numbers(old[col], old["unit"]), distinct_numbers(new[col], new["unit"])
+    return len(a) == len(b) and all(math.isclose(x, y, rel_tol=1e-9, abs_tol=0.0) for x, y in zip(a, b))
+
+
+_TOKEN = re.compile(r"^([^0-9]*?)(\d[\d,]*(?:\.\d+)?(?:e[+-]?\d+)?)(.*)$")
+
+
+def same_wording(a, b):
+    """The same words in the same order; a number may be written in another form (2e-8 and 2e-08, 28 and 28.0)."""
+    ta, tb = a.split(), b.split()
+    if len(ta) != len(tb):
+        return False
+    for x, y in zip(ta, tb):
+        while x != y:
+            mx, my = _TOKEN.match(x), _TOKEN.match(y)
+            if not mx or not my or mx.group(1) != my.group(1) or float(mx.group(2).replace(",", "")) != float(my.group(2).replace(",", "")):
+                return False
+            x, y = mx.group(3), my.group(3)
+    return True
 
 
 def changed_requirement(old, new):
-    out = [c for c in ("value", "tolerance") if numbers_of(old[c], old["unit"]) != numbers_of(new[c], new["unit"])]
+    out = [c for c in ("value", "tolerance") if not same_numbers(old, new, c)]
     if old["unit"] != new["unit"]:
         out.append("unit")
     if sorted(old["verified_by"]) != sorted(new["verified_by"]):
         out.append("verified by")
+    if any(c not in out and not same_wording(old[c], new[c]) for c in ("parameter", "value", "tolerance")):
+        out.append("wording")
     return out
 
 
@@ -565,7 +709,7 @@ def first_issue():
     req_new = [rid for rid in REQ if rid not in FIRST["requirements"]]
     named = {rid for row in rd.ROWS for rid in row["reqs"]}
     orphan = [rid for rid in list(req_changed) + req_new if rid not in named]
-    check("E", f"every requirement that is new ({len(req_new)}) or changed in a number, its unit or its tests ({len(req_changed)}) is named by a register row", not orphan, orphan)
+    check("E", f"every requirement that is new ({len(req_new)}) or changed in a number, its unit, its tests or its wording ({len(req_changed)}) is named by a register row", not orphan, orphan)
     tests = sorted(rid for rid, what in req_changed.items() if "verified by" in what)
     vbd29 = sorted(next(row["reqs"] for row in rd.ROWS if row["id"] == "VBD 29"))
     check("E", "register row VBD 29 names exactly the requirements whose verified-by list changed", tests == vbd29, sorted(set(tests) ^ set(vbd29)))
@@ -575,9 +719,14 @@ def first_issue():
     history = MD[MD.index("## 14 Revision history"):]
     sec = lambda a, b: history[history.index(a):history.index(b) if b else len(history)]
     h1 = re.findall(r"^\| (REQ-[A-Z]{3}-\d{3}) \|", sec("### 14.1", "### 14.2"), flags=re.M)
+    what = dict(re.findall(r"^\| (REQ-[A-Z]{3}-\d{3}) \| ([^|]*?) \|", sec("### 14.1", "### 14.2"), flags=re.M))
     h2 = re.findall(r"^\| `([a-z0-9_A-Z]+)` \|", sec("### 14.2", "### 14.3"), flags=re.M)
     h3 = re.findall(r"^\| `([a-z0-9_A-Z]+)` \|", sec("### 14.3", None), flags=re.M)
-    check("E", "the revision history lists exactly the new and changed requirements", h1 == [rid for rid in REQ if rid in req_changed or rid in req_new], (len(h1), len(req_changed) + len(req_new)))
+    check("E", "the revision history lists exactly the new and changed requirements", h1 == [rid for rid in REQ if rid in req_changed or rid in req_new],
+          sorted(set(h1) ^ {rid for rid in REQ if rid in req_changed or rid in req_new}) or (len(h1), len(req_changed) + len(req_new)))
+    wrong_what = [(rid, what.get(rid), ", ".join(w)) for rid, w in req_changed.items() if what.get(rid) != ", ".join(w)] + [(rid, what.get(rid), "new") for rid in req_new if what.get(rid) != "new"]
+    check("E", "the revision history says of every requirement what changed (value, tolerance, unit, verified by, wording), as this check finds it by its own comparison", not wrong_what, wrong_what)
+    info["requirements_changed_in_wording_alone"] = sorted(rid for rid, w in req_changed.items() if w == ["wording"])
     check("E", "the revision history lists exactly the changed and the new keys", h2 == changed and h3 == new, (len(h2), len(changed), len(h3), len(new)))
     info["requirements_changed"], info["requirements_new"] = len(req_changed), len(req_new)
 
@@ -682,6 +831,14 @@ def relations():
     relation("coil bandwidth is frequency over Q", lambda: near(p["coil_bandwidth_model_Hz"], [f / q for f, q in zip(p["plate_larmor_Hz"], p["coil_q_model"])], 2e-3))
     relation("the tank resonates at the station frequency", lambda: near(
         [1.0 / (two_pi * math.sqrt(p["coil_inductance_H"] * (cp + cs))) for cp, cs in zip(p["rf_tank_c_parallel_F"], p["rf_tank_c_series_F"])], p["plate_larmor_Hz"], 1e-2))
+    f_res = lambda c: [1.0 / (two_pi * math.sqrt(p["coil_inductance_H"] * x)) for x in c]
+    relation("receive state: the two offsets differ as the resonances of the coil with the capacitor across it alone and with both capacitors; open is above, grounded below the station", lambda: (
+        near([a - b for a, b in zip(p["rf_tank_receive_offset_open_model_Hz"], p["rf_tank_receive_offset_grounded_model_Hz"])],
+             [a - b for a, b in zip(f_res(p["rf_tank_c_parallel_F"]), f_res([cp + cs for cp, cs in zip(p["rf_tank_c_parallel_F"], p["rf_tank_c_series_F"])]))], 5e-3)[0]
+        and min(p["rf_tank_receive_offset_open_model_Hz"]) > 0 > max(p["rf_tank_receive_offset_grounded_model_Hz"])))
+    relation("receive state: the limit holds the tolerance of the card and the largest offset with the series capacitors grounded, and the open branch is outside it", lambda: (
+        max(abs(x) for x in p["rf_tank_receive_offset_grounded_model_Hz"]) + p["rf_tank_resonance_tolerance_Hz"] <= p["rf_tank_receive_resonance_tolerance_Hz"]
+        < min(p["rf_tank_receive_offset_open_model_Hz"]) - p["rf_tank_resonance_tolerance_Hz"]))
     relation("each capacitor of the balanced feed is twice the single-ended one", lambda: near(p["rf_tank_c_series_each_balanced_F"], [2.0 * c for c in p["rf_tank_c_series_F"]], 2e-3))
     relation("shortest allowed pulse is the stated number of Q periods", lambda: near(
         p["rf_pulse_180_shortest_allowed_model_s"], [p["rf_pulse_q_periods_min_count"] * q / (two_pi * f) for q, f in zip(p["coil_q_model"], p["plate_larmor_Hz"])], 2e-3))
@@ -689,6 +846,16 @@ def relations():
     relation("dead time is the fixed part plus the stated number of ring-down time constants", lambda: near(
         p["rf_dead_time_passive_s"], [p["rf_dead_time_fixed_s"] + p["rf_ringdown_time_constants_count"] * 2.0 * q / (two_pi * f) for q, f in zip(p["coil_q_model"], p["plate_larmor_Hz"])], 2e-3))
     relation("average RF power is peak power times duty", lambda: near(p["rf_average_power_model_W"], [a * b for a, b in zip(p["rf_peak_power_model_W"], p["rf_duty_model_fraction"])], 2e-2))
+    relation("average RF power: a protocol plans no more than its share of the hardware limit; with the excitation pulse it is higher by half a pulse in the echo count and still inside the limit", lambda: (
+        max(p["rf_average_power_model_W"]) <= p["rf_average_power_protocol_max_fraction"] * p["rf_average_power_limit_W"] * (1 + 1e-9) and 0.5 < p["rf_average_power_protocol_max_fraction"] < 1.0
+        and near(p["rf_average_power_with_excitation_model_W"], [a * (n + 0.5) / n for a, n in zip(p["rf_average_power_model_W"], p["seq_echo_count"])], 2e-3)[0]
+        and max(p["rf_average_power_with_excitation_model_W"]) <= p["rf_average_power_limit_W"]))
+    relation("acquisition window: the latest opening after the midpoint is half the window of the calculator plus one ring time 2 Q / w0", lambda: near(
+        p["seq_acquisition_after_midpoint_min_s"], [0.5 * t + 2.0 * q / (two_pi * f) for t, q, f in zip(p["seq_acquisition_window_model_s"], p["coil_q_model"], p["plate_larmor_Hz"])], 2e-3))
+    relation("SAR per watt goes with frequency squared over coil resistance from station to station", lambda: near(
+        [s_ * r / f ** 2 / (p["perf_sar_10g_model_W_per_kg_per_W"][0] * p["coil_resistance_total_ohm"][0] / p["plate_larmor_Hz"][0] ** 2)
+         for s_, r, f in zip(p["perf_sar_10g_model_W_per_kg_per_W"], p["coil_resistance_total_ohm"], p["plate_larmor_Hz"])], [1.0] * 4, 3e-3))
+    relation("the coil temperature of the calculator is within 1 K of the source temperature of the receiver budget", lambda: abs(p["rx_source_temperature_K"] - I.COIL_NOISE_TEMPERATURE_MODEL_K) <= 1.0)
     relation("gradient times echo spacing is the product of the two", lambda: near(
         p["seq_gradient_times_echo_spacing_model_T_s_per_m"], [g * t for g, t in zip(p["plate_gradient_T_per_m"], p["seq_echo_spacing_s"])], 2e-3))
     relation("model SNR is calculator SNR times the tank-shape factor", lambda: near(
@@ -722,7 +889,8 @@ def relations():
     relation("gradient currents: normal use, r.m.s. limit, operating current and peak limit in this order; powers are resistance times current squared", lambda: (
         p["grad_rms_current_normal_use_model_A"] < p["grad_rms_current_limit_A"] < p["grad_current_operating_max_A"] < p["grad_current_hardware_limit_A"]
         and near(p["grad_power_at_current_limit_model_W"], [r * p["grad_current_hardware_limit_A"] ** 2 for r in p["grad_resistance_model_ohm"]], 2e-3)[0]
-        and near(p["grad_power_at_rms_limit_model_W"], [r * p["grad_rms_current_limit_A"] ** 2 for r in p["grad_resistance_model_ohm"]], 2e-3)[0]))
+        and near(p["grad_power_at_rms_limit_model_W"], [r * p["grad_rms_current_limit_A"] ** 2 for r in p["grad_resistance_model_ohm"]], 2e-3)[0]
+        and near(p["grad_rms_current_normal_use_model_A"], p["grad_current_operating_max_A"] * math.sqrt((p["grad_pulse_length_s"] + 2.0 * p["grad_rise_time_max_s"] / 3.0) / p["seq_repetition_time_s"][1]), 2e-3)[0]))
     relation("head mass: budget inside the limit; in the same frame only the cassette with 6 cubes along the field meets the one-hand guideline", lambda: (
         p["sys_head_mass_budget_kg"] < p["sys_head_mass_max_kg"] and p["sys_head_mass_6_along_same_frame_range_kg"][1] < p["sys_head_mass_one_hand_guideline_kg"]
         < p["sys_head_mass_7_along_same_frame_range_kg"][0] < p["sys_head_mass_budget_kg"]))
@@ -753,7 +921,11 @@ def relations():
     relation("maser-module distances: without a can farther than with one, and both cover the model distances", lambda: (
         p["sys_maser_module_distance_with_can_min_m"] < p["sys_maser_module_distance_no_can_min_m"] and dist["shield_factor_1.0"] <= p["sys_maser_module_distance_no_can_min_m"]
         and dist["shield_factor_4.1"] <= p["sys_maser_module_distance_with_can_min_m"]))
-    relation("proof loads are above the forces they prove", lambda: p["plate_proof_load_sideways_N"] > p["plate_chain_side_force_max_N"] and p["plate_proof_load_out_of_plane_N"] > p["plate_chain_insertion_push_max_N"])
+    relation("retention and proof loads are not below the safety factor times the model load, to the last digit", lambda: (
+        p["plate_retention_safety_factor"] >= 2.0 and p["plate_cube_retention_min_N"] >= p["plate_retention_safety_factor"] * p["plate_cube_force_max_N"] * (1 - 1e-12)
+        and p["plate_chain_retention_min_N"] >= p["plate_retention_safety_factor"] * p["plate_chain_side_force_max_N"] * (1 - 1e-12)
+        and p["plate_proof_load_sideways_N"] >= p["plate_retention_safety_factor"] * p["plate_chain_side_force_max_N"] * (1 - 1e-12)
+        and p["plate_proof_load_out_of_plane_N"] >= p["plate_retention_safety_factor"] * p["plate_chain_insertion_push_max_N"] * (1 - 1e-12)))
     relation("joints: nominal, limit inside a chain, mean and single limit between chains in this order", lambda: (
         p["plate_joint_nominal_m"] < p["plate_joint_max_m"] < p["plate_joint_between_chains_mean_max_m"] < p["plate_joint_between_chains_max_m"]))
     relation("maser field and frequency satisfy f = gamma B - D", lambda: near(p["const_nv_gamma_Hz_per_T"] * p["maser_b0_T"] - p["const_nv_zero_field_splitting_Hz"], p["maser_frequency_Hz"], 2e-5))
@@ -778,7 +950,9 @@ def relations():
     relation("free cylinder between the shim cubes follows from tray radius and cube edge, and the tilted insert fits with the stated air", lambda: (
         near(p["res_free_cylinder_in_magnet_min_m"], 2.0 * (p["shim_tray_radius_m"] - 0.5 * p["shim_cube_edge_m"]), 1e-9)[0]
         and near(p["res_insert_air_at_tilt_model_m"], 0.5 * (p["res_free_cylinder_in_magnet_min_m"] - p["res_insert_swept_diameter_model_m"]), 2e-3)[0]
-        and p["therm_stem_m"][1] < p["therm_stem_m"][0] < p["res_module_envelope_m"][0] and p["res_insert_air_at_tilt_model_m"] > 0))
+        and p["therm_stem_m"][1] < p["therm_stem_m"][0] < p["res_module_envelope_m"][0] and p["res_insert_air_at_tilt_model_m"] > 0
+        and near(p["res_air_to_shim_cubes_nominal_m"], p["shim_tray_radius_m"] - 0.5 * p["shim_cube_edge_m"] - 0.5 * p["res_module_envelope_m"][0], 1e-6)[0]
+        and p["res_air_to_shim_cubes_nominal_m"] > p["res_insert_air_at_tilt_model_m"]))
     relation("resonator limits: Q0 limit times filling factor covers the limit of Q0 x eta; planning values above the limits, below the catalogue value", lambda: (
         p["res_q0_min"] * p["res_filling_factor_mount_c"] >= p["res_q0_eta_min"] and p["res_q0_min"] <= p["res_q0_planning"][0] <= p["res_q0_planning"][1] < p["res_q0_catalogue_upside"]
         and p["res_q0_eta_min"] <= p["res_q0_eta_planning"][0] <= p["res_q0_eta_planning"][1] < p["res_q0_eta_catalogue_upside"]
@@ -889,7 +1063,8 @@ EXPECTED_ROWS = ([f"VBB K{i}" for i in range(1, 25)] + ["VBB P REQ-GRD-007", "VB
                  + [f"VBS S{i}" for i in range(1, 19)] + ["VBS P REQ-RFC-019", "VBS P REQ-SEQ-011", "VBS P REQ-SEQ-012", "VBS P REQ-ELE-007", "VBS U19", "VBS U38", "VBS V16"]
                  + [f"VBM C{i}" for i in range(1, 21)] + ["VBM U10", "VBM U32"]
                  + [f"VBD {i}" for i in range(1, 30)] + ["VBD U15", "VBD U17", "VBD X23", "VBD X25", "VBD 4.x"]
-                 + [f"PLAN {i}" for i in range(1, 8)] + [f"OWN {i}" for i in range(1, 5)])
+                 + [f"PLAN {i}" for i in range(1, 8)] + [f"OWN {i}" for i in range(1, 6)]
+                 + [f"REV {i}" for i in range(1, 17)] + [f"REV O{i}" for i in range(1, 4)])
 MUST_CATCH = {"M01": "a millimetre value in a metre key", "M03": "a swapped pair of depth values", "M05": "a requirement pointing at a missing key", "M08": "a wrong sign",
               "M13": "a hand edit of the YAML alone", "M15": "an edit of the decision record"}
 
@@ -906,7 +1081,7 @@ def own_code_hash():
 def register():
     """register of the re-issue"""
     ids = [row["id"] for row in rd.ROWS]
-    check("J", f"the register has a row for every correction, proposed requirement and uncertain verdict of the four reports, the plan requests and the chief's changes ({len(EXPECTED_ROWS)})",
+    check("J", f"the register has a row for every correction, proposed requirement and uncertain verdict of the four reports, the plan requests, the chief's changes and the issues of the review ({len(EXPECTED_ROWS)})",
           sorted(ids) == sorted(EXPECTED_ROWS), sorted(set(ids) ^ set(EXPECTED_ROWS)))
     check("J", "every row has a disposition (adopted as proposed, adopted with another value, declined), none is open, and states concern, proposal and reason",
           all(row["disposition"] in (rd.A, rd.V, rd.D) and row["concern"].strip() and row["proposal"].strip() and row["reason"].strip() for row in rd.ROWS),

@@ -946,7 +946,8 @@
       "lock_coil_power_max_W",
       "lock_coil_power_model_W",
       "rf_average_power_limit_W",
-      "rf_average_power_model_W"
+      "rf_average_power_model_W",
+      "rf_average_power_with_excitation_model_W"
      ]
     ],
     [
@@ -999,7 +1000,8 @@
       "lock_coil_power_max_W",
       "lock_coil_power_model_W",
       "rf_average_power_limit_W",
-      "rf_average_power_model_W"
+      "rf_average_power_model_W",
+      "rf_average_power_with_excitation_model_W"
      ]
     ],
     [
@@ -1117,9 +1119,9 @@
       "perf_window_thickness_m",
       "plate_offaxis_warp_at_10mm_m",
       "pump_beam_diameter_m",
+      "res_air_to_shim_cubes_nominal_m",
       "res_loop_size_m",
-      "rf_screen_pitch_max_m",
-      "safe_tether_displacement_max_m"
+      "rf_screen_pitch_max_m"
      ]
     ],
     [
@@ -1158,8 +1160,8 @@
     ]
    ],
    "typed": [
-    59,
-    "7d7faf81394e2bdc"
+    60,
+    "b3a59ae479962999"
    ]
   },
   "2.2 The role of the NV maser, stated plainly": {
@@ -1478,9 +1480,9 @@
       "perf_window_thickness_m",
       "plate_offaxis_warp_at_10mm_m",
       "pump_beam_diameter_m",
+      "res_air_to_shim_cubes_nominal_m",
       "res_loop_size_m",
-      "rf_screen_pitch_max_m",
-      "safe_tether_displacement_max_m"
+      "rf_screen_pitch_max_m"
      ]
     ],
     [
@@ -1507,13 +1509,6 @@
      [
       "rf_tank_voltage_rating_min_V",
       "safe_insulation_working_voltage_V"
-     ]
-    ],
-    [
-     "-5 kHz",
-     [
-      "rf_tank_receive_offset_grounded_model_Hz",
-      "rf_tank_resonance_tolerance_Hz"
      ]
     ],
     [
@@ -1616,13 +1611,14 @@
       "lock_coil_power_max_W",
       "lock_coil_power_model_W",
       "rf_average_power_limit_W",
-      "rf_average_power_model_W"
+      "rf_average_power_model_W",
+      "rf_average_power_with_excitation_model_W"
      ]
     ]
    ],
    "typed": [
-    68,
-    "2245d1ee42d05cd9"
+    67,
+    "3619ced5d1319bb7"
    ]
   },
   "3.3 Base unit and tether": {
@@ -2305,9 +2301,9 @@
       "perf_window_thickness_m",
       "plate_offaxis_warp_at_10mm_m",
       "pump_beam_diameter_m",
+      "res_air_to_shim_cubes_nominal_m",
       "res_loop_size_m",
-      "rf_screen_pitch_max_m",
-      "safe_tether_displacement_max_m"
+      "rf_screen_pitch_max_m"
      ]
     ],
     [
@@ -2344,7 +2340,8 @@
       "lock_coil_power_max_W",
       "lock_coil_power_model_W",
       "rf_average_power_limit_W",
-      "rf_average_power_model_W"
+      "rf_average_power_model_W",
+      "rf_average_power_with_excitation_model_W"
      ]
     ],
     [
@@ -2429,7 +2426,8 @@
       "lock_coil_power_max_W",
       "lock_coil_power_model_W",
       "rf_average_power_limit_W",
-      "rf_average_power_model_W"
+      "rf_average_power_model_W",
+      "rf_average_power_with_excitation_model_W"
      ]
     ],
     [
@@ -3395,7 +3393,8 @@
       "lock_coil_power_max_W",
       "lock_coil_power_model_W",
       "rf_average_power_limit_W",
-      "rf_average_power_model_W"
+      "rf_average_power_model_W",
+      "rf_average_power_with_excitation_model_W"
      ]
     ],
     [
@@ -3496,8 +3495,8 @@
   "8.4 Validation of the two checks": {
    "states": [],
    "typed": [
-    1,
-    "163c820d95764120"
+    3,
+    "97c8aebded222c4e"
    ]
   },
   "9 Risk register": {
@@ -4242,7 +4241,7 @@
    ]
   },
   "REQ-PLT-007": {
-   "limits": "f653817a3bd3a509",
+   "limits": "5dd8c4069985f324",
    "marked": [],
    "typed": [
     1,
@@ -4274,7 +4273,7 @@
    ]
   },
   "REQ-PLT-011": {
-   "limits": "5d5faa8ff84a67c1",
+   "limits": "84339afa73f0fa24",
    "marked": [],
    "typed": [
     4,
@@ -4290,7 +4289,7 @@
    ]
   },
   "REQ-PLT-013": {
-   "limits": "9f8b5a7cc313fc14",
+   "limits": "b4c0f995beb8ca60",
    "marked": [],
    "typed": [
     3,
@@ -4298,7 +4297,7 @@
    ]
   },
   "REQ-PLT-014": {
-   "limits": "b8de5591058fff76",
+   "limits": "ef247ca9f1baf383",
    "marked": [],
    "typed": [
     2,
@@ -4554,7 +4553,7 @@
    ]
   },
   "REQ-RES-013": {
-   "limits": "df1f4c941c087e94",
+   "limits": "0ed79182e6023bae",
    "marked": [],
    "typed": [
     4,
@@ -4610,7 +4609,7 @@
    ]
   },
   "REQ-RFC-006": {
-   "limits": "446a700d335abada",
+   "limits": "f459c0f8f0073652",
    "marked": [],
    "typed": [
     9,
@@ -4650,11 +4649,11 @@
    ]
   },
   "REQ-RFC-011": {
-   "limits": "602d84786cf969ef",
+   "limits": "e7fb7f89518e65e0",
    "marked": [],
    "typed": [
-    7,
-    "942cfccc0dee362b"
+    12,
+    "1c8aa60abcbe5138"
    ]
   },
   "REQ-RFC-012": {
@@ -4716,11 +4715,11 @@
    ]
   },
   "REQ-RFC-019": {
-   "limits": "051a54f4bb0731ea",
+   "limits": "0e5e3cb1e3db2f17",
    "marked": [],
    "typed": [
-    7,
-    "6f01f29f5ac107f3"
+    13,
+    "4a651127f40575d7"
    ]
   },
   "REQ-RFC-020": {
@@ -4806,11 +4805,11 @@
    ]
   },
   "REQ-SAF-010": {
-   "limits": "e9e9378eeba1cd0f",
+   "limits": "5b78e214dea625ee",
    "marked": [],
    "typed": [
-    5,
-    "06a61287eba2b94a"
+    8,
+    "e00e642b059d4391"
    ]
   },
   "REQ-SAF-011": {
@@ -4945,12 +4944,12 @@
    "limits": "96c6a840548cf8da",
    "marked": [],
    "typed": [
-    4,
-    "16e59657ad17988a"
+    5,
+    "030c15298ca0a46e"
    ]
   },
   "REQ-SEQ-011": {
-   "limits": "ecd9242154908bc3",
+   "limits": "f5444e1b1a580de3",
    "marked": [],
    "typed": [
     6,
@@ -5042,7 +5041,7 @@
    ]
   },
   "REQ-SYS-002": {
-   "limits": "e7612b409648773f",
+   "limits": "f195cf5149bab89a",
    "marked": [],
    "typed": [
     6,

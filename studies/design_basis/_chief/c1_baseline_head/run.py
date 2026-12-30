@@ -6,14 +6,16 @@ The script recomputes, for the three cassettes that fit the same frame (6, 7 or 
   V  validation of every solver used here, against closed forms, the panel's tables that the first verifiers
      confirmed, and the independent numbers of the second verification (VBS signal, VBB safety, VBD document);
   A  on-axis field, gradient and Larmor frequency of the as-designed stack; joint and remanence sensitivity;
-  B  one-frequency CPMG operating point per depth (passive ring-down, 100 W peak, 1.0 W average, 75 K
-     preamplifier): SNR per root second, echo spacing, slice, tank, duty, acquisition window, receiver
-     estimates, SAR per watt; the same with 60 W, with the 30 W amplifier, with Q damping, with a 22 K receiver;
+  B  one-frequency CPMG operating point per depth (passive ring-down, 100 W peak, 99 % of the 1.0 W average
+     limit so that the excitation pulse is inside it, 75 K preamplifier): SNR per root second, echo spacing, slice, tank, duty, acquisition window, receiver
+     estimates, SAR per watt, receive resonance and what its offset costs; the same with 60 W, with the 30 W
+     amplifier, with Q damping, with a 22 K receiver;
   C  dipole moment, 0.5 mT and 3 mT distances, largest field on the skin plane, housing walls for 400 mT at
      the typical and at the highest remanence, pull towards steel, torque in a scanner, maser-module distance;
   D  head mass budget, and the masses of the 7- and 6-along cassettes in the same frame;
   E  forces for assembly and cube retention, in closed form;
-  G  the gradient board: efficiency of each coil on its own copper layer, resistance, fault power.
+  G  the gradient board: efficiency of each coil on its own copper layer, resistance, fault power, and the largest
+     switched field on the skin plane (dB/dt of REQ-SAF-010).
 
 What changed against the first issue (c1 of DB-2026-12-29, kept in ../first_issue/c1_results.json):
   * coil losses, inductance and B1 follow the eddy-current network of VBS (s1): the panel's first-order
@@ -28,6 +30,14 @@ What changed against the first issue (c1 of DB-2026-12-29, kept in ../first_issu
 The SNR chain itself (calculator of the imaging panel, pulse length chosen on the product with the tank-shape
 factor, derating 0.784) is unchanged: VBS reproduced it like for like within 1.5 %, and section V repeats that
 comparison for the corrected coil.
+
+Changed after the review of the re-issue: the small formulas of section B and G (receive resonance, SAR per
+watt, body current, receiver noise, acquisition window, gradient r.m.s. current) are functions, and section V
+calls the same functions with the inputs of the verifiers; the rows that only reproduce the data the coil model
+was calibrated on are kept apart (V_calibration_reproduced) and are not counted as validation; the switched
+field of the gradient coils is computed for the re-issued layers; the average RF power with the excitation
+pulse is reported next to the calculator's, which counts the refocusing pulses, and a protocol plans 99 % of the
+limit in force, so that the average with the excitation pulse stays inside the limit.
 
 Run:    .venv/Scripts/python.exe studies/design_basis/_chief/c1_baseline_head/run.py            (about 4 min, 2 threads)
 Quick:  .venv/Scripts/python.exe studies/design_basis/_chief/c1_baseline_head/run.py --quick    (under a minute; 8-along
@@ -88,7 +98,7 @@ CUBE = IN.CUBE_EDGE_M
 BR = IN.REMANENCE_T
 CUBE_MASS_G = IN.CUBE_MASS_KG * 1e3
 DEPTHS = tuple(int(round(d / mm)) for d in IN.DEPTHS_M)
-DERATE = 0.7                  # imaging memo 4.5.5: 0.88 (rounded pulses) x 0.80 x 0.98; used for rectangular-pulse rows only
+DERATE = IN.DERATING_RECTANGULAR_PULSES      # used for rectangular-pulse rows only
 REST = IN.DERATING
 JOINT = IN.JOINT_M
 STANDOFF = IN.FACE_TO_SKIN_M
@@ -96,7 +106,7 @@ NY = IN.CUBES_ACROSS
 PITCH = CUBE + JOINT
 t0 = time.time()
 S1_PATH = os.path.join(STUDIES, "_verify_basis_signal", "s1_coil", "results.json")
-res = {"script": "studies/design_basis/_chief/c1_baseline_head/run.py", "basis_id": "DB-2026-12-29-R1", "quick": QUICK, "seed": None,
+res = {"script": "studies/design_basis/_chief/c1_baseline_head/run.py", "basis_id": IN.BASIS_ID, "quick": QUICK, "seed": None,
        "versions": dict(python=platform.python_version(), numpy=np.__version__, scipy=scipy.__version__, magpylib=magpy.__version__),
        "inputs": IN.as_record(),
        "input_files": {"studies/design_basis/_verify_basis_signal/s1_coil/results.json": hashlib.sha256(open(S1_PATH, "rb").read().replace(b"\r\n", b"\n")).hexdigest()},
@@ -190,7 +200,7 @@ class CorrectedCoil(ss.Coil):
     def inductance(self):
         return super().inductance() * float(np.mean(CAL_L))
 
-    def resistances(self, f, sigma_body=0.55, z_skin=0.0, q_cap=2000.0, r_lead=0.010):
+    def resistances(self, f, sigma_body=IN.TISSUE_CONDUCTIVITY_S_PER_M, z_skin=0.0, q_cap=2000.0, r_lead=0.010):
         r_skin, r_prox = self.r_conductor(f)
         r_prox *= float(np.interp(f, CAL_F, CAL_PROX))
         r_sh = self.r_shield(f) * float(np.interp(f, CAL_F, CAL_FOIL))
@@ -215,7 +225,7 @@ def make_coil(wire_centre=IN.WIRE_CENTRE_M, foil_front=IN.FOIL_FRONT_M, name="re
 DELTA = np.linspace(-8.0, 8.0, 1601)
 N_PHI = 48
 DT_STEP = 0.01
-T_COIL = 300.0
+T_COIL = IN.COIL_NOISE_TEMPERATURE_MODEL_K
 
 
 def envelope(t, t_p, tau):
@@ -310,6 +320,81 @@ def tank_factor(f0, q, t180, t_pre, q_tx_over_q=0.5):
     return _TANK[key]
 
 
+# ---------------------------------------------------------------------------------------------- small formulas
+# Each of these is used for the numbers of sections B and G and is called in section V with the inputs of a
+# verifier, so that a slip in the line that produces a number of the basis fails the validation.
+def l_match(r_total, x_l, w0, r_source=50.0):
+    """(C across the coil, C in series) that match the lossy coil to r_source at w0 (as imaging/s05)."""
+    g_ = r_total / (r_total ** 2 + x_l ** 2)
+    b_ = x_l / (r_total ** 2 + x_l ** 2)
+    x_ = -math.sqrt(max(g_ / r_source - g_ * g_, 0.0))
+    return (b_ + x_) / w0, g_ / (-x_ * r_source * w0)
+
+
+def tank_input_impedance(r_total, ind, c_par, c_ser, f):
+    """Impedance at the feed of the matched tank: the series capacitor, then the capacitor across the lossy coil."""
+    w = 2 * math.pi * f
+    return 1.0 / (1j * w * c_ser) + 1.0 / (1j * w * c_par + 1.0 / (r_total + 1j * w * ind))
+
+
+def receive_resonance_offset_hz(ind, c_par, c_ser, f0):
+    """Resonance of the tank against f0 in the two receive states (Hz; positive is above f0)."""
+    return dict(transmit_branch_open=1.0 / (2 * math.pi * math.sqrt(ind * c_par)) - f0,
+                series_capacitor_grounded=1.0 / (2 * math.pi * math.sqrt(ind * (c_par + c_ser))) - f0)
+
+
+def detuned_receive_snr_factor(offset_hz, f0, q, t_pre):
+    """SNR on resonance over SNR with the receive resonance offset_hz away, noise law of the panel:
+    T_coil + T_pre (1 + x^2 / 2), x = 2 Q df / f0 (the signal and the coil noise pass the same tank)."""
+    x = 2.0 * q * offset_hz / f0
+    return math.sqrt((T_COIL + t_pre) / (T_COIL + t_pre * (1.0 + 0.5 * x * x)))
+
+
+def sar_10g_per_watt(w0, a10, r_total):
+    """Local 10 g SAR per watt of average power into coil and tank (W/kg per W)."""
+    return IN.TISSUE_CONDUCTIVITY_S_PER_M * w0 ** 2 * a10 / (IN.TISSUE_DENSITY_KG_PER_M3 * r_total)
+
+
+def body_current_rms_a(w0, c_effective, tank_voltage_peak):
+    """Capacitive current into the body in a pulse without screen (A r.m.s.)."""
+    return w0 * c_effective * tank_voltage_peak / math.sqrt(2.0)
+
+
+def receiver_noise_k(r_tank, devices, with_losses=True):
+    """Noise temperature of `devices` input transistors in parallel on the tank resistance, with the loss ahead
+    of them and the later stages (K)."""
+    t_dev = IN.PREAMP_VOLTAGE_NOISE_V_PER_RTHZ ** 2 / (4 * KB * r_tank) / devices
+    if not with_losses:
+        return t_dev
+    return t_dev + T_COIL * (10 ** (IN.FRONT_END_LOSS_DB / 10.0) - 1.0) + IN.LATER_STAGES_K
+
+
+def acquisition_after_midpoint_s(t_acq, q, w0):
+    """Latest opening of the window after the midpoint between two bursts: half the window plus one ring time 2Q/w0."""
+    return 0.5 * t_acq + 2.0 * q / w0
+
+
+def gradient_rms_current_a(i_operating, pulse, rise, repetition):
+    """R.m.s. current of one trapezoid (flat top `pulse`, two ramps `rise`) per repetition."""
+    return i_operating * math.sqrt((pulse + 2.0 * rise / 3.0) / repetition)
+
+
+def largest_switched_field_per_ampere(kind, z_layer, gkw, half=(45e-3, 40e-3)):
+    """Largest |B| per ampere of a gradient coil on the skin plane z = 0 (T/A): 0.5 mm grid, refined to 0.05 mm."""
+    p0, p1 = cl.gradient_coil(kind, -z_layer, **gkw)
+    lo, hi, best = (-half[0], -half[1]), half, 0.0
+    for step in (0.5e-3, 0.05e-3):
+        xs = np.arange(lo[0], hi[0] + step / 2, step)
+        ys = np.arange(lo[1], hi[1] + step / 2, step)
+        xx, yy = np.meshgrid(xs, ys, indexing="ij")
+        pts = np.stack([xx.ravel(), yy.ravel(), np.zeros(xx.size)], axis=1)
+        mag = np.concatenate([np.linalg.norm(cl.segment_field(pts[i:i + 4000], p0, p1), axis=1) for i in range(0, len(pts), 4000)])
+        k = int(np.argmax(mag))
+        best = max(best, float(mag[k]))
+        lo, hi = (pts[k, 0] - 1.5e-3, pts[k, 1] - 1.5e-3), (pts[k, 0] + 1.5e-3, pts[k, 1] + 1.5e-3)
+    return best
+
+
 def operating_points(col, name, lim_kw, fine=True, tank=True, coil=None):
     """One-frequency protocol optimum at the four depths with the 18 mm, 5-turn solid spiral.
 
@@ -341,18 +426,15 @@ def operating_points(col, name, lim_kw, fine=True, tank=True, coil=None):
         rc = coil.resistances(r["f0"])
         tm = train_decay_s("muscle", r["grad"], r["te"], r["b0"])
         tf = train_decay_s("free_fluid", r["grad"], r["te"], r["b0"])
-        g_ = rc["R_total"] / (rc["R_total"] ** 2 + (w0 * rc["L"]) ** 2)          # two-capacitor match to 50 ohm (as imaging/s05)
-        b_ = w0 * rc["L"] / (rc["R_total"] ** 2 + (w0 * rc["L"]) ** 2)
-        x_ = -math.sqrt(max(g_ / 50.0 - g_ * g_, 0.0))
-        c_par, c_ser = (b_ + x_) / w0, g_ / (-x_ * 50.0 * w0)
+        c_par, c_ser = l_match(rc["R_total"], w0 * rc["L"], w0)                    # two-capacitor match to 50 ohm
         snr = r["snr_rt_s"] * k
         der = REST if tank else DERATE
         shortest = 3.0 * r["Q"] / w0
         # receiver estimates of the basis (REQ-RCV-002, -006), evaluated on this coil
         r_tank = r["Q"] * w0 * rc["L"]
-        t_one = IN.PREAMP_VOLTAGE_NOISE_V_PER_RTHZ ** 2 / (4 * KB * r_tank)
-        t_loss = 300.0 * (10 ** (IN.FRONT_END_LOSS_DB / 10.0) - 1.0)
-        bw_one = 0.509 * r["f0"] * math.sqrt(4 * KB * 300.0 * rc["R_total"]) / IN.PREAMP_VOLTAGE_NOISE_V_PER_RTHZ
+        bw_one = 0.509 * r["f0"] * math.sqrt(4 * KB * T_COIL * rc["R_total"]) / IN.PREAMP_VOLTAGE_NOISE_V_PER_RTHZ
+        offs = receive_resonance_offset_hz(rc["L"], c_par, c_ser, r["f0"])
+        z_in = tank_input_impedance(rc["R_total"], rc["L"], c_par, c_ser, r["f0"])
         a10 = coil.sar_10g_factor()[0]
         tank_v = r["i_peak"] * w0 * rc["L"]
         c_scale = IN.CAPACITANCE_TOTAL_AT_1P33_MM_F / IN.CAPACITANCE_TOTAL_AT_1P20_MM_F if abs(coil.turns[0][2] + IN.WIRE_CENTRE_M) < 1e-9 else 1.0
@@ -365,12 +447,13 @@ def operating_points(col, name, lim_kw, fine=True, tank=True, coil=None):
                          t180_us=r["t180"] * 1e6, t_acq_us=r["t_acq"] * 1e6, te_us=r["te"] * 1e6, t_dead_us=r["t_dead"] * 1e6,
                          n_echo=r["n_echo"], tr_ms=r["tr"] * 1e3,
                          shortest_allowed_pulse_us=shortest * 1e6, t180_over_shortest_allowed=r["t180"] / shortest,
-                         acquisition_after_midpoint_us=(0.5 * r["t_acq"] + 2.0 * r["Q"] / w0) * 1e6,
+                         acquisition_after_midpoint_us=acquisition_after_midpoint_s(r["t_acq"], r["Q"], w0) * 1e6,
                          duty_fraction=(r["n_echo"] + 0.5) * r["t180"] / r["tr"],
                          slice_fwhm_mm=r["slice_fwhm"] * wrel / mm, slice_fwhm_rectangular_pulses_mm=r["slice_fwhm"] / mm,
                          slice_bw_kHz=ss.GAMMA_BAR * abs(r["grad"]) * r["slice_fwhm"] * wrel / 1e3,
                          p_peak_W=r["p_peak"], i_peak_A=r["i_peak"], tank_voltage_V=tank_v,
-                         p_avg_W=r["p_avg"], g_te_mT_s_per_m=abs(r["grad"]) * r["te"] * 1e3,
+                         p_avg_W=r["p_avg"], p_avg_with_excitation_W=r["p_avg"] * (r["n_echo"] + 0.5) / r["n_echo"],
+                         g_te_mT_s_per_m=abs(r["grad"]) * r["te"] * 1e3,
                          tank_factor=k if tank else None, snr_rt_s_rectangular_pulses=r["snr_rt_s"],
                          t180_rectangular_optimum_us=t180_rect_opt * 1e6, snr_rt_s_rectangular_optimum=snr_rect_opt,
                          snr_rt_s=snr, snr_rt_s_derated=snr * der,
@@ -378,16 +461,19 @@ def operating_points(col, name, lim_kw, fine=True, tank=True, coil=None):
                          train_decay_muscle_ms=tm * 1e3, train_decay_fluid_ms=tf * 1e3, fluid_over_muscle=tf / tm,
                          depth_shift_per_K_mm=abs(IN.REMANENCE_TEMPERATURE_COEFFICIENT_PER_K) * r["b0"] / abs(r["grad"]) / mm,
                          larmor_shift_per_K_kHz=IN.REMANENCE_TEMPERATURE_COEFFICIENT_PER_K * r["f0"] / 1e3,
-                         receive_resonance_offset_kHz=dict(
-                             transmit_branch_open=(1.0 / (2 * math.pi * math.sqrt(rc["L"] * c_par)) - r["f0"]) / 1e3,
-                             series_capacitor_grounded=(1.0 / (2 * math.pi * math.sqrt(rc["L"] * (c_par + c_ser))) - r["f0"]) / 1e3),
-                         tank_resistance_ohm=r_tank, receiver_one_device_K=t_one,
-                         receiver_two_devices_with_losses_K=t_one / IN.PREAMP_DEVICES_PARALLEL + t_loss + IN.LATER_STAGES_K,
-                         receiver_one_device_with_losses_K=t_one + t_loss + IN.LATER_STAGES_K,
+                         receive_resonance_offset_kHz={k_: v_ / 1e3 for k_, v_ in offs.items()},
+                         tank_input_impedance_at_f0_ohm=[z_in.real, z_in.imag],
+                         receive_snr_factor=dict(
+                             series_capacitor_grounded=detuned_receive_snr_factor(offs["series_capacitor_grounded"], r["f0"], r["Q"], lim.t_pre),
+                             at_the_receive_tolerance=detuned_receive_snr_factor(IN.RF_TANK_RECEIVE_RESONANCE_TOLERANCE_HZ, r["f0"], r["Q"], lim.t_pre),
+                             transmit_branch_open=detuned_receive_snr_factor(offs["transmit_branch_open"], r["f0"], r["Q"], lim.t_pre)),
+                         tank_resistance_ohm=r_tank, receiver_one_device_K=receiver_noise_k(r_tank, 1, with_losses=False),
+                         receiver_two_devices_with_losses_K=receiver_noise_k(r_tank, IN.PREAMP_DEVICES_PARALLEL),
+                         receiver_one_device_with_losses_K=receiver_noise_k(r_tank, 1),
                          snr_bandwidth_one_device_kHz=bw_one / 1e3, snr_bandwidth_two_devices_kHz=bw_one * math.sqrt(2.0) / 1e3,
-                         sar_10g_W_per_kg_per_W=0.55 * w0 ** 2 * a10 / (1050.0 * rc["R_total"]),
-                         body_current_unscreened_single_ended_mA=w0 * IN.CAPACITANCE_EFFECTIVE_SINGLE_ENDED_F * c_scale * tank_v / math.sqrt(2.0) * 1e3,
-                         body_current_unscreened_balanced_mA=w0 * IN.CAPACITANCE_EFFECTIVE_BALANCED_F * c_scale * tank_v / math.sqrt(2.0) * 1e3,
+                         sar_10g_W_per_kg_per_W=sar_10g_per_watt(w0, a10, rc["R_total"]),
+                         body_current_unscreened_single_ended_mA=body_current_rms_a(w0, IN.CAPACITANCE_EFFECTIVE_SINGLE_ENDED_F * c_scale, tank_v) * 1e3,
+                         body_current_unscreened_balanced_mA=body_current_rms_a(w0, IN.CAPACITANCE_EFFECTIVE_BALANCED_F * c_scale, tank_v) * 1e3,
                          p_peak_at_rated_tank_voltage_W=0.5 * (IN.RF_TANK_VOLTAGE_RATING_V / (w0 * rc["L"])) ** 2 * rc["R_total"],
                          p_peak_at_rated_coil_current_W=0.5 * IN.RF_COIL_CURRENT_MAX_A ** 2 * rc["R_total"],
                          Q_with_switched_bank=w0 * rc["L"] / (rc["R_total"] + IN.BANK_ADDED_RESISTANCE_OHM)))
@@ -400,14 +486,15 @@ def brief(rows, *keys):
 
 # ---------------------------------------------------------------------------------------------- V validation
 V = []
+V_CAL = []          # the model returns the data it was calibrated on, or two forms of one formula agree: no validation
 
 
-def val(check, model, reference, tol, source):
+def val(check, model, reference, tol, source, calibration=False):
     model_l = np.atleast_1d(np.asarray(model, float))
     ref_l = np.atleast_1d(np.asarray(reference, float))
     err = float(np.max(np.abs(model_l / ref_l - 1)))
-    V.append(dict(check=check, model=model_l.round(6).tolist(), reference=ref_l.tolist(), max_rel_error=err, tolerance=tol, passed=bool(err <= tol), source=source))
-    print("V %-4s %.2e (tol %.0e) %s" % ("ok" if err <= tol else "FAIL", err, tol, check[:110]), flush=True)
+    (V_CAL if calibration else V).append(dict(check=check, model=model_l.round(6).tolist(), reference=ref_l.tolist(), max_rel_error=err, tolerance=tol, passed=bool(err <= tol), source=source))
+    print("%s %-4s %.2e (tol %.1e) %s" % ("C" if calibration else "V", "ok" if err <= tol else "FAIL", err, tol, check[:110]), flush=True)
 
 
 # V1 field of touching cubes at 6.0 mm against the verifier's closed-form values (their v01) and s09
@@ -457,10 +544,10 @@ for key in ("coil_8x8x1_stations", "coil_7x8x1_stations_foil_35um", "coil_6x8x1_
         s1_q.append(r_["Q"])
         own_tot.append(rc["R_total"] * 1e3)
         own_q.append(rc["Q"])
-val("corrected coil at the first-issue stack: total resistance at the twelve station frequencies against the eddy-current network", own_tot, s1_tot, 1e-3, "VBS s1")
-val("the same: Q", own_q, s1_q, 1e-3, "VBS s1")
-val("the same: B1 on the axis at 5 / 10 / 15 / 20 mm (uT/A)", coil_fi.b1(_zax)[:, 2] * 1e6, (107.599, 61.426, 33.541, 18.844), 1e-4, "VBS s1")
-val("skin term: exact Bessel solution of the calculator against the network at the twelve frequencies", [c[4] for c in _cal], np.ones(len(_cal)), 1e-3, "VBS s1")
+val("calibration reproduced: corrected coil at the first-issue stack, total resistance at the twelve station frequencies, against the eddy-current network it is calibrated on", own_tot, s1_tot, 1e-3, "VBS s1", calibration=True)
+val("calibration reproduced: the same, Q", own_q, s1_q, 1e-3, "VBS s1", calibration=True)
+val("calibration reproduced: the same, B1 on the axis at 5 / 10 / 15 / 20 mm (uT/A)", coil_fi.b1(_zax)[:, 2] * 1e6, (107.599, 61.426, 33.541, 18.844), 1e-4, "VBS s1", calibration=True)
+val("one formula on both sides: skin term, Bessel solution of the calculator against the network at the twelve frequencies", [c[4] for c in _cal], np.ones(len(_cal)), 1e-3, "VBS s1", calibration=True)
 net_ratio = [a["R_foil_mohm"] / b["R_foil_mohm"] for a, b in zip(_S1["coil_8x8x1_stations"]["foil_35um"], _S1["coil_8x8x1_stations"]["thick_copper"])]
 val("35 um foil over thick copper: the network's ratio against the plane-wave closed form (sinh 2x + sin 2x) / (cosh 2x - cos 2x)",
     net_ratio, [cl.foil_factor(IN.FOIL_THICKNESS_M, r_["f_MHz"] * 1e6, ss.RHO_CU) for r_ in _S1["coil_8x8x1_stations"]["foil_35um"]], 1e-2, "closed form")
@@ -472,7 +559,8 @@ res["coil_first_issue_stack_corrected"] = [dict(f_MHz=r_["f0_MHz"], **{k: v for 
 # V5 the SNR chain with the corrected coil at the first-issue stack against the independent chain of VBS (its coil, Monte
 # Carlo Bloch trains in the 3D window).  Like for like: the SNR expression of this script at the protocol of VBS
 # (pulse, acquisition window, echo spacing, echo count, repetition time), so that only the model form differs.
-LIM_BASE = dict(n_slices_max=1, eta_diff=IN.DIFFUSION_FACTOR_SNR, p_avg=IN.RF_AVERAGE_POWER_W, p_peak=IN.RF_PEAK_POWER_W, t_pre=IN.PREAMP_NOISE_BUDGET_K)
+P_AVG_PLAN = IN.RF_AVERAGE_POWER_PLANNING_FRACTION * IN.RF_AVERAGE_POWER_W          # the calculator counts the refocusing pulses only
+LIM_BASE = dict(n_slices_max=1, eta_diff=IN.DIFFUSION_FACTOR_SNR, p_avg=P_AVG_PLAN, p_peak=IN.RF_PEAK_POWER_W, t_pre=IN.PREAMP_NOISE_BUDGET_K)
 if not QUICK:
     VBS3 = (dict(t180=13.313894e-6, t_acq=19.620475e-6, n=158, tr=0.418577, snr=38.6832681158), dict(t180=13.313894e-6, t_acq=19.620475e-6, n=150, tr=0.404674, snr=16.6793360333),
             dict(t180=17.365597e-6, t_acq=25.591406e-6, n=137, tr=0.388646, snr=6.9187229908), dict(t180=29.543296e-6, t_acq=43.537489e-6, n=120, tr=0.371929, snr=2.6581462988))
@@ -525,6 +613,12 @@ val("Gy efficiency, the same", cl.gradient_efficiency("Gy", -6.4 * mm, dz_, **gk
 r_gx = IN.COPPER_RESISTIVITY_OHM_M * cl.track_length("Gx", **gkw) / (IN.GRAD_TRACK_M[0] * IN.GRAD_TRACK_M[1])
 r_gy = IN.COPPER_RESISTIVITY_OHM_M * cl.track_length("Gy", **gkw) / (IN.GRAD_TRACK_M[0] * IN.GRAD_TRACK_M[1])
 val("resistance of the Gx and Gy coils at 20 C (ohm) against the safety verifier", [r_gx, r_gy], (0.980, 1.384), 1e-3, "VBB b06")
+val("largest switched field on the skin plane with both coils in the plane 6.4 mm behind the skin (mT/A, Gx / Gy) against the safety verifier",
+    [largest_switched_field_per_ampere(k_, 6.4 * mm, gkw) * 1e3 for k_ in ("Gx", "Gy")], (0.2669, 0.3223), 2e-3, "VBB b06")
+val("r.m.s. current of one gradient pulse per repetition, 8 A, 300 us flat, 30 us ramps, repetition 474 ms (A) against the hand value 8 x sqrt(320e-6 / 0.474)",
+    gradient_rms_current_a(8.0, 300e-6, 30e-6, 0.474), 0.20786, 1e-4, "closed form")
+val("opening of the acquisition window after the midpoint, window 19.62 us, Q 77.86 at 2.9365 MHz (us) against the hand value 9.810 + 8.440",
+    acquisition_after_midpoint_s(19.62e-6, 77.86, 2 * math.pi * 2.9365e6) * 1e6, 18.250, 2e-4, "closed form")
 res["V_validation"] = V
 
 
@@ -649,8 +743,8 @@ for nx in ((8,) if QUICK else (6, 7, 8)):
         c["B_one_frequency_passive_30W_amplifier"] = rows_p
         _, rows_p6 = operating_points(col, key, dict(LIM_BASE, p_peak=60.0))
         c["B_one_frequency_passive_60W_snr_rt_s"] = [r["snr_rt_s"] for r in rows_p6]
-        _, rows_ls = operating_points(col, key, dict(LIM_BASE, p_avg=IN.RF_AVERAGE_POWER_LONG_SESSION_W))
-        c["B_one_frequency_passive_long_session_power"] = brief(rows_ls, "snr_rt_s", "snr_rt_s_derated", "t180_us", "te_us", "n_echo", "tr_ms", "p_avg_W", "t_snr20_s_derated")
+        _, rows_ls = operating_points(col, key, dict(LIM_BASE, p_avg=IN.RF_AVERAGE_POWER_PLANNING_FRACTION * IN.RF_AVERAGE_POWER_LONG_SESSION_W))
+        c["B_one_frequency_passive_long_session_power"] = brief(rows_ls, "snr_rt_s", "snr_rt_s_derated", "t180_us", "te_us", "n_echo", "tr_ms", "p_avg_W", "p_avg_with_excitation_W", "t_snr20_s_derated")
         for label, kw in (("Q_over_4_transient_10us", dict(k_damp=4.0, t_fix=10e-6)), ("Q_over_4_transient_30us", dict(k_damp=4.0, t_fix=30e-6)),
                           ("Q_over_2_transient_10us", dict(k_damp=2.0, t_fix=10e-6)),
                           ("Q_over_4_transient_10us_30W_amplifier", dict(k_damp=4.0, t_fix=10e-6, p_peak=P30))):
@@ -659,6 +753,16 @@ for nx in ((8,) if QUICK else (6, 7, 8)):
                                                   t180_us=r["t180_us"], tank_factor=r["tank_factor"], p_peak_W=r["p_peak_W"],
                                                   te_us=r["te_us"], t_dead_us=r["t_dead_us"], g_te_mT_s_per_m=r["g_te_mT_s_per_m"], fluid_over_muscle=r["fluid_over_muscle"],
                                                   p_avg_W=r["p_avg_W"], slice_fwhm_mm=r["slice_fwhm_mm"], duty_fraction=r["duty_fraction"]) for r, q in zip(rows_d, rows)]
+        # information for REQ-RFC-011 and REQ-SEQ-010: what a planning share that also holds a tolerance of the power trip would cost
+        p_alt = IN.RF_AVERAGE_POWER_PLANNING_FRACTION_WITH_TRIP_TOLERANCE * IN.RF_AVERAGE_POWER_W
+        _, rows_a = operating_points(col, key, dict(LIM_BASE, p_avg=p_alt))
+        _, rows_ad = operating_points(col, key, dict(LIM_BASE, p_avg=p_alt, k_damp=4.0, t_fix=10e-6))
+        c["B_planning_share_with_trip_tolerance"] = dict(
+            share=IN.RF_AVERAGE_POWER_PLANNING_FRACTION_WITH_TRIP_TOLERANCE,
+            passive=brief(rows_a, "snr_rt_s", "tr_ms", "p_avg_W", "p_avg_with_excitation_W", "t_snr20_s_derated"),
+            passive_snr_over_this_issue=[a_["snr_rt_s"] / q_["snr_rt_s"] for a_, q_ in zip(rows_a, rows)],
+            damping_Q_over_4_transient_10us_gain_over_passive=[d_["snr_rt_s"] / a_["snr_rt_s"] for d_, a_ in zip(rows_ad, rows_a)],
+            damping_Q_over_4_transient_10us_p_avg_W=[d_["p_avg_W"] for d_ in rows_ad])
         # the same head with the stack of the first issue (wire centre 1.2 mm, foil 5.7 mm): what the stack correction alone costs
         _, rows_s = operating_points(col, key, LIM_BASE, coil=coil_fi)
         c["B_one_frequency_passive_corrected_coil_first_issue_stack"] = brief(rows_s, "snr_rt_s", "snr_rt_s_derated", "b1p_uT_per_A", "R_total_mohm", "Q", "t180_us", "te_us", "p_peak_W", "p_avg_W")
@@ -782,13 +886,16 @@ G = {}
 for kind, z_layer, r20 in (("Gx", IN.GX_LAYER_M, r_gx), ("Gy", IN.GY_LAYER_M, r_gy)):
     eff = cl.gradient_efficiency(kind, -z_layer, dz_, **gkw)
     r60 = r20 * (1 + 0.0039 * 40)
-    i_rms_use = IN.GRAD_CURRENT_OPERATING_A * math.sqrt((IN.GRAD_PULSE_S + 2 * IN.GRAD_RISE_S / 3) / (rows8[1]["tr_ms"] * 1e-3))
+    i_rms_use = gradient_rms_current_a(IN.GRAD_CURRENT_OPERATING_A, IN.GRAD_PULSE_S, IN.GRAD_RISE_S, rows8[1]["tr_ms"] * 1e-3)
+    b_skin = largest_switched_field_per_ampere(kind, z_layer, gkw)
     G[kind] = dict(layer_behind_skin_mm=z_layer / mm, efficiency_mT_per_m_per_A=(eff * 1e3).tolist(),
                    efficiency_in_one_plane_at_6p4_mm_mT_per_m_per_A=(cl.gradient_efficiency(kind, -6.4 * mm, dz_, **gkw) * 1e3).tolist(),
                    resistance_at_20_C_ohm=r20, resistance_at_60_C_ohm=r60, track_length_m=cl.track_length(kind, **gkw),
                    power_at_the_current_limit_W=IN.GRAD_CURRENT_LIMIT_A**2 * r20, power_at_the_operating_current_W=IN.GRAD_CURRENT_OPERATING_A**2 * r20,
                    power_at_the_rms_limit_W=IN.GRAD_RMS_CURRENT_LIMIT_A**2 * r20, power_at_the_rms_limit_60_C_W=IN.GRAD_RMS_CURRENT_LIMIT_A**2 * r60,
                    rms_current_one_pulse_per_repetition_at_10mm_A=i_rms_use, average_power_one_pulse_per_repetition_W=i_rms_use**2 * r20,
+                   largest_field_on_the_skin_plane_mT_per_A=b_skin * 1e3,
+                   dbdt_at_the_operating_current_and_the_shortest_rise_T_per_s=b_skin * IN.GRAD_CURRENT_OPERATING_A / IN.GRAD_RISE_S,
                    energy_in_the_rms_window_at_the_limit_J=IN.GRAD_RMS_CURRENT_LIMIT_A**2 * r20 * IN.GRAD_RMS_WINDOW_S)
 res["G_gradient_board"] = G
 res["stack_mm"] = dict(layers=[[n, t / mm] for n, t in IN.STACK], wire_centre=IN.WIRE_CENTRE_M / mm, foil_front=IN.FOIL_FRONT_M / mm,
@@ -820,19 +927,29 @@ if not QUICK:
     w_fi = [2 * math.pi * r["f0_MHz"] * 1e6 for r in fi]
     a10_fi = _REF.sar_10g_factor()[0]
     val("local 10 g SAR per watt of average power on the first-issue coil (W/kg per W) against the safety verifier",
-        [0.55 * w * w * a10_fi / (1050.0 * r["R_total_mohm"] * 1e-3) for w, r in zip(w_fi, fi)], (0.219, 0.192, 0.165, 0.139), 6e-2, "VBB b05")
+        [sar_10g_per_watt(w, a10_fi, r["R_total_mohm"] * 1e-3) for w, r in zip(w_fi, fi)], (0.219, 0.192, 0.165, 0.139), 6e-2, "VBB b05")
     l_fi = fi[0]["L_uH"] * 1e-6
     val("receive resonance of the first-issue cards, transmit branch open (kHz above the station frequency), against the signal verifier",
-        [(1 / (2 * math.pi * math.sqrt(l_fi * r["C_parallel_nF"] * 1e-9)) - r["f0_MHz"] * 1e6) / 1e3 for r in fi], (69.0, 61.7, 54.2, 46.9), 2e-2, "VBS s2")
+        [receive_resonance_offset_hz(l_fi, r["C_parallel_nF"] * 1e-9, r["C_series_pF"] * 1e-12, r["f0_MHz"] * 1e6)["transmit_branch_open"] / 1e3 for r in fi], (69.0, 61.7, 54.2, 46.9), 2e-2, "VBS s2")
     val("the same with the series capacitor grounded (kHz below)",
-        [-(1 / (2 * math.pi * math.sqrt(l_fi * (r["C_parallel_nF"] * 1e-9 + r["C_series_pF"] * 1e-12))) - r["f0_MHz"] * 1e6) / 1e3 for r in fi], (4.4, 4.5, 4.7, 4.9), 4e-2, "VBS s2")
+        [-receive_resonance_offset_hz(l_fi, r["C_parallel_nF"] * 1e-9, r["C_series_pF"] * 1e-12, r["f0_MHz"] * 1e6)["series_capacitor_grounded"] / 1e3 for r in fi], (4.4, 4.5, 4.7, 4.9), 4e-2, "VBS s2")
     val("capacitive current in a pulse without screen, single-ended, first-issue tank voltages (mA) against the safety verifier",
-        [2 * math.pi * r["f0_MHz"] * 1e6 * IN.CAPACITANCE_EFFECTIVE_SINGLE_ENDED_F * r["tank_voltage_V"] / math.sqrt(2) * 1e3 for r in fi], (30.1, 43.8, 59.9, 50.4), 2e-2, "VBB b05")
+        [body_current_rms_a(2 * math.pi * r["f0_MHz"] * 1e6, IN.CAPACITANCE_EFFECTIVE_SINGLE_ENDED_F, r["tank_voltage_V"]) * 1e3 for r in fi], (30.1, 43.8, 59.9, 50.4), 2e-2, "VBB b05")
     val("receiver estimates on the corrected coil at the first-issue stack: two devices with losses (K) against the signal verifier",
-        [IN.PREAMP_VOLTAGE_NOISE_V_PER_RTHZ ** 2 / (4 * KB * r_["Q"] * 2 * math.pi * r_["f"] * r_["L"]) / 2 + 300.0 * (10 ** 0.015 - 1) + 0.7
-         for r_ in (coil_fi.resistances(x["f0_MHz"] * 1e6) for x in fi)], (19.4, 20.6, 22.2, 24.4), 1e-2, "VBS s8 L12")
+        [receiver_noise_k(r_["Q"] * 2 * math.pi * r_["f"] * r_["L"], 2) for r_ in (coil_fi.resistances(x["f0_MHz"] * 1e6) for x in fi)], (19.4, 20.6, 22.2, 24.4), 1e-2, "VBS s8 L12")
+    val("SNR factor of the receive state on the cards of the first issue with the series capacitor grounded (noise law of the panel) against the chain of the signal verifier",
+        [detuned_receive_snr_factor(receive_resonance_offset_hz(l_fi, r["C_parallel_nF"] * 1e-9, r["C_series_pF"] * 1e-12, r["f0_MHz"] * 1e6)["series_capacitor_grounded"], r["f0_MHz"] * 1e6, r["Q"], IN.PREAMP_NOISE_BUDGET_K)
+         for r in fi], (0.993, 0.993, 0.993, 0.993), 5e-3, "VBS s4 IV (printed as 0.6 % and x 0.993)")
+    z8 = np.array([r["tank_input_impedance_at_f0_ohm"] for r in rows8])
+    val("re-issued cards: impedance at the feed of the tank with its two capacitors at the station frequency, 50 ohm plus the reactance left over (ohm, as 50 + |X|) against 50 ohm",
+        z8[:, 0] + np.abs(z8[:, 1]), (50.0, 50.0, 50.0, 50.0), 1e-6, "closed form")
+    val("average RF power with the excitation pulse over the calculator's (refocusing pulses only) at the four stations against 1 + 1 / (2 x echo count)",
+        [r["p_avg_with_excitation_W"] / r["p_avg_W"] for r in rows8], [1.0 + 0.5 / n_ for n_ in (159, 151, 141, 128)], 1e-9, "closed form, echo counts of table 8.1")
+    val("largest average RF power of the protocols with the excitation pulse against the hardware limit, as limit over (limit + excess above it)",
+        IN.RF_AVERAGE_POWER_W / (IN.RF_AVERAGE_POWER_W + max(0.0, max(r["p_avg_with_excitation_W"] for r in rows8) - IN.RF_AVERAGE_POWER_W)), 1.0, 1e-12, "limit of REQ-RFC-011")
 res["V_validation"] = V
-res["V_all_passed"] = bool(all(v["passed"] for v in V))
+res["V_calibration_reproduced"] = V_CAL
+res["V_all_passed"] = bool(all(v["passed"] for v in V + V_CAL))
 
 # ---------------------------------------------------------------------------------------------- figure
 if not QUICK:
@@ -855,6 +972,6 @@ if not QUICK:
 res["runtime_s"] = time.time() - t0
 target = os.path.join(tempfile.gettempdir(), "c1_baseline_head_quick_results.json") if QUICK else os.path.join(OUT, "results.json")
 ss.dump_json(target, res)
-print("validation: %d checks, all passed: %s" % (len(V), res["V_all_passed"]))
+print("validation: %d checks and %d calibration rows, all passed: %s" % (len(V), len(V_CAL), res["V_all_passed"]))
 print("written %s in %.0f s" % ("to the temporary folder (quick run)" if QUICK else "results.json", res["runtime_s"]))
 sys.exit(0 if res["V_all_passed"] else 1)

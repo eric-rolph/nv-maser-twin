@@ -9,10 +9,13 @@ they were run under ``studies/design_basis/_chief/``:
   c3  the document, the YAML file and the decision record agree with each other and with c1, c2.
 
 This runner starts the three scripts again, turns what they checked into the solver checks of a
-record, and writes one requirement row for each requirement the basis gives to S22
-(REQ-PLT-001, -002, -004 to -007, REQ-SEQ-004, REQ-TWN-005, REQ-SYS-009), with limits taken from
-``design_basis.yaml``.  It also compares the fresh output of each script with the committed one,
-which shows that the committed numbers can be reproduced.
+record, and writes the requirement rows of the requirements the basis gives to S22.  Since the
+re-issue DB-2026-12-29-R1 these are REQ-SYS-009 (consistency), REQ-TWN-003 (the pinned benchmarks
+that c2 supplies, with limits taken from ``design_basis.yaml``) and REQ-TWN-005 (the c1 table the
+twin's calculator has to reproduce; recorded, not judged).  The requirements of the plate and of the
+acceptance SNR no longer rest on S22; the comparison of c1 with the values the basis took from it
+stays, as solver checks.  The runner also compares the fresh output of each script with the
+committed one, which shows that the committed numbers can be reproduced.
 
 The three scripts write into their own folders.  Those folders are evidence that this runner does
 not own, so it puts the committed files back, byte for byte, after reading the fresh output, and
@@ -59,8 +62,13 @@ REPRODUCTION_TOLERANCE = 1e-6
 # The first, fourth and fifth are the acceptance thresholds of this item (field table, SNR against
 # the memo, SNR against the verifier); tests/results/test_committed_records.py pins them.
 TOLERANCES = (
+    # two rows that a more general phrase below would also match
+    ("against the independent simulation of the second verification", 2e-3, "an independent time-domain simulation, quoted with four digits"),
+    ("0.5 mT distance", 3e-3, "contour distances, skin field and moment quoted with three to five digits"),
+    # field, SNR and tank-shape model (first issue; the first, fourth and fifth are pinned by the tests)
     ("on-axis B0", 6e-5, "the work order's threshold; of the order of half a unit of the last digit of the "
                          "verifier's table (0.005 mT in 64 to 98 mT: 5e-5 to 8e-5)"),
+    ("as designed: gradient (T/m)", 1e-6, "closed form of the second verification, quoted with eleven digits"),
     ("gradient (T/m)", 1e-3, "table quoted with four digits"),
     ("dipole moment", 1e-4, "verifier value quoted with five digits"),
     ("against the memo table", 2.5e-3, "memo table quoted with three digits: 0.25 % (the work order's 0.23 % is "
@@ -69,11 +77,60 @@ TOLERANCES = (
                                               "basis states for REQ-SEQ-004"),
     ("tank-shape", 1e-3, "same model, re-implemented"),
     ("relative slice width", 1e-3, "same model, re-implemented"),
-    ("assembly forces", 3e-2, "memo value is for touching cubes, here 0.05 mm joints"),
+    # c1 of the re-issue: coil, SNR chain and train decay against the second verification
+    ("35 um foil over thick copper", 1e-2, "network ratio against a plane-wave closed form: a coil of five turns is not a plane wave"),
+    ("change of the filament B1", 1e-3, "the same filaments in two stacks, quoted with ten digits"),
+    ("like for like at the protocol of the second verification", 3e-2, "an independent chain with Monte Carlo trains in the 3D window"),
+    ("echo spacing that follows from pulse", 1e-4, "arithmetic of one rule, quoted with nine digits"),
+    ("train decay time of muscle", 1.5e-2, "explicit trains quoted with three digits"),
+    ("train decay time of free fluid", 4e-2, "explicit trains quoted with three digits; one diffusion factor for three cassettes"),
+    ("ratio fluid over muscle", 5e-2, "ratio of the two rows above, one pair of factors for three cassettes"),
+    # c1 of the re-issue: forces, gradient coils, static field
+    ("cuboid force, dipole limit", 1e-5, "closed form; the next multipole term at 0.3 m is of the order of 3e-6"),
+    ("cuboid force against magpylib", 1e-3, "independent numerical method with 12 cells per edge"),
+    ("long straight wire", 1e-6, "closed form; a segment of 100 m"),
+    ("efficiency with the coil in the plane 6.4 mm", 5e-3, "verifier values quoted with three digits"),
+    ("Gy efficiency, the same", 5e-3, "verifier values quoted with three to four digits"),
+    ("resistance of the Gx and Gy coils", 1e-3, "verifier values quoted with three to four digits"),
+    ("largest switched field on the skin plane", 2e-3, "verifier values quoted with four digits; grid of 0.05 mm"),
+    ("r.m.s. current of one gradient pulse", 1e-4, "hand value with five digits"),
+    ("opening of the acquisition window", 2e-4, "hand value with five digits"),
+    ("largest force on a cube; sideways force", 5e-3, "closed forms of the verifier quoted with three to four digits"),
+    ("against the system memo (108", 5e-2, "memo values for touching cubes on a coarse mesh; here joints of 0.05 mm, closed form"),
+    ("pull to steel", 6e-3, "verifier values quoted with three digits"),
+    ("walls for 400 mT", 5e-3, "verifier values quoted with three to four digits"),
+    # c1 of the re-issue: the small formulas, called with the inputs of the verifiers
+    ("local 10 g SAR per watt", 3e-2, "verifier values quoted with three digits, for a coil resistance that differs by up to 2 %"),
+    ("transmit branch open (kHz above", 2e-2, "verifier values quoted with three digits"),
+    ("the same with the series capacitor grounded", 4e-2, "verifier values quoted with two digits (4.4 to 4.9 kHz)"),
+    ("capacitive current in a pulse without screen", 2e-2, "verifier values quoted with three digits"),
+    ("receiver estimates on the corrected coil", 1e-2, "verifier values quoted with three digits"),
+    ("SNR factor of the receive state", 5e-3, "one value of the verifier for four stations, quoted with three digits"),
+    ("impedance at the feed of the tank", 1e-6, "closed form"),
+    ("average RF power with the excitation pulse over the calculator's", 1e-9, "closed form"),
+    ("largest average RF power of the protocols with the excitation pulse", 1e-12, "no excess above the hardware limit"),
+    # c2: planning numbers of the maser stage
     ("C0 and noise at 20 dB", 1e-2, "verifier table quoted with two to three digits"),
-    ("Q_e for 20 dB", 5e-3, "verifier values quoted with three digits"),
+    ("external Q for 20 dB, for 10 dB, and the oscillation limit", 2e-3, "verifier values quoted with three digits"),
     ("chain constant", 1e-3, "memo value quoted with three digits"),
-    ("M at 0 / 10 / 25 / 119 uT", 5e-2, "memo values quoted with two digits"),
+    ("figure of merit at 0 / 10 / 25 / 119 uT", 5e-2, "memo values quoted with two digits"),
+    ("bandwidth at 20 dB with the Voigt triplet", 2e-3, "independent code of the verifier, quoted with four digits"),
+    ("the same at 10 dB", 2e-3, "independent code of the verifier, quoted with four digits"),
+    ("line model of the first issue (one Lorentzian", 1e-9, "the same code on the same inputs"),
+    ("exact-line width in the limit of one Lorentzian", 1e-6, "closed limit"),
+    ("at the bath of the heat model", 1e-2, "verifier values quoted to the kelvin"),
+    ("conservative rate set: bandwidth at 20 dB", 2e-3, "independent code of the verifier, quoted with three to four digits"),
+    ("width at -1 dB", 2e-2, "verifier values quoted to the kilohertz"),
+    ("external Q for 20 dB at C0 = 1.5 and 28", 2e-3, "verifier values quoted with three to four digits"),
+    ("C0 served at 20 dB by an external Q of 850", 3e-3, "verifier values quoted with three to four digits"),
+    ("heat path, 1.26 W", 1e-3, "verifier values quoted with four to five digits"),
+    ("heat path, 1.72 W", 1e-3, "verifier values quoted with four digits"),
+    ("room limit for 320 K", 2e-3, "verifier values quoted with three digits"),
+    ("hand network of the can-to-air path", 5e-3, "verifier value quoted with three digits"),
+    ("T1 at 320 K", 2e-3, "verifier value quoted with four digits"),
+    ("swept radius at 4 degrees", 1e-3, "verifier values quoted with four digits"),
+    ("mechanical trim about the 10 degree set point", 3e-3, "verifier values quoted with three digits"),
+    ("laser power through a 7 mm aperture", 1e-3, "verifier values quoted with four digits"),
 )
 UNMATCHED_TOLERANCE = 1e-2
 
@@ -226,10 +283,10 @@ def fill(rec: Record, b: dict, results: dict, codes: dict, differences: dict, co
         rec.validate(f"{name}: a second run reproduces the committed results.json (largest relative difference)",
                      value=differences[name], expected=0.0, tolerance=REPRODUCTION_TOLERANCE, relative=False,
                      reference=f"studies/design_basis/_chief/{CHECKS[name]}/results.json")
-    for name, key in (("c1", "max_rel_error"), ("c2", "rel_error")):
+    for name in ("c1", "c2"):
         for row in results[name]["V_validation"]:
             tolerance, reason = tolerance_for(row["check"])
-            rec.validate(f"{name}: {row['check']}", value=worst(row[key]), expected=0.0, tolerance=tolerance,
+            rec.validate(f"{name}: {row['check']}", value=worst(row["max_rel_error"]), expected=0.0, tolerance=tolerance,
                          relative=False, reference=reason)
     failed = [check["check"] for check in c3["checks"] if not check["ok"]]
     rec.validate(f"c3: consistency checks that fail, of {len(c3['checks'])}", value=len(failed), expected=0,
@@ -247,52 +304,66 @@ def fill(rec: Record, b: dict, results: dict, codes: dict, differences: dict, co
     points = cassette["B_one_frequency_passive"]
     bring_up = cassette["B_one_frequency_passive_30W_amplifier"]
 
-    def near(value: float) -> tuple[float, float]:
-        low, high = value * (1 - YAML_TOLERANCE), value * (1 + YAML_TOLERANCE)
-        return (min(low, high), max(low, high))
+    # ── c1 against the values the basis took from it (solver checks: no requirement rests on them here) ──
+    def off(value: float, stated: float) -> float:
+        return abs(value - stated) / abs(stated)
 
-    # ── requirements ─────────────────────────────────────────────────────────
-    rec.require("REQ-PLT-001", f"magnet mass of the {cassette_name} cassette (c1)", value=cassette["magnet_mass_kg"],
-                unit="kg", limit=b["plate_mass_max_kg"], comparison="<=", key="plate_mass_max_kg",
-                note="number of cubes times the cube mass a vendor states: literature, not a model result")
-    rec.require("REQ-PLT-001", "the same against the mass the basis states", value=cassette["magnet_mass_kg"],
-                unit="kg", limit=near(b["plate_mass_kg"]), comparison="within", key="plate_mass_kg")
-    rec.require("REQ-PLT-002", f"cubes in the {cassette_name} cassette that c1 computed", value=cassette["cubes"],
-                unit="count", limit=(b["plate_cube_count"], b["plate_cube_count"]), comparison="within",
-                key="plate_cube_count")
-    rec.require("REQ-PLT-002", "cubes along B0 x across x deep of the basis", value=along * across * deep,
-                unit="count", limit=(b["plate_cube_count"], b["plate_cube_count"]), comparison="within",
-                key="plate_cube_count")
-    face = b["plate_face_to_skin_m"]
-    rec.require("REQ-PLT-004", "skin to magnet face of the stack that c1 computed",
-                value=c1["conventions"]["standoff_mm"] * 1e-3, unit="m",
-                limit=(face * (1 - 1e-9), face * (1 + 1e-9)), comparison="within", key="plate_face_to_skin_m",
-                note="the nominal distance only: c1 stands at the value of the basis; the +-0.2 mm of the "
-                     "requirement is an as-built tolerance for the bench (T-V2)")
-    for index, station in enumerate(stations):
-        axis = cassette["A_axis"]
-        rec.require("REQ-PLT-005", f"B0 on the axis at {station} (c1) against the basis", value=axis["b0_mT"][index] * 1e-3,
-                    unit="T", limit=near(b["plate_b0_on_axis_T"][index]), comparison="within", key="plate_b0_on_axis_T")
-        rec.require("REQ-PLT-006", f"Larmor frequency at {station} (c1) against the basis", value=axis["f0_MHz"][index] * 1e6,
-                    unit="Hz", limit=near(b["plate_larmor_Hz"][index]), comparison="within", key="plate_larmor_Hz")
-        rec.require("REQ-PLT-007", f"static gradient at {station} (c1) against the basis", value=axis["grad_T_per_m"][index],
-                    unit="T/m", limit=near(b["plate_gradient_T_per_m"][index]), comparison="within",
-                    key="plate_gradient_T_per_m")
+    rec.validate(f"c1 against the basis: magnet mass of the {cassette_name} cassette (relative difference)",
+                 value=off(cassette["magnet_mass_kg"], b["plate_mass_kg"]), expected=0.0, tolerance=YAML_TOLERANCE,
+                 relative=False, reference="plate_mass_kg")
+    rec.validate(f"c1 against the basis: cubes in the {cassette_name} cassette less plate_cube_count",
+                 value=cassette["cubes"] - b["plate_cube_count"], expected=0, tolerance=0, relative=False,
+                 reference="plate_cube_count")
+    rec.validate("c1 against the basis: skin to magnet face of the stack that c1 computed (difference in m)",
+                 value=abs(c1["conventions"]["standoff_mm"] * 1e-3 - b["plate_face_to_skin_m"]), expected=0.0,
+                 tolerance=1e-9, relative=False, reference="plate_face_to_skin_m")
+    axis = cassette["A_axis"]
     derating = b["perf_derating_fraction"]
     for index, station in enumerate(stations):
-        snr = points[index]["snr_rt_s"]
-        rec.require("REQ-SEQ-004", f"model SNR per root second at {station} (c1) against the basis", value=snr,
-                    unit="1/sqrt(s)", limit=near(b["perf_snr_per_root_second_model"][index]), comparison="within",
-                    key="perf_snr_per_root_second_model")
-        rec.require("REQ-SEQ-004", f"derated model SNR at {station}, 100 W, against the acceptance value",
-                    value=snr * derating, unit="1/sqrt(s)", limit=b["perf_snr_per_root_second_acceptance_min"][index],
-                    comparison=">=", key="perf_snr_per_root_second_acceptance_min")
-        rec.require("REQ-SEQ-004", f"derated model SNR at {station}, 30 W bring-up amplifier, against its acceptance value",
-                    value=bring_up[index]["snr_rt_s"] * derating, unit="1/sqrt(s)",
-                    limit=b["perf_snr_per_root_second_acceptance_bring_up_amplifier_min"][index], comparison=">=",
-                    key="perf_snr_per_root_second_acceptance_bring_up_amplifier_min")
+        for what, value, key in (
+            ("B0 on the axis", axis["b0_mT"][index] * 1e-3, "plate_b0_on_axis_T"),
+            ("Larmor frequency", axis["f0_MHz"][index] * 1e6, "plate_larmor_Hz"),
+            ("static gradient", axis["grad_T_per_m"][index], "plate_gradient_T_per_m"),
+            ("model SNR per root second", points[index]["snr_rt_s"], "perf_snr_per_root_second_model"),
+        ):
+            rec.validate(f"c1 against the basis: {what} at {station} (relative difference)", value=off(value, b[key][index]),
+                         expected=0.0, tolerance=YAML_TOLERANCE, relative=False, reference=key)
+        for what, rows, key in (
+            ("100 W", points, "perf_snr_per_root_second_acceptance_min"),
+            ("30 W bring-up amplifier", bring_up, "perf_snr_per_root_second_acceptance_bring_up_amplifier_min"),
+        ):
+            short = max(0.0, b[key][index] - rows[index]["snr_rt_s"] * derating) / b[key][index]
+            rec.validate(f"c1 against the basis: shortfall of the derated model SNR at {station}, {what}, below its acceptance value",
+                         value=short, expected=0.0, tolerance=0, relative=False, reference=key)
+
+    # ── requirements ─────────────────────────────────────────────────────────
+    c2 = results["c2"]
+    design = next(row for row in c2["planning_table"]
+                  if (row["Q0"], row["sigma_uT"], row["pump_per_s"], row["pump_model"]) == (b["res_q0_planning"][0], 10.0, 1000.0, "central"))
+    benchmark = b["twn_benchmark_tolerance_fraction"]
+
+    def within(stated: float, tolerance: float) -> tuple[float, float]:
+        low, high = stated * (1 - tolerance), stated * (1 + tolerance)
+        return (min(low, high), max(low, high))
+
+    rec.require("REQ-TWN-003", "chain constant of c2 (per ppm us) against the pinned benchmark", value=c2["K_M_per_ppm_us"],
+                unit="1/(ppm us)", limit=within(b["twn_benchmark_chain_constant"], benchmark), comparison="within",
+                key="twn_benchmark_chain_constant")
+    rec.require("REQ-TWN-003", "field for the maser frequency (c2) against the basis", value=c2["relations"]["field_for_the_maser_frequency_T"],
+                unit="T", limit=within(b["maser_b0_T"], benchmark), comparison="within", key="maser_b0_T")
+    rec.require("REQ-TWN-003", "level-crossing field (c2) against the basis", value=c2["relations"]["crossing_field_T"],
+                unit="T", limit=within(b["const_nv_ground_state_crossing_T"], benchmark), comparison="within",
+                key="const_nv_ground_state_crossing_T")
+    for what, field, factor, unit, key in (
+        ("cooperativity", "C0", 1.0, "1", "perf_maser_c0_design"),
+        ("noise temperature at 20 dB", "T_noise_20dB_K", 1.0, "K", "perf_maser_noise_at_20dB_design_K"),
+        ("external Q for 20 dB", "Qe_20dB", 1.0, "1", "perf_maser_external_q_design"),
+    ):
+        rec.require("REQ-TWN-003", f"design row of the planning table with the exact line (c2): {what}, against the basis",
+                    value=design[field] * factor, unit=unit, limit=within(b[key], YAML_TOLERANCE), comparison="within", key=key)
+    for index, station in enumerate(stations):
         rec.require("REQ-TWN-005", f"reference SNR per root second at {station} that the twin's calculator has to reproduce",
-                    value=snr, unit="1/sqrt(s)",
+                    value=points[index]["snr_rt_s"], unit="1/sqrt(s)",
                     note="not judged: the package has no imaging calculator yet (work package twin-imaging-core)")
     rec.require("REQ-SYS-009", f"consistency checks of c3 that fail, of {len(c3['checks'])}", value=len(failed),
                 unit="count", limit=0, comparison="<=")
@@ -365,7 +436,8 @@ def main() -> int:
     c1, c2, c3 = results["c1"], results["c2"], results["c3"]
     cassette = c1["cassettes"][f"{along}x{across}x{deep}"]
     rec.output("c3_failed_checks", failed)
-    rec.output("c3_worst_relative_difference_yaml_vs_checks", c3["worst_relative_difference_yaml_vs_checks"])
+    rec.output("c3_checks_run", c3["checks_run"])
+    rec.output("c3_values_by_source", c3["values_by_source"])
     rec.output("c1_snr_per_root_second", [point["snr_rt_s"] for point in cassette["B_one_frequency_passive"]])
     rec.output("c1_b0_on_axis_T", [x * 1e-3 for x in cassette["A_axis"]["b0_mT"]])
     rec.output("c2_planning_rows", len(c2["planning_table"]))

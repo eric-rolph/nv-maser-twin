@@ -24,8 +24,6 @@ KEY_SUFFIX = {
     "_fraction": "1", "_ratio": "1", "_count": "1", "_factor": "1",
 }
 _SUFFIXES = sorted(KEY_SUFFIX, key=len, reverse=True)
-# words that may follow the unit in a key name without changing it
-_QUALIFIERS = ()
 
 
 def key_unit(key):
@@ -166,23 +164,3 @@ def matches(num, key_value, key_si_unit):
 def sig(x, n=4):
     """x rounded to n significant digits (the rounding of every model value in the YAML)."""
     return float(f"{x:.{n}g}")
-
-
-# magnitude classes: (pattern of the key name, SI unit, low, high) - the first match applies; values are |x|
-MAGNITUDE = (
-    (r"(difference|rise|stability|above_room|window|allowance)", "K", 0.0, 60.0),
-    (r"", "K", 200.0, 500.0),
-    (r"(distance|keepout|tether|contour|hazard|stray)", "m", 1e-3, 500.0),
-    (r"(outline|housing_outline)", "m", 1e-3, 0.5),
-    (r"", "m", 1e-9, 0.2),
-    (r"(spread|drift_locked|noise|capture|allocation|trim|range_T$|swing)", "T", 0.0, 5e-3),
-    (r"", "T", 0.0, 2.0),
-    (r"", "kg", 1e-4, 50.0),
-)
-
-
-def magnitude_class(key, unit):
-    for pattern, u, low, high in MAGNITUDE:
-        if u == unit and re.search(pattern, key):
-            return low, high
-    return None

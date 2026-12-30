@@ -8,7 +8,9 @@ value taken from a check may differ from the first issue by at most `bound` (rel
 
 Row identifiers: VBS, VBB, VBM, VBD are the four reports (signal, safety, maser, document) with their own
 numbers; P marks a proposed requirement, U an "uncertain" verdict (number of the verdict row), V a refuted
-verdict without a correction number; PLAN are the requests of the rebuild plan; OWN are changes of the chief.
+verdict without a correction number; PLAN are the requests of the rebuild plan; OWN are changes of the chief;
+REV are the issues of the review of the built re-issue (REV 1 to 16, in its order) and the three items found
+when the built re-issue was vendored into the hardware repository (REV O1 to O3).
 """
 import math
 
@@ -45,7 +47,7 @@ r("VBB K5", "2.5 W of head power puts the face at 43.3 C", "1.8 W", A, "the budg
 r("VBB K6", "a transmitter stuck for the 1 s that T-V14 allowed puts the face at 44.3 C", "RF removed within 0.3 s and 30 J at full power", A, "43 C is kept up to 68 J (VBB b04)",
   "SAF-015 ELE-006", "", "T-V14 S09", "10.3 item 2", set={"safe_stuck_transmitter_time_max_s": 0.3, "safe_stuck_transmitter_energy_max_J": 30.0})
 r("VBB K7", "0.75 W for long sessions is not a safe number; the 1.0 W limit relies on the trip", "0.6 W, or the power T-V11 shows to hold 41 C in steady state; state that 1.0 W relies on the trip", A,
-  "0.6 W is below the 0.63 to 0.83 W that the solid-front head allows over tissue and room; T-V11 runs to the steady state (REQ-SAF-016); the 20 mm protocol runs at the hardware limit and has a long-session variant in c1",
+  "0.6 W is below the 0.63 to 0.83 W that the solid-front head allows over tissue and room; T-V11 runs to the steady state (REQ-SAF-016); the 20 mm protocol is set by the hardware limit and has a long-session variant in c1",
   "RFC-011 SAF-016", "rf_average_power_limit_long_session_W", "T-V11", "DB-15, R8",
   set={"rf_average_power_limit_long_session_W": 0.6, "safe_steady_state_change_max_K": 0.1, "safe_steady_state_window_s": 600.0})
 r("VBB K8", "one series capacitor is a single-ended match, yet the basis asks for a balanced feed", "decide; if balanced, two series capacitors of 572 / 668 / 802 / 984 pF", V,
@@ -85,7 +87,7 @@ r("VBB K22", "nothing in hardware bounds the peak power, so the 600 V rating is 
 r("VBB K23", "only IEC 60601-1 is recorded for the face temperature", "record the local tissue values of ICNIRP 2004 (38 / 39 / 40 C) and decide in the risk analysis which governs", A, "recorded as a key; the limit stays 41 C until the risk analysis decides",
   "SAF-001", "", "", "10.3 item 5", set={"safe_face_tissue_guideline_K": [311.15, 312.15, 313.15]})
 r("VBB K24", "the margin of the magnet to 1.0 kg is smaller than the size tolerance of the cubes", "1.02 kg, or cubes selected by mass", A,
-  "second alternative: the limit is not relaxed; the cubes are weighed in T-V1 and selected", "PLT-001", "", "T-V1", "", set={"plate_mass_model_range_kg": [0.9837, 0.9963]})
+  "second alternative: the limit is not relaxed; the cubes are weighed in T-V1 and selected, and REQ-PLT-008 says so", "PLT-001 PLT-008", "", "T-V1", "", set={"plate_mass_model_range_kg": [0.9837, 0.9963]})
 r("VBB P REQ-GRD-007", "proposed requirement: gradient r.m.s. current", "1.0 A over any 10 s, each channel; the trip also removes gradient power", A, "see VBB K1", "GRD-007")
 r("VBB P REQ-SAF-011", "proposed requirement: free fall of the finished head", "three falls from 1.0 m on hardwood", A, "see VBB K10", "SAF-011")
 r("VBB P REQ-SAF-012", "proposed requirement: cover and housing sealed, material and cleaning agent named", "as worded", A, "see VBB K10; the cover joint is its own requirement (REQ-SAF-014)", "SAF-012 SAF-014")
@@ -112,8 +114,9 @@ r("VBS S3", "acceptance thresholds 1.5 to 4.6 % under one model run; phantom and
   "perf_acceptance_twin_fraction perf_snr_per_root_second_acceptance_min perf_snr_per_root_second_acceptance_bring_up_amplifier_min", "T-V9 S27", "2.1, 8.1", set={"perf_acceptance_twin_fraction": 0.9}, bound=0.2)
 r("VBS S4", "no acquisition window is defined; a symmetric window costs 6 to 12 %", "window from the end of the dead time to half the calculator's window plus 2 Q / w0 after the midpoint", A, "generated per station in c1", "SEQ-011 SEQ-001",
   "seq_acquisition_after_midpoint_min_s", "T-V9 S02")
-r("VBS S5", "the cards are tuned for the transmit match only; the receive state is undefined", "receive resonance within +-5 kHz; the T/R switch grounds the series capacitor during reception, or a receive trim", A,
-  "c1 gives -5.0 to -5.7 kHz with the capacitors grounded and +49 to +71 kHz with the branch open", "RFC-019 RFC-006 ELE-002", "rf_tank_receive_offset_*", "T-V4 S04", "3.2, IF-03",
+r("VBS S5", "the cards are tuned for the transmit match only; the receive state is undefined", "receive resonance within +-5 kHz; the T/R switch grounds the series capacitor during reception, or a receive trim", V,
+  "the receive state is required and the series capacitors are grounded; the limit of that state is 11 kHz, not 5 kHz: c1 gives -5.0 to -5.7 kHz with the capacitors grounded on the lossier coil of VBS S1 (the verifier had -4.4 to -4.9 kHz "
+  "on the coil of the first issue) and +49 to +71 kHz with the branch open; the +-5 kHz stay the tolerance of the card in the transmit state (REV 1)", "RFC-019 RFC-006 ELE-002", "rf_tank_receive_offset_*", "T-V4 S04", "3.2, IF-03",
   set={"rf_tank_resonance_tolerance_Hz": 5000.0})
 r("VBS S6", "duty below 1 % is exceeded by the basis's own protocols", "duty up to 1.5 % (100 W), average 1.0 W at the coil; bring-up part up to 1.2 % passive", A, "c1: 1.32 % with damping at 100 W, 1.45 % passive with the bring-up amplifier",
   "ELE-003 SEQ-010", "rf_duty_model_fraction", "T-V6", "", set={"rf_duty_max_fraction": 0.015})
@@ -133,7 +136,7 @@ r("VBS S15", "L +-10 % against a trim of +-2 %", "cards cut to the measured L, o
 r("VBS S16", "the SNR figures use a more pessimistic noise law than the bandwidth requirement", "note it", A, "noted in the basis of REQ-RCV-006", "RCV-006")
 r("VBS S17", "45 to 51 kHz per mm and -3.4 % per 0.1 mm are rounded or one station only", "45 to 52; the four station values", A, "generated from c1", "PLT-007 PLT-003")
 r("VBS S18", "'SNR within +-4 % down to Q 47' belongs to the 6-along plate", "on this plate a coil of Q 50 gives +23 / +19 / +2 / -6 %", A, "as proposed", "RFC-005", "", "S04")
-r("VBS P REQ-RFC-019", "proposed requirement: receive resonance of the tank", "within +-5 kHz of the station frequency", A, "see VBS S5", "RFC-019")
+r("VBS P REQ-RFC-019", "proposed requirement: receive resonance of the tank", "within +-5 kHz of the station frequency", V, "see VBS S5 and REV 1: 11 kHz, because c1 puts the grounded state 5.0 to 5.7 kHz from the card", "RFC-019")
 r("VBS P REQ-SEQ-011", "proposed requirement: acquisition window", "as worded", A, "see VBS S4", "SEQ-011")
 r("VBS P REQ-SEQ-012", "proposed requirement: acceptance phantom", "disc 15 mm x 2 mm, or a larger phantom with the window share from the twin", A, "see VBS S3", "SEQ-012")
 r("VBS P REQ-ELE-007", "proposed requirement: source of the transmit path", "45 to 100 ohm during the pulse; stated impedance for 30 us after it", A, "see VBS S7", "ELE-007")
@@ -148,7 +151,7 @@ r("VBM C1", "nothing ties the orientation of one diamond plate to the other", "a
   set={"diamond_plate_mutual_angle_max_rad": 1.0 * DEG, "diamond_plate_miscut_max_rad": 3.0 * DEG})
 r("VBM C2", "13 + 1.2 K/W allowed, yet 320 K for rooms up to 31 C", "11.0 K/W in total, or keep 13 + 1.2 and state 320 K up to 27 C", V,
   "second alternative with 26.9 C: at 27.0 C the model leaves the diamond 0.04 K above the limit (c2: 26.96 C); 30.9 C at the design resistances and 25.0 C for the full-power limit",
-  "GMD-010 THM-002", "therm_air_above_room_K", "T-M5 S17", "3.4, R12", set={"therm_room_temperature_max_K": 300.05, "therm_room_temperature_design_max_K": 304.05, "therm_room_temperature_full_power_max_K": 298.15,
+  "GMD-010 THM-002 THM-006", "therm_air_above_room_K", "T-M5 S17", "3.4, R12", set={"therm_room_temperature_max_K": 300.05, "therm_room_temperature_design_max_K": 304.05, "therm_room_temperature_full_power_max_K": 298.15,
                                                                          "therm_air_above_room_K": 2.0})
 r("VBM C3", "Q0 of 20,000 and Q0 x eta of 1,800 cannot both be met", "Q0 x eta at least 1,650 with Q0 at least 20,000, or 21,800 with 1,800; design value 1,790 to 1,800", V,
   "first alternative with 1,640: with the exact filling factor of the same report (0.0824) the Q0 limit gives 1,648 (c2, limit pair), so 1,650 would repeat the contradiction; planning values 1,792 and 1,952",
@@ -248,7 +251,7 @@ r("PLAN 7", "a field 'limits' (key, kind, unit) in every requirement", "add it",
 
 # ---------------------------------------------------------------------------------------------- changes of the chief
 r("OWN 1", "every numeric limit gets a key (task of the re-issue; the first issue had 40 requirements without a key)", "a key with its SI unit in the name for every number of a value or tolerance column", A,
-  "requirement texts are printed from the keys; a key added for a number that the first issue already printed is checked against that text by c3. Ten numbers that the first issue wrote in words, in another unit or in its prose are typed here a second time. Six requirements print a number that the first issue wrote as a word or in another form (a count, the lapping sensitivity per micrometre, the tray rows, the probe frequency)", "EMI-003 RES-006 SHM-001 SHM-003 PMP-006 LAS-002", "* plate_offaxis_warp_at_10mm_m", "S22", "section 6",
+  "requirement texts are printed from the keys; a key added for a number that the first issue already printed is checked against that text by c3. Ten numbers that the first issue wrote in words, in another unit or in its prose are typed here a second time. Six requirements print a number that the first issue wrote as a word or in another form (a count, the lapping sensitivity per micrometre, the tray rows, the probe frequency). Seven more changed in wording alone when their text was printed from keys: the words are in another order or name what a number is", "EMI-003 RES-006 SHM-001 SHM-003 PMP-006 LAS-002 SYS-008 RES-008 RES-009 RES-012 SHM-004 SHM-007 LAS-003 TWN-004", "* plate_offaxis_warp_at_10mm_m", "S22", "section 6",
   set={"rf_pulse_q_periods_min_count": 3, "grad_turns_per_section_count": 8, "perf_sar_10g_limit_W_per_kg": 10.0, "safe_face_trip_tolerance_K": 0.5, "diamond_plate_thickness_tolerance_m": 1.0e-4,
        "res_can_surface_resistance_factor_max": 1.2, "ele_driver_board_layer_count": 2, "ele_front_end_board_layer_count": 4, "twn_benchmark_wang_qm": 12907,
        "plate_retention_safety_factor": 2.0})
@@ -258,3 +261,53 @@ r("OWN 3", "the SNR bandwidth of the receiver has to cover the widest slice", "6
   set={"rx_snr_bandwidth_min_Hz": 60000.0})
 r("OWN 4", "identity of the re-issue", "new basis identifier, the identifier it supersedes, status", A, "REQ-SYS-009", "SYS-009", "basis_id basis_supersedes basis_status", "", "title, 14",
   set={"basis_id": "DB-2026-12-29-R1", "basis_supersedes": "DB-2026-12-29", "basis_status": "design basis from literature and simulation, re-issued after its second verification; nothing built or measured"})
+r("OWN 5", "two requirements gained a clause that no report asked for", "every open-beam session is entered in the log (REQ-LAS-004); a pinned number that moves by more than its tolerance fails a test (REQ-TWN-008)", A,
+  "the service mode is the one state in which the enclosure is not Class 1, and the log is what shows how often it was used; the second clause says what 'pinned' means. Found by the review of the re-issue (REV 2): the first build of this register did not name them",
+  "LAS-004 TWN-008")
+
+# ---------------------------------------------------------------------------------------------- review of the built re-issue (REV)
+r("REV O1", "REQ-PLT-011 wrote its loads with fewer digits than their keys (2 x 109 N and 2 x 87 N against 109.2 and 87.22 N), so that twice the words was below twice the model load", "write the loads in full; keys for the two retention values", A,
+  "the retention values are keys, the safety factor times the load without rounding (218.4 and 174.44 N); the sideways proof load was rounded down to 174.4 N and is 174.44 N; REQ-PLT-013 and -014 print their forces with every digit",
+  "PLT-011 PLT-013 PLT-014", "plate_cube_retention_min_N plate_chain_retention_min_N plate_proof_load_sideways_N plate_proof_load_out_of_plane_N", "S10 T-V20")
+r("REV O2", "the nominal air between the resonator module and the shim cubes had neither a key nor words any more", "a key for the 1.7 mm, named in REQ-RES-013", A,
+  "c2 computes it (tray radius less half a cube less half the module); c3 holds the same formula as a relation", "RES-013", "res_air_to_shim_cubes_nominal_m", "T-M2", "IF-07")
+r("REV O3", "a requirement that prints fewer digits than its limit key makes words and key disagree", "check it in c3 and correct what it finds", A,
+  "c3 prints every key that is a limit by its name (and the proof loads) with its own formatter and demands the digits of the key in the value, tolerance and parameter columns; found and corrected besides REQ-PLT-011: the two cassette "
+  "mass ranges of REQ-SYS-002, the gradient range of REQ-PLT-007, the forces of REQ-PLT-013, the proof loads of REQ-PLT-014 and the window of REQ-SEQ-011", "SYS-002 PLT-007 PLT-013 PLT-014 SEQ-011")
+r("REV 1", "REQ-RFC-019 limited the receive resonance to +-5 kHz and named grounding of the series capacitors as a way to meet it, while its own model put that state at -5.0 to -5.7 kHz",
+  "require the receive trim at every station, or widen the tolerance to a value the grounded state meets with margin and keep it in a key", V,
+  "second alternative, with a limit of its own for the receive state: 11 kHz holds the +-5 kHz of the card (REQ-RFC-006, transmit state) and the largest offset of 5.73 kHz (c1). A trim on every card would add a switched part to a tank that "
+  "carries 300 V for a gain that c1 puts at 0.3 to 0.6 % of SNR (noise law of the panel; the limit itself costs 1.7 to 2.1 %, and VBS gives 0.2 to 1.5 % at 10 kHz); c3 holds the relation offset plus card tolerance within the limit, and the limit below the open-branch offset",
+  "RFC-019 RFC-006", "rf_tank_receive_resonance_tolerance_Hz", "S04 T-V4", "3.2", set={"rf_tank_receive_resonance_tolerance_Hz": 11000.0})
+r("REV 2", "the revision history left out REQ-GMD-006 (numbers below 5e-13 in SI were rounded to zero) and every requirement whose wording changed without a number", "compare at every magnitude; list wording changes; a row for each", A,
+  "numbers are compared at nine significant digits at every magnitude and c3 compares them by its own method; section 14.1 lists a third class 'wording'; REQ-PLT-008 is named by VBB K24, REQ-THM-006 by VBM C2, the clauses the chief added by OWN 5, "
+  "and the requirements that only read differently by OWN 1", "GMD-006", "", "", "14.1")
+r("REV 3", "c3 passed with wrong content in places a reader relies on: cells of the generated tables, evidence values, limits that carry the same number, bounds of 50 % on values that moved a few per cent",
+  "own readers for the tables, a second typed table of the hand-typed limits, bounds near the real move, planted errors judged also after the record of typed numbers is renewed", A,
+  "see section 4: the count after the record is renewed is stated next to the count as edited, and what is still not caught is listed with its reason", "", "", "S22", "4")
+r("REV 4", "validation rows of c1 and c2 repeated a formula with other inputs or compared the coil model with its own calibration data", "call the production code; mark calibration rows; rows on the inputs of the re-issue; input hashes in c2", A,
+  "the formulas are functions that the tables and the validation both call; four rows are kept apart as 'calibration reproduced'; c2 has a row at the bath of the re-issue and records what it read", "", "", "S22", "8.4")
+r("REV 5", "merged with the integration branch the tree was not green: package copy of the YAML, records of S22 and S23, tolerance rules of S22, owners of S27 and S28", "bring them along", A,
+  "done on the merged branch: sync of the package copy, S22 with rules for the new rows, S22 and S23 run again, S27 and S28 entered with the owners the rebuild plan names")
+r("REV 6", "the test of contiguous ADR numbers failed in the worktree alone", "merge with the package that owns ADR-036", A, "passes on the merged branch")
+r("REV 7", "the table 'Who must follow' names the studies of the validation plan, not the studies whose code reads a key", "say so above the table, or scan the study code", V,
+  "first alternative: a column scanned from the study code would change the register whenever a study is merged, and this file must equal its generator; the text above the table tells every study to search its own code")
+r("REV 8", "five quantities were printed with two values because a key already rounded to four digits was rounded again", "round once, from the value of the check", A,
+  "a text that prints a key of c1 or c2 with fewer digits than the key holds is rounded from the value of the check; c3 prints every such number with its own reader and formatter", "SYS-002 SEQ-001 SEQ-005 SEQ-008 SEQ-011")
+r("REV 9", "tolerances of 0.015 were printed as 1e-02 next to an error of 1.3e-02", "two significant digits", A, "table 8.4 prints tolerances with two digits", "", "", "", "8.4")
+r("REV 10", "the dB/dt of REQ-SAF-010 belonged to a board with both coils in one plane", "compute it for the re-issued layers (75 / 85 T/s)", A,
+  "c1 computes the largest field on the skin plane for each coil on its own layer: 75.4 and 84.8 T/s, and reproduces the 71.2 and 85.9 T/s of VBB b06 for one plane at 6.4 mm; the margin to 80 % of the threshold stays wide",
+  "SAF-010", "safe_dbdt_model_T_per_s", "S26 T-V8")
+r("REV 11", "changed values were printed with five digits, the reason of one key named the wrong row, and a time was printed twice with two values", "print the digits of the YAML; name the right rows; one source for the time", A,
+  "section 14 and the table 'Who must follow' print values as the YAML holds them")
+r("REV 12", "design numbers typed in the chief scripts", "move them to inputs.py; one place for the basis identifier; coil temperature equal to its key or explained", V,
+  "moved to inputs.py; the coil temperature of the calculator stays 300.0 K and is explained there: the key rx_source_temperature_K (300.5 K) is the budget of REQ-RCV-001, and 0.5 K is 0.07 % of SNR; c3 holds the two within 1 K")
+r("REV 13", "unused names in the generator; the run time in the committed results", "delete them; run time to the console", V,
+  "unused names deleted; the run time stays in results.json, because the rules of the programme ask every simulation to record it, and the comparisons of c3 and S22 leave it out")
+r("REV 14", "two sentences of ADR-037 claimed more than the evidence supports", "state what was checked", A, "both sentences rewritten with the counts of section 4", "", "", "", "ADR-037")
+r("REV 15", "the protocol of the deepest station was cut to the hardware limit of average RF power exactly, and the excitation pulse was not counted", "count it and plan with a stated margin, for example the tolerance of the power trip", V,
+  "a protocol plans 99 % of the limit in force: the excitation pulse adds 1 / (2 x echo count), which 1 % holds for every train of 50 echoes or more, and c1 reports the average with it (0.994 W at the deepest station). "
+  "The tolerance of the power trip is not in the share: c1 computes a share of 95 % for information, which costs the passive protocols nothing (their optimum in the repetition time is flat) and puts the damping gain of build 2 at 20 mm "
+  "at 1.495, below the 1.5 of REQ-SEQ-010; that step changes a requirement and is left to the next issue",
+  "RFC-011", "rf_average_power_with_excitation_model_W", "T-V11 T-V14", "2.1, 8.1", set={"rf_average_power_protocol_max_fraction": 0.99})
+r("REV 16", "one commit subject has 73 characters", "leave it unless the branch is rewritten", D, "the branch is not rewritten; later subjects keep to 72")

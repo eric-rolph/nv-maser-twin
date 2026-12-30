@@ -39,7 +39,7 @@ Rule used to merge the panel's work: a claim refuted by a verifier is replaced b
 
 ### 2.1 Head and base unit (the imaging instrument)
 
-All figures: first build, cassette of 8 cubes along the field, one RF frequency per depth station, passive ring-down, 100 W peak and 1.0 W average RF power at the coil from a matched transmitter, pulses rounded by the tuned coil, preamplifier taken at 75 K, derated by 0.784 for residual interference (0.80) and front-end loss (0.98) (M, c1 with the imaging panel's calculator and its tank-shape model, coil losses and B1 as corrected by VBS S1, acquisition window of REQ-SEQ-011; the chain is confirmed like for like by VI and VBS, its absolute calibration is risk R1).
+All figures: first build, cassette of 8 cubes along the field, one RF frequency per depth station, passive ring-down, 100 W peak RF power at the coil from a matched transmitter and {{rf_average_power_protocol_max_fraction|%|.0f}} % of the 1.0 W limit of its average, pulses rounded by the tuned coil, preamplifier taken at 75 K, derated by 0.784 for residual interference (0.80) and front-end loss (0.98) (M, c1 with the imaging panel's calculator and its tank-shape model, coil losses and B1 as corrected by VBS S1, acquisition window of REQ-SEQ-011; the chain is confirmed like for like by VI and VBS, its absolute calibration is risk R1).
 
 {{TABLE_21}}
 
@@ -48,7 +48,7 @@ All figures: first build, cassette of 8 cubes along the field, one RF frequency 
 - Fat is always separable (decay about 99 ms, no diffusion loss). Fluid against muscle is separable at every station because gradient times echo spacing is {{seq_gradient_times_echo_spacing_model_T_s_per_m|mT s/m|.2f|range}} mT s/m, below the limit of {{seq_gradient_times_echo_spacing_max_T_s_per_m|mT s/m|.2f}}.
 - With coil damping (build 2) the SNR per root second before derating rises from {{perf_snr_per_root_second_model|1/rt(s)|snr}} to {{ev:damp_snr||snr}} and the fluid-to-muscle ratio to {{ev:damp_ratio||.1f|range}} (M, c1).
 - With the one verified RF amplifier (30 W) instead of 100 W the SNR is lower by {{ev:loss30|%|.0f}} % at the four stations (M, c1).
-- The deepest station runs at the 1.0 W hardware limit of the average RF power. In a session that may last longer than 60 min it runs at the long-session limit of {{rf_average_power_limit_long_session_W|W|.1f}} W and takes {{ev:t20_long[3]|s|g2}} s to SNR 20 ({{ev:t20_long[2]|s|g2}} s at 15 mm) (M, c1; VBB K7).
+- The deepest station is set by the 1.0 W hardware limit of the average RF power: it plans {{rf_average_power_protocol_max_fraction|%|.0f}} % of it, so that the excitation pulse is inside the limit; the tolerance of the power trip is not in that share (REQ-RFC-011). In a session that may last longer than 60 min it runs at the long-session limit of {{rf_average_power_limit_long_session_W|W|.1f}} W and takes {{ev:t20_long[3]|s|g2}} s to SNR 20 ({{ev:t20_long[2]|s|g2}} s at 15 mm) (M, c1; VBB K7).
 - The head must rest on the subject, in its contact frame: tissue may move at most 2 mm/s along depth during an echo train (M, VI v03).
 
 Claims that stand: depth profile to 15 mm in seconds per station and to 20 mm in minutes; layer thickness and type for fat, muscle and free fluid; a cross-section of 3 mm by one station by 15 mm in about 1 min to 11 mm and about 4 min to 15 mm (E); relaxation and diffusion-weighted contrast per depth station; burn depth within 5 mm is plausible (IMG 4.9).
@@ -114,7 +114,7 @@ Stack of the head from the skin to the magnet face (REQ-PLT-004; VBB K4):
 | RF shield | continuous copper foil behind the coil | 35 um or thicker, 4.5 mm behind the wire centre | VI-005 |
 | Electrostatic screen | slotted copper comb on flex between coil and cover, one ground point | slots 0.2 mm or narrower at a pitch of 2 mm or less; Q loss 5 % or less | SYS D2; VBB K15 |
 | Former | filled epoxy cast around the coil (alumina disc as the better option); the front is solid from cover to foil over the whole face | 44 mm x 5 mm, 2 W/m/K or more | SYS D3; VBB K3 |
-| Tuning and match | balanced match; first build: fixed non-magnetic capacitors on a plug-in card per depth station, cut to the measured coil and plate | {{rf_tank_c_parallel_F|nF|.2f|range}} nF across the coil and two series capacitors of {{rf_tank_c_series_each_balanced_F|pF|.0f|range}} pF each for the model coil; 600 V rating; resonance within +-5 kHz of the station frequency in the transmit and in the receive state | SYS D5; VBB K8; VBS S5; M c1 |
+| Tuning and match | balanced match; first build: fixed non-magnetic capacitors on a plug-in card per depth station, cut to the measured coil and plate | {{rf_tank_c_parallel_F|nF|.2f|range}} nF across the coil and two series capacitors of {{rf_tank_c_series_each_balanced_F|pF|.0f|range}} pF each for the model coil; 600 V rating; resonance within +-{{rf_tank_resonance_tolerance_Hz|kHz|.0f}} kHz of the station frequency in the transmit state and within +-{{rf_tank_receive_resonance_tolerance_Hz|kHz|.0f}} kHz in the receive state, series capacitors grounded | SYS D5; VBB K8; VBS S5; M c1 |
 | Transmit/receive switch | passive (crossed diodes), 0.15 dB or less ahead of the first transistor; it grounds the series capacitors during reception | - | RX 4.9; VBS S5 |
 | Ring-down | passive in build 1; damping to Q/4 in build 2 (preamplifier feedback damping tried first, a switched damper second) | dead time {{rf_dead_time_passive_s|us|.0f|range}} us passive; {{ev:damp_dead|us|.0f|range}} us damped (M c1) | VI V5; M c1 |
 | Transmit drive | rectangular drive pulses from a source of 45 to 100 ohm, so that the loaded Q is Q/2 or less; pulse never shorter than 3 Q / w0 of the measured Q | 180 degree pulse {{rf_pulse_180_s|us|.1f|range}} us; peak {{rf_peak_power_model_W|W|.0f|range}} W, {{rf_coil_peak_current_model_A|A|.0f|range}} A, {{rf_tank_voltage_model_V|V|.0f|range}} V on the tank; rounding by the coil costs {{ev:tank_loss|%|.0f|range}} % of SNR and is in every figure | M c1; IMG 4.5.3 |
@@ -266,7 +266,7 @@ Every number in a value or tolerance column is printed from a key of `design_bas
 | IF-04 | head and base unit (tether, 2.0 m) | transmit coax (100 W peak and 125 W at most from a source of 45 to 100 ohm, 2.19 to 2.94 MHz), receive coax (after the preamplifier, 50 ohm), reference coax, two gradient pairs (+-8 A, 20 V, 1.0 A r.m.s.), ten cores (damping control, T/R bias, two temperature sensors, identification, trip loop), +-5 V | one ground point in the head; braid over all; chokes no closer than 0.3 m to the head |
 | IF-05 | base unit and computer | MaRCoS over Ethernet | isolated to two means of patient protection |
 | IF-06 | base unit and maser module (research only) | port P1 at the Larmor frequency, console clock, trigger and blanking | no supply shared; the module stands where the head on its 2.0 m tether cannot come within 3.2 m: 5.2 m from the base unit, or behind a marked keep-out line |
-| IF-07 | resonator and magnet bore | free cylinder, axial access at both ends | {{res_free_cylinder_in_magnet_min_m|mm|.1f}} mm free diameter between the shim cubes; the insert with its stems, tilted by 4 degrees, sweeps {{res_insert_swept_diameter_model_m|mm|.1f}} mm; a 2.5 mm beam, one 1.2 mm cable and a heat stem of 16.4 mm at each end |
+| IF-07 | resonator and magnet bore | free cylinder, axial access at both ends | {{res_free_cylinder_in_magnet_min_m|mm|.1f}} mm free diameter between the shim cubes, {{res_air_to_shim_cubes_nominal_m|mm|.1f}} mm of air around the centred module; the insert with its stems, tilted by 4 degrees, sweeps {{res_insert_swept_diameter_model_m|mm|.1f}} mm and keeps {{res_insert_air_at_tilt_model_m|mm|.2f}} mm of air; a 2.5 mm beam, one 1.2 mm cable and a heat stem of 16.4 mm at each end |
 | IF-08 | diamond and sapphire rods | heat, light, clamping force | bond of 3 um or less over 6.0 mm2 per side; rod end faces at 35.26 degrees (mount C) or flat (mount A); one rod sliding and spring-loaded |
 | IF-09 | pump optics and resonator | two beams of 2.5 mm through 3.0 mm holes | polarisation perpendicular to B0 within 15 degrees; dichroic in each tube |
 | IF-10 | controller and coils | eight shim channels of +-0.25 A, one lock channel of +-0.6 A | interlock chain hard-wired and only reported |
@@ -279,7 +279,7 @@ Every number in a value or tolerance column is printed from a key of `design_bas
 
 ### 8.1 Operating points of the first head (M, c1)
 
-Plate 8 x 8 x 1, joints 0.05 mm, face 7.0 mm behind the skin, Br 1.45 T; 5-turn coil with its wire centre 1.33 mm behind the skin over a 35 um copper shield, losses, inductance and B1 calibrated on the eddy-current network of VBS s1; one frequency, passive ring-down, 100 W peak and 1.0 W average at the coil, 75 K preamplifier, diffusion factor 1.3 inside the SNR sum and 1.5 for the reported decay times, acquisition window of REQ-SEQ-011. The pulse length maximises the product of the calculator's SNR (rectangular pulses, white noise) and the tank-shape factor (pulses rounded by a power-matched tuned coil, preamplifier noise rising off resonance; model of IMG 4.5.3).
+Plate 8 x 8 x 1, joints 0.05 mm, face 7.0 mm behind the skin, Br 1.45 T; 5-turn coil with its wire centre 1.33 mm behind the skin over a 35 um copper shield, losses, inductance and B1 calibrated on the eddy-current network of VBS s1; one frequency, passive ring-down, 100 W peak at the coil and {{rf_average_power_protocol_max_fraction|%|.0f}} % of the 1.0 W limit of the average, 75 K preamplifier, diffusion factor 1.3 inside the SNR sum and 1.5 for the reported decay times, acquisition window of REQ-SEQ-011. The pulse length maximises the product of the calculator's SNR (rectangular pulses, white noise) and the tank-shape factor (pulses rounded by a power-matched tuned coil, preamplifier noise rising off resonance; model of IMG 4.5.3).
 
 {{TABLE_81}}
 
@@ -303,11 +303,15 @@ The band "divided by 5 to times 5" is the first-principles uncertainty the verif
 
 ### 8.4 Validation of the two checks
 
-Every check compares a number of the script with a closed form, a published value or the independent code of a verifier; the script exits with an error if one fails.
+Each of the {{N_C1_VALIDATION}} rows of c1 and the {{N_C2_VALIDATION}} rows of c2 compares a number of the script with a closed form, a published value or the independent number of a verifier; the script exits with an error if one fails. The small formulas of c1 (receive resonance, SAR per watt, body current, receiver noise, acquisition window, gradient r.m.s. current, switched field) are functions that the tables of section 8.1 and these rows both call. What the rows do not show: the SNR chain rests on the calculator of the imaging panel, which the signal verifier reproduced like for like within 3 %; the coil losses are those of the verifier's eddy-current network, carried in by calibration and not rebuilt here.
 
 c1 (head):
 
 {{C1_VALIDATION}}
+
+c1, calibration reproduced ({{N_C1_CALIBRATION}} rows that are no validation: the coil model returns the network it was calibrated on, and the last row has one formula on both sides):
+
+{{C1_CALIBRATION}}
 
 c2 (maser planning):
 

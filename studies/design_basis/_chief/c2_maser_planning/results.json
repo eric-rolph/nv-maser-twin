@@ -11,6 +11,7 @@
   "ACCEPTANCE_FRACTION_OF_TWIN": 0.9,
   "AIR_ABOVE_ROOM_K": 2.0,
   "BANK_ADDED_RESISTANCE_OHM": 0.01,
+  "BASIS_ID": "DB-2026-12-29-R1",
   "BOARD_BACK_M": 0.006565,
   "BOARD_THICKNESS_M": 0.0006,
   "C0_RANGE_TO_ACCEPT": [
@@ -27,6 +28,7 @@
   "CAPACITANCE_EFFECTIVE_SINGLE_ENDED_F": 1.68e-11,
   "CAPACITANCE_TOTAL_AT_1P20_MM_F": 3.19e-11,
   "CAPACITANCE_TOTAL_AT_1P33_MM_F": 2.95e-11,
+  "COIL_NOISE_TEMPERATURE_MODEL_K": 300.0,
   "COIL_RADIUS_INNER_M": 0.009000000000000001,
   "COIL_RADIUS_OUTER_M": 0.018000000000000002,
   "COIL_TO_FOIL_M": 0.0045000000000000005,
@@ -52,6 +54,7 @@
    0.02
   ],
   "DERATING": 0.784,
+  "DERATING_RECTANGULAR_PULSES": 0.7,
   "DIAMOND_ELLIPSE_AXES_M": [
    0.0025,
    0.003062
@@ -186,6 +189,7 @@
   "LASER_APERTURE_M": 0.007,
   "LASER_EXPOSURE_LIMIT_W_PER_M2": 10.0,
   "LATER_STAGES_K": 0.7,
+  "LOCK_CAPTURE_RANGE_T": 1.1e-05,
   "MAGNET_HALF_LENGTH_M": 0.03624,
   "MASER_BATH_K": 304.8,
   "MASER_FREQUENCY_HZ": 9800000000.0,
@@ -223,11 +227,15 @@
    ]
   ],
   "RF_AVERAGE_POWER_LONG_SESSION_W": 0.6,
+  "RF_AVERAGE_POWER_PLANNING_FRACTION": 0.99,
+  "RF_AVERAGE_POWER_PLANNING_FRACTION_WITH_TRIP_TOLERANCE": 0.95,
   "RF_AVERAGE_POWER_W": 1.0,
   "RF_BRING_UP_LOSS_TO_COIL_DB": 0.1,
   "RF_COIL_CURRENT_MAX_A": 50.0,
   "RF_PEAK_POWER_BRING_UP_W": 30.0,
   "RF_PEAK_POWER_W": 100.0,
+  "RF_TANK_RECEIVE_RESONANCE_TOLERANCE_HZ": 11000.0,
+  "RF_TANK_RESONANCE_TOLERANCE_HZ": 5000.0,
   "RF_TANK_VOLTAGE_RATING_V": 600.0,
   "RINGDOWN_TIME_CONSTANTS": 20,
   "ROOM_REFERENCE_K": 298.15,
@@ -311,6 +319,8 @@
   ],
   "TETHER_CARRIED_M": 0.4,
   "TETHER_MASS_PER_LENGTH_KG_PER_M": 0.375,
+  "TISSUE_CONDUCTIVITY_S_PER_M": 0.55,
+  "TISSUE_DENSITY_KG_PER_M3": 1050.0,
   "TRAIN_DIFFUSION_FACTOR_FLUID": 1.48,
   "TRAIN_DIFFUSION_FACTOR_MUSCLE": 1.56,
   "TRAIN_MIXING_WEIGHT": 0.15,
@@ -1824,6 +1834,21 @@
    "source": "closed limit (nvgm)"
   },
   {
+   "check": "Q0 x eta of the first issue at the bath of the heat model (the default of the planning table): noise at 20 dB, central and conservative pump map (K), against the second verification",
+   "model": [
+    74.00959526641506,
+    152.19480479949897
+   ],
+   "reference": [
+    74.0,
+    153.0
+   ],
+   "max_rel_error": 0.005262713728764967,
+   "tolerance": 0.01,
+   "passed": true,
+   "source": "VBM C13 (b2; printed to the kelvin)"
+  },
+  {
    "check": "inputs of the first issue, conservative rate set: bandwidth at 20 dB against field spread, exact line (kHz), against the second verification",
    "model": [
     78.2157683338051,
@@ -2042,5 +2067,14 @@
   }
  ],
  "V_all_passed": true,
- "runtime_s": 0.6887955665588379
+ "input_files": {
+  "studies/design_basis/gain_medium/nvgm/__init__.py": "ce17b3eca320a0918de95db153020875a90c95b461c827c99a584c6a7ebe19c3",
+  "studies/design_basis/gain_medium/nvgm/constants.py": "a1e0fa260dc711b9addee5ac5a36c05e284e680767e3235e87f64a54f673ecc5",
+  "studies/design_basis/gain_medium/nvgm/levels.py": "02f100c6de2729d0c1a24db45defc7d1487c9dc37238d9475ceb23398db7b4a7",
+  "studies/design_basis/gain_medium/nvgm/linewidth.py": "66b69e318f4f793ab706882630476369e6849865fc0f670daed6f2cea8d42909",
+  "studies/design_basis/gain_medium/nvgm/maser.py": "8c32d1d33dfd8033fee4b0858f36fe42ae2f495ea50f727099bfaf96446c2e72",
+  "studies/design_basis/gain_medium/nvgm/pump.py": "e4d108298191ae8b785245860373372bdf01867837a76ad895fe2f415166dd26",
+  "studies/design_basis/_chief/first_issue/c2_results.json": "bfb36cbb62f5eb3eb5bf6c9da9c6b43408e634487a012bff74edaeb5bc1a1083"
+ },
+ "runtime_s": 0.8142454624176025
 }

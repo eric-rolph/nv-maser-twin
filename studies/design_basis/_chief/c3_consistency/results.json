@@ -1,18 +1,44 @@
 {
  "script": "studies/design_basis/_chief/c3_consistency/run.py",
  "basis_id": "DB-2026-12-29-R1",
- "parameters": 556,
+ "parameters": 563,
  "requirements": 185,
  "validation_items": 68,
  "simulations": 28,
  "bench_tests": 40,
  "values_by_source": {
-  "c1": 77,
-  "c2": 19,
-  "inp": 78,
-  "rule": 14,
-  "typed": 368
+  "c1": 80,
+  "c2": 20,
+  "inp": 82,
+  "rule": 16,
+  "typed": 365
  },
+ "validation_rows_c1": 49,
+ "validation_rows_c2": 24,
+ "evidence_values_computed_in_the_source_and_not_recomputed_here": [
+  "alt_snr_change",
+  "bw_margin",
+  "duty_30_damped_max",
+  "duty_30_max",
+  "duty_damped_max",
+  "enface",
+  "front_mass",
+  "loss30",
+  "loss60",
+  "mass_margin",
+  "p_at_600V_min",
+  "pull_holster_hi",
+  "rx_loss_grounded",
+  "rx_loss_tolerance",
+  "rx_margin",
+  "snr6_loss",
+  "snr7_loss",
+  "stem_copper",
+  "stem_extra",
+  "t20_rise",
+  "tank_loss",
+  "vs_panel"
+ ],
  "requirements_with_a_numeric_limit": 170,
  "requirements_without_a_number": 15,
  "numbers_marked_as_names": {
@@ -96,13 +122,13 @@
   ]
  },
  "limit_kinds": {
-  "design value": 245,
+  "design value": 246,
   "goal": 4,
-  "lower limit": 71,
-  "model value": 67,
+  "lower limit": 73,
+  "model value": 69,
   "range": 20,
-  "tolerance": 37,
-  "upper limit": 112
+  "tolerance": 38,
+  "upper limit": 113
  },
  "limits_by_key": {
   "sys_head_mass_max_kg": "upper limit",
@@ -141,6 +167,8 @@
   "plate_cube_sorted_direction_tolerance_rad": "tolerance",
   "plate_cube_sorted_size_tolerance_m": "tolerance",
   "plate_stray_0p5mT_distance_max_m": "upper limit",
+  "plate_cube_retention_min_N": "lower limit",
+  "plate_chain_retention_min_N": "lower limit",
   "coil_inductance_tolerance_fraction": "tolerance",
   "coil_wire_centre_to_skin_max_m": "upper limit",
   "rf_shield_copper_thickness_min_m": "lower limit",
@@ -148,6 +176,7 @@
   "coil_b1_perp_per_ampere_min_T_per_A": "lower limit",
   "coil_q_min": "lower limit",
   "rf_tank_resonance_tolerance_Hz": "tolerance",
+  "rf_tank_receive_resonance_tolerance_Hz": "tolerance",
   "rf_tank_voltage_rating_min_V": "lower limit",
   "rf_peak_power_min_W": "lower limit",
   "rf_peak_power_max_W": "upper limit",
@@ -156,6 +185,7 @@
   "rf_duty_max_fraction": "upper limit",
   "rf_coil_peak_current_max_A": "upper limit",
   "rf_pulse_q_periods_min_count": "lower limit",
+  "rf_average_power_protocol_max_fraction": "upper limit",
   "rf_average_power_limit_W": "upper limit",
   "rf_average_power_limit_long_session_W": "upper limit",
   "rf_ringdown_residual_max_ratio": "upper limit",
@@ -352,16 +382,38 @@
  },
  "second_entry_of_every_value": {
   "same as the first issue": 228,
-  "register row with the value": 100,
+  "register row with the value": 102,
   "register row with a bound": 51,
-  "number of the first-issue text": 124,
-  "new value of a check, named by a row": 53
+  "number of the first-issue text": 123,
+  "new value of a check, named by a row": 59
  },
  "keys_changed": 74,
- "keys_new": 254,
- "requirements_changed": 99,
+ "keys_new": 261,
+ "requirements_changed_in_wording_alone": [
+  "REQ-ELE-006",
+  "REQ-EMI-002",
+  "REQ-GRD-004",
+  "REQ-LAS-003",
+  "REQ-LAS-004",
+  "REQ-MSR-001",
+  "REQ-MSR-004",
+  "REQ-PLT-008",
+  "REQ-PLT-010",
+  "REQ-RES-008",
+  "REQ-RES-009",
+  "REQ-RES-012",
+  "REQ-SAF-002",
+  "REQ-SHM-004",
+  "REQ-SHM-007",
+  "REQ-SYS-008",
+  "REQ-SYS-009",
+  "REQ-THM-006",
+  "REQ-TWN-004",
+  "REQ-TWN-008"
+ ],
+ "requirements_changed": 120,
  "requirements_new": 18,
- "depth_lists": 57,
+ "depth_lists": 59,
  "requirements_without_a_simulation": [
   "REQ-SYS-010",
   "REQ-RCV-008",
@@ -388,21 +440,21 @@
   "REQ-TWN-008"
  ],
  "typed_numbers_recorded": {
-  "DESIGN_BASIS.template.md": 1323,
+  "DESIGN_BASIS.template.md": 1325,
   "ADR-035.template.md": 164,
   "ADR-037.template.md": 53,
-  "requirements": 853,
+  "requirements": 868,
   "validation": 108
  },
  "typed_numbers_that_state_a_key": {
-  "DESIGN_BASIS.template.md": 446,
+  "DESIGN_BASIS.template.md": 445,
   "ADR-035.template.md": 23,
   "ADR-037.template.md": 7
  },
  "register_rows": {
-  "adopted as proposed": 94,
-  "adopted with another value": 28,
-  "declined": 3
+  "adopted as proposed": 106,
+  "adopted with another value": 35,
+  "declined": 4
  },
  "planted_errors": {
   "planted": 42,
@@ -412,9 +464,9 @@
    "N10"
   ]
  },
- "checks_run": 161,
- "checks_passed": 161,
- "all_passed": true,
+ "checks_run": 174,
+ "checks_passed": 172,
+ "all_passed": false,
  "checks": [
   {
    "net": "0",
@@ -437,8 +489,8 @@
   {
    "net": "A",
    "check": "docs/design-basis/research/_reissue_register.md is what the generator writes, byte for byte",
-   "ok": true,
-   "detail": ""
+   "ok": false,
+   "detail": "line 367: committed ...'a rule equal the formula written here (14 keys); E: every value of a check that is new or differs fr' generator ...'a rule equal the formula written here (16 keys); E: every value of a check that is new or differs fr'"
   },
   {
    "net": "A",
@@ -449,8 +501,8 @@
   {
    "net": "A",
    "check": "docs/adr/ADR-037-design-basis-reissue.md is what the generator writes, byte for byte",
-   "ok": true,
-   "detail": ""
+   "ok": false,
+   "detail": "line 54: committed ...'he sources it catches 40 as edited, and 40 when the record of typed numbers (`prose_numbers.json`) i' generator ...'he sources it catches 40 as edited, and 36 when the record of typed numbers (`prose_numbers.json`) i'"
   },
   {
    "net": "A",
@@ -550,31 +602,31 @@
   },
   {
    "net": "B",
-   "check": "values taken from c1 equal its results at the stated rounding (77 keys)",
+   "check": "values taken from c1 equal its results at the stated rounding (80 keys)",
    "ok": true,
    "detail": ""
   },
   {
    "net": "B",
-   "check": "values taken from c2 equal its results at the stated rounding (19 keys)",
+   "check": "values taken from c2 equal its results at the stated rounding (20 keys)",
    "ok": true,
    "detail": ""
   },
   {
    "net": "B",
-   "check": "values taken from inputs.py equal the typed inputs (78 keys)",
+   "check": "values taken from inputs.py equal the typed inputs (82 keys)",
    "ok": true,
    "detail": ""
   },
   {
    "net": "B",
-   "check": "values computed by a rule equal the formula written here (14 keys)",
+   "check": "values computed by a rule equal the formula written here (16 keys)",
    "ok": true,
    "detail": ""
   },
   {
    "net": "B",
-   "check": "hand-typed values of the YAML equal the literal in basis_data.py (368 keys)",
+   "check": "hand-typed values of the YAML equal the literal in basis_data.py (365 keys)",
    "ok": true,
    "detail": ""
   },
@@ -592,7 +644,7 @@
   },
   {
    "net": "B",
-   "check": "the validation section of c1 passes (46 comparisons)",
+   "check": "the validation section of c1 passes (49 comparisons)",
    "ok": true,
    "detail": ""
   },
@@ -604,7 +656,25 @@
   },
   {
    "net": "B",
-   "check": "the validation section of c2 passes (23 comparisons)",
+   "check": "the validation section of c2 passes (24 comparisons)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "B",
+   "check": "the rows of c1 that reproduce its calibration data are kept apart from its validation and pass (4)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "B",
+   "check": "every error of c1 is at or below its tolerance also as table 8.4 prints the two",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "B",
+   "check": "every error of c2 is at or below its tolerance also as table 8.4 prints the two",
    "ok": true,
    "detail": ""
   },
@@ -622,7 +692,25 @@
   },
   {
    "net": "B",
-   "check": "evidence values quoted in the texts equal the results (78 values)",
+   "check": "the files c2 read are the ones in the tree (hash)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "B",
+   "check": "evidence values quoted in the texts equal the results (80 values)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "C",
+   "check": "every requirement and validation text of the YAML equals the text printed here from its source with own reader, unit factors and formatter; a value of a check is rounded once",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "C",
+   "check": "a limit is written in full: a key that is a limit by its name, or a proof load, is printed in the value, tolerance and parameter columns with every digit the key holds",
    "ok": true,
    "detail": ""
   },
@@ -760,7 +848,7 @@
   },
   {
    "net": "E",
-   "check": "every requirement that is new (18) or changed in a number, its unit or its tests (99) is named by a register row",
+   "check": "every requirement that is new (18) or changed in a number, its unit, its tests or its wording (120) is named by a register row",
    "ok": true,
    "detail": ""
   },
@@ -779,6 +867,12 @@
   {
    "net": "E",
    "check": "the revision history lists exactly the new and changed requirements",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "E",
+   "check": "the revision history says of every requirement what changed (value, tolerance, unit, verified by, wording), as this check finds it by its own comparison",
    "ok": true,
    "detail": ""
   },
@@ -916,6 +1010,18 @@
   },
   {
    "net": "G",
+   "check": "receive state: the two offsets differ as the resonances of the coil with the capacitor across it alone and with both capacitors; open is above, grounded below the station",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "receive state: the limit holds the tolerance of the card and the largest offset with the series capacitors grounded, and the open branch is outside it",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
    "check": "each capacitor of the balanced feed is twice the single-ended one",
    "ok": true,
    "detail": ""
@@ -941,6 +1047,30 @@
   {
    "net": "G",
    "check": "average RF power is peak power times duty",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "average RF power: a protocol plans no more than its share of the hardware limit; with the excitation pulse it is higher by half a pulse in the echo count and still inside the limit",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "acquisition window: the latest opening after the midpoint is half the window of the calculator plus one ring time 2 Q / w0",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "SAR per watt goes with frequency squared over coil resistance from station to station",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "net": "G",
+   "check": "the coil temperature of the calculator is within 1 K of the source temperature of the receiver budget",
    "ok": true,
    "detail": ""
   },
@@ -1090,7 +1220,7 @@
   },
   {
    "net": "G",
-   "check": "proof loads are above the forces they prove",
+   "check": "retention and proof loads are not below the safety factor times the model load, to the last digit",
    "ok": true,
    "detail": ""
   },
@@ -1306,7 +1436,7 @@
   },
   {
    "net": "J",
-   "check": "the register has a row for every correction, proposed requirement and uncertain verdict of the four reports, the plan requests and the chief's changes (125)",
+   "check": "the register has a row for every correction, proposed requirement and uncertain verdict of the four reports, the plan requests, the chief's changes and the issues of the review (145)",
    "ok": true,
    "detail": ""
   },
@@ -1342,7 +1472,7 @@
   },
   {
    "net": "J",
-   "check": "the table 'Who must follow' has a row for every changed or new key (328)",
+   "check": "the table 'Who must follow' has a row for every changed or new key (335)",
    "ok": true,
    "detail": ""
   },

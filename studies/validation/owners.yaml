@@ -33,5 +33,7 @@ items:
   S24: {owner: hw-foundation, repository: hardware}
   S25: {owner: vp-env, port: twin-plate}
   S26: {owner: vp-plate, port: twin-plate}
+  S27: {owner: twin-asbuilt}
+  S28: {owner: twin-commission}
   # Every bench test (T-V.., T-M..): the procedure is written in the hardware repository.
   default-bench: {owner: hw-procedures, repository: hardware}

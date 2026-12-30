@@ -14,6 +14,8 @@ import math
 mm, um = 1e-3, 1e-6
 DEG = math.pi / 180.0
 
+BASIS_ID = "DB-2026-12-29-R1"         # the issue these inputs belong to; c1, c2 and basis_data.py read it here
+
 # --------------------------------------------------------------------------------------------- head: plate
 CUBE_EDGE_M = 12.7 * mm                # half-inch N52 cube
 CUBE_MASS_KG = 15.37e-3                # vendor value quoted in the system memo (L there)
@@ -86,9 +88,26 @@ RF_PEAK_POWER_BRING_UP_W = 30.0        # the one verified amplifier (L via SYS)
 RF_BRING_UP_LOSS_TO_COIL_DB = 0.1
 RF_AVERAGE_POWER_W = 1.0               # hardware limit
 RF_AVERAGE_POWER_LONG_SESSION_W = 0.6  # sessions that may exceed 60 min (VBB K7)
+# Share of the power limit in force that a protocol plans.  The energy of the calculator counts the refocusing
+# pulses; the excitation pulse adds half a pulse, 1 / (2 x echo count), which 1 % covers for every train of 50
+# echoes or more (the trains here have 85 to 159).  The tolerance of the power trip is not in this share: a
+# run at 0.95 for the review of the re-issue (REV 15) costs the passive protocols nothing and lowers the
+# damping gain of build 2 at 20 mm from 1.51 to 1.495, below its limit, so that step is a change request.
+RF_AVERAGE_POWER_PLANNING_FRACTION = 0.99
+RF_AVERAGE_POWER_PLANNING_FRACTION_WITH_TRIP_TOLERANCE = 0.95    # E: the alternative that c1 computes for information
 PREAMP_NOISE_BUDGET_K = 75.0           # used in every SNR figure (conservative)
 DIFFUSION_FACTOR_SNR = 1.3             # multiplier on the direct-echo diffusion rate inside the SNR sum (IMG)
 DERATING = 0.80 * 0.98                 # interference left at 1.25 x thermal; 0.15 dB ahead of the first transistor
+DERATING_RECTANGULAR_PULSES = 0.7      # imaging memo 4.5.5: 0.88 (rounded pulses) x 0.80 x 0.98; rows of rectangular pulses only
+# temperature of coil and front-end losses in the calculator of the imaging panel and in the tank-shape model (E, IMG).
+# The requirement REQ-RCV-002 budgets the source at 300.5 K (rx_source_temperature_K); the difference is 0.07 % of SNR.
+COIL_NOISE_TEMPERATURE_MODEL_K = 300.0
+TISSUE_CONDUCTIVITY_S_PER_M = 0.55     # muscle-like half space of the calculator and of the SAR estimate (IMG, VBB b05)
+TISSUE_DENSITY_KG_PER_M3 = 1050.0      # (VBB b05)
+# resonance of each capacitor card against its station frequency (VBS S5): the card is cut in the transmit state;
+# during reception the T/R switch grounds the series capacitors, which moves the resonance down by the model offset
+RF_TANK_RESONANCE_TOLERANCE_HZ = 5.0e3
+RF_TANK_RECEIVE_RESONANCE_TOLERANCE_HZ = 11.0e3
 RINGDOWN_TIME_CONSTANTS = 20
 DEAD_TIME_FIXED_S = 10e-6
 # decay of the echo train as reported (not used inside the SNR sum): diffusion factor over the train and
@@ -162,6 +181,7 @@ MASER_FREQUENCY_HZ = 9.800e9
 NV_ZERO_FIELD_SPLITTING_HZ = 2.870e9
 NV_GAMMA_HZ_PER_T = 2.8025e10
 NV_DD_DT_HZ_PER_K = -7.42e4
+LOCK_CAPTURE_RANGE_T = 1.1e-5           # REQ-LCK-004 (lock_capture_range_T)
 DIAMOND_TEMPERATURE_K = 320.0
 DIAMOND_NV_MINUS_PPM = 2.3
 DIAMOND_T2STAR_US = 0.5

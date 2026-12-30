@@ -89,12 +89,17 @@ FIRST_DOC = {"c1": _json("first_issue", "c1_results.json"), "c2": _json("first_i
 
 
 def lookup(name):
+    """(value, SI unit, hand-typed?, unrounded value or None) of a placeholder name.
+
+    A key taken from c1 or c2 is stored at a stated number of digits.  Where a text prints it with fewer, the
+    number is rounded once, from the value of the check (the fourth entry), not a second time from the key.
+    """
     if name.startswith("ev:"):
         v = bd.EVIDENCE[name[3:]]
-        return v.value, S.si_unit_of(v), False
+        return v.value, S.si_unit_of(v), False, None
     if name not in P:
         raise KeyError(f"no parameter {name!r}")
-    return P[name], U.key_unit(name), name not in VAL
+    return P[name], U.key_unit(name), name not in VAL, S.unrounded(VAL[name]) if name in VAL else None
 
 
 def text(s, where=""):
@@ -185,7 +190,8 @@ def render_yaml():
     a("#     goal; any other key, and _design, a design value.  Four names of the first issue use _max for the largest value of the model")
     a("#     (plate_field_on_skin_plane_max_T, plate_cube_force_max_N, plate_chain_side_force_max_N,")
     a("#     plate_chain_insertion_push_max_N); shim_alignment_range_rad holds two axes, lock_coil_range_T and")
-    a("#     lock_capture_range_T a symmetric span.  The kind of every limit is listed in")
+    a("#     lock_capture_range_T a symmetric span; plate_proof_load_sideways_N and plate_proof_load_out_of_plane_N are")
+    a("#     lower limits.  A requirement prints a limit with every digit of its key.  The kind of every limit is listed in")
     a("#     studies/design_basis/_chief/c3_consistency/results.json.")
     a("#   * Lists of four values follow the depth stations plate_depth_m (5, 10, 15, 20 mm from the skin).")
     a("#   * Comments name the requirement (REQ-...) and the evidence: (L) literature opened, (M) model and")
@@ -283,7 +289,6 @@ def _line(label, cells):
 
 IMG47_T20_AGILE_S = (0.32, 1.75, 9.3, 47.0)          # imaging memo 4.7: time to SNR 20 of the protocol behind its cross-section times
 IMG47_CROSS_3MM_S = (2.5, 13.5, 72.0, 366.0)         # imaging memo 4.7: cross-section, 3 mm lateral, per depth bin
-IMG47_EN_FACE_S = (314.0, None, 9070.0, None)        # imaging memo 4.7: en-face image with 2 mm voxels (VBD X12)
 
 
 def scaled_from_img47(times, which):
@@ -321,7 +326,7 @@ def table_81():
     out = ["| depth | 5 mm | 10 mm | 15 mm | 20 mm |", "|---|---|---|---|---|",
            _line("B0 on the axis (mT)", g("b0_mT", 2)),
            _line("Larmor frequency (MHz)", g("f0_MHz", 3)),
-           _line("gradient (T/m); kHz per mm of depth", two(g("grad_T_per_m", 3), [_f(r["grad_T_per_m"] * 42.577478, 1) for r in rows])),
+           _line("gradient (T/m); kHz per mm of depth", two(g("grad_T_per_m", 3), [_f(r["grad_T_per_m"] * P["const_proton_gamma_Hz_per_T"] / 1e6, 1) for r in rows])),
            _line("B1 perpendicular to B0 (uT/A)", g("b1p_uT_per_A", 1)),
            _line("coil resistance (mohm); Q; coil bandwidth (kHz)", three(g("R_total_mohm", 1), g("Q", 1), g("coil_bandwidth_kHz", 1))),
            _line("capacitor across the coil (nF); in series, single-ended equivalent (pF); each of the two of the balanced feed (pF)",
@@ -407,11 +412,11 @@ def stack_table():
     return "\n".join(out)
 
 
-def validation_table(which):
+def validation_table(which, rows="V_validation"):
     """The validation section of a check: what was compared with what, and how closely."""
     out = ["| check | largest relative error | tolerance | reference |", "|---|---|---|---|"]
-    for v in S.doc(which)["V_validation"]:
-        out.append(f"| {cell(v['check'])} | {v['max_rel_error']:.1e} | {v['tolerance']:.0e} | {cell(v['source'])} |")
+    for v in S.doc(which).get(rows, []):
+        out.append(f"| {cell(v['check'])} | {v['max_rel_error']:.1e} | {v['tolerance']:.1e} | {cell(v['source'])} |")
     return "\n".join(out)
 
 
@@ -461,29 +466,43 @@ def requirement_changes(reqs):
             diff.append("unit")
         if sorted(old["verified_by"]) != sorted(r["verified_by"]):
             diff.append("verified by")
+        if any(c not in diff and _words(old[c]) != _words(r[c]) for c in ("parameter", "value", "tolerance")):
+            diff.append("wording")
         if diff:
             out[r["id"]] = diff
     return out
 
 
 def _numbers(s, unit):
-    """The numbers of a text as a sorted list of distinct rounded SI values (wording and repetition do not count)."""
-    return sorted({round(n["si"], 12) if abs(n["si"]) < 1 else float(f"{n['si']:.9g}") for n in U.numbers_in(s, unit)})
+    """The numbers of a text as a sorted list of distinct SI values at nine significant digits (wording and repetition do not count)."""
+    return sorted({float(f"{n['si']:.9g}") for n in U.numbers_in(s, unit)})
 
 
-def show(v, n=5):
+_NUMBER_FORM = re.compile(r"(?<![A-Za-z0-9_.])\d[\d,]*(?:\.\d+)?(?:e[+-]?\d+)?(?![A-Za-z0-9_])")
+
+
+def _words(s):
+    """A text with every number in one form, so that 2e-8 and 2e-08, or 28 and 28.0, are the same wording."""
+    return " ".join(_NUMBER_FORM.sub(lambda m: f"{float(m.group(0).replace(',', '')):.9g}", s).split())
+
+
+def show(v):
+    """A value as the YAML holds it (nine significant digits at most), texts without quotes."""
     if isinstance(v, list):
-        return "[" + ", ".join(show(x, n) for x in v) + "]"
+        return "[" + ", ".join(show(x) for x in v) + "]"
     if isinstance(v, bool) or isinstance(v, str) or isinstance(v, int):
         return str(v)
-    return f"{v:.{n}g}"
+    return fnum(v)
 
 
 def revision_history(reqs):
     changed, new = key_changes()
     rc = requirement_changes(reqs)
-    L = ["### 14.1 Requirements that are new or whose numbers or tests changed", "",
-         f"{sum(1 for v in rc.values() if v == ['new'])} new requirements and {sum(1 for v in rc.values() if v != ['new'])} changed ones. A requirement whose wording alone changed (its text is now printed from the keys) is not listed. "
+    n_word = sum(1 for v in rc.values() if v == ["wording"])
+    L = ["### 14.1 Requirements that are new or that changed", "",
+         f"{sum(1 for v in rc.values() if v == ['new'])} new requirements and {sum(1 for v in rc.values() if v != ['new'])} changed ones: {sum(1 for v in rc.values() if v != ['new']) - n_word} in a number, "
+         f"a unit or their tests, and {n_word} in their wording alone. 'value' and 'tolerance' mean that the numbers of that column changed; 'wording' means that the words of the parameter, value or tolerance column changed "
+         "where its numbers did not (a number written in another form, 2e-8 for 2e-08, is no change). A requirement of the first issue that is not listed reads as it did, apart from its basis column. "
          "'Why' names the rows of the register `research/_reissue_register.md`.", "",
          "| id | what changed | why |", "|---|---|---|"]
     for r in reqs:
@@ -625,11 +644,12 @@ def register(reqs):
     changed, new = key_changes()
     rc = requirement_changes(reqs)
     reports = [("VBB", "Safety report (`_verify_basis_safety.md`)"), ("VBS", "Signal report (`_verify_basis_signal.md`)"), ("VBM", "Maser report (`_verify_basis_maser.md`)"),
-               ("VBD", "Document report (`_verify_basis_document.md`)"), ("PLAN", "Requests of the rebuild plan"), ("OWN", "Changes of the chief engineer")]
+               ("VBD", "Document report (`_verify_basis_document.md`)"), ("PLAN", "Requests of the rebuild plan"), ("OWN", "Changes of the chief engineer"),
+               ("REV", "Review of the built re-issue (REV 1 to 16) and its adoption by the hardware repository (REV O1 to O3)")]
     L = [f"# Register of the re-issue {P['basis_id']} of the design basis", "",
          f"Date {P['basis_date']}. This file is generated by `studies/design_basis/_chief/build_basis.py` from `reissue_data.py`; edit there. Nothing in either repository has been built or measured.", "",
          f"The first issue of the design basis ({P['basis_supersedes']}, ADR-035) was checked by four verifiers. This register holds one row for every correction, every proposed requirement and every 'uncertain' verdict of their reports, "
-         "for the requests of the rebuild plan and for the changes the chief engineer made on his own account: what it concerns, what was proposed, the disposition, the reason and where it lands. "
+         "for the requests of the rebuild plan, for the changes the chief engineer made on his own account, and for the issues that the review of the built re-issue and its adoption by the hardware repository raised: what it concerns, what was proposed, the disposition, the reason and where it lands. "
          "Rule: a claim refuted by a verifier is replaced by the verifier's value; a row is declined or given another value only with a computation in the chief checks `c1` or `c2`, or where two verifiers differ, and the reason says which. "
          "Where a verifier offers alternatives the reason names the one taken; the choice keeps the decisions DB-01 to DB-29 and does not rely on software for the safety of a person.", "",
          "## 1 Summary", ""]
@@ -648,14 +668,16 @@ def register(reqs):
     L += ["", f"**Headline numbers of sections 2.1 and 8.3 that moved by more than 5 %** ({len(moved)}; the full comparison is section 2):", ""]
     L += [f"- section {s}, {lab}: {o} -> {n} (largest change {100 * rel:.0f} %)" for s, lab, o, n, rel in moved]
     L += ["", "The times to SNR 20 at the two deep stations rise because the coil is lossier than the first issue assumed (VBS S1) and the pulses there are set by the power limit; the shallow stations gain slightly, because a lower Q shortens pulse and dead time. "
-          "The slices follow the pulses: thicker where the pulse is shorter, thinner where it is longer, and gradient times echo spacing falls with the shorter dead time. The train decay times use the factors of an explicit echo train (VBS S9). The lines with damping and with the 30 W amplifier lose at the deep stations for the same reason as the times to SNR 20, and the depth profile is the sum of those times. The maser bandwidths rise because the model now uses the line the chain itself uses (VBM C6). The cassette masses rise because they are now those in the same frame (VBB K2). No decision DB-01 to DB-29 changes.", "",
+          "The slices follow the pulses: thicker where the pulse is shorter, thinner where it is longer, and gradient times echo spacing falls with the shorter dead time. The train decay times use the factors of an explicit echo train (VBS S9). The lines with damping and with the 30 W amplifier lose at the deep stations for the same reason as the times to SNR 20, and the depth profile is the sum of those times. A protocol now plans 99 % of the average-power limit, so that its excitation pulse is inside the limit (REV 15); that moves the numbers of the deepest station by less than 1 %. The maser bandwidths rise because the model now uses the line the chain itself uses (VBM C6). The cassette masses rise because they are now those in the same frame (VBB K2). No decision DB-01 to DB-29 changes.", "",
           f"Size of the basis: {len(FIRST_P)} parameters, {len(FIRST['requirements'])} requirements and {len(FIRST['validation'])} validation items in the first issue; {len(P)}, {len(reqs)} and {len(bd.VALS)} in the re-issue. "
           f"{len(changed)} parameter values changed, {len(new)} keys are new, {sum(1 for v in rc.values() if v == ['new'])} requirements are new and {sum(1 for v in rc.values() if v != ['new'])} changed in a number or in their tests; "
           "no key and no requirement identifier was renamed or removed, and no requirement was withdrawn. The exact lists are section 14 of `DESIGN_BASIS.md`.", "",
           "Safety limits: none is relaxed. Tightened or added: gradient r.m.s. current, stuck transmitter, head power, long-session RF power, peak RF power bound, housing walls, cover joint, drop, sealing, place of use, tether pull, proof of the bond, "
           "pull of the capped head, laser leak. The limits that were lowered are performance limits (acceptance SNR tied to the twin with a stated allowance, Q0 x eta made consistent with Q0) or ranges that were widened so that hardware can meet them "
           "(tether mass per length, cradle range, external Q range).", "",
-          "Basis change requests of merged studies: none. No validation study is merged in the base of this package (`studies/validation/` holds no record), so there was no such request to decide.", "",
+          "Basis change requests of merged studies: not decided in this issue. When the re-issue was built no validation study was merged. The studies merged since (S01, S03, S04, S05, S10, S11, S26) ran on the first issue; their "
+          "waivers carry 21 requests. This issue already holds what several of them ask for (closed-form forces, walls of 5.3 and 2.9 mm, minima of B1 and of the gradient efficiencies set below the model value, cards cut to the measured coil); "
+          "none of them has a row here, and each is to be decided when its study has run on this issue.", "",
           "## 2 First issue against re-issue", "",
           "Headline numbers of sections 2.1, 8.1, 8.2 and 8.3 from the results of `c1` and `c2` (first issue: `studies/design_basis/_chief/first_issue/`), and the limits that moved most. Values at 5 / 10 / 15 / 20 mm where four are given.", "",
           "| section | number | first issue | re-issue | largest change |", "|---|---|---|---|---|"]
@@ -685,8 +707,10 @@ def register(reqs):
         L.append("Not run yet: `studies/design_basis/_chief/c3_consistency/plant.py` writes `planted.json`.")
     L += ["", "## 5 Who must follow", "",
           "For every changed or new key: the requirements that print it, the validation studies S01 to S26 that those requirements name, the study package and the package of the rebuild plan (revision 2, sections 3.3 and 3.5) that own each study, "
-          "and the hardware and procedure packages of the requirement group. A study that ran on the first issue is stale where one of its keys is listed as changed. The study packages running on the first issue while this was written: "
-          "vp-rfchain (S04, S11), vp-plate (S01, S10, S26), vp-coil (S03, S05).", "",
+          "and the hardware and procedure packages of the requirement group. The column of studies follows the validation plan: it names the studies that verify a requirement which prints the key, not every study whose code reads the key. "
+          "A study may read a key that this table does not give to it (the coil resistance, the pulse lengths and the stack depths are read by most studies of the head), so the owner of every study searches its own code for the keys of this table; "
+          "the record of a study is stale in any case once the basis file changes, and `python -m nv_maser.results check` says so. Values are printed as the YAML holds them. Studies merged on the first issue: S01, S03, S04, S05, S10, S11, S26. "
+          "After the re-issue is merged the package copy of the YAML is synchronised (`python -m nv_maser.basis sync`), S22 and S23 are run again, and the hardware repository vendors the file again.", "",
           "| key | status | first issue | re-issue | requirements | studies | study packages | packages of the plan |", "|---|---|---|---|---|---|---|---|"]
     by_key = {}
     for r in reqs:
@@ -717,7 +741,11 @@ def blocks(reqs, vals):
     return {
         "{{REQUIREMENTS}}": req_tables(reqs), "{{VALIDATION_SIM}}": val_table(reqs, vals, False), "{{VALIDATION_TEST}}": val_table(reqs, vals, True),
         "{{TABLE_21}}": table_21(), "{{TABLE_81}}": table_81(), "{{TABLE_82}}": table_82(), "{{TABLE_83}}": table_83(), "{{STACK_TABLE}}": stack_table(), "{{MASS_LIST}}": mass_list(),
-        "{{REVISION_HISTORY}}": revision_history(reqs), "{{C1_VALIDATION}}": validation_table("c1"), "{{C2_VALIDATION}}": validation_table("c2"),
+        "{{REVISION_HISTORY}}": revision_history(reqs), "{{C1_VALIDATION}}": validation_table("c1"), "{{C2_VALIDATION}}": validation_table("c2"), "{{C1_CALIBRATION}}": validation_table("c1", "V_calibration_reproduced"),
+        "{{N_C1_VALIDATION}}": str(len(S.doc("c1")["V_validation"])), "{{N_C2_VALIDATION}}": str(len(S.doc("c2")["V_validation"])),
+        "{{N_C1_CALIBRATION}}": str(len(S.doc("c1").get("V_calibration_reproduced", []))),
+        "{{N_REQ_NUMBERS}}": str(sum(1 for v in rc.values() if v != ["new"] and v != ["wording"])), "{{N_REQ_WORDING}}": str(sum(1 for v in rc.values() if v == ["wording"])),
+        "{{N_CAUGHT_ACCEPTED}}": planted_counts()[2],
         "{{N_REQ}}": str(len(reqs)), "{{N_PAR}}": str(len(P)), "{{N_VAL}}": str(len(vals)),
         "{{N_VAL_SIM}}": str(len([v for v in vals if not v["id"].startswith("T-")])), "{{N_VAL_TEST}}": str(len([v for v in vals if v["id"].startswith("T-")])),
         "{{N_REQ_FIRST}}": str(len(FIRST["requirements"])), "{{N_PAR_FIRST}}": str(len(FIRST_P)), "{{N_VAL_FIRST}}": str(len(FIRST["validation"])),
@@ -730,11 +758,12 @@ def blocks(reqs, vals):
 
 
 def planted_counts():
+    """(caught as edited, planted, caught also after the record of typed numbers was renewed), as texts."""
     if not os.path.exists(PLANTED):
-        return "0", "0"
+        return "0", "0", "0"
     with open(PLANTED, encoding="utf-8") as f:
         m = json.load(f)["mutations"]
-    return str(sum(1 for x in m if x["caught"])), str(len(m))
+    return str(sum(1 for x in m if x["caught"])), str(len(m)), str(sum(1 for x in m if x.get("caught_after_accept", x["caught"])))
 
 
 def from_template(name, reqs, vals):
